@@ -1,0 +1,27 @@
+{
+  "_comment": "光を帯びた狼（11月30日。ゲーム体験の改善の1階の道中「追跡のできごと」【提案】）。見た目は欠け牙の狼。だれも襲わず、人が近づくと林の巣へ逃げる（ときどき息を切らして止まる）。巣に着く前に倒すと、倒した人とそばの仲間におまけ（floors/floor1.json の route.chases）。光のかけらの落ち方（extra_drops）はふつうの狼と同じ。tower/RouteService.java が、今日の場所に出す。図鑑には出さない。数値は【補完】",
+  "name": "光を帯びた狼",
+  "model": "amemaru:kakekiba_wolf",
+  "floor": 1,
+  "level": 8,
+  "lost": true,
+  "description": "欠けた体に、どこかで拾った光をまとった狼。人の気配に気づくと、林の奥の巣穴へ一目散に逃げていく。走り疲れると、ときどき立ち止まって息を切らす。",
+  "stats": {
+    "hp": 360,
+    "attack": 0,
+    "defense": 4,
+    "move_speed": 0.27,
+    "follow_range": 32,
+    "aggro_range": 0
+  },
+  "exp": 30,
+  "skills": {},
+  "behavior": {
+    "scale": 1.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/kakekiba_wolf",
+    "rare": []
+  },
+  "bestiary": false
+}

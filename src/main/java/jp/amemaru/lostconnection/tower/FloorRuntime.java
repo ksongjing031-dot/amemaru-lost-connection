@@ -108,6 +108,8 @@ public final class FloorRuntime {
     public void reset(ServerLevel level) {
         spawner.clear(level);
         guardians.clear(level);
+        // 11月30日：道中のできごとの敵（はぐれた子・光を帯びた狼）も消す
+        RouteService.clear(level, def);
         gates.reset(level);
         if (bossRoom != null) {
             bossRoom.reset(level);

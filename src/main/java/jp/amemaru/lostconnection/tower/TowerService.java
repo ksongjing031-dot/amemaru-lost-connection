@@ -123,6 +123,8 @@ public final class TowerService {
         }
         if (now % 10 == 0) {
             checkTablets(byFloor);
+            // 11月30日：道中の仕組み（休み処・草むら・2つ目からの石板・救助と追跡のできごと）
+            RouteService.tick(tower, byFloor, now);
         }
     }
 
@@ -153,7 +155,14 @@ public final class TowerService {
         if (tablet == null) {
             return;
         }
-        ModNetwork.sendTo(player, new StoryTextS2C(StoryTextS2C.Kind.ANCIENT, tablet.title(), tablet.text(), 160));
+        showTablet(player, def, tablet);
+    }
+
+    /** 石板の文字を出し、同じ階・同じ名前の古代記録を記録帳に残す（11月30日：2つ目からの石板 {@link FloorRoute#tablets} にも）。 */
+    public static void showTablet(ServerPlayer player, FloorDef def, FloorDef.Tablet tablet) {
+        // 長い文（2枚の記録）は、読む時間を少し長くする
+        int ticks = Math.max(160, Math.min(320, tablet.text().length() * 2));
+        ModNetwork.sendTo(player, new StoryTextS2C(StoryTextS2C.Kind.ANCIENT, tablet.title(), tablet.text(), ticks));
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS,
                 1.0F, 0.6F);
         // Phase 6 その3：古代記録として記録帳に残す（同じ階・同じ名前の記録。エルネストに渡すと解読済みになる）
@@ -175,12 +184,19 @@ public final class TowerService {
             return;
         }
         FloorDef def = FloorDefs.floorAt(player.level(), player.position());
-        if (def == null || def.tablet() == null) {
+        if (def == null) {
             return;
         }
-        BlockPos tablet = def.world(def.tablet().pos());
-        if (event.getPos().distSqr(tablet) <= 2.0 * 2.0) {
+        if (def.tablet() != null && event.getPos().distSqr(def.world(def.tablet().pos())) <= 2.0 * 2.0) {
             readTablet(player, def);
+            return;
+        }
+        // 11月30日：2つ目からの石板
+        for (FloorDef.Tablet tablet : def.features().route().tablets()) {
+            if (event.getPos().distSqr(def.world(tablet.pos())) <= 2.0 * 2.0) {
+                showTablet(player, def, tablet);
+                return;
+            }
         }
     }
 
@@ -458,6 +474,7 @@ public final class TowerService {
         RETURN_CHARGE.remove(id);
         NEXT_CHARGE.remove(id);
         TABLET_SEEN.remove(id);
+        RouteService.forget(id);
     }
 
     // ---------------------------------------------------------------- 石柱

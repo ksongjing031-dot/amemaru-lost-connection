@@ -581,6 +581,44 @@ public final class CiScreenshots {
             {"snap", null, "40", "phase5_boss_gate_open"},
             {"cmd", null, "30", "execute in amemaru:tower run tp @p {f1:192.5,15,107.5} 180 8"},
             {"snap", null, "40", "phase5_tablet"},
+            // 11月30日（1階の道中）：道標のたき火（休み処。左下に「ひと息ついた」）と、道標の石板・二（近づくと読める）。
+            // 石板の字は8秒ほど残るので、消えてから次を撮る（前は次の写真の真ん中に重なっていた）
+            {"cmd", null, "170", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "30", "execute in amemaru:tower run tp @p {f1:186.5,15,100.5} 135 12"},
+            {"snap", null, "10", "p8r_f1_rest"},
+            {"cmd", null, "45", "execute in amemaru:tower run tp @p {f1:201.5,15,99.5} 180 8"},
+            {"snap", null, "0", "p8r_f1_tablet2"},
+            {"cmd", null, "165", "amemaru admin debug vitals @a 100 100"},
+            // 石くれの切り通し（崖沿いの近道）：西の口の看板と骨・切り通しの中・口の草むらに身をひそめる（左下に「草むらに…」）
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "25", "execute in amemaru:tower run tp @p {f1:211.5,12,177.5} -75 6"},
+            {"snap", null, "10", "p8r_f1_cut_mouth"},
+            {"cmd", null, "30", "execute in amemaru:tower run tp @p {f1:230.5,11,183.5} -80 2"},
+            {"snap", null, "10", "p8r_f1_cut"},
+            {"cmd", null, "25", "execute in amemaru:tower run tp @p {f1:216.5,12,174.5} -80 4"},
+            {"snap", null, "10", "p8r_f1_grass"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            // 光る苔の洞の奥の「古い祈り場」（つるの向こう。入ると祈り手の覚え書きが読める）
+            {"cmd", null, "45", "execute in amemaru:tower run tp @p {f1:60.5,14,224.5} 135 10"},
+            {"snap", null, "0", "p8r_f1_prayer"},
+            {"cmd", null, "215", "amemaru admin debug vitals @a 100 100"},
+            // 西の丘の台地：群れの長の角の構え（崩せる構え。高い鈴の音・光る角・前に帯）と、台地の立石。群れの長を出る所に出し
+            // （湧くのを待たない。前は近くにいなくて構えなかった）、台地の東の立石の上から見下ろす（背の高い草に帯が隠れないように）
+            // （CI のコマンドはサーバーから送るので、構えさせるコマンドは自分の所から：execute as @p at @p）
+            {"cmd", null, "30", "execute in amemaru:tower run tp @p {f1:66.5,31.1,213.5} 55 18"},
+            {"cmd", null, "4", "execute in amemaru:tower positioned {f1:56.5,28,220.5} run amemaru admin enemy spawn amemaru:tsunomofu_alpha"},
+            {"cmd", null, "8", "execute as @p at @p run amemaru admin route 1 stance"},
+            {"snap", null, "0", "p8r_f1_alpha_stance"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            // できごと：はぐれたツノモフの子（ツノモフの柵のそば）・光を帯びた狼（柵のそばの野）
+            {"cmd", null, "10", "execute in amemaru:tower run tp @p {f1:190.5,12,261.5} -90 10"},
+            {"cmd", null, "20", "execute in amemaru:tower positioned {f1:194.5,13,261.5} run amemaru admin route 1 summon lost_kid"},
+            {"snap", null, "0", "p8r_f1_kid"},
+            // 光を帯びた狼は、柵のそばの開けた野で（林の口では木の葉に隠れて写らなかった。出るとすぐ巣の方へ走りだす）。
+            // 野の背の高い草に隠れないよう、出したすぐあとに少し高い所から見下ろして撮る（落ちきる前に撮る）
+            {"cmd", null, "2", "execute in amemaru:tower positioned {f1:196.5,12,268.5} run amemaru admin route 1 summon glow_wolf"},
+            {"cmd", null, "1", "execute in amemaru:tower run tp @p {f1:191.5,17,263.5} -45 40"},
+            {"snap", null, "0", "p8r_f1_wolf"},
             {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
             // 11月25日：部屋に入ると戦いが始まる → はじまり（上下の黒い帯と、ボスの名前・階の名前）が出たら撮る
             // （cmd の数は、コマンドのあとに待つ tick）

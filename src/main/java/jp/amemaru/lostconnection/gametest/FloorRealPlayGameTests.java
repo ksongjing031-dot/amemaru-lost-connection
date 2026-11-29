@@ -203,6 +203,7 @@ public final class FloorRealPlayGameTests {
         waypoints(helper, seq, tower, def, player);
         if (floor == 1) {
             veldhornArena(helper, seq, tower, def);
+            routeOnFloor(helper, seq, tower, def);
         }
         switch (floor) {
             case 1, 5 -> pillarsAndSwitches(helper, seq, tower, def, player, data);
@@ -1093,6 +1094,55 @@ public final class FloorRealPlayGameTests {
                     boss.discard();
                 }
             }
+        });
+    }
+
+    /**
+     * 11月30日（1階の道中）：実際の1階に、道標のたき火・石板・二・古い祈り場の覚え書きの石・ツノモフの柵があり、できごとの出る所と
+     * 巣穴の前に立てる。できごとの敵（はぐれた子・光を帯びた狼）を今日の場所に出すと、床に立つ（落ちない）。
+     */
+    private static void routeOnFloor(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def) {
+        jp.amemaru.lostconnection.tower.FloorRoute route = def.features().route();
+        java.util.List<jp.amemaru.lostconnection.enemy.AmemaruMob> spawned = new java.util.ArrayList<>();
+        double[] startY = new double[2];
+        seq.thenExecute(() -> {
+            BlockPos fire = def.world(route.restSpots().get(0).pos());
+            check(helper, tower.getBlockState(fire).is(net.minecraft.world.level.block.Blocks.CAMPFIRE), "道標のたき火がありません " + fire);
+            for (FloorDef.Tablet tablet : route.tablets()) {
+                BlockPos pos = def.world(tablet.pos());
+                check(helper, tower.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.CHISELED_STONE_BRICKS),
+                        "石板「" + tablet.title() + "」の彫りの石がありません " + pos);
+            }
+            jp.amemaru.lostconnection.tower.FloorRoute.Rescue rescue = route.rescues().get(0);
+            net.minecraft.world.phys.AABB pen = rescue.pen();
+            BlockPos corner = def.world(BlockPos.containing(pen.minX - 1, pen.minY, pen.minZ + 1));
+            boolean fence = false;
+            for (int dy = 0; dy <= 5; dy++) {
+                fence |= tower.getBlockState(corner.above(dy)).is(net.minecraft.tags.BlockTags.FENCES);
+            }
+            check(helper, fence, "ツノモフの柵がありません " + corner);
+            java.util.List<BlockPos> stands = new java.util.ArrayList<>(rescue.spots());
+            stands.addAll(route.chases().get(0).spots());
+            stands.add(route.chases().get(0).den());
+            for (BlockPos local : stands) {
+                BlockPos feet = def.world(local);
+                check(helper, tower.getBlockState(feet).getCollisionShape(tower, feet).isEmpty()
+                        && tower.getBlockState(feet.above()).getCollisionShape(tower, feet.above()).isEmpty()
+                        && !tower.getBlockState(feet.below()).getCollisionShape(tower, feet.below()).isEmpty(), "できごとの所に立てません " + local);
+            }
+            spawned.add(jp.amemaru.lostconnection.tower.RouteService.spawnNow(tower, def, rescue.id(), null));
+            spawned.add(jp.amemaru.lostconnection.tower.RouteService.spawnNow(tower, def, route.chases().get(0).id(), null));
+            check(helper, spawned.get(0) instanceof jp.amemaru.lostconnection.enemy.Tsunomofu kid && kid.isKid(), "はぐれた子が出ません");
+            check(helper, spawned.get(1) instanceof jp.amemaru.lostconnection.enemy.KakekibaWolf wolf && wolf.den() != null, "光を帯びた狼が出ません");
+            startY[0] = spawned.get(0).getY();
+            startY[1] = spawned.get(1).getY();
+        }).thenIdle(20).thenExecute(() -> {
+            for (int i = 0; i < 2; i++) {
+                jp.amemaru.lostconnection.enemy.AmemaruMob mob = spawned.get(i);
+                check(helper, mob.isAlive() && mob.getY() > startY[i] - 1.5, "できごとの敵が、床に立たずに落ちました：" + mob.getY());
+                mob.discard();
+            }
+            jp.amemaru.lostconnection.tower.RouteService.clear(tower, def);
         });
     }
 
