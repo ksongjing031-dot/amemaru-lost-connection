@@ -18,6 +18,7 @@ import jp.amemaru.lostconnection.tower.FloorDef;
 import jp.amemaru.lostconnection.tower.FloorDefs;
 import jp.amemaru.lostconnection.tower.FloorFeatures;
 import jp.amemaru.lostconnection.tower.TowerService;
+import jp.amemaru.lostconnection.tower.temple.SongAnswer;
 import jp.amemaru.lostconnection.tower.temple.TempleService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -36,6 +37,8 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -155,6 +158,126 @@ public final class TempleGameTests {
         check(helper, b.equals(TempleService.lastStep(player)) && TempleService.countedSteps() == before + 2,
                 "となりの音の床へ移っても、そちらを踏んだことになりません");
         helper.succeed();
+    }
+
+    /**
+     * 11月29日のご指示「音の順番がやっぱりできない」：床のはしに乗って止まっても（足の真ん中は床の外。体は床の上に乗って、
+     * 2ピクセル高くなっている）、踏んだことになる。床から体が離れると、乗っていないことになる。
+     */
+    @GameTest(template = EMPTY)
+    public static void soundPlateCountsTheRim(GameTestHelper helper) {
+        for (int x = 0; x < 3; x++) {
+            helper.setBlock(new BlockPos(x, 0, 1), net.minecraft.world.level.block.Blocks.STONE);
+        }
+        helper.setBlock(new BlockPos(1, 1, 1), jp.amemaru.lostconnection.core.registry.ModBlocks.SOUND_PLATE.get().defaultBlockState()
+                .setValue(jp.amemaru.lostconnection.tower.temple.TempleBlocks.NOTE, 2));
+        BlockPos plate = helper.absolutePos(new BlockPos(1, 1, 1));
+        FakePlayer player = fake(helper, "plate_rim");
+        player.setPos(plate.getX() + 1.15, plate.getY() + 0.7, plate.getZ() + 0.5);
+        player.setOnGround(false);
+        int before = TempleService.countedSteps();
+        player.move(net.minecraft.world.entity.MoverType.PLAYER, new Vec3(0.0, -0.6, 0.0));
+        check(helper, Math.abs(player.getY() - (plate.getY() + 0.125)) < 0.01, "音の床のはしに乗れません：" + player.getY());
+        check(helper, player.blockPosition().getX() == plate.getX() + 1 && plate.equals(TempleService.lastStep(player))
+                        && TempleService.countedSteps() == before + 1,
+                "音の床のはしに乗っても（足の真ん中は床の外）、乗ったことになりません（踏んだ床：" + TempleService.lastStep(player) + "）");
+        // 横へ動いて、体が床から離れる
+        player.move(net.minecraft.world.entity.MoverType.PLAYER, new Vec3(0.5, 0.0, 0.0));
+        check(helper, TempleService.plateUnder(player) == null, "体が音の床から離れたのに、まだ乗っていることになっています");
+        helper.runAfterDelay(2, () -> {
+            check(helper, TempleService.lastStep(player) == null, "音の床から離れたのに、乗った印が消えません");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * 11月29日のご指示「音の順番がやっぱりできない」：答え合わせ（{@link SongAnswer}）は、いちばん新しい踏みまでの並びの終わりが、
+     * 歌の頭から何音そろっているかを数える。聞き終えてから踏んでも、前に違う床を踏んでいても、途中で1音目から踏み直してもそろう。
+     */
+    @GameTest(template = EMPTY)
+    public static void songAnswerAcceptsNaturalStepping(GameTestHelper helper) {
+        int[] three = {2, 0, 3};
+        check(helper, answer(three, 2, 0, 3) == 3, "歌と同じ順に踏んでも、そろいません");
+        check(helper, answer(three, 1, 3, 2, 0, 3) == 3, "前に違う床を踏んでいると、あとで正しく踏んでもそろいません");
+        check(helper, answer(three, 2, 0, 1) == 0, "違う床を踏んでも、そろった音が0に戻りません");
+        check(helper, answer(three, 2, 0, 1, 2, 0, 3) == 3, "違う床のあと、1音目から踏み直してもそろいません");
+        check(helper, answer(three, 2, 0, 2) == 1, "途中で1音目の床を踏むと、1音目からの踏み直しになりません");
+        check(helper, answer(three, 2, 2, 0, 3) == 3, "1音目の床に2度乗ると、そろいません");
+        int[] four = {1, 3, 1, 0};
+        check(helper, answer(four, 1, 3, 1, 3, 1, 0) == 4, "同じ床が2度出る歌で、途中からの踏み直しがそろいません");
+        check(helper, answer(four, 1, 3, 1) == 3 && answer(four, 1, 3, 0) == 0, "そろった音の数が違います");
+        helper.succeed();
+    }
+
+    /**
+     * 11月29日：カンターレの選律の歌も、歌に合わせて踏む・歌の途中で違う床を踏んでから踏み直す・歌い終えてから1音目に戻って踏み直す、
+     * のどれでもそろう。歌っている間の違う床は不協和音にしない。歌い終えたあとの違う床（1音目の床でもない）は不協和音（前と同じ）。
+     * 部屋の音の床は、4階の定義の場所（ボスの部屋の戦いは、仮の人では始まらないので、踏んだ床をボスに直接渡す）。
+     */
+    @GameTest(template = EMPTY)
+    public static void cantareSongAcceptsNaturalStepping(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        FloorDef def = FloorDefs.byNumber(4);
+        check(helper, def != null && def.bossRoom() != null, "4階のボスの部屋の定義がありません");
+        List<BlockPos> plates = new ArrayList<>();
+        for (BlockPos local : def.features().bossMarks(Cantare.PLATES)) {
+            plates.add(def.world(local));
+        }
+        check(helper, plates.size() == 4, "ボスの部屋の音の床が4つではありません：" + plates.size());
+        FakePlayer player = fake(helper, "cantare_song");
+        Cantare boss = ModEntities.CANTARE.get().create(level);
+        check(helper, boss != null, "カンターレを作れません");
+        Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
+        boss.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
+        boss.setRoom(new jp.amemaru.lostconnection.tower.BossRoom(def, def.bossRoom()));
+        int[] order = {1, 3, 0, 2};
+        java.util.function.IntConsumer step = plate -> boss.onPlateStepped(level, player, plates.get(plate), plate);
+        // 1. 歌に合わせて踏む（歌っている間に、4つとも）
+        boss.testStartSong(order);
+        for (int note : order) {
+            step.accept(note);
+        }
+        check(helper, boss.open(), "歌に合わせて4つの床を踏んでも、無防備になりません（" + boss.testAction() + "）");
+        // 2. 歌っている間に違う床を踏んでも不協和音にならない。1音目から踏み直し、歌い終えてから続きを踏む
+        boss.testStartSong(order);
+        step.accept(2);
+        check(helper, "SONG".equals(boss.testAction()), "歌っている間に違う床を踏んだだけで、歌が終わりました（" + boss.testAction() + "）");
+        step.accept(order[0]);
+        boss.testFinishSong();
+        check(helper, "ANSWER".equals(boss.testAction()), "歌い終えても、答えを待ちません（" + boss.testAction() + "）");
+        for (int i = 1; i < order.length; i++) {
+            step.accept(order[i]);
+        }
+        check(helper, boss.open(), "歌の途中で1音目を踏み、歌い終えてから続きを踏んでも、無防備になりません（" + boss.testAction() + "）");
+        // 3. 歌い終えてから、途中で1音目に戻って踏み直す（外れにしない）
+        boss.testStartSong(order);
+        boss.testFinishSong();
+        step.accept(1);
+        step.accept(3);
+        step.accept(1);
+        check(helper, "ANSWER".equals(boss.testAction()), "1音目の床から踏み直しただけで、不協和音になりました（" + boss.testAction() + "）");
+        step.accept(3);
+        step.accept(0);
+        step.accept(2);
+        check(helper, boss.open(), "1音目から踏み直しても、無防備になりません（" + boss.testAction() + "）");
+        // 4. 歌い終えたあとの違う床（1音目の床でもない）は、不協和音
+        boss.testStartSong(order);
+        boss.testFinishSong();
+        step.accept(1);
+        step.accept(2);
+        check(helper, "RECOVER".equals(boss.testAction()) && !boss.open(), "歌い終えたあとに違う床を踏んでも、不協和音になりません（"
+                + boss.testAction() + "）");
+        boss.discard();
+        helper.succeed();
+    }
+
+    private static int answer(int[] notes, int... plates) {
+        List<Integer> steps = new ArrayList<>();
+        int progress = 0;
+        for (int plate : plates) {
+            progress = SongAnswer.push(notes, steps, plate);
+        }
+        return progress;
     }
 
     // ---------------------------------------------------------------- 壁画と封印

@@ -39,10 +39,12 @@ import java.util.UUID;
  *
  * <ul>
  *   <li>歌の守り：ふだんは歌い手の歌に守られ、受けるダメージが {@code skills.song.guarded}（1/3）</li>
- *   <li>選律の歌：歌い手が1人ずつ歌い、部屋の4つの音の床（同じ色）が順に光る。歌い終えたら、{@code skills.song.answer} 秒の
+ *   <li>選律の歌：歌い手が1人ずつ歌い、部屋の4つの音の床（同じ色）が順に光る。歌い終えてから {@code skills.song.answer} 秒の
  *       うちに、同じ順番で床を踏む（誰が踏んでもよい。手分けすると速い）。そろうと歌い手が黙り、{@code skills.song.exposed} 秒
- *       無防備になる（よろめいて止まり、受けるダメージ {@code skills.song.open}）</li>
- *   <li>違う床を踏む・時間切れ：不協和音（部屋の全員にダメージ）。少しあとで、また歌う</li>
+ *       無防備になる（よろめいて止まり、受けるダメージ {@code skills.song.open}）。11月29日のご指示「音の順番がやっぱりできない」：
+ *       歌の途中から踏み始めてもよく、1音目の床から踏み直してもよい（{@link jp.amemaru.lostconnection.tower.temple.SongAnswer}）</li>
+ *   <li>歌い終えたあとに違う床（1音目の床でもない）を踏む・時間切れ：不協和音（部屋の全員にダメージ）。少しあとで、また歌う。
+ *       歌っている間に違う床を踏んでも、不協和音にはしない</li>
  *   <li>技：嘆きの波（前の扇）・高音の柱（何人かの足もとの円）・祈りの合唱（みんなで受ける一撃。{@link AmemaruBoss} の share）</li>
  *   <li>HP60%：祈り手の残響を2体呼ぶ（歌で治されるので、先に倒す）。HP30%：歌が5音になり、技が速くなる【補完】</li>
  * </ul>
@@ -81,7 +83,10 @@ public class Cantare extends AmemaruBoss {
     private int timer;
     private float lockedYaw;
     private int[] notes = new int[0];
+    /** そろった音の数（{@link jp.amemaru.lostconnection.tower.temple.SongAnswer}）。 */
     private int answered;
+    /** 歌い始めてから踏まれた床（番号。歌の長さの分だけ）。11月29日 */
+    private final List<Integer> steps = new ArrayList<>();
     private int songCooldown = -1;
     /** 残響の色（11月25日）：ひとりひとりの色と、次に出すまで */
     private final Map<UUID, Integer> echoColors = new java.util.HashMap<>();
@@ -222,6 +227,7 @@ public class Cantare extends AmemaruBoss {
         pillarSpots.clear();
         notes = new int[0];
         answered = 0;
+        steps.clear();
         lightAll(level, false);
     }
 
@@ -661,6 +667,7 @@ public class Cantare extends AmemaruBoss {
             }
         }
         answered = 0;
+        steps.clear();
         int noteTicks = (int) Math.round(song.param("note_seconds", 0.9) * 20);
         timer = noteTicks * length + 10;
         setBusy(timer + 5);
@@ -687,27 +694,31 @@ public class Cantare extends AmemaruBoss {
             level.sendParticles(ParticleTypes.NOTE, singer.x, singer.y + 0.6, singer.z, 6, 0.3, 0.3, 0.3, note / 4.0);
             level.sendParticles(ParticleTypes.END_ROD, singer.x, singer.y, singer.z, 10, 0.3, 0.5, 0.3, 0.04);
             setStatus("song:" + sequenceKey(index + 1), 0);
+            BossRoom room = room();
+            if (index == 0 && room != null) {
+                // 1音目を歌ったとき、もうその床に乗っていた人は、1音目を踏んだことにする（降りて乗り直さなくてよい。11月29日）
+                for (ServerPlayer player : room.participants()) {
+                    if (TempleService.standingOn(player, plates.get(note))) {
+                        stepped(level, plates.get(note), note, true);
+                        break;
+                    }
+                }
+                if (action != Action.SONG) {
+                    return;
+                }
+            }
         }
         if (--timer > 0) {
             return;
         }
-        beginAnswer(level, null);
-    }
-
-    /** 最後の音を歌った（このあと踏めば、答えとして数える）。 */
-    private boolean lastNoteSung() {
-        EnemyDef.Skill song = songSkill();
-        int noteTicks = Math.max(6, (int) Math.round(song.param("note_seconds", 0.9) * 20));
-        int total = noteTicks * notes.length + 10;
-        return notes.length > 0 && total - timer >= noteTicks * (notes.length - 1);
+        beginAnswer(level);
     }
 
     /**
-     * 答えを待ちはじめる。11月25日のご指示「音の通りに床を踏んでも失敗になる」：前は、歌い終えて少したってから受け付け、それより
-     * 前に乗った床は数えなかった（乗ったままだと、次の床が「1音目」になって外れた）。最後の音を歌ったら受け付け、そのときもう
-     * 床に乗っている人は、その床が次の音なら数える（違っても外れにしない）。{@code skip} は、この答えを始めた踏み（あとで数える）。
+     * 歌い終えた：答えを待ちはじめる（{@code skills.song.answer} 秒）。歌っている間に踏んだ床は、もう数えてある（11月29日。前は、
+     * 最後の音からの踏みだけを数えていて、歌に合わせて先に踏んだ人が外れになっていた）。
      */
-    private void beginAnswer(ServerLevel level, @javax.annotation.Nullable ServerPlayer skip) {
+    private void beginAnswer(ServerLevel level) {
         EnemyDef.Skill song = songSkill();
         lightAll(level, false);
         action = Action.ANSWER;
@@ -718,29 +729,36 @@ public class Cantare extends AmemaruBoss {
         if (room == null) {
             return;
         }
+        Component message = answered > 0
+                ? Component.translatable("boss.amemaru.cantare.answer_left", notes.length, notes.length - answered)
+                : Component.translatable("boss.amemaru.cantare.answer", notes.length);
         for (ServerPlayer player : room.participants()) {
-            player.displayClientMessage(Component.translatable("boss.amemaru.cantare.answer", notes.length)
-                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
-        }
-        List<BlockPos> plates = plates();
-        for (ServerPlayer player : room.participants()) {
-            if (player == skip || action != Action.ANSWER || answered >= notes.length) {
-                continue;
-            }
-            BlockPos on = TempleService.countedPlate(player);
-            if (on != null && plates.indexOf(on) == notes[answered]) {
-                countNote(level, on, notes[answered]);
-            }
+            player.displayClientMessage(message.copy().withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
         }
     }
 
-    /** 正しい床を踏んだ：1音進める（そろえば無防備に）。 */
-    private void countNote(ServerLevel level, BlockPos pos, int index) {
-        TempleService.playNote(level, pos, index);
-        answered++;
+    /**
+     * 音の床が踏まれた（歌っている間・答えを待っている間）：そろった音を数え直す。そろえば無防備に。歌い終えたあとに、そろった音が
+     * 0 になる床（1音目の床でもない、違う床）なら不協和音。{@code credit} は、1音目を歌ったときにもう乗っていた人の分。
+     */
+    private void stepped(ServerLevel level, BlockPos pos, int index, boolean credit) {
+        boolean singing = action == Action.SONG;
+        if (!credit) {
+            if (singing) {
+                // 歌っている間：床を光らせない（歌の光とまぎれないように）。小さな音だけ鳴らす。踏んだ床は数える（11月29日）
+                level.playSound(null, pos, SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.BLOCKS, 0.5F, 1.4F);
+            } else {
+                TempleService.playNote(level, pos, index);
+            }
+        }
+        answered = jp.amemaru.lostconnection.tower.temple.SongAnswer.push(notes, steps, index);
         BossRoom room = room();
         if (answered >= notes.length) {
             expose(level);
+        } else if (answered == 0) {
+            if (!singing) {
+                discord(level);
+            }
         } else if (room != null) {
             for (ServerPlayer p : room.participants()) {
                 p.displayClientMessage(Component.translatable("boss.amemaru.cantare.progress", answered, notes.length)
@@ -787,29 +805,17 @@ public class Cantare extends AmemaruBoss {
         if (index < 0) {
             return false;
         }
-        if (action == Action.SONG && lastNoteSung()) {
-            beginAnswer(level, player);
-        }
-        if (action == Action.SONG) {
-            // 歌っている間：床を光らせない（歌の光とまぎれないように）。数えもしない（歌い終えてから、乗っていれば数える）
-            level.playSound(null, pos, net.minecraft.sounds.SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.BLOCKS, 0.5F, 1.4F);
+        if ((action == Action.SONG || action == Action.ANSWER) && notes.length > 0) {
+            stepped(level, pos, index, false);
             return true;
         }
-        if (action != Action.ANSWER || notes.length == 0) {
-            TempleService.playNote(level, pos, index);
-            return true;
-        }
-        if (notes[answered] != index) {
-            TempleService.playNote(level, pos, index);
-            discord(level);
-            return true;
-        }
-        countNote(level, pos, index);
+        TempleService.playNote(level, pos, index);
         return true;
     }
 
     /** 歌がそろった：歌い手が黙り、無防備になる。 */
     private void expose(ServerLevel level) {
+        jp.amemaru.lostconnection.AmemaruMod.LOGGER.info("[amemaru] Cantare song answered: {} note(s), exposed", notes.length);
         EnemyDef.Skill song = songSkill();
         double seconds = song.param("exposed", 12.0) * (phase() >= 3 ? 0.8 : 1.0);
         exposed = (int) Math.round(seconds * 20);
@@ -819,6 +825,7 @@ public class Cantare extends AmemaruBoss {
         setBusy(exposed);
         notes = new int[0];
         answered = 0;
+        steps.clear();
         clearTelegraph();
         playAction("skill_open");
         lightAll(level, true);
@@ -838,9 +845,11 @@ public class Cantare extends AmemaruBoss {
 
     /** 不協和音：部屋の全員にダメージ。少しあとでまた歌う。 */
     private void discord(ServerLevel level) {
+        jp.amemaru.lostconnection.AmemaruMod.LOGGER.info("[amemaru] Cantare song discord ({}/{} note(s), {})", answered, notes.length, action);
         EnemyDef.Skill song = songSkill();
         notes = new int[0];
         answered = 0;
+        steps.clear();
         lightAll(level, false);
         for (ServerPlayer player : targets(level)) {
             EnemyCombat.strike(this, player, song.power(), null);
@@ -890,6 +899,11 @@ public class Cantare extends AmemaruBoss {
                 if (plates().size() != 4) {
                     return false;
                 }
+                // 無防備の間に歌わせたときは、無防備を終えてから歌う（11月29日。CIで、続けて歌を確かめるため）
+                if (exposed > 0) {
+                    exposed = 0;
+                    setOpen(false);
+                }
                 startSong(level);
             }
             case "call" -> {
@@ -912,6 +926,24 @@ public class Cantare extends AmemaruBoss {
     /** 自動テスト用：歌の音の並び（歌っていなければ空）。 */
     public int[] testNotes() {
         return notes.clone();
+    }
+
+    /** 自動テスト用：決めた音の並びで、選律の歌を歌い始める（無防備も解く。戦いの部屋が戦っていなくてもよい。11月29日）。 */
+    public void testStartSong(int[] order) {
+        if (!(level() instanceof ServerLevel level)) {
+            return;
+        }
+        exposed = 0;
+        setOpen(false);
+        cancelAction(level);
+        startSong(level);
+        notes = order.clone();
+        timer = (int) Math.round(songSkill().param("note_seconds", 0.9) * 20) * notes.length + 10;
+    }
+
+    /** 自動テスト用：今していること（SONG・ANSWER・OPEN・RECOVER など）。 */
+    public String testAction() {
+        return action.name();
     }
 
     /** 自動テスト用：すぐに答えを待つ形にする（歌い終えたことにする）。 */

@@ -26,7 +26,7 @@ final class CiPhase8 {
     static boolean action(Minecraft minecraft, String[] shot, boolean first) {
         String kind = shot[0];
         if (!List.of("p8_bell", "p8_listen", "p8_knot", "p8_hold", "p8_valve", "p8_bench", "p8_bench_open", "p8_charm", "p8_lock",
-                "p8_bossfx", "p8_tooltip", "p8_say", "p8_settings", "p8_tips", "p8_eat", "p8_tabs").contains(kind)) {
+                "p8_bossfx", "p8_tooltip", "p8_say", "p8_settings", "p8_tips", "p8_eat", "p8_tabs", "p8_song").contains(kind)) {
             return false;
         }
         if (!first) {
@@ -126,6 +126,9 @@ final class CiPhase8 {
             });
             // 11月29日：クリエイティブの6つのタブの中身（先頭の品）を並べた確かめの画面（「-」で閉じる）
             case "p8_tabs" -> minecraft.setScreen("-".equals(shot[3]) ? CiScreenshots.screenAfterClose() : new TabsScreen());
+            // 11月29日：4階のボスの選律の歌を、遊ぶ人と同じに歩いて踏む（光った床を見て覚え、体を動かして乗る）。
+            // eager は光ったらすぐ向かう（歌の途中から踏み始める）、after は聞き終えてから。終わりは await_song で待つ
+            case "p8_song" -> startSongWalk(minecraft, "eager".equals(shot[3]));
             // 11月24日：ロックオンのキー（B）を1回押したのと同じ（見ている敵をロック。照準の印と名前・距離・HPを撮る）
             case "p8_lock" -> TargetLock.ciPress(minecraft);
             // 11月24日：お守りの枠に付ける（「-」で外す）。5階のユニーク「第七の門鍵」の、体に表示するモデルを撮る
@@ -154,6 +157,144 @@ final class CiPhase8 {
     }
 
     /** 地面の印（{@link jp.amemaru.lostconnection.entity.GroundMarker}）が見えている。 */
+    // ---------------------------------------------------------------- 11月29日：歩いて音の床を踏む
+
+    /** 歩いて音の床を踏んでいる途中（なければ null）。 */
+    private static SongWalk walk;
+
+    private static final class SongWalk {
+        final boolean eager;
+        final List<BlockPos> plates;
+        final net.minecraft.world.phys.Vec3 center;
+        /** 光った順の床の番号（見て覚えた歌）。 */
+        final List<Integer> heard = new java.util.ArrayList<>();
+        /** 歌の長さ（サーバーのボスから。人がメッセージの「N音」を見るのと同じ）。 */
+        volatile int length;
+        int lastLit = -1;
+        int next;
+        int dwell;
+        int quiet;
+        int ticks;
+        int finishTicks = -1;
+        @javax.annotation.Nullable
+        net.minecraft.world.phys.Vec3 waypoint;
+        int goingTo = -1;
+
+        SongWalk(boolean eager, List<BlockPos> plates, net.minecraft.world.phys.Vec3 center) {
+            this.eager = eager;
+            this.plates = plates;
+            this.center = center;
+        }
+    }
+
+    private static void startSongWalk(Minecraft minecraft, boolean eager) {
+        FloorDef def = FloorDefs.byNumber(4);
+        if (def == null || def.bossRoom() == null) {
+            jp.amemaru.lostconnection.AmemaruMod.LOGGER.warn("[amemaru-ci] song walk: no floor 4");
+            return;
+        }
+        List<BlockPos> plates = new java.util.ArrayList<>();
+        for (BlockPos local : def.features().bossMarks(jp.amemaru.lostconnection.enemy.boss.Cantare.PLATES)) {
+            plates.add(def.world(local));
+        }
+        SongWalk w = new SongWalk(eager, plates, def.world(def.bossRoom().arenaCenter()));
+        walk = w;
+        CiPhase3.onServer(minecraft, player -> {
+            for (jp.amemaru.lostconnection.enemy.boss.Cantare boss : player.serverLevel().getEntitiesOfClass(
+                    jp.amemaru.lostconnection.enemy.boss.Cantare.class, player.getBoundingBox().inflate(60.0))) {
+                w.length = boss.testNotes().length;
+            }
+            jp.amemaru.lostconnection.AmemaruMod.LOGGER.info("[amemaru-ci] song walk {}: start (length {})", eager ? "eager" : "after", w.length);
+        });
+    }
+
+    /** await_song：毎 tick 呼ぶ。歩き終えたら（または時間切れ）true。 */
+    static boolean songWalkTick(Minecraft minecraft) {
+        SongWalk w = walk;
+        net.minecraft.client.player.LocalPlayer player = minecraft.player;
+        if (w == null || player == null || minecraft.level == null) {
+            return true;
+        }
+        w.ticks++;
+        // 光った床を見る（歌の間は、今歌っている音の床だけが光る）
+        int lit = -1;
+        int count = 0;
+        for (int i = 0; i < w.plates.size(); i++) {
+            net.minecraft.world.level.block.state.BlockState state = minecraft.level.getBlockState(w.plates.get(i));
+            if (state.hasProperty(jp.amemaru.lostconnection.tower.temple.TempleBlocks.LIT)
+                    && state.getValue(jp.amemaru.lostconnection.tower.temple.TempleBlocks.LIT)) {
+                lit = i;
+                count++;
+            }
+        }
+        if (w.length > 0 && w.heard.size() < w.length && count == 1 && lit != w.lastLit) {
+            w.heard.add(lit);
+            w.lastLit = lit;
+            w.quiet = 0;
+            jp.amemaru.lostconnection.AmemaruMod.LOGGER.info("[amemaru-ci] song walk heard {} (tick {})", lit, w.ticks);
+        } else {
+            w.quiet++;
+        }
+        boolean open = false;
+        for (net.minecraft.world.entity.Entity entity : minecraft.level.entitiesForRendering()) {
+            if (entity instanceof jp.amemaru.lostconnection.enemy.boss.Cantare boss && boss.open()) {
+                open = true;
+            }
+        }
+        if (open || w.ticks > 20 * 50 || (w.finishTicks >= 0 && w.ticks - w.finishTicks > 30)) {
+            jp.amemaru.lostconnection.AmemaruMod.LOGGER.info("[amemaru-ci] song walk {}: open={} heard={} stepped={} ticks={}",
+                    w.eager ? "eager" : "after", open, w.heard, w.next, w.ticks);
+            walk = null;
+            return true;
+        }
+        // 聞き終えてから：歌がそろって鳴り終える（最後の音から 30 tick）まで待つ
+        boolean mayGo = w.eager || (w.length > 0 && w.heard.size() >= w.length && w.quiet > 36);
+        if (!mayGo || w.next >= w.heard.size()) {
+            if (w.length > 0 && w.next >= w.length && w.finishTicks < 0) {
+                w.finishTicks = w.ticks;
+            }
+            return false;
+        }
+        BlockPos plate = w.plates.get(w.heard.get(w.next));
+        net.minecraft.world.phys.Vec3 goal = new net.minecraft.world.phys.Vec3(plate.getX() + 0.5, player.getY(), plate.getZ() + 0.5);
+        if (w.goingTo != w.next) {
+            // 向かう床が変わった：部屋の真ん中（ボスの下）を通るなら、真ん中から8ブロックの所へ寄り道する（ほかの音の床は踏まない）
+            w.goingTo = w.next;
+            w.waypoint = null;
+            net.minecraft.world.phys.Vec3 from = player.position().subtract(w.center).multiply(1, 0, 1);
+            net.minecraft.world.phys.Vec3 to = goal.subtract(w.center).multiply(1, 0, 1);
+            if (from.lengthSqr() > 1.0 && to.lengthSqr() > 1.0 && from.normalize().dot(to.normalize()) < -0.5) {
+                net.minecraft.world.phys.Vec3 side = new net.minecraft.world.phys.Vec3(-from.z, 0, from.x).normalize().scale(8.0);
+                w.waypoint = w.center.add(side.x, 0, side.z);
+            }
+        }
+        net.minecraft.world.phys.Vec3 aim = w.waypoint != null ? w.waypoint : goal;
+        double dx = aim.x - player.getX();
+        double dz = aim.z - player.getZ();
+        double dist = Math.sqrt(dx * dx + dz * dz);
+        if (w.waypoint != null && dist < 0.6) {
+            w.waypoint = null;
+            return false;
+        }
+        if (w.waypoint == null && dist < 0.3) {
+            // 床の上で止まって待つ（数えるのは、乗って 8 tick たってから）
+            player.setDeltaMovement(0.0, player.getDeltaMovement().y, 0.0);
+            if (++w.dwell >= 14) {
+                jp.amemaru.lostconnection.AmemaruMod.LOGGER.info("[amemaru-ci] song walk stepped {} (plate {}, tick {})", w.next, w.heard.get(w.next), w.ticks);
+                w.dwell = 0;
+                w.next++;
+            }
+            return false;
+        }
+        // 歩く（1 tick に 0.2 ブロック。体を動かすので、サーバーには歩いたのと同じ位置が届き、床の entityInside が呼ばれる）
+        double speed = Math.min(0.2, dist);
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        player.setYRot(yaw);
+        player.setYHeadRot(yaw);
+        player.move(net.minecraft.world.entity.MoverType.SELF, new net.minecraft.world.phys.Vec3(dx / dist * speed, 0.0, dz / dist * speed));
+        return false;
+    }
+
     static boolean anyGroundMarker(Minecraft minecraft) {
         if (minecraft.level == null) {
             return false;

@@ -682,6 +682,7 @@ public final class FloorRealPlayGameTests {
                     check(helper, tower.getBlockState(door).getCollisionShape(tower, door).isEmpty(), song.id() + "：歌がそろったのに、扉がひらきません");
                 }
             });
+            naturalSongSteps(helper, seq, tower, def, song, player);
         }
         // 遺品：右クリックで受け取る
         seq.thenExecute(() -> {
@@ -1026,6 +1027,131 @@ public final class FloorRealPlayGameTests {
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
         InteractionResult result = player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
         check(helper, result.consumesAction(), what + "：右クリックが仕掛けに届きません（" + result + "）" + local(pos));
+    }
+
+    /**
+     * 11月29日のご指示「音の順番がやっぱりできない」：遊ぶ人がよくやる踏み方を、体を動かして試す（どれも、鈴を鳴らし直さずにそろう）。
+     * <ol>
+     *   <li>歌に合わせて踏む：光った床へ、すぐに乗る（前は、鳴り終える前の踏みを数えず、2つ目の床が「1音目」になって外れた）</li>
+     *   <li>1音目の床で待ち、最後の音が鳴ったらすぐ次の床へ（前は、2つ目の床が「1音目」と比べられて外れた）</li>
+     *   <li>床のはしに乗る（足の真ん中は床の外。前は、体が床の上に乗っていても数えなかった）</li>
+     *   <li>違う床を踏んだあと、1音目の床から踏み直す（前は、鈴をもう一度鳴らすまで答えられなかった）</li>
+     * </ol>
+     */
+    private static void naturalSongSteps(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def,
+            FloorFeatures.Song song, FakePlayer player) {
+        int n = def.number();
+        MinecraftServer server = tower.getServer();
+        int[][] notes = new int[1][];
+        Runnable ring = () -> {
+            TempleService.forgetSong(tower, def, song);
+            check(helper, !TempleService.Data.get(server).sung(n, song.id()), song.id() + "：歌がそろったことを忘れられません");
+            use(helper, tower, player, def.world(song.chime()), "鈴の石 " + song.id());
+            notes[0] = TempleService.songNotes(n, song.id());
+            check(helper, notes[0].length == song.length(), song.id() + "：鈴の石を右クリックしても、歌が始まりません");
+        };
+        java.util.function.IntFunction<BlockPos> plate = k -> def.world(song.plates().get(notes[0][k]));
+        Runnable solved = () -> check(helper, TempleService.Data.get(server).sung(n, song.id()),
+                song.id() + "：踏んだ床の順番が歌と同じなのに、歌がそろいません（そろった音：" + TempleService.songAnswered(n, song.id()) + "）");
+        // 1. 歌に合わせて踏む（k 音目が鳴った tick に、その床へ乗る）
+        seq.thenExecute(() -> {
+            ring.run();
+            stepOnto(player, plate.apply(0));
+        });
+        for (int i = 1; i < song.length(); i++) {
+            int k = i;
+            seq.thenIdle(TempleService.NOTE_TICKS).thenExecute(() -> stepOnto(player, plate.apply(k)));
+        }
+        seq.thenIdle(TempleService.DWELL_TICKS + 2).thenExecute(() -> {
+            solved.run();
+            check(helper, TempleService.Data.get(server).sung(n, song.id()), song.id() + "：歌に合わせて踏んでも、そろいません");
+        });
+        // 2. 1音目の床で待ち、最後の音が鳴った次の tick に、2つ目の床へ
+        seq.thenExecute(() -> {
+            ring.run();
+            stepOnto(player, plate.apply(0));
+        }).thenIdle((song.length() - 1) * TempleService.NOTE_TICKS + 1).thenExecute(() -> stepOnto(player, plate.apply(1)))
+                .thenIdle(TempleService.DWELL_TICKS + 2).thenExecute(() -> {
+                    check(helper, TempleService.songAnswered(n, song.id()) == 2,
+                            song.id() + "：1音目の床で待ってから、最後の音で2つ目の床へ動くと、2音そろいません（"
+                                    + TempleService.songAnswered(n, song.id()) + "）");
+                    if (song.length() > 2) {
+                        stepOnto(player, plate.apply(2));
+                    }
+                });
+        for (int i = 3; i < song.length(); i++) {
+            int k = i;
+            seq.thenIdle(TempleService.DWELL_TICKS + 2).thenExecute(() -> stepOnto(player, plate.apply(k)));
+        }
+        seq.thenIdle(TempleService.DWELL_TICKS + 2).thenExecute(solved);
+        // 3. 床のはしに乗る（足の真ん中は床の外）。鳴り終えてから
+        seq.thenExecute(() -> {
+            ring.run();
+            BlockPos away = def.world(song.chime());
+            player.setPos(away.getX() + 0.5, away.getY() + 1.0, away.getZ() + 0.5);
+        }).thenIdle(song.length() * TempleService.NOTE_TICKS + 2);
+        for (int i = 0; i < song.length(); i++) {
+            int k = i;
+            seq.thenExecute(() -> {
+                BlockPos at = plate.apply(k);
+                check(helper, stepOntoEdge(tower, player, at), song.id() + "：音の床のまわりに、はしに乗れる空きがありません" + local(at));
+                check(helper, !player.blockPosition().equals(at) && at.equals(TempleService.lastStep(player)),
+                        song.id() + "：音の床のはしに乗っても、乗ったことになりません（足の真ん中 " + player.blockPosition() + "・床 " + at + "）");
+            }).thenIdle(TempleService.DWELL_TICKS + 2).thenExecute(() -> check(helper,
+                    TempleService.Data.get(server).sung(n, song.id()) || TempleService.songAnswered(n, song.id()) == k + 1,
+                    song.id() + "：音の床のはしに乗って止まっても、踏んだと数えません（" + (k + 1) + "音目）"));
+        }
+        seq.thenExecute(solved);
+        // 4. 鳴り終えてから1音目を踏み、違う床を踏み、鈴を鳴らし直さずに1音目から踏み直す
+        seq.thenExecute(() -> {
+            ring.run();
+            BlockPos away = def.world(song.chime());
+            player.setPos(away.getX() + 0.5, away.getY() + 1.0, away.getZ() + 0.5);
+        }).thenIdle(song.length() * TempleService.NOTE_TICKS + 2).thenExecute(() -> stepOnto(player, plate.apply(0)))
+                .thenIdle(TempleService.DWELL_TICKS + 2).thenExecute(() -> {
+                    check(helper, TempleService.songAnswered(n, song.id()) == 1, song.id() + "：鳴り終えてから1音目を踏んでも、1音そろいません");
+                    int wrong = -1;
+                    for (int i = 0; i < song.plates().size() && wrong < 0; i++) {
+                        if (i != notes[0][0] && i != notes[0][1]) {
+                            wrong = i;
+                        }
+                    }
+                    stepOnto(player, def.world(song.plates().get(wrong)));
+                }).thenIdle(TempleService.DWELL_TICKS + 2).thenExecute(() -> {
+                    check(helper, TempleService.songAnswered(n, song.id()) == 0 && !TempleService.Data.get(server).sung(n, song.id()),
+                            song.id() + "：違う床を踏んだのに、そろった音が0に戻りません（" + TempleService.songAnswered(n, song.id()) + "）");
+                    stepOnto(player, plate.apply(0));
+                });
+        for (int i = 1; i <= song.length(); i++) {
+            int k = i;
+            seq.thenIdle(TempleService.DWELL_TICKS + 2).thenExecute(() -> {
+                if (k < song.length()) {
+                    stepOnto(player, plate.apply(k));
+                }
+            });
+        }
+        seq.thenExecute(() -> {
+            solved.run();
+            BlockPos away = def.world(song.chime());
+            player.setPos(away.getX() + 0.5, away.getY() + 1.0, away.getZ() + 0.5);
+        });
+    }
+
+    /** 音の床のはしに乗る：足の真ん中は床の外で、体の幅の 0.15 だけ床に重なる（11月29日）。乗れる空きがなければ false。 */
+    private static boolean stepOntoEdge(ServerLevel level, FakePlayer player, BlockPos plate) {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos next = plate.relative(side);
+            if (!level.getBlockState(next).getCollisionShape(level, next).isEmpty()
+                    || !level.getBlockState(next.above()).getCollisionShape(level, next.above()).isEmpty()
+                    || !level.getBlockState(next.above(2)).getCollisionShape(level, next.above(2)).isEmpty()) {
+                continue;
+            }
+            player.setPos(plate.getX() + 0.5 + side.getStepX() * 0.65, plate.getY() + 0.7, plate.getZ() + 0.5 + side.getStepZ() * 0.65);
+            player.setOnGround(false);
+            player.move(MoverType.PLAYER, new Vec3(0.0, -0.6, 0.0));
+            return true;
+        }
+        return false;
     }
 
     /** 床の上へ、上から降りて乗る（遊ぶ人と同じく体を動かす：Entity#move → 重なったブロックの entityInside）。 */

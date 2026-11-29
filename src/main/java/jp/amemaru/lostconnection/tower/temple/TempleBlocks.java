@@ -94,6 +94,8 @@ public final class TempleBlocks {
          * カンターレの選律の歌も）。感圧板と同じく、体がこのマスに重なって動くたびに呼ばれる entityInside で受ける。体の幅で隣の床にも
          * 重なるので、足の真ん中がこの床のマスにあって、足が床の上（半ブロックまで）にあるときだけ数える（同じ床に乗っている間は1回。
          * TempleService#step）。pos は動く入れ物なので、固定してから渡す。
+         * 11月29日：足の真ん中でなく、体がいちばん広く乗っている床を数える（床のはしに乗って止まっても踏んだことになる。
+         * TempleService#plateUnder）。
          */
         @SuppressWarnings("deprecation")
         @Override
