@@ -213,10 +213,15 @@ def island(put, isl, carpet_color="red"):
         put(u, v0 - 1, foot, block("polished_blackstone_bricks"))
         put(u, v0 - 1, foot + 1, block("amemaru:parlor_board", facing="north"))
     kind = "パチンコ" if model.startswith("p_") else "スロット"
+    # 札は北の通路へ向け、裏（島の上の側）にも同じ字を書く（11月29日のご指示「看板が建物側を向いていて見づらいもの…
+    # 来る道の方向に文字を見せる」：地下遊技場の階段の口や、新台の間の東の入口から来ると、札を横や裏から見ていた。
+    # 両面にして、島の南の端や交換所の側から来ても、島の名前と台番号が読めるようにした）
+    lines_name = [kind, name, "", ""]
+    lines_numbers = ["", numbers_text(iid), "データは", "この掲示板"]
     put(uw, v0 - 1, foot + 2, block("spruce_sign", rotation=8, waterlogged=False),
-        sign_nbt([kind, name, "", ""], color="white", glow=True))
+        sign_nbt(lines_name, lines_name, color="white", glow=True))
     put(ue, v0 - 1, foot + 2, block("spruce_sign", rotation=8, waterlogged=False),
-        sign_nbt(["", numbers_text(iid), "データは", "この掲示板"], color="white", glow=True))
+        sign_nbt(lines_numbers, lines_numbers, color="white", glow=True))
     # 南の端：鉢植えと灯り
     for u in (uw, ue):
         put(u, v1 + 1, foot, block("polished_blackstone_bricks"))

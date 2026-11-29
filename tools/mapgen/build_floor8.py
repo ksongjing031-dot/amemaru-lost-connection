@@ -64,6 +64,9 @@ MAIN_BELLS = [("moon", "月の鐘", "西の岬", (92, 470)), ("crane", "鶴の�
 COVE_BELLS = [("dawn", "朝の鐘", "入江の西", (282, 640)), ("noon", "昼の鐘", "入江の南", (300, 671)),
               ("night", "夜の鐘", "入江の東", (318, 640))]
 COVE_STELE = (332, 664)
+# 11月29日：鐘の看板は鐘と同じ向き（湖の側）へ向けるが、人が鐘の裏（陸の側）から来る鐘は、来る側へ向ける
+# （tools/mapgen/check_signs.py で、来る側が南東と出た鐘。南の岸の星の鐘と、入江の南の昼の鐘）
+BELL_SIGN_ROT = {"star": 14, "noon": 14}
 ARENA_BELLS = [(389, 99), (331, 99), (331, 157), (389, 157)]
 SHRINE_DOOR = (363, GROUND, 290, 364, GROUND, 292)    # 祠の縦穴の、石段の上の口（湖の鐘で開く）
 
@@ -571,7 +574,7 @@ def islands(f):
                 f.put(x, y + 2, z, snow_layer(2))
 
 
-def bell(f, x, z, gid, index, facing, name, where):
+def bell(f, x, z, gid, index, facing, name, where, sign_rot=None):
     """湖の鐘（石の台と、鐘のかかった枠。右クリックで鳴らす。音は出ないが、光の輪が広がる）"""
     y = max(f.top(x, z), GROUND) + 1
     for dx in range(-2, 3):
@@ -585,8 +588,10 @@ def bell(f, x, z, gid, index, facing, name, where):
             f.height[x + dx, z + dz] = y - 1
             f.reserved[x + dx, z + dz] = True
     f.put(x, y, z, block("amemaru:lake_bell", facing=facing, lit=False), thing(index, gid))
-    sx, sz = {"north": (0, 2), "south": (0, -2), "east": (-2, 0), "west": (2, 0)}[facing]
-    rot = {"north": 8, "south": 0, "east": 4, "west": 12}[facing]
+    # 11月29日のご指示「看板が建物側を向いていて見づらいもの…来る道の方向に文字を見せる」：前は鐘のうしろ（2マス）に立てて、
+    # 南北の鐘は鐘の方を、東西の鐘は岬の岩の方を向いていた。鐘の横（2マス）に立てて、鐘と同じ向き（湖の側。人が来る側）へ向ける
+    sx, sz = {"north": (2, 0), "south": (-2, 0), "east": (0, 2), "west": (0, -2)}[facing]
+    rot = {"north": 8, "south": 0, "east": 12, "west": 4}[facing] if sign_rot is None else sign_rot
     sign(f, x + sx, y, z + sz, rot, [name, where, "", "右クリックで鳴らす"])
     return [x, y, z]
 
@@ -596,7 +601,7 @@ def bells(f):
     main = []
     for k, (mark, name, where, (x, z)) in enumerate(MAIN_BELLS):
         facing = "south" if z < 400 else "north" if z > 560 else ("east" if x < 360 else "west")
-        main.append({"pos": bell(f, x, z, "main", k, facing, name, where), "mark": mark, "name": name, "where": where})
+        main.append({"pos": bell(f, x, z, "main", k, facing, name, where, BELL_SIGN_ROT.get(mark)), "mark": mark, "name": name, "where": where})
     shrine_cap = list(SHRINE_DOOR)
     f.bell_groups.append({"id": "main", "name": "湖の鐘", "stele": stele_pos, "seconds": 240, "sound": True,
                           "bells": main,
@@ -606,7 +611,7 @@ def bells(f):
     cove = []
     for k, (mark, name, where, (x, z)) in enumerate(COVE_BELLS):
         facing = "south" if z < COVE[1] else "north"
-        cove.append({"pos": bell(f, x, z, "cove", k, facing, name, where), "mark": mark, "name": name, "where": where})
+        cove.append({"pos": bell(f, x, z, "cove", k, facing, name, where, BELL_SIGN_ROT.get(mark)), "mark": mark, "name": name, "where": where})
     f.bell_groups.insert(0, {"id": "cove", "name": "入江の鐘", "stele": cove_stele, "seconds": 90, "sound": False,
                              "bells": cove, "raises": bridge_raise()})
 
@@ -738,13 +743,13 @@ def shrine(f):
     hx, hz = x1 - 5, z0 + 12
     f.put(hx, 9, hz, block("amemaru:village_hearth", facing="west"), thing(0, "hearth:shrine_brazier"))
     f.hearths.append(("shrine_brazier", "祠の灯籠", (hx, 9, hz)))
-    sign(f, hx, 9, hz + 2, 8, ["祠の灯籠", "", "右クリックで", "熱の結晶をもらう"])
+    sign(f, hx, 9, hz + 2, 2, ["祠の灯籠", "", "右クリックで", "熱の結晶をもらう"])  # 11月29日：来る道の側へ（8 → 2。check_signs.py）
     # 北の封印（湖底の道へ）
     for x in range(cx - 1, cx + 2):
         for y in range(9, 12):
             f.put(x, y, z0, block("amemaru:floor_seal", sealed=False), Compound({"id": String("amemaru:floor_seal"), "floor": Int(FLOOR)}))
             f.seal_cells.append((x, y, z0))
-    sign(f, cx + 3, 9, z0 + 4, 8, ["湖底の道", "", "この先は", "湖の心"])
+    sign(f, cx + 3, 9, z0 + 4, 2, ["湖底の道", "", "この先は", "湖の心"])  # 11月29日：来る道の側へ（8 → 2。check_signs.py）
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
             f.reserved[x, z] = True
@@ -893,7 +898,7 @@ def entrance(f):
             for y in range(f.top(x, z) + 1, f.top(x, z) + 4):
                 f.put(x, y, z, None)
             f.reserved[x, z] = True
-    sign(f, cx + 4, GROUND + 1, GORGE[1] + 4, 0, ["黒い裂け目", "", "沈んだ石橋は", "入江の鐘で浮かぶ"])
+    sign(f, cx + 4, GROUND + 1, GORGE[1] + 4, 2, ["黒い裂け目", "", "沈んだ石橋は", "入江の鐘で浮かぶ"])  # 11月29日：来る道の側へ（0 → 2。check_signs.py）
     f.story_zones.append({"id": "gorge", "box": [cx - 8, GROUND, GORGE[1] + 2, cx + 8, GROUND + 6, GORGE[1] + 10]})
 
 
@@ -975,7 +980,7 @@ def marsh(f):
     chest(f, wx - 4, GROUND + 1, wz - 6, "south", guardian="crane_lord")
     f.guardians.append({"id": "crane_lord", "enemy": "amemaru:frost_crane", "variant": "amemaru:frost_crane_lord",
                         "pos": [wx + 0.5, GROUND + 1, wz + 3.5], "respawn_seconds": 300, "activation": 26, "pillar": -1})
-    sign(f, wx + 5, GROUND + 1, wz + 8, 8, ["西の葦原", "", "凍て鶴の長", "霜冠がいる"])
+    sign(f, wx + 5, GROUND + 1, wz + 8, 14, ["西の葦原", "", "凍て鶴の長", "霜冠がいる"])  # 11月29日：来る道の側へ（8 → 14。check_signs.py）
 
 
 def grotto(f):
@@ -1026,7 +1031,7 @@ def grotto(f):
     chest(f, gx + 4, GROUND + 1, gz - 7, "south", guardian="voice_elder")
     f.guardians.append({"id": "voice_elder", "enemy": "amemaru:voice_eater", "variant": "amemaru:voice_eater_elder",
                         "pos": [gx + 0.5, GROUND + 2.5, gz + 0.5], "respawn_seconds": 300, "activation": 24, "pillar": -1})
-    sign(f, gx - 14, GROUND + 1, gz + 4, 4, ["声の洞", "", "千の声を食べた", "声喰いがいる"])
+    sign(f, gx - 14, GROUND + 1, gz + 4, 8, ["声の洞", "", "千の声を食べた", "声喰いがいる"])  # 11月29日：来る道の側へ（4 → 8。check_signs.py）
 
 
 def fishers(f):

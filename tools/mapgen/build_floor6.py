@@ -699,10 +699,10 @@ def entrance(f):
             f.reserved[x, z] = True
     tx, tz = cx - 9, cz - 6
     f.put(tx, GROUND + 1, tz, block("amemaru:travel_stone"), thing(0, "travel"))
-    sign(f, tx + 1, GROUND + 1, tz, 12, ["道しるべの石", "", "触れると、ともした", "中継の灯へ"])
+    sign(f, tx + 1, GROUND + 1, tz, 11, ["道しるべの石", "", "触れると、ともした", "中継の灯へ"])  # 11月29日：来る道の側へ（12 → 11。check_signs.py）
     f.travel_stone = (tx, GROUND + 1, tz)
     sign(f, cx + 2, GROUND + 1, cz + 4, 8, ["塔の門へ戻る円", "", "円の中に立つと", "塔の門へ戻ります"])
-    sign(f, cx + 5, GROUND + 1, cz - 13, 0, ["6階", "凍結した村", "", "氷像の村人に、ご用心"])
+    sign(f, cx + 5, GROUND + 1, cz - 13, 2, ["6階", "凍結した村", "", "氷像の村人に、ご用心"])  # 11月29日：来る道の側へ（0 → 2。check_signs.py）
     chest(f, cx + 13, GROUND + 1, cz - 4, "west")
     # 村はずれの柵と門（丸太の柵。門の上に、凍った鐘）
     for x in range(196, 430):
@@ -722,7 +722,8 @@ def entrance(f):
         f.put(x, GROUND + 8, GATE_Z, block("spruce_log", axis="x"))
         f.put(x, GROUND + 9, GATE_Z, snow_layer(3))
     f.put(cx, GROUND + 7, GATE_Z, block("bell", attachment="ceiling", facing="north", powered=False))
-    wall_sign(f, cx + 3, GROUND + 6, GATE_Z + 1, "south", ["", "ノルヴァスの", "北の村", ""])
+    # 11月29日：前は梁の下の宙（GROUND + 6。後ろに何もない）に付いていたので、梁（GROUND + 8）の南の面に付ける
+    wall_sign(f, cx + 3, GROUND + 8, GATE_Z + 1, "south", ["", "ノルヴァスの", "北の村", ""])
     # 見張り小屋（門の西）
     for x in range(cx - 16, cx - 9):
         for z in range(GATE_Z - 7, GATE_Z - 1):
@@ -832,7 +833,7 @@ def market(f):
         lamp(f, cx + dx, cz + dz, 4)
     waypoint(f, "market", "市場の広場", cx - 4, GROUND + 1, cz + 18, 180, look_at=(cx, cz))
     chest(f, cx + 16, GROUND + 1, cz - 18, "south")
-    sign(f, cx - 3, GROUND + 1, cz - 4, 8, ["市場の広場", "", "値切り声のまま", "凍った市場"])
+    sign(f, cx - 3, GROUND + 1, cz - 4, 1, ["市場の広場", "", "値切り声のまま", "凍った市場"])  # 11月29日：来る道の側へ（8 → 1。check_signs.py）
     f.story_zones.append({"id": "frozen_market", "box": [cx - 14, GROUND, cz - 14, cx + 14, GROUND + 6, cz + 14]})
 
 
@@ -918,7 +919,7 @@ def west(f):
     gy = f.top(den[0], den[1] + 10) + 1
     f.guardians.append({"id": "pack_leader", "enemy": "amemaru:frost_wolf", "variant": "amemaru:frost_wolf_leader",
                         "pos": [den[0] + 0.5, gy, den[1] + 10.5], "respawn_seconds": 300, "activation": 26, "pillar": -1})
-    sign(f, den[0] + 4, f.top(den[0] + 4, den[1] + 9) + 1, den[1] + 9, 8, ["群れ長のねぐら", "", "白い牙の狼が", "ここを守っている"])
+    sign(f, den[0] + 4, f.top(den[0] + 4, den[1] + 9) + 1, den[1] + 9, 14, ["群れ長のねぐら", "", "白い牙の狼が", "ここを守っている"])  # 11月29日：来る道の側へ（8 → 14。check_signs.py）
     chest(f, 74, GROUND + 1, 300, "east")
 
 
@@ -1028,7 +1029,7 @@ def chapel(f):
                                     waterlogged=False))
             f.put(gx, yy + 1, gz, snow_layer(2))
     waypoint(f, "chapel", "教会の前", x1 + 14, GROUND + 1, (z0 + z1) // 2 + 4, 180, look_at=(x1, (z0 + z1) // 2))
-    sign(f, x1 + 4, GROUND + 1, z1 - 3, 4, ["村の教会", "", "鐘を鳴らそうとした", "若者がいる"])
+    sign(f, x1 + 4, GROUND + 1, z1 - 3, 14, ["村の教会", "", "鐘を鳴らそうとした", "若者がいる"])  # 11月29日：来る道の側へ（4 → 14。check_signs.py）
 
 
 # ================================================================ 東：牧場と納屋・北東：凍った池
@@ -1095,7 +1096,7 @@ def pond(f):
         x, z = cx + dx, cz + dz
         f.put(x, ICE_Y, z, block("water", level=0))
         statue(f, x + 1, ICE_Y + 1, z, "man", "fish", yaw)
-    sign(f, cx - 4, f.top(cx - 4, cz + POND_R + 3) + 1, cz + POND_R + 3, 0, ["凍った池", "", "凍て鳥が", "群れている"])
+    sign(f, cx - 4, f.top(cx - 4, cz + POND_R + 3) + 1, cz + POND_R + 3, 2, ["凍った池", "", "凍て鳥が", "群れている"])  # 11月29日：来る道の側へ（0 → 2。check_signs.py）
 
 
 # ================================================================ 北の通りと、凍りついた門（封印）・雪の広場（ボス）
@@ -1260,7 +1261,7 @@ def outskirts(f):
     chest(f, tx - 1, base + 16, tz - 1, "south")
     f.put(tx + 1, base + 18, tz + 1, lantern(True))
     f.story_zones.append({"id": "aurora_lookout", "box": [tx - 3, base + 15, tz - 3, tx + 3, base + 19, tz + 3]})
-    sign(f, tx + 1, f.top(tx + 1, tz + 6) + 1, tz + 6, 0, ["見張りの塔", "", "上からは、村と", "オーロラが見える"])
+    sign(f, tx + 1, f.top(tx + 1, tz + 6) + 1, tz + 6, 2, ["見張りの塔", "", "上からは、村と", "オーロラが見える"])  # 11月29日：来る道の側へ（0 → 2。check_signs.py）
 
 
 def props(f):

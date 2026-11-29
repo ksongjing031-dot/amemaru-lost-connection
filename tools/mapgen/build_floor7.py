@@ -543,9 +543,9 @@ def entrance(f):
             f.reserved[x, z] = True
     tx, tz = cx - 8, cz - 6
     f.put(tx, GROUND + 1, tz, block("amemaru:travel_stone"), thing(0, "travel"))
-    sign(f, tx + 1, GROUND + 1, tz, 12, ["道しるべの石", "", "触れると、ともした", "中継の灯へ"])
+    sign(f, tx + 1, GROUND + 1, tz, 11, ["道しるべの石", "", "触れると、ともした", "中継の灯へ"])  # 11月29日：来る道の側へ（12 → 11。check_signs.py）
     f.travel_stone = (tx, GROUND + 1, tz)
-    sign(f, cx + 2, GROUND + 1, cz + 4, 8, ["塔の門へ戻る円", "", "円の中に立つと", "塔の門へ戻ります"])
+    sign(f, cx + 2, GROUND + 1, cz + 4, 7, ["塔の門へ戻る円", "", "円の中に立つと", "塔の門へ戻ります"])  # 11月29日：来る道の側へ（8 → 7。check_signs.py）
     sign(f, cx + 5, GROUND + 1, cz - 12, 0, ["7階", "氷の森林", "", "鏡に映る仲間に、ご用心"])
     chest(f, cx + 12, GROUND + 1, cz - 4, "west")
     for (dx, dz) in ((-10, -12), (10, -12), (-7, 2), (7, 2)):
@@ -584,7 +584,7 @@ def station(f):
     chest(f, x1 - 2, GROUND + 1, z1 - 2, "north")
     f.put(cx - 4, GROUND + 1, cz - 4, lantern())
     f.put(cx + 4, GROUND + 1, cz - 4, lantern())
-    sign(f, cx + 3, GROUND + 1, z1 + 2, 0, ["森林監視所の跡", "", "古い記録が", "残っているらしい"])
+    sign(f, cx + 3, GROUND + 1, z1 + 2, 14, ["森林監視所の跡", "", "古い記録が", "残っているらしい"])  # 11月29日：来る道の側へ（0 → 14。check_signs.py）
     f.story_zones.append({"id": "watch_station", "box": [x0, GROUND, z0, x1, GROUND + 6, z1]})
 
 
@@ -606,7 +606,7 @@ def lairs(f):
     chest(f, wx, GROUND + 1, wz - 5, "south", guardian="white_horn")
     f.guardians.append({"id": "white_horn", "enemy": "amemaru:ice_stag", "variant": "amemaru:ice_stag_lord",
                         "pos": [wx + 0.5, GROUND + 1, wz + 4.5], "respawn_seconds": 300, "activation": 26, "pillar": -1})
-    sign(f, wx + 4, GROUND + 1, wz + 7, 8, ["白角の空き地", "", "氷の角の主が", "ここを守っている"])
+    sign(f, wx + 4, GROUND + 1, wz + 7, 14, ["白角の空き地", "", "氷の角の主が", "ここを守っている"])  # 11月29日：来る道の側へ（8 → 14。check_signs.py）
     ex, ez = EAST_LAIR
     for x in range(ex - 13, ex + 14):
         for z in range(ez - 13, ez + 14):
@@ -635,7 +635,7 @@ def lairs(f):
     chest(f, ex - 2, GROUND + 1, ez - 6, "south", guardian="great_spirit")
     f.guardians.append({"id": "great_spirit", "enemy": "amemaru:blizzard_spirit", "variant": "amemaru:blizzard_great_spirit",
                         "pos": [ex + 0.5, GROUND + 3, ez + 0.5], "respawn_seconds": 300, "activation": 28, "pillar": -1})
-    sign(f, ex - 6, GROUND + 1, ez + 7, 8, ["凍った滝", "", "吹雪の大精が", "ここに棲む"])
+    sign(f, ex - 6, GROUND + 1, ez + 7, 2, ["凍った滝", "", "吹雪の大精が", "ここに棲む"])  # 11月29日：来る道の側へ（8 → 2。check_signs.py）
 
 
 def passphrase_door(f):
@@ -663,8 +663,8 @@ def passphrase_door(f):
         for y in range(GROUND + 1, GROUND + 4):
             f.put(x, y, cz, block("calcite"))
         f.put(x, GROUND + 4, cz, block("sea_lantern"))
-    sign(f, cx - 3, GROUND + 1, cz + 5, 8, ["合言葉の扉", "", "パーティの全員で", "同じ言葉をチャットへ"])
-    sign(f, cx + 3, GROUND + 1, cz + 5, 8, ["", "侵食域では", "隣にいる者が", "誰か分からなくなる"])
+    sign(f, cx - 3, GROUND + 1, cz + 5, 2, ["合言葉の扉", "", "パーティの全員で", "同じ言葉をチャットへ"])  # 11月29日：来る道の側へ（8 → 2。check_signs.py）
+    sign(f, cx + 3, GROUND + 1, cz + 5, 14, ["", "侵食域では", "隣にいる者が", "誰か分からなくなる"])  # 11月29日：来る道の側へ（8 → 14。check_signs.py）
     f.passphrase_area = [cx - 6, GROUND, bz + 2, cx + 6, GROUND + 6, cz + 6]
     f.story_zones.append({"id": "passphrase_door", "box": [cx - 6, GROUND, bz + 3, cx + 6, GROUND + 6, cz + 6]})
 
