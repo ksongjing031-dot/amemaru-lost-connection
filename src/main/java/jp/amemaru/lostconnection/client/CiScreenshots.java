@@ -730,7 +730,8 @@ public final class CiScreenshots {
             {"cmd", null, "65", "amemaru admin debug vitals @a 100 100"},
             {"cmd", null, "65", "amemaru admin debug vitals @a 100 100"},
             {"cmd", null, "65", "amemaru admin debug vitals @a 100 100"},
-            {"cmd", null, "10", "execute in amemaru:tower run tp @p {f1:186.5,15,40.5} -20 28"},
+            // 裂けたあとは、回廊の屋根の内の縁から広間を見下ろす（床の高さからだと、細い光の筋にしか見えなかった。衝撃はもう来ない）
+            {"cmd", null, "10", "execute in amemaru:tower run tp @p {f1:192.5,25,83.5} 180 30"},
             {"snap", null, "20", "p8i_f1_earth_split"},
             {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
             {"cmd", null, "10", "execute in amemaru:tower run tp @p {f1:192.5,15,66.5} 180 12"},
