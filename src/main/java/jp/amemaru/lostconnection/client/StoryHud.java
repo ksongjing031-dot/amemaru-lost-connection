@@ -139,9 +139,10 @@ public final class StoryHud {
         int lineH = 15;
         List<String> lines = UiStyle.wrap(font, text.text(), Math.max(80, (int) ((width - 60) / scale)));
         int y = height / 2 + 24;
-        // 11月30日：4行ほどの長い文（1階の古い祈り場の覚え書きなど）は、下の HP・MP の帯にかからないよう、上へずらす
+        // 11月30日：4行ほどの長い文（1階の古い祈り場の覚え書きなど）は、下の知らせ（アクションバー。「コネクション +5」など）と
+        // HP・MP の帯にかからないよう、上へずらす（2行までは、ほぼ今までの所）
         int bottom = y - 2 + (lines.size() - 1) * lineH + Math.round(font.lineHeight * scale);
-        int limit = height - 58;
+        int limit = height - 72;
         if (bottom > limit) {
             y = Math.max(30, y - (bottom - limit));
         }

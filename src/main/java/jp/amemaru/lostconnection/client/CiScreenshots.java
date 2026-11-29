@@ -604,18 +604,20 @@ public final class CiScreenshots {
             {"cmd", null, "215", "amemaru admin debug vitals @a 100 100"},
             // 西の丘の台地：群れの長の角の構え（崩せる構え。高い鈴の音・光る角・前に帯）と、台地の立石。群れの長を出る所に出し
             // （湧くのを待たない。前は近くにいなくて構えなかった）、台地の東の立石の上から見下ろす（背の高い草に帯が隠れないように）
-            {"cmd", null, "10", "execute in amemaru:tower positioned {f1:56.5,28,220.5} run amemaru admin enemy spawn amemaru:tsunomofu_alpha"},
+            // （CI のコマンドはサーバーから送るので、構えさせるコマンドは自分の所から：execute as @p at @p）
             {"cmd", null, "30", "execute in amemaru:tower run tp @p {f1:66.5,31.1,213.5} 55 18"},
-            {"cmd", null, "6", "amemaru admin route 1 stance"},
-            {"snap", null, "6", "p8r_f1_alpha_stance"},
+            {"cmd", null, "4", "execute in amemaru:tower positioned {f1:56.5,28,220.5} run amemaru admin enemy spawn amemaru:tsunomofu_alpha"},
+            {"cmd", null, "8", "execute as @p at @p run amemaru admin route 1 stance"},
+            {"snap", null, "0", "p8r_f1_alpha_stance"},
             {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
             // できごと：はぐれたツノモフの子（ツノモフの柵のそば）・光を帯びた狼（柵のそばの野）
             {"cmd", null, "10", "execute in amemaru:tower run tp @p {f1:190.5,12,261.5} -90 10"},
             {"cmd", null, "20", "execute in amemaru:tower positioned {f1:194.5,13,261.5} run amemaru admin route 1 summon lost_kid"},
             {"snap", null, "0", "p8r_f1_kid"},
-            // 光を帯びた狼は、柵のそばの開けた野で（林の口では木の葉に隠れて写らなかった。出るとすぐ巣の方へ走りだす）
-            {"cmd", null, "10", "execute in amemaru:tower run tp @p {f1:190.5,12,261.5} -40 8"},
-            {"cmd", null, "5", "execute in amemaru:tower positioned {f1:196.5,12,268.5} run amemaru admin route 1 summon glow_wolf"},
+            // 光を帯びた狼は、柵のそばの開けた野で（林の口では木の葉に隠れて写らなかった。出るとすぐ巣の方へ走りだす）。
+            // 野の背の高い草に隠れないよう、出したすぐあとに少し高い所から見下ろして撮る（落ちきる前に撮る）
+            {"cmd", null, "2", "execute in amemaru:tower positioned {f1:196.5,12,268.5} run amemaru admin route 1 summon glow_wolf"},
+            {"cmd", null, "1", "execute in amemaru:tower run tp @p {f1:191.5,17,263.5} -45 40"},
             {"snap", null, "0", "p8r_f1_wolf"},
             {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
             // 11月25日：部屋に入ると戦いが始まる → はじまり（上下の黒い帯と、ボスの名前・階の名前）が出たら撮る

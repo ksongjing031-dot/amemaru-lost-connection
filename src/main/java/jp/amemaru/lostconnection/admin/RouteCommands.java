@@ -53,7 +53,9 @@ public final class RouteCommands {
         for (jp.amemaru.lostconnection.enemy.Tsunomofu mob : level.getEntitiesOfClass(jp.amemaru.lostconnection.enemy.Tsunomofu.class,
                 new net.minecraft.world.phys.AABB(at, at).inflate(32.0))) {
             double distance = mob.distanceToSqr(at);
-            if (mob.isAlive() && mob.def() != null && mob.def().skills().containsKey("horn_stance") && distance < bestDistance) {
+            // 構えの途中・よろめいている群れの長は飛ばす（ほかに構えられる群れの長がいれば、そちら）
+            if (mob.isAlive() && mob.def() != null && mob.def().skills().containsKey("horn_stance") && !mob.hornStancing() && !mob.staggered()
+                    && distance < bestDistance) {
                 best = mob;
                 bestDistance = distance;
             }
