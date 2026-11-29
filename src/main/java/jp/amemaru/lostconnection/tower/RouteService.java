@@ -29,6 +29,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nullable;
@@ -52,6 +55,7 @@ import java.util.UUID;
  *   <li>救助と追跡のできごと：今日の場所に、人が近づいたら出す。柵に着いた・巣に着く前に倒したら、ごほうび（人ごとに1日1回）</li>
  * </ul>
  */
+@Mod.EventBusSubscriber(modid = AmemaruMod.MOD_ID)
 public final class RouteService {
     /** 連れている子から、この距離より離れると、子ははぐれる。 */
     public static final double LOSE_DISTANCE = 24.0;
@@ -241,6 +245,18 @@ public final class RouteService {
         TABLET_SEEN.remove(player);
         RESTING.remove(player);
         HIDING.remove(player);
+    }
+
+    /**
+     * サーバーが止まったら、覚えていることを全部消す。1人用で別のワールドを開いたとき、前のワールドのできごと
+     * （出し直すまでの時間・その日の場所）を持ちこまない（ゲームの時間はワールドごとに違うので、持ちこむと何時間も出なくなる）。
+     */
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        RESTING.clear();
+        HIDING.clear();
+        TABLET_SEEN.clear();
+        EVENTS.clear();
     }
 
     // ================================================================ 救助のできごと
