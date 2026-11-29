@@ -1760,11 +1760,11 @@ public class Veldhorn extends AmemaruBoss {
         return state.is(Blocks.MOSSY_STONE_BRICKS) || state.is(Blocks.MOSSY_COBBLESTONE) || state.is(Blocks.MOSS_CARPET);
     }
 
-    /** 前に戻しそこねた立石（サーバーが戦いの途中で止まったなど）を片づける。 */
+    /** 前に戻しそこねた立石（サーバーが戦いの途中で止まったなど）を片づける。上から（下から消すと、苔のじゅうたんが落ちて品物になる）。 */
     private static void clearLeftover(ServerLevel level, BlockPos base) {
-        for (int dx = 0; dx <= 1; dx++) {
-            for (int dz = 0; dz <= 1; dz++) {
-                for (int layer = 0; layer <= 3; layer++) {
+        for (int layer = 3; layer >= 0; layer--) {
+            for (int dx = 0; dx <= 1; dx++) {
+                for (int dz = 0; dz <= 1; dz++) {
                     BlockPos pos = base.offset(dx, layer, dz);
                     if (level.isLoaded(pos) && ours(level.getBlockState(pos))) {
                         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
