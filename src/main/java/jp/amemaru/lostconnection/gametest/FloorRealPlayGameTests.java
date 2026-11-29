@@ -201,6 +201,9 @@ public final class FloorRealPlayGameTests {
                 });
         chests(helper, seq, tower, def, player, data);
         waypoints(helper, seq, tower, def, player);
+        if (floor == 1) {
+            veldhornArena(helper, seq, tower, def);
+        }
         switch (floor) {
             case 1, 5 -> pillarsAndSwitches(helper, seq, tower, def, player, data);
             case 2 -> lostWoods(helper, seq, tower, def, player);
@@ -1002,6 +1005,66 @@ public final class FloorRealPlayGameTests {
         BlockState state = tower.getBlockState(def.world(portrait.pos()));
         return state.getBlock() instanceof jp.amemaru.lostconnection.tower.castle.CastleBlocks.Portrait
                 && state.getValue(jp.amemaru.lostconnection.tower.castle.CastleBlocks.RESTORED);
+    }
+
+    // ---------------------------------------------------------------- 1階のボスの広間（11月30日）
+
+    /**
+     * 11月30日：1階のボスの広間の床に、苔むした立石（4・5・6本）を立てて戻す。突進で1本だけ砕ける。大地裂きの光る裂け目を
+     * 走らせて戻す（実際の広間の床で。ボスの技の当たり方は {@link VeldhornGameTests}）。
+     */
+    private static void veldhornArena(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def) {
+        seq.thenExecute(() -> {
+            FloorDef.BossRoomDef room = def.bossRoom();
+            check(helper, room != null, "1階にボスの部屋がありません");
+            Vec3 center = def.world(room.arenaCenter());
+            jp.amemaru.lostconnection.enemy.boss.Veldhorn boss = jp.amemaru.lostconnection.core.registry.ModEntities.VELDHORN.get()
+                    .create(tower);
+            check(helper, boss != null, "ヴェルドホーンを作れません");
+            boss.moveTo(center.x, center.y, center.z, 0.0F, 0.0F);
+            tower.addFreshEntity(boss);
+            try {
+                for (int n = 4; n <= 6; n++) {
+                    int placed = boss.placeStones(tower, center, n);
+                    check(helper, placed == n, n + "本の立石のうち、" + placed + "本しか立ちません（広間の床か上に何かある）");
+                    List<BlockPos> cells = new ArrayList<>();
+                    for (jp.amemaru.lostconnection.enemy.boss.Veldhorn.Stone stone : boss.stones()) {
+                        check(helper, stone.cells().size() >= 14, "立石のブロックが足りません：" + stone.cells().size() + " " + stone.base());
+                        BlockPos floor = stone.base().below();
+                        check(helper, !tower.getBlockState(floor).isAir(), "立石の下が床ではありません " + floor);
+                        cells.addAll(stone.cells());
+                    }
+                    boss.restoreArena(tower);
+                    for (BlockPos pos : cells) {
+                        check(helper, tower.getBlockState(pos).isAir(), "戻したのに、立石のブロックが残っています " + pos);
+                    }
+                }
+                boss.placeStones(tower, center, 4);
+                jp.amemaru.lostconnection.enemy.boss.Veldhorn.Stone first = boss.stones().get(0);
+                List<BlockPos> firstCells = first.cells();
+                check(helper, boss.breakStoneNear(first.center(), 1.0) && boss.stones().size() == 3, "突進を当てた立石が砕けません");
+                for (BlockPos pos : firstCells) {
+                    check(helper, tower.getBlockState(pos).isAir(), "砕けた立石のブロックが残っています " + pos);
+                }
+                // 大地裂き：光る裂け目（床のブロックを変える）を走らせ、戻す
+                java.util.Map<BlockPos, BlockState> before = new java.util.HashMap<>();
+                for (int dx = -24; dx <= 24; dx++) {
+                    for (int dz = -24; dz <= 24; dz++) {
+                        BlockPos pos = BlockPos.containing(center.x + dx, center.y - 1.0, center.z + dz);
+                        before.put(pos, tower.getBlockState(pos));
+                    }
+                }
+                boss.splitGroundForTest();
+                check(helper, boss.crackCount() >= 20, "光る裂け目が短すぎます：" + boss.crackCount());
+                boss.restoreArena(tower);
+                check(helper, boss.crackCount() == 0 && boss.stones().isEmpty(), "戻したのに、裂け目か立石が残っています");
+                for (java.util.Map.Entry<BlockPos, BlockState> entry : before.entrySet()) {
+                    check(helper, tower.getBlockState(entry.getKey()) == entry.getValue(), "裂け目を戻しても、床が元に戻りません " + entry.getKey());
+                }
+            } finally {
+                boss.discard();
+            }
+        });
     }
 
     // ---------------------------------------------------------------- 封印

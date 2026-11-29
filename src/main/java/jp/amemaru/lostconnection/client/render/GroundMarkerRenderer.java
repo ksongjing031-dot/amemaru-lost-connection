@@ -27,7 +27,12 @@ public class GroundMarkerRenderer extends EntityRenderer<GroundMarker> {
         // 11月28日：大技の広い赤（下）と、逃げこむ金の円（上）が重なってちらつかないように、金を少し上に描く
         double lift = marker.kind() == GroundMarker.KIND_SAFE ? 0.11 : marker.kind() == GroundMarker.KIND_FIELD ? 0.05 : 0.07;
         poseStack.translate(0.0, lift + TelegraphDraw.waterLift(marker), 0.0);
-        if (marker.kind() == GroundMarker.KIND_FIELD) {
+        if (marker.kind() == GroundMarker.KIND_LANE) {
+            // 11月30日：まっすぐな帯（1階のボスの群れ走り）。置いた所から向きへ、明るい線が奥へ進む
+            poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-marker.laneYaw()));
+            TelegraphDraw.band(TelegraphDraw.consumer(buffer), poseStack, marker.radius() * 2.0F, marker.length(), progress,
+                    TelegraphDraw.alpha(progress, age));
+        } else if (marker.kind() == GroundMarker.KIND_FIELD) {
             // 11月28日：部屋のほぼ全体が打たれる（ボスの大技）。うすく広く塗り、外から内へ輪が寄ってくる
             int alpha = TelegraphDraw.alpha(progress, age);
             TelegraphDraw.field(TelegraphDraw.consumer(buffer), poseStack, marker.radius(), progress, age, alpha);

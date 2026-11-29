@@ -34,6 +34,32 @@ public final class TempBlocks {
         return true;
     }
 
+    /**
+     * 床のブロックを、少しの間だけ別のブロックにする（11月30日：1階のボスの「大地裂き」の光る裂け目）。空気・水・液体・
+     * ブロックエンティティのあるブロック（仕掛け・封印・宝箱）は変えない。変えたら true。{@link #restore} で戻る。
+     */
+    public boolean replace(ServerLevel level, BlockPos pos, BlockState state) {
+        if (!level.isLoaded(pos)) {
+            return false;
+        }
+        BlockState before = level.getBlockState(pos);
+        if (before.isAir() || !before.getFluidState().isEmpty() || before.hasBlockEntity() || before == state) {
+            return false;
+        }
+        placed.add(new Placed(pos.immutable(), before));
+        level.setBlock(pos, state, 3);
+        return true;
+    }
+
+    /** 置いた所（自動テスト）。 */
+    public List<BlockPos> positions() {
+        List<BlockPos> list = new ArrayList<>();
+        for (Placed p : placed) {
+            list.add(p.pos());
+        }
+        return list;
+    }
+
     /** 置いたブロックを、前のブロックに戻す（崩れる粒を出す）。 */
     public void restore(ServerLevel level) {
         for (int i = placed.size() - 1; i >= 0; i--) {

@@ -1,0 +1,35 @@
+{
+  "_comment": "鈴つきの若い長（11月30日。ゲーム体験の改善の1階のボス【提案】）。草原の主ヴェルドホーンが第2段階のはじめに呼ぶ群れに混ざる、首に鈴をさげた若い長。見た目はツノモフ（大きさ1.4倍）。生きていて主のそば（veldhorn.json の call.guard_radius）にいる間、主に「毛皮の守り」（受けるダメージ call.guard 倍）。先に倒すか、ナイトの呼び声で引き離す。enemy/boss/Veldhorn.java が出す。図鑑には出さない。数値は【補完】",
+  "name": "鈴つきの若い長",
+  "model": "amemaru:tsunomofu",
+  "floor": 1,
+  "level": 8,
+  "description": "首に古い鈴をさげた、群れの若い長。鈴が鳴るたび、草原の主の毛皮がこわばって固くなる。主のそばから離れると、鈴の音は届かない。",
+  "stats": {
+    "hp": 1800,
+    "attack": 40,
+    "defense": 8,
+    "move_speed": 0.25,
+    "follow_range": 24,
+    "aggro_range": 12
+  },
+  "exp": 40,
+  "skills": {
+    "headbutt": {
+      "power": 1.2,
+      "windup": 0.7,
+      "cooldown": 2.2,
+      "range": 3.0,
+      "angle": 110
+    }
+  },
+  "behavior": {
+    "herd_radius": 16,
+    "scale": 1.4
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/tsunomofu",
+    "rare": []
+  },
+  "bestiary": false
+}
