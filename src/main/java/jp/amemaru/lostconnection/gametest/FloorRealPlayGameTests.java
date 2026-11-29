@@ -1061,8 +1061,37 @@ public final class FloorRealPlayGameTests {
                 for (java.util.Map.Entry<BlockPos, BlockState> entry : before.entrySet()) {
                     check(helper, tower.getBlockState(entry.getKey()) == entry.getValue(), "裂け目を戻しても、床が元に戻りません " + entry.getKey());
                 }
-            } finally {
+                // 11月30日（見直し）：ボスが戻さずに消えても（区画が閉じた・サーバーが止まった）、塔の記録から前のブロックに戻る
+                net.minecraft.server.MinecraftServer server = tower.getServer();
+                int kept = jp.amemaru.lostconnection.enemy.boss.TempBlocks.remembered(server);
+                check(helper, kept == 0, "戻したのに、塔の記録にブロックが残っています：" + kept);
+                boss.placeStones(tower, center, 4);
+                List<BlockPos> leftStones = new ArrayList<>();
+                for (jp.amemaru.lostconnection.enemy.boss.Veldhorn.Stone stone : boss.stones()) {
+                    leftStones.addAll(stone.cells());
+                }
+                boss.splitGroundForTest();
+                int changed = leftStones.size() + boss.crackCount();
+                check(helper, jp.amemaru.lostconnection.enemy.boss.TempBlocks.remembered(server) == changed,
+                        "立石と裂け目のブロックを、塔の記録に覚えていません：" + jp.amemaru.lostconnection.enemy.boss.TempBlocks.remembered(server)
+                                + "／" + changed);
+                check(helper, jp.amemaru.lostconnection.enemy.boss.TempBlocks.sweep(tower) == 0,
+                        "ボスがいるのに、立石か裂け目を戻しました");
+                boss.dropArenaForTest();
                 boss.discard();
+                int swept = jp.amemaru.lostconnection.enemy.boss.TempBlocks.sweep(tower);
+                check(helper, swept == changed, "ボスが消えたあと、残った立石と裂け目を戻せません：" + swept + "／" + changed);
+                check(helper, jp.amemaru.lostconnection.enemy.boss.TempBlocks.remembered(server) == 0, "戻したのに、塔の記録が残っています");
+                for (BlockPos pos : leftStones) {
+                    check(helper, tower.getBlockState(pos).isAir(), "ボスが消えたあと、立石のブロックが残っています " + pos);
+                }
+                for (java.util.Map.Entry<BlockPos, BlockState> entry : before.entrySet()) {
+                    check(helper, tower.getBlockState(entry.getKey()) == entry.getValue(), "ボスが消えたあと、床が元に戻りません " + entry.getKey());
+                }
+            } finally {
+                if (!boss.isRemoved()) {
+                    boss.discard();
+                }
             }
         });
     }

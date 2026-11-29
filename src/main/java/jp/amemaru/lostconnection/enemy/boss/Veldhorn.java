@@ -147,11 +147,13 @@ public class Veldhorn extends AmemaruBoss {
     public static final class Stone {
         private final BlockPos base;
         private final Vec3 center;
-        private final TempBlocks blocks = new TempBlocks();
+        private final TempBlocks blocks;
 
-        Stone(BlockPos base) {
+        Stone(BlockPos base, @Nullable net.minecraft.world.entity.Entity owner) {
             this.base = base.immutable();
             this.center = new Vec3(base.getX() + 1.0, base.getY(), base.getZ() + 1.0);
+            // 持ち主つき：ボスが戻さずに消えても（区画が閉じた・サーバーが止まった）、塔の記録から戻る（TempBlocks#sweep）
+            this.blocks = new TempBlocks(owner);
         }
 
         /** 立石の真ん中（足もとの高さ）。 */
@@ -199,7 +201,7 @@ public class Veldhorn extends AmemaruBoss {
     private int sweepTicks;
     private static final int SWEEP_TICKS = 20;
     /** 光る裂け目（大地裂き）：変えた床と、その上にいる人を打つまで */
-    private final TempBlocks cracks = new TempBlocks();
+    private final TempBlocks cracks = new TempBlocks(this);
     private final Set<BlockPos> crackCells = new HashSet<>();
     private final Map<UUID, Long> crackWarned = new HashMap<>();
 
@@ -1727,7 +1729,7 @@ public class Veldhorn extends AmemaruBoss {
             }
         }
         for (double angle : stoneAngles(count)) {
-            Stone stone = new Stone(stoneBase(center, radius, angle));
+            Stone stone = new Stone(stoneBase(center, radius, angle), this);
             if (raise(level, stone)) {
                 stones.add(stone);
             }
@@ -1967,6 +1969,19 @@ public class Veldhorn extends AmemaruBoss {
         if (level() instanceof ServerLevel level) {
             splitGround(level, earthRoarSkill());
         }
+    }
+
+    /**
+     * 自動テスト：立石と裂け目を、戻さずに忘れる（区画が閉じて、ボスが戻さずに消えたときの再現。そのあとは
+     * {@link TempBlocks#sweep} が塔の記録から戻す）。
+     */
+    public void dropArenaForTest() {
+        for (Stone stone : stones) {
+            stone.blocks.abandonForTest();
+        }
+        stones.clear();
+        cracks.abandonForTest();
+        crackCells.clear();
     }
 
     /** 立石と裂け目を戻す（戦いをはじめからにした・倒れた・消えた）。 */
