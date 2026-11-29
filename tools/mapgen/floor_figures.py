@@ -137,6 +137,25 @@ def render_all(f, data, out, only=None):
     views.append(("rift", (90, 0, 180, 176, 40, 290), (170, 30, 196), (126, 6, 236)))
     views.append(("rift_floor", (90, 0, 180, 176, 40, 290), (138, 8, 244), (124, 12, 222)))
     views.append(("maze", (218, 4, 300, 292, 40, 362), (292, 30, 304), (250, 12, 332)))
+    # 11月30日：1階の道中（東の岩場と切り通し・川べりの回り道・道標のたき火・丘の立石・古い祈り場・ツノモフの柵・狼の巣穴）
+    views.append(("ridge", (196, 0, 140, 300, 46, 240), (206, 30, 214), (252, 14, 186)))
+    views.append(("cut", (196, 0, 140, 300, 46, 240), (221, 13, 182), (262, 12, 191)))
+    views.append(("river_path", (196, 0, 196, 340, 46, 270), (214, 22, 236), (276, 10, 246)))
+    views.append(("rest_spot", (164, 6, 80, 222, 40, 124), (190, 21, 113), (190, 15, 96)))
+    views.append(("hill_stones", (30, 10, 196, 96, 46, 250), (60, 36, 200), (58, 28, 218)))
+    views.append(("pen", (180, 4, 240, 222, 36, 282), (190, 20, 250), (201, 12, 261)))
+    views.append(("den", (44, 4, 38, 96, 44, 84), (80, 24, 72), (66, 14, 56)))
+    if getattr(f, "prayer", None):
+        rx, rz = f.prayer
+        cy = f.cave_floor
+        views.append(("prayer_room", (rx - 16, cy - 4, rz - 16, rx + 16, cy + 12, rz + 16), (rx + 1.6, cy + 2.4, rz + 1.2),
+                      (rx - 2, cy + 1.5, rz - 2)))
+        # 洞の真ん中から、つるに隠れた通路の口を見る
+        import math as _m
+        ccx, ccz = 62.5 + _m.cos(_m.radians(12.0)) * 6.0, 228.5 + _m.sin(_m.radians(12.0)) * 6.0
+        ux, uz = _m.cos(_m.radians(215.0)), _m.sin(_m.radians(215.0))
+        views.append(("prayer_entry", (rx - 8, cy - 4, rz - 8, rx + 24, cy + 12, rz + 24), (ccx - ux * 1.5, cy + 1.7, ccz - uz * 1.5),
+                      (ccx + ux * 6.0, cy + 2.0, ccz + uz * 6.0)))
     for name, (x0, y0, z0, x1, y1, z1), eye, target in views:
         if only and name not in only:
             continue

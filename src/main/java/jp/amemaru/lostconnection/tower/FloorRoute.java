@@ -1,0 +1,165 @@
+package jp.amemaru.lostconnection.tower;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import jp.amemaru.lostconnection.core.data.DefinitionException;
+import jp.amemaru.lostconnection.core.data.Json;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.AABB;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+/**
+ * 道中の仕組み（11月30日のご指示「ゲーム体験改善・冒険システム・戦闘システム再設計」の追加指示書 4章「冒険と探索」。
+ * 改善計画 Stage B-2・B-6【提案】）。どれも無くてよい（今は1階だけが使う。ほかの階は今のまま）。座標は {@link FloorDef} と同じく、
+ * 階の (0, 0, 0) から。
+ *
+ * <ul>
+ *   <li>{@code hide_in_grass}：背の高い草むら（tall_grass・large_fern）の中にいる人に、敵が自分から気づく距離の倍率
+ *       （1.0 なら変わらない）。叩かれたとき・仲間を呼ばれたときは、今までどおり気づく</li>
+ *   <li>{@code rest_spots}：休み処（1階の「道標のたき火」）。{@code radius} の中では、打たれてから {@link #REST_QUIET_SECONDS} 秒で
+ *       戦いの外の回復が始まり（ふつうは8秒）、回復が {@link #REST_REGEN} 倍になり、悪い状態（毒・鈍足など）がほどける</li>
+ *   <li>{@code tablets}：2つ目からの石板（近づくと一度だけ、右クリックで何度でも読める。同じ階・同じ名前の古代記録を記録帳に残す。
+ *       1つ目は今までどおり {@code tablet}）</li>
+ *   <li>{@code rescues}：救助のできごと（はぐれたツノモフの子を、柵 {@code pen} まで連れ帰る）。どこに出るか（{@code spots}）は
+ *       進行日で決まる（同じ日は誰にも同じ）。ごほうびは人ごとに1日1回</li>
+ *   <li>{@code chases}：追跡のできごと（光を帯びた狼が、人に気づくと巣 {@code den} へ逃げる。巣に着く前に倒すと、おまけ）。
+ *       出る所は進行日で決まる。ごほうびは人ごとに1日1回</li>
+ * </ul>
+ */
+public record FloorRoute(double hideInGrass, List<RestSpot> restSpots, List<FloorDef.Tablet> tablets, List<Rescue> rescues,
+                         List<Chase> chases) {
+    /** 休み処：打たれてから、この秒で戦いの外の回復が始まる（ふつうは config の outOfCombatSeconds＝8秒）。 */
+    public static final int REST_QUIET_SECONDS = 3;
+    /** 休み処：戦いの外の回復の倍率。 */
+    public static final double REST_REGEN = 2.0;
+
+    public static final FloorRoute NONE = new FloorRoute(1.0, List.of(), List.of(), List.of(), List.of());
+
+    /** 休み処。 */
+    public record RestSpot(String id, String name, BlockPos pos, double radius) {
+    }
+
+    /** できごとのごほうびの品。 */
+    public record Reward(ResourceLocation item, int count) {
+    }
+
+    /**
+     * 救助のできごと。{@code enemy} の種類で {@code variant} の定義の子が、今日の {@code spots} の1つに出る（人が {@code activation}
+     * より近づいたとき）。右クリックするとついてきて、柵 {@code pen} の中に入ると、連れてきた人とそばの仲間にごほうび。
+     * {@code hint}：ついてき始めたときに出す、柵のある方の手がかり。
+     */
+    public record Rescue(String id, String name, ResourceLocation enemy, ResourceLocation variant, List<BlockPos> spots, AABB pen,
+                         double activation, int respawnSeconds, int exp, List<Reward> items, String hint, String clue) {
+    }
+
+    /**
+     * 追跡のできごと。{@code enemy} の種類で {@code variant} の定義の狼が、今日の {@code spots} の1つに出る（人が {@code activation}
+     * より近づいたとき）。人が {@code notice} より近づくと、巣 {@code den} へ逃げる（ときどき息を切らして止まる）。巣に着くと消え、
+     * {@code respawn_seconds} 秒のあとにまた出る。巣に着く前に倒すと、倒した人とそばの仲間におまけ。
+     */
+    public record Chase(String id, String name, ResourceLocation enemy, ResourceLocation variant, List<BlockPos> spots, BlockPos den,
+                        double activation, double notice, int respawnSeconds, int exp, List<Reward> items) {
+    }
+
+    public boolean active() {
+        return hideInGrass < 1.0 || !restSpots.isEmpty() || !tablets.isEmpty() || !rescues.isEmpty() || !chases.isEmpty();
+    }
+
+    /** 進行日で選ぶ（同じ日・同じ階・同じ名前なら、いつでも誰にも同じ）。{@code size} が 0 なら 0。 */
+    public static int dayIndex(int day, int floor, String id, int size) {
+        if (size <= 1) {
+            return 0;
+        }
+        long seed = day * 1_000_003L + floor * 7_919L + id.hashCode() * 31L;
+        return new Random(seed).nextInt(size);
+    }
+
+    /** 今日の救助の場所。 */
+    public static BlockPos spotFor(Rescue rescue, int day, int floor) {
+        return rescue.spots().get(dayIndex(day, floor, rescue.id(), rescue.spots().size()));
+    }
+
+    /** 今日の追跡の場所。 */
+    public static BlockPos spotFor(Chase chase, int day, int floor) {
+        return chase.spots().get(dayIndex(day, floor, chase.id(), chase.spots().size()));
+    }
+
+    public static FloorRoute parse(JsonObject floorJson) {
+        JsonObject json = Json.optionalObject(floorJson, "route");
+        if (json == null) {
+            return NONE;
+        }
+        double hide = Json.optionalDouble(json, "hide_in_grass", 1.0, 0.1, 1.0);
+        List<RestSpot> rests = new ArrayList<>();
+        JsonArray restArray = Json.optionalArray(json, "rest_spots");
+        for (int i = 0; i < restArray.size(); i++) {
+            JsonObject r = Json.asObject(restArray.get(i), "rest_spots");
+            rests.add(new RestSpot(Json.string(r, "id"), Json.string(r, "name"), FloorDef.blockPos(Json.array(r, "pos"), "rest_spots.pos"),
+                    Json.optionalDouble(r, "radius", 5.0, 1.0, 32.0)));
+        }
+        List<FloorDef.Tablet> tablets = new ArrayList<>();
+        JsonArray tabletArray = Json.optionalArray(json, "tablets");
+        for (int i = 0; i < tabletArray.size(); i++) {
+            JsonObject t = Json.asObject(tabletArray.get(i), "tablets");
+            tablets.add(new FloorDef.Tablet(FloorDef.blockPos(Json.array(t, "pos"), "tablets.pos"), Json.string(t, "title"),
+                    Json.string(t, "text")));
+        }
+        List<Rescue> rescues = new ArrayList<>();
+        JsonArray rescueArray = Json.optionalArray(json, "rescues");
+        for (int i = 0; i < rescueArray.size(); i++) {
+            JsonObject r = Json.asObject(rescueArray.get(i), "rescues");
+            rescues.add(new Rescue(Json.string(r, "id"), Json.string(r, "name"), Json.id(r, "enemy"), Json.id(r, "variant"),
+                    spots(r, "rescues"), box(Json.array(r, "pen"), "rescues.pen"), Json.optionalDouble(r, "activation", 40.0, 8.0, 256.0),
+                    Json.optionalInt(r, "respawn_seconds", 180, 5, 86_400), Json.optionalInt(r, "exp", 0, 0, 1_000_000),
+                    rewards(r, "rescues"), Json.optionalString(r, "hint", ""), Json.optionalString(r, "clue", "")));
+        }
+        List<Chase> chases = new ArrayList<>();
+        JsonArray chaseArray = Json.optionalArray(json, "chases");
+        for (int i = 0; i < chaseArray.size(); i++) {
+            JsonObject c = Json.asObject(chaseArray.get(i), "chases");
+            chases.add(new Chase(Json.string(c, "id"), Json.string(c, "name"), Json.id(c, "enemy"), Json.id(c, "variant"),
+                    spots(c, "chases"), FloorDef.blockPos(Json.array(c, "den"), "chases.den"),
+                    Json.optionalDouble(c, "activation", 40.0, 8.0, 256.0), Json.optionalDouble(c, "notice", 14.0, 2.0, 64.0),
+                    Json.optionalInt(c, "respawn_seconds", 240, 5, 86_400), Json.optionalInt(c, "exp", 0, 0, 1_000_000), rewards(c, "chases")));
+        }
+        return new FloorRoute(hide, List.copyOf(rests), List.copyOf(tablets), List.copyOf(rescues), List.copyOf(chases));
+    }
+
+    private static List<BlockPos> spots(JsonObject json, String name) {
+        List<BlockPos> list = new ArrayList<>();
+        JsonArray array = Json.array(json, "spots");
+        for (int i = 0; i < array.size(); i++) {
+            list.add(FloorDef.blockPos(array.get(i).getAsJsonArray(), name + ".spots"));
+        }
+        if (list.isEmpty()) {
+            throw new DefinitionException("「" + name + ".spots」が空です（できごとの出る所を1つ以上）");
+        }
+        return List.copyOf(list);
+    }
+
+    private static List<Reward> rewards(JsonObject json, String name) {
+        List<Reward> list = new ArrayList<>();
+        JsonArray array = Json.optionalArray(json, "items");
+        for (int i = 0; i < array.size(); i++) {
+            JsonObject item = Json.asObject(array.get(i), name + ".items");
+            list.add(new Reward(Json.id(item, "item"), Json.optionalInt(item, "count", 1, 1, 64)));
+        }
+        return List.copyOf(list);
+    }
+
+    private static AABB box(JsonArray array, String name) {
+        if (array.size() != 6) {
+            throw new DefinitionException("「" + name + "」は [x0, y0, z0, x1, y1, z1] の6つの数にしてください");
+        }
+        double[] v = new double[6];
+        for (int i = 0; i < 6; i++) {
+            v[i] = Json.asNumber(array.get(i), name);
+        }
+        return new AABB(Math.min(v[0], v[3]), Math.min(v[1], v[4]), Math.min(v[2], v[5]),
+                Math.max(v[0], v[3]) + 1, Math.max(v[1], v[4]) + 1, Math.max(v[2], v[5]) + 1);
+    }
+}

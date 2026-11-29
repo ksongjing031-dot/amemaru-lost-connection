@@ -93,9 +93,13 @@ public final class VitalsService {
     /** 1秒ごとの自然回復。 */
     private static void regenerate(ServerPlayer player, PlayerData data) {
         long now = player.level().getGameTime();
-        boolean inCombat = now - data.getLastCombatTick() < ServerConfig.OUT_OF_COMBAT_SECONDS.get() * 20L;
-        double hpRate = inCombat ? ServerConfig.HP_REGEN_IN_COMBAT.get() : ServerConfig.HP_REGEN_OUT_OF_COMBAT.get();
-        double mpRate = inCombat ? ServerConfig.MP_REGEN_IN_COMBAT.get() : ServerConfig.MP_REGEN_OUT_OF_COMBAT.get();
+        // 11月30日：休み処（1階の道標のたき火）では、戦いの外の回復がすぐに始まり（3秒）、2倍になる
+        boolean resting = jp.amemaru.lostconnection.tower.RouteService.isResting(player);
+        long quiet = jp.amemaru.lostconnection.tower.RouteService.quietTicksNeeded(resting, ServerConfig.OUT_OF_COMBAT_SECONDS.get() * 20L);
+        boolean inCombat = now - data.getLastCombatTick() < quiet;
+        double rest = jp.amemaru.lostconnection.tower.RouteService.regenMultiplier(resting, inCombat);
+        double hpRate = (inCombat ? ServerConfig.HP_REGEN_IN_COMBAT.get() : ServerConfig.HP_REGEN_OUT_OF_COMBAT.get()) * rest;
+        double mpRate = (inCombat ? ServerConfig.MP_REGEN_IN_COMBAT.get() : ServerConfig.MP_REGEN_OUT_OF_COMBAT.get()) * rest;
 
         double maxHp = data.getStats().maxHp();
         double maxMp = data.getStats().maxMp();

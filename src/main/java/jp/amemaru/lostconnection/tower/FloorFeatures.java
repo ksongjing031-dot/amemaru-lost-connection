@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * Phase 8 で足した、階の仕組み（11月23日の決定「ダンジョンは一層上がるたびに広く、複雑に、難しく」と「後半はかなりの時間が
- * かかってもよい」から）。どれも無くてよい（1階は使わない）。座標は {@link FloorDef} と同じく、階の (0, 0, 0) から。
+ * かかってもよい」から）。どれも無くてよい（1階は route だけを使う）。座標は {@link FloorDef} と同じく、階の (0, 0, 0) から。
  *
  * <ul>
  *   <li>{@code environment}：霧の近さと遠さ・色（{@code fog}：[始まり, 終わり]、{@code fog_color}："#RRGGBB"）</li>
@@ -53,6 +53,8 @@ import java.util.List;
  *       {@code queen}（札はない。最後の組のあと、{@code area} の中で {@code names} のどれかをチャットで言うと、{@code door} が
  *       {@code open_seconds} 秒開く。内がわの留め金 {@code latch}）。封印の条件 {@code lineage}：肖像画がすべて戻った（みんな。
  *       その日のうち）。働きは {@code tower.castle.LineageService}</li>
+ *   <li>{@code route}：道中の仕組み（11月30日。草むら・休み処・2つ目からの石板・救助と追跡のできごと）。{@link FloorRoute}・
+ *       働きは {@link RouteService}</li>
  * </ul>
  */
 public record FloorFeatures(@Nullable Environment environment, List<LostWoods> lostWoods, List<Waypoint> waypoints,
@@ -60,12 +62,13 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                             List<Floodgate> floodgates, List<WaterSection> waterSections, List<Mural> murals, List<Song> songs,
                             List<Relic> relics, java.util.Map<String, List<BlockPos>> bossMarks, int abyssY,
                             List<Hearth> hearths, List<MemoryStatue> memoryStatues, List<LightMaze> lightMazes,
-                            @Nullable Passphrase passphrase, List<BellGroup> bells, @Nullable Lake lake, @Nullable Lineage lineage) {
+                            @Nullable Passphrase passphrase, List<BellGroup> bells, @Nullable Lake lake, @Nullable Lineage lineage,
+                            FloorRoute route) {
     /** 奈落のない階の {@link #abyssY}。 */
     public static final int NO_ABYSS = Integer.MIN_VALUE;
     public static final FloorFeatures NONE = new FloorFeatures(null, List.of(), List.of(), null, "pillars", List.of(), List.of(),
             List.of(), List.of(), List.of(), List.of(), java.util.Map.<String, List<BlockPos>>of(), NO_ABYSS, List.of(), List.of(),
-            List.of(), null, List.of(), null, null);
+            List.of(), null, List.of(), null, null, FloorRoute.NONE);
     /** 11月25日（6階）：記憶の氷像がすべて溶けた（みんなで同じ。その日のうち）。 */
     public static final String SEAL_STATUES = "statues";
     /** 11月25日（7階）：光の迷路をすべて解いた（みんなで同じ。その日のうち）。 */
@@ -676,7 +679,8 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
         }
         return new FloorFeatures(env, List.copyOf(woods), List.copyOf(waypoints), travel, seal, List.copyOf(zones), List.copyOf(gates),
                 List.copyOf(sections), List.copyOf(murals), List.copyOf(songs), List.copyOf(relics), java.util.Map.copyOf(marks), abyss,
-                List.copyOf(hearths), List.copyOf(statues), List.copyOf(mazes), passphrase, List.copyOf(bellGroups), lake, lineage);
+                List.copyOf(hearths), List.copyOf(statues), List.copyOf(mazes), passphrase, List.copyOf(bellGroups), lake, lineage,
+                FloorRoute.parse(json));
     }
 
     /** 王家の系譜（9階）を読む（なければ null）。 */

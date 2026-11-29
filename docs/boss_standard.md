@@ -59,7 +59,7 @@
 
 どの答えも、その職業だけのものにしません。「誰でもできる答え」と「その職業なら早く・安全にできる答え」の2つを用意します。
 
-### 崩せる構え（`AmemaruBoss`）
+### 崩せる構え（`AmemaruMob`。ボスと中ボス）
 
 大きな技の溜めの間、高い鈴の音で「崩せる」と知らせます。その間に、よろめき（ナイトの盾撃・突進斬り・受け流しの反撃、
 モンクの掌打・背当て・崩拳など、今ある技の「よろめき」）を当てるか、決まった量を削ると、技が止まります。
@@ -123,8 +123,8 @@ endStance();                         // ほかの技に切りかえたとき
 
 | 部品 | 場所 | 中身 |
 | --- | --- | --- |
-| 崩せる構え | `AmemaruBoss#beginStance`・`tickStance`・`endStance` | 上の 3 |
-| 予兆の音の意味 | `AmemaruBoss#cue`（`Cue.BREAKABLE`・`Cue.AREA`） | 上の 2 |
+| 崩せる構え | `AmemaruMob#beginStance`・`tickStance`・`endStance`（はじめはボスだけの `AmemaruBoss`。1階の道中で、中ボスも使えるよう敵の土台へ動かした） | 上の 3 |
+| 予兆の音の意味 | `AmemaruMob#cue`（`Cue.BREAKABLE`・`Cue.AREA`） | 上の 2 |
 | 帯の印 | `GroundMarker#placeLane`（`KIND_LANE`） | 置いた所から向きへ、長さと幅のある帯（1階の群れ走り） |
 | 床を少しの間だけ変える | `TempBlocks#replace` | 床のブロックを変え、`restore` で戻す（1階の光る裂け目） |
 | ひとり挑戦の猶予 | `BossRoom#soloGraceEnrage` | 上の 7 |

@@ -135,9 +135,23 @@ public record FloorDef(
      * 敵の湧く所。{@code route} があれば、その道を巡回する（石くれ兵）。{@code activation} の中に人がいる間だけ湧く
      * （人のいない所には敵を出さない。Phase 0-B 11章）。
      */
-    /** 湧く所。{@code inWater}：水の中に湧かせる（3階の牙ナマズ。Phase 8 その2）。 */
+    /**
+     * 湧く所。{@code inWater}：水の中に湧かせる（3階の牙ナマズ。Phase 8 その2）。
+     *
+     * <p>{@code daily}：日替わり（11月30日の追加指示書「何度来ても同じにならないように」【提案】）。進行日ごとに、この中の1つが
+     * 今日の湧き方になる（同じ日は誰にも同じ。{@link FloorRoute#dayIndex}）。書いていない項目は、もとの湧く所のまま
+     * （場所 {@code center}・巡回の道 {@code route}・群れの数 {@code group}・上限 {@code max} などを入れ替える）。</p>
+     */
     public record SpawnZone(String id, ResourceLocation enemy, Vec3 center, double radius, int max, int respawnSeconds,
-                            int groupMin, int groupMax, double activation, List<BlockPos> route, boolean inWater) {
+                            int groupMin, int groupMax, double activation, List<BlockPos> route, boolean inWater,
+                            List<SpawnZone> daily) {
+        /** 今日の湧き方（日替わりがなければ、このまま）。 */
+        public SpawnZone forDay(int day, int floor) {
+            if (daily.isEmpty()) {
+                return this;
+            }
+            return daily.get(FloorRoute.dayIndex(day, floor, id, daily.size()));
+        }
     }
 
     /**
@@ -273,20 +287,16 @@ public record FloorDef(
         JsonArray spawnArray = Json.optionalArray(json, "spawns");
         for (int i = 0; i < spawnArray.size(); i++) {
             JsonObject s = Json.asObject(spawnArray.get(i), "spawns");
-            List<BlockPos> route = new ArrayList<>();
-            JsonArray r = Json.optionalArray(s, "route");
-            for (int k = 0; k < r.size(); k++) {
-                route.add(blockPos(r.get(k).getAsJsonArray(), "spawns.route"));
+            SpawnZone base = spawnZone(s, Json.optionalString(s, "id", "zone" + i), null);
+            // 11月30日：日替わり（書いていない項目は、もとの湧く所のまま）
+            List<SpawnZone> daily = new ArrayList<>();
+            JsonArray dailyArray = Json.optionalArray(s, "daily");
+            for (int k = 0; k < dailyArray.size(); k++) {
+                daily.add(spawnZone(Json.asObject(dailyArray.get(k), "spawns.daily"), base.id(), base));
             }
-            JsonArray group = Json.optionalArray(s, "group");
-            int gMin = group.size() == 2 ? (int) Json.asNumber(group.get(0), "group") : 1;
-            int gMax = group.size() == 2 ? (int) Json.asNumber(group.get(1), "group") : gMin;
-            spawns.add(new SpawnZone(Json.optionalString(s, "id", "zone" + i), Json.id(s, "enemy"),
-                    vec(Json.array(s, "center"), "spawns.center"), Json.optionalDouble(s, "radius", 12.0, 1.0, 256.0),
-                    Json.optionalInt(s, "max", 4, 0, 64), Json.optionalInt(s, "respawn_seconds", 30, 1, 3600),
-                    Math.max(1, gMin), Math.max(Math.max(1, gMin), gMax),
-                    Json.optionalDouble(s, "activation", 64.0, 8.0, 512.0), List.copyOf(route),
-                    Json.optionalBoolean(s, "in_water", false)));
+            spawns.add(daily.isEmpty() ? base : new SpawnZone(base.id(), base.enemy(), base.center(), base.radius(), base.max(),
+                    base.respawnSeconds(), base.groupMin(), base.groupMax(), base.activation(), base.route(), base.inWater(),
+                    List.copyOf(daily)));
         }
         JsonObject tabletJson = Json.optionalObject(json, "tablet");
         Tablet tablet = tabletJson == null ? null : new Tablet(blockPos(Json.array(tabletJson, "pos"), "tablet.pos"),
@@ -310,6 +320,41 @@ public record FloorDef(
         }
         return new FloorDef(id, number, chapter, name, chapterTitle, min, max, origin, sx, sy, sz, prefix, piece, entrance,
                 back, boss, List.copyOf(pillars), done, List.copyOf(spawns), tablet, extras, FloorFeatures.parse(json));
+    }
+
+    /** 湧く所を1つ読む（{@code base} があれば、書いていない項目は base のまま。日替わりの1つ）。 */
+    private static SpawnZone spawnZone(JsonObject s, String id, @Nullable SpawnZone base) {
+        List<BlockPos> route = new ArrayList<>();
+        if (s.has("route")) {
+            JsonArray r = Json.optionalArray(s, "route");
+            for (int k = 0; k < r.size(); k++) {
+                route.add(blockPos(r.get(k).getAsJsonArray(), "spawns.route"));
+            }
+        } else if (base != null) {
+            route.addAll(base.route());
+        }
+        int gMin;
+        int gMax;
+        JsonArray group = Json.optionalArray(s, "group");
+        if (group.size() == 2) {
+            gMin = (int) Json.asNumber(group.get(0), "group");
+            gMax = (int) Json.asNumber(group.get(1), "group");
+        } else if (base != null) {
+            gMin = base.groupMin();
+            gMax = base.groupMax();
+        } else {
+            gMin = 1;
+            gMax = 1;
+        }
+        ResourceLocation enemy = base != null && !s.has("enemy") ? base.enemy() : Json.id(s, "enemy");
+        Vec3 center = base != null && !s.has("center") ? base.center() : vec(Json.array(s, "center"), "spawns.center");
+        return new SpawnZone(id, enemy, center,
+                Json.optionalDouble(s, "radius", base != null ? base.radius() : 12.0, 1.0, 256.0),
+                Json.optionalInt(s, "max", base != null ? base.max() : 4, 0, 64),
+                Json.optionalInt(s, "respawn_seconds", base != null ? base.respawnSeconds() : 30, 1, 3600),
+                Math.max(1, gMin), Math.max(Math.max(1, gMin), gMax),
+                Json.optionalDouble(s, "activation", base != null ? base.activation() : 64.0, 8.0, 512.0), List.copyOf(route),
+                Json.optionalBoolean(s, "in_water", base != null && base.inWater()), List.of());
     }
 
     private static Requirement requirement(JsonObject json) {

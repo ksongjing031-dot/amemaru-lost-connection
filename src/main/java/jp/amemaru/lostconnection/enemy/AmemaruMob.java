@@ -417,6 +417,117 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         } else if (attacker instanceof Player player && (player.isCreative() || player.isSpectator())) {
             contributions.merge(player.getUUID(), Math.max(0.0, amount), Double::sum);
         }
+        noteStanceDamage(attacker, amount);
+    }
+
+    // ---------------------------------------------------------------- 崩せる構え・予兆の音の意味（11月30日）
+
+    /*
+     * 11月30日のご指示（ゲーム体験改善の追加指示書 5-2「攻撃を中断させる」「予兆は地面の範囲だけでなく、動き・音・環境を組み合わせる」）
+     * 【提案】：どのボスにも使える2つの小さな部品。使うかどうかは技ごと（呼んだボスだけ。ほかのボスは今のまま）。
+     * 1階の群れの長（中ボス）も使うので、ボスだけでなく敵の土台（AmemaruMob）に置く（11月30日・道中）。
+     *
+     * 崩せる構え：大きな技の溜めの間、高い鈴の音（Cue.BREAKABLE）で「崩せる」と知らせる。その間に、よろめき（ナイトの盾撃、
+     * モンクの掌打、受け流しの反撃など、今ある技の「よろめき」）を当てるか、決まった量を削ると、技は止まる（tickStance が
+     * STANCE_BROKEN を返す）。止めたあとの隙の長さ・弱り方は、ボスごとに決める。構えの前からのよろめきは数えない。
+     *
+     * 予兆の音の意味：同じ意味の技には、どのボスでも同じ音を足す（前のボスで覚えたことが、次のボスでも使える）。
+     */
+
+    /** 構えの1 tick の結果：続いている。 */
+    public static final int STANCE_HOLD = 0;
+    /** 構えの1 tick の結果：崩された（よろめき・削り）。 */
+    public static final int STANCE_BROKEN = 1;
+    /** 構えの1 tick の結果：崩されずに時間が来た（技を打つ）。 */
+    public static final int STANCE_DONE = 2;
+
+    /** 予兆の音の意味（どのボスでも同じ）。 */
+    public enum Cue {
+        /** 崩せる構え：高い鈴。 */
+        BREAKABLE,
+        /** 広い範囲（広間を横切る・全員を狙う大きな技）：低い角笛。 */
+        AREA
+    }
+
+    private int stanceTicks;
+    private double stanceNeeded;
+    private double stanceDamage;
+    private final java.util.Set<UUID> stanceHitters = new java.util.HashSet<>();
+
+    /** 崩せる構えを始める（{@code ticks} の溜め。{@code needed}：削って崩すのに要る量）。 */
+    protected void beginStance(ServerLevel level, int ticks, double needed) {
+        stanceTicks = Math.max(1, ticks);
+        stanceNeeded = Math.max(1.0, needed);
+        stanceDamage = 0.0;
+        stanceHitters.clear();
+        // 構える前に当たっていたよろめきは数えない（構えを見てから崩す）
+        removeEffect(jp.amemaru.lostconnection.core.registry.ModEffects.STAGGER.get());
+        cue(level, Cue.BREAKABLE);
+    }
+
+    /** 構えの1 tick（技が、溜めの間に毎 tick 呼ぶ）。 */
+    protected int tickStance() {
+        if (stanceTicks <= 0) {
+            return STANCE_DONE;
+        }
+        if (jp.amemaru.lostconnection.combat.StatusService.staggered(this) || stanceDamage >= stanceNeeded) {
+            stanceTicks = 0;
+            return STANCE_BROKEN;
+        }
+        return --stanceTicks <= 0 ? STANCE_DONE : STANCE_HOLD;
+    }
+
+    /** 構えをやめる（ほかの技に切りかえた・戦いをはじめからにした）。 */
+    protected void endStance() {
+        stanceTicks = 0;
+    }
+
+    /** 構えを、削った量も含めて消す（戦いをはじめからにしたとき）。 */
+    protected void clearStance() {
+        stanceTicks = 0;
+        stanceDamage = 0.0;
+        stanceHitters.clear();
+    }
+
+    /** 崩せる構えの途中か。 */
+    public boolean stanceActive() {
+        return stanceTicks > 0;
+    }
+
+    /** 自動テスト・様子の表示：崩すのに要る量と、今の構えで削った量。 */
+    public double stanceNeeded() {
+        return stanceNeeded;
+    }
+
+    public double stanceDamage() {
+        return stanceDamage;
+    }
+
+    /** 今の構えに攻撃を当てた人の数（2人以上で崩すと、隙が長いボスがある）。 */
+    protected int stanceHitterCount() {
+        return stanceHitters.size();
+    }
+
+    /** 構えの間に受けたダメージを数える（{@link #onDamagedBy} から）。 */
+    private void noteStanceDamage(@Nullable Entity attacker, double amount) {
+        if (stanceTicks > 0 && attacker instanceof ServerPlayer player) {
+            stanceDamage += Math.max(0.0, amount);
+            stanceHitters.add(player.getUUID());
+        }
+    }
+
+    /** 予兆の音（意味ごとに、どのボスでも同じ音）。 */
+    protected void cue(ServerLevel level, Cue cue) {
+        switch (cue) {
+            case BREAKABLE -> {
+                level.playSound(null, getX(), getY(), getZ(), net.minecraft.sounds.SoundEvents.BELL_BLOCK,
+                        net.minecraft.sounds.SoundSource.HOSTILE, 2.0F, 1.6F);
+                level.playSound(null, getX(), getY(), getZ(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,
+                        net.minecraft.sounds.SoundSource.HOSTILE, 2.0F, 1.5F);
+            }
+            case AREA -> level.playSound(null, getX(), getY(), getZ(), net.minecraft.sounds.SoundEvents.RAID_HORN.value(),
+                    net.minecraft.sounds.SoundSource.HOSTILE, 1.6F, 0.8F);
+        }
     }
 
     /** ナイトの「呼び声」：表の一番上に置く。 */
@@ -515,7 +626,9 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
                 continue;
             }
             double distance = player.distanceToSqr(this);
-            if (distance > range * range || distance >= bestDistance || !hasLineOfSight(player)) {
+            // 11月30日：背の高い草むらに身をひそめている人には、近くまで気づかない（1階の道中。ほかの階は 1.0）
+            double seen = range * jp.amemaru.lostconnection.tower.RouteService.hideFactor(player);
+            if (distance > seen * seen || distance >= bestDistance || !hasLineOfSight(player)) {
                 continue;
             }
             if (fov < 360.0 && !inFront(player.position(), fov / 2.0)) {

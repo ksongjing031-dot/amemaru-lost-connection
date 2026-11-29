@@ -26,6 +26,7 @@ import java.util.UUID;
  *   <li>湧いた敵は保存しない（人が離れて区画が閉じたら消え、また人が来たら出し直す）。近くにだれもいなくなった敵は消す</li>
  *   <li>巡回の道（{@code route}）があれば、その道を回る（石くれ兵）</li>
  *   <li>湧く所は、見えている人の目の前を避ける（12ブロック以内に人がいる所には出さない）</li>
+ *   <li>日替わり（11月30日）：湧く所に {@code daily} があれば、進行日ごとにその中の1つの湧き方になる</li>
  * </ul>
  */
 public final class FloorSpawner {
@@ -44,7 +45,10 @@ public final class FloorSpawner {
     public void tick(ServerLevel level, List<ServerPlayer> onFloor) {
         long now = level.getGameTime();
         RandomSource random = level.getRandom();
-        for (FloorDef.SpawnZone zone : floor.spawns()) {
+        // 11月30日：日替わり（進行日ごとに、湧く所の場所・巡回の道・群れの数が入れ替わる。同じ日は誰にも同じ）
+        int day = level.getServer() == null ? 1 : jp.amemaru.lostconnection.progression.ProgressionData.currentDay(level.getServer());
+        for (FloorDef.SpawnZone base : floor.spawns()) {
+            FloorDef.SpawnZone zone = base.forDay(day, floor.number());
             List<UUID> list = alive.computeIfAbsent(zone.id(), k -> new ArrayList<>());
             // いなくなった敵を数えない。だれも近くにいない敵は消す
             list.removeIf(id -> {

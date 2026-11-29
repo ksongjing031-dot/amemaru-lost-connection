@@ -64,12 +64,15 @@ public final class GuildGameTests {
     private GuildGameTests() {
     }
 
-    /** 定義：称号65（Phase 7 その3のカジノの景品の称号2つを含む）・古代記録34（塔の中30・記憶魚4）・クエスト28が、問題なく読める。ノアとエルネストがいて、親密度と現れる日がある。会話も読める。 */
+    /**
+     * 定義：称号65（Phase 7 その3のカジノの景品の称号2つを含む）・古代記録36（塔の中32・記憶魚4。11月30日に1階の道標の石板・二と
+     * 草原の祈り手の覚え書きで36）・クエスト28が、問題なく読める。ノアとエルネストがいて、親密度と現れる日がある。会話も読める。
+     */
     @GameTest(template = EMPTY)
     public static void guildDefinitionsLoad(GameTestHelper helper) {
         check(helper, TitleDefs.loader().errors().isEmpty() && TitleDefs.all().size() == 65,
                 "称号の定義が読めません（" + TitleDefs.all().size() + "）：" + TitleDefs.loader().errors());
-        check(helper, RecordDefs.loader().errors().isEmpty() && RecordDefs.all().size() == 34,
+        check(helper, RecordDefs.loader().errors().isEmpty() && RecordDefs.all().size() == 36,
                 "古代記録の定義が読めません（" + RecordDefs.all().size() + "）：" + RecordDefs.loader().errors());
         // 11月25日：6階の「記憶を取り戻す」クエスト3つ（バルド・ジゼル・ペトラ）で33
         check(helper, QuestDefs.loader().errors().isEmpty() && QuestDefs.all().size() == 34,
