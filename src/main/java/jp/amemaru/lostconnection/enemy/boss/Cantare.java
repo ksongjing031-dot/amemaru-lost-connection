@@ -722,7 +722,12 @@ public class Cantare extends AmemaruBoss {
         EnemyDef.Skill song = songSkill();
         lightAll(level, false);
         action = Action.ANSWER;
-        timer = (int) Math.round(song.param("answer", 12.0) * 20);
+        // 11月29日：ひとりで戦っているとき（ひとり確認モードの間も）は、答えの時間を SoloTest.SONG_ANSWER_SECONDS 秒にする。
+        // 部屋の4つの音の床は、となり同士でも18ブロック、向かい同士は30ブロック（指揮者をよける）離れていて、ひとりで歩くと
+        // 20秒に間に合わない歌がある（11月27日の決まり「ソロプレイヤーだと攻略できないようなギミックを減らす」）
+        timer = (int) Math.round(jp.amemaru.lostconnection.tower.SoloTest.seconds(song.param("answer", 12.0),
+                jp.amemaru.lostconnection.tower.SoloTest.SONG_ANSWER_SECONDS, jp.amemaru.lostconnection.tower.SoloTest.aloneInFight(targets(level)))
+                * 20);
         setBusy(4);
         tipOnce("answer");
         BossRoom room = room();

@@ -172,10 +172,17 @@ final class CiPhase8 {
         volatile int length;
         int lastLit = -1;
         int next;
-        int dwell;
         int quiet;
         int ticks;
         int finishTicks = -1;
+        /**
+         * 時計（ナノ秒）：前の tick・床の上で止まりはじめた時・最後の音が光った時。11月29日：CI の機械の画面は 1 秒に 10 tick ほどしか
+         * 進まず、tick で数えると、歩く速さも待ち時間も、サーバー（1 秒に 20 tick。答えの時間を数える）の半分になって、答えの 20 秒に
+         * 間に合わなかった。歩く速さ・床の上で待つ時間・聞き終えたと見る時間は、本当の時間で決める。
+         */
+        long lastNanos;
+        long dwellSince = -1;
+        long lastHeardNanos;
         @javax.annotation.Nullable
         net.minecraft.world.phys.Vec3 waypoint;
         int goingTo = -1;
@@ -216,6 +223,9 @@ final class CiPhase8 {
             return true;
         }
         w.ticks++;
+        long now = System.nanoTime();
+        double dt = w.lastNanos == 0 ? 0.05 : Math.max(0.03, Math.min(0.12, (now - w.lastNanos) / 1.0E9));
+        w.lastNanos = now;
         // 光った床を見る（歌の間は、今歌っている音の床だけが光る）
         int lit = -1;
         int count = 0;
@@ -231,6 +241,7 @@ final class CiPhase8 {
             w.heard.add(lit);
             w.lastLit = lit;
             w.quiet = 0;
+            w.lastHeardNanos = now;
             jp.amemaru.lostconnection.AmemaruMod.LOGGER.info("[amemaru-ci] song walk heard {} (tick {})", lit, w.ticks);
         } else {
             w.quiet++;
@@ -247,8 +258,8 @@ final class CiPhase8 {
             walk = null;
             return true;
         }
-        // 聞き終えてから：歌がそろって鳴り終える（最後の音から 30 tick）まで待つ
-        boolean mayGo = w.eager || (w.length > 0 && w.heard.size() >= w.length && w.quiet > 36);
+        // 聞き終えてから：歌がそろって鳴り終える（最後の音が光ってから 1.6 秒。1音 1 秒と、歌い終えるまでの 0.5 秒）まで待つ
+        boolean mayGo = w.eager || (w.length > 0 && w.heard.size() >= w.length && now - w.lastHeardNanos > 1_600_000_000L);
         if (!mayGo || w.next >= w.heard.size()) {
             if (w.length > 0 && w.next >= w.length && w.finishTicks < 0) {
                 w.finishTicks = w.ticks;
@@ -277,17 +288,19 @@ final class CiPhase8 {
             return false;
         }
         if (w.waypoint == null && dist < 0.3) {
-            // 床の上で止まって待つ（数えるのは、乗って 8 tick たってから）
+            // 床の上で止まって待つ（サーバーが数えるのは、乗って 0.4 秒たってから。届くまでの間も見て 0.65 秒）
             player.setDeltaMovement(0.0, player.getDeltaMovement().y, 0.0);
-            if (++w.dwell >= 14) {
+            if (w.dwellSince < 0) {
+                w.dwellSince = now;
+            } else if (now - w.dwellSince >= 650_000_000L) {
                 jp.amemaru.lostconnection.AmemaruMod.LOGGER.info("[amemaru-ci] song walk stepped {} (plate {}, tick {})", w.next, w.heard.get(w.next), w.ticks);
-                w.dwell = 0;
+                w.dwellSince = -1;
                 w.next++;
             }
             return false;
         }
-        // 歩く（1 tick に 0.2 ブロック。体を動かすので、サーバーには歩いたのと同じ位置が届き、床の entityInside が呼ばれる）
-        double speed = Math.min(0.2, dist);
+        // 歩く（1 秒に 5 ブロック。走るのと同じくらい。体を動かすので、サーバーには歩いたのと同じ位置が届き、床の entityInside が呼ばれる）
+        double speed = Math.min(5.0 * dt, dist);
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
         player.setYRot(yaw);
         player.setYHeadRot(yaw);

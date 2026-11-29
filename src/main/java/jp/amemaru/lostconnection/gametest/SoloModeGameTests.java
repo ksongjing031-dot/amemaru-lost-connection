@@ -86,6 +86,10 @@ public final class SoloModeGameTests {
         guard(helper, BellService.limitSeconds(cove) == cove.seconds() * SoloTest.BELL_FACTOR, "モードの間も、鐘の組の時間が延びません");
         guard(helper, SoloTest.seconds(4, SoloTest.ECHO_SECONDS) == SoloTest.ECHO_SECONDS && SoloTest.seconds(300, 10) == 300,
                 "モードの間の時間が、ふだんより短くなることがあります");
+        // 11月29日：4階のボスの選律の歌の答え（ふだん20秒）は、モードの間か、ひとりで戦うときは35秒
+        guard(helper, SoloTest.seconds(20.0, SoloTest.SONG_ANSWER_SECONDS, false) == SoloTest.SONG_ANSWER_SECONDS
+                        && SoloTest.SONG_ANSWER_SECONDS >= 30,
+                "モードの間も、カンターレの歌の答えの時間が延びません");
         guard(helper, SoloTest.standIns(level, at, 3.0, 1.5) == 1 && SoloTest.standIns(level, at.add(10.0, 0.0, 0.0), 3.0, 1.5) == 0,
                 "人形が、そばにいるときだけ仲間に数えられません");
         ThinIceService.tickCrowd(level, List.of(player), level.getGameTime());
