@@ -617,8 +617,8 @@ public final class CiScreenshots {
             {"await_intro", null, "0", "phase8_boss_intro"},
             {"p8_bossfx", null, "0", "f1"},
             {"snap", null, "60", "phase5_boss_fight"},
-            // 11月30日：戦いが始まると、広間に苔むした立石（ひとりなら4本）が立つ。門の上の回廊の屋根（戦いの場の中）から見下ろす
-            {"cmd", null, "10", "execute in amemaru:tower run tp @p {f1:192.5,25,86.5} 180 30"},
+            // 11月30日：戦いが始まると、広間に苔むした立石（ひとりなら4本）が立つ。門の上の回廊の屋根の内の縁（戦いの場の中）から見下ろす
+            {"cmd", null, "10", "execute in amemaru:tower run tp @p {f1:192.5,25,83.5} 180 25"},
             {"snap", null, "20", "p8i_f1_stones"},
             {"cmd", null, "10", "execute in amemaru:tower run tp @p {f1:192.5,15,68.5} 180 4"},
             // 11月22日：技ごとの当たる所。ボスを出る所（{f1:192.5,15,51.5}。南を向く）に戻し、決まった所に立って、管理者のコマンドで
@@ -673,7 +673,8 @@ public final class CiScreenshots {
             {"cmd", null, "2", "execute in amemaru:tower run tp @e[type=amemaru:veldhorn,limit=1] {f1:192.5,15,51.5} 0 0"},
             {"cmd", null, "2", "execute in amemaru:tower run tp @p {f1:186.5,15,62.5} 210 18"},
             {"cmd", null, "0", "amemaru admin boss skill 1 horn_stance"},
-            {"await_mark", null, "10", "p8i_f1_horn_stance"},
+            // 角の構えの帯は、線の予兆（2）
+            {"await_mark", null, "2", "p8i_f1_horn_stance"},
             // 構えを、よろめきで崩す（盾撃・掌打と同じ「よろめき」）→ 主がよろめく（「構えを崩した！」）
             {"cmd", null, "2", "effect give @e[type=amemaru:veldhorn] amemaru:stagger 2 0 true"},
             {"snap", null, "12", "p8i_f1_stance_broken"},
@@ -681,7 +682,7 @@ public final class CiScreenshots {
             {"cmd", null, "70", "amemaru admin debug vitals @a 100 100"},
             {"cmd", null, "2", "amemaru admin boss skill 1 stomp"},
             {"cmd", null, "2", "execute in amemaru:tower run tp @e[type=amemaru:veldhorn,limit=1] {f1:192.5,15,51.5} 0 0"},
-            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f1:192.5,25,86.5} 180 32"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f1:192.5,25,83.5} 180 28"},
             {"cmd", null, "0", "amemaru admin boss skill 1 stampede"},
             {"await_ground", null, "25", "p8i_f1_stampede"},
             {"cmd", null, "70", "amemaru admin debug vitals @a 100 100"},
@@ -717,14 +718,19 @@ public final class CiScreenshots {
             // 11月30日：鈴つきの若い長（主への光の糸。HPの帯の下に「毛皮の守り」）と、大地裂き（止めないと広間に光る裂け目）
             {"cmd", null, "2", "amemaru admin boss skill 1 roar"},
             {"cmd", null, "60", "amemaru admin debug vitals @a 100 100"},
-            {"cmd", null, "10", "execute in amemaru:tower run tp @p {f1:192.5,25,86.5} 180 30"},
+            {"cmd", null, "10", "execute in amemaru:tower run tp @p {f1:192.5,25,83.5} 180 25"},
             {"snap", null, "20", "p8i_f1_bellwether"},
+            // 大地裂きは広間の北の側で受ける（衝撃で押されても、広間の壁の中にとどまる。屋根の上だと広間の外へ押し出され、戦いが
+            // はじめからになっていた）。主は出る所に戻し、南を見る
+            {"cmd", null, "2", "amemaru admin boss skill 1 stomp"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @e[type=amemaru:veldhorn,limit=1] {f1:192.5,15,51.5} 0 0"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f1:186.5,15,40.5} -20 22"},
             {"cmd", null, "2", "amemaru admin boss skill 1 earth_split"},
             {"cmd", null, "65", "amemaru admin debug vitals @a 100 100"},
             {"cmd", null, "65", "amemaru admin debug vitals @a 100 100"},
             {"cmd", null, "65", "amemaru admin debug vitals @a 100 100"},
             {"cmd", null, "65", "amemaru admin debug vitals @a 100 100"},
-            {"cmd", null, "10", "execute in amemaru:tower run tp @p {f1:192.5,25,86.5} 180 40"},
+            {"cmd", null, "10", "execute in amemaru:tower run tp @p {f1:186.5,15,40.5} -20 28"},
             {"snap", null, "20", "p8i_f1_earth_split"},
             {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
             {"cmd", null, "10", "execute in amemaru:tower run tp @p {f1:192.5,15,66.5} 180 12"},
