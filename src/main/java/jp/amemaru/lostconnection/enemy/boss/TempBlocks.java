@@ -22,7 +22,6 @@ import net.minecraftforge.fml.common.Mod;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -166,22 +165,19 @@ public final class TempBlocks {
             return 0;
         }
         int restored = 0;
-        Iterator<Map.Entry<BlockPos, Entry>> it = data.entries.entrySet().iterator();
-        while (it.hasNext()) {
-            Map.Entry<BlockPos, Entry> e = it.next();
-            BlockPos pos = e.getKey();
-            Entry entry = e.getValue();
-            if (!level.isLoaded(pos)) {
-                continue;
-            }
-            if (LIVE.containsKey(entry.owner())) {
+        // 置いた順の逆（上から）に戻す。下から戻すと、上にのせたもの（立石の苔のじゅうたん）が支えを失って落ち、品物になる
+        List<Map.Entry<BlockPos, Entry>> list = new ArrayList<>(data.entries.entrySet());
+        for (int i = list.size() - 1; i >= 0; i--) {
+            BlockPos pos = list.get(i).getKey();
+            Entry entry = list.get(i).getValue();
+            if (!level.isLoaded(pos) || LIVE.containsKey(entry.owner())) {
                 continue;
             }
             if (level.getBlockState(pos) == entry.placed()) {
                 level.setBlock(pos, entry.before(), 3);
                 restored++;
             }
-            it.remove();
+            data.entries.remove(pos);
             data.setDirty();
         }
         if (restored > 0) {
