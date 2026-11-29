@@ -44,9 +44,9 @@ import java.util.UUID;
  * 大水門を守る、石と青銅の大きな番人。右の腕が水の大砲。胸の炉心は、部屋に水が満ちている間は水の外套に守られている。
  *
  * <ul>
- *   <li>水の鎧：部屋に水が満ちている間は、受けるダメージが 1/5（定義の技 {@code drain} の {@code flooded}）</li>
+ *   <li>水の鎧：部屋に水が満ちている間は、受けるダメージが 0.5倍（定義の技 {@code drain} の {@code flooded}。11月29日のご指示で、前の 1/5 から変えた）</li>
  *   <li>排水：部屋の東と西の「排水のハンドル」（階の水門 {@link FloorFeatures#DRAIN}）を、2人で同時に回すと水が引き、
- *       番人がよろめいて、胸の炉心がむき出しになる（25秒、受けるダメージ2倍）。そのあと水が戻り、しばらくハンドルは回らない【補完】</li>
+ *       番人がよろめいて、胸の炉心がむき出しになる（25秒、受けるダメージ 1倍。11月29日のご指示で、前の 2倍から変えた）。そのあと水が戻り、しばらくハンドルは回らない【補完】</li>
  *   <li>技：水の大砲（長い一直線。押し流す）・水の薙ぎ払い（前の扇）・渦（何人かの足もとの円。引き寄せて遅くする）・
  *       大放流（みんなで受ける一撃。{@link AmemaruBoss} の share）</li>
  *   <li>HP60%：水門ネズミを呼ぶ。HP30%：大砲を2連で撃ち、渦が1つ増え、炉心がむき出しの時間が短くなる【補完】</li>
@@ -166,11 +166,11 @@ public class Hydram extends AmemaruBoss implements Drains.Listener {
         return (int) Math.round(skill.cooldownTicks() * scale * pace());
     }
 
-    /** 水の鎧（1/5）と、むき出しの炉心（2倍）。 */
+    /** 水の鎧（0.5倍）と、むき出しの炉心（1倍）。11月29日のご指示「3層のボスは1倍から２倍ではなく、0.5倍から1倍にしましょう」（前は 1/5 と 2倍）。 */
     @Override
     public double damageTakenMultiplier(@Nullable Entity attacker) {
         EnemyDef.Skill drain = drainSkill();
-        return drained() ? drain.param("exposed", 2.0) : drain.param("flooded", 0.2);
+        return drained() ? drain.param("exposed", 1.0) : drain.param("flooded", 0.5);
     }
 
     // ---------------------------------------------------------------- 戦い
