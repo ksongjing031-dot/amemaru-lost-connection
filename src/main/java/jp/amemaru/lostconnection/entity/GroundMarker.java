@@ -27,6 +27,9 @@ public class GroundMarker extends Entity {
     private static final EntityDataAccessor<Integer> DATA_TICKS = SynchedEntityData.defineId(GroundMarker.class, EntityDataSerializers.INT);
     /** 印の種類（色）。11月24日 */
     private static final EntityDataAccessor<Integer> DATA_KIND = SynchedEntityData.defineId(GroundMarker.class, EntityDataSerializers.INT);
+    /** 11月30日：帯の印（{@link #KIND_LANE}）の長さと向き。円の印では 0。 */
+    private static final EntityDataAccessor<Float> DATA_LENGTH = SynchedEntityData.defineId(GroundMarker.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DATA_YAW = SynchedEntityData.defineId(GroundMarker.class, EntityDataSerializers.FLOAT);
     /** 赤：よける所。 */
     public static final int KIND_DANGER = 0;
     /** 青：みんなで集まって受ける所（ボスの「みんなで受ける一撃」）。 */
@@ -44,6 +47,11 @@ public class GroundMarker extends Entity {
      * 逃げこむ所は、上に重ねる金の印（{@link #KIND_SAFE}）。
      */
     public static final int KIND_FIELD = 6;
+    /**
+     * 11月30日：まっすぐな帯（1階のボスの「群れ走り」：広間を横切って群れが走る道）。置いた所から {@code yaw} の向きへ
+     * 長さ {@link #length()}、幅は半径の2倍（{@link #placeLane}）。
+     */
+    public static final int KIND_LANE = 7;
     /** 音の色（白・青・金・紅）の、逃げこむ所（4階のボスの「残響の色」。KIND_NOTE + 音の番号）。 */
     public static final int KIND_NOTE = 10;
     /** 打ったあと、明るく見せておく長さ（tick） */
@@ -80,11 +88,37 @@ public class GroundMarker extends Entity {
         return marker;
     }
 
+    /**
+     * 帯の印を置く（11月30日：1階のボスの群れ走り）。{@code start} から {@code yaw} の向き（ボスの向きと同じ決まり）へ長さ
+     * {@code length}、幅 {@code width}。{@code ticks} のあと技が当たる。
+     */
+    @Nullable
+    public static GroundMarker placeLane(ServerLevel level, Vec3 start, float yaw, float length, float width, int ticks) {
+        GroundMarker marker = place(level, start, width / 2.0F, ticks, KIND_LANE);
+        if (marker != null) {
+            marker.entityData.set(DATA_LENGTH, Math.max(0.5F, length));
+            marker.entityData.set(DATA_YAW, yaw);
+        }
+        return marker;
+    }
+
     @Override
     protected void defineSynchedData() {
         entityData.define(DATA_RADIUS, 1.0F);
         entityData.define(DATA_TICKS, 20);
         entityData.define(DATA_KIND, KIND_DANGER);
+        entityData.define(DATA_LENGTH, 0.0F);
+        entityData.define(DATA_YAW, 0.0F);
+    }
+
+    /** 帯の印の長さ（円の印では 0）。 */
+    public float length() {
+        return entityData.get(DATA_LENGTH);
+    }
+
+    /** 帯の印の向き。 */
+    public float laneYaw() {
+        return entityData.get(DATA_YAW);
     }
 
     public int kind() {
@@ -120,7 +154,7 @@ public class GroundMarker extends Entity {
     /** 円は体より大きいので、画面の外かどうかは円の大きさで決める。 */
     @Override
     public AABB getBoundingBoxForCulling() {
-        double r = radius() + 0.5;
+        double r = radius() + 0.5 + length();
         return getBoundingBox().inflate(r, 0.5, r);
     }
 

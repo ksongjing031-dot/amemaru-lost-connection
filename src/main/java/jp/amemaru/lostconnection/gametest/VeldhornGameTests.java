@@ -1,0 +1,290 @@
+package jp.amemaru.lostconnection.gametest;
+
+import com.mojang.authlib.GameProfile;
+import jp.amemaru.lostconnection.AmemaruMod;
+import jp.amemaru.lostconnection.combat.AfflictionService;
+import jp.amemaru.lostconnection.core.registry.ModEffects;
+import jp.amemaru.lostconnection.core.registry.ModEntities;
+import jp.amemaru.lostconnection.enemy.EnemyDef;
+import jp.amemaru.lostconnection.enemy.EnemyDefs;
+import jp.amemaru.lostconnection.enemy.Tsunomofu;
+import jp.amemaru.lostconnection.enemy.boss.Veldhorn;
+import jp.amemaru.lostconnection.job.HealService;
+import jp.amemaru.lostconnection.tower.BossRoom;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.common.util.FakePlayerFactory;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * 1階のボス「草原の主ヴェルドホーン」の改善（11月30日のご指示：ゲーム体験改善の追加指示書。1階のボスを、ほかのボスの基準の
+ * テストケースに。docs/boss_standard.md・docs/phase8_1130.md）。
+ *
+ * <ul>
+ *   <li>段階の境は HP65%・30%</li>
+ *   <li>角の構え（崩せる構え）：よろめきか、決まった量の削りで崩れて主がよろめく（受けるダメージ1.2倍）。崩さないと打つ</li>
+ *   <li>根の絡み：そばで仲間がしゃがむか、清めでほどける。離れた仲間・立っている仲間ではほどけない</li>
+ *   <li>背の苔石（後ろから1.15倍）と、毛皮の守り（若い長がそばにいる間0.7倍）</li>
+ *   <li>立石の陰・群れ走りの帯・立石の数と向き（門の前をふさがない）・ひとり挑戦の猶予</li>
+ * </ul>
+ * 実際の広間に立石と裂け目を立てて戻す確かめは、1階を建てる通しのテスト（{@link FloorRealPlayGameTests}）で行う。
+ */
+@GameTestHolder(AmemaruMod.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class VeldhornGameTests {
+    private static final String EMPTY = "empty3x3x3";
+
+    private VeldhornGameTests() {
+    }
+
+    /** 段階の境は HP65%・30%（3つの場面）。定義から一斉の印と大技が外れ、ボスの形の技がある。 */
+    @GameTest(template = EMPTY, timeoutTicks = 80)
+    public static void veldhornPhasesAt65And30(GameTestHelper helper) {
+        EnemyDef def = EnemyDefs.get(AmemaruMod.id("veldhorn"));
+        check(helper, def != null, "ヴェルドホーンの定義がありません");
+        for (String name : List.of("horn_stance", "stampede", "stones")) {
+            check(helper, def.skills().containsKey(name), "ヴェルドホーンに技 " + name + " がありません");
+        }
+        check(helper, !def.skills().containsKey("volley") && !def.skills().containsKey("nova"), "一斉の印・大技が定義に残っています");
+        EnemyDef.Skill earth = def.skills().get("earth_roar");
+        check(helper, Math.abs(earth.param("first_at", 0.0) - 0.65) < 1.0E-6 && Math.abs(earth.param("second_at", 0.0) - 0.3) < 1.0E-6,
+                "大地の咆哮が HP65%・30% になっていません");
+        Veldhorn boss = spawn(helper);
+        helper.runAfterDelay(2, () -> boss.setEnemyHp(boss.getEnemyMaxHp() * 0.66));
+        helper.runAfterDelay(4, () -> {
+            check(helper, boss.phase() == 1, "HP66%で、第1段階ではありません：" + boss.phase());
+            boss.setEnemyHp(boss.getEnemyMaxHp() * 0.64);
+        });
+        helper.runAfterDelay(6, () -> {
+            check(helper, boss.phase() == 2, "HP64%で、第2段階になりません：" + boss.phase());
+            boss.setEnemyHp(boss.getEnemyMaxHp() * 0.31);
+        });
+        helper.runAfterDelay(8, () -> {
+            check(helper, boss.phase() == 2, "HP31%で、第2段階のままではありません：" + boss.phase());
+            boss.setEnemyHp(boss.getEnemyMaxHp() * 0.29);
+        });
+        helper.runAfterDelay(10, () -> {
+            check(helper, boss.phase() == 3, "HP29%で、第3段階になりません：" + boss.phase());
+            boss.discard();
+            helper.succeed();
+        });
+    }
+
+    /** 角の構えは、よろめき（盾撃・掌打・受け流しの反撃など）を当てると崩れ、主がよろめく（受けるダメージ1.2倍）。 */
+    @GameTest(template = EMPTY, timeoutTicks = 100)
+    public static void veldhornHornStanceBreaksOnStagger(GameTestHelper helper) {
+        Veldhorn boss = spawn(helper);
+        helper.runAfterDelay(2, () -> {
+            // 構える前からのよろめきは数えない
+            boss.addEffect(new MobEffectInstance(ModEffects.STAGGER.get(), 200, 0));
+            check(helper, boss.forceSkill("horn_stance") && boss.hornStancing() && boss.stanceActive(), "角の構えに入りません");
+            check(helper, !jp.amemaru.lostconnection.combat.StatusService.staggered(boss), "構える前のよろめきが残っています");
+        });
+        helper.runAfterDelay(6, () -> {
+            check(helper, boss.hornStancing() && boss.hornBreaks() == 0, "何もしないのに、構えが崩れました");
+            boss.addEffect(new MobEffectInstance(ModEffects.STAGGER.get(), 20, 0));
+        });
+        helper.runAfterDelay(8, () -> {
+            check(helper, !boss.hornStancing() && boss.staggered() && boss.hornBreaks() == 1, "よろめきを当てても、構えが崩れません");
+            check(helper, Math.abs(boss.damageTakenMultiplier(null) - 1.2) < 1.0E-6,
+                    "よろめいている間の受けるダメージが1.2倍ではありません：" + boss.damageTakenMultiplier(null));
+            boss.discard();
+            helper.succeed();
+        });
+    }
+
+    /** 角の構えは、決まった量（ひとりなら最大HPの0.3%）を削っても崩れる。 */
+    @GameTest(template = EMPTY, timeoutTicks = 100)
+    public static void veldhornHornStanceBreaksOnDamage(GameTestHelper helper) {
+        Veldhorn boss = spawn(helper);
+        FakePlayer player = fake(helper, "horn_damage", Vec3.ZERO);
+        helper.runAfterDelay(2, () -> {
+            check(helper, boss.forceSkill("horn_stance"), "角の構えに入りません");
+            double needed = boss.stanceNeeded();
+            check(helper, Math.abs(needed - boss.getEnemyMaxHp() * 0.003) < 1.0, "ひとりで崩すのに要る量が最大HPの0.3%ではありません：" + needed);
+            boss.onDamagedBy(player, needed * 0.5);
+        });
+        helper.runAfterDelay(4, () -> {
+            check(helper, boss.hornStancing(), "要る量の半分で、構えが崩れました");
+            boss.onDamagedBy(player, boss.stanceNeeded());
+        });
+        helper.runAfterDelay(6, () -> {
+            check(helper, boss.staggered() && boss.hornBreaks() == 1, "要る量を削っても、構えが崩れません");
+            boss.discard();
+            helper.succeed();
+        });
+    }
+
+    /** 角の構えを崩さないと、溜めのあとで前へ突き上げる（構えは終わり、よろめかない）。 */
+    @GameTest(template = EMPTY, timeoutTicks = 120)
+    public static void veldhornHornStanceReleasesWhenIgnored(GameTestHelper helper) {
+        Veldhorn boss = spawn(helper);
+        helper.runAfterDelay(2, () -> check(helper, boss.forceSkill("horn_stance"), "角の構えに入りません"));
+        helper.runAfterDelay(55, () -> {
+            check(helper, boss.hornReleases() == 1 && boss.hornBreaks() == 0, "崩さなかった構えが、突き上げになりません（打った数 "
+                    + boss.hornReleases() + "・崩れた数 " + boss.hornBreaks() + "）");
+            check(helper, !boss.hornStancing() && !boss.staggered(), "突き上げのあとも、構えかよろめきが続いています");
+            boss.discard();
+            helper.succeed();
+        });
+    }
+
+    /** 根の絡み：そばで仲間がしゃがむか、清めでほどける。立っている仲間・離れた仲間ではほどけない。 */
+    @GameTest(template = EMPTY, timeoutTicks = 80)
+    public static void veldhornBindIsFreedByCrouchingAlly(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Veldhorn boss = spawn(helper);
+        FakePlayer a = fake(helper, "bind_a", Vec3.ZERO);
+        FakePlayer b = fake(helper, "bind_b", new Vec3(1.5, 0.0, 0.0));
+        helper.runAfterDelay(2, () -> {
+            List<net.minecraft.server.level.ServerPlayer> both = List.of(a, b);
+            boss.bind(a, 60);
+            check(helper, AfflictionService.rooted(a) && boss.boundCount() == 1, "根の絡みで、動けなくなりません");
+            boss.tickBinds(level, both);
+            check(helper, AfflictionService.rooted(a), "立っている仲間がそばにいるだけで、根がほどけました");
+            b.setShiftKeyDown(true);
+            boss.tickBinds(level, both);
+            check(helper, !AfflictionService.rooted(a) && boss.boundCount() == 0, "そばで仲間がしゃがんでも、根がほどけません");
+            // 離れた仲間では、ほどけない
+            boss.bind(a, 60);
+            b.moveTo(a.getX() + 6.0, a.getY(), a.getZ(), 0.0F, 0.0F);
+            boss.tickBinds(level, both);
+            check(helper, AfflictionService.rooted(a), "6ブロック離れた仲間で、根がほどけました");
+            // 清め（ヒーラーの清めの鈴音など）でもほどける
+            HealService.cleanse(a, 0, null);
+            boss.tickBinds(level, both);
+            check(helper, !AfflictionService.rooted(a) && boss.boundCount() == 0, "清めでほどいた人が、根の絡みの数に残っています");
+            b.setShiftKeyDown(false);
+            boss.discard();
+            helper.succeed();
+        });
+    }
+
+    /** 背の苔石（後ろから1.15倍）と、毛皮の守り（若い長が主のそば12ブロックにいる間0.7倍。離れると解ける）。 */
+    @GameTest(template = EMPTY, timeoutTicks = 80)
+    public static void veldhornBackMossAndFurGuard(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Veldhorn boss = spawn(helper);
+        FakePlayer front = fake(helper, "moss_front", new Vec3(0.0, 0.0, 4.0));
+        FakePlayer back = fake(helper, "moss_back", new Vec3(0.0, 0.0, -4.0));
+        Tsunomofu wether = ModEntities.TSUNOMOFU.get().create(level);
+        check(helper, wether != null, "ツノモフを作れません");
+        helper.runAfterDelay(2, () -> {
+            face(boss);
+            check(helper, Math.abs(boss.damageTakenMultiplier(front) - 1.0) < 1.0E-6, "前からの攻撃が1倍ではありません：" + boss.damageTakenMultiplier(front));
+            check(helper, Math.abs(boss.damageTakenMultiplier(back) - 1.15) < 1.0E-6, "後ろ（背の苔石）からの攻撃が1.15倍ではありません："
+                    + boss.damageTakenMultiplier(back));
+            wether.setVariant(Veldhorn.BELLWETHER);
+            Vec3 at = boss.position().add(3.0, 0.0, 0.0);
+            wether.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
+            level.addFreshEntity(wether);
+            boss.addBellwetherForTest(wether);
+            boss.refreshGuardForTest();
+            check(helper, boss.guarded(), "若い長がそばにいるのに、毛皮の守りが効きません");
+            face(boss);
+            check(helper, Math.abs(boss.damageTakenMultiplier(front) - 0.7) < 1.0E-6, "毛皮の守りの間の受けるダメージが0.7倍ではありません："
+                    + boss.damageTakenMultiplier(front));
+            Vec3 far = boss.position().add(20.0, 0.0, 0.0);
+            wether.moveTo(far.x, far.y, far.z, 0.0F, 0.0F);
+            boss.refreshGuardForTest();
+            check(helper, !boss.guarded(), "若い長を20ブロック引き離しても、毛皮の守りが解けません");
+            wether.discard();
+            boss.discard();
+            helper.succeed();
+        });
+    }
+
+    /** 立石の陰（大地の咆哮）・群れ走りの帯と陰・立石の数と向き・ひとり挑戦の猶予（形と数だけ）。 */
+    @GameTest(template = EMPTY)
+    public static void veldhornArenaGeometry(GameTestHelper helper) {
+        Vec3 boss = new Vec3(0.0, 64.0, 0.0);
+        Vec3 stone = new Vec3(10.0, 64.0, 0.0);
+        check(helper, Veldhorn.shelters(stone, boss, new Vec3(14.0, 64.0, 0.5), 8.0), "立石の真うしろで、陰になりません");
+        check(helper, !Veldhorn.shelters(stone, boss, new Vec3(14.0, 64.0, 4.0), 8.0), "立石から横に4ずれているのに、陰になりました");
+        check(helper, !Veldhorn.shelters(stone, boss, new Vec3(6.0, 64.0, 0.0), 8.0), "立石の手前なのに、陰になりました");
+        check(helper, !Veldhorn.shelters(stone, boss, new Vec3(22.0, 64.0, 0.0), 8.0), "立石から12離れているのに、陰になりました");
+        // 群れ走り：東向きの帯（幅5・間4）。帯の上は当たり、間は当たらない。上流の立石の陰は無事
+        List<Veldhorn.Lane> lanes = Veldhorn.lanes(boss, -90.0F, 24.5, 5.0, 4.0, 0.0);
+        check(helper, lanes.size() >= 4, "群れ走りの帯が少なすぎます：" + lanes.size());
+        Veldhorn.Lane lane = lanes.get(lanes.size() / 2);
+        Vec3 mid = lane.start().add(lane.dir().scale(lane.length() / 2.0));
+        check(helper, Veldhorn.inLane(lane, mid), "帯の真ん中が、帯の上になりません");
+        Vec3 side = new Vec3(-lane.dir().z, 0.0, lane.dir().x);
+        check(helper, !Veldhorn.inLane(lane, mid.add(side.scale(4.5))), "帯から4.5横は、帯の外のはずです");
+        int safe = 0;
+        for (Veldhorn.Lane other : lanes) {
+            if (Veldhorn.inLane(other, mid.add(side.scale(4.5)))) {
+                safe++;
+            }
+        }
+        check(helper, safe == 0, "帯と帯の間に、安全な所がありません");
+        Vec3 shelterStone = mid.subtract(lane.dir().scale(3.0));
+        check(helper, Veldhorn.laneShelters(lane, shelterStone, mid), "帯の上流の立石の陰が、無事になりません");
+        check(helper, !Veldhorn.laneShelters(lane, mid.add(lane.dir().scale(3.0)), mid), "下流の立石で、無事になりました");
+        // 立石の数（人数で4〜6本）と、向き（南の門の前の道（90度）から25度より離す）
+        EnemyDef.Skill stones = EnemyDefs.get(AmemaruMod.id("veldhorn")).skills().get("stones");
+        check(helper, Veldhorn.stoneCount(stones, 1) == 4 && Veldhorn.stoneCount(stones, 2) == 4 && Veldhorn.stoneCount(stones, 3) == 5
+                && Veldhorn.stoneCount(stones, 5) == 6 && Veldhorn.stoneCount(stones, 8) == 6, "立石の数が、人数で4〜6本になりません");
+        for (int n = 4; n <= 6; n++) {
+            double[] angles = Veldhorn.stoneAngles(n);
+            check(helper, angles.length == n, n + "本の立石の向きの数が違います");
+            for (double angle : angles) {
+                double fromGate = Math.abs(((angle - 90.0) % 360.0 + 540.0) % 360.0 - 180.0);
+                check(helper, fromGate >= 25.0, n + "本のとき、立石（" + angle + "度）が門の前の道に近すぎます");
+            }
+        }
+        // ひとり挑戦の猶予：ひとりで、推奨レベルの上限+5から、怒るまで1.5倍
+        check(helper, BossRoom.soloGraceEnrage(900, 1, 13, 8) == 1350, "上限+5のひとりで、怒るまでが1.5倍になりません");
+        check(helper, BossRoom.soloGraceEnrage(900, 1, 12, 8) == 900, "上限+4のひとりで、怒るまでが延びました");
+        check(helper, BossRoom.soloGraceEnrage(900, 2, 40, 8) == 900, "2人なのに、怒るまでが延びました");
+        check(helper, BossRoom.soloGraceEnrage(0, 1, 40, 8) == 0, "怒らないボスに、怒るまでの時間がつきました");
+        helper.succeed();
+    }
+
+    // ---------------------------------------------------------------- 道具
+
+    private static Veldhorn spawn(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Veldhorn boss = ModEntities.VELDHORN.get().create(level);
+        check(helper, boss != null, "ヴェルドホーンを作れません");
+        Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
+        boss.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
+        level.addFreshEntity(boss);
+        return boss;
+    }
+
+    /** 南（+z）を向かせる（背の苔石の向きを決めて確かめる）。 */
+    private static void face(Veldhorn boss) {
+        boss.setYRot(0.0F);
+        boss.setYBodyRot(0.0F);
+        boss.setYHeadRot(0.0F);
+    }
+
+    private static FakePlayer fake(GameTestHelper helper, String name, Vec3 offset) {
+        ServerLevel level = helper.getLevel();
+        String full = "am30_" + name;
+        String profileName = full.substring(0, Math.min(16, full.length()));
+        UUID id = UUID.nameUUIDFromBytes(("amemaru-gametest-1130:" + name).getBytes(StandardCharsets.UTF_8));
+        FakePlayer player = FakePlayerFactory.get(level, new GameProfile(id, profileName));
+        Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5)).add(offset);
+        player.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
+        player.setShiftKeyDown(false);
+        return player;
+    }
+
+    private static void check(GameTestHelper helper, boolean ok, String message) {
+        if (!ok) {
+            throw new GameTestAssertException(message);
+        }
+    }
+}

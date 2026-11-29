@@ -249,7 +249,14 @@ public final class BossRoom {
         double multiplier = scaling.hpMultiplier(def.hpPerExtraPlayer(), inside.size());
         boss.setHpMultiplier(multiplier);
         boss.setEnemyHp(boss.getEnemyMaxHp());
-        boss.setFightScaling(scaling.attackMultiplier(inside.size()), scaling.pace(inside.size()), scaling.enrageSeconds());
+        // 11月30日：ひとり挑戦の猶予（推奨レベルの上限より5以上高い人がひとりで挑むと、怒るまでが1.5倍。HPは変えない）
+        int level0 = inside.size() == 1 ? PlayerDataCapability.get(inside.get(0)).map(PlayerData::getLevel).orElse(1) : 0;
+        int enrage = soloGraceEnrage(scaling.enrageSeconds(), inside.size(), level0, floor.recommendedMax());
+        boss.setFightScaling(scaling.attackMultiplier(inside.size()), scaling.pace(inside.size()), enrage);
+        if (enrage != scaling.enrageSeconds()) {
+            inside.get(0).sendSystemMessage(Component.translatable("message.amemaru.boss.solo_grace",
+                    String.format(java.util.Locale.ROOT, "%.1f", enrage / 60.0)).withStyle(ChatFormatting.AQUA));
+        }
         setState(State.FIGHT, level);
         setSealed(level, true);
         boss.setParticipants(inside);
@@ -261,6 +268,24 @@ public final class BossRoom {
         boss.onFightStarted(level, inside);
         AmemaruMod.LOGGER.info("[amemaru] Boss fight started on floor {} ({} player(s), hp x{}, attack x{}, pace x{})", floor.number(),
                 inside.size(), multiplier, scaling.attackMultiplier(inside.size()), scaling.pace(inside.size()));
+    }
+
+    /** ひとり挑戦の猶予：推奨レベルの上限より、これだけ高いと（11月30日【補完】）。 */
+    public static final int SOLO_GRACE_LEVELS = 5;
+    /** ひとり挑戦の猶予：怒るまでの時間の倍率（11月30日【補完】）。 */
+    public static final double SOLO_GRACE_ENRAGE = 1.5;
+
+    /**
+     * 怒るまでの秒（11月30日のご指示（ゲーム体験改善の追加指示書 10「Soloで絶対にクリアできないようにすることも避ける」）と、
+     * 11月27日のご指示「推奨レベルよりもかなり高めの時はソロでも攻略できるようにする」【補完】）。ひとりで、推奨レベルの上限より
+     * {@link #SOLO_GRACE_LEVELS} 以上高ければ {@link #SOLO_GRACE_ENRAGE} 倍。推奨レベルのひとりは今のまま（11月24日の
+     * 「ソロでは倒せない」強さ）で、HPは変えない。
+     */
+    public static int soloGraceEnrage(int enrageSeconds, int players, int playerLevel, int recommendedMax) {
+        if (enrageSeconds <= 0 || players != 1 || playerLevel < recommendedMax + SOLO_GRACE_LEVELS) {
+            return enrageSeconds;
+        }
+        return (int) Math.round(enrageSeconds * SOLO_GRACE_ENRAGE);
     }
 
     private void tickFight(ServerLevel level, List<ServerPlayer> onFloor, long now) {
