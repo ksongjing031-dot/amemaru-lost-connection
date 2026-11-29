@@ -127,4 +127,5 @@ endStance();                         // ほかの技に切りかえたとき
 | 予兆の音の意味 | `AmemaruMob#cue`（`Cue.BREAKABLE`・`Cue.AREA`） | 上の 2 |
 | 帯の印 | `GroundMarker#placeLane`（`KIND_LANE`） | 置いた所から向きへ、長さと幅のある帯（1階の群れ走り） |
 | 床を少しの間だけ変える | `TempBlocks#replace` | 床のブロックを変え、`restore` で戻す（1階の光る裂け目） |
+| 戻しそこねを防ぐ | `new TempBlocks(ボス)`・`TempBlocks#sweep` | 持ち主つきで置いたブロックを塔の記録にも覚え、ボスが戻さずに消えたら（区画が閉じた・サーバーが止まった）、区画が読みこまれたときに前のブロックへ戻す（1階の立石と裂け目。持ち主なしの3階の青銅の堤は今までどおり） |
 | ひとり挑戦の猶予 | `BossRoom#soloGraceEnrage` | 上の 7 |

@@ -101,6 +101,10 @@ public final class TowerService {
         if (tower == null) {
             return;
         }
+        if (now % 100 == 0) {
+            // 11月30日（見直し）：ボスが戻さずに消えた立石・光る裂け目（区画が閉じた・サーバーが止まった）を、前のブロックに戻す
+            jp.amemaru.lostconnection.enemy.boss.TempBlocks.sweep(tower);
+        }
         Map<Integer, List<ServerPlayer>> byFloor = new HashMap<>();
         for (ServerPlayer player : tower.players()) {
             FloorDef def = FloorDefs.floorAt(tower, player.position());
