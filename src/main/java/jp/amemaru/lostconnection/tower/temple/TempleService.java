@@ -731,8 +731,15 @@ public final class TempleService {
                 playNote(level, plate, note);
                 if (t == 0) {
                     // 1音目が鳴ったとき、もうその床に乗っていた人は、1音目を踏んだことにする（降りて乗り直さなくてよい。11月29日。
-                    // ほかの床は、鳴り始めてから乗ったときに、いつでも数える：SongAnswer）
-                    for (ServerPlayer player : playersOn(level, def)) {
+                    // ほかの床は、鳴り始めてから乗ったときに、いつでも数える：SongAnswer）。階にいる人のほか、床に乗った印のある人も
+                    // 見る（仮の人（自動テストの FakePlayer）は level.players() にいない）
+                    List<ServerPlayer> here = new ArrayList<>(playersOn(level, def));
+                    for (Standing standing : LAST_STEP.values()) {
+                        if (standing.player().level() == level && !here.contains(standing.player())) {
+                            here.add(standing.player());
+                        }
+                    }
+                    for (ServerPlayer player : here) {
                         if (standingOn(player, plate)) {
                             credits.add(() -> answer(player, level, def, song, note, true));
                             break;
