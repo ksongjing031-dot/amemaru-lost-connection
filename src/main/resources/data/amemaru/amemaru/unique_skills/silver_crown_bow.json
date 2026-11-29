@@ -1,0 +1,41 @@
+{
+  "_comment": "ユニーク武器の固有スキル（11月28日【補完】。tools/datagen/build_unique_skills.py）",
+  "item": "amemaru:silver_crown_bow",
+  "name": "近衛の氷槍",
+  "description": "弦に冠の霜を集めて放つと、矢が近衛の氷槍に変わって一直線に突き進む。線の上の敵をすべて貫いて守りを砕き、少し遅れて、氷槍の列が足もとから突き上がる。",
+  "color": "#9DB4F2",
+  "cost": {
+    "mp": 28
+  },
+  "cooldown": 40,
+  "delivery": {
+    "type": "line",
+    "range": 24,
+    "width": 2.2
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "stat": "attack",
+      "coefficient": 2.0,
+      "pierce": 25
+    },
+    {
+      "type": "status",
+      "effect": "amemaru:armor_break",
+      "duration": 6
+    },
+    {
+      "type": "damage",
+      "stat": "attack",
+      "coefficient": 1.4,
+      "delay": 12
+    }
+  ],
+  "tags": [
+    "arrow"
+  ],
+  "animation": "archer_star_release",
+  "sound": "amemaru:skill.archer.sky_piercer",
+  "fx": "unique_silver_crown"
+}

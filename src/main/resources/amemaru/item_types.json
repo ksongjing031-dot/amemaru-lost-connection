@@ -207,6 +207,10 @@
     {
       "id": "still_lake_pearl_staff",
       "kind": "staff"
+    },
+    {
+      "id": "silver_crown_bow",
+      "kind": "bow"
     }
   ],
   "shields": [
@@ -758,6 +762,14 @@
     {
       "id": "binder_bookmark",
       "slot": "charm"
+    },
+    {
+      "id": "silver_crest_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "spear_tip_charm",
+      "slot": "charm"
     }
   ],
   "materials": [
@@ -1078,6 +1090,10 @@
     {
       "id": "queen_letter_3",
       "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_castle",
+      "rarity": "epic"
     }
   ],
   "fruits": [

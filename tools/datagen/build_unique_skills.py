@@ -4,10 +4,10 @@
 
 11月28日のご指示：「ユニーク武器や装備には特殊効果や特殊スキルをつけましょう」
 決め方【補完】：
-  - 祈願（ガチャ）の★5のユニーク武器8本に、1つずつ「固有スキル」をつける。その武器を手に持っているときだけ、
+  - 祈願（ガチャ）の★5のユニーク武器（9本。9階の1本は11月29日）に、1つずつ「固有スキル」をつける。その武器を手に持っているときだけ、
     固有スキルのキー（初期値：Y）で使える。スキルツリーにも段階にも入らない（武器そのものの技）
   - 強さは、職業のスキル（2〜3倍・クールダウン5〜20秒）と奥義（6〜7倍・90秒）のあいだ。3〜4倍の力と、武器の階の
-    ボスの記憶にちなんだ働き（打ち上げ・根・水・聖歌・誓環・凍結・写し身・波紋）。クールダウンは35〜50秒
+    ボスの記憶にちなんだ働き（打ち上げ・根・水・聖歌・誓環・凍結・写し身・波紋・氷槍）。クールダウンは35〜50秒
   - 色は、その階の祈願の色（tools/datagen/build_gacha.py の BANNERS）。演出は client/UniqueSkillFx.java
   - 詠唱と溜めはない（押した瞬間に出る）。武器の特殊効果（今までのもの）は、そのまま残す
 
@@ -169,6 +169,26 @@ SKILLS = [
         "sound": "amemaru:skill.wizard.star_burst",
         "impact_sound": "amemaru:skill.wizard.meteor_impact",
         "fx": "unique_still_lake",
+    },
+    {
+        # 11月29日【補完】：9階の祈願の★5。氷の近衛長の槍の突きと、氷槍の列（足もとから近い順に突き上がる）にちなむ
+        "item": "amemaru:silver_crown_bow",
+        "name": "近衛の氷槍",
+        "description": "弦に冠の霜を集めて放つと、矢が近衛の氷槍に変わって一直線に突き進む。線の上の敵をすべて貫いて守りを砕き、"
+                       "少し遅れて、氷槍の列が足もとから突き上がる。",
+        "color": "#9DB4F2",
+        "cost": {"mp": 28},
+        "cooldown": 40,
+        "delivery": {"type": "line", "range": 24, "width": 2.2},
+        "effects": [
+            {"type": "damage", "stat": "attack", "coefficient": 2.0, "pierce": 25},
+            {"type": "status", "effect": "amemaru:armor_break", "duration": 6},
+            {"type": "damage", "stat": "attack", "coefficient": 1.4, "delay": 12},
+        ],
+        "tags": ["arrow"],
+        "animation": "archer_star_release",
+        "sound": "amemaru:skill.archer.sky_piercer",
+        "fx": "unique_silver_crown",
     },
 ]
 

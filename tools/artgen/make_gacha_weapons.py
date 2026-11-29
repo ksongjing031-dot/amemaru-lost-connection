@@ -1,4 +1,4 @@
-"""祈願（ガチャ）の★5：ガチャ限のユニーク武器（8本。11月27日）。
+"""祈願（ガチャ）の★5：ガチャ限のユニーク武器（9本。11月27日。9階の1本は11月29日）。
 
   python3 tools/artgen/make_gacha_weapons.py <リポジトリ> [確認画像の出力先]
 
@@ -12,6 +12,8 @@
   6 雪灯の拳甲（モンク）    ：白い毛皮の口・暗い赤の革に巻いた金の鎖・霜銀のこぶしの板・甲の金の枠の中に光る雪灯の結晶
   7 鏡月の双刃（ローグ）    ：三日月に反った鏡の刃（内のふちにプリズムの光）・夜の色の鍔と柄・プリズムの柄頭
   8 静湖の真珠杖（ウィザード）：静氷の柄（霧の糸の握り）・先に浮かぶ大きな真珠・それを囲む波紋の環（光る）・垂れるひげの光の糸
+  9 銀冠の王弓（アーチャー）  ：王家の銀の腕（帯の刻み）・外側に光る霜のすじ・近衛の青の握り・握りの前の光る霜の紋章・
+                               弭に立つ金の冠の尖り（三つ）と光る雪の粒
 持ち方と大きさは、その種類のいつもの武器と同じ（weapon_display・phase6_display）。持ち物の絵は16×16（enhance_icons.py で32×32）。
 """
 import math
@@ -66,6 +68,10 @@ RAMPS.update({
     "mist": ramp("#76808C", "#8C96A2", "#A2ACB8", "#B8C2CC", "#CCD4DC", "#DEE4EA", "#EEF2F6"),
     "pearl": ramp("#8C8A84", "#A6A49C", "#BEBCB4", "#D2D0C8", "#E4E2DA", "#F2F0EA", "#FFFFFF"),
     "ripple_glow": ramp("#1E5A6E", "#2A7C94", "#3EA0B8", "#5CC2D6", "#8ADCEA", "#BCF0F8", "#EEFCFF"),
+    # 9 銀冠（11月29日）
+    "royalsilver": ramp("#3C4658", "#58647A", "#78859C", "#9CA8BE", "#BFC9DA", "#DCE3EE", "#F5F8FD"),
+    "royalblue": ramp("#0E1634", "#16224C", "#1F3066", "#2A4282", "#3A579E", "#5272B8", "#7090D0"),
+    "crest_glow": ramp("#22346E", "#34509A", "#4A6CC4", "#6E8EE4", "#9DB4F2", "#CBD8FA", "#F2F6FF"),
 })
 
 # 材質ごとの塗り方（glow：光る・4コマで脈を打つ。ほかは std の数）
@@ -90,8 +96,10 @@ STYLE = {
     "silentice": {"base": 3.8, "noise": 0.25, "blob": 0.35},
     "mist": {"base": 4.0, "noise": 0.3, "blob": 0.0},
     "pearl": {"base": 4.4, "noise": 0.12, "blob": 0.35, "up": 1.6},
+    "royalsilver": {"base": 4.1, "noise": 0.14, "blob": 0.15, "up": 1.6},
+    "royalblue": {"base": 3.5, "noise": 0.22, "blob": 0.1},
 }
-GLOW = {"amber_glow", "seed_glow", "water_glow", "violet_glow", "jade_glow", "lamp_glow", "prism_glow", "ripple_glow"}
+GLOW = {"amber_glow", "seed_glow", "water_glow", "violet_glow", "jade_glow", "lamp_glow", "prism_glow", "ripple_glow", "crest_glow"}
 
 
 class GachaPainter(Painter):
@@ -363,6 +371,41 @@ def build_still_lake():
 
 # ================================================================ 持ち物の絵（16×16）
 
+# ================================================================ 9 銀冠の王弓（アーチャー。11月29日）
+
+def build_silver_crown():
+    """潮鳴りの弓と同じ持ち方の弓。腕は王家の銀、外側に光る霜のすじ、握りは近衛の青、弭に金の冠の尖り。"""
+    m = JavaModel("silver_crown_bow", 64, 64)
+    m.box("grip", (6.9, 0, 7.1), (8.9, 5, 8.9), "royalblue", tags={"wrap": True})
+    m.box("grip_cap_top", (6.8, 5, 7.0), (9.0, 5.6, 9.0), "gold")
+    m.box("grip_cap_bottom", (6.8, -0.6, 7.0), (9.0, 0, 9.0), "gold")
+    # 握りの前（弦の反対）の霜の紋章：銀の台と、光る菱（縦長の板を2枚重ねて菱に見せる）
+    m.box("crest_base", (5.9, 1.2, 7.35), (6.9, 3.8, 8.65), "royalsilver")
+    glow(m, "crest_v", (5.45, 1.5, 7.75), (5.9, 3.5, 8.25), "crest_glow")
+    glow(m, "crest_h", (5.45, 2.25, 7.45), (5.9, 2.75, 8.55), "crest_glow")
+    segs = ((5.6, 9, 8.0), (9, 13, 8.6), (13, 16.5, 9.4), (16.5, 19, 10.3))
+    for k, (y0, y1, x) in enumerate(segs):
+        m.box(f"upper_{k}", (x - 0.75, y0, 7.25), (x + 0.75, y1, 8.75), "royalsilver", tags={"bands": 4})
+        m.box(f"lower_{k}", (x - 0.75, -y1 + 5, 7.25), (x + 0.75, -y0 + 5, 8.75), "royalsilver", tags={"bands": 4})
+        glow(m, f"frost_up_{k}", (x - 1.0, y0 + 0.4, 7.65), (x - 0.75, y1 - 0.4, 8.35), "crest_glow")
+        glow(m, f"frost_dn_{k}", (x - 1.0, -y1 + 5.4, 7.65), (x - 0.75, -y0 + 4.6, 8.35), "crest_glow")
+    # 弭：金の帯と、冠の尖り三つ（まん中が高い）。まん中の根もとに光る雪の粒
+    for name, sign, base in (("top", 1, 19.0), ("bottom", -1, -14.0)):
+        def yy(a, b):
+            return (base + a, base + b) if sign > 0 else (base - b, base - a)
+        y0, y1 = yy(0.0, 0.8)
+        m.box(f"crown_band_{name}", (9.5, y0, 7.2), (11.1, y1, 8.8), "gold")
+        y0, y1 = yy(0.8, 2.6)
+        m.box(f"crown_mid_{name}", (10.0, y0, 7.6), (10.6, y1, 8.4), "gold")
+        y0, y1 = yy(0.8, 1.9)
+        m.box(f"crown_left_{name}", (9.5, y0, 7.65), (9.95, y1, 8.35), "gold")
+        m.box(f"crown_right_{name}", (10.65, y0, 7.65), (11.1, y1, 8.35), "gold")
+        y0, y1 = yy(0.85, 1.35)
+        glow(m, f"snow_{name}", (10.05, y0, 7.45), (10.55, y1, 8.55), "crest_glow")
+    m.box("string", (BOW_STRING_X[0], -14.9, 7.88), (BOW_STRING_X[1], 19.9, 8.12), "mist")
+    return m
+
+
 def C(h):
     return hexc(h)
 
@@ -559,10 +602,38 @@ def icon_still_lake():
     return p
 
 
+def icon_silver_crown():
+    p = Pixel()
+    rows = [
+        "......g.g.......",
+        ".......gBw......",
+        ".........Bw.....",
+        "..........Bw....",
+        "...s.......Bw...",
+        "....s......Bw...",
+        ".....s......Bw..",
+        "......s.....Bw..",
+        ".......s...cBw..",
+        "........s..CBw..",
+        ".........s..Bw..",
+        "..........s.Bw..",
+        "...........sBw..",
+        "...........Bw...",
+        ".........gBw....",
+        "........g.g.....",
+    ]
+    pal = {"g": "#F4CE68", "B": "#BFC9DA", "w": "#9DB4F2", "s": "#E6EDF4", "c": "#2A4282", "C": "#F2F6FF"}
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                p.put(x, y, C(pal[ch]))
+    return p
+
+
 ICONS = {
     "earth_horn_greatsword": icon_earth_horn, "millennium_tree_staff": icon_millennium_tree, "tide_chime_bow": icon_tide_chime,
     "hymn_great_bell": icon_hymn_bell, "jade_oath_sword": icon_jade_oath, "snowlight_fists": icon_snowlight,
-    "mirror_moon_daggers": icon_mirror_moon, "still_lake_pearl_staff": icon_still_lake,
+    "mirror_moon_daggers": icon_mirror_moon, "still_lake_pearl_staff": icon_still_lake, "silver_crown_bow": icon_silver_crown,
 }
 
 WEAPONS = (
@@ -582,6 +653,8 @@ WEAPONS = (
      "三日月に反った鏡の刃と内のプリズムの光\n夜の色の鍔と柄・プリズムの柄頭"),
     (build_still_lake, "staff", lambda: weapon_display("staff"), "静湖の真珠杖（ウィザード・8階）",
      "静氷の柄と霧の糸の握り・浮かぶ大きな真珠\n光る波紋の環・垂れるひげの光の糸"),
+    (build_silver_crown, "bow", lambda: phase6_display("bow"), "銀冠の王弓（アーチャー・9階）",
+     "王家の銀の腕と外の光る霜のすじ・近衛の青の握り\n握りの前の霜の紋章・弭に立つ金の冠の尖り"),
 )
 
 
@@ -603,7 +676,7 @@ def main():
         print("wrote", m.name, "部品", len(m.elements), "光る部品", sum(1 for e in m.elements if e.glow))
     from setsheet import make_set_sheet
     path = os.path.join(repo, "docs", "gear", "gacha_sheet.png")
-    make_set_sheet(path, "祈願の★5：ガチャ限のユニーク武器（1〜8階）",
+    make_set_sheet(path, "祈願の★5：ガチャ限のユニーク武器（1〜9階）",
                    "ユニーク・光る部品は4コマで脈を打つ｜11月27日：階ごとのボスの記憶から形を取った", rows)
     import shutil
     shutil.copy(path, os.path.join(out, "gacha_weapons_sheet.png"))

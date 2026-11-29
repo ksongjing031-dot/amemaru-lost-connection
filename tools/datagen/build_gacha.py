@@ -43,6 +43,8 @@ BANNERS = [
     (6, "village", "雪村の祈願", "#BFEFFF", "wish_tag_village", "雪村の祈願札", "村長の残響の記憶が、雪の結晶の札になったもの", "村長の残響オルド"),
     (7, "iceforest", "氷林の祈願", "#C9A8FF", "wish_tag_iceforest", "氷林の祈願札", "鏡像獣の記憶が、鏡の面の札になったもの", "鏡像獣リフレクタ"),
     (8, "lake", "湖の祈願", "#A8F7FF", "wish_tag_lake", "湖の祈願札", "声なき湖主の記憶が、真珠色の札になったもの", "声なき湖主ムーネ"),
+    # 11月29日：9階（11月28日に9階を作ったとき、祈願を足し忘れていた）
+    (9, "castle", "王城の祈願", "#9DB4F2", "wish_tag_castle", "王城の祈願札", "氷の近衛長の記憶が、銀の紋章の札になったもの", "氷の近衛長ヴァルグリム"),
 ]
 
 # ★5：ガチャ限のユニーク武器
@@ -80,6 +82,12 @@ UNIQUES = [
      [{"type": "extra_damage", "chance": 25, "percent": 60, "source": "skill"}, {"type": "warning_ear", "percent": 100}],
      "沈黙の湖の底で眠っていた真珠を、波紋の環が囲む杖。湖主のひげのような細い糸が、杖の先から流れる。"
      "静寂の中でも、迫る音だけは聞こえる。"),
+    # 11月29日【補完】：職業は階ごとに替わる（1〜8階はナイト・ウィザード・アーチャー・ヒーラー・ナイト・モンク・ローグ・
+    # ウィザード）ので、9階はアーチャー。近衛の隊列の射手の弓：仲間と並ぶほど強く、弱った敵を逃さない
+    (9, "silver_crown_bow", "銀冠の王弓", "bow", "archer", 42, {"attack": 32, "crit": 7}, 800,
+     [{"type": "execute", "threshold": 30, "percent": 15}, {"type": "ally_power", "threshold": 8, "percent": 3}],
+     "氷の近衛長が最後まで守ろうとした、王家の冠の銀を打ち直した長弓。弓の両はしに冠の尖りが立ち、弦を引くと霜の紋章が浮かぶ。"
+     "近衛の隊列と並んで射るほど、矢は重くなる。"),
 ]
 KIND_TO_ITEM = {"gauntlets": "fist"}   # item_types.json の kind（籠手は fist）
 
@@ -118,11 +126,16 @@ ACCESSORIES = [
      "湖の波紋を、真珠色の輪に写した指輪。"),
     (8, "pearl_charm", "真珠のお守り", "charm", {"type": "warning_ear", "percent": 100},
      "湖主のひげの根もとの真珠を、糸で包んだお守り。静けさの中で、迫る音を知らせる。"),
+    # 11月29日【補完】：9階。近衛の誓い（仲間の一撃を代わりに受ける）と、近衛長の氷槍の一突き
+    (9, "silver_crest_ring", "銀紋の指輪", "ring", {"type": "oath_guard", "threshold": 6, "percent": 5},
+     "近衛の紋章を刻んだ銀の指輪。そばの仲間へ向いた一撃を、少しだけ代わりに受ける。"),
+    (9, "spear_tip_charm", "槍穂のお守り", "charm", {"type": "execute", "threshold": 30, "percent": 10},
+     "近衛長の氷槍の、穂先のかけら。弱った敵へ、最後の一突きを導く。"),
 ]
 
 # ★4の結晶果（階ごとに2つ）と、★3（その階の素材・結晶の欠片・薬）
 FRUITS = {1: ("crimson", "jade"), 2: ("azure", "jade"), 3: ("amber", "azure"), 4: ("white", "azure"), 5: ("gold", "violet"),
-          6: ("crimson", "white"), 7: ("violet", "gold"), 8: ("azure", "amber")}
+          6: ("crimson", "white"), 7: ("violet", "gold"), 8: ("azure", "amber"), 9: ("gold", "white")}
 MATERIALS = {
     1: ["ancient_stone", "moss_iron", "tsunomofu_fluff", "bee_stinger", "chipped_fang"],
     2: ["old_bark", "glowcap", "wisp_wick", "shade_tail", "moss_iron"],
@@ -132,6 +145,7 @@ MATERIALS = {
     6: ["frost_silver", "ice_crystal", "frozen_fur", "frost_fang"],
     7: ["ice_feather", "mirror_ice", "ice_antler", "icicle_wing"],
     8: ["fish_scale", "voice_stone", "crane_plume", "mist_thread"],
+    9: ["castle_ice", "guard_ice", "torn_page", "hound_collar"],
 }
 
 
@@ -164,6 +178,8 @@ def effect_text(effect):
         return "攻撃が当たると%d%%の確率で、写しがもう一度当たる（与えたダメージの%s%%）" % (effect["chance"], p)
     if kind == "warning_ear":
         return "ロスト状態「静寂」の間も、予兆の音が自分にだけ聞こえる"
+    if kind == "oath_guard":
+        return "%sブロック以内の味方が受けるダメージの%s%%を、代わりに受ける" % (fmt(effect["threshold"]), p)
     raise ValueError(kind)
 
 

@@ -899,6 +899,114 @@
           }
         ]
       }
+    },
+    {
+      "id": "castle",
+      "floor": 9,
+      "name": "王城の祈願",
+      "text": "氷の近衛長ヴァルグリムの記憶を引く。★5は「銀冠の王弓」（アーチャー）。",
+      "token": "amemaru:wish_tag_castle",
+      "color": "#9DB4F2",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:silver_crown_bow"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:silver_crest_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:spear_tip_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_gold",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_white",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:castle_ice",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:guard_ice",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:torn_page",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:hound_collar",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
     }
   ]
 }
