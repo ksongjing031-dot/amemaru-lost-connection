@@ -133,15 +133,21 @@ public final class StoryHud {
         if (a <= 0.02F) {
             return;
         }
-        int y = height / 2 + 24;
-        if (!text.speaker().isEmpty()) {
-            graphics.drawString(font, text.speaker(), (width - font.width(text.speaker())) / 2, y - 14, color(a * 0.8F, 0x9CFFB0), true);
-        }
         // 11月24日：長い文（4階の壁画の歴史・5階の守護者の記録核など）は、画面の幅に合わせて折り返す
         // （前は1行のままで、画面の左右からはみ出して読めなかった）
         float scale = 1.4F;
         int lineH = 15;
         List<String> lines = UiStyle.wrap(font, text.text(), Math.max(80, (int) ((width - 60) / scale)));
+        int y = height / 2 + 24;
+        // 11月30日：4行ほどの長い文（1階の古い祈り場の覚え書きなど）は、下の HP・MP の帯にかからないよう、上へずらす
+        int bottom = y - 2 + (lines.size() - 1) * lineH + Math.round(font.lineHeight * scale);
+        int limit = height - 58;
+        if (bottom > limit) {
+            y = Math.max(30, y - (bottom - limit));
+        }
+        if (!text.speaker().isEmpty()) {
+            graphics.drawString(font, text.speaker(), (width - font.width(text.speaker())) / 2, y - 14, color(a * 0.8F, 0x9CFFB0), true);
+        }
         // はじめの1.2秒は古代の文字。そのあと、大結晶の仲立ちで読める字に変わる
         float morph = Mth.clamp((text.age() - 0.9F) / 0.6F, 0.0F, 1.0F);
         if (morph < 1.0F) {
