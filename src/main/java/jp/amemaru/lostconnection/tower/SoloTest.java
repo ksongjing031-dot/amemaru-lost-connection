@@ -24,7 +24,8 @@ import net.minecraftforge.fml.common.Mod;
  *   <li>時間を延ばす：2階のこだまが返るまで（4秒 → {@link #ECHO_SECONDS} 秒。鐘から離れる間がある）・3階の水門の2つのハンドル
  *       （3秒 → {@link #FLOODGATE_SECONDS} 秒。離れた部屋へ走れる）・3階のボスの部屋の排水のハンドル（3秒 →
  *       {@link #DRAIN_SECONDS} 秒）・8階の鐘の組（{@code seconds} の {@link #BELL_FACTOR} 倍）・8階の湖心の鳴り石
- *       （3秒 → {@link #VEIL_SECONDS} 秒。静寂の帳も 20秒 → {@link #VEIL_LAST_SECONDS} 秒）</li>
+ *       （3秒 → {@link #VEIL_SECONDS} 秒。静寂の帳も 20秒 → {@link #VEIL_LAST_SECONDS} 秒）・4階のボスの選律の歌の答え
+ *       （20秒 → {@link #SONG_ANSWER_SECONDS} 秒。11月29日）</li>
  *   <li>練習用の人形（{@code /amemaru admin dummy}）を、仲間の代わりに数える：8階の薄氷のひび（2人で乗ると割れる）・
  *       5階の接続判定（6ブロックのうちに味方がいるか）と切断判定（4ブロックのうちに人がいるか）・みんなで受ける一撃（レイドのボス。
  *       円の中の人数で分ける。人形は受けない）</li>
@@ -41,6 +42,8 @@ public final class SoloTest {
     public static final int BELL_FACTOR = 2;
     public static final int VEIL_SECONDS = 30;
     public static final int VEIL_LAST_SECONDS = 40;
+    /** 4階のボス（カンターレ）の選律の歌を、歌い終えてから踏み終えるまで（ひとりのとき。11月29日）。 */
+    public static final int SONG_ANSWER_SECONDS = 35;
 
     private static volatile boolean on;
 
@@ -70,7 +73,8 @@ public final class SoloTest {
      *
      * <p>11月27日のご指示「あくまでパーティー推奨だが、推奨レベルよりもかなり高めの時はソロでも攻略できるようにする。そのため、
      * ソロプレイヤーだと攻略できないようなギミックを減らす（後半やレイドボスは別）」【補完】：その階（ボス戦なら戦い）にほかの
-     * 挑戦者がいなければ、モードでなくても、ひとり用の秒にする（2階のこだま・3階の水門と排水・8階の鐘と静寂の帳）。</p>
+     * 挑戦者がいなければ、モードでなくても、ひとり用の秒にする（2階のこだま・3階の水門と排水・8階の鐘と静寂の帳・
+     * 11月29日から4階のボスの選律の歌の答え）。</p>
      */
     public static int seconds(int seconds, int soloSeconds, boolean alone) {
         return on || alone ? Math.max(seconds, soloSeconds) : seconds;
