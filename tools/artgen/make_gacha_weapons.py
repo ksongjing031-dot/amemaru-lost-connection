@@ -146,6 +146,18 @@ def glow(m, name, frm, to, mat, rot=None, tags=None):
     m.box(name, frm, to, mat, rot=rot, glow=True, tags=tags or {})
 
 
+def lift(m, dy):
+    """モデル全体を dy だけ上げる（11月29日：弓の下の弭が y −16 より下にはみ出して、ゲームがモデルを読めなかった）。"""
+    for el in m.elements:
+        el.frm = (el.frm[0], el.frm[1] + dy, el.frm[2])
+        el.to = (el.to[0], el.to[1] + dy, el.to[2])
+        if el.rot:
+            origin, axis, angle = el.rot
+            el.rot = ((origin[0], origin[1] + dy, origin[2]), axis, angle)
+            el.origin = el.origin + [0.0, dy, 0.0]
+    return m
+
+
 # ================================================================ 1 大地角の大剣（ナイトの両手剣）
 
 def build_earth_horn():
@@ -232,7 +244,9 @@ def build_tide_chime():
     m.box("tip_bottom", (9.7, -15.4, 7.3), (11.3, -14, 8.7), "verdigris")
     glow(m, "drop_bottom", (10.1, -16.4, 7.6), (10.9, -15.4, 8.4), "water_glow")
     m.box("string", (BOW_STRING_X[0], -14.9, 7.88), (BOW_STRING_X[1], 19.9, 8.12), "mist")
-    return m
+    # 11月29日：下の弭のしずく（y −16.4）がモデルの決まり（−16〜32）の外で、11月27日からゲームがこの弓のモデルを読めず、
+    # 手に持つと紫と黒の箱になっていた。全体を 0.5 上げる
+    return lift(m, 0.5)
 
 
 # ================================================================ 4 聖歌の大鈴（ヒーラー）
@@ -403,7 +417,8 @@ def build_silver_crown():
         y0, y1 = yy(0.85, 1.35)
         glow(m, f"snow_{name}", (10.05, y0, 7.45), (10.55, y1, 8.55), "crest_glow")
     m.box("string", (BOW_STRING_X[0], -14.9, 7.88), (BOW_STRING_X[1], 19.9, 8.12), "mist")
-    return m
+    # 下の冠の尖り（y −16.6）が、モデルの決まり（−16〜32）の外に出ないように、全体を 0.7 上げる
+    return lift(m, 0.7)
 
 
 def C(h):

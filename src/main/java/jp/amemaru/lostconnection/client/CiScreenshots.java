@@ -1812,12 +1812,15 @@ public final class CiScreenshots {
             {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
             {"p8u_use", null, "15"},
             {"snap", null, "1", "p8u_still_lake"},
-            // 11月29日：銀冠の王弓の「近衛の氷槍」（氷槍が一直線に走り、少し遅れて線にそって氷槍の列が突き上がる）
+            // 11月29日：銀冠の王弓の「近衛の氷槍」（氷槍が一直線に走り、少し遅れて線にそって氷槍の列が突き上がる）。
+            // 弓は Lv42 から使えるので、レベルを上げてから（ほかの武器の写真は Lv40 のまま）
+            {"cmd", null, "5", "amemaru admin level set @p 45"},
             {"cmd", null, "3", "amemaru admin job set @p amemaru:archer"},
             {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:silver_crown_bow"},
             {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
             {"p8u_use", null, "16"},
             {"snap", null, "1", "p8u_silver_crown"},
+            {"cmd", null, "5", "amemaru admin level set @p 40"},
             // 一人称：右下の固有スキルの枠（クールダウンの影と秒・Yのキー）と、手に持った大剣の説明文（固有スキルの段）
             {"cmd", null, "3", "amemaru admin job set @p amemaru:knight"},
             {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:jade_oath_sword"},
@@ -1843,7 +1846,9 @@ public final class CiScreenshots {
             {"cmd", null, "5", "amemaru admin gacha pull @p grassland 10"},
             {"snap_keep", null, "30", "p8g_summon"},
             {"snap_keep", null, "90", "p8g_results"},
-            // 11月29日：9階の祈願（左の祈願の札が9つになっても枠に収まる・★5の銀冠の王弓・★4の銀紋の指輪と槍穂のお守り）
+            // 11月29日：9階の祈願（左の祈願の札が9つになっても枠に収まる・★5の銀冠の王弓・★4の銀紋の指輪と槍穂のお守り）。
+            // 引いた結果の画面のまま開いても結果が出たままなので、いちど画面を閉じてから開く
+            {"screen", null, "10", "hold"},
             {"cmd", null, "5", "amemaru admin gacha tokens @p castle 10"},
             {"cmd", null, "20", "amemaru admin gacha open @p castle"},
             {"snap", null, "30", "p8g_banner_castle"},

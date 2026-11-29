@@ -265,6 +265,11 @@ class JavaModel:
         return out
 
     def save_json(self, path, texture, credit, display=None, extra=None):
+        # 11月29日：部品の from・to は -16〜32 のうち（はみ出すと、ゲームがモデルを読めず、紫と黒の箱になる。潮鳴りの弓が
+        # 11月27日からそうなっていた）
+        for el in self.elements:
+            if el.faces and any(v < -16.0 - 1e-6 or v > 32.0 + 1e-6 for v in el.frm + el.to):
+                raise ValueError(f"{self.name}: 部品 {el.name} が -16〜32 の外にはみ出しています（{el.frm} 〜 {el.to}）")
         data = {"credit": credit, "texture_size": [self.tex_w, self.tex_h]}
         if extra:
             data.update(extra)
