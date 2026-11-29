@@ -300,7 +300,8 @@ public final class CastleGameTests {
                 floor9++;
             }
         }
-        check(helper, floor9 == 7, "9階のアクセサリーが7つ（作る5つ・レアのお守り2つ）ではありません：" + floor9);
+        // 11月29日：祈願（ガチャ）の★4、9階の祈願のガチャ限のアクセサリー（指輪とお守り）2つで9
+        check(helper, floor9 == 9, "9階のアクセサリーが9つ（作る5つ・レアのお守り2つ・ガチャ限2つ）ではありません：" + floor9);
         AccessoryDef tassel = AccessoryDefs.get(ModItems.MANIFEST.get("bearer_tassel").get());
         check(helper, tassel != null && tassel.effects().stream().anyMatch(e -> e.type() == SpecialEffect.Type.MOVE_SPEED),
                 "旗手の房飾りの効き目が「移動の速さ」ではありません");

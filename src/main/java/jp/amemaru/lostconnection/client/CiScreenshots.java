@@ -1759,8 +1759,13 @@ public final class CiScreenshots {
             {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:still_lake_pearl_staff"},
             {"p6_front", null, "10"},
             {"snap", null, "20", "p8g_unique_still_lake_pearl_staff"},
+            // 11月29日：9階の祈願の★5「銀冠の王弓」（アーチャー）
+            {"cmd", null, "3", "amemaru admin job set @p amemaru:archer"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:silver_crown_bow"},
+            {"p6_front", null, "10"},
+            {"snap", null, "20", "p8g_unique_silver_crown_bow"},
             // 11月28日「ユニーク武器には特殊スキルを」：固有スキル（Y）。60ブロック上の空に床を作り、訓練人形を前に置いて、
-            // 8本それぞれの技を後ろから撮る（武器の色の星の陣・技の演出・右下のスキル枠のとなりの固有スキルの枠）
+            // 8本（11月29日から9本）それぞれの技を後ろから撮る（武器の色の星の陣・技の演出・右下のスキル枠のとなりの固有スキルの枠）
             {"view", null, "3", "third"},
             {"cmd", null, "5", "time set noon"},
             {"cmd", null, "20", "execute as @p at @p run fill ~-10 ~59 ~-12 ~10 ~59 ~10 minecraft:smooth_stone"},
@@ -1807,6 +1812,15 @@ public final class CiScreenshots {
             {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
             {"p8u_use", null, "15"},
             {"snap", null, "1", "p8u_still_lake"},
+            // 11月29日：銀冠の王弓の「近衛の氷槍」（氷槍が一直線に走り、少し遅れて線にそって氷槍の列が突き上がる）。
+            // 弓は Lv42 から使えるので、レベルを上げてから（ほかの武器の写真は Lv40 のまま）
+            {"cmd", null, "5", "amemaru admin level set @p 45"},
+            {"cmd", null, "3", "amemaru admin job set @p amemaru:archer"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:silver_crown_bow"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"p8u_use", null, "16"},
+            {"snap", null, "1", "p8u_silver_crown"},
+            {"cmd", null, "5", "amemaru admin level set @p 40"},
             // 一人称：右下の固有スキルの枠（クールダウンの影と秒・Yのキー）と、手に持った大剣の説明文（固有スキルの段）
             {"cmd", null, "3", "amemaru admin job set @p amemaru:knight"},
             {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:jade_oath_sword"},
@@ -1832,6 +1846,12 @@ public final class CiScreenshots {
             {"cmd", null, "5", "amemaru admin gacha pull @p grassland 10"},
             {"snap_keep", null, "30", "p8g_summon"},
             {"snap_keep", null, "90", "p8g_results"},
+            // 11月29日：9階の祈願（左の祈願の札が9つになっても枠に収まる・★5の銀冠の王弓・★4の銀紋の指輪と槍穂のお守り）。
+            // 引いた結果の画面のまま開いても結果が出たままなので、いちど画面を閉じてから開く
+            {"screen", null, "10", "hold"},
+            {"cmd", null, "5", "amemaru admin gacha tokens @p castle 10"},
+            {"cmd", null, "20", "amemaru admin gacha open @p castle"},
+            {"snap", null, "30", "p8g_banner_castle"},
             {"screen", null, "10", "hold"},
             {"cmd", null, "40", "amemaru admin city tp plaza @p"},
             // 第七の門鍵（お守りの枠）：左の腰に下がる翠の立方体と、まわりを回る細い環。広場の台に腰が隠れないよう、

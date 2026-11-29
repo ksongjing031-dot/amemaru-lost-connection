@@ -3538,5 +3538,14 @@
   "item.amemaru.bearer_tassel.effect": "移動の速さ +6%",
   "item.amemaru.binder_bookmark": "綴じ糸の栞",
   "item.amemaru.binder_bookmark.desc": "綴じ手が頁を綴じていた、銀の糸の栞。挟んだ頁は決して抜け落ちない――忘れたくない名前も。9階の名のある魔物が落とす。（9階の品）",
-  "item.amemaru.binder_bookmark.effect": "ロスト耐性 +25%（ロスト状態の時間が短くなる）"
+  "item.amemaru.binder_bookmark.effect": "ロスト耐性 +25%（ロスト状態の時間が短くなる）",
+  "item.amemaru.wish_tag_castle": "王城の祈願札",
+  "item.amemaru.wish_tag_castle.desc": "氷の近衛長の記憶が、銀の紋章の札になったもの。9階のボス（氷の近衛長ヴァルグリム）を2回目から倒すと手に入る。塔の入口の祈願所で「王城の祈願」を1回引ける。",
+  "item.amemaru.silver_crown_bow": "銀冠の王弓",
+  "item.amemaru.silver_crest_ring": "銀紋の指輪",
+  "item.amemaru.silver_crest_ring.desc": "近衛の紋章を刻んだ銀の指輪。そばの仲間へ向いた一撃を、少しだけ代わりに受ける。（9階の祈願の品）",
+  "item.amemaru.silver_crest_ring.effect": "6ブロック以内の味方が受けるダメージの5%を、代わりに受ける",
+  "item.amemaru.spear_tip_charm": "槍穂のお守り",
+  "item.amemaru.spear_tip_charm.desc": "近衛長の氷槍の、穂先のかけら。弱った敵へ、最後の一突きを導く。（9階の祈願の品）",
+  "item.amemaru.spear_tip_charm.effect": "HPが30%以下の敵に与えるダメージ +10%"
 }

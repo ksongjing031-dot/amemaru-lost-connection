@@ -167,12 +167,15 @@ public final class GachaScreen extends Screen {
             return;
         }
         ListTag banners = banners();
+        // 祈願の札の間（11月29日：9階の祈願を足して9つになったので、枠の中に収まるように詰める。8つまでは前と同じ24）
+        int step = Math.min(24, (H - 34) / Math.max(1, banners.size()));
+        int tabH = Math.min(20, step - 2);
         for (int i = 0; i < banners.size(); i++) {
             CompoundTag one = banners.getCompound(i);
             int index = i;
             String label = unlocked(one) ? Component.translatable("screen.amemaru.gacha.tab", one.getInt("floor"), shortName(one)).getString()
                     : Component.translatable("screen.amemaru.gacha.tab_locked", one.getInt("floor")).getString();
-            CrystalButton tab = new CrystalButton(left + 8, top + 26 + i * 24, TAB_W - 8, 20, Component.literal(label), b -> {
+            CrystalButton tab = new CrystalButton(left + 8, top + 26 + i * step, TAB_W - 8, tabH, Component.literal(label), b -> {
                 selected = index;
                 showRates = false;
                 rebuild();
