@@ -312,9 +312,12 @@ public final class RouteGameTests {
 
     // ---------------------------------------------------------------- 道具
 
+    /** 背の高い草を植える（下に草の土。まわりの形の更新で消えないよう、形の更新なし（UPDATE_KNOWN_SHAPE）で置く）。 */
     private static void plant(ServerLevel level, BlockPos pos) {
-        level.setBlock(pos, Blocks.TALL_GRASS.defaultBlockState().setValue(DoublePlantBlock.HALF, DoubleBlockHalf.LOWER), 2);
-        level.setBlock(pos.above(), Blocks.TALL_GRASS.defaultBlockState().setValue(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER), 2);
+        int flags = net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE;
+        level.setBlock(pos.below(), Blocks.GRASS_BLOCK.defaultBlockState(), flags);
+        level.setBlock(pos, Blocks.TALL_GRASS.defaultBlockState().setValue(DoublePlantBlock.HALF, DoubleBlockHalf.LOWER), flags);
+        level.setBlock(pos.above(), Blocks.TALL_GRASS.defaultBlockState().setValue(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER), flags);
     }
 
     private static Tsunomofu leader(GameTestHelper helper, Vec3 offset) {

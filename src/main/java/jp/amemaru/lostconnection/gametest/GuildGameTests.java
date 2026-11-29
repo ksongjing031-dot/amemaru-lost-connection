@@ -200,8 +200,8 @@ public final class GuildGameTests {
 
     /**
      * 古代記録：見つけると「未解読」（2回目は増えない）・収集率・エルネストに渡すと解読（記録帳がなければ渡す）・記録帳の中身
-     * （塔の30の記録、1階に1つ・15階に8つ。ほかに塔の外の記憶魚の記憶が4つ）・階を決めた「記録を見つける」クエストは、受ける前に
-     * 見つけた分も数える。
+     * （塔の32の記録、1階に3つ（11月30日に道標の石板・二と草原の祈り手の覚え書きを足した）・15階に8つ。ほかに塔の外の記憶魚の
+     * 記憶が4つ）・階を決めた「記録を見つける」クエストは、受ける前に見つけた分も数える。
      */
     @GameTest(template = EMPTY)
     public static void guildRecords(GameTestHelper helper) {
@@ -214,15 +214,15 @@ public final class GuildGameTests {
             check(helper, RecordService.find(player, tablet) && !RecordService.find(player, tablet), "記録が見つからないか、2回見つかりました");
             GuildData.RecordEntry entry = data.getGuild().record(tablet);
             check(helper, entry != null && !entry.deciphered(), "見つけた記録が「未解読」になっていません");
-            check(helper, RecordService.percent(data) == 3, "30のうち1つで、収集率が3%ではありません：" + RecordService.percent(data));
+            check(helper, RecordService.percent(data) == 3, "32のうち1つで、収集率が3%ではありません：" + RecordService.percent(data));
             check(helper, RecordService.decipher(player) == 1 && data.getGuild().record(tablet).deciphered(), "解読できません");
             check(helper, data.getGuild().hasRecordBook() && player.getInventory().countItem(ModItems.RECORD_BOOK.get()) == 1,
                     "解読のときに、記録帳が渡りません");
             CompoundTag book = RecordService.bookTag(player, data);
             int[] total = book.getIntArray("total");
             int[] found = book.getIntArray("found");
-            // 塔の30の記録と、塔の外（階 0）の記憶魚の4つの記憶（Phase 7 その2）
-            check(helper, book.getList("entries", Tag.TAG_COMPOUND).size() == 34 && total[0] == 4 && total[1] == 1 && found[1] == 1
+            // 塔の32の記録と、塔の外（階 0）の記憶魚の4つの記憶（Phase 7 その2）。11月30日：1階は3つ
+            check(helper, book.getList("entries", Tag.TAG_COMPOUND).size() == 36 && total[0] == 4 && total[1] == 3 && found[1] == 1
                     && total[15] == 8 && total[20] == 0, "記録帳の中身（数）が違います");
             boolean read = false;
             for (Tag tag : book.getList("entries", Tag.TAG_COMPOUND)) {
