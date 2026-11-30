@@ -644,6 +644,14 @@ public final class TempleService {
             player.displayClientMessage(Component.translatable("message.amemaru.relic.already").withStyle(ChatFormatting.GRAY), true);
             return;
         }
+        // 11月30日（10階）：受け取れるようになる物語フラグ（本人のフラグか、サーバー全体のフラグ。NULLの通信記録は、女王を倒してから）
+        if (relic.requires() != null && !data.getStory().has(relic.requires())
+                && !jp.amemaru.lostconnection.story.StoryState.get(player.server).has(relic.requires())) {
+            player.displayClientMessage(Component.translatable("message.amemaru.relic.locked." + relic.id()).withStyle(ChatFormatting.GRAY),
+                    true);
+            player.level().playSound(null, pos, SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.BLOCKS, 0.8F, 0.5F);
+            return;
+        }
         data.getStory().add(relic.flag());
         for (ResourceLocation id : relic.items()) {
             Item item = ForgeRegistries.ITEMS.getValue(id);

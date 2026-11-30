@@ -1,0 +1,37 @@
+{
+  "_comment": "女王の侍従（10階のボス、忘却の女王が呼ぶ。見た目は忘却の侍従。enemy/boss/ForgottenQueen.java の attendants）。図鑑には出さず、落とし物もない。数値は【補完】",
+  "name": "女王の侍従",
+  "model": "amemaru:forgotten_attendant",
+  "floor": 10,
+  "level": 45,
+  "description": "女王の呼び声に、玉座の間のふちの氷から現れた侍従の残響。",
+  "stats": {
+    "hp": 9000,
+    "attack": 250,
+    "defense": 26,
+    "move_speed": 0.25,
+    "follow_range": 48,
+    "aggro_range": 32
+  },
+  "exp": 0,
+  "skills": {
+    "lantern": {
+      "power": 1.1,
+      "windup": 0.8,
+      "cooldown": 2.6,
+      "range": 2.6,
+      "angle": 100
+    },
+    "bow": {
+      "power": 0.8,
+      "windup": 1.1,
+      "cooldown": 9.0,
+      "range": 4.0,
+      "angle": 70
+    }
+  },
+  "behavior": {
+    "forget_seconds": 6.0
+  },
+  "bestiary": false
+}

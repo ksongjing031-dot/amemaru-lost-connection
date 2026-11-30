@@ -80,6 +80,15 @@ public final class ModEffects {
     public static final RegistryObject<MobEffect> LOST_SILENCE = EFFECTS.register("lost_silence", () ->
             new AmemaruEffect(MobEffectCategory.HARMFUL, 0xA9B4C2, false));
 
+    /**
+     * ロスト状態「忘却」（Phase 0-A の NULL の力の表「忘却（届かなくする）：記憶を凍らせ、届かなくする → 「忘却」状態」。10階から。
+     * 11月30日）。強さ（{@code amplifier}）0〜5 は、忘れたスキル枠（R・G・V・Z・X・C の番号。その枠のスキルが使えない。10階の女王の
+     * 「忘却の刻印」）。強さ {@link jp.amemaru.lostconnection.combat.LostService#OBLIVION_ALL} は「全忘却」（画面が白くなり、ほかの人の
+     * 名前とパーティの欄が消える）。解き方は「薄れ」と同じ（結び直し＝仲間のそばでしゃがんで3秒・ヒーラーのほどく技・結び紐・時間）。
+     */
+    public static final RegistryObject<MobEffect> LOST_OBLIVION = EFFECTS.register("lost_oblivion", () ->
+            new AmemaruEffect(MobEffectCategory.HARMFUL, 0xF4F6FA, false));
+
     /** 凍結：凍えが5つ重なると、しばらく動けず、攻撃もできない。 */
     public static final RegistryObject<MobEffect> FROZEN = EFFECTS.register("frozen", () ->
             new AmemaruEffect(MobEffectCategory.HARMFUL, 0xBFF2FF, true).freezing()

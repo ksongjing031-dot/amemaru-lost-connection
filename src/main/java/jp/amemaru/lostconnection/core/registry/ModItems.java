@@ -200,6 +200,15 @@ public final class ModItems {
             new ForgeSpawnEggItem(ModEntities.FORGOTTEN_MAID, 0xF4F2EE, 0x2A2E3E, new Item.Properties()));
     public static final RegistryObject<Item> VALGRIM_SPAWN_EGG = ITEMS.register("valgrim_spawn_egg", () ->
             new ForgeSpawnEggItem(ModEntities.VALGRIM, 0xC4DCF2, 0x1E3670, new Item.Properties()));
+    // 11月30日：10階
+    public static final RegistryObject<Item> FORGOTTEN_ATTENDANT_SPAWN_EGG = ITEMS.register("forgotten_attendant_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.FORGOTTEN_ATTENDANT, 0xF2F4F8, 0x8C9AB4, new Item.Properties()));
+    public static final RegistryObject<Item> ICE_BUD_SPAWN_EGG = ITEMS.register("ice_bud_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.ICE_BUD, 0xBFE6FF, 0x7FD8C0, new Item.Properties()));
+    public static final RegistryObject<Item> MEMORY_EATER_SPAWN_EGG = ITEMS.register("memory_eater_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.MEMORY_EATER, 0xF6F4FA, 0xB89CE8, new Item.Properties()));
+    public static final RegistryObject<Item> FORGOTTEN_QUEEN_SPAWN_EGG = ITEMS.register("forgotten_queen_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.FORGOTTEN_QUEEN, 0xEAF2FA, 0x7AE0B8, new Item.Properties()));
     // 11月24日：5階の結び台
     public static final RegistryObject<Item> BINDING_DAIS = ITEMS.register("binding_dais", () ->
             new BlockItem(ModBlocks.BINDING_DAIS.get(), new Item.Properties().rarity(Rarity.RARE)));
@@ -239,6 +248,15 @@ public final class ModItems {
             new BlockItem(ModBlocks.QUEEN_LETTER.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> STUDY_LATCH = ITEMS.register("study_latch", () ->
             new BlockItem(ModBlocks.STUDY_LATCH.get(), new Item.Properties().rarity(Rarity.RARE)));
+    // 11月30日：10階「忘却の玉座」
+    public static final RegistryObject<Item> MEMORY_LAMP = ITEMS.register("memory_lamp", () ->
+            new BlockItem(ModBlocks.MEMORY_LAMP.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> WARMTH_BRAZIER = ITEMS.register("warmth_brazier", () ->
+            new BlockItem(ModBlocks.WARMTH_BRAZIER.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> THRONE_SEAT = ITEMS.register("throne_seat", () ->
+            new BlockItem(ModBlocks.THRONE_SEAT.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> NULL_RELAY = ITEMS.register("null_relay", () ->
+            new BlockItem(ModBlocks.NULL_RELAY.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> MURAL_PANEL = ITEMS.register("mural_panel", () ->
             new BlockItem(ModBlocks.MURAL_PANEL.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> SOUND_PLATE = ITEMS.register("sound_plate", () ->

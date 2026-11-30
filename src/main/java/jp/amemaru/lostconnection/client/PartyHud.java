@@ -48,7 +48,8 @@ public final class PartyHud {
             return;
         }
         // 11月25日（8階）：ボスの「静寂の帳」の間は、パーティの欄も消える（Phase 0-A 9章の8階のボス）
-        if (LakeSoundFilter.deepSilence()) {
+        if (LakeSoundFilter.deepSilence() || LostClientEvents.totalOblivion()) {
+            // 11月30日（10階）：女王の「全忘却」の間も、パーティの欄が消える（Phase 0-A 10章）
             bottom = 0;
             return;
         }
@@ -92,7 +93,7 @@ public final class PartyHud {
         graphics.fill(X - 2, y - 2, X - 2 + WIDTH, y + ROW - 4, PANEL);
         graphics.fill(X - 2, y - 2, X - 1, y + ROW - 4, member.down() ? DOWN : PANEL_EDGE);
         // 11月25日：ロスト状態「薄れ」のあいだは、仲間の名前が「？？？」に見える（この欄に自分は出ない）
-        String name = (member.leader() ? "★" : "") + (LostClientEvents.fade() ? LostClientEvents.HIDDEN : member.name());
+        String name = (member.leader() ? "★" : "") + (LostClientEvents.namesHidden() ? LostClientEvents.HIDDEN : member.name());
         int nameColor = !member.online() ? TEXT_DIM : member.leader() ? LEADER : TEXT;
         graphics.drawString(font, font.plainSubstrByWidth(name, WIDTH - 34), X + 2, y, nameColor, true);
         // ダウンの間は、レベルの代わりに「ダウン 残りの秒」を同じ所に書く（重ならないように）

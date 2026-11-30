@@ -28,7 +28,7 @@ import java.util.List;
  *   <li>{@code /amemaru admin solo reset <階>}：その階の仕掛けを朝の形に戻し、自分の石柱・名のある魔物・合言葉の印・宝箱も戻し、
  *       ボスを出し直す（もう一度はじめから、ひとりで確かめる）</li>
  *   <li>{@code /amemaru admin solo ready <階>}：その階のボスの封印の条件（石柱・迷いの森・水門・壁画・氷像・光の迷路・合言葉・鐘・
- *       名のある魔物）を、自分の分まで満たし、ボスの部屋の門の前へ移る（ボス戦のギミックだけを確かめるとき）</li>
+ *       肖像画・記憶の灯・名のある魔物）を、自分の分まで満たし、ボスの部屋の門の前へ移る（ボス戦のギミックだけを確かめるとき）</li>
  * </ul>
  * 中では、すでにある管理者のコマンド（{@code floor woods}・{@code floor floodgate} など）をそのまま使う。手順は {@code docs/solo_check.md}。
  */
@@ -43,7 +43,8 @@ public final class SoloCommands {
     /** 封印の条件の並び（言語ファイルの名前 {@code commands.amemaru.solo.part.<条件>} もこの順に出す）。 */
     private static final List<String> TOKENS = List.of(FloorFeatures.SEAL_PILLARS, FloorFeatures.SEAL_LOST_WOODS,
             FloorFeatures.SEAL_FLOODGATES, FloorFeatures.SEAL_MURALS, FloorFeatures.SEAL_STATUES, FloorFeatures.SEAL_LIGHTS,
-            FloorFeatures.SEAL_PASSPHRASE, FloorFeatures.SEAL_BELLS, FloorFeatures.SEAL_LINEAGE, FloorFeatures.SEAL_GUARDIANS);
+            FloorFeatures.SEAL_PASSPHRASE, FloorFeatures.SEAL_BELLS, FloorFeatures.SEAL_LINEAGE, FloorFeatures.SEAL_LAMPS,
+            FloorFeatures.SEAL_GUARDIANS);
 
     private SoloCommands() {
     }
@@ -113,6 +114,9 @@ public final class SoloCommands {
         if (features.requires(FloorFeatures.SEAL_LINEAGE)) {
             run(source, "amemaru admin floor lineage " + floor + " solve", done, FloorFeatures.SEAL_LINEAGE);
         }
+        if (features.requires(FloorFeatures.SEAL_LAMPS)) {
+            run(source, "amemaru admin floor lamps " + floor + " solve", done, FloorFeatures.SEAL_LAMPS);
+        }
         if (features.requires(FloorFeatures.SEAL_GUARDIANS)) {
             run(source, "amemaru admin floor guardians " + floor + " done @s", done, FloorFeatures.SEAL_GUARDIANS);
         }
@@ -160,6 +164,9 @@ public final class SoloCommands {
         }
         if (features.lineage() != null) {
             run(source, "amemaru admin floor lineage " + floor + " reset", done, FloorFeatures.SEAL_LINEAGE);
+        }
+        if (features.memoryLamps() != null) {
+            run(source, "amemaru admin floor lamps " + floor + " reset", done, FloorFeatures.SEAL_LAMPS);
         }
         run(source, "amemaru admin floor guardians " + floor + " reset @s", done, FloorFeatures.SEAL_GUARDIANS);
         run(source, "amemaru admin floor alert " + floor + " clear", new ArrayList<>(), "");

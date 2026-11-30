@@ -193,6 +193,11 @@ public final class ClientModEvents {
         event.registerEntityRenderer(ModEntities.FROST_HOUND.get(), context -> new AmemaruMobRenderer<>(context, "frost_hound", 0.5F));
         event.registerEntityRenderer(ModEntities.FORGOTTEN_MAID.get(), context -> new AmemaruMobRenderer<>(context, "forgotten_maid", 0.4F, true));
         event.registerEntityRenderer(ModEntities.VALGRIM.get(), context -> new AmemaruMobRenderer<>(context, "valgrim", 1.1F));
+        // 11月30日：10階
+        event.registerEntityRenderer(ModEntities.FORGOTTEN_ATTENDANT.get(), context -> new AmemaruMobRenderer<>(context, "forgotten_attendant", 0.4F, true));
+        event.registerEntityRenderer(ModEntities.ICE_BUD.get(), context -> new AmemaruMobRenderer<>(context, "ice_bud", 0.4F, true));
+        event.registerEntityRenderer(ModEntities.MEMORY_EATER.get(), context -> new AmemaruMobRenderer<>(context, "memory_eater", 0.5F, true));
+        event.registerEntityRenderer(ModEntities.FORGOTTEN_QUEEN.get(), context -> new AmemaruMobRenderer<>(context, "forgotten_queen", 1.2F, true));
         event.registerEntityRenderer(ModEntities.YODOMI_SLIME.get(), context -> new AmemaruMobRenderer<>(context, "yodomi_slime", 0.6F));
         event.registerEntityRenderer(ModEntities.SOUJIKIHEI.get(), context -> new AmemaruMobRenderer<>(context, "soujikihei", 0.7F));
         event.registerEntityRenderer(ModEntities.KIBA_NAMAZU.get(), context -> new AmemaruMobRenderer<>(context, "kiba_namazu", 0.6F));

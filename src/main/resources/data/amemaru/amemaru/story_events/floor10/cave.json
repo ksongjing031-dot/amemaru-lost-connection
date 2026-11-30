@@ -1,0 +1,37 @@
+{
+  "_comment": "記憶喰いの洞（本人だけ。一人一度）。食べ残された記憶の欠片【補完】",
+  "title": "記憶喰いの洞",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 10,
+    "zone": "cave"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/throne_cave_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い洞。床に、食べ残された記憶の欠片が散らばっている。拾い上げると、知らない誰かの誕生日の歌が聞こえた。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "奥で、何かが大きく息を吸いこむ音がする。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/throne_cave_seen"
+      ]
+    }
+  ]
+}

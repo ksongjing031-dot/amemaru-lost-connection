@@ -1,0 +1,58 @@
+{
+  "_comment": "10日目（ch2/queen_down）から、リリアはプレイヤーを完全に思い出す（Phase 0-A 12章・13章「7日目 プレイヤーを忘れる → 『ただいま』で少しずつ思い出す」。10日目のボス撃破で完全に戻る）。7日目の忘れた会話を見た人に。台詞は【補完】",
+  "npc": "amemaru:lilia",
+  "priority": 45,
+  "conditions": {
+    "opening": 2,
+    "has_job": true,
+    "flags_all": [
+      "amemaru:ch2/queen_down",
+      "amemaru:ch2/lilia_forgot"
+    ],
+    "flags_none": [
+      "amemaru:story/lilia_remembered_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "smile",
+      "text": "{player}さん！ ……おかえりなさい",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "ぜんぶ、思い出しました。最初にギルドに来た日のことも、そのあと毎日『ただいま』って言ってくれたことも",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "sad",
+      "text": "忘れていたあいだ、きっとたくさん、さびしい思いをさせましたよね",
+      "choices": [
+        {
+          "text": "ただいま",
+          "next": "a1"
+        },
+        {
+          "text": "思い出してくれて、ありがとう",
+          "next": "a2"
+        }
+      ]
+    },
+    "a1": {
+      "expression": "smile",
+      "text": "……はい。おかえりなさい、{player}さん。何度でも言いますね"
+    },
+    "a2": {
+      "expression": "smile",
+      "text": "お礼を言うのは、わたしのほうです。……もう、忘れません。忘れたくないって、ちゃんと思えたから"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/lilia_remembered_seen"
+      ]
+    }
+  ]
+}

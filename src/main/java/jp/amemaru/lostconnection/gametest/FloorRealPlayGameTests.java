@@ -139,6 +139,12 @@ public final class FloorRealPlayGameTests {
         run(helper, 9);
     }
 
+    // 11月30日：10階「忘却の玉座」（記憶の灯：扉の灯と、三つの灯の広場の組。温もりの灯の台。玉座の座。通信の装置は女王のあと）
+    @GameTest(template = EMPTY, batch = "floor_real_10", timeoutTicks = 6000)
+    public static void floor10RealPlay(GameTestHelper helper) {
+        run(helper, 10);
+    }
+
     /** 1つの階を建てて、すべての仕掛けを触る。 */
     private static void run(GameTestHelper helper, int floor) {
         // 11月25日：クライアントの確かめ（CIの写真を撮る世界）では行わない。写真の台本が同じ階を建てて仕掛けを解くので、ぶつかって
@@ -194,6 +200,8 @@ public final class FloorRealPlayGameTests {
                         VillageService.reconcile(tower, def);
                     } else if (floor == 9) {
                         jp.amemaru.lostconnection.tower.castle.LineageService.reconcile(tower, def);
+                    } else if (floor == 10) {
+                        jp.amemaru.lostconnection.tower.throne.MemoryLampService.reconcile(tower, def);
                     }
                     List<String> problems = structure(tower, def);
                     check(helper, problems.isEmpty(), floor + "階の仕掛けのブロックがおかしい（" + problems.size() + "）："
@@ -233,6 +241,7 @@ public final class FloorRealPlayGameTests {
                 village(helper, seq, tower, def, player);
             }
             case 9 -> castle(helper, seq, tower, def, player, data);
+            case 10 -> throne(helper, seq, tower, def, player, data);
             default -> {
             }
         }
@@ -305,7 +314,9 @@ public final class FloorRealPlayGameTests {
             Block relicBlock = tower.getBlockState(def.world(relic.pos())).getBlock();
             Class<? extends Block> type = relicBlock instanceof LakeBlocks.Tablet ? LakeBlocks.Tablet.class
                     : relicBlock instanceof jp.amemaru.lostconnection.tower.castle.CastleBlocks.Letter
-                    ? jp.amemaru.lostconnection.tower.castle.CastleBlocks.Letter.class : TempleBlocks.KnightRelic.class;
+                    ? jp.amemaru.lostconnection.tower.castle.CastleBlocks.Letter.class
+                    : relicBlock instanceof jp.amemaru.lostconnection.tower.throne.ThroneBlocks.NullRelay
+                    ? jp.amemaru.lostconnection.tower.throne.ThroneBlocks.NullRelay.class : TempleBlocks.KnightRelic.class;
             thing(out, tower, def, relic.pos(), type, -1, relic.id(), "遺品 " + relic.id());
         }
         // 6階：熱の炉（右クリックで結晶をもらう）・記憶の氷像（どの記憶か）・オルドの結晶の台（乗れる）
@@ -396,6 +407,45 @@ public final class FloorRealPlayGameTests {
                         out.add("女王の抜け道の隠し戸#" + i + "が、はじめから開いている");
                     }
                 }
+            }
+        }
+        // 10階：記憶の灯（番号・組 lamp）と、扉（はじめは閉じている）。温もりの灯の台（番号・組がどのボスの台か）。
+        // 玉座の前の4つの記憶の灯（番号 100〜・組 arena）。玉座の座
+        if (fx.memoryLamps() != null) {
+            FloorFeatures.MemoryLamps lamps = fx.memoryLamps();
+            for (int i = 0; i < lamps.lamps().size(); i++) {
+                FloorFeatures.MemoryLamp lamp = lamps.lamps().get(i);
+                thing(out, tower, def, lamp.pos(), jp.amemaru.lostconnection.tower.throne.ThroneBlocks.MemoryLamp.class, i, "lamp",
+                        "記憶の灯 " + lamp.id());
+                BlockState state = tower.getBlockState(def.world(lamp.pos()));
+                if (state.getBlock() instanceof jp.amemaru.lostconnection.tower.throne.ThroneBlocks.MemoryLamp
+                        && state.getValue(jp.amemaru.lostconnection.tower.throne.ThroneBlocks.LIT)) {
+                    out.add("記憶の灯 " + lamp.id() + "が、はじめからともっている");
+                }
+                if (lamp.opens() != null && tower.getBlockState(def.world(lamp.opens().min())).isAir()) {
+                    out.add(lamp.name() + "で開く扉が、はじめから開いている");
+                }
+            }
+            for (FloorFeatures.LampGroup group : lamps.groups()) {
+                if (group.opens() != null && tower.getBlockState(def.world(group.opens().min())).isAir()) {
+                    out.add(group.name() + "が、はじめから開いている");
+                }
+            }
+            for (int i = 0; i < lamps.braziers().size(); i++) {
+                FloorFeatures.Brazier brazier = lamps.braziers().get(i);
+                thing(out, tower, def, brazier.pos(), jp.amemaru.lostconnection.tower.throne.ThroneBlocks.WarmthBrazier.class, i,
+                        brazier.owner(), "温もりの灯の台#" + i);
+            }
+            List<BlockPos> arena = fx.bossMarks("lamps");
+            if (arena.size() != 4) {
+                out.add("玉座の前の記憶の灯が " + arena.size() + " つ（4つのはず）");
+            }
+            for (int k = 0; k < arena.size(); k++) {
+                thing(out, tower, def, arena.get(k), jp.amemaru.lostconnection.tower.throne.ThroneBlocks.MemoryLamp.class, 100 + k,
+                        jp.amemaru.lostconnection.tower.throne.MemoryLampService.ARENA, "玉座の前の記憶の灯#" + k);
+            }
+            for (BlockPos seat : fx.bossMarks("seat")) {
+                thing(out, tower, def, seat, jp.amemaru.lostconnection.tower.throne.ThroneBlocks.ThroneSeat.class, 0, "seat", "玉座の座");
             }
         }
         // 8階：歌の碑と鐘（組・番号）。開く所は閉じていて、浮かぶ所はまだない。湖心の鳴り石（組 arena）
@@ -1053,6 +1103,126 @@ public final class FloorRealPlayGameTests {
         });
     }
 
+    /**
+     * 10階：記憶の灯（扉の灯はひとりで8秒。三つの灯の広場の組は、組の灯がそろうと忘却の大門が開く）・温もりの灯の台・玉座の座
+     * （女王の書簡を届ける）・通信の装置（女王を倒すまでは動かない）。
+     */
+    private static void throne(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def, FakePlayer player,
+                               PlayerData data) {
+        int n = def.number();
+        MinecraftServer server = tower.getServer();
+        FloorFeatures.MemoryLamps lamps = def.features().memoryLamps();
+        seq.thenExecute(() -> {
+            check(helper, lamps != null && lamps.lamps().size() == 5 && lamps.groups().size() == 1 && lamps.braziers().size() == 6,
+                    n + "階の記憶の灯・灯の組・温もりの灯の台の数が違います");
+            check(helper, !jp.amemaru.lostconnection.tower.throne.MemoryLampService.allOpen(server, def),
+                    n + "階：何もしていないのに、忘却の大門が開いています");
+            jp.amemaru.lostconnection.tower.throne.MemoryLampService.resetProgress();
+            // 記憶の灯を右クリックすると、ともし方が読める
+            use(helper, tower, player, def.world(lamps.lamps().get(0).pos()), "記憶の灯 " + lamps.lamps().get(0).id());
+            // 扉の灯：ひとりで立つと8秒（160 tick）でともり、扉が開く
+            for (FloorFeatures.MemoryLamp lamp : lamps.lamps()) {
+                if (!lamp.group().isEmpty()) {
+                    continue;
+                }
+                int ticks = standAtLamp(tower, def, lamp, player);
+                check(helper, ticks > 0, lamp.name() + "：ひとりで立っても、ともりません");
+                check(helper, ticks >= 155 && ticks <= 165, lamp.name() + "：ひとりなのに " + ticks + " tick でともりました（8秒のはず）");
+                check(helper, lampLit(tower, def, lamp), lamp.name() + "：ともったのに、灯のブロックが明るくなりません");
+                if (lamp.opens() != null) {
+                    BlockPos at = def.world(lamp.opens().min());
+                    check(helper, tower.getBlockState(at).getCollisionShape(tower, at).isEmpty(), lamp.name() + "：ともったのに、扉が開きません "
+                            + local(lamp.opens().min()));
+                }
+            }
+            // 三つの灯の広場：組の灯を順にともす。そろうまでは大門は閉じていて、そろうと開く
+            List<FloorFeatures.MemoryLamp> members = lamps.lampsOf(lamps.groups().get(0).id());
+            check(helper, members.size() == 3, "三つの灯の広場の灯が " + members.size() + " つ（3つのはず）");
+            FloorFeatures.LampGroup group = lamps.groups().get(0);
+            for (int i = 0; i < members.size(); i++) {
+                check(helper, standAtLamp(tower, def, members.get(i), player) > 0, members.get(i).name() + "：ひとりで立っても、ともりません");
+                boolean open = jp.amemaru.lostconnection.tower.throne.MemoryLampService.allOpen(server, def);
+                check(helper, open == (i == members.size() - 1), "三つの灯の広場：" + (i + 1) + " つ目の灯で、大門の開き方がおかしい（" + open + "）");
+                if (i == 0) {
+                    // 組の灯は、しばらくだけともる（ひとりのときは長く。ほかの灯がそろわなければ消える）
+                    long now = tower.getGameTime();
+                    int window = Math.max(group.litSeconds(), group.soloLitSeconds());
+                    check(helper, jp.amemaru.lostconnection.tower.throne.MemoryLampService.litNow(server, def, members.get(0), now)
+                                    && !jp.amemaru.lostconnection.tower.throne.MemoryLampService.litNow(server, def, members.get(0),
+                                    now + (window + 1) * 20L),
+                            members.get(0).name() + "：組の灯が、しばらくだけともるようになっていません");
+                }
+            }
+            BlockPos gateAt = def.world(group.opens().min());
+            check(helper, tower.getBlockState(gateAt).getCollisionShape(tower, gateAt).isEmpty(), group.name() + "：灯がそろったのに開きません");
+            for (FloorFeatures.MemoryLamp member : members) {
+                check(helper, lampLit(tower, def, member), member.name() + "：大門が開いたのに、灯が明るくなりません");
+            }
+            // 温もりの灯の台：右クリックで灯を手に取る（1つまで）
+            player.getInventory().clearContent();
+            FloorFeatures.Brazier brazier = lamps.braziers().get(0);
+            use(helper, tower, player, def.world(brazier.pos()), "温もりの灯の台");
+            use(helper, tower, player, def.world(brazier.pos()), "温もりの灯の台（2回目）");
+            Item lantern = jp.amemaru.lostconnection.tower.throne.WarmthService.lanternItem();
+            check(helper, lantern != null && player.getInventory().countItem(lantern) == 1, "温もりの灯の台：灯が1つだけ持ち物に入りません（"
+                    + (lantern == null ? -1 : player.getInventory().countItem(lantern)) + "）");
+            check(helper, jp.amemaru.lostconnection.tower.throne.WarmthService.carrying(player), "温もりの灯を持っているのに、運んでいることになりません");
+            player.getInventory().clearContent();
+            // 玉座の座：書簡を持たずに触れると読めるだけ。9階の女王の書簡を持って触れると、届けた印がつく
+            BlockPos seat = def.world(def.features().bossMarks("seat").get(0));
+            for (int k = 1; k <= 3; k++) {
+                data.getStory().remove(jp.amemaru.lostconnection.tower.throne.ThroneService.deliveredFlag(k));
+            }
+            data.getStory().remove(jp.amemaru.lostconnection.tower.throne.ThroneService.QUEEN_BEATEN);
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            use(helper, tower, player, seat, "玉座の座（書簡なし）");
+            check(helper, jp.amemaru.lostconnection.tower.throne.ThroneService.delivered(data) == 0, "玉座の座：書簡を持たないのに、届けたことになりました");
+            Item letter = ForgeRegistries.ITEMS.getValue(AmemaruMod.id("queen_letter_1"));
+            check(helper, letter != null, "女王の書簡（1通目）の品がありません");
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(letter));
+            use(helper, tower, player, seat, "玉座の座（書簡）");
+            check(helper, data.getStory().has(jp.amemaru.lostconnection.tower.throne.ThroneService.deliveredFlag(1)),
+                    "玉座の座：書簡を届けても、印がつきません");
+            check(helper, player.getMainHandItem().isEmpty(), "玉座の座：届けた書簡が手から消えません");
+            data.getStory().remove(jp.amemaru.lostconnection.tower.throne.ThroneService.deliveredFlag(1));
+            // 通信の装置：女王を倒すまでは凍りついて動かない。倒したあとは、NULLの通信記録を受け取る
+            for (FloorFeatures.Relic relic : def.features().relics()) {
+                data.getStory().remove(relic.flag());
+                if (relic.requires() != null) {
+                    data.getStory().remove(relic.requires());
+                    use(helper, tower, player, def.world(relic.pos()), "通信の装置（女王の前）");
+                    check(helper, !data.getStory().has(relic.flag()), "通信の装置：女王を倒す前なのに、記録を受け取れました");
+                    data.getStory().add(relic.requires());
+                }
+                use(helper, tower, player, def.world(relic.pos()), "通信の装置");
+                check(helper, data.getStory().has(relic.flag()), "通信の装置：女王のあとなのに、記録を受け取れません");
+                data.getStory().remove(relic.flag());
+                if (relic.requires() != null) {
+                    data.getStory().remove(relic.requires());
+                }
+            }
+            player.getInventory().clearContent();
+        });
+    }
+
+    /** 灯のそばに立ちつづける（5 tick ずつ。ともるまで。最大20秒）。ともるまでの tick（ともらなければ -1）。 */
+    private static int standAtLamp(ServerLevel tower, FloorDef def, FloorFeatures.MemoryLamp lamp, FakePlayer player) {
+        BlockPos at = def.world(lamp.pos());
+        player.setPos(at.getX() + 1.5, at.getY(), at.getZ() + 0.5);
+        for (int ticks = 5; ticks <= 400; ticks += 5) {
+            if (jp.amemaru.lostconnection.tower.throne.MemoryLampService.hold(tower, def, lamp, List.of(player), 5)) {
+                return ticks;
+            }
+        }
+        return -1;
+    }
+
+    private static boolean lampLit(ServerLevel tower, FloorDef def, FloorFeatures.MemoryLamp lamp) {
+        BlockState state = tower.getBlockState(def.world(lamp.pos()));
+        return state.getBlock() instanceof jp.amemaru.lostconnection.tower.throne.ThroneBlocks.MemoryLamp
+                && state.getValue(jp.amemaru.lostconnection.tower.throne.ThroneBlocks.LIT);
+    }
+
     private static boolean restored(ServerLevel tower, FloorDef def, FloorFeatures.Portrait portrait) {
         BlockState state = tower.getBlockState(def.world(portrait.pos()));
         return state.getBlock() instanceof jp.amemaru.lostconnection.tower.castle.CastleBlocks.Portrait
@@ -1658,6 +1828,10 @@ public final class FloorRealPlayGameTests {
                 VillageService.onDayChanged(server);
             }
             case 9 -> jp.amemaru.lostconnection.tower.castle.LineageService.onDayChanged(server);
+            case 10 -> {
+                jp.amemaru.lostconnection.tower.throne.MemoryLampService.onDayChanged(server);
+                jp.amemaru.lostconnection.tower.throne.MemoryLampService.resetProgress();
+            }
             default -> {
             }
         }

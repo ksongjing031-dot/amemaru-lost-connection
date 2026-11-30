@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "amemaru:block/throne_seat"
+    },
+    "facing=west": {
+      "model": "amemaru:block/throne_seat",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "amemaru:block/throne_seat",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "amemaru:block/throne_seat",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "amemaru:block/null_relay"
+    },
+    "facing=west": {
+      "model": "amemaru:block/null_relay",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "amemaru:block/null_relay",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "amemaru:block/null_relay",
+      "y": 270
+    }
+  }
+}

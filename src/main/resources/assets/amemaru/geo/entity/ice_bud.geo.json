@@ -1,0 +1,369 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.ice_bud",
+    "texture_width": 64,
+    "texture_height": 64,
+    "visible_bounds_width": 2,
+    "visible_bounds_height": 3,
+    "visible_bounds_offset": [
+     0,
+     0.5922,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "root",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -4,
+        0,
+        -4
+       ],
+       "size": [
+        8,
+        1,
+        8
+       ],
+       "uv": [
+        8,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "stem",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "parent": "root",
+     "cubes": [
+      {
+       "origin": [
+        -1,
+        0.5,
+        -1
+       ],
+       "size": [
+        2,
+        12,
+        2
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "bud",
+     "pivot": [
+      0,
+      12,
+      0
+     ],
+     "parent": "stem"
+    },
+    {
+     "name": "core",
+     "pivot": [
+      0,
+      13,
+      0
+     ],
+     "parent": "bud",
+     "cubes": [
+      {
+       "origin": [
+        -1,
+        13,
+        -1
+       ],
+       "size": [
+        2,
+        3,
+        2
+       ],
+       "uv": [
+        16,
+        14
+       ]
+      }
+     ]
+    },
+    {
+     "name": "leaf_0",
+     "pivot": [
+      -1,
+      4,
+      0
+     ],
+     "parent": "stem",
+     "cubes": [
+      {
+       "origin": [
+        -6,
+        4,
+        -1
+       ],
+       "size": [
+        5,
+        1,
+        3
+       ],
+       "uv": [
+        24,
+        14
+       ],
+       "pivot": [
+        -1,
+        4,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        30
+       ]
+      }
+     ]
+    },
+    {
+     "name": "leaf_1",
+     "pivot": [
+      1,
+      7,
+      0
+     ],
+     "parent": "stem",
+     "cubes": [
+      {
+       "origin": [
+        1,
+        7,
+        -1
+       ],
+       "size": [
+        5,
+        1,
+        3
+       ],
+       "uv": [
+        40,
+        14
+       ],
+       "pivot": [
+        1,
+        7,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        -30
+       ]
+      }
+     ]
+    },
+    {
+     "name": "petal_0",
+     "pivot": [
+      0,
+      12,
+      -1.6
+     ],
+     "parent": "bud",
+     "cubes": [
+      {
+       "origin": [
+        -1.5,
+        12,
+        -2.1
+       ],
+       "size": [
+        3,
+        7,
+        1
+       ],
+       "uv": [
+        40,
+        0
+       ],
+       "pivot": [
+        0,
+        12,
+        -1.6
+       ],
+       "rotation": [
+        -12,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "petal_1",
+     "pivot": [
+      1.5217,
+      12,
+      -0.4944
+     ],
+     "parent": "bud",
+     "cubes": [
+      {
+       "origin": [
+        0.0217,
+        12,
+        -0.9944
+       ],
+       "size": [
+        3,
+        7,
+        1
+       ],
+       "uv": [
+        48,
+        0
+       ],
+       "pivot": [
+        1.5217,
+        12,
+        -0.4944
+       ],
+       "rotation": [
+        -12,
+        -72,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "petal_2",
+     "pivot": [
+      0.9405,
+      12,
+      1.2944
+     ],
+     "parent": "bud",
+     "cubes": [
+      {
+       "origin": [
+        -0.5595,
+        12,
+        0.7944
+       ],
+       "size": [
+        3,
+        7,
+        1
+       ],
+       "uv": [
+        56,
+        0
+       ],
+       "pivot": [
+        0.9405,
+        12,
+        1.2944
+       ],
+       "rotation": [
+        -12,
+        -144,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "petal_3",
+     "pivot": [
+      -0.9405,
+      12,
+      1.2944
+     ],
+     "parent": "bud",
+     "cubes": [
+      {
+       "origin": [
+        -2.4405,
+        12,
+        0.7944
+       ],
+       "size": [
+        3,
+        7,
+        1
+       ],
+       "uv": [
+        0,
+        14
+       ],
+       "pivot": [
+        -0.9405,
+        12,
+        1.2944
+       ],
+       "rotation": [
+        -12,
+        -216,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "petal_4",
+     "pivot": [
+      -1.5217,
+      12,
+      -0.4944
+     ],
+     "parent": "bud",
+     "cubes": [
+      {
+       "origin": [
+        -3.0217,
+        12,
+        -0.9944
+       ],
+       "size": [
+        3,
+        7,
+        1
+       ],
+       "uv": [
+        8,
+        14
+       ],
+       "pivot": [
+        -1.5217,
+        12,
+        -0.4944
+       ],
+       "rotation": [
+        -12,
+        -288,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

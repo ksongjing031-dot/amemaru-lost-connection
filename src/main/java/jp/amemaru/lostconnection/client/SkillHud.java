@@ -149,6 +149,16 @@ public final class SkillHud {
             graphics.blit(TEXTURE, x, y, SkillHudArt.U_HEX_CAST, SkillHudArt.V_HEX, SkillHudArt.HEX_W, SkillHudArt.HEX_H, TEX, TEX);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
+        // 11月30日（10階）：ロスト状態「忘却」で忘れたスキル枠は、白くかすんで「？」（使えない。結び直しで思い出す）
+        if (LostClientEvents.forgottenSlot() == slot) {
+            float pulse = 0.75F + 0.25F * Mth.sin(now / 1000.0F * Mth.TWO_PI * 0.8F);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, pulse);
+            graphics.blit(TEXTURE, x, y, SkillHudArt.U_HEX_FLASH, SkillHudArt.V_HEX, SkillHudArt.HEX_W, SkillHudArt.HEX_H, TEX, TEX);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            String mark = "？";
+            graphics.drawString(font, mark, x + (SkillHudArt.HEX_W - font.width(mark)) / 2, y + 8, 0xFF8892A6, false);
+            blend();
+        }
         drawKey(graphics, font, slot, x, y, altMode);
     }
 

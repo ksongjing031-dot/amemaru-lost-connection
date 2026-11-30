@@ -1,0 +1,29 @@
+{
+  "_comment": "9階の女王の書簡3通を、玉座の座へ届けたとき（本人だけ。tower/throne/ThroneService）。22章の隠し条件。女王を倒すと、ユニーク「イゼルナの雫」を受け取る。台詞は【補完】",
+  "title": "玉座への書簡",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "三通の手紙を、氷の玉座の座に置いた。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「わたしは、あなたたちを忘れたくない」――一通目のその一行だけが、氷の上で、ほのかに光った。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……どこかで、誰かが息をのむ音がした。",
+      "ticks": 100,
+      "wait": false
+    }
+  ]
+}

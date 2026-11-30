@@ -1,0 +1,46 @@
+{
+  "_comment": "初めて10階に入ったとき（本人だけ）。永遠のオーロラの下、氷の玉座の間。記憶の欠片が宙を漂う。ロストの侵食：階層そのものがロストの塊（Phase 0-A 9章の10階）。台詞は【補完】",
+  "title": "忘却の玉座",
+  "trigger": {
+    "type": "amemaru:floor_enter",
+    "floor": 10
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.resonate",
+      "volume": 0.8,
+      "pitch": 0.5
+    },
+    {
+      "type": "amemaru:title",
+      "title": "第2章　凍てついた記憶",
+      "subtitle": "10階　忘却の玉座",
+      "ticks": 110
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "頭上に、オーロラが流れている。沈むことのない光。この階には、朝も夜もない。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "宙に、白いかけらが漂っている。手を伸ばすと、誰かの笑い声が、ほんの一瞬だけ聞こえた。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "足もとの白い抜けは、地面が欠けているのではない。……この階そのものが、ロストの塊なのだ。",
+      "ticks": 130,
+      "wait": false
+    }
+  ]
+}

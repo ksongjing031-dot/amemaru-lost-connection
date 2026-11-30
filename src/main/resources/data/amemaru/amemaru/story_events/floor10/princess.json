@@ -1,0 +1,37 @@
+{
+  "_comment": "隠し部屋「王女の部屋」（本人だけ。一人一度）。白紙の灯でひらく白い壁の奥【補完】",
+  "title": "王女の部屋",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 10,
+    "zone": "princess"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/throne_princess_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "小さな寝台と、鏡台。鏡台の上に、空っぽの写真立てが並んでいる。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "窓のそばに、手を伸ばした少女の像。……その指の先で、白い灯が、かすかにゆれていた。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/throne_princess_seen"
+      ]
+    }
+  ]
+}
