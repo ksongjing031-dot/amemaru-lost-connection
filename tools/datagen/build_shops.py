@@ -161,6 +161,9 @@ FIXED = {
     "amemaru:flame_throat_charm": 5000,
     # 12月1日：12階のボスのレア「炉心の槌剣」（4%。1回15分 → 375分 × 33）【補完】
     "amemaru:core_hammer_sword": 12400,
+    # 12月1日：12階の名のある魔物のレアのお守り（5%）【補完】。拍子木は12階の仕掛けだけに効く新しい効き目
+    "amemaru:cast_iron_clappers": 5200,
+    "amemaru:searing_fang_collar": 5000,
 }
 # 表にない物：レアリティごとの基準額（×（1＋0.035×装備レベル）はゲームの中で計算する。11月24日にレベルの上限を上げたため 0.08 から）【補完】
 RARITY_BASE = {"common": 30, "uncommon": 100, "rare": 400, "epic": 1600, "legendary": 6000, "unique": 20000}

@@ -65,6 +65,10 @@
         "chance": 60.0
       },
       {
+        "item": "amemaru:searing_fang_collar",
+        "chance": 5.0
+      },
+      {
         "item": "amemaru:crystal_fruit_amber",
         "chance": 6.0
       }

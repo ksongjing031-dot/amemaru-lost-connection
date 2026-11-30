@@ -23,6 +23,8 @@
   11階 灼熱の坑道     ：灼鋼（青みの黒と、塗った赤橙の熱の筋）・真鍮・黒曜石・青い回路・溶岩の核（赤橙）・煤の紐。
                         第3章から開く6つ目の枠「留め具」（11日目）の、はじめての品「歯車の留め具」（胸の右上と肩の上の、真鍮の歯車）。
                         Phase 0-A 21章の第3章の一覧（確定）の名前（12月1日）
+  12階 溶岩の工房     ：鍛鉄（灰黒の鉄と槌目）・銅・冷却材の青いガラス・工房の革・鋳型の砂。二人打ちの交わる二本の小槌・
+                        冷却材の小瓶・小さなふいご・鋳型の留め具。レアは鋳鉄の拍子木と、灼牙の番犬の首輪（12月1日【補完】）
 """
 import os
 import sys
@@ -85,6 +87,12 @@ LOCAL = {
     "obsidian": ramp("#0A0710", "#120D1C", "#1C1529", "#281F3A", "#35294C", "#45375F", "#5A4A78"),
     "circuit": ramp("#0A2440", "#103A66", "#18548E", "#2272B6", "#3092D4", "#58B2EA", "#9AD8FA"),
     "soot": ramp("#141210", "#1E1B18", "#2A2622", "#37322C", "#463F38", "#574E45", "#6C6156"),
+    # 12階（12月1日。鍛鉄シリーズと同じ色）
+    "f12iron": ramp("#18181B", "#232327", "#303035", "#3F3F45", "#525259", "#6A6A72", "#8C8C94"),
+    "f12copper": ramp("#3A1C0E", "#552A14", "#743A1C", "#965026", "#B66834", "#D2884E", "#EAB080"),
+    "f12cool": ramp("#0C2634", "#123E56", "#1A5C7E", "#247EA6", "#3EA2CC", "#72C6E8", "#BEEAFA"),
+    "f12leather": ramp("#24160C", "#341F12", "#472C1A", "#5C3B23", "#734D2F", "#8C623E", "#A87C52"),
+    "f12mold": ramp("#3E382E", "#524A3E", "#686050", "#7E7462", "#948A76", "#ACA28C", "#C6BCA6"),
 }
 
 
@@ -353,6 +361,39 @@ class FloorAccessoryPainter(AccessoryPainter):
             tone -= 0.15
         return pick(LOCAL["doll"], tone)
 
+
+    # ---- 12階（12月1日） ----
+    def paint_f12iron(self, c):
+        """鍛鉄：灰黒の鉄。tags dimple で槌目（ところどころ暗い点）"""
+        tone = 3.4 + self.bevel(c, up=1.3, down=0.9) + (self.tex(c, 121) - 0.5) * 0.3
+        if c.el.tags.get("dimple") and (c.i * 5 + c.j * 3 + self.eid(c)) % 6 == 0:
+            tone -= 0.8
+        return pick(LOCAL["f12iron"], tone)
+
+    def paint_f12copper(self, c):
+        tone = 3.9 + self.bevel(c, up=1.4, down=1.0) + (self.tex(c, 122) - 0.5) * 0.25
+        return pick(LOCAL["f12copper"], tone)
+
+    def paint_f12cool(self, c):
+        """冷却材のガラス：ふちが暗く、まん中が明るい（光らない。塗った色）。左上につや"""
+        d = c.edge_dist()
+        inner = min(d["left"], d["right"], d["top"], d["bottom"])
+        tone = 3.0 + inner * 1.2 + self.bevel(c, up=0.8, down=0.6) + (1.3 if (c.i, c.j) == (0, 0) else 0.0)
+        return pick(LOCAL["f12cool"], tone)
+
+    def paint_f12leather(self, c):
+        """工房の革。tags folds で、ふいごのひだ"""
+        tone = 3.3 + (self.tex(c, 123) - 0.5) * 0.4 + self.bevel(c, up=0.8, down=0.8)
+        if c.el.tags.get("folds") and c.face.d not in ("up", "down") and c.j % 2 == 0:
+            tone -= 1.0
+        return pick(LOCAL["f12leather"], tone)
+
+    def paint_f12mold(self, c):
+        """鋳型の砂：細かい粒"""
+        tone = 3.4 + self.bevel(c, up=1.0, down=0.9) + (self.tex(c, 124) - 0.5) * 0.5
+        if self.tex(c, 125) < 0.1:
+            tone -= 0.8
+        return pick(LOCAL["f12mold"], tone)
 
     # ---- 11階（12月1日） ----
     def paint_scorch(self, c):
@@ -839,6 +880,63 @@ def build_gear_clasp():
     return g
 
 
+# ---------------------------------------------------------------- 12階（12月1日）
+
+def build_twin_hammer_necklace():
+    g = new_accessory("twin_hammer_necklace")
+    B = "armorBody"
+    neck_cord(g, "f12leather", inflate=-0.22)
+    gcube(g, B, "bail", (-0.5, 21.7, -2.8), (1, 1, 1), "f12copper", inflate=-0.1, tags={"link": True})
+    # 柄で交わる二本の小さな槌（二人打ちの印）。槌の頭は柄に直角（同じ中心で、柄と一緒に回す）
+    for side, rz in (("a", 35), ("b", -35)):
+        piv = (0, 19.2, -2.6)
+        gcube(g, B, f"handle_{side}", (-0.5, 17.6, -3.1), (1, 3, 1), "f12leather", inflate=-0.22, rot=(0, 0, rz), pivot=piv)
+        gcube(g, B, f"head_{side}", (-1.0, 20.4, -3.2), (2, 1, 1), "f12iron", inflate=-0.08, rot=(0, 0, rz), pivot=piv,
+              tags={"dimple": True})
+    gcube(g, B, "rivet", (-0.5, 18.7, -3.4), (1, 1, 1), "f12copper", inflate=-0.22)
+    return g
+
+
+def build_coolant_bracelet():
+    g = new_accessory("coolant_bracelet")
+    A = wrist_band(g, "f12copper", inflate=0.12)
+    y0 = 14.5
+    # 外に、冷却材の小瓶（青いガラスと銅のふた）
+    gcube(g, A, "vial", (8.45, y0 + 0.0, -0.5), (1, 2, 1), "f12cool", inflate=0.02)
+    gcube(g, A, "vial_cap", (8.45, y0 + 1.9, -0.5), (1, 1, 1), "f12copper", inflate=-0.15)
+    return g
+
+
+def build_bellows_charm():
+    g = new_accessory("bellows_charm")
+    B = hip_cord(g, "f12leather", "f12copper")
+    x = -5.6
+    # 小さなふいご：上と下の銅の板・間の革のひだ・下の口・上の革の取っ手
+    gcube(g, B, "handle", (x + 0.6, 9.4, -0.5), (1, 1, 1), "f12leather", inflate=-0.25)
+    gcube(g, B, "board_top", (x + 0.1, 8.6, -1.0), (2, 1, 2), "f12copper", inflate=0.0)
+    gcube(g, B, "folds", (x + 0.1, 7.6, -1.0), (2, 1, 2), "f12leather", inflate=-0.12, tags={"folds": True})
+    gcube(g, B, "board_bottom", (x + 0.1, 6.7, -1.0), (2, 1, 2), "f12copper", inflate=0.0)
+    gcube(g, B, "nozzle", (x + 0.6, 5.9, -0.5), (1, 1, 1), "f12iron", inflate=-0.2)
+    return g
+
+
+def build_mold_clasp():
+    g = new_accessory("mold_clasp")
+    B = "armorBody"
+    # 胸の右上の、鋳型の砂の枠にはまった鋳鉄の板と、四すみの銅の鋲。肩の上を通って背中へ回る、革の短い帯
+    # （歯車の留め具と同じ場所。首飾りと同時に着けても重ならない大きさ）
+    x0, y0 = 1.65, 19.4
+    gcube(g, B, "mold", (x0 - 0.35, y0 - 0.35, -2.75), (3, 3, 1), "f12mold", inflate=-0.15)
+    gcube(g, B, "plate", (x0, y0, -2.95), (2, 2, 1), "f12iron", tags={"dimple": True})
+    for k, (dx, dy) in enumerate(((-0.2, -0.2), (1.2, -0.2), (-0.2, 1.2), (1.2, 1.2))):
+        gcube(g, B, f"stud_{k}", (x0 + dx, y0 + dy, -3.1), (1, 1, 1), "f12copper", inflate=-0.3)
+    sx = x0 + 0.5
+    gcube(g, B, "strap_front", (sx, 21.2, -2.55), (1, 3, 1), "f12leather", inflate=-0.1)
+    gcube(g, B, "strap_top", (sx, 24.0, -2.4), (1, 1, 5), "f12leather", inflate=-0.1)
+    gcube(g, B, "strap_back", (sx, 21.0, 1.55), (1, 3, 1), "f12leather", inflate=-0.1)
+    return g
+
+
 BUILDERS = [build_glowcap_necklace, build_rootknot_bracelet, build_wisp_charm,
             build_clearwater_necklace, build_cogwheel_bracelet, build_whisker_charm,
             build_chime_necklace, build_mural_bracelet, build_mane_charm,
@@ -848,7 +946,8 @@ BUILDERS = [build_glowcap_necklace, build_rootknot_bracelet, build_wisp_charm,
             build_fish_scale_necklace, build_frost_crane_bracelet, build_bell_charm,
             build_portrait_necklace, build_horseshoe_bracelet, build_name_charm,
             build_memory_vial_necklace, build_frost_bloom_bracelet, build_white_doll_charm,
-            build_magma_core_necklace, build_circuit_bracelet, build_furnace_fire_charm, build_gear_clasp]
+            build_magma_core_necklace, build_circuit_bracelet, build_furnace_fire_charm, build_gear_clasp,
+            build_twin_hammer_necklace, build_coolant_bracelet, build_bellows_charm, build_mold_clasp]
 
 
 # ---------------------------------------------------------------- 持ち物の絵（16×16。enhance_icons.py で 32×32 にする）
@@ -2471,6 +2570,127 @@ ICONS["flame_throat_charm"] = ([
     "................",
 ], {"O": "#F68C2E", "M": "#FFE6B0", "o": "#E06418", "n": "#4C1A0E", "N": "#9E3E22"})
 
+# 12階（12月1日）：鍛鉄の輪（闘環は銅の鋲、智環は冷却材のガラス玉）・双槌の首飾り・冷却の腕輪・ふいごのお守り・鋳型の留め具・
+# 鋳鉄の拍子木・灼牙の首輪
+ring("forged_iron_battle_ring", RING_KNUCKLE, {"B": "#6A6A72", "b": "#3F3F45", "d": "#18181B", "S": "#B66834", "k": "#EAB080"})
+ring("forged_iron_wisdom_ring", RING_GEM, {"B": "#6A6A72", "b": "#3F3F45", "d": "#18181B", "S": "#B66834", "G": "#72C6E8",
+                                           "g": "#247EA6"})
+
+ICONS["twin_hammer_necklace"] = ([
+    "................",
+    "....lLlLlLlL....",
+    "...L........l...",
+    "..l..........L..",
+    "..L..........l..",
+    "...l........L...",
+    "....lL....Ll....",
+    "......lCCl......",
+    "...kKk....kKk...",
+    "...kIKk..kKIk...",
+    "....kKkllkKk....",
+    "......lCCl......",
+    ".....l.ll.l.....",
+    "....l......l....",
+    "...l........l...",
+    "................",
+], {"l": "#472C1A", "L": "#8C623E", "C": "#D2884E", "k": "#303035", "K": "#6A6A72", "I": "#8C8C94"})
+
+ICONS["coolant_bracelet"] = ([
+    "................",
+    "................",
+    "....qcCCCCcq....",
+    "...c........c...",
+    "..q..........q..",
+    "..c..........c..",
+    "..q..........q..",
+    "...c........c...",
+    "....qcCCCCcq....",
+    "......qCCq......",
+    "......nbBn......",
+    "......nbWn......",
+    "......nbbn......",
+    ".......nn.......",
+    "................",
+    "................",
+], {"q": "#743A1C", "c": "#B66834", "C": "#D2884E", "n": "#1A5C7E", "b": "#3EA2CC", "B": "#72C6E8", "W": "#BEEAFA"})
+
+ICONS["bellows_charm"] = ([
+    "................",
+    ".......ll.......",
+    "......l..l......",
+    ".......ll.......",
+    ".......LL.......",
+    ".....qCCCCq.....",
+    "....qCCCCCCq....",
+    ".....lLlLlL.....",
+    "....lLlLlLlL....",
+    ".....lLlLlL.....",
+    "....qCCCCCCq....",
+    ".....qCCCCq.....",
+    ".......kK.......",
+    ".......kK.......",
+    "........k.......",
+    "................",
+], {"l": "#472C1A", "L": "#8C623E", "q": "#743A1C", "C": "#D2884E", "k": "#303035", "K": "#6A6A72"})
+
+ICONS["mold_clasp"] = ([
+    "................",
+    "...........ll...",
+    "..........lLl...",
+    ".........lLl....",
+    "........lLl.....",
+    "...mmmmmmLm.....",
+    "...mMMMMMMm.....",
+    "...mMCkkCMm.....",
+    "...mMkIKkMm.....",
+    "...mMkKKkMm.....",
+    "...mMCkkCMm.....",
+    "...mMMMMMMm.....",
+    "...mmmmmmmm.....",
+    "................",
+    "................",
+    "................",
+], {"l": "#472C1A", "L": "#8C623E", "m": "#686050", "M": "#ACA28C", "C": "#D2884E", "k": "#303035", "K": "#6A6A72",
+    "I": "#8C8C94"})
+
+ICONS["cast_iron_clappers"] = ([
+    "................",
+    "......llll......",
+    ".....l....l.....",
+    "....l......l....",
+    "...kKk....kKk...",
+    "...kIk....kIk...",
+    "...kKk....kKk...",
+    "...kKk....kKk...",
+    "...kIk....kIk...",
+    "...kKk....kKk...",
+    "...kKk....kKk...",
+    "...kIk....kIk...",
+    "...kKk....kKk...",
+    "...kkk....kkk...",
+    "................",
+    "................",
+], {"l": "#5C3B23", "k": "#232327", "K": "#525259", "I": "#8C8C94"})
+
+ICONS["searing_fang_collar"] = ([
+    "................",
+    "................",
+    "....kKKKKKKk....",
+    "...K.F.F.F..K...",
+    "..k..........k..",
+    "..K..........K..",
+    "..k..........k..",
+    "...K........K...",
+    "....kKKFFKKk....",
+    "......kYYk......",
+    "......YyyY......",
+    "......YyyY......",
+    ".......YY.......",
+    "................",
+    "................",
+    "................",
+], {"k": "#232327", "K": "#525259", "F": "#EAE0C8", "Y": "#DEC06A", "y": "#A28232"})
+
 ICON_NAMES = list(ICONS.keys())
 
 
@@ -2517,6 +2737,10 @@ NOTES = {
     "circuit_bracelet": ("回路の腕輪（11階）", "灼鋼の輪に青い回路の線\n外に黒曜石の板と真鍮の接点"),
     "furnace_fire_charm": ("炉火のお守り（11階）", "煤色の紐に、真鍮の小さな炉の灯\n（煤色の屋根と煙突・中の赤橙の炉火）"),
     "gear_clasp": ("歯車の留め具（11階）", "胸の右上の真鍮の歯車と黒曜石の軸\n肩の上を通って背中へ回る、煤色の帯"),
+    "twin_hammer_necklace": ("双槌の首飾り（12階）", "革の紐と銅の留め金に、柄で交わる\n二本の小さな鍛鉄の槌（二人打ちの印）"),
+    "coolant_bracelet": ("冷却の腕輪（12階）", "銅の輪の外に、冷却材の小瓶\n（青いガラスと銅のふた。光らない）"),
+    "bellows_charm": ("ふいごのお守り（12階）", "革の紐に、小さなふいご\n（銅の板2枚と革のひだ・鍛鉄の口）"),
+    "mold_clasp": ("鋳型の留め具（12階）", "胸の右上の、鋳型の砂の枠の鋳鉄の板\n（銅の鋲）と、肩の上を回る革の帯"),
     "frost_bloom_bracelet": ("氷華の腕輪（10階）", "霜銀の細い輪の外に、氷華を一輪\n（青白い5枚の花びらと紫のしべ）"),
     "white_doll_charm": ("白布の人形（10階）", "侍従の銀紐に、白い布の顔のない人形\n（首に銀紐の一列。顔は持ち主が描く）"),
     "glowcap_necklace": ("光茸の首飾り（2階）", "葉影の尾の黒緑の紐に、光茸のかさを3つ\n（まん中が大きい。淡い青緑に白い斑）"),
@@ -2578,7 +2802,8 @@ def sheets(repo, out, accs):
     ptex = AA.paint(plate)[0]
     chest = AA.PIECE_BONES["chest"] + AA.PIECE_BONES["legs"]
     floors = [("2階", accs[0:3]), ("3階", accs[3:6]), ("4階", accs[6:9]), ("5階", accs[9:12]), ("6階", accs[12:15]),
-              ("7階", accs[15:18]), ("8階", accs[18:21]), ("9階", accs[21:24]), ("10階", accs[24:27]), ("11階", accs[27:31])]
+              ("7階", accs[15:18]), ("8階", accs[18:21]), ("9階", accs[21:24]), ("10階", accs[24:27]), ("11階", accs[27:31]),
+              ("12階", accs[31:35])]
     for label, group in floors:
         rows = []
         for g, frames in group:

@@ -48,6 +48,10 @@
         "chance": 60.0
       },
       {
+        "item": "amemaru:cast_iron_clappers",
+        "chance": 5.0
+      },
+      {
         "item": "amemaru:crystal_fruit_crimson",
         "chance": 6.0
       }

@@ -1676,6 +1676,42 @@
     {
       "id": "switch_charm",
       "slot": "charm"
+    },
+    {
+      "id": "forged_iron_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "forged_iron_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "twin_hammer_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "coolant_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "bellows_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "mold_clasp",
+      "slot": "clasp",
+      "model": "geckolib"
+    },
+    {
+      "id": "cast_iron_clappers",
+      "slot": "charm"
+    },
+    {
+      "id": "searing_fang_collar",
+      "slot": "charm"
     }
   ],
   "materials": [
