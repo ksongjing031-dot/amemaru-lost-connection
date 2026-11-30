@@ -61,8 +61,11 @@ public final class ConnectionService {
     private static final double CRYSTAL_Y = 9.0;
     /** 大結晶の光が見える距離（ブロック。光の粒は遠くても送る）。 */
     private static final double GLOW_RANGE = 160.0;
-    /** 結界の柱（8本）の場所（中央広場の真ん中から。tools/mapgen/build_city.py の barrier_pillars）。結晶の頭のシーランタンの高さ。 */
-    private static final int[][] PILLARS = {{-62, -62}, {62, -62}, {62, 62}, {-62, 62}, {8, -62}, {62, 8}, {-8, 62}, {-62, -8}};
+    /**
+     * 結界の柱（8本）の場所（中央広場の真ん中から。tools/mapgen/build_city.py の barrier_pillars と PILLAR_FALLBACK）。結晶の頭の
+     * シーランタンの高さ。11月30日：施設にあたって建っていなかった5本を、そばの空き地に建てた（街の襲撃の {@code raid_city} と同じ）。
+     */
+    private static final int[][] PILLARS = {{-62, -62}, {62, -62}, {62, 62}, {-61, 68}, {-8, -62}, {51, 8}, {-20, 50}, {-62, -24}};
     private static final int PILLAR_LANTERN_Y = 8;
     /** 塔前広場（中央広場の真ん中から x −23〜23、z −147〜−116。docs/map_style.md）。 */
     private static final int PLAZA_MIN_X = -23;
@@ -116,9 +119,31 @@ public final class ConnectionService {
 
     // ================================================================ 段階と効果
 
-    /** 今の輝き段階（1〜10。届いたいちばん上）。 */
+    /**
+     * 今の輝き段階（1〜10。届いたいちばん上。11月30日：街の襲撃に失敗した日のうちは、一段下がる。Phase 0-A 15章「大結晶の輝きが
+     * 一晩だけ一段下がる（翌朝戻る）」。届いた段階そのもの（{@link ConnectionData#stageReached}）は変えない）。
+     */
     public static int stage(MinecraftServer server) {
-        return ConnectionData.get(server).stageReached();
+        ConnectionData data = ConnectionData.get(server);
+        return Math.max(1, data.stageReached() - (dimmed(server) ? 1 : 0));
+    }
+
+    /** 街の襲撃に失敗して、今日のうちは輝きが一段下がっているか。 */
+    public static boolean dimmed(MinecraftServer server) {
+        String day = ConnectionData.get(server).dimDay();
+        return !day.isEmpty() && day.equals(today());
+    }
+
+    /** 街の襲撃に失敗した：今日のうち（翌朝の切り替えまで）、輝きを一段下げる。 */
+    public static void dimUntilMorning(MinecraftServer server) {
+        ConnectionData.get(server).setDimDay(today());
+        broadcastPending = true;
+    }
+
+    /** 下げた輝きを戻す（管理者・自動テスト）。 */
+    public static void clearDim(MinecraftServer server) {
+        ConnectionData.get(server).setDimDay("");
+        broadcastPending = true;
     }
 
     public static int stars(MinecraftServer server) {
@@ -452,6 +477,10 @@ public final class ConnectionService {
         CompoundTag tag = new CompoundTag();
         tag.putLong("total", data.total());
         tag.putInt("stage", stage);
+        // 11月30日：街の襲撃に失敗して、今日のうちは輝きが一段下がっている（効果は一段下の段階で数える）
+        boolean dim = dimmed(server);
+        tag.putBoolean("dimmed", dim);
+        int effective = stage(server);
         tag.putInt("maxStage", rules.maxStage());
         tag.putInt("stars", data.starsReached());
         tag.putInt("maxStars", rules.maxStars());
@@ -474,7 +503,7 @@ public final class ConnectionService {
         tag.put("categories", new LongArrayTag(cats));
         ListTag effects = new ListTag();
         for (String key : List.of("barrier_plaza", "lost_resist", "exp", "barrier", "down_seconds", "blessing")) {
-            double value = rules.effect(key, stage);
+            double value = rules.effect(key, effective);
             if (value > 0) {
                 CompoundTag one = new CompoundTag();
                 one.putString("key", key);

@@ -292,6 +292,30 @@ public final class StoryEventManager {
         return played;
     }
 
+    /**
+     * 街の襲撃が予告された・守りきった・破られた（11月30日。{@code type}：raid_start・raid_held・raid_failed）。襲撃の定義のIDが合う
+     * イベントを、それぞれの画面で流す（{@code players}：街と塔前広場にいる人。塔の中で戦っている人は止めない）。
+     */
+    public static void triggerRaid(MinecraftServer server, String type, ResourceLocation raid, List<ServerPlayer> players) {
+        StoryState state = StoryState.get(server);
+        String key = raid.toString();
+        for (StoryEventDef def : all()) {
+            if (!def.triggerType().equals(type) || !def.triggerZone().equals(key)) {
+                continue;
+            }
+            if (def.once() && state.happened(def.id())) {
+                continue;
+            }
+            List<ServerPlayer> viewers = def.scope().equals("all") ? server.getPlayerList().getPlayers() : players;
+            for (ServerPlayer viewer : viewers) {
+                if (def.conditions().test(viewer) && !isPlaying(viewer)) {
+                    play(viewer, def.id(), false);
+                }
+            }
+            state.markHappened(def.id());
+        }
+    }
+
     /** その場所の {@code floor_zone} のイベントが、まだ起きる（一度きりで、もう起きた物は起きない）か。 */
     public static boolean zonePending(MinecraftServer server, int floor, String zone) {
         StoryState state = StoryState.get(server);

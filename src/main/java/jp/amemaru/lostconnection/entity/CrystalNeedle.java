@@ -23,12 +23,13 @@ import net.minecraft.world.phys.Vec3;
  */
 public class CrystalNeedle extends Projectile {
     private static final int MAX_LIFE = 60;
-    /** 見た目（0：結晶の針、1：舞う頁。11月28日：9階の書架霊）。 */
+    /** 見た目（0：結晶の針、1：舞う頁。11月28日：9階の書架霊。2：霧の矢。11月30日：街の襲撃の霧の射手）。 */
     private static final net.minecraft.network.syncher.EntityDataAccessor<Byte> DATA_STYLE =
             net.minecraft.network.syncher.SynchedEntityData.defineId(CrystalNeedle.class,
                     net.minecraft.network.syncher.EntityDataSerializers.BYTE);
     public static final int STYLE_CRYSTAL = 0;
     public static final int STYLE_PAGE = 1;
+    public static final int STYLE_MIST = 2;
 
     private double power = 1.0;
     /** 守りのいくらを通り抜けるか（11月28日。魔法の頁）。 */

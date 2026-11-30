@@ -17,7 +17,8 @@ import java.util.Set;
  * <ul>
  *   <li>{@code trigger.type}：{@code first_login}（初めてのログイン）・{@code floor_first_kill}（その階のボスの初撃破。{@code floor}）・
  *       {@code floor_enter}（その階に初めて入った）・{@code floor_zone}（その階の物語の場所 {@code zone} に入った。
- *       Phase 8 その1。階の定義の {@code story_zones}）・{@code admin}（管理者が起こす）</li>
+ *       Phase 8 その1。階の定義の {@code story_zones}）・{@code admin}（管理者が起こす）・{@code raid_start}・{@code raid_held}・
+ *       {@code raid_failed}（11月30日：街の襲撃が予告された・守りきった・破られた。{@code raid} に襲撃の定義のID。街と塔前広場にいる人だけが見る）</li>
  *   <li>{@code announce}：初めて起きたとき、全員の画面に出す知らせ（Phase 8 その1。2階の「ノアの初目撃」の告知など）</li>
  *   <li>{@code scope}：見る人（{@code player}＝本人、{@code party}＝きっかけを作ったパーティ、{@code all}＝全員）。
  *       どの演出も、見る人それぞれの画面で、その人の速さで流す（同じ時刻にそろえない）</li>
@@ -34,7 +35,8 @@ public record StoryEventDef(ResourceLocation id, String title, String triggerTyp
             "amemaru:particles", "amemaru:hud");
     /** 物語の処理の手順（見終えたときにサーバーが行う）。 */
     public static final Set<String> SERVER_STEPS = Set.of("amemaru:set_flags", "amemaru:open_dialogue", "amemaru:guide");
-    private static final Set<String> TRIGGERS = Set.of("first_login", "floor_first_kill", "floor_enter", "floor_zone", "admin");
+    private static final Set<String> TRIGGERS = Set.of("first_login", "floor_first_kill", "floor_enter", "floor_zone", "admin",
+            "raid_start", "raid_held", "raid_failed");
     private static final Set<String> SCOPES = Set.of("player", "party", "all");
 
     /** 手順1つ（{@code json} はそのまま。位置の「anchor」はサーバーが世界の座標に直してから送る）。 */
@@ -73,6 +75,10 @@ public record StoryEventDef(ResourceLocation id, String title, String triggerTyp
         String zone = Json.optionalString(trigger, "zone", "");
         if (type.equals("floor_zone") && zone.isEmpty()) {
             throw new DefinitionException("「trigger.type」が floor_zone のときは「trigger.zone」（物語の場所のID）が要ります");
+        }
+        if (type.startsWith("raid_")) {
+            // 11月30日：街の襲撃が始まった・守りきった・破られた（trigger.raid：襲撃の定義のID。場所のIDの欄に持つ）
+            zone = Json.parseId(Json.string(trigger, "raid"), "trigger.raid").toString();
         }
         return new StoryEventDef(id, Json.optionalString(json, "title", id.getPath()), type,
                 Json.optionalInt(trigger, "floor", 0, 0, 99), scope, Json.optionalBoolean(json, "once", false),

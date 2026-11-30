@@ -446,6 +446,12 @@ public final class ModNetwork {
                 .decoder(jp.amemaru.lostconnection.network.s2c.GearFxS2C::decode)
                 .consumerMainThread(jp.amemaru.lostconnection.network.s2c.GearFxS2C::handle)
                 .add();
+        // 11月30日：街の襲撃のようす
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.RaidS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.RaidS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.RaidS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.RaidS2C::handle)
+                .add();
     }
 
     /** 1人のプレイヤーに送る。 */

@@ -1,0 +1,29 @@
+{
+  "_comment": "1回目の街の襲撃の予告（カウントダウンの間に、街と塔前広場にいる人の画面で。襲撃の画面（カウントダウン・結果）は隠さない。塔の中で戦っている人は止めない）。Phase 0-A 9章の9階「物語：9日目。夜、ロストの軍勢がコネリアを襲う（1回目の襲撃）」。台詞は【補完】",
+  "title": "白霧の夜",
+  "trigger": {
+    "type": "amemaru:raid_start",
+    "raid": "amemaru:town_raid_1"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い霧が、塔のふもとから流れこんでくる。霧の中に、名前のない兵の影が並んでいた。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "大結晶が、かすかに震えた。……まるで、誰かを呼んでいるように。",
+      "ticks": 110,
+      "wait": false
+    }
+  ]
+}
