@@ -31,7 +31,8 @@ public class MimicRenderer extends LivingEntityRenderer<Mimic, PlayerModel<Mimic
     private final PlayerModel<Mimic> slim;
 
     public MimicRenderer(EntityRendererProvider.Context context) {
-        super(context, new PlayerModel<>(context.bakeLayer(ModelLayers.PLAYER), false), 0.5F);
+        // 11月30日：写し身には影がない（本物の仲間との見分けの手がかり）
+        super(context, new PlayerModel<>(context.bakeLayer(ModelLayers.PLAYER), false), 0.0F);
         this.wide = getModel();
         this.slim = new PlayerModel<>(context.bakeLayer(ModelLayers.PLAYER_SLIM), true);
     }

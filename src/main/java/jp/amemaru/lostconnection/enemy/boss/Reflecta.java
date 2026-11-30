@@ -45,6 +45,11 @@ import java.util.UUID;
  *   <li>鏡爪（claw。前の扇）・鏡片の雨（shards。線。凍える）・屈折の光（prism。見ている方の扇。当たると「薄れ」）・
  *       乱反射（scatter。全員の足もとに円。第2段階から）</li>
  *   <li>第2段階（HP70%）・第3段階（35%）の始まりに、すぐ鏡写し。技の間が短くなる</li>
+ *   <li>11月30日（ゲーム体験改善の7階【提案】）：湖のほとりのプリズム（{@code boss_marks.prisms}）が、それぞれ向きの決まった光を出す。
+ *       右クリックで向きを変え（しゃがむと逆回り）、光を {@code mirror.prism_hold} 秒当て続けると、鏡の鎧（鏡の守り）が割れ、
+ *       {@code open_seconds} 秒、受けるダメージが {@code broken} 倍（写し身が残っていても）。割れたあと {@code prism_cooldown} 秒は割れない</li>
+ *   <li>11月30日：写し身はにせもの（影がない・足音が澄んでいる・標の矢で光る）。戦いの間に「結び直し」をすると、そばの写し身が
+ *       しばらく光り、正体が見える（{@link #onRetied}）</li>
  * </ul>
  */
 public class Reflecta extends AmemaruBoss {
@@ -66,6 +71,12 @@ public class Reflecta extends AmemaruBoss {
     private boolean mirrorQueued;
     /** 写し身をすべて倒した後の、鏡の守りが割れている間（この tick まで。受けるダメージが mirror.broken 倍） */
     private int openUntil;
+    /** 11月30日：プリズムの光で鏡の鎧が割れている間（この tick まで）と、次に割れる時。 */
+    private int armorUntil;
+    private int armorReady;
+    /** プリズムの向き（度。並びは boss_marks.prisms）と、光を当て続けた tick。 */
+    private float[] prismYaw = new float[0];
+    private int prismLit;
     private final Set<String> tips = new HashSet<>();
 
     public Reflecta(EntityType<? extends Reflecta> type, Level level) {
@@ -152,11 +163,15 @@ public class Reflecta extends AmemaruBoss {
     public void onFightStarted(ServerLevel level, List<ServerPlayer> participants) {
         discardCopies();
         mirrorQueued = false;
+        resetPrisms();
         startCooldown("mirror", (int) Math.round(mirrorSkill().param("first", 20.0) * 20));
         startCooldown("prism", (int) Math.round(prismSkill().param("first", 10.0) * 20));
         startCooldown("scatter", (int) Math.round(scatterSkill().param("first", 15.0) * 20));
         line("boss.amemaru.reflecta.line.start");
         tipOnce("start");
+        if (!prisms().isEmpty()) {
+            tipOnce("prisms");
+        }
     }
 
     @Override
@@ -178,6 +193,7 @@ public class Reflecta extends AmemaruBoss {
         marks.clear();
         mirrorQueued = false;
         discardCopies();
+        resetPrisms();
         openUntil = 0;
         setStatus("", 0);
     }
@@ -185,6 +201,10 @@ public class Reflecta extends AmemaruBoss {
     /** 写し身が残っている間は、鏡の守りで受けるダメージが減る。写し身をすべて倒すと、しばらく守りが割れて多く受ける。 */
     @Override
     public double damageTakenMultiplier(@Nullable Entity attacker) {
+        if (armorUntil > tickCount) {
+            // 11月30日：プリズムの光で鏡の鎧が割れている（写し身が残っていても）
+            return mirrorSkill().param("broken", 1.3);
+        }
         if (!copies.isEmpty()) {
             return mirrorSkill().param("ward", 0.3);
         }
@@ -214,6 +234,7 @@ public class Reflecta extends AmemaruBoss {
             return;
         }
         tickCopies(level);
+        tickPrisms(level);
         switch (action) {
             case NONE -> choose(level);
             case CLAW -> tickClaw(level);
@@ -233,6 +254,187 @@ public class Reflecta extends AmemaruBoss {
         if (tips.add(key)) {
             tip("boss.amemaru.reflecta.tip." + key);
         }
+    }
+
+    // ---------------------------------------------------------------- 11月30日：湖のプリズムと、結び直し
+
+    /** 湖のほとりのプリズム（世界の場所）。 */
+    public List<BlockPos> prisms() {
+        BossRoom room = room();
+        if (room == null) {
+            return List.of();
+        }
+        List<BlockPos> list = new ArrayList<>();
+        for (BlockPos p : room.floor().features().bossMarks("prisms")) {
+            list.add(room.floor().world(p));
+        }
+        return list;
+    }
+
+    /** プリズムのはじめの向き：湖のまん中から {@code mirror.prism_start} 度（はじめは岸に沿って光り、ボスに当たらない）。 */
+    private void resetPrisms() {
+        List<BlockPos> list = prisms();
+        prismYaw = new float[list.size()];
+        BossRoom room = room();
+        Vec3 center = room == null ? position() : room.floor().world(room.def().arenaCenter());
+        float start = (float) mirrorSkill().param("prism_start", 90.0);
+        for (int i = 0; i < list.size(); i++) {
+            BlockPos p = list.get(i);
+            float toCenter = (float) Math.toDegrees(Math.atan2(-(center.x - (p.getX() + 0.5)), center.z - (p.getZ() + 0.5)));
+            prismYaw[i] = net.minecraft.util.Mth.wrapDegrees(toCenter + start);
+        }
+        prismLit = 0;
+        armorUntil = 0;
+        armorReady = 0;
+    }
+
+    /** プリズムの向きを変える（右クリック。しゃがむと逆回り）。変えられたら true。 */
+    public boolean turnPrism(int index, boolean back) {
+        if (prismYaw.length != prisms().size()) {
+            resetPrisms();
+        }
+        if (index < 0 || index >= prismYaw.length) {
+            return false;
+        }
+        float step = (float) mirrorSkill().param("prism_step", 15.0);
+        prismYaw[index] = net.minecraft.util.Mth.wrapDegrees(prismYaw[index] + (back ? -step : step));
+        tipOnce("prisms");
+        return true;
+    }
+
+    /** プリズムの向き（度。自動テストからも）。 */
+    public float prismYaw(int index) {
+        return index >= 0 && index < prismYaw.length ? prismYaw[index] : 0.0F;
+    }
+
+    /** 鏡の鎧が、プリズムの光で割れているか。 */
+    public boolean armorBroken() {
+        return armorUntil > tickCount;
+    }
+
+    /** 光の線が、点のそば（横の距離 {@code radius}）を通るか（自動テストからも）。 */
+    public static boolean beamHits(Vec3 from, float yaw, double length, Vec3 point, double radius) {
+        Vec3 dir = Vec3.directionFromRotation(0.0F, yaw);
+        Vec3 to = new Vec3(point.x - from.x, 0.0, point.z - from.z);
+        double along = to.x * dir.x + to.z * dir.z;
+        if (along < 0.0 || along > length) {
+            return false;
+        }
+        double side = Math.abs(to.x * dir.z - to.z * dir.x);
+        return side <= radius;
+    }
+
+    private void tickPrisms(ServerLevel level) {
+        List<BlockPos> list = prisms();
+        if (list.isEmpty()) {
+            return;
+        }
+        if (prismYaw.length != list.size()) {
+            resetPrisms();
+        }
+        if (armorUntil > 0) {
+            // 鎧が割れている間は、残りの秒を見せる。終わったら、写し身の守りの表示へ戻す
+            int left = (armorUntil - tickCount + 19) / 20;
+            if (left > 0) {
+                setStatus("open", left);
+            } else {
+                armorUntil = 0;
+                if (openUntil <= tickCount) {
+                    setStatus(copies.isEmpty() ? "" : "ward:" + copies.size(), 0);
+                }
+            }
+        }
+        EnemyDef.Skill mirror = mirrorSkill();
+        double length = mirror.param("prism_range", 70.0);
+        double radius = mirror.param("prism_radius", 1.8) + getBbWidth() / 2.0;
+        boolean hit = false;
+        for (int i = 0; i < list.size(); i++) {
+            Vec3 from = Vec3.atCenterOf(list.get(i)).add(0.0, 0.6, 0.0);
+            boolean on = beamHits(from, prismYaw[i], length, position(), radius);
+            hit |= on;
+            if (tickCount % 4 == 0) {
+                Vec3 dir = Vec3.directionFromRotation(0.0F, prismYaw[i]);
+                for (double t = 1.0; t <= length; t += 2.0) {
+                    Vec3 at = from.add(dir.scale(t));
+                    level.sendParticles(on ? ParticleTypes.END_ROD : PRISM, at.x, at.y, at.z, 1, 0.02, 0.02, 0.02, 0.0);
+                }
+            }
+        }
+        if (armorUntil > tickCount || tickCount < armorReady) {
+            prismLit = 0;
+            return;
+        }
+        if (hit && prismLit == 0) {
+            tipOnce("prism_hit");
+        }
+        prismLit = hit ? prismLit + 1 : Math.max(0, prismLit - 2);
+        if (prismLit >= (int) Math.round(mirror.param("prism_hold", 1.5) * 20)) {
+            breakArmor(level);
+        }
+    }
+
+    /** プリズムの光で、鏡の鎧が割れる（open_seconds 秒、写し身が残っていても受けるダメージが broken 倍）。 */
+    private void breakArmor(ServerLevel level) {
+        EnemyDef.Skill mirror = mirrorSkill();
+        prismLit = 0;
+        int seconds = (int) Math.round(mirror.param("open_seconds", 10.0));
+        armorUntil = tickCount + seconds * 20;
+        armorReady = armorUntil + (int) Math.round(mirror.param("prism_cooldown", 20.0) * 20);
+        setStatus("open", seconds);
+        line("boss.amemaru.reflecta.line.prism_break");
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 2.0F, 0.8F);
+        level.sendParticles(MIRROR, getX(), getY() + 2.0, getZ(), 60, 1.6, 1.4, 1.6, 0.0);
+    }
+
+    /** プリズムをすべて、今のボスの場所へ向ける（管理者・CIの写真。向けた数）。光が当たり続けると、鎧が割れる。 */
+    public int aimPrisms() {
+        List<BlockPos> list = prisms();
+        if (prismYaw.length != list.size()) {
+            resetPrisms();
+        }
+        for (int i = 0; i < list.size(); i++) {
+            BlockPos p = list.get(i);
+            prismYaw[i] = (float) Math.toDegrees(Math.atan2(-(getX() - (p.getX() + 0.5)), getZ() - (p.getZ() + 0.5)));
+        }
+        return list.size();
+    }
+
+    /** 自動テスト用：部屋がなくても、プリズムの光で鎧を割る。 */
+    public void testBreakArmor() {
+        if (level() instanceof ServerLevel level) {
+            breakArmor(level);
+        }
+    }
+
+    /**
+     * 結び直した（{@link LostService}）：そばで戦っているリフレクタがいれば、二人のまわりの写し身をしばらく光らせ、正体を見せる。
+     * 光らせた写し身の数を返す。
+     */
+    public static int onRetied(ServerLevel level, ServerPlayer a, ServerPlayer b) {
+        int shown = 0;
+        for (Reflecta boss : level.getEntitiesOfClass(Reflecta.class, a.getBoundingBox().inflate(80.0))) {
+            BossRoom room = boss.room();
+            if (room == null || !room.fighting()) {
+                continue;
+            }
+            EnemyDef.Skill mirror = boss.mirrorSkill();
+            double range = mirror.param("reveal_range", 24.0);
+            int ticks = (int) Math.round(mirror.param("reveal_seconds", 8.0) * 20);
+            for (Mimic mimic : level.getEntitiesOfClass(Mimic.class, a.getBoundingBox().inflate(range))) {
+                if (mimic.isAlive()) {
+                    mimic.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, ticks, 0,
+                            false, false));
+                    shown++;
+                }
+            }
+            for (ServerPlayer p : List.of(a, b)) {
+                p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.amemaru.reflecta.revealed", shown)
+                        .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE), true);
+            }
+            boss.tipOnce("retie");
+            break;
+        }
+        return shown;
     }
 
     private List<ServerPlayer> targets(ServerLevel level) {
@@ -567,6 +769,7 @@ public class Reflecta extends AmemaruBoss {
         openUntil = 0;
         setStatus("ward:" + copies.size(), 0);
         tipOnce("mirror");
+        tipOnce("tells");
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.HOSTILE, 2.0F, 0.9F);
         return made;
     }
@@ -640,7 +843,11 @@ public class Reflecta extends AmemaruBoss {
 
     @Override
     public List<String> skillNames() {
-        return SKILLS;
+        // 11月30日：管理者・CIの写真用に、湖のプリズムをボスへ向ける（prism_aim）・鏡の鎧を割る（prism_break）
+        List<String> names = new ArrayList<>(SKILLS);
+        names.add("prism_aim");
+        names.add("prism_break");
+        return names;
     }
 
     @Override
@@ -665,6 +872,10 @@ public class Reflecta extends AmemaruBoss {
                 discardCopies();
                 startMirror(level);
             }
+            case "prism_aim" -> {
+                return aimPrisms() > 0;
+            }
+            case "prism_break" -> breakArmor(level);
             default -> {
                 return false;
             }

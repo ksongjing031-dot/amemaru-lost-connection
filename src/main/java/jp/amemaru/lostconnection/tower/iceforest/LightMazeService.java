@@ -134,16 +134,17 @@ public final class LightMazeService {
         return Data.get(server).solved(floor, maze);
     }
 
-    /** 解けた光の迷路の数と、ぜんぶの数。 */
+    /** 解けた光の迷路の数と、ぜんぶの数（11月30日：封印の条件に数えない近道の迷路は除く）。 */
     public static int[] count(MinecraftServer server, FloorDef def) {
         Data data = Data.get(server);
         int done = 0;
-        for (FloorFeatures.LightMaze maze : def.features().lightMazes()) {
+        List<FloorFeatures.LightMaze> required = def.features().requiredMazes();
+        for (FloorFeatures.LightMaze maze : required) {
             if (data.solved(def.number(), maze.id())) {
                 done++;
             }
         }
-        return new int[]{done, def.features().lightMazes().size()};
+        return new int[]{done, required.size()};
     }
 
     public static boolean allSolved(MinecraftServer server, FloorDef def) {
@@ -151,11 +152,11 @@ public final class LightMazeService {
         return c[1] > 0 && c[0] == c[1];
     }
 
-    /** 解けた迷路の印（迷路 i が解けたら i 番目のビット）。 */
+    /** 解けた迷路の印（封印の条件に数える迷路 i が解けたら i 番目のビット）。 */
     public static int mazeBits(MinecraftServer server, FloorDef def) {
         Data data = Data.get(server);
         int bits = 0;
-        List<FloorFeatures.LightMaze> mazes = def.features().lightMazes();
+        List<FloorFeatures.LightMaze> mazes = def.features().requiredMazes();
         for (int i = 0; i < mazes.size(); i++) {
             if (data.solved(def.number(), mazes.get(i).id())) {
                 bits |= 1 << i;
@@ -322,10 +323,16 @@ public final class LightMazeService {
             if (maze.door() != null) {
                 door(tower, def, maze.door(), true);
             }
+            summon(tower, def, maze);
             tower.playSound(null, target, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.6F, 1.4F);
             tower.playSound(null, target, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 2.0F, 1.2F);
             tower.sendParticles(ParticleTypes.END_ROD, target.getX() + 0.5, target.getY() + 1.0, target.getZ() + 0.5, 40, 0.5, 1.0, 0.5, 0.06);
             for (ServerPlayer p : playersOn(tower, def)) {
+                if (maze.optional()) {
+                    // 11月30日：封印の条件に数えない近道の庭
+                    p.sendSystemMessage(Component.translatable("message.amemaru.light.solved_optional", maze.name()).withStyle(ChatFormatting.AQUA));
+                    continue;
+                }
                 p.sendSystemMessage(Component.translatable("message.amemaru.light.solved", maze.name(), c[0], c[1]).withStyle(ChatFormatting.AQUA));
                 if (c[0] == c[1]) {
                     ModNetwork.sendTo(p, new AnnouncementS2C(AnnouncementS2C.Kind.STORY,
@@ -336,6 +343,44 @@ public final class LightMazeService {
         AmemaruMod.LOGGER.info("[amemaru] Light maze {} on floor {} solved by {} ({}/{})", maze.id(), def.number(),
                 by == null ? "admin" : by.getGameProfile().getName(), c[0], c[1]);
         resyncStory(server);
+    }
+
+    /**
+     * 11月30日：解けたときに敵が出る迷路（鏡の近道の庭）。出る所に、決まった数ずつ出す（人が離れると消える。出した数を返す）。
+     */
+    public static int summon(ServerLevel level, FloorDef def, FloorFeatures.LightMaze maze) {
+        FloorFeatures.Summon summon = maze.summon();
+        if (summon == null) {
+            return 0;
+        }
+        net.minecraft.world.entity.EntityType<?> type = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValue(summon.enemy());
+        int made = 0;
+        for (BlockPos local : summon.spots()) {
+            BlockPos spot = def.world(local);
+            for (int k = 0; k < summon.count() && type != null; k++) {
+                net.minecraft.world.entity.Entity entity = type.create(level);
+                if (!(entity instanceof jp.amemaru.lostconnection.enemy.AmemaruMob mob)) {
+                    if (entity != null) {
+                        entity.discard();
+                    }
+                    continue;
+                }
+                mob.moveTo(spot.getX() + 0.5 + k * 0.7, spot.getY(), spot.getZ() + 0.5, level.random.nextFloat() * 360.0F, 0.0F);
+                mob.setHome(spot);
+                mob.setTransient(true);
+                level.addFreshEntity(mob);
+                level.sendParticles(ParticleTypes.END_ROD, spot.getX() + 0.5, spot.getY() + 1.0, spot.getZ() + 0.5, 16, 0.4, 0.8, 0.4, 0.02);
+                made++;
+            }
+        }
+        if (made > 0 && !summon.text().isEmpty()) {
+            for (ServerPlayer p : playersOn(level, def)) {
+                if (p.position().distanceTo(Vec3.atCenterOf(def.world(maze.target()))) <= 64.0) {
+                    p.sendSystemMessage(Component.literal(summon.text()).withStyle(ChatFormatting.LIGHT_PURPLE));
+                }
+            }
+        }
+        return made;
     }
 
     /** 見えているもの（鏡の向き・受け石・門）を、保存の状態に合わせる（読み込まれている所だけ）。 */

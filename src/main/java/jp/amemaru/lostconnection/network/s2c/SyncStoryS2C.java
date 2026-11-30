@@ -73,7 +73,8 @@ public record SyncStoryS2C(int opening, boolean openingPending, Map<Integer, Int
                 if (features.requires(jp.amemaru.lostconnection.tower.FloorFeatures.SEAL_LIGHTS)) {
                     // 11月25日（7階）：解けた光の迷路（みんなで同じ）
                     bits |= jp.amemaru.lostconnection.tower.iceforest.LightMazeService.mazeBits(player.server, def) << total;
-                    total += features.lightMazes().size();
+                    // 11月30日：封印の条件に数えない近道の迷路は除く
+                    total += features.requiredMazes().size();
                 }
                 if (features.requires(jp.amemaru.lostconnection.tower.FloorFeatures.SEAL_BELLS)) {
                     // 11月25日（8階）：正しく鳴らした鐘の組（みんなで同じ）
