@@ -68,6 +68,10 @@ public final class HitHooks {
     public static void afterHit(ServerPlayer attacker, PlayerData data, LivingEntity target, double dealt, @Nullable SkillContext ctx,
                                 boolean arrow, long now) {
         LAST_ATTACK.put(attacker.getUUID(), now);
+        // 11月30日（型「星結び」）：仲間の攻撃で、星結びのウィザードの星痕が弾ける
+        if (dealt > 0) {
+            FormService.onPlayerHit(attacker, target, now);
+        }
         if (data.getBuffs().stealthed(now) && PassiveService.value(data, PassiveDef.Type.FADE) > 0) {
             StealthService.reveal(attacker, data);
         }

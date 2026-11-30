@@ -198,6 +198,8 @@ public final class SkillService {
             return Result.OK;
         }
         execute(player, data, skill, index, rank, aim, now, 1.0);
+        // 11月30日（型）：天文詠唱で詠唱なしに放った・即時つなぎ
+        FormService.onInstantUse(player, data, skill, rank, now);
         return Result.OK;
     }
 
@@ -331,7 +333,13 @@ public final class SkillService {
         if (seconds <= 0) {
             return 0;
         }
+        // 11月30日（型「大詠唱」の天文詠唱）：唱えきったすぐあとの長い詠唱は、詠唱なしで放てる
+        if (FormService.freeLongCast(data, skill, rank, now)) {
+            return 0;
+        }
         seconds *= PassiveService.castMultiplier(data);
+        // 11月30日（型）：連唱（短い詠唱）・重ね詠みと解き放ち（長い詠唱）
+        seconds *= FormService.castMultiplier(data, skill, rank, now);
         // 11月30日（魔法の詠唱の設計 B-4）：魔力集中の間は、詠唱が短くなる
         seconds *= 1.0 - data.getBuffs().quickChant(now) / 100.0;
         if (data.getBuffs().supported(now)) {
@@ -343,9 +351,17 @@ public final class SkillService {
     private static void startCast(ServerPlayer player, PlayerData data, SkillDef skill, int index, int rank, int slot, int ticks,
                                   SkillTargeting.Aim aim, long now) {
         data.setCasting(new CastState(skill.id(), rank, slot, now, now + ticks, aim.entityId(), aim.point(), false));
-        player.addEffect(new MobEffectInstance(ModEffects.CHANTING.get(), ticks + 2, 0, false, false, true));
-        // 11月26日：遠距離職の攻撃の魔法の詠唱の間は、足がほぼ止まる（職業の attack_lock）
-        AttackLockService.duringCast(player, skill, ticks, false);
+        // 11月30日（型「連唱」の流れ唱え）：連唱が重なっていれば、短い詠唱の間もふつうの速さで歩ける
+        if (!FormService.flowChant(data, skill, rank, now)) {
+            player.addEffect(new MobEffectInstance(ModEffects.CHANTING.get(), ticks + 2, 0, false, false, true));
+        }
+        // 11月26日：遠距離職の攻撃の魔法の詠唱の間は、足がほぼ止まる（職業の attack_lock）。11月30日（型「大詠唱」の歩み詠み）：
+        // 長い詠唱の間も、半分の速さで歩ける（足を止める硬直をつけない）
+        if (!FormService.walkChant(data, skill, rank)) {
+            AttackLockService.duringCast(player, skill, ticks, false);
+        }
+        // 11月30日（型）：詠唱の膜（大詠唱）・重ね詠みと解き放ちを使う
+        FormService.onCastStart(player, data, skill, rank, ticks, now);
         Vec3 to = aim.point() != null ? aim.point() : aim.entity() != null ? aim.entity().position() : player.position();
         // 線の技は、詠唱の間に向く先の印を出すため、半径の代わりに長さを送る
         float shape = (float) (skill.delivery().type() == DeliveryDef.Type.LINE ? skill.delivery().range(rank) : skill.delivery().radius(rank));
@@ -409,7 +425,10 @@ public final class SkillService {
             return false;
         }
         if (castProtected(data, now)) {
-            player.displayClientMessage(Component.translatable("message.amemaru.skill.cast_guarded").withStyle(ChatFormatting.AQUA), true);
+            // 11月30日（型「大詠唱」の膜返し）：詠唱の膜が受け止めたら、まわりの敵を押し返す
+            if (!FormService.onFilmHit(player, data, casting, now)) {
+                player.displayClientMessage(Component.translatable("message.amemaru.skill.cast_guarded").withStyle(ChatFormatting.AQUA), true);
+            }
             return false;
         }
         cancelCast(player, data, false);
@@ -502,6 +521,8 @@ public final class SkillService {
             return;
         }
         execute(player, data, skill, index, casting.rank(), aim, now, 1.0);
+        // 11月30日（型）：唱えきった（重ね詠み・天文詠唱・連唱）
+        FormService.onCastFinished(player, data, skill, casting.rank(), now);
     }
 
     // ---------------------------------------------------------------- 放つ
@@ -537,6 +558,8 @@ public final class SkillService {
         ctx.forceCrit = step.forceCrit();
         // 覚醒の「もう一度」（11月27日）：条件に合うスキルは、当たった後にもう一度（ゲージを使う技は、使った量が分かってから決める）
         armEcho(ctx, data, skill, rank, step.fullFinish(), gaugeSpent);
+        // 11月30日（型）：大詠唱（長い詠唱のダメージ・隙詠み）・連唱・極（もう一度響く）
+        FormService.prepare(ctx, data, skill, rank, now);
         BuffState stateNow = data.getBuffs();
         // 百烈・結：次のスキルが強くなる（使うと消える）
         double empower = stateNow.empower(now);
@@ -661,6 +684,8 @@ public final class SkillService {
         }
         GaugeService.tick(player, data, now);
         PassiveService.tick(player, data);
+        // 11月30日（型「連唱」）：連唱の時間切れ（名残の響き）
+        FormService.tick(player, data, now);
         // Phase 6 その2：回復し続ける・命の糸・静の呼吸、気配消し、星の環
         HealService.tick(player, data, now);
         StealthService.tick(player, data, now);

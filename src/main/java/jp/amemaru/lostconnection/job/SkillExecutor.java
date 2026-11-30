@@ -679,6 +679,11 @@ public final class SkillExecutor {
                             restoreMp(caster, ctx.afterglowMp * stacks);
                         }
                         starrySky(ctx, caster, stacks);
+                        // 11月30日（型「星結び」）：星痕が弾けたとき（照らす星・星渡り・星の楔・星結び・極）
+                        if (caster != null) {
+                            int burst = stacks;
+                            PlayerDataCapability.get(caster).ifPresent(data -> FormService.onDetonate(caster, data, target, burst, null, now));
+                        }
                     }
                 }
             }
@@ -827,7 +832,8 @@ public final class SkillExecutor {
         }
         // 11月30日（魔法の詠唱の設計 B-4）：長い詠唱は、隙（崩れ・凍結・よろめき）の敵に大きく当たる
         double opening = ctx.skill.openingMultiplier();
-        if (opening > 1.0 && inOpening(target)) {
+        boolean opened = opening > 1.0 && inOpening(target);
+        if (opened) {
             power *= opening;
             ctx.level.sendParticles(net.minecraft.core.particles.ParticleTypes.ENCHANTED_HIT, target.getX(), target.getY() + target.getBbHeight() * 0.7,
                     target.getZ(), 14, 0.5, 0.5, 0.5, 0.2);
@@ -838,6 +844,10 @@ public final class SkillExecutor {
         double dealt = CombatService.dealSkillDamage(ctx, target, power, direct);
         ctx.currentPierce = 0.0;
         ctx.currentMagic = false;
+        // 11月30日（型「大詠唱」の隙詠み）：隙の敵に当たった長い詠唱は、その敵をよろめかせて、隙をのばす
+        if (opened && ctx.formOpeningStagger > 0 && dealt > 0 && target.isAlive()) {
+            FormService.stagger(target, ctx.formOpeningStagger, caster);
+        }
         if (bonus && effect.consumeStatus()) {
             StatusService.consume(target, effect.bonusStatus());
             if (ModEffects.FROZEN.getId().equals(effect.bonusStatus())) {
@@ -1405,7 +1415,7 @@ public final class SkillExecutor {
     }
 
     /** 連携支援を渡す：味方が時間内に使う次のスキルの効果が上がる。 */
-    private static void grantSupport(ServerPlayer caster, ServerPlayer ally, long now) {
+    static void grantSupport(ServerPlayer caster, ServerPlayer ally, long now) {
         PlayerDataCapability.get(ally).ifPresent(data -> {
             int window = (int) LinkComboTracker.windowTicks();
             BuffState buffs = data.getBuffs();

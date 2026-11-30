@@ -3473,6 +3473,18 @@ public final class CiScreenshots {
                 next(66, 2);
             }
             case 66 -> {
+                // 11月30日：型（核の下の段。大詠唱を選ぶ。型・レベル・ポイント・説明・取ると取れなくなる型）
+                if (minecraft.screen instanceof SkillTreeScreen tree) {
+                    tree.selectNode("f:grand");
+                }
+                next(67, 10);
+            }
+            case 67 -> {
+                clean(minecraft);
+                pendingShot = "wizard_form_tree";
+                next(68, 2);
+            }
+            case 68 -> {
                 minecraft.options.setCameraType(CameraType.FIRST_PERSON);
                 // スキルツリーを閉じ、透明な画面に替える（画面を開いたままにして、自動の確認の終了を待たせる）
                 minecraft.setScreen(new HoldScreen());
