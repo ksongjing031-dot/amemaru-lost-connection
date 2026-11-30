@@ -25,6 +25,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.FakePlayer;
@@ -285,6 +286,16 @@ public final class Floor9RouteGameTests {
         hound.setVariant(chase.variant());
         // 巣はテストの場所のすぐ東、平らにならされた中に（地面を歩く敵。4階の結晶甲虫と同じ4ブロック先）
         BlockPos den = BlockPos.containing(at.add(4.0, 0.0, 0.0));
+        // 11月30日：猟犬の足もとから巣まで、石の床と頭の上の空きを作る。テストの置き場所の床は、テストの印のブロック（0, 0, 0）の
+        // ほかは1つ下にあることがあり、猟犬は生まれてすぐ1ブロック落ちる。落ちている間は道を作れず、巣へ向かう道ができるのが
+        // 次に道を作り直すとき（0.5秒あと）まで遅れて、CI で落ちた（体の大きな甲虫は、テストの印のブロックの上に立てていた）
+        for (int x = 1; x <= 6; x++) {
+            for (int z = 0; z <= 2; z++) {
+                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.AIR);
+                helper.setBlock(new BlockPos(x, 2, z), Blocks.AIR);
+            }
+        }
         List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(level, at, Vec3.atCenterOf(den));
         hound.setDen(den, chase.notice());
         level.addFreshEntity(hound);
