@@ -447,6 +447,11 @@
       "id": "drill_fist",
       "kind": "fist",
       "model": "geckolib"
+    },
+    {
+      "id": "core_fire_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -1566,6 +1571,14 @@
     {
       "id": "flame_throat_charm",
       "slot": "charm"
+    },
+    {
+      "id": "drill_blade_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "switch_charm",
+      "slot": "charm"
     }
   ],
   "materials": [
@@ -1942,6 +1955,10 @@
     {
       "id": "magma_core",
       "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_mine",
+      "rarity": "epic"
     }
   ],
   "fruits": [
