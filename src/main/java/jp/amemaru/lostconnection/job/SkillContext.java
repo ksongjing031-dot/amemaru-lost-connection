@@ -72,6 +72,8 @@ public final class SkillContext {
     public int freezeBonusTicks;
     /** 星の残光：星痕1つにつき戻るMP。 */
     public double afterglowMp;
+    /** 11月30日（型「大詠唱」の隙詠み）：隙の敵に当たったら、よろめかせる時間（tick。0ならなし）。 */
+    public int formOpeningStagger;
 
     public SkillContext(ServerPlayer caster, StatBlock casterStats, SkillDef skill, int skillIndex, int rank) {
         this.level = caster.serverLevel();

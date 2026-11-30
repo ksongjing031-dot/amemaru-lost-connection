@@ -14,6 +14,9 @@
 - 流派の2段目と4段目の外側に、大きな節（%で上がる・名前つき）。1段目・3段目・5段目では、2つの流派を橋の節でつなぐ
   （橋のまん中も大きな節）。流派をまたぐビルドは、橋を渡って作る
 - 奥義は流派の先端（上位職になってから）
+- 11月30日（改善計画 B-3「スキルツリーの成長設計」）：核の下（ツリーの南）に「型（かた）」の段。核から数珠の道をのばした門から、
+  3つの型（Lv30・3ポイント。1つだけ）→ 型の技（Lv36・Lv42・2ポイント。段ごとに2つから1つ）→ 型の極み（Lv48・4ポイント）。
+  型の節（kind が form）は数値ではなく技の動きを変える（中身は FORMS。効き目は Java の FormService）。まずウィザードから
 節を取るには、となりの節が取れていること（核から道がつながっていること）。ポイントはレベルが上がるごとに2（5の倍数のレベルではさらに1）。
 """
 import glob
@@ -98,6 +101,120 @@ NOTABLES = {
         "bridge": [("剛柔一体", {}, {"attack": 3, "hp": 4}), ("練気", {"defense": 5}, {"attack": 3, "mp": 5})],
     },
 }
+
+
+# ---------------------------------------------------------------- 11月30日：型（改善計画 B-3。名前と中身は【提案】、レベル・費用・数値は【補完】）
+# 型は3つから1つ（組 "form"）、型の技は段ごとに2つから1つ（組 "<型>:1"・"<型>:2"）、型の極みは1つ。効き目（effect）は Java の FormService
+FORM_LEVELS = (30, 36, 42, 48)
+FORM_COSTS = (3, 2, 2, 4)
+# 型の場所（核の下。数学の角度。270が真下）と、段の輪の半径（門・型・技1・技2・極み）
+FORM_ANGLES = (240.0, 270.0, 300.0)
+FORM_GATE = 115.0
+FORM_RADIUS = (200.0, 290.0, 380.0, 465.0)
+FORM_SPREAD = 7.5
+# 門までの数珠（核から門まで）と、門のステータス
+FORM_GATE_STAT = {"wizard": "mp"}
+
+
+def _pct(v):
+    return ("%g" % v)
+
+
+FORMS = {
+    "wizard": [
+        {"form": "grand", "name": "大詠唱", "summary": "長い詠唱を、腰を据えて唱えきる型",
+         "root": ("grand", {"film": 1.2, "film_extra": 1.0, "long_damage": 10},
+                  lambda p: "長い詠唱（1.5秒から）と奥義を唱えはじめると、詠唱の膜（魔力×%s の障壁）に包まれる。膜がある間は、ボスの"
+                            "強い一撃を受けても詠唱が途切れない。長い詠唱と奥義のダメージ+%s%%。" % (_pct(p["film"]), _pct(p["long_damage"]))),
+         "tier1": [("重ね詠み", "grand_stack", {"seconds": 8, "shorten": 40},
+                    lambda p: "長い詠唱（奥義も）を唱えきると、%s秒の間、次の長い詠唱（奥義も）の詠唱が%s%%短い。" % (
+                        _pct(p["seconds"]), _pct(p["shorten"]))),
+                   ("歩み詠み", "grand_walk", {"film_scale": 0.6},
+                    lambda p: "長い詠唱と奥義を唱えている間も、足を止めずに半分の速さで歩ける。そのかわり、詠唱の膜は%s割の厚さになる。" % (
+                        _pct(p["film_scale"] * 10)))],
+         "tier2": [("隙詠み", "grand_open", {"stagger": 2.0},
+                    lambda p: "長い詠唱と奥義が隙の敵に当たると、その敵を%s秒よろめかせる（隙がのびて、仲間の大技を合わせやすい）。" % (
+                        _pct(p["stagger"]))),
+                   ("膜返し", "grand_recoil", {"radius": 4, "push": 0.8, "chill": 2},
+                    lambda p: "詠唱の膜がボスの強い一撃を受け止めると、まわり%sブロックの敵を押し返し、凍えを%sつ重ねる（1回の詠唱で1度）。" % (
+                        _pct(p["radius"]), _pct(p["chill"])))],
+         "peak": ("天文詠唱", "grand_peak", {"window": 4, "cooldown": 30},
+                  lambda p: "長い詠唱（奥義も）を唱えきると、%s秒の間、次の長い詠唱（奥義はのぞく）を詠唱なしで放てる（%s秒に1回）。" % (
+                      _pct(p["window"]), _pct(p["cooldown"])))},
+        {"form": "chain", "name": "連唱", "summary": "短い詠唱を、途切れずにつなぐ型",
+         "root": ("chain", {"max": 3, "seconds": 6, "shorten": 20},
+                  lambda p: "短い詠唱の魔法を放つたびに、連唱が1つ重なる（%sつまで。%s秒たつと消え、放つたびに%s秒にもどる）。連唱1つにつき、"
+                            "短い詠唱の詠唱が%s%%短くなる。" % (_pct(p["max"]), _pct(p["seconds"]), _pct(p["seconds"]), _pct(p["shorten"]))),
+         "tier1": [("流れ唱え", "chain_flow", {"need": 2},
+                    lambda p: "連唱が%sつ以上あるとき、短い詠唱を唱えている間も、ふつうの速さで歩ける。" % _pct(p["need"])),
+                   ("即時つなぎ", "chain_link", {"interval": 3},
+                    lambda p: "即時の攻撃の魔法（灯火弾・氷礫など）を放っても、連唱が1つ重なる（%s秒に1回まで）。" % _pct(p["interval"]))],
+         "tier2": [("解き放ち", "chain_release", {"shorten": 50},
+                    lambda p: "連唱が最大のとき長い詠唱（奥義も）を唱えはじめると、連唱をすべて使って、その詠唱が%s%%短くなる。" % (
+                        _pct(p["shorten"]))),
+                   ("名残の響き", "chain_echo", {"radius": 5, "power": 0.6},
+                    lambda p: "連唱が時間切れで消えるとき、まわり%sブロックの敵に、魔力×%s×連唱の数のダメージ。" % (
+                        _pct(p["radius"]), _pct(p["power"])))],
+         "peak": ("連唱・極", "chain_peak", {"percent": 50},
+                  lambda p: "連唱が最大のときに放った短い詠唱の魔法は、少し遅れてもう一度響く（ダメージの%s%%）。" % _pct(p["percent"]))},
+        {"form": "stars", "name": "星結び", "summary": "星痕を仲間の攻撃とつなぐ型（支援寄り）",
+         "root": ("stars", {"need": 3, "power": 50, "range": 24},
+                  lambda p: "星痕が%sつ以上ある敵に、仲間（ほかのプレイヤー）の攻撃が当たると、星痕が弾ける（星爆と同じ弾け方で、威力は%s%%。"
+                            "自分が%sブロックの中にいるとき）。" % (_pct(p["need"]), _pct(p["power"]), _pct(p["range"]))),
+         "tier1": [("照らす星", "stars_guide", {"radius": 8, "power": 8, "seconds": 6},
+                    lambda p: "星痕が弾けると（自分の星爆でも、仲間の攻撃でも）、その敵のまわり%sブロックの仲間と自分の与えるダメージが、"
+                              "%s秒+%s%%。" % (_pct(p["radius"]), _pct(p["seconds"]), _pct(p["power"]))),
+                   ("星渡り", "stars_hop", {"radius": 6, "brands": 2},
+                    lambda p: "星痕が弾けると、まわり%sブロックのいちばん近いほかの敵に、星痕を%sつ刻む。" % (
+                        _pct(p["radius"]), _pct(p["brands"])))],
+         "tier2": [("星の癒し", "stars_mend", {"heal": 0.8},
+                    lambda p: "仲間の攻撃で星痕が弾けると、その仲間のHPが魔力×%s戻る。" % _pct(p["heal"])),
+                   ("星の楔", "stars_wedge", {"need": 4, "stagger": 1.0},
+                    lambda p: "星痕が%sつ以上で弾けると、その敵を%s秒よろめかせる（崩せる構えを止める・長い詠唱の隙になる）。" % (
+                        _pct(p["need"]), _pct(p["stagger"])))],
+         "peak": ("星結び・極", "stars_peak", {"radius": 8, "interval": 12},
+                  lambda p: "仲間の攻撃で星痕が弾けると、その仲間は連携支援を受ける（次に使うスキルの効果が上がる）。自分の星爆で弾けると、"
+                            "まわり%sブロックの仲間みなが受ける（%s秒に1回）。" % (_pct(p["radius"]), _pct(p["interval"])))},
+    ],
+}
+
+
+def form_node(node_id, form, tier, name, effect, params, desc, group, x, y):
+    return {"id": node_id, "kind": "form", "name": name, "form": form, "tier": tier, "level": FORM_LEVELS[tier],
+            "cost": FORM_COSTS[tier], "group": group, "effect": effect, "params": params, "description": desc(params), "x": x, "y": y}
+
+
+def add_forms(tree, job):
+    """核の下に、型の段を置く（門 → 型 → 型の技2段 → 型の極み）。"""
+    forms = FORMS.get(job)
+    if not forms:
+        return
+    gate = tree.add({"id": "g:form:gate", "kind": "stat", "x": 0.0, "y": FORM_GATE,
+                     "stats": {FORM_GATE_STAT[job]: STAT_VALUES[FORM_GATE_STAT[job]][1]}})
+    tree.chain("core", gate["id"], BEADS[job]["core"], 1, min_beads=1)
+    for k, f in enumerate(forms):
+        a = FORM_ANGLES[k]
+        name = f["form"]
+        effect_root, params_root, desc_root = f["root"]
+        x, y = polar(FORM_RADIUS[0], a)
+        root = tree.add(form_node("f:" + name, name, 0, f["name"], effect_root, params_root, desc_root, "form", x, y))
+        tree.link(gate["id"], root["id"])
+        prev = [root["id"]]
+        for tier, key in ((1, "tier1"), (2, "tier2")):
+            ids = []
+            for side, (tname, effect, params, desc) in enumerate(f[key]):
+                x, y = polar(FORM_RADIUS[tier], a + (FORM_SPREAD if side == 0 else -FORM_SPREAD))
+                node = tree.add(form_node("f:%s:%s" % (name, effect.split("_", 1)[1]), name, tier, tname, effect, params, desc,
+                                          "%s:%d" % (name, tier), x, y))
+                ids.append(node["id"])
+                for p in prev:
+                    tree.link(p, node["id"])
+            prev = ids
+        pname, peffect, pparams, pdesc = f["peak"]
+        x, y = polar(FORM_RADIUS[3], a)
+        peak = tree.add(form_node("f:%s:peak" % name, name, 3, pname, peffect, pparams, pdesc, "", x, y))
+        for p in prev:
+            tree.link(p, peak["id"])
 
 
 def load_skills(job):
@@ -247,9 +364,11 @@ def build(job):
         node = notable(tree, job, "bridge", k, "n:bridge:%d" % row, x, y)
         for si in range(2):
             tree.chain(grid[(si, row, 2)], node["id"], BEADS[job]["bridge"], band_of(row), min_beads=1)
+    # 11月30日：型の段（核の下）
+    add_forms(tree, job)
     check(tree, skills)
     return {"_comment": "スキルツリー（tools/datagen/build_skill_trees.py が書き出す。手で直さない）。節（core：職業の核・skill：スキル・"
-                        "stat：ステータスの小さな節・notable：大きな節）と、つながり（links）。x・y はツリーの単位（右・下が正）",
+                        "stat：ステータスの小さな節・notable：大きな節・form：型の節）と、つながり（links）。x・y はツリーの単位（右・下が正）",
             "job": "amemaru:" + job, "nodes": tree.nodes, "links": sorted([list(l) for l in tree.links])}, tree
 
 
@@ -325,6 +444,9 @@ def render(job, data, out_dir):
             d.rectangle([x - r, y - r, x + r, y + r], fill=fill, outline=(230, 190, 90), width=2)
         elif n["kind"] == "notable":
             d.ellipse([x - 13, y - 13, x + 13, y + 13], fill=(90, 60, 110), outline=(240, 200, 255), width=2)
+        elif n["kind"] == "form":
+            r = 15 if n["tier"] in (0, 3) else 12
+            d.polygon([(x, y - r), (x + r, y), (x, y + r), (x - r, y)], fill=(40, 70, 90), outline=(140, 230, 255))
         else:
             stat = next(iter(n["stats"]))
             d.ellipse([x - 7, y - 7, x + 7, y + 7], fill=colors.get(stat, (200, 200, 200)), outline=(20, 20, 20))
@@ -345,8 +467,14 @@ def main():
             json.dump(data, f, ensure_ascii=False, indent=2)
             f.write("\n")
         stats, n_skills, skill_cost = cost_summary(data)
-        print("%s：節 %d（ステータス %d・スキル %d）・つながり %d・すべて取るのに %d ポイント（ステータス %d・スキル %d）" % (
-            job, len(data["nodes"]), stats, n_skills, len(data["links"]), stats + skill_cost, stats, skill_cost))
+        forms = [n for n in data["nodes"] if n["kind"] == "form"]
+        form_text = ""
+        if forms:
+            # 型は1つだけ・型の技は段ごとに1つなので、取れるのは1つの型の分（型＋技2つ＋極み）
+            one = FORM_COSTS[0] + FORM_COSTS[1] + FORM_COSTS[2] + FORM_COSTS[3]
+            form_text = "・型の節 %d（1つの型を極めて %d ポイント）" % (len(forms), one)
+        print("%s：節 %d（ステータス %d・スキル %d）・つながり %d・すべて取るのに %d ポイント（ステータス %d・スキル %d）%s" % (
+            job, len(data["nodes"]), stats, n_skills, len(data["links"]), stats + skill_cost, stats, skill_cost, form_text))
         if render_dir:
             render(job, data, render_dir)
 

@@ -87,6 +87,17 @@ public final class BuffState {
     /** 魔力集中：詠唱が短くなる（%。11月30日）。 */
     public long quickChantUntil;
     public double quickChant;
+    /** 11月30日（型。FormService）：重ね詠み（次の長い詠唱が短い）・天文詠唱（次の長い詠唱を詠唱なしで）・詠唱の膜をはった詠唱。 */
+    public long formStackUntil;
+    public long formInstantUntil;
+    public long formInstantReadyAt;
+    public long filmCastStart = -1;
+    /** 11月30日（型）：連唱の重なりと、消える時刻・即時つなぎの次。 */
+    public int chainStacks;
+    public long chainUntil;
+    public long chainLinkAt;
+    /** 11月30日（型）：星結び・極（自分の星爆で、まわりの仲間みなに支援を渡せる次の時刻）。 */
+    public long starsPeakAt;
     /** 影走り：敵の攻撃をすり抜ける。 */
     public long evadeUntil;
     /** 天地流転：【極】の技を使っても連撃が消えない。 */
@@ -264,6 +275,14 @@ public final class BuffState {
         powerUp = 0;
         quickChantUntil = 0;
         quickChant = 0;
+        formStackUntil = 0;
+        formInstantUntil = 0;
+        formInstantReadyAt = 0;
+        filmCastStart = -1;
+        chainStacks = 0;
+        chainUntil = 0;
+        chainLinkAt = 0;
+        starsPeakAt = 0;
         evadeUntil = 0;
         endlessFlowUntil = 0;
         regenUntil = 0;

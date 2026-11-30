@@ -1,5 +1,5 @@
 {
-  "_comment": "スキルツリー（tools/datagen/build_skill_trees.py が書き出す。手で直さない）。節（core：職業の核・skill：スキル・stat：ステータスの小さな節・notable：大きな節）と、つながり（links）。x・y はツリーの単位（右・下が正）",
+  "_comment": "スキルツリー（tools/datagen/build_skill_trees.py が書き出す。手で直さない）。節（core：職業の核・skill：スキル・stat：ステータスの小さな節・notable：大きな節・form：型の節）と、つながり（links）。x・y はツリーの単位（右・下が正）",
   "job": "amemaru:wizard",
   "nodes": [
     {
@@ -943,6 +943,346 @@
       "stats": {
         "magic": 3
       }
+    },
+    {
+      "id": "g:form:gate",
+      "kind": "stat",
+      "x": 0.0,
+      "y": 115.0,
+      "stats": {
+        "mp": 12
+      }
+    },
+    {
+      "id": "b108",
+      "kind": "stat",
+      "x": 0.0,
+      "y": 57.5,
+      "stats": {
+        "mp": 12
+      }
+    },
+    {
+      "id": "f:grand",
+      "kind": "form",
+      "name": "大詠唱",
+      "form": "grand",
+      "tier": 0,
+      "level": 30,
+      "cost": 3,
+      "group": "form",
+      "effect": "grand",
+      "params": {
+        "film": 1.2,
+        "film_extra": 1.0,
+        "long_damage": 10
+      },
+      "description": "長い詠唱（1.5秒から）と奥義を唱えはじめると、詠唱の膜（魔力×1.2 の障壁）に包まれる。膜がある間は、ボスの強い一撃を受けても詠唱が途切れない。長い詠唱と奥義のダメージ+10%。",
+      "x": -100.0,
+      "y": 173.2
+    },
+    {
+      "id": "f:grand:stack",
+      "kind": "form",
+      "name": "重ね詠み",
+      "form": "grand",
+      "tier": 1,
+      "level": 36,
+      "cost": 2,
+      "group": "grand:1",
+      "effect": "grand_stack",
+      "params": {
+        "seconds": 8,
+        "shorten": 40
+      },
+      "description": "長い詠唱（奥義も）を唱えきると、8秒の間、次の長い詠唱（奥義も）の詠唱が40%短い。",
+      "x": -111.0,
+      "y": 267.9
+    },
+    {
+      "id": "f:grand:walk",
+      "kind": "form",
+      "name": "歩み詠み",
+      "form": "grand",
+      "tier": 1,
+      "level": 36,
+      "cost": 2,
+      "group": "grand:1",
+      "effect": "grand_walk",
+      "params": {
+        "film_scale": 0.6
+      },
+      "description": "長い詠唱と奥義を唱えている間も、足を止めずに半分の速さで歩ける。そのかわり、詠唱の膜は6割の厚さになる。",
+      "x": -176.5,
+      "y": 230.1
+    },
+    {
+      "id": "f:grand:open",
+      "kind": "form",
+      "name": "隙詠み",
+      "form": "grand",
+      "tier": 2,
+      "level": 42,
+      "cost": 2,
+      "group": "grand:2",
+      "effect": "grand_open",
+      "params": {
+        "stagger": 2.0
+      },
+      "description": "長い詠唱と奥義が隙の敵に当たると、その敵を2秒よろめかせる（隙がのびて、仲間の大技を合わせやすい）。",
+      "x": -145.4,
+      "y": 351.1
+    },
+    {
+      "id": "f:grand:recoil",
+      "kind": "form",
+      "name": "膜返し",
+      "form": "grand",
+      "tier": 2,
+      "level": 42,
+      "cost": 2,
+      "group": "grand:2",
+      "effect": "grand_recoil",
+      "params": {
+        "radius": 4,
+        "push": 0.8,
+        "chill": 2
+      },
+      "description": "詠唱の膜がボスの強い一撃を受け止めると、まわり4ブロックの敵を押し返し、凍えを2つ重ねる（1回の詠唱で1度）。",
+      "x": -231.3,
+      "y": 301.5
+    },
+    {
+      "id": "f:grand:peak",
+      "kind": "form",
+      "name": "天文詠唱",
+      "form": "grand",
+      "tier": 3,
+      "level": 48,
+      "cost": 4,
+      "group": "",
+      "effect": "grand_peak",
+      "params": {
+        "window": 4,
+        "cooldown": 30
+      },
+      "description": "長い詠唱（奥義も）を唱えきると、4秒の間、次の長い詠唱（奥義はのぞく）を詠唱なしで放てる（30秒に1回）。",
+      "x": -232.5,
+      "y": 402.7
+    },
+    {
+      "id": "f:chain",
+      "kind": "form",
+      "name": "連唱",
+      "form": "chain",
+      "tier": 0,
+      "level": 30,
+      "cost": 3,
+      "group": "form",
+      "effect": "chain",
+      "params": {
+        "max": 3,
+        "seconds": 6,
+        "shorten": 20
+      },
+      "description": "短い詠唱の魔法を放つたびに、連唱が1つ重なる（3つまで。6秒たつと消え、放つたびに6秒にもどる）。連唱1つにつき、短い詠唱の詠唱が20%短くなる。",
+      "x": -0.0,
+      "y": 200.0
+    },
+    {
+      "id": "f:chain:flow",
+      "kind": "form",
+      "name": "流れ唱え",
+      "form": "chain",
+      "tier": 1,
+      "level": 36,
+      "cost": 2,
+      "group": "chain:1",
+      "effect": "chain_flow",
+      "params": {
+        "need": 2
+      },
+      "description": "連唱が2つ以上あるとき、短い詠唱を唱えている間も、ふつうの速さで歩ける。",
+      "x": 37.9,
+      "y": 287.5
+    },
+    {
+      "id": "f:chain:link",
+      "kind": "form",
+      "name": "即時つなぎ",
+      "form": "chain",
+      "tier": 1,
+      "level": 36,
+      "cost": 2,
+      "group": "chain:1",
+      "effect": "chain_link",
+      "params": {
+        "interval": 3
+      },
+      "description": "即時の攻撃の魔法（灯火弾・氷礫など）を放っても、連唱が1つ重なる（3秒に1回まで）。",
+      "x": -37.9,
+      "y": 287.5
+    },
+    {
+      "id": "f:chain:release",
+      "kind": "form",
+      "name": "解き放ち",
+      "form": "chain",
+      "tier": 2,
+      "level": 42,
+      "cost": 2,
+      "group": "chain:2",
+      "effect": "chain_release",
+      "params": {
+        "shorten": 50
+      },
+      "description": "連唱が最大のとき長い詠唱（奥義も）を唱えはじめると、連唱をすべて使って、その詠唱が50%短くなる。",
+      "x": 49.6,
+      "y": 376.7
+    },
+    {
+      "id": "f:chain:echo",
+      "kind": "form",
+      "name": "名残の響き",
+      "form": "chain",
+      "tier": 2,
+      "level": 42,
+      "cost": 2,
+      "group": "chain:2",
+      "effect": "chain_echo",
+      "params": {
+        "radius": 5,
+        "power": 0.6
+      },
+      "description": "連唱が時間切れで消えるとき、まわり5ブロックの敵に、魔力×0.6×連唱の数のダメージ。",
+      "x": -49.6,
+      "y": 376.7
+    },
+    {
+      "id": "f:chain:peak",
+      "kind": "form",
+      "name": "連唱・極",
+      "form": "chain",
+      "tier": 3,
+      "level": 48,
+      "cost": 4,
+      "group": "",
+      "effect": "chain_peak",
+      "params": {
+        "percent": 50
+      },
+      "description": "連唱が最大のときに放った短い詠唱の魔法は、少し遅れてもう一度響く（ダメージの50%）。",
+      "x": -0.0,
+      "y": 465.0
+    },
+    {
+      "id": "f:stars",
+      "kind": "form",
+      "name": "星結び",
+      "form": "stars",
+      "tier": 0,
+      "level": 30,
+      "cost": 3,
+      "group": "form",
+      "effect": "stars",
+      "params": {
+        "need": 3,
+        "power": 50,
+        "range": 24
+      },
+      "description": "星痕が3つ以上ある敵に、仲間（ほかのプレイヤー）の攻撃が当たると、星痕が弾ける（星爆と同じ弾け方で、威力は50%。自分が24ブロックの中にいるとき）。",
+      "x": 100.0,
+      "y": 173.2
+    },
+    {
+      "id": "f:stars:guide",
+      "kind": "form",
+      "name": "照らす星",
+      "form": "stars",
+      "tier": 1,
+      "level": 36,
+      "cost": 2,
+      "group": "stars:1",
+      "effect": "stars_guide",
+      "params": {
+        "radius": 8,
+        "power": 8,
+        "seconds": 6
+      },
+      "description": "星痕が弾けると（自分の星爆でも、仲間の攻撃でも）、その敵のまわり8ブロックの仲間と自分の与えるダメージが、6秒+8%。",
+      "x": 176.5,
+      "y": 230.1
+    },
+    {
+      "id": "f:stars:hop",
+      "kind": "form",
+      "name": "星渡り",
+      "form": "stars",
+      "tier": 1,
+      "level": 36,
+      "cost": 2,
+      "group": "stars:1",
+      "effect": "stars_hop",
+      "params": {
+        "radius": 6,
+        "brands": 2
+      },
+      "description": "星痕が弾けると、まわり6ブロックのいちばん近いほかの敵に、星痕を2つ刻む。",
+      "x": 111.0,
+      "y": 267.9
+    },
+    {
+      "id": "f:stars:mend",
+      "kind": "form",
+      "name": "星の癒し",
+      "form": "stars",
+      "tier": 2,
+      "level": 42,
+      "cost": 2,
+      "group": "stars:2",
+      "effect": "stars_mend",
+      "params": {
+        "heal": 0.8
+      },
+      "description": "仲間の攻撃で星痕が弾けると、その仲間のHPが魔力×0.8戻る。",
+      "x": 231.3,
+      "y": 301.5
+    },
+    {
+      "id": "f:stars:wedge",
+      "kind": "form",
+      "name": "星の楔",
+      "form": "stars",
+      "tier": 2,
+      "level": 42,
+      "cost": 2,
+      "group": "stars:2",
+      "effect": "stars_wedge",
+      "params": {
+        "need": 4,
+        "stagger": 1.0
+      },
+      "description": "星痕が4つ以上で弾けると、その敵を1秒よろめかせる（崩せる構えを止める・長い詠唱の隙になる）。",
+      "x": 145.4,
+      "y": 351.1
+    },
+    {
+      "id": "f:stars:peak",
+      "kind": "form",
+      "name": "星結び・極",
+      "form": "stars",
+      "tier": 3,
+      "level": 48,
+      "cost": 4,
+      "group": "",
+      "effect": "stars_peak",
+      "params": {
+        "radius": 8,
+        "interval": 12
+      },
+      "description": "仲間の攻撃で星痕が弾けると、その仲間は連携支援を受ける（次に使うスキルの効果が上がる）。自分の星爆で弾けると、まわり8ブロックの仲間みなが受ける（12秒に1回）。",
+      "x": 232.5,
+      "y": 402.7
     }
   ],
   "links": [
@@ -985,6 +1325,14 @@
     [
       "b106",
       "n:bridge:4"
+    ],
+    [
+      "b108",
+      "core"
+    ],
+    [
+      "b108",
+      "g:form:gate"
     ],
     [
       "b21",
@@ -1409,6 +1757,114 @@
     [
       "b98",
       "s:wizard/ice_garden"
+    ],
+    [
+      "f:chain",
+      "f:chain:flow"
+    ],
+    [
+      "f:chain",
+      "f:chain:link"
+    ],
+    [
+      "f:chain",
+      "g:form:gate"
+    ],
+    [
+      "f:chain:echo",
+      "f:chain:flow"
+    ],
+    [
+      "f:chain:echo",
+      "f:chain:link"
+    ],
+    [
+      "f:chain:echo",
+      "f:chain:peak"
+    ],
+    [
+      "f:chain:flow",
+      "f:chain:release"
+    ],
+    [
+      "f:chain:link",
+      "f:chain:release"
+    ],
+    [
+      "f:chain:peak",
+      "f:chain:release"
+    ],
+    [
+      "f:grand",
+      "f:grand:stack"
+    ],
+    [
+      "f:grand",
+      "f:grand:walk"
+    ],
+    [
+      "f:grand",
+      "g:form:gate"
+    ],
+    [
+      "f:grand:open",
+      "f:grand:peak"
+    ],
+    [
+      "f:grand:open",
+      "f:grand:stack"
+    ],
+    [
+      "f:grand:open",
+      "f:grand:walk"
+    ],
+    [
+      "f:grand:peak",
+      "f:grand:recoil"
+    ],
+    [
+      "f:grand:recoil",
+      "f:grand:stack"
+    ],
+    [
+      "f:grand:recoil",
+      "f:grand:walk"
+    ],
+    [
+      "f:stars",
+      "f:stars:guide"
+    ],
+    [
+      "f:stars",
+      "f:stars:hop"
+    ],
+    [
+      "f:stars",
+      "g:form:gate"
+    ],
+    [
+      "f:stars:guide",
+      "f:stars:mend"
+    ],
+    [
+      "f:stars:guide",
+      "f:stars:wedge"
+    ],
+    [
+      "f:stars:hop",
+      "f:stars:mend"
+    ],
+    [
+      "f:stars:hop",
+      "f:stars:wedge"
+    ],
+    [
+      "f:stars:mend",
+      "f:stars:peak"
+    ],
+    [
+      "f:stars:peak",
+      "f:stars:wedge"
     ],
     [
       "s:wizard/blink",
