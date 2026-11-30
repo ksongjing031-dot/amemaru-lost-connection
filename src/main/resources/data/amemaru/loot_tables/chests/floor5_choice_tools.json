@@ -1,0 +1,181 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:sentinel_plate",
+          "weight": 20,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 5
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:watcher_lens",
+          "weight": 16,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 5
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:drone_spring",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:moss_iron",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:crystal_shard",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:echo_fragment",
+          "weight": 8
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:brass_battle_ring",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "amemaru:roll_accessory"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:brass_wisdom_ring",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "amemaru:roll_accessory"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:jade_necklace",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "amemaru:roll_accessory"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:sentinel_bracelet",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "amemaru:roll_accessory"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:lens_charm",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "amemaru:roll_accessory"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 20
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:polishing_powder",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:jade_core_shard"
+        }
+      ]
+    }
+  ]
+}

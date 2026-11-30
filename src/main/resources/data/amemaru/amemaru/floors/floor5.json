@@ -4,7 +4,10 @@
   "chapter": 1,
   "name": "古代守護者の祭壇",
   "chapter_title": "第1章　失われた古代領域",
-  "recommended_level": [19, 26],
+  "recommended_level": [
+    19,
+    26
+  ],
   "origin": [
     20192,
     40,
@@ -209,7 +212,32 @@
         1,
         2
       ],
-      "activation": 44
+      "activation": 44,
+      "daily": [
+        {},
+        {
+          "center": [
+            346,
+            49,
+            466
+          ],
+          "group": [
+            2,
+            2
+          ]
+        },
+        {
+          "center": [
+            336,
+            49,
+            478
+          ],
+          "group": [
+            1,
+            1
+          ]
+        }
+      ]
     },
     {
       "id": "gallery_drones",
@@ -243,7 +271,28 @@
         1,
         2
       ],
-      "activation": 44
+      "activation": 44,
+      "daily": [
+        {},
+        {
+          "center": [
+            300,
+            52,
+            384
+          ]
+        },
+        {
+          "center": [
+            276,
+            52,
+            384
+          ],
+          "group": [
+            1,
+            1
+          ]
+        }
+      ]
     },
     {
       "id": "bastion_gate",
@@ -260,7 +309,28 @@
         2,
         3
       ],
-      "activation": 44
+      "activation": 44,
+      "daily": [
+        {},
+        {
+          "center": [
+            392,
+            49,
+            350
+          ]
+        },
+        {
+          "center": [
+            392,
+            49,
+            374
+          ],
+          "group": [
+            1,
+            2
+          ]
+        }
+      ]
     },
     {
       "id": "bastion_yard_w",
@@ -379,7 +449,28 @@
         1,
         2
       ],
-      "activation": 44
+      "activation": 44,
+      "daily": [
+        {},
+        {
+          "center": [
+            110,
+            49,
+            324
+          ]
+        },
+        {
+          "center": [
+            166,
+            49,
+            318
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
     },
     {
       "id": "workshop_eyes",
@@ -464,7 +555,28 @@
         1,
         2
       ],
-      "activation": 44
+      "activation": 44,
+      "daily": [
+        {},
+        {
+          "center": [
+            112,
+            49,
+            504
+          ]
+        },
+        {
+          "center": [
+            176,
+            49,
+            516
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
     },
     {
       "id": "archive_drones",
@@ -532,7 +644,28 @@
         2,
         3
       ],
-      "activation": 44
+      "activation": 44,
+      "daily": [
+        {},
+        {
+          "center": [
+            246,
+            49,
+            172
+          ]
+        },
+        {
+          "center": [
+            330,
+            49,
+            172
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
     },
     {
       "id": "forecourt_drones",
@@ -626,6 +759,36 @@
           182
         ]
       ]
+    },
+    {
+      "id": "keep",
+      "stones": [
+        [
+          372,
+          49,
+          300
+        ],
+        [
+          488,
+          49,
+          376
+        ]
+      ],
+      "window_seconds": 5,
+      "solo_seconds": 60,
+      "open_seconds": 90,
+      "gate": [
+        [
+          444,
+          49,
+          346
+        ],
+        [
+          448,
+          52,
+          346
+        ]
+      ]
     }
   ],
   "chests": [
@@ -684,7 +847,7 @@
         56,
         462
       ],
-      "loot": "amemaru:chests/floor5_ancient"
+      "loot": "amemaru:chests/floor5_deep"
     },
     {
       "pos": [
@@ -774,6 +937,24 @@
         151
       ],
       "loot": "amemaru:chests/floor5_ancient"
+    },
+    {
+      "pos": [
+        447,
+        49,
+        471
+      ],
+      "loot": "amemaru:chests/floor5_choice_medicine",
+      "choice": "watch_hidden"
+    },
+    {
+      "pos": [
+        447,
+        49,
+        481
+      ],
+      "loot": "amemaru:chests/floor5_choice_tools",
+      "choice": "watch_hidden"
     }
   ],
   "environment": {
@@ -936,5 +1117,224 @@
         204
       ]
     }
-  ]
+  ],
+  "route": {
+    "rest_spots": [
+      {
+        "id": "guard_post_fire",
+        "name": "番所のたき火",
+        "pos": [
+          272,
+          49,
+          154
+        ],
+        "radius": 5.0
+      }
+    ],
+    "tablets": [
+      {
+        "pos": [
+          304,
+          50,
+          154
+        ],
+        "title": "守り手の石板",
+        "text": "四つの結び台のうち、盾の紋の台に立つ者は、守護者の光を受け止める。癒しの紋の台に立つ者は、台の上の仲間を癒す\n裁きの声が「二人ずつ」と告げたら、組の友のそばに寄り、ほかの組からは離れよ。つなぐ線が見えるうちに"
+      },
+      {
+        "pos": [
+          461,
+          50,
+          476
+        ],
+        "title": "見張り番の覚え書き",
+        "text": "監視の大眼は、灯台の光のように、ゆっくり回りながら台を見張る。目の向く扇の中で見つかると、警報が鳴り、防衛兵が駆けつける。目が向こうを向いている間に、柱の陰を進め。気づかれる前に打てば、警報は鳴らない\n隊長の号令が聞こえたら、仲間のそばへ。号令の衝撃をまともに受けるのは、ひとりで立つ者だけだ"
+      }
+    ],
+    "chases": [
+      {
+        "id": "spring_drone",
+        "name": "ぜんまいを抱えた修復ドローン",
+        "enemy": "amemaru:repair_drone",
+        "variant": "amemaru:repair_drone_carrier",
+        "spots": [
+          [
+            100,
+            49,
+            314
+          ],
+          [
+            110,
+            49,
+            313
+          ],
+          [
+            120,
+            49,
+            314
+          ]
+        ],
+        "den": [
+          170,
+          49,
+          313
+        ],
+        "activation": 44,
+        "notice": 12,
+        "respawn_seconds": 240,
+        "exp": 120,
+        "items": [
+          {
+            "item": "amemaru:drone_spring",
+            "count": 2
+          },
+          {
+            "item": "amemaru:crystal_shard",
+            "count": 2
+          }
+        ],
+        "escaped": "%sは、工廠のがらくたの巣へ逃げこんだ……",
+        "caught": "%sに追いついた！ 抱えていたぜんまいを取り返した"
+      }
+    ],
+    "defenses": [
+      {
+        "id": "junction_lamp",
+        "name": "分かれ道の灯台の守り",
+        "altar": [
+          288,
+          50,
+          392
+        ],
+        "radius": 24,
+        "reach": 7,
+        "seconds": 60,
+        "hp": 100,
+        "wear": 2.5,
+        "cooldown_seconds": 30,
+        "waves": [
+          {
+            "at": 0,
+            "enemy": "amemaru:sentinel",
+            "count": 2
+          },
+          {
+            "at": 12,
+            "enemy": "amemaru:repair_drone",
+            "count": 1
+          },
+          {
+            "at": 15,
+            "enemy": "amemaru:watcher",
+            "count": 1
+          },
+          {
+            "at": 25,
+            "enemy": "amemaru:sentinel",
+            "count": 2
+          },
+          {
+            "at": 35,
+            "enemy": "amemaru:repair_drone",
+            "count": 2
+          },
+          {
+            "at": 45,
+            "enemy": "amemaru:sentinel",
+            "count": 1
+          },
+          {
+            "at": 45,
+            "enemy": "amemaru:watcher",
+            "count": 1
+          }
+        ],
+        "spawns": [
+          [
+            258,
+            49,
+            380
+          ],
+          [
+            320,
+            49,
+            380
+          ],
+          [
+            268,
+            49,
+            408
+          ]
+        ],
+        "exp": 170,
+        "items": [
+          {
+            "item": "amemaru:sentinel_plate",
+            "count": 2
+          },
+          {
+            "item": "amemaru:watcher_lens",
+            "count": 2
+          },
+          {
+            "item": "amemaru:drone_spring",
+            "count": 1
+          }
+        ],
+        "offering": "amemaru:jade_core_shard",
+        "start": "灯台を守れ！ %s秒、灯台のそばに敵を寄せつけるな",
+        "done": "%sを守りきった！ 灯台の翠の火が、強く燃えあがった",
+        "failed": "%sの火が、消えてしまった……"
+      }
+    ],
+    "alarms": [
+      {
+        "id": "great_eye_watch",
+        "name": "監視の大眼の警報",
+        "box": [
+          140,
+          46,
+          440,
+          216,
+          60,
+          506
+        ],
+        "by": [
+          "amemaru:watcher_great"
+        ],
+        "enemy": "amemaru:sentinel",
+        "count": 1,
+        "points": 2,
+        "spawns": [
+          [
+            186,
+            49,
+            462
+          ],
+          [
+            194,
+            49,
+            476
+          ],
+          [
+            160,
+            49,
+            458
+          ],
+          [
+            178,
+            49,
+            492
+          ],
+          [
+            152,
+            49,
+            486
+          ]
+        ],
+        "cooldown_seconds": 90,
+        "text": "警報！ 監視の大眼が%sを見つけた。防衛兵が駆けつけてくる"
+      }
+    ]
+  }
 }

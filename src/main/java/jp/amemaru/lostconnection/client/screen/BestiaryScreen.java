@@ -53,7 +53,12 @@ public class BestiaryScreen extends Screen {
         left = (width - WIDTH) / 2;
         top = (height - HEIGHT) / 2;
         enemies.clear();
-        enemies.addAll(EnemyDefs.clientInfo().values());
+        // 11月30日：図鑑に載せない個体（できごとの救助の子など）も届くので、図鑑に載せる分だけ
+        for (EnemyDef.Info info : EnemyDefs.clientInfo().values()) {
+            if (info.bestiary()) {
+                enemies.add(info);
+            }
+        }
         enemies.sort(Comparator.comparingInt(EnemyDef.Info::floor).thenComparingInt(EnemyDef.Info::level)
                 .thenComparing(info -> info.id().toString()));
         selected = Math.min(selected, Math.max(0, enemies.size() - 1));

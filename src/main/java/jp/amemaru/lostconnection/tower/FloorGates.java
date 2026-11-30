@@ -47,13 +47,30 @@ public final class FloorGates {
         times[index] = now;
         setLit(level, group.stones().get(index), true);
         level.playSound(null, def.world(group.stones().get(index)), SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.BLOCKS, 1.0F, 0.6F);
-        int lit = litCount(times, now, group.windowSeconds());
+        int window = window(level, group);
+        int lit = litCount(times, now, window);
         if (lit >= group.stones().size()) {
             open(level, group, now);
             return;
         }
         player.displayClientMessage(Component.translatable("message.amemaru.switch.lit", lit, group.stones().size(),
-                group.windowSeconds()).withStyle(ChatFormatting.AQUA), true);
+                window).withStyle(ChatFormatting.AQUA), true);
+    }
+
+    /** 押す時間（11月30日：階にいる人がひとりなら {@code solo_seconds}）。 */
+    public int window(ServerLevel level, FloorDef.SwitchGroup group) {
+        int here = 0;
+        for (ServerPlayer p : level.players()) {
+            if (!p.isSpectator() && def.contains(p.position())) {
+                here++;
+            }
+        }
+        return windowFor(here, group);
+    }
+
+    /** 階にいる人の数での、押す時間（自動テストでも使う）。 */
+    public static int windowFor(int playersHere, FloorDef.SwitchGroup group) {
+        return playersHere <= 1 ? Math.max(group.windowSeconds(), group.soloSeconds()) : group.windowSeconds();
     }
 
     /** 決まった秒数のうちに押された石の数（自動テストでも使う）。 */
@@ -93,7 +110,7 @@ public final class FloorGates {
         for (FloorDef.SwitchGroup group : def.extras().switches()) {
             long[] times = pressed.get(group.id());
             for (int i = 0; i < group.stones().size(); i++) {
-                boolean on = isOpen(group.id(), now) || times != null && times[i] > 0 && now - times[i] <= 20L * group.windowSeconds();
+                boolean on = isOpen(group.id(), now) || times != null && times[i] > 0 && now - times[i] <= 20L * window(level, group);
                 setLit(level, group.stones().get(i), on);
             }
             Long until = openUntil.get(group.id());

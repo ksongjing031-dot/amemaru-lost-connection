@@ -1,5 +1,5 @@
 {
-  "_comment": "監視の大眼（5階の名のある魔物。監視の回廊の西の台・接続の柱 A の守り手。大きく、遠くまで見え、一度に警戒を2つ上げる）。数値は【補完】",
+  "_comment": "監視の大眼（5階の名のある魔物。監視の回廊の西の台・接続の柱 A の守り手。大きく、遠くまで見え、一度に警戒を2つ上げる）。数値は【補完】 11月30日（ゲーム体験改善の5階の道中【提案】）：狙う相手のいない間、灯台の光のように sweep_seconds 秒で1回りしながら見張る。見える向きは vision_angle 度の扇（遠くまで見える）。見て見つけると、台の警報の区画（floor5.json の route.alarms）で防衛兵が駆けつける（気づかれる前に打てば鳴らない）",
   "name": "監視の大眼",
   "model": "amemaru:watcher",
   "floor": 5,
@@ -11,7 +11,7 @@
     "defense": 12,
     "move_speed": 0.18,
     "follow_range": 30,
-    "aggro_range": 18
+    "aggro_range": 24
   },
   "exp": 380,
   "skills": {
@@ -26,7 +26,9 @@
   "behavior": {
     "alert": 2,
     "alert_cooldown": 45.0,
-    "scale": 1.8
+    "scale": 1.8,
+    "vision_angle": 70.0,
+    "sweep_seconds": 14.0
   },
   "drops": {
     "loot_table": "amemaru:entities/watcher",

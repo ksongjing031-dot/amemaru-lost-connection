@@ -212,6 +212,10 @@ public final class FloorRealPlayGameTests {
                 // 11月30日（4階から）：かけらと防衛のできごと
                 fragmentsAndDefense(helper, seq, tower, def, player);
             }
+            if (!def.features().route().alarms().isEmpty()) {
+                // 11月30日（5階から）：警報の区画
+                alarms(helper, seq, tower, def, player);
+            }
         }
         switch (floor) {
             case 1, 5 -> pillarsAndSwitches(helper, seq, tower, def, player, data);
@@ -1201,6 +1205,9 @@ public final class FloorRealPlayGameTests {
             } else if (def.number() == 4) {
                 // 4階：番獣の世話係の部屋から、割れ目を抜けて、聖獣の庭の高い段の南の地面へ歩いて出られる
                 hiddenRoomOpen(helper, tower, def, "番獣の世話係の覚え書き", def.world(new BlockPos(140, 25, 215)));
+            } else if (def.number() == 5) {
+                // 5階：見張り番の部屋から、割れ目を抜けて、崩れた見張り台の西の床へ歩いて出られる
+                hiddenRoomOpen(helper, tower, def, "見張り番の覚え書き", def.world(new BlockPos(437, 49, 476)));
             }
             for (jp.amemaru.lostconnection.enemy.AmemaruMob mob : spawned) {
                 startY.add(mob.getY());
@@ -1283,6 +1290,52 @@ public final class FloorRealPlayGameTests {
                 jp.amemaru.lostconnection.tower.RouteService.clearDefense(tower, def, defense.id());
             });
         }
+    }
+
+    /**
+     * 11月30日（5階から）：警報の区画。区画の中で見つかると、警報が鳴って、見つかった人の近くに敵が出る。すぐには鳴り直さない。
+     * 区画の外で見つかったときと、区画の {@code by} でない目に見つかったときは鳴らない。
+     */
+    private static void alarms(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def, FakePlayer player) {
+        jp.amemaru.lostconnection.tower.FloorRoute route = def.features().route();
+        seq.thenExecute(() -> {
+            for (jp.amemaru.lostconnection.tower.FloorRoute.Alarm alarm : route.alarms()) {
+                jp.amemaru.lostconnection.tower.RouteService.resetAlarms();
+                for (BlockPos spawn : alarm.spawns()) {
+                    check(helper, walkable(tower, def.world(spawn)), "警報の敵の出る所に立てません " + spawn);
+                }
+                // 区画の外（入口）では鳴らない
+                BlockPos outside = def.world(BlockPos.containing(def.entrance().pos()));
+                player.setPos(outside.getX() + 0.5, outside.getY(), outside.getZ() + 0.5);
+                check(helper, jp.amemaru.lostconnection.tower.RouteService.onSpotted(tower, player, null) == 0, "警報の区画の外で、警報が鳴りました");
+                // 区画の中：区画の by でない目（ただの監視眼）では鳴らない
+                BlockPos inside = def.world(alarm.spawns().get(0));
+                player.setPos(inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5);
+                jp.amemaru.lostconnection.enemy.altar.Watcher plain = jp.amemaru.lostconnection.core.registry.ModEntities.WATCHER.get().create(tower);
+                check(helper, plain != null, "監視眼を作れません");
+                if (!alarm.by().isEmpty()) {
+                    check(helper, jp.amemaru.lostconnection.tower.RouteService.onSpotted(tower, player, plain) == 0,
+                            "警報の区画の by でない目に見つかって、警報が鳴りました");
+                }
+                plain.discard();
+                java.util.Set<java.util.UUID> before = new java.util.HashSet<>();
+                net.minecraft.world.phys.AABB around = new net.minecraft.world.phys.AABB(inside).inflate(48.0);
+                for (jp.amemaru.lostconnection.enemy.AmemaruMob mob : tower.getEntitiesOfClass(jp.amemaru.lostconnection.enemy.AmemaruMob.class, around)) {
+                    before.add(mob.getUUID());
+                }
+                check(helper, jp.amemaru.lostconnection.tower.RouteService.onSpotted(tower, player, null) == 1, "警報の区画の中で見つかっても、警報が鳴りません");
+                check(helper, jp.amemaru.lostconnection.tower.RouteService.onSpotted(tower, player, null) == 0, "警報が、すぐに鳴り直しました");
+                int came = 0;
+                for (jp.amemaru.lostconnection.enemy.AmemaruMob mob : tower.getEntitiesOfClass(jp.amemaru.lostconnection.enemy.AmemaruMob.class, around)) {
+                    if (!before.contains(mob.getUUID())) {
+                        came++;
+                        mob.discard();
+                    }
+                }
+                check(helper, came >= alarm.count(), "警報が鳴っても、敵が駆けつけません：" + came);
+                jp.amemaru.lostconnection.tower.RouteService.resetAlarms();
+            }
+        });
     }
 
     /**

@@ -85,7 +85,9 @@ public final class AltarGameTests {
                 && def.pillars().get(1).requires() != null && "captain".equals(def.pillars().get(1).requires().guardian())
                 && def.pillars().get(2).requires() != null && AmemaruMod.id("drone_spring").equals(def.pillars().get(2).requires().item()),
                 "接続の柱の課題（監視の大眼・防衛隊長・ドローンのぜんまい）が違います");
-        check(helper, def.extras().switches().size() == 1, "前庭の祠の仕掛け石がありません");
+        // 11月30日（5階の道中）：砦の内郭の門の仕掛け石（keep）を足して2組
+        check(helper, def.extras().switches().size() == 2 && def.extras().switchGroup("shrine") != null && def.extras().switchGroup("keep") != null,
+                "前庭の祠と砦の内郭の仕掛け石がありません");
         FloorFeatures fx = def.features();
         check(helper, fx.abyssY() != FloorFeatures.NO_ABYSS, "5階の奈落（戻される高さ）がありません");
         check(helper, fx.bossMarks(AncientGuardian.DAISES).size() == 4 && fx.bossMarks(AncientGuardian.CENTER).size() == 1

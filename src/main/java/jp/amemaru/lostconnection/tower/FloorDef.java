@@ -87,9 +87,11 @@ public record FloorDef(
 
     /**
      * 仕掛け石の組：{@code stones} をすべて {@code windowSeconds} 秒のうちに押すと、門（{@code gateMin}〜{@code gateMax} の格子）が
-     * {@code openSeconds} 秒ひらく。
+     * {@code openSeconds} 秒ひらく。11月30日：{@code soloSeconds}（ひとりで階にいるときの秒。なければ {@code windowSeconds}）。
+     * 2人で手分けして同時に押す仕掛け（5階の砦の内郭の門）を、ひとりでも走って押せるように。
      */
-    public record SwitchGroup(String id, List<BlockPos> stones, int windowSeconds, int openSeconds, BlockPos gateMin, BlockPos gateMax) {
+    public record SwitchGroup(String id, List<BlockPos> stones, int windowSeconds, int openSeconds, BlockPos gateMin, BlockPos gateMax,
+                              int soloSeconds) {
     }
 
     /**
@@ -406,7 +408,8 @@ public record FloorDef(
             list.add(new SwitchGroup(Json.string(g, "id"), List.copyOf(stones), Json.optionalInt(g, "window_seconds", 10, 1, 600),
                     Json.optionalInt(g, "open_seconds", 60, 1, 3600),
                     new BlockPos(Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY()), Math.min(a.getZ(), b.getZ())),
-                    new BlockPos(Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()), Math.max(a.getZ(), b.getZ()))));
+                    new BlockPos(Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()), Math.max(a.getZ(), b.getZ())),
+                    Json.optionalInt(g, "solo_seconds", Json.optionalInt(g, "window_seconds", 10, 1, 600), 1, 600)));
         }
         return List.copyOf(list);
     }

@@ -1,0 +1,32 @@
+{
+  "_comment": "ぜんまいを抱えた修復ドローン（11月30日。ゲーム体験改善の5階の追跡のできごと【提案】）。修復ドローンの見た目を借りる。だれも襲わない（attack 0・aggro_range 0・技なし）。人が気づく距離に入るか傷つくと、修復の工廠の北東の台の、青銅のがらくたの巣へ飛んで逃げ、ときどき止まってぜんまいを抱え直す。巣に着く前に倒すと、ごほうびのぜんまい。数値は【補完】。",
+  "name": "ぜんまいを抱えた修復ドローン",
+  "model": "amemaru:repair_drone",
+  "floor": 5,
+  "level": 20,
+  "lost": false,
+  "bestiary": false,
+  "description": "大きなぜんまいを、修理の腕でしっかり抱えた修復ドローン。直す物を探して、工廠じゅうから部品を集めている。",
+  "stats": {
+    "hp": 1100,
+    "attack": 0,
+    "defense": 6,
+    "move_speed": 0.22,
+    "follow_range": 18,
+    "aggro_range": 0
+  },
+  "exp": 32,
+  "skills": {},
+  "behavior": {
+    "scale": 1.15
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/repair_drone",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_amber",
+        "chance": 3.0
+      }
+    ]
+  }
+}
