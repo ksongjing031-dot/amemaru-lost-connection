@@ -1,0 +1,2277 @@
+{
+  "_comment": "塔の12階「溶岩の工房」（tools/mapgen/build_floor12.py が書き出す。手で直すときは、スクリプトを直して作り直す）",
+  "floor": 12,
+  "chapter": 3,
+  "name": "溶岩の工房",
+  "chapter_title": "第3章　灼熱の深層",
+  "recommended_level": [
+    48,
+    55
+  ],
+  "origin": [
+    48744,
+    60,
+    -408
+  ],
+  "size": [
+    816,
+    128,
+    816
+  ],
+  "structure": "amemaru:map/floor12/",
+  "piece_size": 48,
+  "entrance": {
+    "pos": [
+      408.5,
+      41,
+      784.5
+    ],
+    "yaw": 180
+  },
+  "return_circle": {
+    "center": [
+      408.5,
+      41,
+      792.5
+    ],
+    "radius": 2.6
+  },
+  "boss_room": {
+    "boss": "amemaru:forgeheart",
+    "name": "大金床の間",
+    "spawn": {
+      "pos": [
+        408.5,
+        31,
+        73.5
+      ],
+      "yaw": 0
+    },
+    "arena": {
+      "center": [
+        408.5,
+        31,
+        88.5
+      ],
+      "radius": 57.0,
+      "y_min": 28,
+      "y_max": 72
+    },
+    "seal": [
+      [
+        398,
+        31,
+        146
+      ],
+      [
+        418,
+        38,
+        146
+      ]
+    ],
+    "start_radius": 46,
+    "respawn_seconds": 180,
+    "max_players": 6,
+    "hp_min_players": 2,
+    "hp_per_extra_player": 0.45,
+    "attack_per_extra_player": 0.05,
+    "pace_per_extra_player": 0.03,
+    "enrage_seconds": 1080,
+    "exit": {
+      "center": [
+        398.5,
+        33,
+        37.5
+      ],
+      "radius": 2.6
+    },
+    "next": {
+      "center": [
+        405.5,
+        33,
+        37.5
+      ],
+      "radius": 2.6
+    }
+  },
+  "pillars": [],
+  "pillars_done": "二つの鍵が錠に収まり、結びの炉の間の大扉が、重い音を立てて開いた……",
+  "spawns": [
+    {
+      "id": "ent_sprites",
+      "enemy": "amemaru:spark_sprite",
+      "center": [
+        400,
+        41,
+        740
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28
+    },
+    {
+      "id": "canal_slimes_s",
+      "enemy": "amemaru:molten_slime",
+      "center": [
+        360,
+        41,
+        700
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32
+    },
+    {
+      "id": "canal_slimes_n",
+      "enemy": "amemaru:molten_slime",
+      "center": [
+        460,
+        41,
+        580
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32
+    },
+    {
+      "id": "canal_sprites",
+      "enemy": "amemaru:spark_sprite",
+      "center": [
+        408,
+        41,
+        640
+      ],
+      "radius": 16,
+      "max": 4,
+      "respawn_seconds": 80,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 34,
+      "daily": [
+        {},
+        {
+          "center": [
+            380,
+            41,
+            690
+          ]
+        },
+        {
+          "center": [
+            440,
+            41,
+            586
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canal_hounds",
+      "enemy": "amemaru:forge_hound",
+      "center": [
+        340,
+        41,
+        586
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32
+    },
+    {
+      "id": "belt_slimes_w",
+      "enemy": "amemaru:molten_slime",
+      "center": [
+        68,
+        41,
+        700
+      ],
+      "radius": 8,
+      "max": 2,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 28
+    },
+    {
+      "id": "belt_slimes_n",
+      "enemy": "amemaru:molten_slime",
+      "center": [
+        120,
+        41,
+        619
+      ],
+      "radius": 8,
+      "max": 2,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28
+    },
+    {
+      "id": "belt_sprites",
+      "enemy": "amemaru:spark_sprite",
+      "center": [
+        176,
+        41,
+        700
+      ],
+      "radius": 12,
+      "max": 3,
+      "respawn_seconds": 80,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 30,
+      "daily": [
+        {},
+        {
+          "center": [
+            120,
+            41,
+            773
+          ]
+        },
+        {
+          "center": [
+            68,
+            41,
+            650
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "belt_knights",
+      "enemy": "amemaru:mold_knight",
+      "center": [
+        230,
+        41,
+        773
+      ],
+      "radius": 8,
+      "max": 2,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "cool_sprites",
+      "enemy": "amemaru:spark_sprite",
+      "center": [
+        680,
+        41,
+        760
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 26
+    },
+    {
+      "id": "hammer_1w",
+      "enemy": "amemaru:auto_hammer",
+      "center": [
+        380,
+        41,
+        428
+      ],
+      "radius": 0,
+      "max": 1,
+      "respawn_seconds": 160,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "hammer_1e",
+      "enemy": "amemaru:auto_hammer",
+      "center": [
+        436,
+        41,
+        440
+      ],
+      "radius": 0,
+      "max": 1,
+      "respawn_seconds": 160,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "hammer_2w",
+      "enemy": "amemaru:auto_hammer",
+      "center": [
+        380,
+        41,
+        464
+      ],
+      "radius": 0,
+      "max": 1,
+      "respawn_seconds": 160,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "hammer_2e",
+      "enemy": "amemaru:auto_hammer",
+      "center": [
+        436,
+        41,
+        476
+      ],
+      "radius": 0,
+      "max": 1,
+      "respawn_seconds": 160,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "hammer_3w",
+      "enemy": "amemaru:auto_hammer",
+      "center": [
+        380,
+        41,
+        500
+      ],
+      "radius": 0,
+      "max": 1,
+      "respawn_seconds": 160,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "hammer_3e",
+      "enemy": "amemaru:auto_hammer",
+      "center": [
+        436,
+        41,
+        512
+      ],
+      "radius": 0,
+      "max": 1,
+      "respawn_seconds": 160,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "hammer_4w",
+      "enemy": "amemaru:auto_hammer",
+      "center": [
+        380,
+        41,
+        536
+      ],
+      "radius": 0,
+      "max": 1,
+      "respawn_seconds": 160,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "hammer_sprites",
+      "enemy": "amemaru:spark_sprite",
+      "center": [
+        408,
+        41,
+        480
+      ],
+      "radius": 10,
+      "max": 3,
+      "respawn_seconds": 80,
+      "group": [
+        2,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "mold_knights_e",
+      "enemy": "amemaru:mold_knight",
+      "center": [
+        220,
+        41,
+        420
+      ],
+      "radius": 18,
+      "max": 3,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 34,
+      "daily": [
+        {},
+        {
+          "center": [
+            250,
+            41,
+            452
+          ]
+        },
+        {
+          "center": [
+            190,
+            41,
+            404
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mold_knights_s",
+      "enemy": "amemaru:mold_knight",
+      "center": [
+        200,
+        41,
+        556
+      ],
+      "radius": 14,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 32
+    },
+    {
+      "id": "mold_slimes",
+      "enemy": "amemaru:molten_slime",
+      "center": [
+        120,
+        41,
+        500
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "mold_hammers",
+      "enemy": "amemaru:auto_hammer",
+      "center": [
+        180,
+        41,
+        466
+      ],
+      "radius": 0,
+      "max": 1,
+      "respawn_seconds": 160,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 28
+    },
+    {
+      "id": "kennel_hounds_w",
+      "enemy": "amemaru:forge_hound",
+      "center": [
+        600,
+        41,
+        450
+      ],
+      "radius": 18,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        2,
+        2
+      ],
+      "activation": 36,
+      "daily": [
+        {},
+        {
+          "center": [
+            640,
+            41,
+            420
+          ]
+        },
+        {
+          "center": [
+            580,
+            41,
+            540
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kennel_hounds_e",
+      "enemy": "amemaru:forge_hound",
+      "center": [
+        690,
+        41,
+        530
+      ],
+      "radius": 16,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 34
+    },
+    {
+      "id": "kennel_hounds_path",
+      "enemy": "amemaru:forge_hound",
+      "center": [
+        695,
+        41,
+        490
+      ],
+      "radius": 6,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        2,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "kennel_sprites",
+      "enemy": "amemaru:spark_sprite",
+      "center": [
+        760,
+        41,
+        560
+      ],
+      "radius": 12,
+      "max": 2,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "kennel_knights",
+      "enemy": "amemaru:mold_knight",
+      "center": [
+        620,
+        41,
+        400
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "white_knights_s",
+      "enemy": "amemaru:mold_knight",
+      "center": [
+        170,
+        41,
+        330
+      ],
+      "radius": 20,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        2,
+        2
+      ],
+      "activation": 38
+    },
+    {
+      "id": "white_hammers_a",
+      "enemy": "amemaru:auto_hammer",
+      "center": [
+        186,
+        41,
+        196
+      ],
+      "radius": 0,
+      "max": 1,
+      "respawn_seconds": 140,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "white_hammers_b",
+      "enemy": "amemaru:auto_hammer",
+      "center": [
+        224,
+        41,
+        226
+      ],
+      "radius": 0,
+      "max": 1,
+      "respawn_seconds": 140,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "white_slimes",
+      "enemy": "amemaru:molten_slime",
+      "center": [
+        90,
+        41,
+        220
+      ],
+      "radius": 18,
+      "max": 4,
+      "respawn_seconds": 80,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 36
+    },
+    {
+      "id": "white_hounds",
+      "enemy": "amemaru:forge_hound",
+      "center": [
+        210,
+        41,
+        200
+      ],
+      "radius": 26,
+      "max": 4,
+      "respawn_seconds": 90,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 40,
+      "daily": [
+        {},
+        {
+          "center": [
+            226,
+            41,
+            180
+          ]
+        },
+        {
+          "center": [
+            170,
+            41,
+            240
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "white_sprites",
+      "enemy": "amemaru:spark_sprite",
+      "center": [
+        250,
+        41,
+        260
+      ],
+      "radius": 18,
+      "max": 3,
+      "respawn_seconds": 80,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 34
+    },
+    {
+      "id": "spark_sprites_w",
+      "enemy": "amemaru:spark_sprite",
+      "center": [
+        640,
+        41,
+        250
+      ],
+      "radius": 22,
+      "max": 5,
+      "respawn_seconds": 70,
+      "group": [
+        3,
+        4
+      ],
+      "activation": 40,
+      "daily": [
+        {},
+        {
+          "center": [
+            630,
+            41,
+            330
+          ]
+        },
+        {
+          "center": [
+            640,
+            41,
+            170
+          ],
+          "group": [
+            4,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spark_sprites_e",
+      "enemy": "amemaru:spark_sprite",
+      "center": [
+        750,
+        41,
+        250
+      ],
+      "radius": 22,
+      "max": 5,
+      "respawn_seconds": 70,
+      "group": [
+        3,
+        4
+      ],
+      "activation": 40
+    },
+    {
+      "id": "spark_slimes",
+      "enemy": "amemaru:molten_slime",
+      "center": [
+        660,
+        41,
+        220
+      ],
+      "radius": 18,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 34
+    },
+    {
+      "id": "spark_hounds",
+      "enemy": "amemaru:forge_hound",
+      "center": [
+        700,
+        41,
+        330
+      ],
+      "radius": 14,
+      "max": 2,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32
+    },
+    {
+      "id": "forge_w_knights",
+      "enemy": "amemaru:mold_knight",
+      "center": [
+        260,
+        41,
+        330
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "forge_e_knights",
+      "enemy": "amemaru:mold_knight",
+      "center": [
+        556,
+        41,
+        330
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "bond_sprites",
+      "enemy": "amemaru:spark_sprite",
+      "center": [
+        450,
+        41,
+        260
+      ],
+      "radius": 12,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    }
+  ],
+  "guardians": [
+    {
+      "id": "alpha",
+      "enemy": "amemaru:forge_hound",
+      "variant": "amemaru:forge_hound_alpha",
+      "pos": [
+        748.5,
+        41,
+        430.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 30,
+      "pillar": -1
+    },
+    {
+      "id": "captain",
+      "enemy": "amemaru:mold_knight",
+      "variant": "amemaru:mold_knight_captain",
+      "pos": [
+        100.5,
+        41,
+        429.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 26,
+      "pillar": -1
+    }
+  ],
+  "chests": [
+    {
+      "pos": [
+        470,
+        41,
+        404
+      ],
+      "loot": "amemaru:chests/floor12_choice_medicine",
+      "choice": "bond"
+    },
+    {
+      "pos": [
+        470,
+        41,
+        398
+      ],
+      "loot": "amemaru:chests/floor12_choice_tools",
+      "choice": "bond"
+    },
+    {
+      "pos": [
+        780,
+        41,
+        168
+      ],
+      "loot": "amemaru:chests/floor12_forge"
+    },
+    {
+      "pos": [
+        26,
+        41,
+        206
+      ],
+      "loot": "amemaru:chests/floor12_deep"
+    },
+    {
+      "pos": [
+        210,
+        41,
+        168
+      ],
+      "loot": "amemaru:chests/floor12_deep"
+    },
+    {
+      "pos": [
+        778,
+        41,
+        404
+      ],
+      "loot": "amemaru:chests/floor12_forge",
+      "guardian": "alpha"
+    },
+    {
+      "pos": [
+        560,
+        41,
+        572
+      ],
+      "loot": "amemaru:chests/floor12_forge"
+    },
+    {
+      "pos": [
+        256,
+        41,
+        534
+      ],
+      "loot": "amemaru:chests/floor12_forge"
+    },
+    {
+      "pos": [
+        70,
+        41,
+        446
+      ],
+      "loot": "amemaru:chests/floor12_forge",
+      "guardian": "captain"
+    },
+    {
+      "pos": [
+        260,
+        41,
+        566
+      ],
+      "loot": "amemaru:chests/floor12_forge"
+    },
+    {
+      "pos": [
+        110,
+        41,
+        694
+      ],
+      "loot": "amemaru:chests/floor12_forge"
+    },
+    {
+      "pos": [
+        240,
+        41,
+        700
+      ],
+      "loot": "amemaru:chests/floor12_forge"
+    },
+    {
+      "pos": [
+        312,
+        41,
+        640
+      ],
+      "loot": "amemaru:chests/floor12_forge"
+    },
+    {
+      "pos": [
+        468,
+        41,
+        760
+      ],
+      "loot": "amemaru:chests/floor12_forge"
+    },
+    {
+      "pos": [
+        397,
+        41,
+        790
+      ],
+      "loot": "amemaru:chests/floor12_forge"
+    }
+  ],
+  "environment": {
+    "fog": [
+      24,
+      140
+    ],
+    "fog_color": "#3A1A0C",
+    "weather": "embers"
+  },
+  "abyss_y": 24,
+  "waypoints": [
+    {
+      "id": "bond",
+      "name": "結びの炉の間の灯",
+      "pos": [
+        360,
+        41,
+        396
+      ],
+      "arrive": {
+        "pos": [
+          360.5,
+          41,
+          398.5
+        ],
+        "yaw": 0
+      }
+    },
+    {
+      "id": "cool",
+      "name": "冷却塔の灯",
+      "pos": [
+        610,
+        41,
+        718
+      ],
+      "arrive": {
+        "pos": [
+          610.5,
+          41,
+          720.5
+        ],
+        "yaw": 0
+      }
+    }
+  ],
+  "travel_stone": [
+    400,
+    41,
+    786
+  ],
+  "seal_requires": "forge+guardians",
+  "heat": {
+    "rise": 2.2,
+    "fall": 2.0,
+    "max": 100,
+    "zones": [
+      {
+        "id": "arena",
+        "name": "大金床の間",
+        "box": [
+          352,
+          28,
+          32,
+          464,
+          70,
+          144
+        ],
+        "rate": 1.6,
+        "arena": true
+      },
+      {
+        "id": "forge_226",
+        "name": "炉の部屋",
+        "box": [
+          226,
+          38,
+          250,
+          316,
+          58,
+          350
+        ],
+        "rate": 1.0
+      },
+      {
+        "id": "forge_500",
+        "name": "炉の部屋",
+        "box": [
+          500,
+          38,
+          250,
+          590,
+          58,
+          350
+        ],
+        "rate": 1.0
+      },
+      {
+        "id": "spark",
+        "name": "火花の炉室",
+        "box": [
+          604,
+          38,
+          150,
+          792,
+          64,
+          360
+        ],
+        "rate": 1.6
+      },
+      {
+        "id": "kennel_lair",
+        "name": "灼牙の番犬の寝床",
+        "box": [
+          704,
+          38,
+          396,
+          790,
+          56,
+          468
+        ],
+        "rate": 1.8
+      },
+      {
+        "id": "hammers",
+        "name": "自動槌の列",
+        "box": [
+          372,
+          38,
+          412,
+          444,
+          60,
+          560
+        ],
+        "rate": 1.2
+      },
+      {
+        "id": "canal",
+        "name": "溶岩の運河",
+        "box": [
+          300,
+          34,
+          560,
+          520,
+          64,
+          712
+        ],
+        "rate": 2.2
+      }
+    ],
+    "cool": [
+      {
+        "id": "tank_378_58",
+        "name": "冷却材のタンクのそば",
+        "pos": [
+          378,
+          31,
+          58
+        ],
+        "radius": 3.0,
+        "rate": 10.0,
+        "arena": true
+      },
+      {
+        "id": "tank_438_58",
+        "name": "冷却材のタンクのそば",
+        "pos": [
+          438,
+          31,
+          58
+        ],
+        "radius": 3.0,
+        "rate": 10.0,
+        "arena": true
+      },
+      {
+        "id": "tank_438_118",
+        "name": "冷却材のタンクのそば",
+        "pos": [
+          438,
+          31,
+          118
+        ],
+        "radius": 3.0,
+        "rate": 10.0,
+        "arena": true
+      },
+      {
+        "id": "tank_378_118",
+        "name": "冷却材のタンクのそば",
+        "pos": [
+          378,
+          31,
+          118
+        ],
+        "radius": 3.0,
+        "rate": 10.0,
+        "arena": true
+      },
+      {
+        "id": "cool_basin",
+        "name": "冷却塔の水盤",
+        "pos": [
+          610,
+          41,
+          700
+        ],
+        "radius": 8.0,
+        "rate": 16.0
+      }
+    ],
+    "slow": [
+      [
+        50,
+        0.1
+      ],
+      [
+        75,
+        0.2
+      ],
+      [
+        100,
+        0.3
+      ]
+    ],
+    "frost_skill": 35.0,
+    "frost_radius": 8.0,
+    "frost_skills": [
+      "amemaru:wizard/frost_circle",
+      "amemaru:wizard/frost_mist",
+      "amemaru:wizard/ice_shard",
+      "amemaru:wizard/blizzard",
+      "amemaru:wizard/ice_garden",
+      "amemaru:wizard/absolute_zero"
+    ]
+  },
+  "forge": {
+    "tempo": 0.8,
+    "window": 0.15,
+    "smith_window": 0.25,
+    "late": 0.15,
+    "beats": 8,
+    "idle_beats": 8,
+    "furnaces": [
+      {
+        "id": "west",
+        "name": "西の炉",
+        "furnace": [
+          271,
+          41,
+          290
+        ],
+        "bellows": [
+          275,
+          41,
+          295
+        ],
+        "anvil": [
+          268,
+          41,
+          295
+        ],
+        "required": true
+      },
+      {
+        "id": "east",
+        "name": "東の炉",
+        "furnace": [
+          545,
+          41,
+          290
+        ],
+        "bellows": [
+          549,
+          41,
+          295
+        ],
+        "anvil": [
+          542,
+          41,
+          295
+        ],
+        "required": true
+      },
+      {
+        "id": "bond",
+        "name": "結びの炉",
+        "furnace": [
+          396,
+          41,
+          300
+        ],
+        "bellows": [
+          400,
+          41,
+          305
+        ],
+        "anvil": [
+          420,
+          41,
+          305
+        ],
+        "required": false,
+        "story": "emil",
+        "echo": {
+          "npc": "amemaru:echo_emil",
+          "pos": [
+            422.0,
+            41,
+            305.5
+          ],
+          "yaw": 90.0
+        }
+      },
+      {
+        "id": "practice",
+        "name": "練習の炉",
+        "furnace": [
+          455,
+          41,
+          734
+        ],
+        "bellows": [
+          459,
+          41,
+          739
+        ],
+        "anvil": [
+          452,
+          41,
+          739
+        ],
+        "required": false,
+        "door": {
+          "box": [
+            466,
+            41,
+            754,
+            470,
+            44,
+            754
+          ],
+          "block": "minecraft:iron_bars"
+        }
+      }
+    ],
+    "gates": [
+      {
+        "id": "great",
+        "name": "結びの炉の間の大扉",
+        "door": {
+          "box": [
+            398,
+            41,
+            236,
+            418,
+            49,
+            236
+          ],
+          "block": "minecraft:iron_bars"
+        },
+        "needs": [
+          "west",
+          "east"
+        ]
+      }
+    ]
+  },
+  "relics": [],
+  "boss_marks": {
+    "center": [
+      [
+        408,
+        31,
+        88
+      ]
+    ],
+    "anvil": [
+      [
+        408,
+        31,
+        106
+      ]
+    ],
+    "tanks": [
+      [
+        378,
+        31,
+        58
+      ],
+      [
+        438,
+        31,
+        58
+      ],
+      [
+        438,
+        31,
+        118
+      ],
+      [
+        378,
+        31,
+        118
+      ]
+    ],
+    "valves": [
+      [
+        358,
+        33,
+        88
+      ],
+      [
+        458,
+        33,
+        88
+      ]
+    ],
+    "furnaces": [
+      [
+        384,
+        31,
+        50
+      ],
+      [
+        432,
+        31,
+        50
+      ]
+    ],
+    "ring": [
+      [
+        454,
+        31,
+        88
+      ],
+      [
+        456,
+        31,
+        91
+      ],
+      [
+        456,
+        31,
+        95
+      ],
+      [
+        455,
+        31,
+        98
+      ],
+      [
+        454,
+        31,
+        101
+      ],
+      [
+        453,
+        31,
+        104
+      ],
+      [
+        452,
+        31,
+        108
+      ],
+      [
+        448,
+        31,
+        111
+      ],
+      [
+        446,
+        31,
+        114
+      ],
+      [
+        444,
+        31,
+        116
+      ],
+      [
+        442,
+        31,
+        119
+      ],
+      [
+        440,
+        31,
+        121
+      ],
+      [
+        438,
+        31,
+        123
+      ],
+      [
+        435,
+        31,
+        125
+      ],
+      [
+        432,
+        31,
+        127
+      ],
+      [
+        430,
+        31,
+        129
+      ],
+      [
+        427,
+        31,
+        131
+      ],
+      [
+        424,
+        31,
+        132
+      ],
+      [
+        421,
+        31,
+        133
+      ],
+      [
+        418,
+        31,
+        134
+      ],
+      [
+        415,
+        31,
+        135
+      ],
+      [
+        411,
+        31,
+        135
+      ],
+      [
+        408,
+        31,
+        135
+      ],
+      [
+        405,
+        31,
+        135
+      ],
+      [
+        401,
+        31,
+        135
+      ],
+      [
+        398,
+        31,
+        134
+      ],
+      [
+        395,
+        31,
+        133
+      ],
+      [
+        392,
+        31,
+        132
+      ],
+      [
+        389,
+        31,
+        131
+      ],
+      [
+        385,
+        31,
+        130
+      ],
+      [
+        383,
+        31,
+        129
+      ],
+      [
+        380,
+        31,
+        127
+      ],
+      [
+        377,
+        31,
+        125
+      ],
+      [
+        375,
+        31,
+        123
+      ],
+      [
+        372,
+        31,
+        120
+      ],
+      [
+        370,
+        31,
+        118
+      ],
+      [
+        368,
+        31,
+        115
+      ],
+      [
+        366,
+        31,
+        112
+      ],
+      [
+        366,
+        31,
+        107
+      ],
+      [
+        365,
+        31,
+        104
+      ],
+      [
+        364,
+        31,
+        101
+      ],
+      [
+        363,
+        31,
+        98
+      ],
+      [
+        362,
+        31,
+        94
+      ],
+      [
+        362,
+        31,
+        91
+      ],
+      [
+        361,
+        31,
+        88
+      ],
+      [
+        362,
+        31,
+        83
+      ],
+      [
+        363,
+        31,
+        80
+      ],
+      [
+        363,
+        31,
+        77
+      ],
+      [
+        364,
+        31,
+        74
+      ],
+      [
+        365,
+        31,
+        71
+      ],
+      [
+        367,
+        31,
+        68
+      ],
+      [
+        367,
+        31,
+        64
+      ],
+      [
+        369,
+        31,
+        62
+      ],
+      [
+        371,
+        31,
+        59
+      ],
+      [
+        373,
+        31,
+        57
+      ],
+      [
+        375,
+        31,
+        54
+      ],
+      [
+        378,
+        31,
+        52
+      ],
+      [
+        380,
+        31,
+        50
+      ],
+      [
+        389,
+        31,
+        46
+      ],
+      [
+        392,
+        31,
+        45
+      ],
+      [
+        395,
+        31,
+        44
+      ],
+      [
+        398,
+        31,
+        42
+      ],
+      [
+        406,
+        31,
+        42
+      ],
+      [
+        416,
+        31,
+        43
+      ],
+      [
+        421,
+        31,
+        44
+      ],
+      [
+        424,
+        31,
+        45
+      ],
+      [
+        427,
+        31,
+        46
+      ],
+      [
+        434,
+        31,
+        49
+      ],
+      [
+        438,
+        31,
+        50
+      ],
+      [
+        440,
+        31,
+        52
+      ],
+      [
+        443,
+        31,
+        55
+      ],
+      [
+        445,
+        31,
+        57
+      ],
+      [
+        447,
+        31,
+        60
+      ],
+      [
+        449,
+        31,
+        63
+      ],
+      [
+        449,
+        31,
+        68
+      ],
+      [
+        451,
+        31,
+        71
+      ],
+      [
+        452,
+        31,
+        74
+      ],
+      [
+        453,
+        31,
+        77
+      ],
+      [
+        453,
+        31,
+        80
+      ],
+      [
+        454,
+        31,
+        83
+      ],
+      [
+        454,
+        31,
+        86
+      ]
+    ]
+  },
+  "story_zones": [
+    {
+      "id": "arena",
+      "box": [
+        352,
+        30,
+        32,
+        464,
+        60,
+        144
+      ]
+    },
+    {
+      "id": "bond",
+      "box": [
+        330,
+        40,
+        236,
+        486,
+        64,
+        412
+      ]
+    },
+    {
+      "id": "bond_forge",
+      "box": [
+        384,
+        40,
+        292,
+        440,
+        52,
+        324
+      ]
+    },
+    {
+      "id": "forge_w",
+      "box": [
+        226,
+        40,
+        250,
+        316,
+        56,
+        350
+      ]
+    },
+    {
+      "id": "forge_e",
+      "box": [
+        500,
+        40,
+        250,
+        590,
+        56,
+        350
+      ]
+    },
+    {
+      "id": "spark",
+      "box": [
+        604,
+        40,
+        150,
+        792,
+        62,
+        360
+      ]
+    },
+    {
+      "id": "white",
+      "box": [
+        40,
+        40,
+        120,
+        260,
+        56,
+        360
+      ]
+    },
+    {
+      "id": "kennel",
+      "box": [
+        540,
+        40,
+        384,
+        792,
+        56,
+        584
+      ]
+    },
+    {
+      "id": "study",
+      "box": [
+        196,
+        40,
+        470,
+        264,
+        50,
+        540
+      ]
+    },
+    {
+      "id": "molds",
+      "box": [
+        48,
+        40,
+        380,
+        280,
+        56,
+        580
+      ]
+    },
+    {
+      "id": "hammers",
+      "box": [
+        372,
+        40,
+        412,
+        444,
+        58,
+        560
+      ]
+    },
+    {
+      "id": "cool",
+      "box": [
+        532,
+        40,
+        624,
+        712,
+        60,
+        780
+      ]
+    },
+    {
+      "id": "belts",
+      "box": [
+        48,
+        40,
+        600,
+        300,
+        52,
+        792
+      ]
+    },
+    {
+      "id": "canal",
+      "box": [
+        300,
+        36,
+        560,
+        520,
+        60,
+        712
+      ]
+    },
+    {
+      "id": "enter",
+      "box": [
+        344,
+        40,
+        722,
+        472,
+        56,
+        800
+      ]
+    }
+  ],
+  "route": {
+    "rest_spots": [
+      {
+        "id": "cool",
+        "name": "冷却塔",
+        "pos": [
+          652,
+          41,
+          700
+        ],
+        "radius": 8.0
+      },
+      {
+        "id": "bond",
+        "name": "結びの炉の間の詰所",
+        "pos": [
+          372,
+          41,
+          396
+        ],
+        "radius": 6.0
+      }
+    ],
+    "tablets": [
+      {
+        "pos": [
+          420,
+          41,
+          712
+        ],
+        "title": "工房の心得",
+        "text": "工房の床の下は、溶岩の海だ。運河のそばでは、体に熱がたまる。熱がたまるほど、足が重くなる。冷却塔の水盤で休むか、冷却材の瓶を仲間に浴びせて冷やし合え。氷の魔法も、まわりごと冷やす"
+      },
+      {
+        "pos": [
+          296,
+          41,
+          744
+        ],
+        "title": "運搬帯の注意書き",
+        "text": "運搬帯は、一方へしか運ばない。外回りは、北の鋳型の間へ。まん中の近道は、入口へ戻る道で、逆には歩けない。運ばれながらでも、戦える"
+      },
+      {
+        "pos": [
+          630,
+          41,
+          744
+        ],
+        "title": "冷却材の使い方",
+        "text": "冷却材のタンクを右クリックすると、冷却材の瓶が出る。瓶は、右クリックで投げる。当たった所のまわりの熱が冷め、熱い鎧はしばらく冷える。タンクは三本まで。少し待つと、また満ちる"
+      },
+      {
+        "pos": [
+          446,
+          41,
+          396
+        ],
+        "title": "双つの炉の掟",
+        "text": "双つの炉の掟。炉は、ふたりで打つ。炉の光が脈を打つ拍に合わせ、ひとりはふいごを、ひとりは金床を、同じ拍で右クリックせよ。八つの拍がそろえば、鍵が鍛え上がる。拍を外せば、鍵は冷める。工房の職人（生産職）は、拍の幅が広い。\nひとりで来たときは、古い自動のふいごが動く。金床だけを、拍に合わせて打て。西の炉と東の炉の鍵がそろえば、北の大扉が開く"
+      },
+      {
+        "pos": [
+          400,
+          41,
+          224
+        ],
+        "title": "大金床の記録板",
+        "text": "炉心の巨人は、燃える鎧に守られている。冷却材の瓶を、赤く光る鎧に当てて冷やせ。すべての鎧が冷えると、胸の炉心が開く。炉心は、ふたりが同じ瞬間に打たなければ割れない（双打）。\n大金床が律動を刻むときは、波の拍を見て輪の外へ。タンクが空になったら、東と西の冷却の弁を、それぞれ誰かが押さえて満たせ。炉が暴走したら、ふた組の双打で炉心を止めよ"
+      },
+      {
+        "pos": [
+          226,
+          41,
+          528
+        ],
+        "title": "工房長の手記",
+        "text": "二人の職人の糸を響き合わせて打つ。これを「結びの鍛造」と名づける。一人では、決して届かない硬さに届く。\n工房は、剣を打つ所になった。結びの鍛造は、もう二人の名を刻まない。"
+      }
+    ],
+    "chases": [
+      {
+        "id": "ingot_hound",
+        "name": "鍛鉄の地金をくわえた炉の番犬",
+        "enemy": "amemaru:forge_hound",
+        "variant": "amemaru:forge_hound_carrier",
+        "spots": [
+          [
+            600,
+            41,
+            440
+          ],
+          [
+            640,
+            41,
+            560
+          ],
+          [
+            720,
+            41,
+            520
+          ]
+        ],
+        "den": [
+          610,
+          41,
+          404
+        ],
+        "activation": 44,
+        "notice": 12,
+        "respawn_seconds": 240,
+        "exp": 220,
+        "items": [
+          {
+            "item": "amemaru:forged_ingot",
+            "count": 3
+          },
+          {
+            "item": "amemaru:forge_heart_shard",
+            "count": 1
+          }
+        ],
+        "escaped": "%sは、檻の奥の暗がりへ逃げこんだ……",
+        "caught": "%sに追いついた！ くわえていた地金は、まだ赤く温かい"
+      }
+    ],
+    "defenses": [
+      {
+        "id": "cool_tower",
+        "name": "冷却塔の守り",
+        "altar": [
+          560,
+          41,
+          700
+        ],
+        "radius": 26,
+        "reach": 7,
+        "seconds": 60,
+        "hp": 100,
+        "wear": 2.5,
+        "cooldown_seconds": 30,
+        "waves": [
+          {
+            "at": 0,
+            "enemy": "amemaru:spark_sprite",
+            "count": 3
+          },
+          {
+            "at": 10,
+            "enemy": "amemaru:forge_hound",
+            "count": 2
+          },
+          {
+            "at": 20,
+            "enemy": "amemaru:spark_sprite",
+            "count": 3
+          },
+          {
+            "at": 30,
+            "enemy": "amemaru:molten_slime",
+            "count": 2
+          },
+          {
+            "at": 40,
+            "enemy": "amemaru:forge_hound",
+            "count": 2
+          }
+        ],
+        "spawns": [
+          [
+            536,
+            41,
+            640
+          ],
+          [
+            536,
+            41,
+            770
+          ],
+          [
+            600,
+            41,
+            772
+          ],
+          [
+            680,
+            41,
+            640
+          ]
+        ],
+        "exp": 300,
+        "items": [
+          {
+            "item": "amemaru:forged_ingot",
+            "count": 2
+          },
+          {
+            "item": "amemaru:coolant_gel",
+            "count": 2
+          }
+        ],
+        "start": "冷却塔を守れ！ %s秒、火花の精に管を焼かせるな",
+        "done": "%sを守りきった！ 管の中を、冷たい水がまた流れはじめた",
+        "failed": "%sの管が、火花に焼き切られてしまった……"
+      }
+    ],
+    "scatter": {
+      "guardian": "alpha",
+      "enemy": "amemaru:forge_hound",
+      "seconds": 600,
+      "message": "灼牙の番犬が倒れると、炉の番犬たちは、檻の奥へ散っていった……"
+    }
+  }
+}

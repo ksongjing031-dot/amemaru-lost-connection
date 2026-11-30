@@ -1,0 +1,37 @@
+{
+  "_comment": "冷却塔（本人だけ。一人一度）。冷たい水盤と冷却材のタンク。休み処【補完】",
+  "title": "冷却塔",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 12,
+    "zone": "cool"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/forge_cool_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "冷たい水が、水盤の中で静かに揺れている。そばにいると、体の熱がすうっと引いていく。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "壁ぎわに、青い冷却材のタンク。冷却材の瓶を汲んでおけば、熱い所で役に立ちそうだ。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/forge_cool_seen"
+      ]
+    }
+  ]
+}

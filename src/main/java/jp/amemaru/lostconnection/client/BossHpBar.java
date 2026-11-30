@@ -57,7 +57,9 @@ public final class BossHpBar {
             Map.entry("valgrim", new int[]{0xEAF4FF, 0x9CC8FF, 0x5A80DC, 0x3C5A9E}),
             Map.entry("forgotten_queen", new int[]{0xF2F8FC, 0xC6B4EA, 0x96F0CE, 0x8CAACC, 0x6C8EB4}),
             // 11月30日：11階の掘削機兵（赤橙の炉・真鍮・黒曜石・青い回路）
-            Map.entry("grand_borer", new int[]{0xFFB458, 0xE25A14, 0xCCA04C, 0x4496D4, 0x8A6A44}));
+            Map.entry("grand_borer", new int[]{0xFFB458, 0xE25A14, 0xCCA04C, 0x4496D4, 0x8A6A44}),
+            // 12月1日：12階の炉心の巨人（燃える鎧の赤・溶けた鉄の金・冷却材の青・黒鉄）
+            Map.entry("forgeheart", new int[]{0xFF7A2A, 0xFFC24A, 0xD23A14, 0x6CC8F0, 0x5A524A}));
     private static final int[] DEFAULT_PALETTE = {0xE0C89A, 0xB8A27A, 0x9C8A6A, 0x8A7A5E};
 
     /** 減った分の、遅れて縮む明るい帯（バーごと）。 */

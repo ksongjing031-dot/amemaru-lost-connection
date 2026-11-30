@@ -96,6 +96,11 @@ public record SyncStoryS2C(int opening, boolean openingPending, Map<Integer, Int
                     bits |= jp.amemaru.lostconnection.tower.mine.TrackService.deliveredBits(player.server, def) << total;
                     total += features.tracks().required().size();
                 }
+                if (features.requires(jp.amemaru.lostconnection.tower.FloorFeatures.SEAL_FORGE) && features.forge() != null) {
+                    // 12月1日（12階）：鍵を鍛え上げた双つの炉（みんなで同じ。その日のうち）
+                    bits |= jp.amemaru.lostconnection.tower.forge.ForgeService.forgedBits(player.server, def) << total;
+                    total += features.forge().required().size();
+                }
                 if (features.requires(jp.amemaru.lostconnection.tower.FloorFeatures.SEAL_PASSPHRASE)) {
                     // 11月25日（7階）：合言葉がそろった印（人ごと）
                     if (data.getStory().has(jp.amemaru.lostconnection.tower.iceforest.PassphraseService.flag(def.number()))) {

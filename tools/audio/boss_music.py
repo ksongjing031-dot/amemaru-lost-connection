@@ -61,6 +61,7 @@ TITLES = {
     "valgrim": "近衛の誓い",
     "forgotten_queen": "忘却の玉座",
     "grand_borer": "灼熱の掘削",
+    "forgeheart": "双つの炉",
 }
 
 
@@ -1104,6 +1105,109 @@ def grand_borer():
     return song, S.reverb_ir(2.6, 0.025, 6000.0, seed=43)
 
 
+def forgeheart():
+    """12階の炉心の巨人（12月1日）：大工房の金床。二つの槌が左右で打ち交わす「二人打ち」の刻み（左の拍・右の裏拍）と、
+    4小節ごとに二つがそろう一打。Dの短調。Bは炉の暴走（低い合唱と、走る弦）。終わりは金管の動機を合唱が受ける"""
+    song = S.Song(132, 48, seed=121)
+    rng = song.rng
+    song.bus("kick", -15.0, 0.05)
+    song.bus("snare", -18.5, 0.22)
+    song.bus("hats", -27.0, 0.12)
+    song.bus("anvil_l", -21.0, 0.35)     # 左の槌
+    song.bus("anvil_r", -21.0, 0.35)     # 右の槌
+    song.bus("boom", -21.0, 0.3)
+    song.bus("bass", -18.0, 0.03)
+    song.bus("pad", -25.0, 0.5)
+    song.bus("choir", -22.0, 0.6)
+    song.bus("strings", -22.0, 0.4)
+    song.bus("ost", -24.0, 0.3)
+    song.bus("brass", -19.5, 0.35)
+    song.bus("timp", -19.0, 0.4)
+    song.bus("riser", -27.0, 0.4)
+
+    names_a = ["Dm", "Dm", "Bb", "C", "Dm", "Dm", "Gm", "A", "Dm", "F", "Bb", "A", "Gm", "Bb", "A", "A"]
+    names_b = ["Bb", "Bb", "Gm", "Gm", "Dm", "Dm", "Eb", "A", "Bb", "C", "Dm", "Bb", "Gm", "Eb", "A", "A"]
+    names = names_a + names_b + names_a
+    root = {"Dm": "D2", "Bb": "Bb1", "C": "C2", "Gm": "G1", "A": "A1", "F": "F1", "Eb": "Eb2"}
+    voice = {"Dm": "D3 A3 D4 F4", "Bb": "Bb2 F3 Bb3 D4", "C": "C3 G3 C4 E4", "Gm": "G2 D3 G3 Bb3", "A": "A2 E3 A3 C#4",
+             "F": "F2 C3 F3 A3", "Eb": "Eb3 Bb3 Eb4 G4"}
+    ost = {"Dm": "A4 D5 F5", "Bb": "Bb4 D5 F5", "C": "G4 C5 E5", "Gm": "G4 Bb4 D5", "A": "A4 C#5 E5", "F": "A4 C5 F5",
+           "Eb": "G4 Bb4 Eb5"}
+    kick = [S.kick(rng, 1.15, 0.45, 44.0) for _ in range(3)]
+    snare = [S.snare(rng, 210.0, 0.3, 1.1) for _ in range(3)]
+    hats = [S.hat(rng) for _ in range(4)]
+    pick = lambda xs: (lambda: xs[int(rng.integers(len(xs)))])  # noqa: E731
+    left = lambda k: S.metal_hit(rng, 520.0 + 20 * (k % 2), 0.8, 7.5)  # noqa: E731
+    right = lambda k: S.metal_hit(rng, 690.0 + 25 * (k % 2), 0.7, 7.0)  # noqa: E731
+
+    for bar in range(48):
+        sec = bar // 16
+        name = names[bar]
+        chord = triad(voice[name])
+        storm = sec == 1
+        # 太鼓
+        if not storm:
+            song.pattern("kick", pick(kick), "x...x...x...x..." if sec == 0 else "x..x..x.x..x..x.", [bar])
+            song.pattern("snare", pick(snare), "....x.......x...", [bar])
+            song.pattern("hats", pick(hats), "..x...x...x...x.", [bar], humanize=0.003, accent=4)
+        else:
+            song.pattern("kick", pick(kick), "x.......x.......", [bar])
+            if bar % 4 == 3:
+                song.pattern("snare", pick(snare), "........x.x.xxxx", [bar], gain=0.7)
+        # 二人打ち：左の槌は表の拍、右の槌は裏の拍で打ち交わす。4小節目の頭で、二つがそろう
+        if not storm or bar % 2 == 0:
+            for beat in range(4):
+                song.put("anvil_l", song.beat(bar, beat), left(beat), pan=-0.55, gain=1.0 if beat % 2 == 0 else 0.75)
+                song.put("anvil_r", song.beat(bar, beat + 0.5), right(beat), pan=0.55, gain=0.85)
+        if bar % 4 == 3:
+            song.put("anvil_l", song.beat(bar, 3.75), left(0), pan=-0.3, gain=1.1)
+            song.put("anvil_r", song.beat(bar, 3.75), right(0), pan=0.3, gain=1.1)
+        if bar % 8 == 0:
+            song.put("boom", song.beat(bar), S.boom(rng, 2.6, 38.0))
+            song.put("anvil_l", song.beat(bar), S.metal_hit(rng, 180.0, 2.8, 9.0), pan=-0.2, gain=0.9)
+            song.put("anvil_r", song.beat(bar), S.metal_hit(rng, 240.0, 2.6, 9.0), pan=0.2, gain=0.8)
+        if bar % 8 == 7:
+            song.put("riser", song.beat(bar), S.riser(rng, song.dur(4), 6000.0))
+        # ベース（8分。B は長くうねる）
+        r = S.freq(root[name])
+        if not storm:
+            for step in range(8):
+                f = r * (2.0 if step in (3, 6) else 1.0)
+                song.put("bass", song.beat(bar, step * 0.5), S.bass(f, song.dur(0.42), kind="saw", bright=760.0, sub=0.7),
+                         gain=1.0 if step % 2 == 0 else 0.8)
+        else:
+            song.put("bass", song.beat(bar), S.bass(r, song.dur(3.9), kind="saw", bright=420.0, sub=0.9, r=0.5))
+        # 和音
+        song.put("pad", song.beat(bar), S.pad(chord, song.dur(4) * 0.98, bright=1100.0 + (700.0 if storm else 0.0)))
+        if storm and bar % 2 == 0:
+            song.put("choir", song.beat(bar), S.choir(chord[1:], song.dur(7.6), vowel="a", a=0.4, r=0.8), pan=-0.1,
+                     gain=0.55 + 0.03 * (bar - 16))
+        if storm:
+            for k in range(8):
+                song.put("ost", song.beat(bar, k * 0.5), S.staccato_strings(S.freq(ost[name].split()[k % 3]), song.dur(0.3)),
+                         pan=-0.25 if k % 2 == 0 else 0.25, gain=0.6)
+        if sec == 2:
+            song.put("strings", song.beat(bar), S.strings(chord, song.dur(4) * 0.98, a=0.08, bright=3000.0), gain=0.8)
+        if sec == 2 and bar % 2 == 0:
+            song.put("timp", song.beat(bar), S.timpani(rng, r * 2, 1.6))
+        if bar in (46, 47):
+            for k in range(16):
+                song.put("timp", song.beat(bar, k * 0.25), S.timpani(rng, S.freq("A2") * 2, 0.5), gain=0.25 + 0.03 * k)
+        if bar == 46:
+            song.put("riser", song.beat(bar), S.riser(rng, song.dur(8), 7000.0))
+
+    # 打て・刻めの動機（金管）。二つの句が呼び交わす
+    motif = ("D4:1 F4:1 A4:1.5 G4:.5 | F4:1 E4:1 D4:2 | D4:1 F4:1 Bb4:1.5 A4:.5 | A4:3 r:1 |"
+             " Bb4:1 A4:1 G4:1 F4:1 | E4:1 F4:1 G4:2 | A4:1 Bb4:1 C#4:1 E4:1 | D4:3 r:1 |"
+             " D5:1.5 C5:.5 A4:1 F4:1 | G4:1.5 F4:.5 E4:2 | F4:1 G4:1 A4:1 Bb4:1 | A4:4 |"
+             " Bb4:1 A4:1 G4:1 F4:1 | E4:1 F4:1 G4:1 E4:1 | C#4:1 E4:1 G4:1 Bb4:1 | A4:4")
+    horn = lambda f, on: S.brass([f, f * 1.5], on, bright=2000.0, a=0.04)  # noqa: E731
+    play(song, "brass", 0, motif, horn, pan=-0.15, gain=0.75, octave=-1)
+    play(song, "choir", 16, motif, lambda f, on: S.choir([f], on, vowel="o", a=0.2, r=0.6), pan=0.05, gain=1.1, octave=-1)
+    play(song, "brass", 32, motif, lambda f, on: S.brass([f, f * 2], on, bright=2600.0), pan=-0.1, gain=0.9, octave=-1)
+    return song, S.reverb_ir(2.4, 0.025, 6000.0, seed=47)
+
+
 SONGS = {
     "veldhorn": veldhorn,
     "old_ward": old_ward,
@@ -1116,6 +1220,7 @@ SONGS = {
     "valgrim": valgrim,
     "forgotten_queen": forgotten_queen,
     "grand_borer": grand_borer,
+    "forgeheart": forgeheart,
 }
 
 

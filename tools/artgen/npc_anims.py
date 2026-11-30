@@ -39,7 +39,34 @@ def _fixed(model, bone, length):
     return {"rotation": kf([(0, p), (length, p)])}
 
 
+def echo_emil_anims(model):
+    """エミルの残響（12階）：金床に向かって、打って、刻んで、また打つ。双つの炉の拍（0.8 秒）と同じ間で、2拍で1回り。
+    歩かない（walk も同じ動き）。頭は下を向いたまま（head_e。人の方を向かない）。"""
+    length = 1.6
+    base_r = _pose(model, "right_arm")
+    base_l = _pose(model, "left_arm")
+    up = _add(base_r, [-45, 0, 4])
+    hit = _add(base_r, [10, 0, 0])
+    strike = {"rotation": kf([(0, base_r), (0.3, up), (0.4, hit), (0.8, base_r), (1.1, up), (1.2, hit), (length, base_r)])}
+    carve = {"rotation": kf([(0, base_l), (0.42, base_l), (0.55, _add(base_l, [0, 5, 0])), (0.75, _add(base_l, [0, -3, 0])),
+                             (1.22, base_l), (1.35, _add(base_l, [0, 5, 0])), (1.55, _add(base_l, [0, -3, 0])), (length, base_l)])}
+    body = {"rotation": kf([(0, _pose(model, "body")), (0.4, _add(_pose(model, "body"), [2, 0, 0])), (0.8, _pose(model, "body")),
+                            (1.2, _add(_pose(model, "body"), [2, 0, 0])), (length, _pose(model, "body"))]),
+            "position": kf([(0, [0, 0, 0]), (0.4, [0, -0.15, 0]), (0.8, [0, 0, 0]), (1.2, [0, -0.15, 0]), (length, [0, 0, 0])])}
+    head = {"rotation": kf([(0, _pose(model, "head_e")), (0.4, _add(_pose(model, "head_e"), [3, 0, 0])),
+                            (0.8, _pose(model, "head_e")), (1.2, _add(_pose(model, "head_e"), [3, 0, 0])),
+                            (length, _pose(model, "head_e"))])}
+    bones = {"right_arm": strike, "left_arm": carve, "body": body, "head_e": head}
+    prefix = "animation.npc_echo_emil."
+    return {
+        prefix + "idle": {"loop": True, "animation_length": length, "bones": bones},
+        prefix + "walk": {"loop": True, "animation_length": length, "bones": bones},
+    }
+
+
 def animations_for(name, model):
+    if name == "echo_emil":
+        return echo_emil_anims(model)
     spec = SPECS[name]
     idle_len = 4.0
     idle = {

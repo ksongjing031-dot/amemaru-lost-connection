@@ -1,0 +1,11 @@
+{
+  "_comment": "12階の結びの炉のそばの、エミルの残響（Phase 0-A 9章の12階「同じ動きを繰り返すエミルの残響」・8章のドランの過去の「彫金師エミル・カーヴァー」【補完】）。街には立たない（home がない）。tower/forge/ForgeService が、結びの炉の金床の東どなり（floors/floor12.json の forge.furnaces の bond の echo）に置く。立体のモデルの idle は、槌と彫刻刀の同じ動きのくり返し（tools/artgen/make_npc_models.py の echo_emil・npc_anims.py）。頭の骨は人の方を向かない（head_e）",
+  "name": "エミルの残響",
+  "title": "彫金師の残響",
+  "skin": "amemaru:textures/entity/npc/echo_emil.png",
+  "slim": false,
+  "model": "amemaru:npc/echo_emil",
+  "model_scale": 1.0,
+  "portrait_y": 1.3,
+  "talk_range": 4
+}

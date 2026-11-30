@@ -151,6 +151,12 @@ public final class FloorRealPlayGameTests {
         run(helper, 11);
     }
 
+    // 12月1日：12階「溶岩の工房」（双つの炉：ふいごと金床を拍に合わせて打ち、西と東の鍵で結びの炉の間の大扉が開く。練習の炉の物置）
+    @GameTest(template = EMPTY, batch = "floor_real_12", timeoutTicks = 6000)
+    public static void floor12RealPlay(GameTestHelper helper) {
+        run(helper, 12);
+    }
+
     /** 1つの階を建てて、すべての仕掛けを触る。 */
     private static void run(GameTestHelper helper, int floor) {
         // 11月25日：クライアントの確かめ（CIの写真を撮る世界）では行わない。写真の台本が同じ階を建てて仕掛けを解くので、ぶつかって
@@ -210,6 +216,8 @@ public final class FloorRealPlayGameTests {
                         jp.amemaru.lostconnection.tower.throne.MemoryLampService.reconcile(tower, def);
                     } else if (floor == 11) {
                         jp.amemaru.lostconnection.tower.mine.TrackService.reconcile(tower, def);
+                    } else if (floor == 12) {
+                        jp.amemaru.lostconnection.tower.forge.ForgeService.reconcile(tower, def);
                     }
                     List<String> problems = structure(tower, def);
                     check(helper, problems.isEmpty(), floor + "階の仕掛けのブロックがおかしい（" + problems.size() + "）："
@@ -251,6 +259,7 @@ public final class FloorRealPlayGameTests {
             case 9 -> castle(helper, seq, tower, def, player, data);
             case 10 -> throne(helper, seq, tower, def, player, data);
             case 11 -> mine(helper, seq, tower, def, player);
+            case 12 -> forge(helper, seq, tower, def, player);
             default -> {
             }
         }
@@ -476,6 +485,35 @@ public final class FloorRealPlayGameTests {
                 }
                 if (line.opens() != null && tower.getBlockState(def.world(line.opens().min())).isAir()) {
                     out.add(line.name() + "で開く所が、はじめから開いている " + local(line.opens().min()));
+                }
+            }
+        }
+        // 12階：双つの炉のふいごと金床（番号は炉の順・組は炉の名前）。炉の戸と門は、はじめは閉じている。大金床の間のタンクと弁
+        if (fx.forge() != null) {
+            List<FloorFeatures.Furnace> furnaces = fx.forge().furnaces();
+            for (int i = 0; i < furnaces.size(); i++) {
+                FloorFeatures.Furnace furnace = furnaces.get(i);
+                thing(out, tower, def, furnace.bellows(), jp.amemaru.lostconnection.tower.forge.ForgeBlocks.Bellows.class, i, furnace.id(),
+                        furnace.name() + "のふいご");
+                thing(out, tower, def, furnace.anvil(), jp.amemaru.lostconnection.tower.forge.ForgeBlocks.Anvil.class, i, furnace.id(),
+                        furnace.name() + "の金床");
+                if (furnace.door() != null && tower.getBlockState(def.world(furnace.door().min())).isAir()) {
+                    out.add(furnace.name() + "の戸が、はじめから開いている " + local(furnace.door().min()));
+                }
+            }
+            for (FloorFeatures.ForgeGate gate : fx.forge().gates()) {
+                if (tower.getBlockState(def.world(gate.door().min())).isAir()) {
+                    out.add(gate.name() + "が、はじめから開いている " + local(gate.door().min()));
+                }
+            }
+            for (BlockPos tank : fx.bossMarks("tanks")) {
+                if (!(tower.getBlockState(def.world(tank)).getBlock() instanceof jp.amemaru.lostconnection.tower.forge.ForgeBlocks.CoolantTank)) {
+                    out.add("冷却材のタンクが " + name(tower.getBlockState(def.world(tank))) + " " + local(tank));
+                }
+            }
+            for (BlockPos valve : fx.bossMarks("valves")) {
+                if (!(tower.getBlockState(def.world(valve)).getBlock() instanceof jp.amemaru.lostconnection.tower.forge.ForgeBlocks.CoolantValve)) {
+                    out.add("冷却の弁が " + name(tower.getBlockState(def.world(valve))) + " " + local(valve));
                 }
             }
         }
@@ -1203,6 +1241,66 @@ public final class FloorRealPlayGameTests {
             use(helper, tower, player, def.world(ring.lever()), "切り替えの台 " + ring.id());
             check(helper, !jp.amemaru.lostconnection.tower.mine.TrackService.switched(n, ring.id(), tower.getGameTime()),
                     ring.name() + "：ボス戦の外なのに、切り替わりました");
+        });
+    }
+
+    /**
+     * 12階：双つの炉。ひとりとして（古い自動のふいごが動く）金床を右クリックして打ちはじめ、拍ごとに金床を打つ（拍の時刻は
+     * ForgeService.hit の時刻で早回し）。8拍そろうと鍵が鍛え上がり、練習の炉は物置の戸が開く。西と東の鍵がそろうと、結びの炉の間の
+     * 大扉が開き、封印の条件（forge）がそろう。拍を外すと、そろった拍が1つ冷める。冷却材のタンクを右クリックすると、瓶が出る。
+     */
+    private static void forge(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def, FakePlayer player) {
+        int n = def.number();
+        MinecraftServer server = tower.getServer();
+        FloorFeatures.Forge forge = def.features().forge();
+        seq.thenExecute(() -> {
+            check(helper, forge != null && forge.furnaces().size() == 4 && forge.required().size() == 2 && forge.gates().size() == 1,
+                    n + "階の炉の数か、封印に要る炉・門の数が違います");
+            check(helper, !jp.amemaru.lostconnection.tower.forge.ForgeService.allOpen(server, def), n + "階：何もしていないのに、大扉が開いています");
+            jp.amemaru.lostconnection.tower.forge.ForgeService.testSolo(true);
+            try {
+                int tempo = jp.amemaru.lostconnection.tower.forge.ForgeService.tempoTicks(forge);
+                for (String id : List.of("practice", "west", "east")) {
+                    FloorFeatures.Furnace furnace = forge.furnace(id);
+                    BlockPos anvil = def.world(furnace.anvil());
+                    tower.getChunk(anvil.getX() >> 4, anvil.getZ() >> 4);
+                    // 金床を右クリックして打ちはじめる（その瞬間が拍0。1つ目の拍がそろう）
+                    use(helper, tower, player, anvil, furnace.name() + "の金床");
+                    long start = jp.amemaru.lostconnection.tower.forge.ForgeService.startOf(n, id);
+                    check(helper, start >= 0 && jp.amemaru.lostconnection.tower.forge.ForgeService.progress(n, id) == 1,
+                            furnace.name() + "：金床を打っても、炉が打ちはじめないか、拍がそろいません");
+                    // 拍の幅の外で打つと外れ（1つ冷める）
+                    jp.amemaru.lostconnection.tower.forge.ForgeService.hit(player, n, id, true, start + tempo / 2);
+                    check(helper, jp.amemaru.lostconnection.tower.forge.ForgeService.progress(n, id) == 0,
+                            furnace.name() + "：拍の外で打っても、外れになりません");
+                    for (int k = 1; k <= forge.beats(); k++) {
+                        jp.amemaru.lostconnection.tower.forge.ForgeService.hit(player, n, id, true, start + (long) k * tempo + 1);
+                    }
+                    check(helper, jp.amemaru.lostconnection.tower.forge.ForgeService.forged(server, n, id),
+                            furnace.name() + "：拍に合わせて打っても、鍵が鍛え上がりません");
+                    if (furnace.door() != null) {
+                        BlockPos door = def.world(furnace.door().min());
+                        check(helper, tower.getBlockState(door).isAir(), furnace.name() + "：鍵が鍛え上がったのに、戸が開きません " + local(furnace.door().min()));
+                    }
+                    check(helper, id.equals("practice") || id.equals("east") || !jp.amemaru.lostconnection.tower.forge.ForgeService.allOpen(server, def),
+                            n + "階：西の鍵だけで、大扉が開きました");
+                }
+            } finally {
+                jp.amemaru.lostconnection.tower.forge.ForgeService.testSolo(null);
+            }
+            FloorFeatures.ForgeGate gate = forge.gates().get(0);
+            check(helper, jp.amemaru.lostconnection.tower.forge.ForgeService.allOpen(server, def)
+                    && tower.getBlockState(def.world(gate.door().min())).isAir(), n + "階：西と東の鍵がそろっても、" + gate.name() + "が開きません");
+            // 冷却材のタンク：右クリックで瓶が1本出て、残りが1つ減る
+            BlockPos tank = def.world(def.features().bossMarks("tanks").get(0));
+            tower.getChunk(tank.getX() >> 4, tank.getZ() >> 4);
+            player.getInventory().clearContent();
+            use(helper, tower, player, tank, "冷却材のタンク");
+            check(helper, player.getInventory().countItem(jp.amemaru.lostconnection.core.registry.ModItems.COOLANT_FLASK.get()) == 1
+                    && tower.getBlockState(tank).getValue(jp.amemaru.lostconnection.tower.forge.ForgeBlocks.CHARGES) == 2,
+                    "冷却材のタンクを右クリックしても、瓶が出ないか、残りが減りません");
+            player.getInventory().clearContent();
+            jp.amemaru.lostconnection.tower.forge.ForgeBlocks.CoolantTank.setCharges(tower, tank, 3);
         });
     }
 
@@ -1935,6 +2033,10 @@ public final class FloorRealPlayGameTests {
             case 11 -> {
                 jp.amemaru.lostconnection.tower.mine.TrackService.clearForTest(server);
                 jp.amemaru.lostconnection.tower.mine.TrackService.onDayChanged(server);
+            }
+            case 12 -> {
+                jp.amemaru.lostconnection.tower.forge.ForgeService.resetSessions();
+                jp.amemaru.lostconnection.tower.forge.ForgeService.onDayChanged(server);
             }
             default -> {
             }

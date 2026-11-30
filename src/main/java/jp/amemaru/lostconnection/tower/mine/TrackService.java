@@ -797,7 +797,7 @@ public final class TrackService {
                 0.5, 0.8, 0.2);
     }
 
-    private static void resyncStory(MinecraftServer server) {
+    public static void resyncStory(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             PlayerData data = PlayerDataCapability.get(player).orElse(null);
             if (data != null) {

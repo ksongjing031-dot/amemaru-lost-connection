@@ -1,0 +1,37 @@
+{
+  "_comment": "溶岩の運河（本人だけ。一人一度）。二本の溶岩の運河と、運搬帯の橋【補完】",
+  "title": "溶岩の運河",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 12,
+    "zone": "canal"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/forge_canal_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "二本の溶岩の運河が、工房を横切って流れている。橋の上は、焼けるように熱い。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "運河のほとりに、溶けた鉄を運んだ樋が並んでいる。……樋は、今も空のまま傾いている。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/forge_canal_seen"
+      ]
+    }
+  ]
+}

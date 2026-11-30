@@ -1,0 +1,30 @@
+{
+  "_comment": "12日目（12階）：結びの炉で、エミルの残響が置いていった金槌を、ドランに見せる（結びの炉を鍛え上げると始まる。ドランの会話で報告）【補完】",
+  "name": "エミルの金槌",
+  "kind": "story",
+  "giver": "amemaru:doran",
+  "report": "amemaru:doran",
+  "board": false,
+  "description": "12階の結びの炉のそばで、影が小さな金槌を置いていった。柄には「エミル」と「ドラン」の名前。街の武器工房のドランに見せよう。",
+  "requires": {},
+  "objectives": [
+    {
+      "type": "collect",
+      "item": "amemaru:emil_hammer",
+      "count": 1,
+      "consume": true,
+      "label": "エミルの金槌をドランに見せる"
+    }
+  ],
+  "rewards": {
+    "knots": 400,
+    "exp": 600,
+    "affinity": {
+      "amemaru:doran": 20
+    },
+    "flags": [
+      "amemaru:story/emil_hammer_reported"
+    ]
+  },
+  "order": 150
+}

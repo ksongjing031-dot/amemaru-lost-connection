@@ -1,0 +1,35 @@
+{
+  "_comment": "小さな溶鉄スライム（溶鉄スライムが倒れたときに分かれる。図鑑には出さない）。体当たりだけ。これ以上は分かれない。数値は【補完】",
+  "name": "小さな溶鉄スライム",
+  "model": "amemaru:molten_slime",
+  "floor": 12,
+  "level": 48,
+  "description": "倒した溶鉄スライムから分かれた、小さなかたまり。すぐに冷えて固まりそうなのに、しぶとく転がってくる。",
+  "stats": {
+    "hp": 1200,
+    "attack": 280,
+    "defense": 20,
+    "move_speed": 0.24,
+    "follow_range": 18,
+    "aggro_range": 12
+  },
+  "exp": 30,
+  "skills": {
+    "touch": {
+      "power": 0.8,
+      "windup": 0.5,
+      "cooldown": 1.4,
+      "range": 1.4,
+      "angle": 90,
+      "heat": 3.0
+    }
+  },
+  "behavior": {
+    "trail_heat": 1.5,
+    "harden_seconds": 3.0,
+    "harden_taken": 1.5,
+    "split": 0,
+    "scale": 0.55
+  },
+  "bestiary": false
+}

@@ -1,0 +1,63 @@
+{
+  "_comment": "炉の番犬（12階の雑魚。Phase 0-A 9章の12階「炉の番犬」。enemy/forge/ForgeHound.java）。噛みつき（bite。前の扇）と飛びかかり（charge。短い突進）。当たると熱が heat たまる。はじめて敵を見つけると遠吠え（howl。まわり radius の番犬が seconds 秒速くなる）。数値は【補完】",
+  "name": "炉の番犬",
+  "floor": 12,
+  "level": 49,
+  "description": "炉の火を守るために作られた、黒鉄の骨組みの犬。口の奥と背の継ぎ目で、炉の火が燃えている。一匹が吠えると、檻じゅうの番犬が駆けつける。",
+  "stats": {
+    "hp": 3800,
+    "attack": 316,
+    "defense": 28,
+    "move_speed": 0.34,
+    "follow_range": 28,
+    "aggro_range": 16
+  },
+  "exp": 98,
+  "skills": {
+    "bite": {
+      "power": 1.1,
+      "windup": 0.7,
+      "cooldown": 2.0,
+      "range": 2.4,
+      "angle": 90
+    },
+    "charge": {
+      "power": 1.4,
+      "windup": 1.0,
+      "cooldown": 8.0,
+      "range": 10.0,
+      "min_range": 4.0,
+      "speed": 0.7,
+      "width": 1.6,
+      "recover": 1.0
+    },
+    "howl": {
+      "power": 0.0,
+      "windup": 0.5,
+      "cooldown": 0.0,
+      "range": 0.0,
+      "radius": 12.0,
+      "seconds": 6.0
+    }
+  },
+  "behavior": {
+    "heat": 6.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/forge_hound",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_crimson",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_amber",
+        "chance": 0.3
+      },
+      {
+        "item": "amemaru:forge_heart_shard",
+        "chance": 0.8
+      }
+    ]
+  }
+}

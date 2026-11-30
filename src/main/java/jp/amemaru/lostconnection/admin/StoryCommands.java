@@ -305,6 +305,22 @@ public final class StoryCommands {
                                         .then(Commands.argument("junction", StringArgumentType.word())
                                                 .executes(ctx -> switchJunction(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"),
                                                         StringArgumentType.getString(ctx, "junction")))))))
+                // 12月1日（12階）：双つの炉の鍵を鍛え上げたことにする・朝に戻す・ひとつの炉を鍛え上げる（物語の印も流す。確かめ用）
+                .then(Commands.literal("forge")
+                        .then(Commands.argument("floor", IntegerArgumentType.integer(1, 99)).suggests(FLOORS)
+                                .then(Commands.literal("solve")
+                                        .executes(ctx -> solveForge(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"))))
+                                .then(Commands.literal("reset")
+                                        .executes(ctx -> {
+                                            jp.amemaru.lostconnection.tower.forge.ForgeService.onDayChanged(ctx.getSource().getServer());
+                                            AdminCommands.log(ctx.getSource(), "floor forge reset");
+                                            ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.floor.forge_reset"), true);
+                                            return 1;
+                                        }))
+                                .then(Commands.literal("furnace")
+                                        .then(Commands.argument("furnace", StringArgumentType.word())
+                                                .executes(ctx -> forgeFurnace(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"),
+                                                        StringArgumentType.getString(ctx, "furnace")))))))
                 // 11月30日（11階）：熱を決める（確かめ用）
                 .then(Commands.literal("heat")
                         .then(Commands.argument("targets", EntityArgument.players())
@@ -394,6 +410,37 @@ public final class StoryCommands {
         int[] count = jp.amemaru.lostconnection.tower.mine.TrackService.count(source.getServer(), def);
         AdminCommands.log(source, "floor tracks " + floor + " solve");
         source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.tracks_solved", floor, count[0], count[1]), true);
+        return 1;
+    }
+
+    /** 12階の双つの炉の鍵を、すべて鍛え上げたことにする（大扉が開く）。 */
+    private static int solveForge(CommandSourceStack source, int floor) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        if (def == null || def.features().forge() == null) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_forge", floor));
+            return 0;
+        }
+        jp.amemaru.lostconnection.tower.forge.ForgeService.solve(source.getServer(), def);
+        int[] count = jp.amemaru.lostconnection.tower.forge.ForgeService.count(source.getServer(), def);
+        AdminCommands.log(source, "floor forge " + floor + " solve");
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.forge_solved", floor, count[0], count[1]), true);
+        return 1;
+    }
+
+    /** 12階のひとつの炉を、鍛え上げたことにする（まわりの人に、その炉の物語を流す）。 */
+    private static int forgeFurnace(CommandSourceStack source, int floor, String furnace) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        java.util.List<net.minecraft.server.level.ServerPlayer> near = new java.util.ArrayList<>();
+        if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
+            near.add(player);
+        }
+        if (def == null || def.features().forge() == null
+                || !jp.amemaru.lostconnection.tower.forge.ForgeService.forgeNow(source.getServer(), def, furnace, near)) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_furnace", furnace));
+            return 0;
+        }
+        AdminCommands.log(source, "floor forge " + floor + " furnace " + furnace);
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.furnace_forged", furnace), true);
         return 1;
     }
 

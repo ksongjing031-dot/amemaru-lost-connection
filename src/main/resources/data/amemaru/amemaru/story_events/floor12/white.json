@@ -1,0 +1,37 @@
+{
+  "_comment": "白い工房（本人だけ。一人一度）。ロストの侵食「目的を忘れて動き続ける機械」【補完】",
+  "title": "白い工房",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 12,
+    "zone": "white"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/forge_white_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "槌が、何もない白い床を打ちつづけている。運搬帯は、何も載せずに回っている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……作るものを忘れても、機械は止まらない。ここは、ロストに呑まれた工房だ。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/forge_white_seen"
+      ]
+    }
+  ]
+}

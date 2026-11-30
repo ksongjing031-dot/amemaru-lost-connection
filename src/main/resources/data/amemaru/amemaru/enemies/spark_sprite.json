@@ -1,0 +1,49 @@
+{
+  "_comment": "火花の精（12階の雑魚。Phase 0-A 9章の12階「火花の精」。enemy/forge/SparkSprite.java）。空に浮き、火花の針を飛ばす（needle。1階の結晶蜂と同じ動き。当たると熱が heat たまる）。倒れると爆ぜて、まわり burst_radius の人に熱が burst_heat たまる。冷却材の瓶が当たると、消える。数値は【補完】",
+  "name": "火花の精",
+  "floor": 12,
+  "level": 48,
+  "description": "炉から跳ねた火花が、そのまま宙に残って形をもったもの。羽音のかわりに、ぱちぱちと爆ぜる音がする。冷やされると、ひとたまりもない。",
+  "stats": {
+    "hp": 2200,
+    "attack": 296,
+    "defense": 16,
+    "move_speed": 0.32,
+    "follow_range": 24,
+    "aggro_range": 14
+  },
+  "exp": 88,
+  "skills": {
+    "needle": {
+      "power": 0.9,
+      "windup": 0.8,
+      "cooldown": 2.6,
+      "range": 12.0,
+      "speed": 1.0
+    }
+  },
+  "behavior": {
+    "keep_distance": 6,
+    "hover_height": 3.5,
+    "heat": 5.0,
+    "burst_heat": 8.0,
+    "burst_radius": 3.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/spark_sprite",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_crimson",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_amber",
+        "chance": 0.3
+      },
+      {
+        "item": "amemaru:forge_heart_shard",
+        "chance": 0.8
+      }
+    ]
+  }
+}

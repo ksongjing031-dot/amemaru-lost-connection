@@ -1,0 +1,37 @@
+{
+  "_comment": "12日目（12階）：ドランがエミルの残響と再会し、過去を語ったあとに始まる「二人打ち」（Phase 0-A 9章の12階「『二人打ち』のクエストが始まる」）。未完の剣の仕上げに要る、12階の地金と炉心のかけらを届ける。剣を二人打ちで仕上げるのは14日目（12章のドラン。14階と一緒に作る）。届けると ch3/twin_strike_ready【補完】",
+  "name": "二人打ち",
+  "kind": "story",
+  "giver": "amemaru:doran",
+  "report": "amemaru:doran",
+  "board": false,
+  "description": "ドランは20年前、相棒のエミルと「二人打ち」で剣を作りかけていた。その剣を仕上げるために、12階の鍛鉄の地金と炉心のかけらを集めて、ドランに届けよう。",
+  "requires": {},
+  "objectives": [
+    {
+      "type": "collect",
+      "item": "amemaru:forged_ingot",
+      "count": 5,
+      "consume": true,
+      "label": "鍛鉄の地金を5つ届ける"
+    },
+    {
+      "type": "collect",
+      "item": "amemaru:forge_heart_shard",
+      "count": 1,
+      "consume": true,
+      "label": "炉心のかけらを1つ届ける"
+    }
+  ],
+  "rewards": {
+    "knots": 900,
+    "exp": 1400,
+    "affinity": {
+      "amemaru:doran": 30
+    },
+    "flags": [
+      "amemaru:ch3/twin_strike_ready"
+    ]
+  },
+  "order": 151
+}

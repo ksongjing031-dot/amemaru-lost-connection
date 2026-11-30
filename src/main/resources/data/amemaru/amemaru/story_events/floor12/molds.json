@@ -1,0 +1,37 @@
+{
+  "_comment": "鋳型の間（本人だけ。一人一度）。騎士の形の鋳型【補完】",
+  "title": "鋳型の間",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 12,
+    "zone": "molds"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/forge_molds_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "騎士の形をした鋳型が、ずらりと並んでいる。いくつかの鋳型は、もう空だ。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "鋳型の騎士は、倒しても鋳型に戻る。鋳型ごと砕かなければ、何度でも立ち上がる。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/forge_molds_seen"
+      ]
+    }
+  ]
+}
