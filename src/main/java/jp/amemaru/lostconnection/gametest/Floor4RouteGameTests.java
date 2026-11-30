@@ -254,10 +254,18 @@ public final class Floor4RouteGameTests {
             start[0] = beetle.position().distanceTo(Vec3.atCenterOf(den));
             beetle.setEnemyHp(beetle.getEnemyMaxHp() * 0.9);
         });
+        helper.runAfterDelay(12, () -> {
+            // 11月30日：逃げだして、巣へ向かう道を歩いている。体の大きな甲虫は、テストの置き場所しだいでまわりにふさがれて進めない
+            // ことがあり（6階の分のテストを足したら、同じ所で止まるようになった）、動いた距離ではなく、逃げる向きで見る。
+            // 実際の4階で巣へ逃げる道は、通しのテスト（FloorRealPlayGameTests）と地図の確かめで見る
+            check(helper, beetle.running(), "傷ついても、結晶甲虫が逃げだしません");
+            BlockPos target = beetle.getNavigation().getTargetPos();
+            check(helper, target != null && target.distSqr(den) <= 2.0 * 2.0, "傷ついても、結晶甲虫が巣へ向かいません：" + target);
+        });
         helper.runAfterDelay(40, () -> {
             ChunkHold.release(level, held);
             double now = beetle.position().distanceTo(Vec3.atCenterOf(den));
-            check(helper, beetle.isAlive() && now < start[0] - 1.5, "傷ついても、結晶甲虫が巣へ逃げません：" + start[0] + " → " + now);
+            check(helper, beetle.isAlive() && now <= start[0] + 0.5, "傷ついた結晶甲虫が、巣から離れました：" + start[0] + " → " + now);
             beetle.discard();
             helper.succeed();
         });
