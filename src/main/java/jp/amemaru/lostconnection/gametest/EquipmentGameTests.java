@@ -130,8 +130,8 @@ public final class EquipmentGameTests {
         // 11月30日：10階の祈願の★5、ガチャ限のユニーク武器「忘れじの鈴杖」で379
         // 12月1日：11階の「灼鋼シリーズ」（32）で411、11階のボスのレア「掘削の拳」で412、11階の祈願の★5「炉心の双刃」で413
         // 12月1日：12階の「鍛鉄シリーズ」（32）で445、12階のボスのレア「炉心の槌剣」で446、12階の祈願の★5「双炉の拳甲」で447
-        // 12月1日：13階の「白磁シリーズ」（32）で479、13階のボスのレア「記録者の眼鏡」で480
-        check(helper, gear.equipment().size() == 480, "装備の定義が480ではありません：" + gear.equipment().size());
+        // 12月1日：13階の「白磁シリーズ」（32）で479、13階のボスのレア「記録者の眼鏡」で480、13階の祈願の★5「索環の大魔導書」で481
+        check(helper, gear.equipment().size() == 481, "装備の定義が481ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
@@ -152,8 +152,9 @@ public final class EquipmentGameTests {
         // 11階の祈願の★4、ガチャ限のアクセサリー（掘削刃の指輪と転轍のお守り）の2で97
         // 12月1日：12階のアクセサリー（作る6つと、名のある魔物2体が落とすレアのお守り2つ）の8で105。
         // 12階の祈願の★4、ガチャ限のアクセサリー（相槌の指輪と水盤のお守り）の2で107
-        // 12月1日：13階のアクセサリー（作る6つと、名のある魔物2体が落とすレアのお守り2つ）の8で115
-        check(helper, AccessoryDefs.all().size() == 115, "アクセサリーの定義が115ではありません：" + AccessoryDefs.all().size());
+        // 12月1日：13階のアクセサリー（作る6つと、名のある魔物2体が落とすレアのお守り2つ）の8で115。
+        // 13階の祈願の★4、ガチャ限のアクセサリー（目録の指輪と保全の札）の2で117
+        check(helper, AccessoryDefs.all().size() == 117, "アクセサリーの定義が117ではありません：" + AccessoryDefs.all().size());
         for (RegistryObject<Item> item : ModItems.MANIFEST.category(ItemManifest.Category.ACCESSORY)) {
             check(helper, AccessoryDefs.get(item.get()) != null, "アクセサリーの定義がありません：" + item.getId());
         }

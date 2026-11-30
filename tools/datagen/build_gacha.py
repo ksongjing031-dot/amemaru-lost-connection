@@ -53,6 +53,9 @@ BANNERS = [
     # 12月1日：12階（装備・アクセサリーのあとで足す祈願）。色は燃える鎧の赤（11階の炉の赤橙と見分けがつくよう、赤に寄せた）
     (12, "forge", "工房の祈願", "#E85A3C", "wish_tag_forge", "工房の祈願札", "炉心の巨人の記憶が、鍛鉄のふちの札になったもの",
      "炉心の巨人フォージハート"),
+    # 12月1日：13階（装備・アクセサリーのあとで足す祈願）。色は記録管理機の目の青（13階のボスの体力の帯と同じ）
+    (13, "archive", "記録庫の祈願", "#7EC8FF", "wish_tag_archive", "記録庫の祈願札", "記録管理機の記憶が、白磁のふちの札になったもの",
+     "記録管理機アーキビスト"),
 ]
 
 # ★5：ガチャ限のユニーク武器
@@ -119,10 +122,19 @@ UNIQUES = [
      [{"type": "double_hit", "chance": 30, "percent": 70}, {"type": "link_finisher", "percent": 10}],
      "炉心の巨人の両腕で燃えていた鎧を、二つの炉ごと打ち直した籠手。甲の上で、青白いふいごの炉と赤い金床の炉が肩を並べ、"
      "浮かぶ二つの小槌が、拍に合わせて拳を打つ。片方の拳が当たると、もう片方が続く。仲間の一打に合わせた拳は、なお重い。"),
+    # 12月1日【補完】：13階はウィザード（1〜12階で、どの職業も2本ずつ。13階は記録の階なので、ウィザードの魔導書に。11月30日のご指示
+    # 「魔法使いの武器を杖から魔導書に」の、祈願の★5で初めての魔導書）。記録管理機の胸で回っていた索引の環を、白磁の大きな魔導書に
+    # 移したもの。13階の「記録」と「全員をつなぐ回路」にちなんで、ときどき光の札がもう一枚、敵を打ち（extra_damage）、仲間がそばに
+    # いるほど強い（ally_power）。11月30日のご指示で GeckoLib の豪華な形（tools/artgen/make_gacha_index_tome.py）。
+    # 数は、ほかの階と同じく「その階の工房の品（白磁の記録の書・魔力64・MP147）の約1.06倍」（いつも上限で魔力95）
+    (13, "index_ring_tome", "索環の大魔導書", "staff", "wizard", 58, {"magic": 68, "mp": 156}, 960,
+     [{"type": "extra_damage", "chance": 25, "percent": 40}, {"type": "ally_power", "threshold": 8, "percent": 3}],
+     "記録管理機アーキビストの胸で回っていた索引の環を、白い磁器の表紙の大きな魔導書に移したもの。開くと、千の頁が光の札になって"
+     "舞い上がり、持ち主のまわりを環になってめぐる。ときどき、札がもう一枚、敵を打つ。仲間がそばにいるほど、頁はよく響く。"),
 ]
 KIND_TO_ITEM = {"gauntlets": "fist"}   # item_types.json の kind（籠手は fist）
 # GeckoLib で描くユニーク武器（12月1日：11階から。item_types.json に "model": "geckolib" を書く）
-GEO_UNIQUES = {"core_fire_daggers", "twin_forge_fists"}
+GEO_UNIQUES = {"core_fire_daggers", "twin_forge_fists", "index_ring_tome"}
 
 # ★4：ガチャ限のアクセサリー（指輪とお守り。体には出さない）
 # (階, ID, 名前, 枠, 特殊効果, 説明)
@@ -180,12 +192,19 @@ ACCESSORIES = [
      "親方と相方が、かわるがわる打つ槌の音を、鍛鉄の輪に刻んだ指輪。仲間の一打に、次の一打がぴたりと合う。"),
     (12, "basin_water_charm", "水盤のお守り", "charm", {"type": "heat_resist", "percent": 25},
      "冷却塔の水盤の冷たい水を、銅の小さな盃に封じたお守り。熱が寄ってくると、盃の水が静かに揺れて、熱を散らす。"),
+    # 12月1日【補完】：13階。記録の在りか（ボスのレア「記録者の眼鏡」の半分の距離）と、記録の保全（受けるダメージを減らす）
+    (13, "catalog_ring", "目録の指輪", "ring", {"type": "record_sight", "percent": 100, "threshold": 24},
+     "大記録庫の目録の、いちばん小さな索引のレンズを、白い磁器の輪にはめた指輪。のぞくと、まだ読まれていない記録の在りかが、"
+     "うっすら光って見える。"),
+    (13, "preservation_charm", "保全の札", "charm", {"type": "damage_reduction", "percent": 5},
+     "記録庫の棚に一枚ずつ下がっていた、「保全」と刻まれた白い磁器の札。記録を傷つけないための札だったが、持つ者の身も、"
+     "少しだけ守る。"),
 ]
 
 # ★4の結晶果（階ごとに2つ）と、★3（その階の素材・結晶の欠片・薬）
 FRUITS = {1: ("crimson", "jade"), 2: ("azure", "jade"), 3: ("amber", "azure"), 4: ("white", "azure"), 5: ("gold", "violet"),
           6: ("crimson", "white"), 7: ("violet", "gold"), 8: ("azure", "amber"), 9: ("gold", "white"), 10: ("violet", "jade"),
-          11: ("crimson", "amber"), 12: ("gold", "azure")}
+          11: ("crimson", "amber"), 12: ("gold", "azure"), 13: ("azure", "violet")}
 MATERIALS = {
     1: ["ancient_stone", "moss_iron", "tsunomofu_fluff", "bee_stinger", "chipped_fang"],
     2: ["old_bark", "glowcap", "wisp_wick", "shade_tail", "moss_iron"],
@@ -199,6 +218,7 @@ MATERIALS = {
     10: ["aurora_ice", "attendant_cord", "bud_petal", "memory_shard"],
     11: ["scorch_ore", "drill_tip", "lava_scale", "ember_wing"],
     12: ["forged_ingot", "hammer_pin", "molten_drop", "mold_shard"],
+    13: ["research_paper", "warden_plate", "chimera_hide", "ghost_ink"],
 }
 
 
@@ -239,6 +259,8 @@ def effect_text(effect):
         return "熱がたまりにくい（熱のたまり方 −%s%%。冷えるのは変わらない）" % p
     if kind == "link_finisher":
         return "連携が決まった追撃のダメージ +%s%%" % p
+    if kind == "record_sight":
+        return "まだ読んでいない古代記録のある所が、光って見える（%sブロックのうち）" % fmt(effect["threshold"])
     raise ValueError(kind)
 
 

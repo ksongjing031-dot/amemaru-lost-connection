@@ -255,12 +255,14 @@ class PorcelainWeaponPainter(PorcelainPaint, RyumonPaint, Painter):
 
 def ring_of(w, bone, name, center, radius, count, plane="xz", lit_every=4, size=1, lit_mat="pc_signal", base_mat="pc_porcelain",
             phase=0.0):
-    """小さな玉を輪に並べる（plane：xz＝水平の輪・yz＝x を向く輪）。lit_every ごとに光る玉。"""
+    """小さな玉を輪に並べる（plane：xz＝水平の輪・yz＝x を向く輪・xy＝z を向く輪）。lit_every ごとに光る玉。"""
     cx, cy, cz = center
     for k in range(count):
         a = math.radians(360.0 / count * k + phase)
         if plane == "xz":
             pos = (cx + math.sin(a) * radius, cy, cz + math.cos(a) * radius)
+        elif plane == "xy":
+            pos = (cx + math.cos(a) * radius, cy + math.sin(a) * radius, cz)
         else:
             pos = (cx, cy + math.sin(a) * radius, cz + math.cos(a) * radius)
         lit = lit_every and k % lit_every == 0

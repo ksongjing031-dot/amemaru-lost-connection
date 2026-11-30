@@ -1,0 +1,14 @@
+{
+  "_comment": "目録の指輪（13階の祈願の★4。ガチャ限のアクセサリー。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "ring",
+  "generation": 3,
+  "floor": 13,
+  "rarity": "legendary",
+  "effects": [
+    {
+      "type": "record_sight",
+      "percent": 100,
+      "threshold": 24
+    }
+  ]
+}

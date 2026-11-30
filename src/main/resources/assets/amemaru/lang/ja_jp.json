@@ -4731,5 +4731,14 @@
   "item.amemaru.cage_number_tag": "檻の番号札",
   "item.amemaru.cage_number_tag.desc": "飼育区画のいちばん奥の檻に下がっていた、いくつもの番号が重ねて書かれた札。持つ者の輪郭を、白く薄れさせない。13階の名のある魔物が落とす。（13階の品）",
   "item.amemaru.cage_number_tag.effect": "ロスト耐性 +25%（ロスト状態の時間が短くなる）",
-  "effect.amemaru.key_carry": "大記録庫で認証鍵を運ぶときの足の重さ −%s%%"
+  "effect.amemaru.key_carry": "大記録庫で認証鍵を運ぶときの足の重さ −%s%%",
+  "item.amemaru.wish_tag_archive": "記録庫の祈願札",
+  "item.amemaru.wish_tag_archive.desc": "記録管理機の記憶が、白磁のふちの札になったもの。13階のボス（記録管理機アーキビスト）を2回目から倒すと手に入る。塔の入口の祈願所で「記録庫の祈願」を1回引ける。",
+  "item.amemaru.index_ring_tome": "索環の大魔導書",
+  "item.amemaru.catalog_ring": "目録の指輪",
+  "item.amemaru.catalog_ring.desc": "大記録庫の目録の、いちばん小さな索引のレンズを、白い磁器の輪にはめた指輪。のぞくと、まだ読まれていない記録の在りかが、うっすら光って見える。（13階の祈願の品）",
+  "item.amemaru.catalog_ring.effect": "まだ読んでいない古代記録のある所が、光って見える（24ブロックのうち）",
+  "item.amemaru.preservation_charm": "保全の札",
+  "item.amemaru.preservation_charm.desc": "記録庫の棚に一枚ずつ下がっていた、「保全」と刻まれた白い磁器の札。記録を傷つけないための札だったが、持つ者の身も、少しだけ守る。（13階の祈願の品）",
+  "item.amemaru.preservation_charm.effect": "敵から受けるダメージ −5%"
 }

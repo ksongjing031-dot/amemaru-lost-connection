@@ -1331,6 +1331,114 @@
           }
         ]
       }
+    },
+    {
+      "id": "archive",
+      "floor": 13,
+      "name": "記録庫の祈願",
+      "text": "記録管理機アーキビストの記憶を引く。★5は「索環の大魔導書」（ウィザード）。",
+      "token": "amemaru:wish_tag_archive",
+      "color": "#7EC8FF",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:index_ring_tome"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:catalog_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:preservation_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_azure",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_violet",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:research_paper",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:warden_plate",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:chimera_hide",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:ghost_ink",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
     }
   ]
 }
