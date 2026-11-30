@@ -141,8 +141,8 @@ public final class EquipmentGameTests {
         // 11月27日：祈願（ガチャ）の★4、ガチャ限のアクセサリー（1〜8階に2つずつ）の16で68
         // 11月28日：9階のアクセサリー（作る5つと、名のある魔物2体が落とすレアのお守り2つ）の7で75
         // 11月29日：9階の祈願の★4、ガチャ限のアクセサリー（指輪とお守り）の2で77
-        // 11月30日：10階のユニーク「イゼルナの雫」（22章の隠し条件）で78
-        check(helper, AccessoryDefs.all().size() == 78, "アクセサリーの定義が78ではありません：" + AccessoryDefs.all().size());
+        // 11月30日：10階のユニーク「イゼルナの雫」（22章の隠し条件）で78。10階のアクセサリー（作る5つ・レアのお守り2つ）で85
+        check(helper, AccessoryDefs.all().size() == 85, "アクセサリーの定義が85ではありません：" + AccessoryDefs.all().size());
         for (RegistryObject<Item> item : ModItems.MANIFEST.category(ItemManifest.Category.ACCESSORY)) {
             check(helper, AccessoryDefs.get(item.get()) != null, "アクセサリーの定義がありません：" + item.getId());
         }

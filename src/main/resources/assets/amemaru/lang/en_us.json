@@ -3911,5 +3911,21 @@
   "item.amemaru.queen_monk_hakama.desc": "すそに氷の房を下げた、氷青の袴。",
   "item.amemaru.queen_monk_sandals": "女王の草鞋",
   "item.amemaru.queen_monk_sandals.desc": "氷の鼻緒の、白い草鞋。",
-  "effect.amemaru.kindred_power": "%sブロック以内の、違うパーティ（またはパーティなし）の味方1人ごとに、与えるダメージ +%s%%（5人まで）"
+  "effect.amemaru.kindred_power": "%sブロック以内の、違うパーティ（またはパーティなし）の味方1人ごとに、与えるダメージ +%s%%（5人まで）",
+  "item.amemaru.aurora_ice_battle_ring": "オーロラ氷の闘環",
+  "item.amemaru.aurora_ice_battle_ring.desc": "玉座の間の床から削ったオーロラの霜氷を、霜銀の芯に巻いた指輪。拳を握ると、氷の中の光の帯が、拳の向きへ流れる。（10階の品）",
+  "item.amemaru.aurora_ice_wisdom_ring": "オーロラ氷の智環",
+  "item.amemaru.aurora_ice_wisdom_ring.desc": "オーロラの霜氷の輪に、記憶の欠片を一粒はめた指輪。魔力を通すと、欠片の中の知らない誰かが、ひと言だけささやく。（10階の品）",
+  "item.amemaru.memory_vial_necklace": "記憶の小瓶の首飾り",
+  "item.amemaru.memory_vial_necklace.desc": "侍従の銀紐に、氷の小瓶を下げた首飾り。瓶の中には記憶の欠片がひとつ。振ると、白い光が雪のように舞う。忘れたくない日を、ひとつだけしまっておける。（10階の品）",
+  "item.amemaru.frost_bloom_bracelet": "氷華の腕輪",
+  "item.amemaru.frost_bloom_bracelet.desc": "霜銀の細い輪に、弾ける前に摘みとった氷華を一輪とめた腕輪。花びらは手首の脈に合わせて、小さく開いたり閉じたりする。（10階の品）",
+  "item.amemaru.white_doll_charm": "白布の人形",
+  "item.amemaru.white_doll_charm.desc": "白い布の端切れを縫い合わせ、侍従の銀紐で腰に下げる、顔のない小さな人形。顔を描きこむのは持ち主の仕事――思い出せた日に、ひと筆ずつ描いていく。（10階の品）",
+  "item.amemaru.everlit_wick": "消えない燭芯",
+  "item.amemaru.everlit_wick.desc": "侍従長の三つ束ねの手燭の、まん中に残っていた燭芯。火はないのに、握ると手のひらが温かい。持つ者の体から、凍える冷たさを遠ざける。10階の名のある魔物が落とす。（10階の品）",
+  "item.amemaru.everlit_wick.effect": "寒さ（凍え・凍結）と、遅くなる効果の時間 −30%",
+  "item.amemaru.glutton_stone": "大食らいの胃石",
+  "item.amemaru.glutton_stone.desc": "大食らいの腹の底に沈んでいた、白く丸い石。食べた記憶を、少しずつ力に変えてきた。打つたびに、ほんの少し傷がふさがる。10階の名のある魔物が落とす。（10階の品）",
+  "item.amemaru.glutton_stone.effect": "攻撃が当たると15%の確率で、与えたダメージの5%だけHPが回復する"
 }

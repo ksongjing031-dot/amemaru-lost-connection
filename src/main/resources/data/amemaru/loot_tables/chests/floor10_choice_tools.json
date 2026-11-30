@@ -80,7 +80,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "amemaru:guard_ice_battle_ring",
+          "name": "amemaru:aurora_ice_battle_ring",
           "weight": 3,
           "functions": [
             {
@@ -90,7 +90,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "amemaru:guard_ice_wisdom_ring",
+          "name": "amemaru:aurora_ice_wisdom_ring",
           "weight": 3,
           "functions": [
             {
@@ -100,7 +100,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "amemaru:portrait_necklace",
+          "name": "amemaru:memory_vial_necklace",
           "weight": 2,
           "functions": [
             {
@@ -110,7 +110,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "amemaru:horseshoe_bracelet",
+          "name": "amemaru:frost_bloom_bracelet",
           "weight": 2,
           "functions": [
             {
@@ -120,7 +120,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "amemaru:name_charm",
+          "name": "amemaru:white_doll_charm",
           "weight": 2,
           "functions": [
             {

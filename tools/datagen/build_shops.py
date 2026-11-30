@@ -88,6 +88,12 @@ MATERIALS = {
     "amemaru:hound_collar": 55,         # 霜の猟犬から50%
     "amemaru:lace_scrap": 50,           # 忘れられた侍女から60%
     "amemaru:royal_seal": 1050,         # 名のある魔物から40%・ヴァルグリムから2個（レア）
+    # 10階の素材（11月30日。10階のアクセサリーと女王シリーズの修理の材料）【補完】
+    "amemaru:aurora_ice": 95,           # どの雑魚からも20〜25%・女王から4〜6個・宝箱
+    "amemaru:attendant_cord": 50,       # 忘却の侍従から60%
+    "amemaru:bud_petal": 55,            # 氷華のつぼみから65%（ひらききる前に倒す）
+    "amemaru:memory_shard": 55,         # 記憶喰いから60%（倒すと強化が消える）・女王から2〜4個
+    "amemaru:crown_shard": 1100,        # 名のある魔物から40%・女王から2〜4個・雑魚から0.4〜0.8%（レア）
 }
 DROPS = {
     "amemaru:ancient_stone": 0.7 * 1.5,
@@ -128,6 +134,9 @@ FIXED = {
     "amemaru:bearer_tassel": 4000,
     "amemaru:binder_bookmark": 4200,
     "amemaru:royal_oath_shield": 8300,
+    # 11月30日：10階の名のある魔物のレアのお守り（5%）【補完】。女王シリーズは表に入れない（守護者シリーズと同じく、エピックの基準額）
+    "amemaru:everlit_wick": 4400,
+    "amemaru:glutton_stone": 4600,
 }
 # 表にない物：レアリティごとの基準額（×（1＋0.035×装備レベル）はゲームの中で計算する。11月24日にレベルの上限を上げたため 0.08 から）【補完】
 RARITY_BASE = {"common": 30, "uncommon": 100, "rare": 400, "epic": 1600, "legendary": 6000, "unique": 20000}

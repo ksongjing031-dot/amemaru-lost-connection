@@ -850,6 +850,37 @@
       "slot": "charm"
     },
     {
+      "id": "aurora_ice_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "aurora_ice_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "memory_vial_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "frost_bloom_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "white_doll_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "everlit_wick",
+      "slot": "charm"
+    },
+    {
+      "id": "glutton_stone",
+      "slot": "charm"
+    },
+    {
       "id": "izelna_drop",
       "slot": "necklace",
       "model": "geckolib"

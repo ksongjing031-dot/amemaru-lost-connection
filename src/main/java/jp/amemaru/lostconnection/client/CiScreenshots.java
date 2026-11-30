@@ -3168,6 +3168,15 @@ public final class CiScreenshots {
             {"cmd", null, "3", "item replace entity @a armor.legs with minecraft:air"},
             {"cmd", null, "3", "item replace entity @a armor.feet with minecraft:air"},
             {"cmd", null, "3", "item replace entity @a weapon.mainhand with minecraft:air"},
+            // 11月30日：10階のアクセサリーの、体に出す3つ（記憶の小瓶の首飾り・氷華の腕輪・白布の人形。アンコモンなので光らない）
+            {"p8_necklace", null, "5", "memory_vial_necklace"},
+            {"p8_bracelet", null, "5", "frost_bloom_bracelet"},
+            {"p8_charm", null, "5", "white_doll_charm"},
+            {"p6_front", null, "10"},
+            {"snap", null, "20", "phase8_f10_accessories"},
+            {"p8_necklace", null, "3", "-"},
+            {"p8_bracelet", null, "3", "-"},
+            {"p8_charm", null, "3", "-"},
             {"view", null, "5", "first"},
             // 女王のあと：団員の名前を思い出したガルド（ギルドの奥）
             {"cmd", null, "2", "amemaru admin flag add amemaru:story/promotion_ceremony_done @p"},
