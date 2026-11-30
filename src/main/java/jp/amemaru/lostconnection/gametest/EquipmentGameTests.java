@@ -214,8 +214,8 @@ public final class EquipmentGameTests {
         // 11月25日：7階のアクセサリーの5が増えた
         // 11月28日：9階のアクセサリー（作る品）の5が増えた
         // 11月30日：10階のアクセサリー（作る品）の5が増えて137。1階の防具「草原シリーズ」の12が増えて149、4階の「祈り石シリーズ」の32で181、5階の「真鍮シリーズ」の32で213、7階の「氷角シリーズ」の32で245、8階の「静氷シリーズ」の32で277、9階の「近衛氷シリーズ」の32で309、10階の「オーロラ氷シリーズ」の32で341
-        // 12月1日：11階の「灼鋼シリーズ」の32で373
-        check(helper, recipes.size() == 373, "工房のレシピが373ではありません：" + recipes.size());
+        // 12月1日：11階の「灼鋼シリーズ」の32で373。11階のアクセサリー（作る6つ）で379
+        check(helper, recipes.size() == 379, "工房のレシピが379ではありません：" + recipes.size());
         for (WorkshopRecipe recipe : recipes) {
             check(helper, recipe.workshop().makes(recipe.result()), recipe.getId() + " の品が、その工房で作る品ではありません");
             check(helper, !recipe.ingredients().isEmpty(), recipe.getId() + " に素材がありません");
