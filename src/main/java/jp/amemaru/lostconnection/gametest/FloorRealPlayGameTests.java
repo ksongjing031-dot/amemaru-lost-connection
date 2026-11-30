@@ -216,6 +216,10 @@ public final class FloorRealPlayGameTests {
                 // 11月30日（5階から）：警報の区画
                 alarms(helper, seq, tower, def, player);
             }
+            if (def.features().route().scatter() != null) {
+                // 11月30日（6階から）：群れ長が倒れると、群れが散る
+                scatter(helper, seq, tower, def);
+            }
         }
         switch (floor) {
             case 1, 5 -> pillarsAndSwitches(helper, seq, tower, def, player, data);
@@ -1208,6 +1212,9 @@ public final class FloorRealPlayGameTests {
             } else if (def.number() == 5) {
                 // 5階：見張り番の部屋から、割れ目を抜けて、崩れた見張り台の西の床へ歩いて出られる
                 hiddenRoomOpen(helper, tower, def, "見張り番の覚え書き", def.world(new BlockPos(437, 49, 476)));
+            } else if (def.number() == 6) {
+                // 6階：猟師の雪室から、掘り道を抜けて、北西の山の斜面の下の林へ歩いて出られる
+                hiddenRoomOpen(helper, tower, def, "猟師の覚え書き", def.world(new BlockPos(45, 17, 155)));
             }
             for (jp.amemaru.lostconnection.enemy.AmemaruMob mob : spawned) {
                 startY.add(mob.getY());
@@ -1290,6 +1297,46 @@ public final class FloorRealPlayGameTests {
                 jp.amemaru.lostconnection.tower.RouteService.clearDefense(tower, def, defense.id());
             });
         }
+    }
+
+    /**
+     * 11月30日（6階から）：群れが散る。群れ長が倒れると、階の群れの敵が逃げ去り、しばらくその敵の湧く所から出ない（ほかの敵は残る）。
+     */
+    private static void scatter(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def) {
+        jp.amemaru.lostconnection.tower.FloorRoute.Scatter scatter = def.features().route().scatter();
+        seq.thenExecute(() -> {
+            jp.amemaru.lostconnection.tower.RouteService.resetScatter();
+            FloorDef.SpawnZone zone = null;
+            for (FloorDef.SpawnZone z : def.spawns()) {
+                if (z.enemy().equals(scatter.enemy()) && zone == null) {
+                    zone = z;
+                }
+            }
+            check(helper, zone != null, "群れの敵の湧く所がありません：" + scatter.enemy());
+            Vec3 at = def.world(zone.center());
+            net.minecraft.world.entity.EntityType<?> type = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValue(scatter.enemy());
+            net.minecraft.world.entity.Entity pack = type == null ? null : type.create(tower);
+            net.minecraft.world.entity.Entity other = jp.amemaru.lostconnection.core.registry.ModEntities.FROST_BIRD.get().create(tower);
+            check(helper, pack instanceof jp.amemaru.lostconnection.enemy.AmemaruMob && other != null, "群れの敵を作れません");
+            pack.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
+            other.moveTo(at.x + 2.0, at.y + 2.0, at.z, 0.0F, 0.0F);
+            tower.addFreshEntity(pack);
+            tower.addFreshEntity(other);
+            jp.amemaru.lostconnection.enemy.AmemaruMob leader = (jp.amemaru.lostconnection.enemy.AmemaruMob) type.create(tower);
+            leader.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
+            check(helper, jp.amemaru.lostconnection.tower.RouteService.onGuardianDied(tower, leader, "not_" + scatter.guardian()) < 0,
+                    "ほかの守り手が倒れても、群れが散りました");
+            int fled = jp.amemaru.lostconnection.tower.RouteService.onGuardianDied(tower, leader, scatter.guardian());
+            check(helper, fled >= 1 && !pack.isAlive(), "群れ長が倒れても、群れの敵が逃げ去りません：" + fled);
+            check(helper, other.isAlive(), "群れでない敵まで逃げ去りました");
+            check(helper, jp.amemaru.lostconnection.tower.RouteService.scattered(tower, def, scatter.enemy())
+                    && !jp.amemaru.lostconnection.tower.RouteService.scattered(tower, def, AmemaruMod.id("frost_bird")),
+                    "群れが散っている間なのに、群れの敵の湧く所が止まりません");
+            other.discard();
+            leader.discard();
+            jp.amemaru.lostconnection.tower.RouteService.resetScatter();
+            check(helper, !jp.amemaru.lostconnection.tower.RouteService.scattered(tower, def, scatter.enemy()), "群れが散ったままです");
+        });
     }
 
     /**

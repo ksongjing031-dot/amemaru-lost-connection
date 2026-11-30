@@ -218,6 +218,94 @@ public final class VillageService {
         return holds(player, false) || holds(player, true);
     }
 
+    // ================================================================ 11月30日：結晶を仲間へ投げ渡す（6階【提案】）
+
+    /** 投げ渡せる距離（ブロック）と、見ている向きからのずれ（度）。 */
+    public static final double THROW_RANGE = 12.0;
+    public static final double THROW_ANGLE = 30.0;
+
+    /**
+     * しゃがんで右クリック：見ている向きの仲間（{@link #THROW_RANGE} ブロックのうち・ずれ {@link #THROW_ANGLE} 度のうち・間にブロックが
+     * ない）へ、手に持った結晶を1つ投げ渡す（ゲーム体験改善の6階「結晶を仲間へ投げ渡せる（協力）」）。熱の結晶は、もう持っている人には
+     * 渡せない（1人1つまで）。渡せたら true。
+     */
+    public static boolean throwCrystal(ServerPlayer from, net.minecraft.world.InteractionHand hand, boolean memory) {
+        return throwCrystal(from, hand, memory, from.serverLevel().players());
+    }
+
+    /** 投げ渡す（相手を選ぶ人の並びつき。自動テストからも）。 */
+    public static boolean throwCrystal(ServerPlayer from, net.minecraft.world.InteractionHand hand, boolean memory, List<ServerPlayer> candidates) {
+        ServerLevel level = from.serverLevel();
+        ItemStack stack = from.getItemInHand(hand);
+        if (stack.isEmpty()) {
+            return false;
+        }
+        ServerPlayer to = throwTarget(from, candidates);
+        if (to == null) {
+            from.displayClientMessage(Component.translatable("message.amemaru.village.throw_none").withStyle(ChatFormatting.GRAY), true);
+            return false;
+        }
+        if (!memory && holds(to, false)) {
+            from.displayClientMessage(Component.translatable("message.amemaru.village.throw_full", to.getDisplayName())
+                    .withStyle(ChatFormatting.GRAY), true);
+            return false;
+        }
+        ItemStack one = stack.split(1);
+        if (!to.getInventory().add(one)) {
+            to.drop(one, false);
+        }
+        // 弧を描いて飛ぶ光
+        Vec3 a = from.getEyePosition();
+        Vec3 b = to.position().add(0.0, 1.2, 0.0);
+        for (int i = 0; i <= 12; i++) {
+            double t = i / 12.0;
+            Vec3 p = a.lerp(b, t).add(0.0, Math.sin(Math.PI * t) * 1.6, 0.0);
+            level.sendParticles(memory ? ParticleTypes.END_ROD : ParticleTypes.FLAME, p.x, p.y, p.z, 1, 0.02, 0.02, 0.02, 0.0);
+        }
+        level.playSound(null, from.getX(), from.getY(), from.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 0.8F, 0.8F);
+        level.playSound(null, to.getX(), to.getY(), to.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.2F);
+        String kind = Component.translatable(memory ? "item.amemaru.memory_crystal" : "item.amemaru.heat_crystal").getString();
+        from.displayClientMessage(Component.translatable("message.amemaru.village.thrown", to.getDisplayName(), kind).withStyle(ChatFormatting.AQUA), true);
+        to.displayClientMessage(Component.translatable("message.amemaru.village.caught", from.getDisplayName(), kind).withStyle(ChatFormatting.AQUA), true);
+        from.getCooldowns().addCooldown(stack.getItem(), 20);
+        AmemaruMod.LOGGER.info("[amemaru] {} threw a {} crystal to {}", from.getGameProfile().getName(), memory ? "memory" : "heat",
+                to.getGameProfile().getName());
+        return true;
+    }
+
+    /** 投げ渡す相手：見ている向きにいちばん近い仲間（自動テストからも。いなければ null）。 */
+    @Nullable
+    public static ServerPlayer throwTarget(ServerPlayer from, List<ServerPlayer> others) {
+        Vec3 eye = from.getEyePosition();
+        Vec3 look = from.getLookAngle().normalize();
+        double cos = Math.cos(Math.toRadians(THROW_ANGLE));
+        ServerPlayer best = null;
+        double bestDot = cos;
+        for (ServerPlayer other : others) {
+            if (other == from || !other.isAlive() || other.isSpectator() || other.level() != from.level()) {
+                continue;
+            }
+            Vec3 to = other.position().add(0.0, 1.0, 0.0).subtract(eye);
+            double distance = to.length();
+            if (distance > THROW_RANGE || distance < 1.0E-3) {
+                continue;
+            }
+            double dot = to.scale(1.0 / distance).dot(look);
+            if (dot < bestDot) {
+                continue;
+            }
+            net.minecraft.world.phys.BlockHitResult hit = from.level().clip(new net.minecraft.world.level.ClipContext(eye,
+                    other.position().add(0.0, 1.0, 0.0), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                    net.minecraft.world.level.ClipContext.Fluid.NONE, from));
+            if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+                continue;
+            }
+            best = other;
+            bestDot = dot;
+        }
+        return best;
+    }
+
     // ================================================================ 熱の炉
 
     /** 熱の炉を右クリックした：熱の結晶を1つもらう（もう持っていれば、もらえない）。 */

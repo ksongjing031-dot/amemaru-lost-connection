@@ -69,6 +69,10 @@ public final class FloorSpawner {
             if (list.size() >= zone.max() || now < nextSpawn.getOrDefault(zone.id(), 0L)) {
                 continue;
             }
+            // 11月30日：群れ長が倒れて群れが散っている間は、その敵を出さない（6階の道中）
+            if (RouteService.scattered(level, floor, zone.enemy())) {
+                continue;
+            }
             int group = zone.groupMin() + (zone.groupMax() > zone.groupMin() ? random.nextInt(zone.groupMax() - zone.groupMin() + 1) : 0);
             group = Math.min(group, zone.max() - list.size());
             Vec3 groupCenter = null;

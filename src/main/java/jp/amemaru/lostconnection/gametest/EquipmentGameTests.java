@@ -162,7 +162,8 @@ public final class EquipmentGameTests {
         // 11月30日（3階の道中）：できごとの「鍵をくわえた水門ネズミ」（図鑑には載せない）で74
         // 11月30日（4階の道中）：できごとの「かけらを抱えた結晶甲虫」（図鑑には載せない）で75
         // 11月30日（5階の道中）：できごとの「ぜんまいを抱えた修復ドローン」（図鑑には載せない）で76
-        check(helper, EnemyDefs.all().size() == 76, "敵の定義が76ではありません：" + EnemyDefs.all().keySet());
+        // 11月30日（6階の道中）：できごとの「記憶のかけらをくわえた凍て鳥」（図鑑には載せない）で77
+        check(helper, EnemyDefs.all().size() == 77, "敵の定義が77ではありません：" + EnemyDefs.all().keySet());
         EnemyDef alpha = EnemyDefs.get(AmemaruMod.id("tsunomofu_alpha"));
         check(helper, alpha != null && AmemaruMod.id("tsunomofu").equals(alpha.entity()) && alpha.behavior().getOrDefault("scale", 1.0) > 1.0,
                 "群れの長が、ツノモフの見た目を借りる大きな個体になっていません");

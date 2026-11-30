@@ -218,6 +218,9 @@ class Floor:
         self.travel_stone = None
         self.tablet = None
         self.center = None
+        self.route = {}          # 11月30日：道中の置き場所（route_json へ）
+        self.chest_loot = {}     # 11月30日：宝箱の番号 → 中身の決まり（ないものは CHEST_LOOT）
+        self.chest_choice = {}   # 11月30日：宝箱の番号 → 選ぶ宝箱の組
 
     def idx(self, state):
         i = self.index.get(state)
@@ -291,6 +294,7 @@ def wall_sign(f, x, y, z, facing, lines):
 def chest(f, x, y, z, facing, guardian=""):
     f.put(x, y, z, block("amemaru:tower_chest", facing=facing), thing(len(f.chests), ""))
     f.chests.append(((x, y, z), guardian))
+    return len(f.chests) - 1
 
 
 def waypoint(f, wid, name, x, y, z, yaw, look_at=None):
@@ -1363,24 +1367,305 @@ def finalize(f):
 
 # ================================================================ 階の定義
 
+# ================================================================ 11月30日：道中（ゲーム体験改善の6階【提案】）
+
+FROZEN_ROAD = (303, 178, 320, 346)       # 凍った大通り（北の通りの、家の前の間。x0, z0, x1, z1）
+FROZEN_PATROL = [(312, 340), (312, 300), (312, 262), (312, 222), (312, 186)]
+ROOF_Y = GROUND + 13                     # 屋根の道の板の高さ（1階建ての家の棟は GROUND+12。2階建ての家（n3）は避ける）
+ROOF_SEGMENTS = [                        # 屋根の道（x0, z0, x1, z1。はば2）
+    (294, 300, 295, 363),                # 西：市場の北から、家々の屋根の上を北へ
+    (294, 300, 329, 301),                # 大通りの上を東へ渡る
+    (328, 240, 329, 301),                # 東：家々の屋根の上を北へ
+    (294, 240, 329, 241),                # 大通りの上を西へ渡る
+    (294, 180, 295, 241),                # 西：北の門の手前まで
+]
+ROOF_LADDERS = [((295, 364), (296, 364), "west"), ((295, 179), (296, 179), "west")]   # （はしごの所, 柱の所, 向き）
+CELLAR = (24, 151, 31, 159)              # 猟師の雪室（北西の山の斜面の中。x0, z0, x1, z1）
+CELLAR_TUNNEL = (32, 43, 155, 156)       # 掘り道（x0, x1, z0, z1）
+CELLAR_GOAL = (45, 155)                  # 掘り道の口の外
+REST_FIRE = (306, 170)                   # 番小屋のたき火（北の門の手前、大通りの西）
+NOTICE_BOARD = (318, 172)                # 村長の掲示板（北の門の手前、大通りの東）
+LAMP = (330, 392)                        # 市場の大灯籠（右クリックで防衛のできごと）
+LAMP_SPAWNS = [(297, 375), (327, 375), (297, 409), (327, 409)]
+BIRD_DEN = (490, 196)                    # 凍て鳥の巣（凍った池の上）
+BIRD_SPOTS = [(400, 280), (418, 262), (436, 240)]   # 北東の小道のそば
+DEEP_CHEST = (429, 31, 117)              # 見張りの塔の上の宝箱（奥の宝箱）
+DEEP_LOOT = "amemaru:chests/floor6_deep"
+CHOICE_LOOT = ("amemaru:chests/floor6_choice_medicine", "amemaru:chests/floor6_choice_tools")
+NOTICE_TEXT = ("村長からのお知らせ：疑いの眼差しは、いちばん手前で見られた者が引き受ける。その後ろにいる者は、凍らずにすむ。"
+               "運ぶ者の前に立て\n"
+               "記憶の結晶は重い。運ぶ者が狙われたら、身をかがめて仲間へ投げ渡せ。受け取った者が、また運べばよい")
+HUNTER_TEXT = ("霜狼は、群れ長が倒れると散ってしまう。しばらくは、北の大通りも静かになるだろう\n"
+               "欠け熊の主は、にらみつけてから飛びかかる。にらまれた者の後ろにいれば、すくまずにすむ。"
+               "凍った大通りは近いが、よく滑る。重い荷を運ぶなら、屋根の道を使え")
+
+
+def house_cell(f, x, z, pad=1):
+    for (hx0, hz0, hx1, hz1, _y0, _top) in f.houses.values():
+        if hx0 - pad <= x <= hx1 + pad and hz0 - pad <= z <= hz1 + pad:
+            return True
+    return False
+
+
+def frozen_road(f):
+    """凍った大通り：北の通りの家の前の間を、氷にする（近いが、よく滑る。霜狼が見回る）"""
+    x0, z0, x1, z1 = FROZEN_ROAD
+    ice = 0
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if house_cell(f, x, z) or f.top(x, z) != GROUND or f.v[x, GROUND, z] == 0:
+                continue
+            above = f.name_at(x, GROUND + 1, z)
+            if above not in (None, "snow"):
+                continue
+            f.put(x, GROUND + 1, z, None)
+            r = R.at(x, z, 500)
+            mat = "blue_ice" if (x in (311, 312) and z % 3) or r < 0.12 else ("packed_ice" if r < 0.8 else "ice")
+            f.put(x, GROUND, z, block(mat))
+            ice += 1
+    f.route["ice"] = ice
+    sign(f, 306, GROUND + 1, z1 + 2, 0, ["凍った大通り", "近いが、よく滑る", "霜狼が見回っている", "屋根の道は西の梯子へ"])
+
+
+def roof_walk(f):
+    """屋根の道：家々の屋根の上を渡る板の道（遠いが、霜狼は上がってこない。はしごで上り下り）"""
+    deck = set()
+    for (x0, z0, x1, z1) in ROOF_SEGMENTS:
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                deck.add((x, z))
+    openings = set()
+    for (lad, post, _facing) in ROOF_LADDERS:
+        openings.add(lad)
+    # 板と、上の空き（木の枝などを払う）
+    for (x, z) in deck:
+        f.put(x, ROOF_Y, z, block("spruce_planks"))
+        for y in range(ROOF_Y + 1, ROOF_Y + 4):
+            f.put(x, y, z, None)
+    # 手すり（板のまわり。はしごの口はあける）。ところどころに灯
+    rails = set()
+    for (x, z) in deck:
+        for (dx, dz) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (x + dx, z + dz)
+            if n not in deck and n not in openings:
+                rails.add(n)
+    for (x, z) in sorted(rails):
+        for y in range(ROOF_Y + 1, ROOF_Y + 4):
+            f.put(x, y, z, None)
+        fence(f, x, ROOF_Y + 1, z)
+        if (x * 7 + z * 3) % 23 == 0:
+            f.put(x, ROOF_Y + 2, z, lantern())
+    # 支えの柱（道や家の上のほか。地面から板の下まで）
+    for (x, z) in deck:
+        if x % 2 or z % 7 or house_cell(f, x, z, 0) or FROZEN_ROAD[0] - 2 <= x <= FROZEN_ROAD[2] + 2:
+            continue
+        for y in range(f.top(x, z) + 1, ROOF_Y):
+            f.put(x, y, z, block("stripped_spruce_log", axis="y"))
+    # はしご（柱に掛ける。上は板の高さ＋1まで）
+    for ((lx, lz), (px, pz), facing) in ROOF_LADDERS:
+        base = f.top(lx, lz) + 1
+        for y in range(base, ROOF_Y + 2):
+            f.put(px, y, pz, block("spruce_log", axis="y"))
+            f.put(lx, y, lz, block("ladder", facing=facing, waterlogged=False))
+        f.put(px, ROOF_Y + 2, pz, lantern())
+    lx, lz = ROOF_LADDERS[0][0]
+    sign(f, lx - 2, f.top(lx - 2, lz + 1) + 1, lz + 1, 0, ["屋根の道", "遠いが、霜狼は", "上がってこない", "（梯子で上がる）"])
+    f.route["roof"] = sorted(deck)
+    f.route["roof_ends"] = [(lx, f.top(lx, lz) + 1, lz) for ((lx, lz), _p, _fa) in ROOF_LADDERS]
+
+
+def snow_cellar(f):
+    """猟師の雪室（隠し部屋）：北西の山の斜面に掘った雪の倉。口は雪の吹きだまりのかげ"""
+    x0, z0, x1, z1 = CELLAR
+    tx0, tx1, tz0, tz1 = CELLAR_TUNNEL
+    # 掘り道（はば2・高さ3。床は踏み固めた雪）
+    for x in range(tx0, tx1 + 1):
+        for z in range(tz0, tz1 + 1):
+            f.put(x, GROUND, z, block("snow_block"))
+            for y in range(GROUND + 1, GROUND + 4):
+                f.put(x, y, z, None)
+            if f.v[x, GROUND + 4, z] != 0 and f.top(x, z) <= GROUND + 4:
+                f.put(x, GROUND + 4, z, None)
+    # 口の前の吹きだまり（間を抜けられる）
+    for (bx, bz, h) in ((tx1 + 1, tz0 - 2, 2), (tx1 + 1, tz0 - 1, 1), (tx1 + 2, tz0 - 2, 1), (tx1 + 1, tz1 + 2, 2),
+                        (tx1 + 2, tz1 + 2, 1), (tx1 + 1, tz1 + 1, 1)):
+        for y in range(f.top(bx, bz) + 1, f.top(bx, bz) + 1 + h):
+            f.put(bx, y, bz, block("snow_block"))
+    # 部屋（床と、高さ4の空き。天井と上の山はそのまま）
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            f.put(x, GROUND, z, block("spruce_planks") if (x + z) % 4 else block("stripped_spruce_log", axis="z"))
+            for y in range(GROUND + 1, GROUND + 5):
+                f.put(x, y, z, None)
+    for (lx, lz) in ((x0 + 1, z0 + 1), (x1 - 1, z0 + 1), (x0 + 1, z1 - 1), (x1 - 1, z1 - 1)):
+        f.put(lx, GROUND + 4, lz, lantern(hanging=True))
+    # 猟師の棚（樽・干し肉のつるし（鎖）・皮の山）
+    f.put(x1 - 1, GROUND + 1, z0, block("barrel", facing="up", open=False))
+    f.put(x1 - 2, GROUND + 1, z0, block("barrel", facing="up", open=False))
+    f.put(x1 - 1, GROUND + 1, z1, block("brown_wool"))
+    f.put(x1 - 2, GROUND + 1, z1, block("white_wool"))
+    f.put(x0 + 3, GROUND + 3, z0 + 1, block("chain", axis="y", waterlogged=False))
+    # 覚え書きの石（西のまん中）
+    bx, bz = x0, (z0 + z1) // 2
+    f.put(bx, GROUND + 1, bz, block("chiseled_stone_bricks"))
+    f.put(bx, GROUND + 2, bz, block("chiseled_stone_bricks"))
+    f.put(bx, GROUND + 1, bz - 1, block("candle", candles=3, lit=True, waterlogged=False))
+    f.route["notes"] = (bx, GROUND + 2, bz)
+    # 選ぶ宝箱（どちらか1つだけ開く）：猟師の薬箱と道具箱
+    for k, z in enumerate((z0, z1)):
+        index = chest(f, x0 + 1, GROUND + 1, z, "east")
+        f.chest_loot[index] = CHOICE_LOOT[k]
+        f.chest_choice[index] = "hunter_hidden"
+
+
+def guard_post(f):
+    """北の門の手前：番小屋のたき火（休み処）と、村長の掲示板（石板）"""
+    fx, fz = REST_FIRE
+    f.put(fx, GROUND + 1, fz, block("campfire", lit=True, signal_fire=False, waterlogged=False, facing="south"))
+    for (x, z, axis) in ((fx - 2, fz, "z"), (fx - 2, fz + 1, "z"), (fx, fz + 2, "x"), (fx + 1, fz + 2, "x")):
+        f.put(x, GROUND + 1, z, block("stripped_spruce_log", axis=axis))
+        f.put(x, GROUND + 2, z, None)
+    f.route["fire"] = (fx, GROUND + 1, fz)
+    tx, tz = NOTICE_BOARD
+    for dx in (-1, 0, 1):
+        f.put(tx + dx, GROUND + 1, tz, block("chiseled_stone_bricks") if dx == 0 else block("spruce_fence", north=False, south=False,
+                                                                                         east=dx < 0, west=dx > 0, waterlogged=False))
+        f.put(tx + dx, GROUND + 2, tz, None)
+    f.put(tx, GROUND + 2, tz, block("chiseled_stone_bricks"))
+    f.put(tx, GROUND + 3, tz, slab("spruce"))
+    f.route["tablet"] = (tx, GROUND + 2, tz)
+    sign(f, tx, GROUND + 1, tz + 1, 0, ["村長の掲示板", "", "近づくと読める", ""])
+
+
+def market_lamp(f):
+    """市場の大灯籠（翠でなく、橙の火。右クリックで防衛のできごと「市場の大灯籠の守り」）"""
+    lx, lz = LAMP
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            f.put(lx + dx, GROUND, lz + dz, block("polished_andesite" if dx or dz else "chiseled_stone_bricks"))
+    f.put(lx, GROUND + 1, lz, block("polished_andesite"))
+    f.put(lx, GROUND + 2, lz, block("stone_brick_wall", north="none", south="none", east="none", west="none", up=True, waterlogged=False))
+    f.put(lx, GROUND + 3, lz, block("lantern", hanging=False, waterlogged=False))
+    f.route["lamp"] = (lx, GROUND + 1, lz)
+    sign(f, lx, GROUND + 1, lz + 2, 0, ["市場の大灯籠", "", "右クリックで", "灯を守る"])
+
+
+def bird_den(f):
+    """凍て鳥の巣：凍った池の上の、羽毛と氷のかけらの山"""
+    dx, dz = BIRD_DEN
+    y = f.top(dx, dz) + 1
+    for (x, z) in ((dx - 2, dz - 1), (dx + 2, dz), (dx - 1, dz + 2), (dx + 1, dz - 2), (dx + 2, dz + 2)):
+        f.put(x, f.top(x, z) + 1, z, block("packed_ice"))
+    for (x, z) in ((dx - 2, dz + 1), (dx + 2, dz - 2)):
+        f.put(x, f.top(x, z) + 1, z, block("white_wool"))
+    f.route["den"] = (dx, y, dz)
+    # 凍て鳥がいる所の雪は1枚に（2枚から足がかかり、立てない。FloorRealPlayGameTests・check_floor6.py）
+    for (x, z) in BIRD_SPOTS + [BIRD_DEN]:
+        sy = f.top(x, z) + 1
+        if f.name_at(x, sy, z) == "snow":
+            f.put(x, sy, z, snow_layer(1))
+
+
+def deep_chest(f):
+    """見張りの塔の上の宝箱を、奥の宝箱の中身に（撤退か前進か）"""
+    for i, (p, g) in enumerate(f.chests):
+        if tuple(p) == DEEP_CHEST:
+            f.chest_loot[i] = DEEP_LOOT
+            return
+    raise SystemExit("見張りの塔の上の宝箱が見つかりません")
+
+
+def route_features(f):
+    """6階の道中（11月30日）：凍った大通り・屋根の道・猟師の雪室・番小屋のたき火と掲示板・市場の大灯籠・凍て鳥の巣・奥の宝箱"""
+    frozen_road(f)
+    roof_walk(f)
+    snow_cellar(f)
+    guard_post(f)
+    market_lamp(f)
+    bird_den(f)
+    deep_chest(f)
+
+
+def route_json(f):
+    """11月30日：道中の定義（floors/floor6.json の route。tower/FloorRoute.java）【提案】"""
+    fx, fy, fz = f.route["fire"]
+    dx, dy, dz = f.route["den"]
+    ax, ay, az = f.route["lamp"]
+    return {
+        "rest_spots": [{"id": "gate_fire", "name": "番小屋のたき火", "pos": [fx, fy, fz], "radius": 5.0}],
+        "tablets": [
+            {"pos": list(f.route["tablet"]), "title": "村長の掲示板", "text": NOTICE_TEXT},
+            {"pos": list(f.route["notes"]), "title": "猟師の覚え書き", "text": HUNTER_TEXT},
+        ],
+        "chases": [{
+            "id": "memory_bird", "name": "記憶のかけらをくわえた凍て鳥", "enemy": "amemaru:frost_bird",
+            "variant": "amemaru:frost_bird_carrier", "spots": [[x, f.top(x, z) + 1, z] for (x, z) in BIRD_SPOTS],
+            "den": [dx, dy, dz], "activation": 44, "notice": 12, "respawn_seconds": 240, "exp": 130,
+            "items": [{"item": "amemaru:ice_feather", "count": 2}, {"item": "amemaru:ice_crystal", "count": 2},
+                      {"item": "amemaru:echo_fragment", "count": 1}],
+            "escaped": "%sは、凍った池の上の巣へ逃げこんだ……",
+            "caught": "%sに追いついた！ くわえていた記憶のかけらが、雪の上で淡く光った",
+        }],
+        "defenses": [{
+            "id": "market_lamp", "name": "市場の大灯籠の守り", "altar": [ax, ay, az], "radius": 26, "reach": 7, "seconds": 60,
+            "hp": 100, "wear": 2.5, "cooldown_seconds": 30,
+            "waves": [{"at": 0, "enemy": "amemaru:frost_wolf", "count": 2},
+                      {"at": 10, "enemy": "amemaru:frost_bird", "count": 1},
+                      {"at": 20, "enemy": "amemaru:statue_echo", "count": 2},
+                      {"at": 30, "enemy": "amemaru:frost_wolf", "count": 2},
+                      {"at": 40, "enemy": "amemaru:frost_bird", "count": 1},
+                      {"at": 45, "enemy": "amemaru:frost_wolf", "count": 2}],
+            "spawns": [[x, f.top(x, z) + 1, z] for (x, z) in LAMP_SPAWNS],
+            "exp": 190,
+            "items": [{"item": "amemaru:frost_silver", "count": 2}, {"item": "amemaru:frozen_fur", "count": 2},
+                      {"item": "amemaru:ice_crystal", "count": 2}],
+            "offering": "amemaru:heat_crystal",
+            "start": "灯籠を守れ！ %s秒、灯籠のそばに敵を寄せつけるな",
+            "done": "%sを守りきった！ 灯籠の火が、市場の雪を橙に照らした",
+            "failed": "%sの火が、吹き消されてしまった……",
+        }],
+        "scatter": {"guardian": "pack_leader", "enemy": "amemaru:frost_wolf", "seconds": 300,
+                    "text": "群れ長が倒れ、霜狼の群れが散っていった……（5分の間、霜狼が出ない）"},
+    }
+
+
 def spawn_zones(f):
-    def zone(id_, enemy, cx, cz, radius, max_, respawn, group, activation=44, air=0):
+    def zone(id_, enemy, cx, cz, radius, max_, respawn, group, activation=44, air=0, route=None, daily=None):
         y = f.top(cx, cz) + 1 + air
-        return {"id": id_, "enemy": "amemaru:" + enemy, "center": [cx, y, cz], "radius": radius, "max": max_,
-                "respawn_seconds": respawn, "group": list(group), "activation": activation}
+        z = {"id": id_, "enemy": "amemaru:" + enemy, "center": [cx, y, cz], "radius": radius, "max": max_,
+             "respawn_seconds": respawn, "group": list(group), "activation": activation}
+        if route:
+            z["route"] = [[x, f.top(x, zz) + 1, zz] for (x, zz) in route]
+        if daily:
+            # 11月30日：日替わり（書いていない項目は、もとのまま。湧く数の上限は増やさない）
+            days = []
+            for d in daily:
+                e = {}
+                if "center" in d:
+                    e["center"] = [d["center"][0], f.top(*d["center"]) + 1 + air, d["center"][1]]
+                for k in ("group", "max", "radius", "respawn_seconds"):
+                    if k in d:
+                        e[k] = d[k]
+                days.append(e)
+            z["daily"] = days
+        return z
     return [
         # 村はずれ・雪の通り
-        zone("gate_wolves", "frost_wolf", 340, 548, 10, 3, 70, (2, 3)),
+        zone("gate_wolves", "frost_wolf", 340, 548, 10, 3, 70, (2, 3),
+             daily=[{}, {"center": (290, 566)}, {"center": (336, 572), "group": [3, 3]}]),
         zone("street_statues_s", "statue_echo", 312, 520, 6, 2, 80, (1, 2), 30),
         zone("street_statues_n", "statue_echo", 312, 452, 6, 2, 80, (1, 2), 30),
-        zone("street_wolves", "frost_wolf", 276, 490, 10, 3, 70, (2, 3)),
+        zone("street_wolves", "frost_wolf", 276, 490, 10, 3, 70, (2, 3),
+             daily=[{}, {"center": (276, 520)}, {"center": (348, 470), "group": [2, 2]}]),
         zone("street_birds", "frost_bird", 330, 492, 10, 2, 80, (1, 2), 44, 6),
         # 市場
-        zone("market_statues_w", "statue_echo", 300, 386, 7, 3, 80, (1, 2), 30),
+        zone("market_statues_w", "statue_echo", 300, 386, 7, 3, 80, (1, 2), 30,
+             daily=[{}, {"center": (300, 404)}, {"center": (318, 378), "group": [2, 2]}]),
         zone("market_statues_e", "statue_echo", 324, 400, 7, 3, 80, (1, 2), 30),
         zone("market_birds", "frost_bird", 312, 380, 12, 2, 80, (1, 2), 44, 8),
         # 西（子どもの家・川・川向こう）
-        zone("lane_wolves", "frost_wolf", 214, 398, 10, 3, 70, (2, 3)),
+        zone("lane_wolves", "frost_wolf", 214, 398, 10, 3, 70, (2, 3),
+             daily=[{}, {"center": (244, 404)}, {"center": (196, 372), "group": [3, 3]}]),
         zone("river_wolves", "frost_wolf", 196, 340, 10, 3, 70, (2, 3)),
         zone("west_wolves_a", "frost_wolf", 110, 300, 12, 4, 70, (2, 4)),
         zone("west_wolves_b", "frost_wolf", 100, 390, 12, 3, 70, (2, 3)),
@@ -1393,7 +1678,8 @@ def spawn_zones(f):
         zone("chapel_birds", "frost_bird", 206, 230, 12, 2, 80, (1, 2), 44, 10),
         zone("graveyard_wolves", "frost_wolf", 180, 260, 10, 3, 70, (2, 3)),
         # 東（牧場）
-        zone("east_lane_wolves", "frost_wolf", 392, 368, 10, 3, 70, (2, 3)),
+        zone("east_lane_wolves", "frost_wolf", 392, 368, 10, 3, 70, (2, 3),
+             daily=[{}, {"center": (370, 366)}, {"center": (414, 350), "group": [2, 2]}]),
         zone("pasture_bears", "frost_bear", 500, 368, 14, 2, 110, (1, 1)),
         zone("pasture_bears_n", "frost_bear", 470, 296, 12, 1, 120, (1, 1)),
         zone("east_woods_bears", "frost_bear", 556, 330, 14, 2, 120, (1, 1)),
@@ -1406,8 +1692,10 @@ def spawn_zones(f):
         # 北の通り
         zone("north_statues_a", "statue_echo", 312, 300, 6, 2, 80, (1, 2), 30),
         zone("north_statues_b", "statue_echo", 312, 232, 6, 3, 80, (1, 2), 30),
-        zone("north_wolves", "frost_wolf", 340, 260, 10, 3, 70, (2, 3)),
-        zone("north_birds", "frost_bird", 296, 200, 12, 2, 80, (1, 2), 44, 8),
+        # 11月30日：凍った大通りを見回る（近いがよく滑る道）。群れ長が倒れると、しばらく出ない（route.scatter）
+        zone("north_wolves", "frost_wolf", 312, 262, 6, 3, 70, (2, 3), route=FROZEN_PATROL),
+        zone("north_birds", "frost_bird", 296, 200, 12, 2, 80, (1, 2), 44, 8,
+             daily=[{}, {"center": (296, 260)}, {"center": (330, 230), "group": [2, 2]}]),
         zone("seal_statues", "statue_echo", 312, 176, 6, 2, 80, (1, 2), 30),
         # 村のはずれ
         zone("farm_wolves", "frost_wolf", 420, 470, 12, 3, 70, (2, 3)),
@@ -1466,7 +1754,9 @@ def floor_json(f):
                            "雪がふるたびに。"},
         "spawns": spawn_zones(f),
         "guardians": f.guardians,
-        "chests": [dict({"pos": list(p), "loot": CHEST_LOOT}, **({"guardian": g} if g else {})) for p, g in f.chests],
+        "chests": [dict({"pos": list(p), "loot": f.chest_loot.get(i, CHEST_LOOT)}, **({"guardian": g} if g else {}),
+                        **({"choice": f.chest_choice[i]} if i in f.chest_choice else {}))
+                   for i, (p, g) in enumerate(f.chests)],
         # 雪の村（白く明るい霧。遠くの山は白くかすむ）。空はオーロラ（クライアントが描く。weather：雪が降る）
         "environment": {"fog": [40, 200], "fog_color": "#C9D9EC", "sky": "aurora", "weather": "snow"},
         "waypoints": f.waypoints,
@@ -1478,6 +1768,8 @@ def floor_json(f):
         "boss_marks": {"crystal_spots": f.crystal_spots, "plaza_center": [list(f.center)]},
         "story_zones": f.story_zones,
     }
+    if f.route:
+        data["route"] = route_json(f)
     return data
 
 
@@ -1544,6 +1836,7 @@ def build():
     props(f)
     memories(f)
     f.tree_count = trees(f)
+    route_features(f)
     finalize(f)
     return f
 
