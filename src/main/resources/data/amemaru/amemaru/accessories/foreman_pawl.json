@@ -1,0 +1,13 @@
+{
+  "_comment": "錆鉄の歯止め（11階。11月24日「階層ごとにアクセサリーも追加しましょう」【補完】。tools/datagen/build_floor_accessories.py）",
+  "slot": "charm",
+  "generation": 3,
+  "floor": 11,
+  "rarity": "rare",
+  "effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 4
+    }
+  ]
+}

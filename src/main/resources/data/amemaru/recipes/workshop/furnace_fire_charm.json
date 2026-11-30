@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "accessory",
+  "mastery": 5,
+  "mastery_exp": 34,
+  "ingredients": [
+    {
+      "item": "amemaru:faded_lamp",
+      "count": 1
+    },
+    {
+      "item": "amemaru:ember_wing",
+      "count": 2
+    },
+    {
+      "item": "amemaru:scorch_ore",
+      "count": 1
+    },
+    {
+      "item": "amemaru:pedestal_cloth",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:furnace_fire_charm"
+  }
+}

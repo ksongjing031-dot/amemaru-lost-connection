@@ -91,6 +91,10 @@ public final class HeatService {
         FloorDef def = FloorDefs.floorAt(player.level(), player.position());
         FloorFeatures.Heat rules = def == null ? null : def.features().heat();
         double max = rules == null ? 100.0 : rules.max();
+        if (amount > 0.0) {
+            // 12月1日：熱に強いお守り（炎呑みの喉袋）は、たまる熱を減らす（冷えるのは変わらない）
+            amount *= 1.0 - jp.amemaru.lostconnection.equipment.GearEffects.heatResist(player);
+        }
         double after = Math.max(0.0, Math.min(max, heat(player) + amount));
         HEAT.put(player.getUUID(), after);
         apply(player, rules != null ? rules : DEFAULT);
@@ -262,6 +266,9 @@ public final class HeatService {
         double[] boost = ARENA_BOOST.get(def.number());
         double factor = boost != null && now <= boost[1] ? boost[0] : 1.0;
         double rate = rateAt(def, rules, player.position(), arena, factor);
+        if (rate > 0.0) {
+            rate *= 1.0 - jp.amemaru.lostconnection.equipment.GearEffects.heatResist(player);
+        }
         double before = heat(player);
         double after = Math.max(0.0, Math.min(rules.max(), before + rate * STEP / 20.0));
         if (after == before && before == 0.0) {

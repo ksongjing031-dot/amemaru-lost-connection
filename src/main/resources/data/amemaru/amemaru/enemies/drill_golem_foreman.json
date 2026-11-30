@@ -61,6 +61,10 @@
         "chance": 60.0
       },
       {
+        "item": "amemaru:foreman_pawl",
+        "chance": 5.0
+      },
+      {
         "item": "amemaru:crystal_fruit_crimson",
         "chance": 6.0
       }

@@ -2,8 +2,14 @@ package jp.amemaru.lostconnection.gametest;
 
 import com.mojang.authlib.GameProfile;
 import jp.amemaru.lostconnection.AmemaruMod;
+import jp.amemaru.lostconnection.accessory.AccessoryDef;
+import jp.amemaru.lostconnection.accessory.AccessoryDefs;
+import jp.amemaru.lostconnection.accessory.AccessoryRoller;
+import jp.amemaru.lostconnection.accessory.AccessoryRules;
+import jp.amemaru.lostconnection.accessory.AccessorySlot;
 import jp.amemaru.lostconnection.core.registry.ModBlocks;
 import jp.amemaru.lostconnection.core.registry.ModEntities;
+import jp.amemaru.lostconnection.core.registry.ModItems;
 import jp.amemaru.lostconnection.enemy.EnemyDef;
 import jp.amemaru.lostconnection.enemy.EnemyDefs;
 import jp.amemaru.lostconnection.enemy.boss.GrandBorer;
@@ -12,7 +18,12 @@ import jp.amemaru.lostconnection.enemy.mine.DrillGolem;
 import jp.amemaru.lostconnection.enemy.mine.FireBat;
 import jp.amemaru.lostconnection.enemy.mine.LavaLizard;
 import jp.amemaru.lostconnection.enemy.mine.MinerEcho;
+import jp.amemaru.lostconnection.equipment.GearEffects;
+import jp.amemaru.lostconnection.equipment.Rarity;
+import jp.amemaru.lostconnection.equipment.SpecialEffect;
 import jp.amemaru.lostconnection.guild.RecordDefs;
+import jp.amemaru.lostconnection.player.PlayerData;
+import jp.amemaru.lostconnection.player.PlayerDataCapability;
 import jp.amemaru.lostconnection.story.DialogueDefs;
 import jp.amemaru.lostconnection.story.StoryEventManager;
 import jp.amemaru.lostconnection.tower.FloorDef;
@@ -20,6 +31,8 @@ import jp.amemaru.lostconnection.tower.FloorDefs;
 import jp.amemaru.lostconnection.tower.FloorFeatures;
 import jp.amemaru.lostconnection.tower.mine.HeatService;
 import jp.amemaru.lostconnection.tower.mine.TrackService;
+import jp.amemaru.lostconnection.workshop.ModRecipes;
+import jp.amemaru.lostconnection.workshop.WorkshopRecipe;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -27,14 +40,20 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import net.minecraftforge.registries.ForgeRegistries;
+import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
+import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
@@ -44,7 +63,7 @@ import java.util.UUID;
 
 /**
  * 11階「灼熱の坑道」（11月30日。Phase 8 その10）：階の定義（熱・線路・封印）、熱の決まり（足の遅さ・冷える所・冷気の魔法）、
- * 線路の進み方（分かれ道ごとの行き先）、敵とボス（装甲板）、物語と素材。
+ * 線路の進み方（分かれ道ごとの行き先）、敵とボス（装甲板）、物語と素材。12月1日：11階のアクセサリーと、熱に強いお守り。
  */
 @GameTestHolder(AmemaruMod.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -333,7 +352,116 @@ public final class MineGameTests {
         helper.succeed();
     }
 
+    // ---------------------------------------------------------------- 11階のアクセサリー（12月1日）
+
+    /**
+     * 11階のアクセサリー：作る6つ（Phase 0-A 21章の第3章の一覧。第3世代・台座布を使う。歯車の留め具は留め具の枠）・
+     * 名のある魔物のレアのお守り2つ（5%）・選ぶ宝箱と奥の宝箱に11階の品。
+     */
+    @GameTest(template = EMPTY)
+    public static void floor11Accessories(GameTestHelper helper) {
+        int floor11 = 0;
+        for (Item item : ForgeRegistries.ITEMS.getValues()) {
+            AccessoryDef def = AccessoryDefs.get(item);
+            if (def != null && def.floor() == 11) {
+                floor11++;
+            }
+        }
+        check(helper, floor11 == 8, "11階のアクセサリーが8（作る6つ・レアのお守り2つ）ではありません：" + floor11);
+        AccessoryDef pawl = accessory("foreman_pawl");
+        check(helper, pawl != null && pawl.rarity() == Rarity.RARE && pawl.effects().stream()
+                        .anyMatch(e -> e.type() == SpecialEffect.Type.DAMAGE_REDUCTION && Math.abs(e.percent() - 4.0) < EPSILON),
+                "錆鉄の歯止めの効き目が「敵から受けるダメージ −4%」ではありません");
+        AccessoryDef throat = accessory("flame_throat_charm");
+        check(helper, throat != null && throat.rarity() == Rarity.RARE && throat.effects().stream()
+                        .anyMatch(e -> e.type() == SpecialEffect.Type.HEAT_RESIST && Math.abs(e.percent() - 30.0) < EPSILON),
+                "炎呑みの喉袋の効き目が「熱がたまりにくい 30%」ではありません");
+        String[][] named = {{"drill_golem_foreman", "foreman_pawl"}, {"fire_bat_elder", "flame_throat_charm"}};
+        for (String[] pair : named) {
+            EnemyDef def = EnemyDefs.get(AmemaruMod.id(pair[0]));
+            check(helper, def != null && def.rare().stream()
+                            .anyMatch(r -> r.item().getPath().equals(pair[1]) && Math.abs(r.chance() - 5.0) < EPSILON),
+                    pair[0] + "（名のある魔物）が、レアのお守り " + pair[1] + " を5%で落としません");
+        }
+        List<WorkshopRecipe> recipes = helper.getLevel().getServer().getRecipeManager().getAllRecipesFor(ModRecipes.WORKSHOP_TYPE.get());
+        String[] crafted = {"scorch_steel_battle_ring", "scorch_steel_wisdom_ring", "magma_core_necklace", "circuit_bracelet",
+                "furnace_fire_charm", "gear_clasp"};
+        for (String name : crafted) {
+            check(helper, recipes.stream().anyMatch(r -> r.getId().getPath().endsWith(name)), name + " のレシピがありません");
+            AccessoryDef def = accessory(name);
+            check(helper, def != null && def.floor() == 11 && def.generation() == 3 && def.rarity() == Rarity.UNCOMMON,
+                    name + " が、11階（第3世代）のアンコモンのアクセサリーではありません");
+        }
+        AccessoryDef clasp = accessory("gear_clasp");
+        check(helper, clasp != null && clasp.slot() == AccessorySlot.CLASP, "歯車の留め具が、留め具の枠のアクセサリーではありません");
+        // 選ぶ宝箱（道具箱）と奥の宝箱に入るのは、11階の品（前は10階の品だった）
+        for (String table : new String[]{"chests/floor11_choice_tools", "chests/floor11_deep"}) {
+            String text = resourceText(helper, AmemaruMod.id("loot_tables/" + table + ".json"));
+            check(helper, text.contains("amemaru:magma_core_necklace") && text.contains("amemaru:gear_clasp")
+                    && !text.contains("amemaru:memory_vial_necklace"), table + " に11階のアクセサリーが入っていません");
+        }
+        helper.succeed();
+    }
+
+    /** 炎呑みの喉袋（熱がたまりにくい 30%）：たまる熱が3割減る。冷えるのは変わらない。 */
+    @GameTest(template = EMPTY)
+    public static void heatResistCharm(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "heat_resist");
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        check(helper, data != null, "プレイヤーデータが付いていません");
+        ICuriosItemHandler handler = CuriosApi.getCuriosInventory(player).resolve().orElse(null);
+        check(helper, handler != null, "Curios の持ち物がありません");
+        ICurioStacksHandler charm = handler.getCurios().get(AccessorySlot.CHARM.curiosId());
+        check(helper, charm != null, "お守りの枠がありません");
+        AccessoryDef def = accessory("flame_throat_charm");
+        check(helper, def != null, "炎呑みの喉袋の定義がありません");
+        HeatService.freezeForTest(player, true);
+        try {
+            charm.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+            HeatService.clear(player);
+            check(helper, GearEffects.heatResist(player) < EPSILON, "何も付けていないのに、熱がたまりにくくなっています");
+            HeatService.addHeat(player, 40.0);
+            check(helper, Math.abs(HeatService.heat(player) - 40.0) < EPSILON, "熱40を足しても、熱が40になりません：" + HeatService.heat(player));
+            HeatService.clear(player);
+            ItemStack stack = new ItemStack(ModItems.MANIFEST.get("flame_throat_charm").get());
+            AccessoryRoller.roll(stack, def, AccessoryRules.current(), RandomSource.create(11L), false, null, 1);
+            charm.getStacks().setStackInSlot(0, stack);
+            double resist = GearEffects.heatResist(player);
+            check(helper, Math.abs(resist - 0.30) < EPSILON, "炎呑みの喉袋で、熱のたまり方が −30% になりません：" + resist);
+            HeatService.addHeat(player, 40.0);
+            check(helper, Math.abs(HeatService.heat(player) - 28.0) < EPSILON,
+                    "熱がたまりにくい 30% で、熱40が28になりません：" + HeatService.heat(player));
+            HeatService.addHeat(player, -10.0);
+            check(helper, Math.abs(HeatService.heat(player) - 18.0) < EPSILON, "熱がたまりにくくても、冷え方が変わっています：" + HeatService.heat(player));
+        } finally {
+            charm.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+            HeatService.freezeForTest(player, false);
+            HeatService.clear(player);
+        }
+        helper.succeed();
+    }
+
     // ---------------------------------------------------------------- 道具
+
+    private static AccessoryDef accessory(String name) {
+        Item item = ForgeRegistries.ITEMS.getValue(AmemaruMod.id(name));
+        return item == null ? null : AccessoryDefs.get(item);
+    }
+
+    private static String resourceText(GameTestHelper helper, ResourceLocation id) {
+        try {
+            java.util.Optional<net.minecraft.server.packs.resources.Resource> resource =
+                    helper.getLevel().getServer().getResourceManager().getResource(id);
+            if (resource.isEmpty()) {
+                return "";
+            }
+            try (java.io.InputStream in = resource.get().open()) {
+                return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            }
+        } catch (java.io.IOException e) {
+            return "";
+        }
+    }
 
     private static String dest(FloorFeatures.TrackLine line, Set<String> on) {
         FloorFeatures.TrackEnd end = TrackService.destination(line, on::contains);
