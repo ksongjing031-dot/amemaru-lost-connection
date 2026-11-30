@@ -1,0 +1,182 @@
+"""塔の13階（build_floor13.py が組み立てる設計データ）を確かめる（12月1日【補完】）。
+
+使い方: python3 tools/mapgen/check_floor13.py
+
+確かめること（ゲームに近い歩き方：1段は跳んで上がれる・2段は上がれない・下りは何段でも。柵・塀・板ガラス・鉄格子は越えられない。
+水には入らない。空中回廊のまん中の折れ目（2つ）は跳び越せるものとして、両はしの足場を数える）
+  1. はじめ：入口から、12の記録の欠片・再構成台・講義棟（黒板の石板）・研究員の寮（談話室の休み処・中継の灯）・中央広場・空中回廊
+     （西の宝箱・東の欠片）・記録保管庫（閲覧台・防衛の敵の出る所）・観測塔（らせん階段の上の展望の欠片）・警備詰所（警備統括機）・
+     飼育区画（融けあった失敗作）・白く欠けた区画の奥の宝箱と隠し部屋・管理棟・記録庫の前室（休み処・選ぶ宝箱）に届く。
+     大記録庫への階段と大記録庫へは行けない（記録庫の大扉）
+  2. 大扉が開く：大記録庫への階段（注意書きの石板）へ行ける。大記録庫へは行けない（封印）
+  3. 封印も開く：大記録庫のまん中の端末・三つの区画の認証台・ボスの出る所・出口の円・次の階への円へ行ける
+  4. 湧く所・守り手の出る所が、立てる所にある（日替わりの所も）
+"""
+import math
+import os
+import sys
+from collections import deque
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_floor13 as B  # noqa: E402
+
+PASSABLE = {"light", "spruce_sign", "spruce_wall_sign", "dark_oak_sign", "dark_oak_wall_sign", "rail", "cobweb", "white_carpet"}
+BLOCKED_SUFFIX = ("_wall", "_fence", "_pane", "_bed")
+BLOCKED = {"chain", "iron_bars", "end_rod", "lantern", "soul_lantern", "amemaru:tower_chest", "amemaru:floor_seal",
+           "amemaru:waypoint", "amemaru:travel_stone", "campfire", "soul_campfire", "lectern", "amethyst_cluster",
+           "pointed_dripstone", "lava", "water", "bell", "hopper", "anvil", "amemaru:forge_bellows", "amemaru:forge_anvil",
+           "cauldron", "iron_trapdoor", "barrel", "amemaru:record_fragment", "amemaru:reconstruction_terminal",
+           "white_wall_banner", "respawn_anchor", "chiseled_bookshelf", "lightning_rod", "sea_lantern_never"}
+
+
+def tables(f):
+    passable = np.zeros(len(f.states), dtype=bool)
+    standable = np.zeros(len(f.states), dtype=bool)
+    for i, st in enumerate(f.states):
+        if st is None or st[0] in PASSABLE or st[0].endswith("_candle"):
+            passable[i] = True
+        elif st[0] not in BLOCKED and not st[0].endswith(BLOCKED_SUFFIX):
+            standable[i] = True
+    return passable, standable
+
+
+def box_set(v, f, door, state):
+    x0, y0, z0, x1, y1, z1 = door["box"]
+    i = 0 if state is None else f.idx(state)
+    v[min(x0, x1):max(x0, x1) + 1, min(y0, y1):max(y0, y1) + 1, min(z0, z1):max(z0, z1) + 1] = i
+
+
+def volume(f, data, gate=False, seal=False):
+    v = f.v.copy()
+    if gate:
+        for g in data["archive"]["gates"]:
+            box_set(v, f, g["door"], None)
+    if seal:
+        for (x, y, z) in f.seal_cells:
+            v[x, y, z] = 0
+    # 空中回廊のまん中の折れ目（2マス。跳び越せる）：数えるときだけ、足場をつなぐ
+    for x in (402, 403):
+        for z in range(431, 434):
+            v[x, B.DECK, z] = f.idx(B.block("smooth_stone"))
+    return v
+
+
+def reach(f, v, start):
+    passable, standable = tables(f)
+    p = passable[v]
+    s = standable[v]
+    below = np.zeros_like(p)
+    below[:, 1:, :] = s[:, :-1, :]
+    head = np.zeros_like(p)
+    head[:, :-1, :] = p[:, 1:, :]
+    stand = p & head & below
+    sx, sy, sz = start
+    seen = np.zeros_like(stand)
+    if not stand[sx, sy, sz]:
+        raise SystemExit("入口に立てない：" + str(start))
+    seen[sx, sy, sz] = True
+    q = deque([(sx, sy, sz)])
+    H = B.HEIGHT
+    while q:
+        x, y, z = q.popleft()
+        for (dx, dz) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, nz = x + dx, z + dz
+            if not (0 <= nx < B.SIZE and 0 <= nz < B.SIZE):
+                continue
+            nxt = None
+            if stand[nx, y, nz]:
+                nxt = (nx, y, nz)
+            elif y + 2 < H and stand[nx, y + 1, nz] and p[x, y + 2, z]:
+                nxt = (nx, y + 1, nz)
+            elif p[nx, y, nz] and p[nx, y + 1, nz]:
+                yy = y - 1
+                while yy > 0 and p[nx, yy, nz] and not stand[nx, yy, nz]:
+                    yy -= 1
+                if stand[nx, yy, nz] and yy >= B.AF - 4:
+                    nxt = (nx, yy, nz)
+            if nxt is not None and not seen[nxt]:
+                seen[nxt] = True
+                q.append(nxt)
+    return seen
+
+
+def near(seen, pos, radius=2.2, dy=2):
+    x, y, z = (int(math.floor(c)) for c in pos)
+    r = int(math.ceil(radius))
+    return bool(seen[max(0, x - r):x + r + 1, max(0, y - dy):y + dy + 1, max(0, z - r):z + r + 1].any())
+
+
+def main():
+    f = B.build()
+    data = B.floor_json(f)
+    ex, ez = B.ENTRY
+    start = (ex, B.G + 1, ez - 8)
+    guardians = {g["id"]: g["pos"] for g in data["guardians"]}
+    waypoints = {w["id"]: w["pos"] for w in data["waypoints"]}
+    route = data["route"]
+    boss_tablet = [t for t in route["tablets"] if t["title"] == "大記録庫の注意書き"][0]["pos"]
+    arena = [B.ARENA[0], B.AF + 1, B.ARENA[1]]
+    problems = []
+
+    def expect(seen, label, pos, want=True, radius=2.2, dy=2):
+        got = near(seen, pos, radius, dy)
+        if got != want:
+            problems.append(("届かない" if want else "届いてしまう") + "：" + label + " " + str(pos))
+
+    # 1. はじめ
+    seen = reach(f, volume(f, data), start)
+    for gid, pos in guardians.items():
+        expect(seen, "守り手 " + gid, pos, dy=4)
+    for wid, pos in waypoints.items():
+        expect(seen, "中継の灯 " + wid, pos)
+    archive = data["archive"]
+    expect(seen, "再構成台", archive["terminal"])
+    for rec in archive["records"]:
+        for k, pos in enumerate(rec["fragments"]):
+            expect(seen, "記録の欠片 %s#%d" % (rec["id"], k), pos)
+    for rest in route["rest_spots"]:
+        expect(seen, "休み処 " + rest["id"], rest["pos"], radius=4)
+    for t in route["tablets"]:
+        if t["title"] != "大記録庫の注意書き":
+            expect(seen, "石板 " + t["title"], t["pos"])
+    expect(seen, "（まだ）大記録庫の注意書き", boss_tablet, want=False)
+    expect(seen, "防衛の閲覧台", route["defenses"][0]["altar"])
+    for sp in route["defenses"][0]["spawns"]:
+        expect(seen, "防衛の敵の出る所", sp)
+    for sp in route["chases"][0]["spots"]:
+        expect(seen, "追跡のログゴーストの出る所", sp)
+    expect(seen, "追跡の逃げこむ所", route["chases"][0]["den"])
+    for c in data["chests"]:
+        expect(seen, "宝箱 " + c["loot"] + " " + c.get("guardian", ""), c["pos"], dy=4)
+    expect(seen, "（まだ）大記録庫", arena, want=False)
+    for z in data["spawns"]:
+        expect(seen, "湧く所 " + z["id"], z["center"], radius=z["radius"] * 0.7, dy=4)
+        for day in z.get("daily", []):
+            if "center" in day:
+                expect(seen, "日替わりの湧く所 " + z["id"], day["center"], radius=z["radius"] * 0.7, dy=4)
+    # 2. 記録庫の大扉
+    seen = reach(f, volume(f, data, gate=True), start)
+    expect(seen, "大記録庫の注意書き", boss_tablet)
+    expect(seen, "（まだ）大記録庫", arena, want=False)
+    # 3. 封印
+    seen = reach(f, volume(f, data, gate=True, seal=True), start)
+    expect(seen, "大記録庫のまん中", arena)
+    marks = data["boss_marks"]
+    expect(seen, "端末", marks["console"][0], radius=4, dy=3)
+    for k, pos in enumerate(marks["keys"]):
+        expect(seen, "認証台 %d" % k, pos, radius=3, dy=3)
+    br = data["boss_room"]
+    expect(seen, "ボスの出る所", br["spawn"]["pos"])
+    expect(seen, "出口の円", br["exit"]["center"])
+    expect(seen, "次の階への円", br["next"]["center"])
+    if problems:
+        print("\n".join(problems))
+        print("問題", len(problems))
+        sys.exit(1)
+    print("13階：問題なし")
+
+
+if __name__ == "__main__":
+    main()

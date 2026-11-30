@@ -1,0 +1,1498 @@
+{
+  "_comment": "塔の13階「崩壊した研究都市」（tools/mapgen/build_floor13.py が書き出す。手で直すときは、スクリプトを直して作り直す）",
+  "floor": 13,
+  "chapter": 3,
+  "name": "崩壊した研究都市",
+  "chapter_title": "第3章　灼熱の深層",
+  "recommended_level": [
+    52,
+    59
+  ],
+  "origin": [
+    52840,
+    60,
+    -408
+  ],
+  "size": [
+    816,
+    128,
+    816
+  ],
+  "structure": "amemaru:map/floor13/",
+  "piece_size": 48,
+  "entrance": {
+    "pos": [
+      408.5,
+      41,
+      784.5
+    ],
+    "yaw": 180
+  },
+  "return_circle": {
+    "center": [
+      408.5,
+      41,
+      792.5
+    ],
+    "radius": 2.6
+  },
+  "boss_room": {
+    "boss": "amemaru:archivist",
+    "name": "大記録庫",
+    "spawn": {
+      "pos": [
+        408.5,
+        31,
+        73.5
+      ],
+      "yaw": 0
+    },
+    "arena": {
+      "center": [
+        408.5,
+        31,
+        88.5
+      ],
+      "radius": 57.0,
+      "y_min": 28,
+      "y_max": 70
+    },
+    "seal": [
+      [
+        398,
+        31,
+        146
+      ],
+      [
+        418,
+        38,
+        146
+      ]
+    ],
+    "start_radius": 46,
+    "respawn_seconds": 180,
+    "max_players": 6,
+    "hp_min_players": 2,
+    "hp_per_extra_player": 0.45,
+    "attack_per_extra_player": 0.05,
+    "pace_per_extra_player": 0.03,
+    "enrage_seconds": 1080,
+    "exit": {
+      "center": [
+        398.5,
+        33,
+        37.5
+      ],
+      "radius": 2.6
+    },
+    "next": {
+      "center": [
+        405.5,
+        33,
+        37.5
+      ],
+      "radius": 2.6
+    }
+  },
+  "pillars": [],
+  "pillars_done": "三つの錠が記録の色に光り、記録庫の大扉の光が、静かにほどけた……",
+  "spawns": [
+    {
+      "id": "ent_ghosts",
+      "enemy": "amemaru:log_ghost",
+      "center": [
+        408,
+        41,
+        744
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28
+    },
+    {
+      "id": "ave_wardens",
+      "enemy": "amemaru:warden",
+      "center": [
+        408,
+        41,
+        660
+      ],
+      "radius": 14,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 32
+    },
+    {
+      "id": "ave_orbs",
+      "enemy": "amemaru:observer_orb",
+      "center": [
+        408,
+        41,
+        600
+      ],
+      "radius": 12,
+      "max": 3,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32
+    },
+    {
+      "id": "lecture_ghosts_n",
+      "enemy": "amemaru:log_ghost",
+      "center": [
+        230,
+        41,
+        672
+      ],
+      "radius": 20,
+      "max": 4,
+      "respawn_seconds": 80,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 34,
+      "daily": [
+        {},
+        {
+          "center": [
+            190,
+            43,
+            700
+          ]
+        },
+        {
+          "center": [
+            270,
+            41,
+            670
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lecture_ghosts_s",
+      "enemy": "amemaru:log_ghost",
+      "center": [
+        200,
+        46,
+        740
+      ],
+      "radius": 16,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "lecture_chimera",
+      "enemy": "amemaru:failed_chimera",
+      "center": [
+        290,
+        43,
+        700
+      ],
+      "radius": 8,
+      "max": 1,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "dorm_ghosts",
+      "enemy": "amemaru:log_ghost",
+      "center": [
+        640,
+        41,
+        684
+      ],
+      "radius": 16,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "dorm_orbs",
+      "enemy": "amemaru:observer_orb",
+      "center": [
+        520,
+        41,
+        640
+      ],
+      "radius": 8,
+      "max": 1,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 26
+    },
+    {
+      "id": "plaza_wardens",
+      "enemy": "amemaru:warden",
+      "center": [
+        340,
+        41,
+        490
+      ],
+      "radius": 16,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 34
+    },
+    {
+      "id": "plaza_orbs",
+      "enemy": "amemaru:observer_orb",
+      "center": [
+        470,
+        41,
+        470
+      ],
+      "radius": 18,
+      "max": 4,
+      "respawn_seconds": 80,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 36,
+      "daily": [
+        {},
+        {
+          "center": [
+            350,
+            41,
+            450
+          ]
+        },
+        {
+          "center": [
+            470,
+            41,
+            540
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plaza_ghosts",
+      "enemy": "amemaru:log_ghost",
+      "center": [
+        408,
+        41,
+        450
+      ],
+      "radius": 14,
+      "max": 2,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "stacks_orbs",
+      "enemy": "amemaru:observer_orb",
+      "center": [
+        150,
+        41,
+        440
+      ],
+      "radius": 22,
+      "max": 4,
+      "respawn_seconds": 80,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 36,
+      "daily": [
+        {},
+        {
+          "center": [
+            240,
+            41,
+            440
+          ]
+        },
+        {
+          "center": [
+            100,
+            41,
+            530
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stacks_ghosts",
+      "enemy": "amemaru:log_ghost",
+      "center": [
+        220,
+        41,
+        530
+      ],
+      "radius": 18,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32
+    },
+    {
+      "id": "stacks_wardens",
+      "enemy": "amemaru:warden",
+      "center": [
+        100,
+        41,
+        470
+      ],
+      "radius": 12,
+      "max": 2,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "obs_orbs",
+      "enemy": "amemaru:observer_orb",
+      "center": [
+        620,
+        41,
+        470
+      ],
+      "radius": 20,
+      "max": 4,
+      "respawn_seconds": 80,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 36
+    },
+    {
+      "id": "obs_wardens",
+      "enemy": "amemaru:warden",
+      "center": [
+        740,
+        41,
+        530
+      ],
+      "radius": 12,
+      "max": 2,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "obs_deck_orbs",
+      "enemy": "amemaru:observer_orb",
+      "center": [
+        700,
+        65,
+        484
+      ],
+      "radius": 4,
+      "max": 2,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 24
+    },
+    {
+      "id": "sec_wardens_e",
+      "enemy": "amemaru:warden",
+      "center": [
+        220,
+        41,
+        260
+      ],
+      "radius": 22,
+      "max": 4,
+      "respawn_seconds": 90,
+      "group": [
+        2,
+        2
+      ],
+      "activation": 36,
+      "daily": [
+        {},
+        {
+          "center": [
+            200,
+            41,
+            320
+          ]
+        },
+        {
+          "center": [
+            240,
+            41,
+            230
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec_wardens_s",
+      "enemy": "amemaru:warden",
+      "center": [
+        130,
+        41,
+        330
+      ],
+      "radius": 18,
+      "max": 3,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 34
+    },
+    {
+      "id": "sec_orbs",
+      "enemy": "amemaru:observer_orb",
+      "center": [
+        180,
+        41,
+        290
+      ],
+      "radius": 14,
+      "max": 2,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "lab_chimeras_w",
+      "enemy": "amemaru:failed_chimera",
+      "center": [
+        610,
+        41,
+        260
+      ],
+      "radius": 18,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 34,
+      "daily": [
+        {},
+        {
+          "center": [
+            640,
+            41,
+            230
+          ]
+        },
+        {
+          "center": [
+            590,
+            41,
+            330
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab_chimeras_e",
+      "enemy": "amemaru:failed_chimera",
+      "center": [
+        720,
+        41,
+        340
+      ],
+      "radius": 16,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 34
+    },
+    {
+      "id": "lab_chimeras_path",
+      "enemy": "amemaru:failed_chimera",
+      "center": [
+        696,
+        41,
+        292
+      ],
+      "radius": 4,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        2,
+        2
+      ],
+      "activation": 28
+    },
+    {
+      "id": "lab_ghosts",
+      "enemy": "amemaru:log_ghost",
+      "center": [
+        600,
+        41,
+        330
+      ],
+      "radius": 12,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "white_chimeras",
+      "enemy": "amemaru:failed_chimera",
+      "center": [
+        120,
+        41,
+        100
+      ],
+      "radius": 24,
+      "max": 4,
+      "respawn_seconds": 80,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 40,
+      "daily": [
+        {},
+        {
+          "center": [
+            200,
+            41,
+            160
+          ]
+        },
+        {
+          "center": [
+            80,
+            41,
+            150
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "white_ghosts",
+      "enemy": "amemaru:log_ghost",
+      "center": [
+        200,
+        41,
+        140
+      ],
+      "radius": 22,
+      "max": 4,
+      "respawn_seconds": 80,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 38
+    },
+    {
+      "id": "white_wardens",
+      "enemy": "amemaru:warden",
+      "center": [
+        180,
+        41,
+        80
+      ],
+      "radius": 16,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        2,
+        2
+      ],
+      "activation": 36
+    },
+    {
+      "id": "admin_wardens",
+      "enemy": "amemaru:warden",
+      "center": [
+        640,
+        41,
+        120
+      ],
+      "radius": 18,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 34
+    },
+    {
+      "id": "admin_orbs",
+      "enemy": "amemaru:observer_orb",
+      "center": [
+        740,
+        41,
+        140
+      ],
+      "radius": 16,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32
+    },
+    {
+      "id": "admin_ghosts",
+      "enemy": "amemaru:log_ghost",
+      "center": [
+        700,
+        41,
+        100
+      ],
+      "radius": 12,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "front_orbs",
+      "enemy": "amemaru:observer_orb",
+      "center": [
+        450,
+        41,
+        280
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    }
+  ],
+  "guardians": [
+    {
+      "id": "fused",
+      "enemy": "amemaru:failed_chimera",
+      "variant": "amemaru:fused_chimera",
+      "pos": [
+        752.5,
+        41,
+        240.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 30,
+      "pillar": -1
+    },
+    {
+      "id": "supervisor",
+      "enemy": "amemaru:warden",
+      "variant": "amemaru:warden_supervisor",
+      "pos": [
+        108.5,
+        41,
+        240.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 28,
+      "pillar": -1
+    }
+  ],
+  "chests": [
+    {
+      "pos": [
+        470,
+        41,
+        404
+      ],
+      "loot": "amemaru:chests/floor13_choice_medicine",
+      "choice": "front"
+    },
+    {
+      "pos": [
+        470,
+        41,
+        398
+      ],
+      "loot": "amemaru:chests/floor13_choice_tools",
+      "choice": "front"
+    },
+    {
+      "pos": [
+        786,
+        41,
+        180
+      ],
+      "loot": "amemaru:chests/floor13_city"
+    },
+    {
+      "pos": [
+        26,
+        41,
+        120
+      ],
+      "loot": "amemaru:chests/floor13_deep"
+    },
+    {
+      "pos": [
+        240,
+        41,
+        66
+      ],
+      "loot": "amemaru:chests/floor13_deep"
+    },
+    {
+      "pos": [
+        786,
+        41,
+        212
+      ],
+      "loot": "amemaru:chests/floor13_city",
+      "guardian": "fused"
+    },
+    {
+      "pos": [
+        556,
+        41,
+        366
+      ],
+      "loot": "amemaru:chests/floor13_city"
+    },
+    {
+      "pos": [
+        74,
+        41,
+        214
+      ],
+      "loot": "amemaru:chests/floor13_city",
+      "guardian": "supervisor"
+    },
+    {
+      "pos": [
+        264,
+        41,
+        366
+      ],
+      "loot": "amemaru:chests/floor13_city"
+    },
+    {
+      "pos": [
+        766,
+        41,
+        404
+      ],
+      "loot": "amemaru:chests/floor13_city"
+    },
+    {
+      "pos": [
+        64,
+        41,
+        404
+      ],
+      "loot": "amemaru:chests/floor13_city"
+    },
+    {
+      "pos": [
+        310,
+        57,
+        432
+      ],
+      "loot": "amemaru:chests/floor13_city"
+    },
+    {
+      "pos": [
+        300,
+        41,
+        556
+      ],
+      "loot": "amemaru:chests/floor13_city"
+    },
+    {
+      "pos": [
+        614,
+        41,
+        700
+      ],
+      "loot": "amemaru:chests/floor13_city"
+    },
+    {
+      "pos": [
+        230,
+        41,
+        760
+      ],
+      "loot": "amemaru:chests/floor13_city"
+    },
+    {
+      "pos": [
+        397,
+        41,
+        790
+      ],
+      "loot": "amemaru:chests/floor13_city"
+    }
+  ],
+  "environment": {
+    "fog": [
+      28,
+      170
+    ],
+    "fog_color": "#1A2234"
+  },
+  "abyss_y": 24,
+  "waypoints": [
+    {
+      "id": "front",
+      "name": "記録庫の前室の灯",
+      "pos": [
+        360,
+        41,
+        396
+      ],
+      "arrive": {
+        "pos": [
+          360.5,
+          41,
+          398.5
+        ],
+        "yaw": 0
+      }
+    },
+    {
+      "id": "dorm",
+      "name": "研究員の寮の灯",
+      "pos": [
+        600,
+        41,
+        750
+      ],
+      "arrive": {
+        "pos": [
+          600.5,
+          41,
+          752.5
+        ],
+        "yaw": 0
+      }
+    }
+  ],
+  "travel_stone": [
+    400,
+    41,
+    786
+  ],
+  "seal_requires": "archive+guardians",
+  "archive": {
+    "terminal": [
+      408,
+      41,
+      490
+    ],
+    "records": [
+      {
+        "id": "plan",
+        "name": "全域同期計画・概要書",
+        "color": "#7EC8FF",
+        "title": "全域同期計画・概要書",
+        "text": "すべての人の心を、完全につなげる。誤解も、争いも、孤独も、この世界から消える。これを「全域同期計画」と名づける。\n接続研究院は、この計画を、文明の次の一歩として進める。必要なのは、すべての糸を、ひとつの回路に重ねることだけだ。",
+        "fragments": [
+          [
+            236,
+            42,
+            651
+          ],
+          [
+            653,
+            42,
+            615
+          ],
+          [
+            70,
+            41,
+            520
+          ],
+          [
+            403,
+            42,
+            532
+          ]
+        ],
+        "story": "plan"
+      },
+      {
+        "id": "admin",
+        "name": "管理者開発記録",
+        "color": "#FFD27A",
+        "title": "管理者開発記録",
+        "text": "接続暦640年、零位管理者 NULL（ヌル）、起動。リンク・コアとともに、世界のコネクションを管理する。\n役割は三つ。人々の生活を守ること。争いを防ぐこと。均衡を保つこと。……この先は、起動に立ち会った者の番号だけが続く。",
+        "fragments": [
+          [
+            226,
+            42,
+            214
+          ],
+          [
+            152,
+            41,
+            121
+          ],
+          [
+            744,
+            42,
+            80
+          ],
+          [
+            270,
+            41,
+            410
+          ]
+        ],
+        "story": "admin"
+      },
+      {
+        "id": "ring",
+        "name": "観測の記録",
+        "color": "#C9A8FF",
+        "title": "観測の記録",
+        "text": "観測環。……この記録には、その名前しか残っていない。何を観測するための環なのか、どこにあるのかを書いた頁は、すべて切り取られている。",
+        "fragments": [
+          [
+            700,
+            65,
+            463
+          ],
+          [
+            456,
+            57,
+            432
+          ],
+          [
+            600,
+            41,
+            362
+          ],
+          [
+            580,
+            41,
+            534
+          ]
+        ],
+        "story": "ring"
+      }
+    ],
+    "gates": [
+      {
+        "id": "vault",
+        "name": "記録庫の大扉",
+        "door": {
+          "box": [
+            398,
+            41,
+            238,
+            418,
+            50,
+            238
+          ],
+          "block": "minecraft:light_blue_stained_glass"
+        },
+        "needs": [
+          "plan",
+          "admin",
+          "ring"
+        ]
+      }
+    ]
+  },
+  "relics": [],
+  "boss_marks": {
+    "center": [
+      [
+        408,
+        31,
+        88
+      ]
+    ],
+    "console": [
+      [
+        408,
+        31,
+        88
+      ]
+    ],
+    "keys": [
+      [
+        370,
+        32,
+        70
+      ],
+      [
+        446,
+        32,
+        70
+      ],
+      [
+        408,
+        32,
+        126
+      ]
+    ]
+  },
+  "story_zones": [
+    {
+      "id": "arena",
+      "box": [
+        352,
+        30,
+        32,
+        464,
+        60,
+        144
+      ]
+    },
+    {
+      "id": "front",
+      "box": [
+        330,
+        40,
+        238,
+        486,
+        58,
+        412
+      ]
+    },
+    {
+      "id": "admin",
+      "box": [
+        560,
+        40,
+        60,
+        790,
+        54,
+        188
+      ]
+    },
+    {
+      "id": "white",
+      "box": [
+        40,
+        40,
+        60,
+        250,
+        60,
+        188
+      ]
+    },
+    {
+      "id": "lab",
+      "box": [
+        550,
+        40,
+        200,
+        790,
+        54,
+        370
+      ]
+    },
+    {
+      "id": "security",
+      "box": [
+        60,
+        40,
+        200,
+        270,
+        54,
+        370
+      ]
+    },
+    {
+      "id": "observatory",
+      "box": [
+        540,
+        40,
+        400,
+        770,
+        74,
+        560
+      ]
+    },
+    {
+      "id": "stacks",
+      "box": [
+        60,
+        40,
+        400,
+        280,
+        54,
+        560
+      ]
+    },
+    {
+      "id": "skyway",
+      "box": [
+        300,
+        55,
+        426,
+        516,
+        64,
+        446
+      ]
+    },
+    {
+      "id": "plaza",
+      "box": [
+        296,
+        40,
+        420,
+        520,
+        70,
+        561
+      ]
+    },
+    {
+      "id": "dorm",
+      "box": [
+        486,
+        40,
+        600,
+        690,
+        52,
+        770
+      ]
+    },
+    {
+      "id": "lecture",
+      "box": [
+        150,
+        40,
+        636,
+        310,
+        60,
+        752
+      ]
+    },
+    {
+      "id": "avenue",
+      "box": [
+        384,
+        40,
+        562,
+        432,
+        66,
+        725
+      ]
+    },
+    {
+      "id": "enter",
+      "box": [
+        344,
+        40,
+        726,
+        472,
+        60,
+        800
+      ]
+    }
+  ],
+  "route": {
+    "rest_spots": [
+      {
+        "id": "dorm",
+        "name": "研究員の寮の談話室",
+        "pos": [
+          586,
+          41,
+          728
+        ],
+        "radius": 8.0
+      },
+      {
+        "id": "front",
+        "name": "記録庫の前室",
+        "pos": [
+          372,
+          41,
+          396
+        ],
+        "radius": 6.0
+      }
+    ],
+    "tablets": [
+      {
+        "pos": [
+          420,
+          41,
+          744
+        ],
+        "title": "都市の案内板",
+        "text": "接続研究院へ、ようこそ。都市の記録は、大記録庫に収められている。……古い掲示の下に、新しい走り書き。「記録は砕けて、都市じゅうに散った。欠片を拾い、中央広場の再構成台へ持っていけ。三つの記録がそろえば、記録庫の大扉が開く」\n欠片は、誰が拾っても、みんなの分になる。手分けして集めよ"
+      },
+      {
+        "pos": [
+          420,
+          41,
+          502
+        ],
+        "title": "再構成台",
+        "text": "再構成台。欠片がそろった記録を、ここで読める形に戻す。台に手をかざせ（右クリック）。\n概要書の欠片は、南の講義棟と寮・広場・西の保管庫に。管理者の記録の欠片は、北西の詰所と白く欠けた所・北東の管理棟・保管庫の東に。観測の記録の欠片は、東の観測塔の上と下・空中回廊・北東の飼育区画に"
+      },
+      {
+        "pos": [
+          296,
+          41,
+          646
+        ],
+        "title": "講義棟の黒板",
+        "text": "黒板の走り書き。「全員の心を、完全につなげる。誤解も、争いも、孤独もなくなる」。その下に、別の人の字で、小さく書き足してある。「でも、痛みは？」。答えは書かれていない"
+      },
+      {
+        "pos": [
+          620,
+          41,
+          530
+        ],
+        "title": "観測塔の帳面",
+        "text": "観測の帳面。毎晩、同じ空の同じ所を測った数が並ぶ。最後の頁だけ、字が乱れている。「観測環の調整、本日も延期。研究院の全員が、別の計画に駆り出されている」……"
+      },
+      {
+        "pos": [
+          600,
+          41,
+          120
+        ],
+        "title": "管理棟の掲示",
+        "text": "管理棟の掲示。「管理者の起動の日程。立ち会う者は、記録の番号を控えておくこと」。掲示の端に、誰かの落書き。小さな丸の中に、斜めの線。"
+      },
+      {
+        "pos": [
+          446,
+          41,
+          396
+        ],
+        "title": "記録庫の大扉の銘",
+        "text": "記録庫の大扉の銘。「ここに、都市のすべての記録を収める。不要な記録は、管理機が削除する」。\n扉の上の三つの錠は、三つの記録に応える。記録を再構成すれば、錠は光る"
+      },
+      {
+        "pos": [
+          400,
+          41,
+          226
+        ],
+        "title": "大記録庫の注意書き",
+        "text": "大記録庫の注意書き。記録管理機アーキビストは、侵入者を「不要な記録」として削除しようとする。削除の光に照らされた者は、仲間のそばに立て。ひとりでいると、削除が重くなる。\n管理機が区画を封じたら、三つの区画の認証台に鍵が出る。三つの鍵を、まん中の端末へ。鍵がそろうと、管理機は止まる（鍵を運ぶ者は、足が遅い。守れ）。全削除の秒読みが始まったら、急げ"
+      }
+    ],
+    "chases": [
+      {
+        "id": "copy_ghost",
+        "name": "記録の写しを抱えたログゴースト",
+        "enemy": "amemaru:log_ghost",
+        "variant": "amemaru:log_ghost_carrier",
+        "spots": [
+          [
+            300,
+            41,
+            700
+          ],
+          [
+            250,
+            41,
+            650
+          ],
+          [
+            290,
+            41,
+            764
+          ]
+        ],
+        "den": [
+          236,
+          41,
+          764
+        ],
+        "activation": 40,
+        "notice": 12,
+        "respawn_seconds": 240,
+        "exp": 240,
+        "items": [
+          {
+            "item": "amemaru:research_paper",
+            "count": 3
+          },
+          {
+            "item": "amemaru:archive_core_shard",
+            "count": 1
+          }
+        ],
+        "escaped": "%sは、控え室の暗がりへ溶けて消えた……",
+        "caught": "%sに追いついた！ 抱えていた写しは、まだ読める"
+      }
+    ],
+    "defenses": [
+      {
+        "id": "stacks_guard",
+        "name": "記録保管庫の守り",
+        "altar": [
+          170,
+          41,
+          480
+        ],
+        "radius": 26,
+        "reach": 7,
+        "seconds": 60,
+        "hp": 100,
+        "wear": 2.5,
+        "cooldown_seconds": 30,
+        "waves": [
+          {
+            "at": 0,
+            "enemy": "amemaru:failed_chimera",
+            "count": 2
+          },
+          {
+            "at": 10,
+            "enemy": "amemaru:observer_orb",
+            "count": 2
+          },
+          {
+            "at": 20,
+            "enemy": "amemaru:failed_chimera",
+            "count": 2
+          },
+          {
+            "at": 30,
+            "enemy": "amemaru:log_ghost",
+            "count": 3
+          },
+          {
+            "at": 40,
+            "enemy": "amemaru:failed_chimera",
+            "count": 2
+          }
+        ],
+        "spawns": [
+          [
+            70,
+            41,
+            410
+          ],
+          [
+            270,
+            41,
+            550
+          ],
+          [
+            70,
+            41,
+            550
+          ],
+          [
+            270,
+            41,
+            420
+          ]
+        ],
+        "exp": 320,
+        "items": [
+          {
+            "item": "amemaru:research_paper",
+            "count": 2
+          },
+          {
+            "item": "amemaru:lens_shard",
+            "count": 2
+          }
+        ],
+        "start": "記録保管庫を守れ！ %s秒、失敗作に閲覧台の記録を食べさせるな",
+        "done": "%sを守りきった！ 閲覧台の記録が、静かに光を取り戻した",
+        "failed": "%sの記録が、白く食い荒らされてしまった……"
+      }
+    ],
+    "scatter": {
+      "guardian": "fused",
+      "enemy": "amemaru:failed_chimera",
+      "seconds": 600,
+      "message": "融けあった失敗作が倒れると、檻の失敗作たちは、白い区画の奥へ散っていった……"
+    }
+  }
+}
