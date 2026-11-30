@@ -618,7 +618,9 @@ def princess_room(f):
     for x in range(x0 + 3, x0 + 7):
         f.put(x, G + 1, z0, block("birch_planks"))
         f.put(x, G + 2, z0, block("flower_pot") if x % 2 else candle(2))
-    f.put(x1 - 1, G + 1, z0 + 1, block("lectern", facing="south", has_book=False, powered=False))
+    # 侍従の手記（覚え書きの石。どの階も、読める石板は彫りの石＝chiseled_stone_bricks。となりに書見台）
+    f.put(x1 - 1, G + 1, z0 + 1, block("chiseled_stone_bricks"))
+    f.put(x1 - 2, G + 1, z0 + 1, block("lectern", facing="south", has_book=False, powered=False))
     f.route["notes"] = (x1 - 1, G + 1, z0 + 1)
     a = chest(f, x0 + 4, G + 1, z1 - 1, "north")
     b = chest(f, x0 + 12, G + 1, z1 - 1, "north")
@@ -968,7 +970,7 @@ def forecourt(f):
     for (bx, bz) in ((x0 + 6, 136), (x0 + 14, 144)):
         f.put(bx, G + 1, bz, slab("birch"))
     # 女王の碑（石板。ボスの手がかり）
-    f.put(x1 - 10, G + 1, 140, block("chiseled_quartz_block"))
+    f.put(x1 - 10, G + 1, 140, block("chiseled_stone_bricks"))
     f.put(x1 - 10, G + 2, 140, block("quartz_pillar", axis="y"))
     f.route["tablet"] = (x1 - 10, G + 1, 140)
     sign(f, x1 - 10, G + 1, 143, 0, ["女王の碑", "", "近づくと読める", ""])

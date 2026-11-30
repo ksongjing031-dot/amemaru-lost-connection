@@ -122,7 +122,9 @@ jobs:
     name: クライアントで起動を確かめる
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    # 11月30日：写真が9階までで約85分、そのあとのクライアントの自動テストで90分を超えた（#56・#57）。10階を建てて写真を足すので、
+    # 写真とテストの段を150分、ジョブを165分にした
+    timeout-minutes: 165
     steps:
       # 11月26日：録った音を確かめるスクリプト（tools/ci）だけを取り出す
       - name: 確かめのスクリプトを取り出す
@@ -172,7 +174,7 @@ jobs:
           echo "ALSOFT_DRIVERS=wave" >> "$GITHUB_ENV"
 
       - name: クライアントを起動し、ワールドに入って出る（画面写真も撮る）
-        timeout-minutes: 90
+        timeout-minutes: 150
         uses: headlesshq/mc-runtime-test@5.0.0
         with:
           mc: 1.20.1

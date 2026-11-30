@@ -1330,7 +1330,8 @@ public final class FloorRealPlayGameTests {
         java.util.List<Double> startY = new java.util.ArrayList<>();
         seq.thenExecute(() -> {
             BlockPos fire = def.world(route.restSpots().get(0).pos());
-            check(helper, tower.getBlockState(fire).is(net.minecraft.world.level.block.Blocks.CAMPFIRE), "道標のたき火がありません " + fire);
+            // 11月30日（10階）：10階の休み処は、青い魂のたき火（侍従の詰所・前庭のたき火）
+            check(helper, tower.getBlockState(fire).is(net.minecraft.tags.BlockTags.CAMPFIRES), "道標のたき火がありません " + fire);
             for (FloorDef.Tablet tablet : route.tablets()) {
                 BlockPos pos = def.world(tablet.pos());
                 check(helper, tower.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.CHISELED_STONE_BRICKS),
