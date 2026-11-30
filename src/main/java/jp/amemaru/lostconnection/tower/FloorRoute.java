@@ -33,16 +33,19 @@ import java.util.Random;
  *       祭壇が持ちこたえると、まわりの人にごほうび</li>
  *   <li>{@code fragments}：散らばったかけら（11月30日。4階の「欠けた壁画」から）。近づくと拾い（人ごと）、すべてそろえて額の前に立つと、
  *       全文が読めて古代記録に残る。追跡のできごとの {@code fragment} で、捕まえたときに渡すかけらもある</li>
+ *   <li>{@code alarms}：警報の区画（11月30日。5階の「監視の大眼に見つかると警報」から）。区画の中で監視眼に見つかると、警報が鳴って
+ *       敵が駆けつける（回避の区画）</li>
  * </ul>
  */
 public record FloorRoute(double hideInGrass, List<RestSpot> restSpots, List<FloorDef.Tablet> tablets, List<Rescue> rescues,
-                         List<Chase> chases, List<Timed> timed, List<Defense> defenses, @javax.annotation.Nullable Fragments fragments) {
+                         List<Chase> chases, List<Timed> timed, List<Defense> defenses, @javax.annotation.Nullable Fragments fragments,
+                         List<Alarm> alarms) {
     /** 休み処：打たれてから、この秒で戦いの外の回復が始まる（ふつうは config の outOfCombatSeconds＝8秒）。 */
     public static final int REST_QUIET_SECONDS = 3;
     /** 休み処：戦いの外の回復の倍率。 */
     public static final double REST_REGEN = 2.0;
 
-    public static final FloorRoute NONE = new FloorRoute(1.0, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), null);
+    public static final FloorRoute NONE = new FloorRoute(1.0, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), null, List.of());
 
     /** 休み処。 */
     public record RestSpot(String id, String name, BlockPos pos, double radius) {
@@ -112,9 +115,18 @@ public record FloorRoute(double hideInGrass, List<RestSpot> restSpots, List<Floo
     public record Piece(@javax.annotation.Nullable BlockPos pos, String text) {
     }
 
+    /**
+     * 警報の区画（11月30日。5階【提案】）。{@code box} の中にいる人が、{@code by} の敵（敵の定義のID。空ならどの監視眼でも）に見て
+     * 見つけられると、警報が鳴り、見つかった人にいちばん近い {@code points} か所の {@code spawns} に {@code enemy} が {@code count} 体ずつ
+     * 駆けつけて、その人を狙う。同じ区画は {@code cooldown_seconds} 秒に1度だけ。{@code text} は知らせのことば（%s は見つかった人）。
+     */
+    public record Alarm(String id, String name, AABB box, ResourceLocation enemy, int count, List<BlockPos> spawns, int cooldownSeconds,
+                        List<ResourceLocation> by, int points, String text) {
+    }
+
     public boolean active() {
         return hideInGrass < 1.0 || !restSpots.isEmpty() || !tablets.isEmpty() || !rescues.isEmpty() || !chases.isEmpty()
-                || !timed.isEmpty() || !defenses.isEmpty() || fragments != null;
+                || !timed.isEmpty() || !defenses.isEmpty() || fragments != null || !alarms.isEmpty();
     }
 
     /** 進行日で選ぶ（同じ日・同じ階・同じ名前なら、いつでも誰にも同じ）。{@code size} が 0 なら 0。 */
@@ -241,8 +253,32 @@ public record FloorRoute(double hideInGrass, List<RestSpot> restSpots, List<Floo
                 throw new DefinitionException("追跡のできごと " + chase.id() + " の「fragment」が、場所のないかけらを指していません");
             }
         }
+        List<Alarm> alarms = new ArrayList<>();
+        JsonArray alarmArray = Json.optionalArray(json, "alarms");
+        for (int i = 0; i < alarmArray.size(); i++) {
+            JsonObject a = Json.asObject(alarmArray.get(i), "alarms");
+            List<BlockPos> points = new ArrayList<>();
+            JsonArray pointArray = Json.array(a, "spawns");
+            for (int k = 0; k < pointArray.size(); k++) {
+                points.add(FloorDef.blockPos(pointArray.get(k).getAsJsonArray(), "alarms.spawns"));
+            }
+            if (points.isEmpty()) {
+                throw new DefinitionException("「alarms.spawns」が空です（駆けつける敵の出る所を1つ以上）");
+            }
+            List<ResourceLocation> by = new ArrayList<>();
+            JsonArray byArray = Json.optionalArray(a, "by");
+            for (int k = 0; k < byArray.size(); k++) {
+                by.add(ResourceLocation.tryParse(byArray.get(k).getAsString()));
+            }
+            if (by.contains(null)) {
+                throw new DefinitionException("「alarms.by」に読めない敵のIDがあります");
+            }
+            alarms.add(new Alarm(Json.string(a, "id"), Json.string(a, "name"), box(Json.array(a, "box"), "alarms.box"), Json.id(a, "enemy"),
+                    Json.optionalInt(a, "count", 1, 1, 8), List.copyOf(points), Json.optionalInt(a, "cooldown_seconds", 90, 5, 3600),
+                    List.copyOf(by), Json.optionalInt(a, "points", 2, 1, 16), Json.optionalString(a, "text", "")));
+        }
         return new FloorRoute(hide, List.copyOf(rests), List.copyOf(tablets), List.copyOf(rescues), List.copyOf(chases),
-                List.copyOf(timed), List.copyOf(defenses), fragments);
+                List.copyOf(timed), List.copyOf(defenses), fragments, List.copyOf(alarms));
     }
 
     private static List<BlockPos> spots(JsonObject json, String name) {

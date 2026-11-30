@@ -307,6 +307,7 @@ public final class RouteService {
         RUNS.clear();
         DEFENSES.clear();
         FRAME_TOLD.clear();
+        ALARM_READY.clear();
     }
 
     // ================================================================ かけら（11月30日。4階の「欠けた壁画」から）
@@ -403,6 +404,77 @@ public final class RouteService {
             player.displayClientMessage(Component.translatable("message.amemaru.route.fragment_missing", fragments.title(), found, total)
                     .withStyle(ChatFormatting.GRAY), true);
         }
+    }
+
+    // ================================================================ 警報の区画（11月30日。5階から）
+
+    /** 警報の区画の、次に鳴らせる時（階:名前 → ゲームの時）。 */
+    private static final Map<String, Long> ALARM_READY = new HashMap<>();
+
+    /**
+     * 監視眼に人が見つかった（{@link jp.amemaru.lostconnection.enemy.altar.Watcher#spot}。見て見つけたときだけ）。その人が警報の区画の
+     * 中で、見つけた目が区画の {@code by} の敵なら、警報を鳴らし、人にいちばん近い出る所から敵を駆けつけさせる。鳴らした区画の数を返す
+     * （自動テストからも。{@code by} を見ないときは {@code watcher} を null に）。
+     */
+    public static int onSpotted(ServerLevel level, ServerPlayer player, @Nullable AmemaruMob watcher) {
+        FloorDef def = FloorDefs.floorAt(level, player.position());
+        if (def == null) {
+            return 0;
+        }
+        int rang = 0;
+        long now = level.getGameTime();
+        for (FloorRoute.Alarm alarm : def.features().route().alarms()) {
+            if (!FloorFeatures.inside(alarm.box(), player.position(), def.originVec())) {
+                continue;
+            }
+            if (watcher != null && !alarm.by().isEmpty() && (watcher.def() == null || !alarm.by().contains(watcher.def().id()))) {
+                continue;
+            }
+            String key = key(def, alarm.id());
+            if (now < ALARM_READY.getOrDefault(key, Long.MIN_VALUE)) {
+                continue;
+            }
+            ALARM_READY.put(key, now + alarm.cooldownSeconds() * 20L);
+            EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(alarm.enemy());
+            // 見つかった人に近い出る所から（区画が広いので、遠くの出る所からは来ない）
+            List<BlockPos> points = new ArrayList<>(alarm.spawns());
+            Vec3 at = player.position();
+            points.sort(java.util.Comparator.comparingDouble(p -> def.world(p).distToCenterSqr(at)));
+            for (BlockPos local : points.subList(0, Math.min(alarm.points(), points.size()))) {
+                BlockPos spot = def.world(local);
+                for (int k = 0; k < alarm.count() && type != null; k++) {
+                    Entity entity = type.create(level);
+                    if (!(entity instanceof AmemaruMob mob)) {
+                        if (entity != null) {
+                            entity.discard();
+                        }
+                        continue;
+                    }
+                    mob.moveTo(spot.getX() + 0.5 + k * 0.8, spot.getY(), spot.getZ() + 0.5, level.random.nextFloat() * 360.0F, 0.0F);
+                    mob.setHome(spot);
+                    mob.setTransient(true);
+                    level.addFreshEntity(mob);
+                    mob.addThreat(player, 2.0);
+                    level.sendParticles(ParticleTypes.POOF, spot.getX() + 0.5, spot.getY() + 1.0, spot.getZ() + 0.5, 12, 0.4, 0.6, 0.4, 0.02);
+                }
+            }
+            Vec3 center = def.originVec().add(alarm.box().getCenter());
+            Component text = alarm.text().isEmpty()
+                    ? Component.translatable("message.amemaru.route.alarm", alarm.name(), player.getDisplayName())
+                    : Component.literal(alarm.text().replace("%s", player.getGameProfile().getName()));
+            for (ServerPlayer p : playersNear(level, center, 96.0)) {
+                p.sendSystemMessage(text.copy().withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+            }
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 2.0F, 1.4F);
+            AmemaruMod.LOGGER.info("[amemaru] Route alarm {} on floor {} rang for {}", alarm.id(), def.number(), player.getGameProfile().getName());
+            rang++;
+        }
+        return rang;
+    }
+
+    /** 自動テスト：警報の区画の、次に鳴らせる時を忘れる。 */
+    public static void resetAlarms() {
+        ALARM_READY.clear();
     }
 
     // ================================================================ 防衛のできごと（11月30日。4階から）

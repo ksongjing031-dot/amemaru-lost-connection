@@ -2,6 +2,7 @@ package jp.amemaru.lostconnection.enemy.altar;
 
 import jp.amemaru.lostconnection.core.registry.ModEntities;
 import jp.amemaru.lostconnection.enemy.AmemaruMob;
+import jp.amemaru.lostconnection.enemy.EnemyCombat;
 import jp.amemaru.lostconnection.enemy.EnemyDef;
 import jp.amemaru.lostconnection.enemy.ai.ChargeGoal;
 import jp.amemaru.lostconnection.enemy.ai.EnemyMeleeGoal;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -31,12 +33,20 @@ import java.util.UUID;
  *       後ろか横から攻める（はじめて弾かれた人に、手がかりを出す）</li>
  *   <li>盾打ち（bash。前の扇。押し返す）と、槍の突進（charge。短い一直線）</li>
  *   <li>防衛隊長（名のある魔物）：大きく、盾がさらに硬い。HPが半分を下回ると一度、防衛兵を {@code behavior.call} 体呼ぶ</li>
+ *   <li>11月30日（ゲーム体験改善の5階の中ボス【提案】）：技 {@code formation}（隊列の号令）があると、盾を地に打ちつける予兆の輪のあと、
+ *       輪（{@code range}）の中の人を打つ。{@code link} ブロックのうちに仲間がいる人は {@code linked_taken} 倍しか受けない
+ *       （寄りそえば耐えられる＝ボスの「接続判定」を先に学ぶ）。まわりにひとりしかいないときは、だれも寄りそえないので、全員を寄りそったと数える</li>
  * </ul>
  */
 public class Sentinel extends AmemaruMob {
     private static final Set<UUID> TOLD = new HashSet<>();
+    private static final net.minecraft.core.particles.DustParticleOptions LINKED =
+            new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.4F, 1.0F, 0.6F), 1.0F);
     private int lastClang;
     private boolean called;
+    /** 11月30日：隊列の号令の予兆の残り（tick。-1 なら号令していない）と、次に号令できる時。 */
+    private int formationLeft = -1;
+    private int formationReady = 100;
 
     public Sentinel(EntityType<? extends Sentinel> type, Level level) {
         super(type, level);
@@ -119,5 +129,136 @@ public class Sentinel extends AmemaruMob {
     /** 自動テスト用：呼んだか。 */
     public boolean testCalled() {
         return called;
+    }
+
+    // ---------------------------------------------------------------- 11月30日：隊列の号令（5階の中ボス）
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level() instanceof ServerLevel level && isAlive()) {
+            tickFormation(level);
+        }
+    }
+
+    @Nullable
+    private EnemyDef.Skill formation() {
+        EnemyDef def = def();
+        return def == null ? null : def.skills().get("formation");
+    }
+
+    /** 号令の予兆の最中か。 */
+    public boolean ordering() {
+        return formationLeft >= 0;
+    }
+
+    private void tickFormation(ServerLevel level) {
+        EnemyDef.Skill skill = formation();
+        if (skill == null) {
+            return;
+        }
+        if (formationLeft >= 0) {
+            getNavigation().stop();
+            if (formationLeft % 5 == 0) {
+                drawLinks(level, skill);
+            }
+            if (--formationLeft <= 0) {
+                formationLeft = -1;
+                release(level, skill);
+            }
+            return;
+        }
+        net.minecraft.world.entity.LivingEntity target = getTarget();
+        if (target == null || isBusy() || isReturning() || tickCount < formationReady || distanceTo(target) > skill.range()) {
+            return;
+        }
+        startFormation(level, skill);
+    }
+
+    private void startFormation(ServerLevel level, EnemyDef.Skill skill) {
+        formationLeft = Math.max(10, skill.windupTicks());
+        formationReady = tickCount + formationLeft + skill.cooldownTicks();
+        setBusy(formationLeft + 10);
+        setTelegraph(TELEGRAPH_CIRCLE, formationLeft, getYRot(), (float) skill.range());
+        playAction("skill_call");
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 1.4F, 1.8F);
+        for (ServerPlayer player : near(level, skill.range() + 8.0)) {
+            player.displayClientMessage(Component.translatable("message.amemaru.sentinel.formation").withStyle(ChatFormatting.GOLD), true);
+        }
+    }
+
+    /** 予兆の間：寄りそっている人どうしを、緑の線で結ぶ。 */
+    private void drawLinks(ServerLevel level, EnemyDef.Skill skill) {
+        double link = skill.param("link", 6.0);
+        List<ServerPlayer> players = near(level, skill.range() + 8.0);
+        for (int i = 0; i < players.size(); i++) {
+            for (int k = i + 1; k < players.size(); k++) {
+                ServerPlayer a = players.get(i);
+                ServerPlayer b = players.get(k);
+                if (a.distanceTo(b) > link) {
+                    continue;
+                }
+                net.minecraft.world.phys.Vec3 from = a.position().add(0.0, 1.0, 0.0);
+                net.minecraft.world.phys.Vec3 to = b.position().add(0.0, 1.0, 0.0);
+                int steps = Math.max(2, (int) Math.ceil(from.distanceTo(to) / 0.6));
+                for (int s = 0; s <= steps; s++) {
+                    net.minecraft.world.phys.Vec3 at = from.lerp(to, s / (double) steps);
+                    level.sendParticles(LINKED, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+                }
+            }
+        }
+    }
+
+    /** 号令の衝撃：輪の中の人を打つ。寄りそっている人は、少ししか受けない。 */
+    private void release(ServerLevel level, EnemyDef.Skill skill) {
+        double link = skill.param("link", 6.0);
+        double linkedTaken = skill.param("linked_taken", 0.3);
+        List<ServerPlayer> around = near(level, skill.range() + 24.0);
+        boolean alone = around.size() <= 1;
+        List<net.minecraft.world.phys.Vec3> others = new java.util.ArrayList<>();
+        for (ServerPlayer p : around) {
+            others.add(p.position());
+        }
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 1.0F, 1.4F);
+        for (int i = 0; i < 24; i++) {
+            double a = Math.PI * 2.0 * i / 24.0;
+            level.sendParticles(ParticleTypes.CLOUD, getX() + Math.cos(a) * skill.range(), getY() + 0.3, getZ() + Math.sin(a) * skill.range(),
+                    2, 0.2, 0.1, 0.2, 0.02);
+        }
+        for (ServerPlayer player : near(level, skill.range())) {
+            boolean linked = alone || linked(player.position(), others, link);
+            EnemyCombat.strike(this, player, skill.power() * (linked ? linkedTaken : 1.0), null);
+            player.displayClientMessage(Component.translatable(linked ? "message.amemaru.sentinel.formation_linked"
+                    : "message.amemaru.sentinel.formation_alone").withStyle(linked ? ChatFormatting.GREEN : ChatFormatting.RED), true);
+        }
+    }
+
+    /** {@code me} の {@code range} ブロックのうちに、ほかの人（{@code others}。自分の場所を含んでもよい）がいるか。 */
+    public static boolean linked(net.minecraft.world.phys.Vec3 me, List<net.minecraft.world.phys.Vec3> others, double range) {
+        for (net.minecraft.world.phys.Vec3 other : others) {
+            double d = other.distanceTo(me);
+            if (d > 1.0E-3 && d <= range) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private List<ServerPlayer> near(ServerLevel level, double range) {
+        List<ServerPlayer> list = new java.util.ArrayList<>();
+        for (ServerPlayer player : level.players()) {
+            if (player.isAlive() && !player.isSpectator() && !player.isCreative() && player.distanceTo(this) <= range) {
+                list.add(player);
+            }
+        }
+        return list;
+    }
+
+    /** 自動テスト用：すぐに号令を始める（狙う相手がいなくても）。 */
+    public void testStartFormation() {
+        EnemyDef.Skill skill = formation();
+        if (skill != null && level() instanceof ServerLevel level) {
+            startFormation(level, skill);
+        }
     }
 }

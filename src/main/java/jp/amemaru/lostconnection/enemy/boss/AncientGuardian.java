@@ -65,6 +65,11 @@ import java.util.UUID;
  *       倒れる前に「……登録外の、接続波形……」とつぶやく（確定の前触れ）</li>
  *   <li>警戒：戦いが始まったときの階の警戒（監視眼に見つかった数）1つにつき、攻撃 +10%（{@link AltarService}）</li>
  *   <li>初めて倒されたとき、倒したパーティで結び台に一番長く乗っていた人に「第七の門鍵」（Phase 0-A 23章のユニーク）</li>
+ *   <li>11月30日（ゲーム体験改善の5階【提案】）：結び台に役目。北と南（並びの 0・2 番）は「盾の台」（乗っている人は守られ、結界の間の
+ *       光線はこの台の人を狙う）、東と西（1・3 番）は「癒しの台」（乗っている人がいると、結び台の全員が癒える）</li>
+ *   <li>11月30日：第3段階は、接続判定と「対の判定」（{@code skills.pairs}）を交互に。近い人どうしで2人ずつ組になり、組の友が
+ *       {@code range} の中にいて、ほかの組の人が {@code apart} より近くにいなければ無事（2人から。ひとりのときは接続判定のまま）</li>
+ *   <li>11月30日：接続判定・切断判定・対の判定の予兆の間、人と人を線で結ぶ（緑：寄りそっている・赤：近すぎる・組ごとの色）</li>
  * </ul>
  */
 public class AncientGuardian extends AmemaruBoss {
@@ -73,7 +78,7 @@ public class AncientGuardian extends AmemaruBoss {
     public static final String PILLARS = "barrier_pillars";
     public static final ResourceLocation GATE_KEY = AmemaruMod.id("seventh_gate_key");
     /** 管理者のコマンドで出させられる技（{@code /amemaru admin boss skill 5 <技>}）。 */
-    public static final List<String> SKILLS = List.of("sweep", "beam", "slam", "barrier", "judge", "gather", "sever");
+    public static final List<String> SKILLS = List.of("sweep", "beam", "slam", "barrier", "judge", "gather", "sever", "pairs");
 
     private static final EntityDataAccessor<Boolean> DATA_BARRIER = SynchedEntityData.defineId(AncientGuardian.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_KNEEL = SynchedEntityData.defineId(AncientGuardian.class, EntityDataSerializers.BOOLEAN);
@@ -81,7 +86,7 @@ public class AncientGuardian extends AmemaruBoss {
     private static final DustParticleOptions LINKED = new DustParticleOptions(new Vector3f(0.4F, 1.0F, 0.6F), 1.0F);
     private static final DustParticleOptions ALONE = new DustParticleOptions(new Vector3f(1.0F, 0.3F, 0.25F), 1.0F);
 
-    private enum Action { NONE, SWEEP, BEAM, SLAM, JUDGE, GATHER, KNEEL, RECOVER, SEVER }
+    private enum Action { NONE, SWEEP, BEAM, SLAM, JUDGE, GATHER, KNEEL, RECOVER, SEVER, PAIRS }
 
     /** 切断判定の輪（白：離れている・赤：近すぎる）。11月25日 */
     private static final DustParticleOptions SEVER_APART = new DustParticleOptions(new Vector3f(0.95F, 0.97F, 1.0F), 2.0F);
@@ -109,6 +114,14 @@ public class AncientGuardian extends AmemaruBoss {
     private int judgeCooldown = -1;
     /** 切断判定（11月25日。第1・第2段階）の、次に出すまで */
     private int severCooldown = -1;
+    /** 11月30日：第3段階で、次の判定を「対の判定」にするか（接続判定と交互）。 */
+    private boolean pairsNext;
+    /** 11月30日：対の判定の組（人 → 組の番号）。 */
+    private final Map<UUID, Integer> pairGroups = new java.util.HashMap<>();
+    /** 対の判定の組の色（白・金・青・紅）。 */
+    private static final DustParticleOptions[] PAIR_DUST = {
+            new DustParticleOptions(new Vector3f(1.0F, 1.0F, 1.0F), 1.4F), new DustParticleOptions(new Vector3f(0.95F, 0.78F, 0.3F), 1.4F),
+            new DustParticleOptions(new Vector3f(0.4F, 0.7F, 1.0F), 1.4F), new DustParticleOptions(new Vector3f(1.0F, 0.45F, 0.4F), 1.4F)};
     private int vulnerable;
     private boolean allowDeath;
     private final Map<UUID, Integer> daisTicks = new HashMap<>();
@@ -254,6 +267,8 @@ public class AncientGuardian extends AmemaruBoss {
             // 濁った記録核
             level.sendParticles(ParticleTypes.WHITE_ASH, getX(), getY() + getBbHeight() * 0.62, getZ(), 12, 0.6, 0.5, 0.6, 0.02);
             setStatus("sever", (timer + 19) / 20);
+            // 11月30日：近すぎる人どうしを、赤い線で結ぶ（切断の距離が見えるように）
+            drawLinks(level, players, range, SEVER_CLOSE, null);
         }
         if (--timer > 0) {
             return;
@@ -411,6 +426,7 @@ public class AncientGuardian extends AmemaruBoss {
             case SLAM -> tickSlam(level);
             case JUDGE -> tickJudge(level);
             case SEVER -> tickSever(level);
+            case PAIRS -> tickPairs(level);
             case GATHER -> tickGather(level);
             case KNEEL -> tickKneel(level);
             case RECOVER -> {
@@ -476,7 +492,14 @@ public class AncientGuardian extends AmemaruBoss {
             return;
         }
         if (phase() >= 3 && judgeCooldown == 0 && players.size() >= 1) {
-            startJudge(level, players);
+            // 11月30日：接続判定と「対の判定」を交互に（対の判定は2人から。ひとりのときは接続判定のまま）
+            if (pairsNext && (players.size() >= 2 || jp.amemaru.lostconnection.tower.SoloTest.on())) {
+                pairsNext = false;
+                startPairs(level, players);
+            } else {
+                pairsNext = true;
+                startJudge(level, players);
+            }
             return;
         }
         // 切断判定：第1・第2段階で、2人以上のとき（11月25日）。11月26日：ひとり確認モードでは、ひとりでも
@@ -508,7 +531,7 @@ public class AncientGuardian extends AmemaruBoss {
         getNavigation().stop();
         switch (options.get(random.nextInt(options.size()))) {
             case SWEEP -> startSweep(level, top);
-            case BEAM -> startBeam(level, players.get(random.nextInt(players.size())));
+            case BEAM -> startBeam(level, beamTarget(level, players));
             case SLAM -> startSlam(level, top);
             default -> {
             }
@@ -774,6 +797,9 @@ public class AncientGuardian extends AmemaruBoss {
                 }
             }
         }
+        if (tickCount % 20 == 0) {
+            daisRoles(level, players);
+        }
         if (barrierHold >= hold) {
             breakBarrier(level, true);
             return;
@@ -833,6 +859,242 @@ public class AncientGuardian extends AmemaruBoss {
         summoned.clear();
     }
 
+    // ---------------------------------------------------------------- 11月30日：結び台の役割
+
+    /**
+     * 結び台の役割（11月30日のご指示：ゲーム体験改善の5階「結び台に役割をつける」【提案】）。並びの 0・2 番は「盾の台」
+     * （乗っている人の受けるダメージを {@code skills.barrier.guard_protect}% 減らす。結界の間の直線の光線は、盾の台の人を狙う）、
+     * 1・3 番は「癒しの台」（乗っている人がいると、結び台の全員が毎秒、最大HPの {@code skills.barrier.heal_share} 回復する）。
+     */
+    public static boolean guardDais(int index) {
+        return index % 2 == 0;
+    }
+
+    /** その人が乗っている結び台の番号（乗っていなければ -1）。 */
+    public int daisOf(ServerPlayer player) {
+        List<BlockPos> daises = marks(DAISES);
+        for (int i = 0; i < daises.size(); i++) {
+            if (onDais(player, daises.get(i))) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static boolean onDais(ServerPlayer player, BlockPos pos) {
+        Vec3 c = Vec3.atBottomCenterOf(pos);
+        double dx = player.getX() - c.x;
+        double dz = player.getZ() - c.z;
+        return dx * dx + dz * dz <= 1.5 * 1.5 && Math.abs(player.getY() - (c.y + 0.2)) < 1.6;
+    }
+
+    /** 結び台の役割を、毎秒あてる。 */
+    private void daisRoles(ServerLevel level, List<ServerPlayer> players) {
+        EnemyDef.Skill barrier = barrierSkill();
+        List<ServerPlayer> standing = new ArrayList<>();
+        boolean healing = false;
+        long now = level.getGameTime();
+        for (ServerPlayer player : players) {
+            int dais = daisOf(player);
+            if (dais < 0) {
+                continue;
+            }
+            standing.add(player);
+            if (guardDais(dais)) {
+                jp.amemaru.lostconnection.job.SkillExecutor.applyBuff(player, jp.amemaru.lostconnection.job.def.BuffKind.PROTECT, 30,
+                        barrier.param("guard_protect", 50.0), now, this);
+                level.sendParticles(ParticleTypes.ENCHANTED_HIT, player.getX(), player.getY() + 1.0, player.getZ(), 6, 0.4, 0.5, 0.4, 0.05);
+            } else {
+                healing = true;
+            }
+        }
+        if (healing) {
+            double share = barrier.param("heal_share", 0.02);
+            for (ServerPlayer player : standing) {
+                jp.amemaru.lostconnection.player.PlayerData data = jp.amemaru.lostconnection.player.PlayerDataCapability.get(player).orElse(null);
+                if (data != null && data.isStatsReady()) {
+                    jp.amemaru.lostconnection.job.HealService.heal(player, data, data.getStats().maxHp() * share);
+                    level.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.2, player.getZ(), 4, 0.4, 0.4, 0.4, 0.0);
+                }
+            }
+        }
+        if (!standing.isEmpty()) {
+            tipOnce("dais_roles");
+        }
+    }
+
+    /** 直線の光線の的（結界の間は、盾の台に乗っている人。いなければ、だれか）。 */
+    private ServerPlayer beamTarget(ServerLevel level, List<ServerPlayer> players) {
+        if (barrier()) {
+            for (ServerPlayer player : players) {
+                int dais = daisOf(player);
+                if (dais >= 0 && guardDais(dais)) {
+                    return player;
+                }
+            }
+        }
+        return players.get(random.nextInt(players.size()));
+    }
+
+    // ---------------------------------------------------------------- 11月30日：対の判定（第3段階。接続判定と交互）
+
+    private EnemyDef.Skill pairsSkill() {
+        return skill("pairs", 2.2, 5.0, 14.0, 6.0);
+    }
+
+    /**
+     * 対の判定（11月30日のご指示：ゲーム体験改善の5階「2人ずつ3組に分かれる段階」【提案】）。近い人どうしで2人ずつ組になり（人数が
+     * 奇数なら、最後の人は近い組に入る）、組ごとの色の線で結ばれる。予兆（{@code windup} 秒）の終わりに、組の仲間が {@code range}
+     * ブロックの中にいない人、または、ほかの組の人が {@code apart} ブロックより近い人に {@code power}。6人なら3組、4人なら2組。
+     */
+    private void startPairs(ServerLevel level, List<ServerPlayer> players) {
+        EnemyDef.Skill pairs = pairsSkill();
+        action = Action.PAIRS;
+        timer = Math.max(40, pairs.windupTicks());
+        setBusy(timer + 10);
+        playAction("skill_judge");
+        setCast("pairs", timer);
+        line("boss.amemaru.ancient_guardian.line.pairs");
+        tipOnce("pairs");
+        pairGroups.clear();
+        pairGroups.putAll(makePairs(players));
+        for (ServerPlayer player : players) {
+            Integer group = pairGroups.get(player.getUUID());
+            List<String> mates = new ArrayList<>();
+            for (ServerPlayer other : players) {
+                if (other != player && group != null && group.equals(pairGroups.get(other.getUUID()))) {
+                    mates.add(other.getGameProfile().getName());
+                }
+            }
+            player.displayClientMessage(Component.translatable("boss.amemaru.ancient_guardian.pairs_you",
+                    mates.isEmpty() ? "-" : String.join("・", mates)).withStyle(ChatFormatting.GOLD), true);
+        }
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 2.0F, 1.0F);
+    }
+
+    /** 組を作る（自動テストからも）：近い人どうしで2人ずつ。残った1人は、いちばん近い人の組に入る。 */
+    public static Map<UUID, Integer> makePairs(List<ServerPlayer> players) {
+        Map<UUID, Integer> groups = new java.util.LinkedHashMap<>();
+        List<ServerPlayer> left = new ArrayList<>(players);
+        int next = 0;
+        while (left.size() >= 2) {
+            ServerPlayer a = left.remove(0);
+            ServerPlayer best = null;
+            for (ServerPlayer b : left) {
+                if (best == null || b.distanceToSqr(a) < best.distanceToSqr(a)) {
+                    best = b;
+                }
+            }
+            left.remove(best);
+            groups.put(a.getUUID(), next);
+            groups.put(best.getUUID(), next);
+            next++;
+        }
+        if (!left.isEmpty()) {
+            ServerPlayer last = left.get(0);
+            ServerPlayer near = null;
+            for (ServerPlayer p : players) {
+                if (p != last && (near == null || p.distanceToSqr(last) < near.distanceToSqr(last))) {
+                    near = p;
+                }
+            }
+            groups.put(last.getUUID(), near == null ? next : groups.get(near.getUUID()));
+        }
+        return groups;
+    }
+
+    /** 対の判定で、その人が無事か（組の仲間が range の中にいて、ほかの組の人が apart より近くにいない）。自動テストからも。 */
+    public static boolean pairSafe(ServerPlayer player, List<ServerPlayer> players, Map<UUID, Integer> groups, double range, double apart) {
+        Integer group = groups.get(player.getUUID());
+        boolean mate = false;
+        for (ServerPlayer other : players) {
+            if (other == player || !other.isAlive() || BossRoom.isDown(other)) {
+                continue;
+            }
+            double d = other.distanceTo(player);
+            if (group != null && group.equals(groups.get(other.getUUID()))) {
+                mate |= d <= range;
+            } else if (d < apart) {
+                return false;
+            }
+        }
+        return mate || group == null;
+    }
+
+    private void tickPairs(ServerLevel level) {
+        EnemyDef.Skill pairs = pairsSkill();
+        double range = pairs.range();
+        double apart = pairs.param("apart", 4.0);
+        List<ServerPlayer> players = targets(level);
+        if (timer % 4 == 0) {
+            // 組の仲間を組の色の線で、近すぎるほかの組の人を赤い線で結ぶ
+            for (int i = 0; i < players.size(); i++) {
+                for (int j = i + 1; j < players.size(); j++) {
+                    ServerPlayer a = players.get(i);
+                    ServerPlayer b = players.get(j);
+                    Integer ga = pairGroups.get(a.getUUID());
+                    Integer gb = pairGroups.get(b.getUUID());
+                    if (ga != null && ga.equals(gb)) {
+                        drawLine(level, a, b, a.distanceTo(b) <= range ? PAIR_DUST[ga % PAIR_DUST.length] : ALONE);
+                    } else if (a.distanceTo(b) < apart) {
+                        drawLine(level, a, b, SEVER_CLOSE);
+                    }
+                }
+            }
+            setStatus("pairs", (timer + 19) / 20);
+        }
+        if (--timer > 0) {
+            return;
+        }
+        boolean judged = players.size() >= 2 || jp.amemaru.lostconnection.tower.SoloTest.on();
+        for (ServerPlayer player : players) {
+            // ひとり確認モードでひとりのときは、練習用の人形を組の友に数える（接続判定と同じ）
+            boolean standIn = players.size() == 1
+                    && jp.amemaru.lostconnection.tower.SoloTest.standIns(level, player.position(), range, 3.0) > 0;
+            if (!judged || standIn || pairSafe(player, players, pairGroups, range, apart)) {
+                player.displayClientMessage(Component.translatable("boss.amemaru.ancient_guardian.pairs_safe").withStyle(ChatFormatting.AQUA), true);
+            } else {
+                EnemyCombat.strike(this, player, pairs.power(), null);
+                level.sendParticles(ParticleTypes.FLASH, player.getX(), player.getY() + 1.0, player.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+                player.displayClientMessage(Component.translatable("boss.amemaru.ancient_guardian.pairs_hit").withStyle(ChatFormatting.RED), true);
+            }
+        }
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 1.5F, 1.0F);
+        setStatus("", 0);
+        pairGroups.clear();
+        judgeCooldown = cooldown(pairs);
+        action = Action.RECOVER;
+        timer = 16;
+    }
+
+    /** 人どうしを、点の線で結ぶ（{@code range} より近い組だけ）。 */
+    private void drawLinks(ServerLevel level, List<ServerPlayer> players, double range, DustParticleOptions dust,
+                           @javax.annotation.Nullable DustParticleOptions far) {
+        for (int i = 0; i < players.size(); i++) {
+            for (int j = i + 1; j < players.size(); j++) {
+                ServerPlayer a = players.get(i);
+                ServerPlayer b = players.get(j);
+                double d = a.distanceTo(b);
+                if (d <= range) {
+                    drawLine(level, a, b, dust);
+                } else if (far != null && d <= range * 2.0) {
+                    drawLine(level, a, b, far);
+                }
+            }
+        }
+    }
+
+    private static void drawLine(ServerLevel level, ServerPlayer a, ServerPlayer b, DustParticleOptions dust) {
+        Vec3 from = a.position().add(0.0, 1.0, 0.0);
+        Vec3 to = b.position().add(0.0, 1.0, 0.0);
+        double length = from.distanceTo(to);
+        int steps = Math.max(2, (int) Math.ceil(length / 0.6));
+        for (int k = 0; k <= steps; k++) {
+            Vec3 at = from.add(to.subtract(from).scale(k / (double) steps));
+            level.sendParticles(dust, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+        }
+    }
+
     // ---------------------------------------------------------------- 接続判定
 
     private void startJudge(ServerLevel level, List<ServerPlayer> players) {
@@ -860,6 +1122,8 @@ public class AncientGuardian extends AmemaruBoss {
                 }
             }
             setStatus("judge", (timer + 19) / 20);
+            // 11月30日：つながっている人どうしを、緑の線で結ぶ（接続の距離が見えるように）
+            drawLinks(level, players, range, LINKED, null);
         }
         if (--timer > 0) {
             return;
@@ -995,6 +1259,7 @@ public class AncientGuardian extends AmemaruBoss {
             }
             case "judge" -> startJudge(level, players);
             case "sever" -> startSever(level);
+            case "pairs" -> startPairs(level, players);
             case "gather" -> startGather(level);
             default -> {
                 return false;
