@@ -78,6 +78,8 @@ def effect_text(effect):
         return "ロスト耐性 +%s%%（ロスト状態の時間が短くなる）" % fmt(effect["percent"])
     if kind == "ally_power":
         return "%sブロック以内の味方1人ごとに、与えるダメージ +%s%%（5人まで）" % (fmt(effect["threshold"]), fmt(effect["percent"]))
+    if kind == "heat_resist":
+        return "熱がたまりにくい（熱のたまり方 −%s%%。冷えるのは変わらない）" % fmt(effect["percent"])
     raise ValueError(kind)
 
 
@@ -293,6 +295,37 @@ ACCESSORIES = [
      [{"type": "heal_on_hit", "chance": 15, "percent": 5}],
      "大食らいの腹の底に沈んでいた、白く丸い石。食べた記憶を、少しずつ力に変えてきた。打つたびに、ほんの少し傷がふさがる。"
      "10階の名のある魔物が落とす。"),
+    # 11階「灼熱の坑道」（12月1日）：Phase 0-A 21章の第3章の一覧（確定）「灼鋼の闘環／智環・溶岩核の首飾り・回路の腕輪・
+    # 炉火のお守り・歯車の留め具」。歯車の留め具は、第3章（11日目）から開く6つ目の枠「留め具」の、はじめての品。中身は【補完】。
+    # 素材は tools/datagen/build_floor11_data.py（灼鋼の原石・掘削の刃先・溶岩の鱗・火の粉の翼膜・消えかけの坑夫の灯・爆ぜ石の
+    # かけら・溶岩の核）。第2章からの品なので、防具職人の「台座布」を1つ使う。熟練度は第3章の上限（8）の手前の5。
+    # レアのお守りは、錆鉄の掘削長（地鳴り）と炎呑みの大コウモリ（炎の息）が落とす
+    ("scorch_steel_battle_ring", "灼鋼の闘環", "ring", ["attack"], 11, "uncommon", False,
+     ing(("scorch_ore", 3), ("drill_tip", 2), ("magma_core", 1), ("pedestal_cloth", 1)), 5, 34, [],
+     "灼鋼の原石を溶岩の熱で打ち延ばした、太い指輪。拳を握ると、輪の割れ目の赤い筋が、ひと呼吸だけ明るくなる。"),
+    ("scorch_steel_wisdom_ring", "灼鋼の智環", "ring", ["magic"], 11, "uncommon", False,
+     ing(("scorch_ore", 3), ("faded_lamp", 1), ("magma_core", 1), ("pedestal_cloth", 1)), 5, 34, [],
+     "灼鋼の細い輪に、溶岩の核のかけらを一粒はめた指輪。魔力を通すと、核の奥で小さな炎が、文字のように揺れる。"),
+    ("magma_core_necklace", "溶岩核の首飾り", "necklace", None, 11, "uncommon", True,
+     ing(("magma_core", 1), ("scorch_ore", 2), ("lava_scale", 1), ("pedestal_cloth", 1)), 5, 34, [],
+     "灼鋼の細い籠に溶岩の核を閉じこめ、煤色の紐で下げた首飾り。胸に当てると、坑道の底の熱が、鼓動のように伝わってくる。"),
+    ("circuit_bracelet", "回路の腕輪", "bracelet", None, 11, "uncommon", True,
+     ing(("scorch_ore", 2), ("drill_tip", 2), ("blast_stone", 1), ("pedestal_cloth", 1)), 5, 34, [],
+     "掘削ゴーレムの胸の回路を写した、灼鋼の腕輪。青い線は、どこへもつながっていない。それでも、ときどき指先がしびれる。"),
+    ("furnace_fire_charm", "炉火のお守り", "charm", None, 11, "uncommon", True,
+     ing(("faded_lamp", 1), ("ember_wing", 2), ("scorch_ore", 1), ("pedestal_cloth", 1)), 5, 34, [],
+     "真鍮の小さな炉の形のお守り。中の火種は、坑夫の消えかけの灯から分けてもらった。腰で揺れるたびに、帰り道を照らす気がする。"),
+    ("gear_clasp", "歯車の留め具", "clasp", None, 11, "uncommon", True,
+     ing(("scorch_ore", 2), ("drill_tip", 2), ("echo_fragment", 1), ("pedestal_cloth", 1)), 5, 34, [],
+     "掘削機の歯車を削り出した、真鍮の留め具。胸と肩の上で、マントや帯を留める。止まったはずの歯車が、ときどき一目盛りだけ進む。"),
+    ("foreman_pawl", "錆鉄の歯止め", "charm", None, 11, "rare", False, None, 0, 0,
+     [{"type": "damage_reduction", "percent": 4}],
+     "錆鉄の掘削長の胸の歯車にかかっていた、錆びた歯止め。どんなに揺れても、逆には回らない。持つ者を、押し返す力から守る。"
+     "11階の名のある魔物が落とす。"),
+    ("flame_throat_charm", "炎呑みの喉袋", "charm", None, 11, "rare", False, None, 0, 0,
+     [{"type": "heat_resist", "percent": 30}],
+     "炎呑みの大コウモリが、溶岩の川の熱を呑みこんでいた喉の袋。中はいつもぬるい。持つ者の体に、熱がたまりにくくなる。"
+     "11階の名のある魔物が落とす。"),
 ]
 
 # 1階の品（Phase 3 からある）：階の印と、効き目の説明だけ足す
@@ -392,6 +425,8 @@ def main():
             write_json(path, out)
         if "effects" in data:
             lang["item.amemaru." + aid + ".effect"] = "・".join(effect_text(e) for e in data["effects"])
+    # 12月1日：特殊効果 heat_resist の説明文の1行（SpecialEffect.describe() が使う。11階のレアのお守り「炎呑みの喉袋」）
+    lang["effect.amemaru.heat_resist"] = "熱がたまりにくい（熱のたまり方 −%s%%。冷えるのは変わらない）"
     write_json(manifest_path, manifest)
     add_lang(lang)
     print("素材", len(MATERIALS), "アクセサリー", len(ACCESSORIES))

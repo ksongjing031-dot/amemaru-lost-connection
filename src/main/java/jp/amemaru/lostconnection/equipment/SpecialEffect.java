@@ -40,6 +40,8 @@ import java.util.Locale;
  *       ふたりの記憶は凍らない」から【補完】。11月30日）</li>
  *   <li>{@code armor_pierce}：攻撃が当たるとき、敵の防御の {@code percent}% を無視する（いくつあっても 60% まで。11階のボスのレア
  *       「掘削の拳」。Phase 0-A 20章「拳装備：防御を一部無視」。12月1日）</li>
+ *   <li>{@code heat_resist}：熱（11階から）のたまり方 −{@code percent}%（熱い所と、敵の技でたまる熱。冷えるのは変わらない。
+ *       いくつあっても 80% まで。11階の名のある魔物のレアのお守り「炎呑みの喉袋」。12月1日）</li>
  * </ul>
  *
  * <p>{@code source} は効く攻撃の種類（{@code any}：すべて、{@code melee}：近接攻撃だけ、{@code skill}：スキルだけ）。</p>
@@ -61,7 +63,8 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         WARNING_EAR("warning_ear"),
         OATH_GUARD("oath_guard"),
         KINDRED_POWER("kindred_power"),
-        ARMOR_PIERCE("armor_pierce");
+        ARMOR_PIERCE("armor_pierce"),
+        HEAT_RESIST("heat_resist");
 
         private final String id;
 
@@ -81,7 +84,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
             }
             throw new DefinitionException("特殊効果の種類「" + id + "」はありません（extra_damage・execute・heal_on_hit・"
                     + "damage_reduction・regen・move_speed・heal_ward・ally_power・party_ward・cold_resist・double_hit・lost_resist・"
-                    + "warning_ear・oath_guard・kindred_power・armor_pierce のどれかにしてください）");
+                    + "warning_ear・oath_guard・kindred_power・armor_pierce・heat_resist のどれかにしてください）");
         }
     }
 

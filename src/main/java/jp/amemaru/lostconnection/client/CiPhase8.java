@@ -61,7 +61,7 @@ final class CiPhase8 {
     static boolean action(Minecraft minecraft, String[] shot, boolean first) {
         String kind = shot[0];
         if (!List.of("p8_bell", "p8_listen", "p8_knot", "p8_hold", "p8_valve", "p8_bench", "p8_bench_open", "p8_charm", "p8_necklace",
-                "p8_bracelet", "p8_lock", "p8_bossfx", "p8_tooltip", "p8_say", "p8_settings", "p8_tips", "p8_eat", "p8_tabs", "p8_song", "p8_route")
+                "p8_bracelet", "p8_clasp", "p8_lock", "p8_bossfx", "p8_tooltip", "p8_say", "p8_settings", "p8_tips", "p8_eat", "p8_tabs", "p8_song", "p8_route")
                 .contains(kind)) {
             return false;
         }
@@ -182,6 +182,9 @@ final class CiPhase8 {
             case "p8_bracelet" -> CiPhase3.onServer(minecraft, player -> CiPhase3.setCurio(player,
                     jp.amemaru.lostconnection.accessory.AccessorySlot.BRACELET,
                     "-".equals(shot[3]) ? net.minecraft.world.item.ItemStack.EMPTY : CiPhase3.accessory(shot[3], 1, 1.0)));
+            // 12月1日：留め具の枠に着ける（11階のアクセサリー「歯車の留め具」）。留め具の枠は11日目に開くので、「+」で撮る間だけ
+            // 枠を1つ足し（CI だけの印）、品の名前で着け、「-」で外し、「close」で足した枠を消す
+            case "p8_clasp" -> CiPhase3.onServer(minecraft, player -> clasp(player, shot[3]));
             // Phase 8 その2：3階の水門のハンドルの前（2マス）に立って、回す（「組:0か1」）
             case "p8_valve" -> CiPhase3.onServer(minecraft, player -> turnValve(player, shot[3]));
             // Phase 8 その2：目の前（北へ1ブロック）に工房の作業台（armor・weapon・accessory）を置き、次の行で開く
@@ -365,6 +368,32 @@ final class CiPhase8 {
             }
         }
         return false;
+    }
+
+    /** CI だけで足す留め具の枠の印（11日目の前でも、撮る間だけ着けられるように）。 */
+    private static final java.util.UUID CI_CLASP = java.util.UUID.fromString("5b0f3c2a-8e41-4d7a-a6f3-1c9e2d7b4a10");
+
+    /** 留め具の枠：「+」で枠を足す・「close」で足した枠を消す・「-」で外す・それ以外は品の名前（その品を着ける）。 */
+    private static void clasp(ServerPlayer player, String what) {
+        jp.amemaru.lostconnection.accessory.AccessorySlot slot = jp.amemaru.lostconnection.accessory.AccessorySlot.CLASP;
+        String id = slot.curiosId();
+        top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).ifPresent(handler -> {
+            switch (what) {
+                case "+" -> handler.getStacksHandler(id).ifPresent(stacks -> {
+                    if (stacks.getSlots() == 0) {
+                        handler.addTransientSlotModifier(id, CI_CLASP, "amemaru:ci_clasp", 1.0,
+                                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION);
+                        stacks.update();
+                    }
+                });
+                case "close" -> handler.getStacksHandler(id).ifPresent(stacks -> {
+                    handler.removeSlotModifier(id, CI_CLASP);
+                    stacks.update();
+                });
+                case "-" -> CiPhase3.setCurio(player, slot, net.minecraft.world.item.ItemStack.EMPTY);
+                default -> CiPhase3.setCurio(player, slot, CiPhase3.accessory(what, 1, 1.0));
+            }
+        });
     }
 
     private static void turnValve(ServerPlayer player, String spec) {

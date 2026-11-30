@@ -20,6 +20,9 @@
   9階 氷結した王城    ：近衛の青い氷・前掛けのレース・金の額・霜銀の名札・青い旗の房・銀の綴じ糸（11月28日）
   10階 忘却の玉座     ：オーロラの霜氷（淡い緑から紫）・侍従の銀紐・氷の小瓶と中に舞う記憶の白い粒・氷華（青白い花びらと
                         紫のしべ）・顔のない白布の人形・燭芯・白い胃石（11月30日）
+  11階 灼熱の坑道     ：灼鋼（青みの黒と、塗った赤橙の熱の筋）・真鍮・黒曜石・青い回路・溶岩の核（赤橙）・煤の紐。
+                        第3章から開く6つ目の枠「留め具」（11日目）の、はじめての品「歯車の留め具」（胸の右上と肩の上の、真鍮の歯車）。
+                        Phase 0-A 21章の第3章の一覧（確定）の名前（12月1日）
 """
 import os
 import sys
@@ -76,6 +79,12 @@ LOCAL = {
     "bloom": ramp("#4A6A9A", "#6A8CBC", "#8EB0DA", "#B4D0EE", "#D4E6F8", "#ECF4FC", "#FFFFFF"),
     "violet": ramp("#3A2A6A", "#52409A", "#6C58BE", "#8A78D6", "#AC9CE8", "#CEC4F4", "#EEEAFC"),
     "doll": ramp("#7C808A", "#9AA0A8", "#B6BCC4", "#D0D4DA", "#E4E7EB", "#F2F4F6", "#FFFFFF"),
+    # 11階（12月1日）
+    "scorch": ramp("#17171D", "#212129", "#2D2D37", "#3B3B48", "#4D4D5C", "#636374", "#7E7E90"),
+    "magma": ramp("#5A1406", "#8A2408", "#B8400C", "#E06418", "#F68C2E", "#FFB458", "#FFE6B0"),
+    "obsidian": ramp("#0A0710", "#120D1C", "#1C1529", "#281F3A", "#35294C", "#45375F", "#5A4A78"),
+    "circuit": ramp("#0A2440", "#103A66", "#18548E", "#2272B6", "#3092D4", "#58B2EA", "#9AD8FA"),
+    "soot": ramp("#141210", "#1E1B18", "#2A2622", "#37322C", "#463F38", "#574E45", "#6C6156"),
 }
 
 
@@ -343,6 +352,47 @@ class FloorAccessoryPainter(AccessoryPainter):
         if (c.i + c.j) % 2 == 0:
             tone -= 0.15
         return pick(LOCAL["doll"], tone)
+
+
+    # ---- 11階（12月1日） ----
+    def paint_scorch(self, c):
+        """灼鋼：青みの黒い鋼。tags circuit で、外の面に青い回路の線（アンコモンなので光らない。塗った色）"""
+        tone = 3.4 + self.bevel(c, up=1.3, down=0.9) + (self.tex(c, 111) - 0.5) * 0.3
+        col = pick(LOCAL["scorch"], tone)
+        if c.el.tags.get("circuit") and c.W >= 3 and c.H >= 2:
+            if c.j == c.H // 2 and 0 < c.i < c.W - 1 or (c.i == 1 and c.j == 0):
+                return pick(LOCAL["circuit"], 4.4 + (0.8 if c.i == 1 else 0.0))
+        if c.el.tags.get("veins") and (c.i * 3 + c.j * 5 + self.eid(c)) % 7 == 0:
+            return pick(LOCAL["magma"], 3.6)
+        return col
+
+    def paint_magma(self, c):
+        """溶岩の核：まん中ほど明るい赤橙（光らない。塗った色）。左上につや"""
+        d = c.edge_dist()
+        inner = min(d["left"], d["right"], d["top"], d["bottom"])
+        tone = 3.4 + inner * 1.2 + self.bevel(c, up=0.8, down=0.6)
+        if c.i == 0 and c.j == 0:
+            tone += 1.4
+        return pick(LOCAL["magma"], tone)
+
+    def paint_obsidian(self, c):
+        tone = 3.0 + self.bevel(c, up=1.6, down=0.8) + (self.tex(c, 112) - 0.5) * 0.4
+        if self.tex(c, 113) > 0.92:
+            tone += 1.5
+        return pick(LOCAL["obsidian"], tone)
+
+    def paint_soot(self, c):
+        tone = 3.0 + (self.tex(c, 114) - 0.5) * 0.4 + self.bevel(c, up=0.8, down=0.8)
+        return pick(LOCAL["soot"], tone)
+
+    def paint_gear(self, c):
+        """真鍮の歯車：tags teeth で、ふちの点を一つおきに明るく（歯）"""
+        tone = 3.8 + self.bevel(c, up=1.4, down=1.0)
+        if c.el.tags.get("teeth"):
+            d = c.edge_dist()
+            if min(d["left"], d["right"], d["top"], d["bottom"]) == 0 and (c.i + c.j) % 2 == 0:
+                tone += 1.2
+        return pick(LOCAL["brass"], tone)
 
 
 # ---------------------------------------------------------------- 共通の形
@@ -731,6 +781,64 @@ def build_white_doll_charm():
     return g
 
 
+# ---------------------------------------------------------------- 11階（12月1日）
+
+def build_magma_core_necklace():
+    g = new_accessory("magma_core_necklace")
+    B = "armorBody"
+    neck_cord(g, "soot", inflate=-0.22)
+    # 真鍮の留め金と、灼鋼の細い籠の中の溶岩の核（籠の4本の柱と、上と下の輪）
+    gcube(g, B, "bail", (-0.5, 21.7, -2.8), (1, 1, 1), "brass", inflate=-0.1, tags={"link": True})
+    gcube(g, B, "cage_top", (-1, 20.8, -3.05), (2, 1, 1), "scorch", inflate=-0.1)
+    gcube(g, B, "core", (-1, 18.4, -3.25), (2, 2, 1), "magma", inflate=0.05)
+    gcube(g, B, "cage_l", (-1.45, 18.2, -3.1), (1, 3, 1), "scorch", inflate=-0.3)
+    gcube(g, B, "cage_r", (0.45, 18.2, -3.1), (1, 3, 1), "scorch", inflate=-0.3)
+    gcube(g, B, "cage_bottom", (-1, 17.6, -3.05), (2, 1, 1), "scorch", inflate=-0.1)
+    gcube(g, B, "tip", (-0.5, 16.9, -3.0), (1, 1, 1), "brass", inflate=-0.2)
+    return g
+
+
+def build_circuit_bracelet():
+    g = new_accessory("circuit_bracelet")
+    A = wrist_band(g, "scorch", inflate=0.12, tags={"circuit": True})
+    y0 = 14.5
+    # 外に、真鍮の小さな接点と、黒曜石の板
+    gcube(g, A, "plate", (8.3, y0 + 0.2, -1.0), (1, 2, 2), "obsidian", inflate=-0.05)
+    gcube(g, A, "node", (8.7, y0 + 0.7, -0.5), (1, 1, 1), "brass", inflate=-0.15)
+    return g
+
+
+def build_furnace_fire_charm():
+    g = new_accessory("furnace_fire_charm")
+    B = hip_cord(g, "soot", "brass")
+    x = -5.6
+    # 真鍮の小さな炉の灯：煤色の屋根・灼鋼の柱・中の赤橙の炉火（塗った色）・真鍮の台
+    gcube(g, B, "roof", (x + 0.1, 8.9, -1.0), (2, 1, 2), "soot", inflate=0.05)
+    gcube(g, B, "chimney", (x + 0.6, 9.6, -0.5), (1, 1, 1), "scorch", inflate=-0.25)
+    gcube(g, B, "fire", (x + 0.35, 7.1, -0.75), (2, 2, 2), "magma", inflate=-0.25)
+    for k, (dx, dz) in enumerate(((0.0, -1.0), (1.6, -1.0), (0.0, 0.6), (1.6, 0.6))):
+        gcube(g, B, f"post_{k}", (x + dx, 6.9, dz), (1, 2, 1), "scorch", inflate=-0.35)
+    gcube(g, B, "base", (x + 0.1, 6.4, -1.0), (2, 1, 2), "brass", inflate=0.0)
+    return g
+
+
+def build_gear_clasp():
+    g = new_accessory("gear_clasp")
+    B = "armorBody"
+    # 胸の右上（着ている人の右。ゲームの中の向きの +x）の真鍮の歯車と、黒曜石の軸。肩の上を通って背中へ回る、煤色の短い帯（マントを留める）
+    # 首飾り（胸のまん中の飾りとV字の紐）と同時に着けても重ならないよう、歯車は 2×2 と4つの歯にして、x 1.3〜4.0・紐より下に収める
+    x0, y0 = 1.65, 19.4
+    gcube(g, B, "gear", (x0, y0, -2.9), (2, 2, 1), "gear", tags={"teeth": True})
+    for k, (dx, dy) in enumerate(((0.5, -0.6), (0.5, 1.6), (-0.6, 0.5), (1.6, 0.5))):
+        gcube(g, B, f"tooth_{k}", (x0 + dx, y0 + dy, -2.75), (1, 1, 1), "gear", inflate=-0.25)
+    gcube(g, B, "axle", (x0 + 0.5, y0 + 0.5, -3.25), (1, 1, 1), "obsidian", inflate=-0.15)
+    sx = x0 + 0.5
+    gcube(g, B, "strap_front", (sx, 21.2, -2.55), (1, 3, 1), "soot", inflate=-0.1)
+    gcube(g, B, "strap_top", (sx, 24.0, -2.4), (1, 1, 5), "soot", inflate=-0.1)
+    gcube(g, B, "strap_back", (sx, 21.0, 1.55), (1, 3, 1), "soot", inflate=-0.1)
+    return g
+
+
 BUILDERS = [build_glowcap_necklace, build_rootknot_bracelet, build_wisp_charm,
             build_clearwater_necklace, build_cogwheel_bracelet, build_whisker_charm,
             build_chime_necklace, build_mural_bracelet, build_mane_charm,
@@ -739,7 +847,8 @@ BUILDERS = [build_glowcap_necklace, build_rootknot_bracelet, build_wisp_charm,
             build_ice_antler_necklace, build_icicle_bracelet, build_passphrase_charm,
             build_fish_scale_necklace, build_frost_crane_bracelet, build_bell_charm,
             build_portrait_necklace, build_horseshoe_bracelet, build_name_charm,
-            build_memory_vial_necklace, build_frost_bloom_bracelet, build_white_doll_charm]
+            build_memory_vial_necklace, build_frost_bloom_bracelet, build_white_doll_charm,
+            build_magma_core_necklace, build_circuit_bracelet, build_furnace_fire_charm, build_gear_clasp]
 
 
 # ---------------------------------------------------------------- 持ち物の絵（16×16。enhance_icons.py で 32×32 にする）
@@ -2239,6 +2348,129 @@ ICONS["glutton_stone"] = ([
     "................",
 ], {"o": "#6A707A", "W": "#E4E7EB", "w": "#B6BCC4", "H": "#FFFFFF", "s": "#9C90CC", "m": "#7A6CAE"})
 
+# 11階（12月1日）：灼鋼の輪（闘環は赤橙の鋲、智環は溶岩の核）・溶岩核の首飾り・回路の腕輪・炉火のお守り・歯車の留め具・
+# 錆鉄の歯止め・炎呑みの喉袋
+ring("scorch_steel_battle_ring", RING_KNUCKLE, {"B": "#636374", "b": "#3B3B48", "d": "#17171D", "S": "#C4A248", "k": "#F68C2E"})
+ring("scorch_steel_wisdom_ring", RING_GEM, {"B": "#636374", "b": "#3B3B48", "d": "#17171D", "S": "#C4A248", "G": "#FFB458",
+                                            "g": "#E06418"})
+
+ICONS["magma_core_necklace"] = ([
+    "................",
+    "....sSsSsSsS....",
+    "...S........s...",
+    "..s..........S..",
+    "..S..........s..",
+    "...s........S...",
+    "....sS....Ss....",
+    "......sYYs......",
+    "......kKKk......",
+    ".....kOMMOk.....",
+    ".....kMOOok.....",
+    ".....kOorrk.....",
+    ".....kOrrok.....",
+    "......kKKk......",
+    ".......YY.......",
+    "................",
+], {"s": "#2A2622", "S": "#574E45", "Y": "#DEC06A", "k": "#2D2D37", "K": "#636374", "O": "#F68C2E", "M": "#FFE6B0",
+    "o": "#E06418", "r": "#B8400C"})
+
+ICONS["circuit_bracelet"] = ([
+    "................",
+    "................",
+    "....kKKKKKKk....",
+    "...K..cCCc..K...",
+    "..k..........k..",
+    "..K..........K..",
+    "..k..........k..",
+    "...K........K...",
+    "....kKcCCcKk....",
+    "......xYYx......",
+    ".....xbBBbx.....",
+    ".....xbYYbx.....",
+    "......xxxx......",
+    "................",
+    "................",
+    "................",
+], {"k": "#2D2D37", "K": "#636374", "c": "#3092D4", "C": "#9AD8FA", "x": "#120D1C", "b": "#35294C", "B": "#5A4A78",
+    "Y": "#DEC06A"})
+
+ICONS["furnace_fire_charm"] = ([
+    "................",
+    ".......ss.......",
+    "......s..s......",
+    ".......ss.......",
+    ".......kk.......",
+    ".....zzzzzz.....",
+    "....zSSSSSSz....",
+    ".....kOMMOk.....",
+    ".....kMOOok.....",
+    ".....kOoork.....",
+    ".....kOrrok.....",
+    "....yYYYYYYy....",
+    "....uuuuuuuu....",
+    "................",
+    "................",
+    "................",
+], {"s": "#574E45", "k": "#2D2D37", "z": "#1E1B18", "S": "#463F38", "O": "#F68C2E", "M": "#FFE6B0", "o": "#E06418",
+    "r": "#B8400C", "y": "#C4A248", "Y": "#F2DC98", "u": "#7E6222"})
+
+ICONS["gear_clasp"] = ([
+    "................",
+    "...........ss...",
+    "..........sSs...",
+    ".........sSs....",
+    "......Y.sSs.....",
+    "....YyYyYs......",
+    "...yYYyYYy......",
+    "..YYyyyyyYY.....",
+    "...yYyxxyYy.....",
+    "..YYyxBxyYY.....",
+    "...yYyxxyYy.....",
+    "..YYyyyyyYY.....",
+    "...yYYyYYy......",
+    "....YyYyY.......",
+    "......Y.........",
+    "................",
+], {"s": "#2A2622", "S": "#574E45", "Y": "#DEC06A", "y": "#A28232", "x": "#1C1529", "B": "#5A4A78"})
+
+ICONS["foreman_pawl"] = ([
+    "................",
+    "................",
+    "....rrr.........",
+    "...rRRRr........",
+    "...rRkRRr.......",
+    "....rRRRRr......",
+    ".....rRRRRr.....",
+    "......rRRRRrr...",
+    ".......rRRRRRr..",
+    "........rRRkRr..",
+    "........rRRRRr..",
+    ".........rRRr...",
+    "..........rr....",
+    "................",
+    "................",
+    "................",
+], {"r": "#3A1A10", "R": "#9A5028", "k": "#2A2A32"})
+
+ICONS["flame_throat_charm"] = ([
+    "................",
+    ".......O........",
+    "......OMO.......",
+    "......OMo.......",
+    ".......o........",
+    "......nNn.......",
+    ".....nNNNn......",
+    "....nNNONNn.....",
+    "....nNOMONn.....",
+    "....nNNONNn.....",
+    "....nNNNNNn.....",
+    ".....nNNNn......",
+    "......nnn.......",
+    "................",
+    "................",
+    "................",
+], {"O": "#F68C2E", "M": "#FFE6B0", "o": "#E06418", "n": "#4C1A0E", "N": "#9E3E22"})
+
 ICON_NAMES = list(ICONS.keys())
 
 
@@ -2281,6 +2513,10 @@ NOTES = {
     "horseshoe_bracelet": ("氷の蹄鉄の腕輪（9階）", "霜銀の輪の外に\n近衛の青い氷の蹄鉄"),
     "name_charm": ("名札のお守り（9階）", "近衛の青い紐に\n名前を刻む小さな銀の札"),
     "memory_vial_necklace": ("記憶の小瓶の首飾り（10階）", "侍従の銀紐と霜銀の栓に、氷の小瓶\n（中に記憶の白い粒と、淡い紫の粒）"),
+    "magma_core_necklace": ("溶岩核の首飾り（11階）", "煤色の紐と真鍮の留め金に、灼鋼の細い籠\n（中に赤橙の溶岩の核。光らない）"),
+    "circuit_bracelet": ("回路の腕輪（11階）", "灼鋼の輪に青い回路の線\n外に黒曜石の板と真鍮の接点"),
+    "furnace_fire_charm": ("炉火のお守り（11階）", "煤色の紐に、真鍮の小さな炉の灯\n（煤色の屋根と煙突・中の赤橙の炉火）"),
+    "gear_clasp": ("歯車の留め具（11階）", "胸の右上の真鍮の歯車と黒曜石の軸\n肩の上を通って背中へ回る、煤色の帯"),
     "frost_bloom_bracelet": ("氷華の腕輪（10階）", "霜銀の細い輪の外に、氷華を一輪\n（青白い5枚の花びらと紫のしべ）"),
     "white_doll_charm": ("白布の人形（10階）", "侍従の銀紐に、白い布の顔のない人形\n（首に銀紐の一列。顔は持ち主が描く）"),
     "glowcap_necklace": ("光茸の首飾り（2階）", "葉影の尾の黒緑の紐に、光茸のかさを3つ\n（まん中が大きい。淡い青緑に白い斑）"),
@@ -2342,7 +2578,7 @@ def sheets(repo, out, accs):
     ptex = AA.paint(plate)[0]
     chest = AA.PIECE_BONES["chest"] + AA.PIECE_BONES["legs"]
     floors = [("2階", accs[0:3]), ("3階", accs[3:6]), ("4階", accs[6:9]), ("5階", accs[9:12]), ("6階", accs[12:15]),
-              ("7階", accs[15:18]), ("8階", accs[18:21]), ("9階", accs[21:24]), ("10階", accs[24:27])]
+              ("7階", accs[15:18]), ("8階", accs[18:21]), ("9階", accs[21:24]), ("10階", accs[24:27]), ("11階", accs[27:31])]
     for label, group in floors:
         rows = []
         for g, frames in group:
@@ -2359,6 +2595,10 @@ def sheets(repo, out, accs):
             {"label": "腕輪とお守り（前から）", "pairs": [(man, mtex)] + off, "center": (0, 11.5, -1), "yaw": 165, "pitch": 10,
              "scale": 15},
         ]
+        if len(group) > 3:
+            # 11階から：留め具（胸と肩の上。第3章から開く6つ目の枠）
+            details.append({"label": "留め具（胸と肩の上）", "pairs": [(man, mtex)] + off, "center": (1.5, 21.5, -1), "yaw": 205,
+                            "pitch": 14, "scale": 26})
         num = label[:-1]   # 「10階」も（1文字目だけだと、10階が1階の名前になる）
         path = os.path.join(repo, "docs", "gear", "accessories_f%s_sheet.png" % num)
         make_set_sheet(path, "階ごとのアクセサリー（%s）" % label,
