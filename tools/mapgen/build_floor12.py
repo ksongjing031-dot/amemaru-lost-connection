@@ -375,8 +375,9 @@ def canal(f):
     coolant_tank(f, 470, 650)
     f.heat_zones.append({"id": "canal", "name": "溶岩の運河", "box": [x0, G - 6, z0, x1, G + 24, z1], "rate": 2.2})
     light_grid(f, x0, z0, x1, z1, step=9, level=11, above=6)
+    # 石板は、どの階も「彫りの石」（chiseled_stone_bricks）。近づくと読める石の目じるし（12月1日：黒石の彫り石から直した）
     f.route["heat_tablet"] = (420, G + 1, 712)
-    f.put(420, G + 1, 712, block("chiseled_polished_blackstone"))
+    f.put(420, G + 1, 712, block("chiseled_stone_bricks"))
     sign(f, 420, G + 1, 714, 0, ["工房の心得", "", "近づくと読める", ""])
     f.story_zones.append({"id": "canal", "box": [x0, G - 4, z0, x1, G + 20, z1]})
 
@@ -401,7 +402,7 @@ def belts(f):
     i = chest(f, 240, G + 1, 700, "north")
     f.chest_loot[i] = CHEST_LOOT
     f.route["belt_tablet"] = (296, G + 1, 744)
-    f.put(296, G + 1, 744, block("chiseled_polished_blackstone"))
+    f.put(296, G + 1, 744, block("chiseled_stone_bricks"))
     sign(f, 296, G + 1, 742, 8, ["運搬帯の注意書き", "", "近づくと読める", ""])
     light_grid(f, *BELT, step=8, level=11, above=5)
     f.story_zones.append({"id": "belts", "box": [BELT[0], G, BELT[1], BELT[2], G + 12, BELT[3]]})
@@ -435,6 +436,11 @@ def cooling(f):
         f.put(bx, G + 1, bz, stairs("spruce", facing))
     campfire(f, 652, G + 1, 700)
     f.route["cool_fire"] = (652, G + 1, 700)
+    # 冷却塔の守り（防衛のできごと）の祭壇：冷却材の管の継ぎ目（青緑の銅）と、青い灯。右クリックで始まる（12月1日：置き忘れていた）
+    f.route["cool_altar"] = (560, G + 1, 700)
+    f.put(560, G + 1, 700, block("waxed_oxidized_cut_copper"))
+    f.put(560, G + 2, 700, block("soul_lantern", hanging=False, waterlogged=False))
+    f.reserved[560, 700] = True
     f.put(591, G + 1, 700, block("polished_blackstone_bricks"))
     f.put(591, G + 2, 700, block("polished_blackstone_bricks"))
     f.reserved[591, 700] = True
@@ -443,7 +449,7 @@ def cooling(f):
     f.reserved[610, 718] = True
     # 冷却材の練習の的（タンクの瓶を投げると、湯気が立つ）
     f.route["cool_tablet"] = (630, G + 1, 744)
-    f.put(630, G + 1, 744, block("chiseled_polished_blackstone"))
+    f.put(630, G + 1, 744, block("chiseled_stone_bricks"))
     sign(f, 630, G + 1, 742, 8, ["冷却材の使い方", "", "近づくと読める", ""])
     light_grid(f, x0, z0, x1, z1, step=8, level=12, above=5)
     f.story_zones.append({"id": "cool", "box": [x0, G, z0, x1, G + 20, z1]})
@@ -513,7 +519,7 @@ def study(f):
     f.put(246, G + 1, 504, block("chiseled_bookshelf", facing="west", slot_0_occupied=True, slot_1_occupied=True,
                                  slot_2_occupied=False, slot_3_occupied=True, slot_4_occupied=False, slot_5_occupied=True))
     f.route["record"] = (226, G + 1, 528)
-    f.put(226, G + 1, 528, block("chiseled_polished_blackstone"))
+    f.put(226, G + 1, 528, block("chiseled_stone_bricks"))
     sign(f, 226, G + 1, 526, 8, ["工房長の手記", "", "近づくと読める", ""])
     i = chest(f, 256, G + 1, 534, "west")
     f.chest_loot[i] = CHEST_LOOT
@@ -622,7 +628,7 @@ def forge_rooms(f):
     f.route["bond_rest"] = (372, G + 1, 396)
     f.reserved[360, 396] = True
     f.route["forge_tablet"] = (446, G + 1, 396)
-    f.put(446, G + 1, 396, block("chiseled_polished_blackstone"))
+    f.put(446, G + 1, 396, block("chiseled_stone_bricks"))
     sign(f, 446, G + 1, 398, 0, ["双つの炉の掟", "", "近づくと読める", ""])
     i = chest(f, 470, G + 1, 404, "west")
     f.chest_loot[i] = "amemaru:chests/floor12_choice_medicine"
@@ -639,7 +645,7 @@ def forge_rooms(f):
 def ramp(f):
     x0, z0, x1, z1 = RAMP
     light_grid(f, x0, z0, x1, z1, step=6, level=11, above=4)
-    f.put(400, G + 1, 224, block("chiseled_polished_blackstone"))
+    f.put(400, G + 1, 224, block("chiseled_stone_bricks"))
     f.route["boss_tablet"] = (400, G + 1, 224)
     sign(f, 400, G + 1, 222, 0, ["大金床の記録板", "", "近づくと読める", ""])
     zs = 146
@@ -879,7 +885,7 @@ def route_json(f):
             "caught": "%sに追いついた！ くわえていた地金は、まだ赤く温かい",
         }],
         "defenses": [{
-            "id": "cool_tower", "name": "冷却塔の守り", "altar": [560, G + 1, 700], "radius": 26, "reach": 7, "seconds": 60,
+            "id": "cool_tower", "name": "冷却塔の守り", "altar": list(f.route["cool_altar"]), "radius": 26, "reach": 7, "seconds": 60,
             "hp": 100, "wear": 2.5, "cooldown_seconds": 30,
             "waves": [{"at": 0, "enemy": "amemaru:spark_sprite", "count": 3},
                       {"at": 10, "enemy": "amemaru:forge_hound", "count": 2},
