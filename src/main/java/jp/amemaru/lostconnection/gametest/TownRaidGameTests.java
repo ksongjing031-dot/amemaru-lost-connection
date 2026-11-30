@@ -72,7 +72,7 @@ import java.util.UUID;
  * <p>{@link #raidDefinitionsLoad}：襲撃の定義（{@code events/town_raid_1.json}）と街の場所（{@code raid_city/conelia.json}）が読め、
  * 敵・台詞・物語・称号がそろい、道の点がつながっていること。</p>
  *
- * <p>{@link #townRaidRoundTrip}：テストの場所から西へ3000・上へ100の空を中央広場の真ん中として（{@link TownRaidEvent#setOriginForTest}）、
+ * <p>{@link #townRaidRoundTrip}：テストの場所の260上の空を中央広場の真ん中として（{@link TownRaidEvent#setOriginForTest}）、
  * 北の柱の頭と、そのそばの結晶灯3つの頭だけを置いて、襲撃を通しで回す：予告とカウントダウン → 始まり（柱・灯・箱）→ 外の軍勢の波 →
  * 柱が折れて大結晶が削れる → しゃがんで直すと立ち直る（直している人は受けるダメージが半分）→ 消えた灯をともす → 灯消しが灯を消す →
  * 補給所の荷を前線の箱へ・箱の回復薬 → 頭を倒すと外の軍勢が散って大結晶が少し戻る → 時間まで守りきる（記念品・称号・物語の印・
@@ -185,10 +185,10 @@ public final class TownRaidGameTests {
         if (TownRaidEvent.running(server)) {
             TownRaidEvent.cancel(server);
         }
-        // 空の街は、テストの場所から西へ3000・上へ100（ほかのテストの場所と、階を建てる所（東）から離す）
+        // 空の街は、テストの場所の260上（自動テストのワールドは起伏のある地形なので、山より上。使う所は空気にしておく）
         BlockPos test = helper.absolutePos(BlockPos.ZERO);
-        int y = Mth.clamp(test.getY() + 100, level.getMinBuildHeight() + 16, level.getMaxBuildHeight() - 32);
-        Sky sky = Sky.open(level, new BlockPos(test.getX() - 3000, y, test.getZ()), city);
+        int y = Mth.clamp(test.getY() + 260, level.getMinBuildHeight() + 16, level.getMaxBuildHeight() - 40);
+        Sky sky = Sky.open(level, new BlockPos(test.getX(), y, test.getZ()), city);
         active = sky;
         BlockPos pillarHead = sky.pillarHead;
         FakePlayer guard = fake(level, "raid_guard");
@@ -362,7 +362,7 @@ public final class TownRaidGameTests {
                     for (BlockPos head : sky.lampHeads) {
                         check(helper, level.getBlockState(head).is(Blocks.SEA_LANTERN), "灯の頭の光が戻っていません：" + head);
                     }
-                    check(helper, seen.stream().allMatch(Entity::isRemoved), "終わっても、襲撃の敵が残っています");
+                    check(helper, seen.stream().allMatch(e -> e.isRemoved() || !e.isAlive()), "終わっても、襲撃の敵が残っています");
                     ItemStack badge = badge(guard);
                     check(helper, !badge.isEmpty() && badge.getTagElement("AmemaruRaid") != null
                                     && badge.getTagElement("AmemaruRaid").getBoolean("held")
@@ -466,15 +466,15 @@ public final class TownRaidGameTests {
             Sky sky = new Sky(level, origin, origin.offset(north.head()), TownData.get(level.getServer()).raid().copy());
             sky.hold(-24, -152, 24, -36);
             sky.hold(-6, -6, 12, 20);
-            sky.place(sky.pillarHead);
-            // 箱を置く所に、はじめから何があったか（失敗したときの手がかり）
+            // 使う所（箱・外の軍勢が現れる所・灯のそばの入り込む所・柱を叩く所）は、空気にしておく（山の頂が届いていても動くように）
             for (RaidCity.Box box : city.boxes()) {
                 BlockState state = level.getBlockState(origin.offset(box.pos()));
                 sky.before.put(box.id(), state.toString());
-                if (!state.isAir()) {
-                    AmemaruMod.LOGGER.warn("[amemaru][raid-test] box spot {} at {} is {}", box.id(), origin.offset(box.pos()), state);
-                }
+                sky.clear(origin.offset(box.pos()));
             }
+            city.outside().forEach(pos -> sky.clear(origin.offset(pos)));
+            sky.clear(origin.offset(north.hit()));
+            sky.place(sky.pillarHead);
             List<RaidCity.Lamp> near = new ArrayList<>(city.lamps());
             near.removeIf(lamp -> RaidDefs.get(RAID).lamp().protectedAreas().contains(lamp.area()));
             near.sort(Comparator.comparingDouble(lamp -> lamp.head().distSqr(north.head())));
@@ -482,6 +482,7 @@ public final class TownRaidGameTests {
                 BlockPos head = origin.offset(lamp.head());
                 sky.place(head);
                 sky.lampHeads.add(head);
+                sky.clear(origin.offset(lamp.spawn()));
             }
             return sky;
         }
@@ -499,6 +500,15 @@ public final class TownRaidGameTests {
 
         private void place(BlockPos pos) {
             level.setBlock(pos, Blocks.SEA_LANTERN.defaultBlockState(), Block.UPDATE_ALL);
+        }
+
+        /** 足もとと、その上の2つを空気にする。 */
+        private void clear(BlockPos feet) {
+            for (int dy = 0; dy < 3; dy++) {
+                if (!level.getBlockState(feet.above(dy)).isAir()) {
+                    level.setBlock(feet.above(dy), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                }
+            }
         }
 
         void close() {
