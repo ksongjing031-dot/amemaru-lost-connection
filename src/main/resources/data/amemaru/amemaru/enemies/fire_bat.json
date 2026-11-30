@@ -1,0 +1,47 @@
+{
+  "_comment": "火喰いコウモリ（11階の雑魚。Phase 0-A 9章の11階。enemy/mine/FireBat.java）。空に浮き、火の粉の弾を吐く（needle。1階の結晶蜂と同じ動き）。当たると熱が behavior.heat たまる。数値は【補完】",
+  "name": "火喰いコウモリ",
+  "floor": 11,
+  "level": 44,
+  "description": "溶岩の熱を食べて生きる、赤茶の翼膜のコウモリ。翼の膜に、火の粉のような点が透けて見える。群れで坑道の天井にぶら下がり、通りかかる人に、食べた熱を吐きかける。",
+  "stats": {
+    "hp": 2000,
+    "attack": 280,
+    "defense": 16,
+    "move_speed": 0.3,
+    "follow_range": 24,
+    "aggro_range": 14
+  },
+  "exp": 82,
+  "skills": {
+    "needle": {
+      "power": 0.9,
+      "windup": 0.9,
+      "cooldown": 3.0,
+      "range": 13.0,
+      "speed": 0.9
+    }
+  },
+  "behavior": {
+    "keep_distance": 7,
+    "hover_height": 4.0,
+    "heat": 6.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/fire_bat",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_crimson",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_amber",
+        "chance": 0.3
+      },
+      {
+        "item": "amemaru:magma_core",
+        "chance": 0.8
+      }
+    ]
+  }
+}

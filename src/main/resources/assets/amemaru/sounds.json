@@ -1609,5 +1609,13 @@
         "stream": true
       }
     ]
+  },
+  "music.boss.grand_borer": {
+    "sounds": [
+      {
+        "name": "amemaru:music/boss_grand_borer",
+        "stream": true
+      }
+    ]
   }
 }

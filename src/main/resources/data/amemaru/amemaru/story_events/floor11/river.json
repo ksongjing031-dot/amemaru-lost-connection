@@ -1,0 +1,37 @@
+{
+  "_comment": "溶岩の川（本人だけ。一人一度）。川をまたぐ大きな橋と、古い西の橋【補完】",
+  "title": "溶岩の川",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 11,
+    "zone": "river"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/mine_river_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "溶岩の川が、坑道を横切って流れている。近づくだけで、肌が焼けるように熱い。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "橋の上で長くとどまってはいけない。川の熱は、橋の上まで届いている。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/mine_river_seen"
+      ]
+    }
+  ]
+}

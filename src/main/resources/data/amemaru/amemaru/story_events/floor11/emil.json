@@ -1,0 +1,55 @@
+{
+  "_comment": "エミルの刻印（本人だけ。一人一度）。坑道の東の古い竪坑の部屋の壁に、細い線で彫られた刻印。彫金師の刻印で、鍛冶屋のドランの金槌に刻まれた名前のひとつと、同じ線の癖。見た人に物語フラグ ch3/emil_mark（ドランが動揺する会話のきっかけ）。Phase 0-A 9章の11階「坑道の壁にエミルの刻印が見つかり、ドランが動揺する」。台詞は【補完】",
+  "title": "壁の刻印",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 11,
+    "zone": "emil"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:ch3/emil_mark"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "古い竪坑の部屋。壁の一か所だけ、岩が鏡のように磨かれている。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "そこに、細い線で、ひとつの刻印が彫られていた。円と、二本の交わる線。……槌と、彫刻刀だろうか。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "線は迷いがなく、髪の毛ほどに細い。こんな線を彫れる職人は、そう多くない。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "刻印の下に、文字が一行。「あと、ひと打ち」――そこで、文字は途切れていた。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……この線の癖を、どこかで見た気がする。街の鍛冶屋の、古い金槌の柄で。",
+      "ticks": 130,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:ch3/emil_mark"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "_comment": "掘削機の墓場（本人だけ。一人一度）。打ち捨てられた掘削機の山【補完】",
+  "title": "掘削機の墓場",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 11,
+    "zone": "graveyard"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/mine_graveyard_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "壊れた掘削機が、山のように積み上げられている。どれも、刃が擦り切れるまで使われていた。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "山の上で、錆びた大きな機械の人形が、こちらを見下ろしている。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/mine_graveyard_seen"
+      ]
+    }
+  ]
+}

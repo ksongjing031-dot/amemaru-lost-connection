@@ -136,6 +136,8 @@ public final class ProgressionService {
         jp.amemaru.lostconnection.tower.castle.LineageService.onDayChanged(server);
         // 11月30日（10階）：記憶の灯は消え、灯の扉は閉じる
         jp.amemaru.lostconnection.tower.throne.MemoryLampService.onDayChanged(server);
+        // 11月30日（11階）：線路の荷車の届いた印が消え、選鉱場の門は閉じる
+        jp.amemaru.lostconnection.tower.mine.TrackService.onDayChanged(server);
         broadcastWorldState(server);
         TowerHall.update(server);
         return now;

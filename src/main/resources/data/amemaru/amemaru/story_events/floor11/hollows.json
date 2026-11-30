@@ -1,0 +1,37 @@
+{
+  "_comment": "白い空洞（本人だけ。一人一度）。掘り尽くされた鉱脈が白く抜けている。ロストの侵食【補完】",
+  "title": "白い空洞",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 11,
+    "zone": "hollows"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/mine_hollows_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "掘り尽くされた鉱脈の跡が、白く抜けている。岩でも空でもない、ただの白。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……ここにあった結晶は、どこへ行ったのだろう。白い穴は、何も答えない。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/mine_hollows_seen"
+      ]
+    }
+  ]
+}

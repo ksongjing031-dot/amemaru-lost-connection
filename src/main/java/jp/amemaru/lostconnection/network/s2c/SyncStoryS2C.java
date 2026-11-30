@@ -91,6 +91,11 @@ public record SyncStoryS2C(int opening, boolean openingPending, Map<Integer, Int
                     bits |= jp.amemaru.lostconnection.tower.throne.MemoryLampService.groupBits(player.server, def) << total;
                     total += features.memoryLamps().groups().size();
                 }
+                if (features.requires(jp.amemaru.lostconnection.tower.FloorFeatures.SEAL_TRACKS) && features.tracks() != null) {
+                    // 11月30日（11階）：荷車が目当てに届いた線路（みんなで同じ）
+                    bits |= jp.amemaru.lostconnection.tower.mine.TrackService.deliveredBits(player.server, def) << total;
+                    total += features.tracks().required().size();
+                }
                 if (features.requires(jp.amemaru.lostconnection.tower.FloorFeatures.SEAL_PASSPHRASE)) {
                     // 11月25日（7階）：合言葉がそろった印（人ごと）
                     if (data.getStory().has(jp.amemaru.lostconnection.tower.iceforest.PassphraseService.flag(def.number()))) {

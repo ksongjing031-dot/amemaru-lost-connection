@@ -252,6 +252,18 @@ public final class ModBlocks {
             new jp.amemaru.lostconnection.tower.throne.ThroneBlocks.NullRelay(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BLACK).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).lightLevel(state -> 5)
                     .noOcclusion().pushReaction(PushReaction.BLOCK)));
+    /**
+     * 11階のボスの「溶岩が満ちる」床（11月30日）：大空洞の低い床が、少しの間だけこのブロックになる（ボスが戻す）。それ自体は傷を
+     * 与えない（ボスの技が、上に立つ人に与える）。光る。
+     */
+    public static final RegistryObject<Block> MOLTEN_ROCK = BLOCKS.register("molten_rock", () ->
+            new Block(BlockBehaviour.Properties.of().mapColor(MapColor.FIRE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)
+                    .lightLevel(state -> 13).emissiveRendering((state, getter, pos) -> true).noLootTable()));
+    /** 11階の分かれ道の切り替えの台（11月30日）。 */
+    public static final RegistryObject<Block> TRACK_LEVER = BLOCKS.register("track_lever", () ->
+            new jp.amemaru.lostconnection.tower.mine.MineBlocks.TrackLever(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).lightLevel(state -> 4)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK)));
     /** 凍った村人の氷像（人の形は、ブロックの実体が描く）。 */
     public static final RegistryObject<Block> VILLAGE_STATUE = BLOCKS.register("village_statue", () ->
             new jp.amemaru.lostconnection.tower.village.VillageBlocks.Statue(BlockBehaviour.Properties.of()

@@ -1,0 +1,37 @@
+{
+  "_comment": "結晶の回廊（本人だけ。一人一度）。壁の結晶の鉱脈と、採掘局の詰め所【補完】",
+  "title": "結晶の回廊",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 11,
+    "zone": "gallery"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/mine_gallery_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "壁一面に、結晶の鉱脈が走っている。結晶の中で、小さな光が、まだかすかに動いている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "奥に、古い詰め所がある。採掘局の机と、石の板。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/mine_gallery_seen"
+      ]
+    }
+  ]
+}

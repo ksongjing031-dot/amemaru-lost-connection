@@ -1,6 +1,6 @@
 """ボスごとの曲を作る（11月25日のご指示「ボス戦ではもっとエフェクトやボス固有のBGMを追加する」）。
 
-5体のボスに1曲ずつ。どれもこのファイルの楽譜と synth.py の計算だけで作る、オリジナルの曲です（既存の曲・録音は使わない）。
+ボスに1曲ずつ。どれもこのファイルの楽譜と synth.py の計算だけで作る、オリジナルの曲です（既存の曲・録音は使わない）。
 くり返し流しても切れ目がないように作り、Ogg Vorbis で書き出して、sounds.json に「music.boss.<ボス>」として足す。
 
   python3 tools/audio/boss_music.py            # 5曲を作り直す
@@ -28,6 +28,9 @@
 - 10階 忘却の女王「忘却の玉座」：ロ短調・3拍子・120（ゆっくりした円舞曲）。オルゴールの「忘れられた子守歌」が、
   ところどころ音を落としながら鳴る（記憶が欠ける）。オーロラの帳のような長いパッドと、氷の鐘。なかほどは合唱が子守歌を
   ゆっくり歌い、竪琴の分散和音。終わりは金管とティンパニと弦の刻みで、子守歌をはっきりと（ふたりの記憶は消えない。11月30日）
+- 11階 掘削機兵グランドボーラー「灼熱の掘削」：ハ短調（和声的短音階）・4拍子・144。金床の打撃（16分の機械の刻み）と、低く唸る掘削の
+  ベース。はじめは金管の太い動機（掘れ・掘れ）を、金床がこだまのように追う。なかほどは溶岩が満ちるように、低いパッドと合唱が
+  ゆっくり上がり、蒸気の噴き出す音。終わりは太鼓と金管と弦の刻みで、動機をはっきりと（11月30日）
 """
 
 import json
@@ -57,6 +60,7 @@ TITLES = {
     "mune": "声なき湖",
     "valgrim": "近衛の誓い",
     "forgotten_queen": "忘却の玉座",
+    "grand_borer": "灼熱の掘削",
 }
 
 
@@ -997,6 +1001,109 @@ def forgotten_queen():
     return song, S.reverb_ir(4.2, 0.035, 6400.0, seed=41)
 
 
+def grand_borer():
+    song = S.Song(144, 48, seed=111)
+    rng = song.rng
+    song.bus("kick", -15.0, 0.05)
+    song.bus("snare", -18.5, 0.22)
+    song.bus("hats", -27.0, 0.12)
+    song.bus("anvil", -21.0, 0.35)       # 金床（機械の刻み）
+    song.bus("boom", -21.0, 0.3)
+    song.bus("steam", -26.0, 0.4)        # 蒸気の噴き出し
+    song.bus("bass", -18.0, 0.03)        # 掘削の唸り
+    song.bus("pad", -25.0, 0.5)
+    song.bus("choir", -22.0, 0.6)
+    song.bus("strings", -22.0, 0.4)
+    song.bus("ost", -24.0, 0.3)
+    song.bus("brass", -19.5, 0.35)
+    song.bus("timp", -19.0, 0.4)
+    song.bus("riser", -27.0, 0.4)
+
+    names_a = ["Cm", "Cm", "Ab", "G", "Cm", "Cm", "Fm", "G", "Cm", "Bb", "Ab", "G", "Fm", "Ab", "G", "G"]
+    names_b = ["Ab", "Ab", "Fm", "Fm", "Cm", "Cm", "Db", "G", "Ab", "Bb", "Cm", "Ab", "Fm", "Db", "G", "G"]
+    names = names_a + names_b + names_a
+    root = {"Cm": "C2", "Ab": "Ab1", "G": "G1", "Fm": "F1", "Bb": "Bb1", "Db": "Db2"}
+    voice = {"Cm": "C3 G3 C4 Eb4", "Ab": "Ab2 Eb3 Ab3 C4", "G": "G2 D3 G3 B3", "Fm": "F2 C3 F3 Ab3", "Bb": "Bb2 F3 Bb3 D4",
+             "Db": "Db3 Ab3 Db4 F4"}
+    ost = {"Cm": "G4 C5 Eb5", "Ab": "Ab4 C5 Eb5", "G": "G4 B4 D5", "Fm": "F4 Ab4 C5", "Bb": "F4 Bb4 D5", "Db": "F4 Ab4 Db5"}
+    kick = [S.kick(rng, 1.15, 0.45, 42.0) for _ in range(3)]
+    snare = [S.snare(rng, 200.0, 0.3, 1.1) for _ in range(3)]
+    hats = [S.hat(rng) for _ in range(4)]
+    pick = lambda xs: (lambda: xs[int(rng.integers(len(xs)))])  # noqa: E731
+    anvil = lambda k: S.metal_hit(rng, 420.0 + 35 * (k % 3), 0.7, 7.0)  # noqa: E731
+
+    def steam(length):
+        """蒸気の噴き出し：高い音だけの吹く音が、すっと立ち上がって消える"""
+        n = int(length * S.SR)
+        x = S.highpass(S.noise(n, rng), 2400.0)
+        t = np.arange(n) / n
+        return x * (np.minimum(1.0, t * 25.0) * (1.0 - t) ** 1.6) * 0.45
+
+    for bar in range(48):
+        sec = bar // 16
+        name = names[bar]
+        chord = triad(voice[name])
+        rise = sec == 1
+        # 太鼓（Bは軽く、溶岩が満ちていくように）
+        if not rise:
+            song.pattern("kick", pick(kick), "x..x..x.x..x..x." if sec == 2 else "x...x..x..x.x...", [bar])
+            song.pattern("snare", pick(snare), "....x.......x...", [bar])
+            song.pattern("hats", pick(hats), "x.x.x.x.x.x.x.x.", [bar], humanize=0.003, accent=4)
+        else:
+            song.pattern("kick", pick(kick), "x.......x.......", [bar])
+            if bar % 4 == 3:
+                song.pattern("snare", pick(snare), "........x.x.xxxx", [bar], gain=0.7)
+        # 金床の刻み（機械の16分。A と終わり）
+        if sec != 1:
+            for step, g in ((0, 1.0), (3, 0.6), (6, 0.8), (8, 1.0), (11, 0.6), (14, 0.8)):
+                song.put("anvil", song.beat(bar, step * 0.25), anvil(step), pan=-0.4 if step % 2 == 0 else 0.4, gain=g)
+        if bar % 8 == 0:
+            song.put("boom", song.beat(bar), S.boom(rng, 2.6, 36.0))
+            song.put("anvil", song.beat(bar), S.metal_hit(rng, 160.0, 2.6, 9.0), gain=0.9)
+        if bar % 8 == 7:
+            song.put("riser", song.beat(bar), S.riser(rng, song.dur(4), 6000.0))
+        # 蒸気（4小節ごと、裏で）
+        if bar % 4 == 2:
+            song.put("steam", song.beat(bar, 2.5), steam(song.dur(1.5)), pan=float(rng.uniform(-0.6, 0.6)))
+        # 掘削の唸り（8分の刻みのベース。B は長くうねる）
+        r = S.freq(root[name])
+        if not rise:
+            for step in range(8):
+                f = r * (2.0 if step in (3, 7) else 1.0)
+                song.put("bass", song.beat(bar, step * 0.5), S.bass(f, song.dur(0.42), kind="saw", bright=820.0, sub=0.7),
+                         gain=1.0 if step % 2 == 0 else 0.8)
+        else:
+            song.put("bass", song.beat(bar), S.bass(r, song.dur(3.9), kind="saw", bright=420.0, sub=0.9, r=0.5))
+        # 和音（Bは低いパッドと合唱が上がっていく）
+        song.put("pad", song.beat(bar), S.pad(chord, song.dur(4) * 0.98, bright=1200.0 + (600.0 if rise else 0.0)))
+        if rise and bar % 2 == 0:
+            song.put("choir", song.beat(bar), S.choir(chord[1:], song.dur(7.6), vowel="a", a=0.4, r=0.8), pan=-0.1,
+                     gain=0.55 + 0.03 * (bar - 16))
+        if sec == 2:
+            song.put("strings", song.beat(bar), S.strings(chord, song.dur(4) * 0.98, a=0.08, bright=3000.0), gain=0.8)
+            for k in range(4):
+                song.put("ost", song.beat(bar, k + 0.5), S.staccato_strings(S.freq(ost[name].split()[k % 3]), song.dur(0.35)),
+                         pan=0.25, gain=0.7)
+        if sec == 2 and bar % 2 == 0:
+            song.put("timp", song.beat(bar), S.timpani(rng, r * 2, 1.6))
+        if bar in (46, 47):
+            for k in range(16):
+                song.put("timp", song.beat(bar, k * 0.25), S.timpani(rng, S.freq("G2") * 2, 0.5), gain=0.25 + 0.03 * k)
+        if bar == 46:
+            song.put("riser", song.beat(bar), S.riser(rng, song.dur(8), 7000.0))
+
+    # 掘れ・掘れの動機（金管）。A ははじめに、終わりははっきりと
+    motif = ("C4:1.5 C4:.5 Eb4:1 G4:1 | F4:1.5 Eb4:.5 D4:2 | C4:1.5 C4:.5 Eb4:1 Ab4:1 | G4:3 r:1 |"
+             " Ab4:1.5 G4:.5 F4:1 Eb4:1 | D4:1.5 Eb4:.5 F4:2 | G4:1 Ab4:1 B3:1 D4:1 | C4:3 r:1 |"
+             " C5:1.5 B4:.5 C5:1 G4:1 | Ab4:1.5 G4:.5 F4:2 | Eb4:1 F4:1 G4:1 Ab4:1 | G4:4 |"
+             " Ab4:1 G4:1 F4:1 Eb4:1 | D4:1 Eb4:1 F4:1 D4:1 | B3:1 D4:1 F4:1 Ab4:1 | G4:4")
+    horn = lambda f, on: S.brass([f, f * 1.5], on, bright=2000.0, a=0.04)  # noqa: E731
+    play(song, "brass", 0, motif, horn, pan=-0.15, gain=0.75, octave=-1)
+    play(song, "choir", 16, motif, lambda f, on: S.choir([f], on, vowel="o", a=0.2, r=0.6), pan=0.05, gain=1.1, octave=-1)
+    play(song, "brass", 32, motif, lambda f, on: S.brass([f, f * 2], on, bright=2600.0), pan=-0.1, gain=0.9, octave=-1)
+    return song, S.reverb_ir(2.6, 0.025, 6000.0, seed=43)
+
+
 SONGS = {
     "veldhorn": veldhorn,
     "old_ward": old_ward,
@@ -1008,6 +1115,7 @@ SONGS = {
     "mune": mune,
     "valgrim": valgrim,
     "forgotten_queen": forgotten_queen,
+    "grand_borer": grand_borer,
 }
 
 

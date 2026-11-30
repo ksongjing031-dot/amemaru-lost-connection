@@ -1,0 +1,48 @@
+{
+  "_comment": "坑夫の残響（11階の雑魚。Phase 0-A 9章の11階「坑夫の残響（手を止めずに掘る亡霊。近づくと『ここで、なにを掘ってたんだっけ』）」。enemy/mine/MinerEcho.java）。だれも近づかない間は、白く抜けた壁を掘りつづける（襲わない）。近づくと（notice）つぶやき、turn_seconds 秒で向き直ってつるはしを振る（pick。前の扇）。打たれるとすぐに向き直る。数値は【補完】",
+  "name": "坑夫の残響",
+  "floor": 11,
+  "level": 45,
+  "description": "煤けた作業着の坑夫の残響。顔は白く抜け、胸の名札は読めない。腰に、消えかけた青白い灯をさげている。白く抜けた壁に向かって、手を止めずにつるはしを振りつづける。――ここで、なにを掘ってたんだっけ。",
+  "stats": {
+    "hp": 3400,
+    "attack": 300,
+    "defense": 24,
+    "move_speed": 0.22,
+    "follow_range": 20,
+    "aggro_range": 0
+  },
+  "exp": 92,
+  "skills": {
+    "pick": {
+      "power": 1.2,
+      "windup": 1.0,
+      "cooldown": 2.8,
+      "range": 2.6,
+      "angle": 100
+    }
+  },
+  "behavior": {
+    "notice": 5.0,
+    "turn_seconds": 1.6,
+    "repeat_seconds": 60.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/miner_echo",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_crimson",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_amber",
+        "chance": 0.3
+      },
+      {
+        "item": "amemaru:magma_core",
+        "chance": 0.8
+      }
+    ]
+  },
+  "lost": true
+}

@@ -1,0 +1,53 @@
+{
+  "_comment": "溶岩トカゲ（11階の雑魚。Phase 0-A 9章の11階。enemy/mine/LavaLizard.java）。かみつき（bite。前の扇。熱が少したまる）と溶岩の唾（spit：狙った人の足もとに円。少しして溶岩が降る。熱が heat たまる）。燃えない。数値は【補完】",
+  "name": "溶岩トカゲ",
+  "floor": 11,
+  "level": 45,
+  "description": "溶岩の川のほとりに棲む、黒曜石の鱗のトカゲ。鱗の縁が赤く光り、背の割れ目から溶岩がのぞく。喉をふくらませると、熱い溶岩のかたまりを吐き出す。",
+  "stats": {
+    "hp": 3000,
+    "attack": 296,
+    "defense": 26,
+    "move_speed": 0.26,
+    "follow_range": 24,
+    "aggro_range": 12
+  },
+  "exp": 90,
+  "skills": {
+    "bite": {
+      "power": 1.0,
+      "windup": 0.8,
+      "cooldown": 2.2,
+      "range": 2.4,
+      "angle": 90,
+      "heat": 4.0
+    },
+    "spit": {
+      "power": 1.2,
+      "windup": 1.4,
+      "cooldown": 7.0,
+      "range": 14.0,
+      "min_range": 4.0,
+      "radius": 2.0,
+      "heat": 15.0
+    }
+  },
+  "behavior": {},
+  "drops": {
+    "loot_table": "amemaru:entities/lava_lizard",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_crimson",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_amber",
+        "chance": 0.3
+      },
+      {
+        "item": "amemaru:magma_core",
+        "chance": 0.8
+      }
+    ]
+  }
+}

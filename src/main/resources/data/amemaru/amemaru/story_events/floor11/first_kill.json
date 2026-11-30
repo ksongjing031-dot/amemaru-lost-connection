@@ -1,0 +1,74 @@
+{
+  "_comment": "11階のボスの初撃破（倒したパーティの画面だけ。サーバー全体には知らせが出る）。掘る理由を忘れても掘りつづけた機械の最期。第3章のテーマ「文明の過ちと真実」の入り口（採掘記録「つながりを結晶に蓄えれば、もう誰かを頼る必要はない」）。物語フラグ ch3/borer_down（サーバー全体）。台詞は【補完】",
+  "title": "掘削機兵グランドボーラー",
+  "trigger": {
+    "type": "amemaru:floor_first_kill",
+    "floor": 11
+  },
+  "scope": "party",
+  "once": true,
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "black",
+      "ticks": 30
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "black",
+      "to": "none",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:title",
+      "title": "灼熱の坑道　踏破",
+      "subtitle": "第3章　灼熱の深層",
+      "ticks": 110
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "掘削の刃が、ゆっくりと止まった。胸の奥の青い回路が、ひとつ、またひとつと消えていく。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "炉の残り火の中に、古い金属の札が見えた。「採掘局　第一号機　――つながりを、掘れ」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "掘ったつながりは、結晶に蓄えられ、売られていったのだろう。……掘る理由を忘れても、この機械は掘りつづけた。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "大空洞の北で、次の階への円が、赤く光りはじめた。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "scope": "server",
+      "add": [
+        "amemaru:ch3/borer_down"
+      ]
+    }
+  ]
+}

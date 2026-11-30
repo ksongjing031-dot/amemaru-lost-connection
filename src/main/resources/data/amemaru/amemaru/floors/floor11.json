@@ -1,0 +1,2282 @@
+{
+  "_comment": "塔の11階「灼熱の坑道」（tools/mapgen/build_floor11.py が書き出す。手で直すときは、スクリプトを直して作り直す）",
+  "floor": 11,
+  "chapter": 3,
+  "name": "灼熱の坑道",
+  "chapter_title": "第3章　灼熱の深層",
+  "recommended_level": [
+    44,
+    51
+  ],
+  "origin": [
+    44648,
+    60,
+    -408
+  ],
+  "size": [
+    816,
+    128,
+    816
+  ],
+  "structure": "amemaru:map/floor11/",
+  "piece_size": 48,
+  "entrance": {
+    "pos": [
+      408.5,
+      41,
+      784.5
+    ],
+    "yaw": 180
+  },
+  "return_circle": {
+    "center": [
+      408.5,
+      41,
+      792.5
+    ],
+    "radius": 2.6
+  },
+  "boss_room": {
+    "boss": "amemaru:grand_borer",
+    "name": "掘削の大空洞",
+    "spawn": {
+      "pos": [
+        408.5,
+        31,
+        67.5
+      ],
+      "yaw": 0
+    },
+    "arena": {
+      "center": [
+        408.5,
+        31,
+        88.5
+      ],
+      "radius": 57.0,
+      "y_min": 28,
+      "y_max": 70
+    },
+    "seal": [
+      [
+        398,
+        31,
+        146
+      ],
+      [
+        418,
+        38,
+        146
+      ]
+    ],
+    "start_radius": 46,
+    "respawn_seconds": 180,
+    "max_players": 6,
+    "hp_min_players": 2,
+    "hp_per_extra_player": 0.45,
+    "attack_per_extra_player": 0.05,
+    "pace_per_extra_player": 0.03,
+    "enrage_seconds": 1080,
+    "exit": {
+      "center": [
+        398.5,
+        33,
+        40.5
+      ],
+      "radius": 2.6
+    },
+    "next": {
+      "center": [
+        405.5,
+        33,
+        40.5
+      ],
+      "radius": 2.6
+    }
+  },
+  "pillars": [],
+  "pillars_done": "荷が砕け、選鉱場の大扉が、重い音を立てて開いた……",
+  "spawns": [
+    {
+      "id": "ent_echoes",
+      "enemy": "amemaru:miner_echo",
+      "center": [
+        380,
+        41,
+        750
+      ],
+      "radius": 12,
+      "max": 2,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "main_bats",
+      "enemy": "amemaru:fire_bat",
+      "center": [
+        408,
+        41,
+        690
+      ],
+      "radius": 8,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 30
+    },
+    {
+      "id": "main_golems",
+      "enemy": "amemaru:drill_golem",
+      "center": [
+        408,
+        41,
+        620
+      ],
+      "radius": 6,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "quarry_rocks_w",
+      "enemy": "amemaru:burst_rock",
+      "center": [
+        100,
+        36,
+        700
+      ],
+      "radius": 24,
+      "max": 4,
+      "respawn_seconds": 150,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 24,
+      "daily": [
+        {},
+        {
+          "center": [
+            90,
+            37,
+            650
+          ]
+        },
+        {
+          "center": [
+            120,
+            38,
+            760
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quarry_rocks_e",
+      "enemy": "amemaru:burst_rock",
+      "center": [
+        230,
+        35,
+        730
+      ],
+      "radius": 22,
+      "max": 3,
+      "respawn_seconds": 150,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 24
+    },
+    {
+      "id": "quarry_golems",
+      "enemy": "amemaru:drill_golem",
+      "center": [
+        170,
+        35,
+        690
+      ],
+      "radius": 18,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 34
+    },
+    {
+      "id": "quarry_echoes",
+      "enemy": "amemaru:miner_echo",
+      "center": [
+        220,
+        37,
+        640
+      ],
+      "radius": 14,
+      "max": 2,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 28
+    },
+    {
+      "id": "emil_echoes",
+      "enemy": "amemaru:miner_echo",
+      "center": [
+        716,
+        41,
+        730
+      ],
+      "radius": 6,
+      "max": 2,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 26
+    },
+    {
+      "id": "river_lizards_s",
+      "enemy": "amemaru:lava_lizard",
+      "center": [
+        360,
+        41,
+        560
+      ],
+      "radius": 16,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 34
+    },
+    {
+      "id": "river_lizards_n",
+      "enemy": "amemaru:lava_lizard",
+      "center": [
+        460,
+        41,
+        470
+      ],
+      "radius": 16,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 34
+    },
+    {
+      "id": "river_bats",
+      "enemy": "amemaru:fire_bat",
+      "center": [
+        408,
+        41,
+        550
+      ],
+      "radius": 14,
+      "max": 4,
+      "respawn_seconds": 90,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 34,
+      "daily": [
+        {},
+        {
+          "center": [
+            360,
+            41,
+            552
+          ]
+        },
+        {
+          "center": [
+            450,
+            41,
+            560
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "river_bats_w",
+      "enemy": "amemaru:fire_bat",
+      "center": [
+        330,
+        41,
+        462
+      ],
+      "radius": 12,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 30
+    },
+    {
+      "id": "gallery_golems",
+      "enemy": "amemaru:drill_golem",
+      "center": [
+        196,
+        41,
+        458
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "gallery_rocks",
+      "enemy": "amemaru:burst_rock",
+      "center": [
+        130,
+        41,
+        518
+      ],
+      "radius": 30,
+      "max": 3,
+      "respawn_seconds": 150,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 24,
+      "daily": [
+        {},
+        {
+          "center": [
+            196,
+            41,
+            398
+          ]
+        },
+        {
+          "center": [
+            66,
+            41,
+            540
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gallery_bats",
+      "enemy": "amemaru:fire_bat",
+      "center": [
+        210,
+        41,
+        500
+      ],
+      "radius": 12,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 30
+    },
+    {
+      "id": "gallery_echoes",
+      "enemy": "amemaru:miner_echo",
+      "center": [
+        66,
+        41,
+        480
+      ],
+      "radius": 8,
+      "max": 2,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 26
+    },
+    {
+      "id": "grave_golems_w",
+      "enemy": "amemaru:drill_golem",
+      "center": [
+        600,
+        41,
+        470
+      ],
+      "radius": 16,
+      "max": 3,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 36,
+      "daily": [
+        {},
+        {
+          "center": [
+            640,
+            41,
+            430
+          ]
+        },
+        {
+          "center": [
+            580,
+            41,
+            540
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grave_golems_e",
+      "enemy": "amemaru:drill_golem",
+      "center": [
+        740,
+        41,
+        540
+      ],
+      "radius": 14,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 34
+    },
+    {
+      "id": "grave_rocks",
+      "enemy": "amemaru:burst_rock",
+      "center": [
+        660,
+        41,
+        520
+      ],
+      "radius": 22,
+      "max": 3,
+      "respawn_seconds": 150,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 24
+    },
+    {
+      "id": "grave_lizards",
+      "enemy": "amemaru:lava_lizard",
+      "center": [
+        690,
+        41,
+        500
+      ],
+      "radius": 12,
+      "max": 2,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "grave_echoes",
+      "enemy": "amemaru:miner_echo",
+      "center": [
+        620,
+        41,
+        400
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 26
+    },
+    {
+      "id": "hollow_golems_s",
+      "enemy": "amemaru:drill_golem",
+      "center": [
+        170,
+        41,
+        330
+      ],
+      "radius": 18,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        2,
+        2
+      ],
+      "activation": 36
+    },
+    {
+      "id": "hollow_bats",
+      "enemy": "amemaru:fire_bat",
+      "center": [
+        80,
+        41,
+        220
+      ],
+      "radius": 18,
+      "max": 4,
+      "respawn_seconds": 80,
+      "group": [
+        3,
+        4
+      ],
+      "activation": 36
+    },
+    {
+      "id": "hollow_golems_n",
+      "enemy": "amemaru:drill_golem",
+      "center": [
+        190,
+        41,
+        200
+      ],
+      "radius": 26,
+      "max": 4,
+      "respawn_seconds": 90,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 40,
+      "daily": [
+        {},
+        {
+          "center": [
+            220,
+            41,
+            170
+          ]
+        },
+        {
+          "center": [
+            160,
+            41,
+            230
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hollow_echoes",
+      "enemy": "amemaru:miner_echo",
+      "center": [
+        240,
+        41,
+        230
+      ],
+      "radius": 18,
+      "max": 3,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "hollow_rocks",
+      "enemy": "amemaru:burst_rock",
+      "center": [
+        150,
+        41,
+        160
+      ],
+      "radius": 20,
+      "max": 4,
+      "respawn_seconds": 140,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 24
+    },
+    {
+      "id": "yard_golems_w",
+      "enemy": "amemaru:drill_golem",
+      "center": [
+        344,
+        41,
+        330
+      ],
+      "radius": 14,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 34
+    },
+    {
+      "id": "yard_golems_e",
+      "enemy": "amemaru:drill_golem",
+      "center": [
+        470,
+        41,
+        260
+      ],
+      "radius": 14,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 34
+    },
+    {
+      "id": "yard_echoes",
+      "enemy": "amemaru:miner_echo",
+      "center": [
+        440,
+        41,
+        350
+      ],
+      "radius": 14,
+      "max": 2,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 28
+    },
+    {
+      "id": "yard_bats",
+      "enemy": "amemaru:fire_bat",
+      "center": [
+        360,
+        41,
+        260
+      ],
+      "radius": 12,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 30
+    },
+    {
+      "id": "roost_bats_w",
+      "enemy": "amemaru:fire_bat",
+      "center": [
+        580,
+        41,
+        260
+      ],
+      "radius": 22,
+      "max": 5,
+      "respawn_seconds": 70,
+      "group": [
+        3,
+        4
+      ],
+      "activation": 40,
+      "daily": [
+        {},
+        {
+          "center": [
+            600,
+            41,
+            300
+          ]
+        },
+        {
+          "center": [
+            560,
+            41,
+            200
+          ],
+          "group": [
+            4,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roost_bats_e",
+      "enemy": "amemaru:fire_bat",
+      "center": [
+        760,
+        41,
+        260
+      ],
+      "radius": 22,
+      "max": 5,
+      "respawn_seconds": 70,
+      "group": [
+        3,
+        4
+      ],
+      "activation": 40
+    },
+    {
+      "id": "roost_lizards",
+      "enemy": "amemaru:lava_lizard",
+      "center": [
+        650,
+        41,
+        200
+      ],
+      "radius": 18,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 34
+    },
+    {
+      "id": "roost_rocks",
+      "enemy": "amemaru:burst_rock",
+      "center": [
+        640,
+        41,
+        330
+      ],
+      "radius": 18,
+      "max": 3,
+      "respawn_seconds": 150,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 24
+    }
+  ],
+  "guardians": [
+    {
+      "id": "bat_elder",
+      "enemy": "amemaru:fire_bat",
+      "variant": "amemaru:fire_bat_elder",
+      "pos": [
+        700.5,
+        43,
+        223.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 30,
+      "pillar": -1
+    },
+    {
+      "id": "foreman",
+      "enemy": "amemaru:drill_golem",
+      "variant": "amemaru:drill_golem_foreman",
+      "pos": [
+        680.5,
+        41,
+        466.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 28,
+      "pillar": -1
+    }
+  ],
+  "chests": [
+    {
+      "pos": [
+        706,
+        43,
+        218
+      ],
+      "loot": "amemaru:chests/floor11_mine",
+      "guardian": "bat_elder"
+    },
+    {
+      "pos": [
+        190,
+        41,
+        158
+      ],
+      "loot": "amemaru:chests/floor11_deep"
+    },
+    {
+      "pos": [
+        690,
+        41,
+        446
+      ],
+      "loot": "amemaru:chests/floor11_mine",
+      "guardian": "foreman"
+    },
+    {
+      "pos": [
+        104,
+        41,
+        446
+      ],
+      "loot": "amemaru:chests/floor11_choice_medicine",
+      "choice": "office"
+    },
+    {
+      "pos": [
+        112,
+        41,
+        446
+      ],
+      "loot": "amemaru:chests/floor11_choice_tools",
+      "choice": "office"
+    },
+    {
+      "pos": [
+        374,
+        41,
+        455
+      ],
+      "loot": "amemaru:chests/floor11_mine"
+    },
+    {
+      "pos": [
+        768,
+        41,
+        640
+      ],
+      "loot": "amemaru:chests/floor11_mine"
+    },
+    {
+      "pos": [
+        34,
+        41,
+        698
+      ],
+      "loot": "amemaru:chests/floor11_deep"
+    },
+    {
+      "pos": [
+        174,
+        35,
+        696
+      ],
+      "loot": "amemaru:chests/floor11_mine"
+    },
+    {
+      "pos": [
+        376,
+        41,
+        652
+      ],
+      "loot": "amemaru:chests/floor11_mine"
+    },
+    {
+      "pos": [
+        419,
+        41,
+        790
+      ],
+      "loot": "amemaru:chests/floor11_mine"
+    }
+  ],
+  "environment": {
+    "fog": [
+      22,
+      130
+    ],
+    "fog_color": "#3A1C10",
+    "weather": "embers"
+  },
+  "abyss_y": 24,
+  "waypoints": [
+    {
+      "id": "yard",
+      "name": "選鉱場の灯",
+      "pos": [
+        440,
+        41,
+        404
+      ],
+      "arrive": {
+        "pos": [
+          440.5,
+          41,
+          402.5
+        ],
+        "yaw": 180
+      }
+    },
+    {
+      "id": "camp",
+      "name": "坑夫の休み処の灯",
+      "pos": [
+        600,
+        41,
+        716
+      ],
+      "arrive": {
+        "pos": [
+          600.5,
+          41,
+          718.5
+        ],
+        "yaw": 0
+      }
+    }
+  ],
+  "travel_stone": [
+    400,
+    41,
+    786
+  ],
+  "seal_requires": "tracks+guardians",
+  "heat": {
+    "rise": 2.5,
+    "fall": 2.0,
+    "max": 100,
+    "zones": [
+      {
+        "id": "arena",
+        "name": "掘削の大空洞",
+        "box": [
+          352,
+          28,
+          32,
+          464,
+          70,
+          144
+        ],
+        "rate": 2.0,
+        "arena": true
+      },
+      {
+        "id": "roost",
+        "name": "火喰いの巣",
+        "box": [
+          520,
+          36,
+          150,
+          792,
+          80,
+          360
+        ],
+        "rate": 3.5
+      },
+      {
+        "id": "graveyard",
+        "name": "掘削機の墓場",
+        "box": [
+          540,
+          36,
+          384,
+          792,
+          64,
+          584
+        ],
+        "rate": 1.5
+      },
+      {
+        "id": "river",
+        "name": "溶岩の川",
+        "box": [
+          300,
+          34,
+          440,
+          520,
+          64,
+          584
+        ],
+        "rate": 3.0
+      },
+      {
+        "id": "river_flow",
+        "name": "溶岩の流れのそば",
+        "box": [
+          300,
+          34,
+          486,
+          520,
+          64,
+          526
+        ],
+        "rate": 6.0
+      }
+    ],
+    "cool": [
+      {
+        "id": "vent_1",
+        "name": "冷たい風穴",
+        "pos": [
+          370,
+          33,
+          50
+        ],
+        "radius": 3.0,
+        "rate": 16.0,
+        "arena": true
+      },
+      {
+        "id": "vent_2",
+        "name": "冷たい風穴",
+        "pos": [
+          446,
+          33,
+          50
+        ],
+        "radius": 3.0,
+        "rate": 16.0,
+        "arena": true
+      },
+      {
+        "id": "vent_3",
+        "name": "冷たい風穴",
+        "pos": [
+          446,
+          33,
+          126
+        ],
+        "radius": 3.0,
+        "rate": 16.0,
+        "arena": true
+      },
+      {
+        "id": "vent_4",
+        "name": "冷たい風穴",
+        "pos": [
+          370,
+          33,
+          126
+        ],
+        "radius": 3.0,
+        "rate": 16.0,
+        "arena": true
+      },
+      {
+        "id": "yard_office",
+        "name": "選鉱場の詰所",
+        "pos": [
+          483,
+          41,
+          400
+        ],
+        "radius": 7.0,
+        "rate": 12.0
+      },
+      {
+        "id": "crystal_spring",
+        "name": "結晶の湧き水",
+        "pos": [
+          210,
+          41,
+          488
+        ],
+        "radius": 5.0,
+        "rate": 10.0
+      },
+      {
+        "id": "camp_spring",
+        "name": "坑夫の泉",
+        "pos": [
+          600,
+          41,
+          700
+        ],
+        "radius": 6.0,
+        "rate": 14.0
+      }
+    ],
+    "slow": [
+      [
+        50,
+        0.1
+      ],
+      [
+        75,
+        0.2
+      ],
+      [
+        100,
+        0.3
+      ]
+    ],
+    "frost_skill": 35.0,
+    "frost_radius": 8.0,
+    "frost_skills": [
+      "amemaru:wizard/frost_circle",
+      "amemaru:wizard/frost_mist",
+      "amemaru:wizard/ice_shard",
+      "amemaru:wizard/blizzard",
+      "amemaru:wizard/ice_garden",
+      "amemaru:wizard/absolute_zero"
+    ]
+  },
+  "tracks": {
+    "lines": [
+      {
+        "id": "ring",
+        "name": "大空洞の線路",
+        "segments": [
+          {
+            "id": "w_n",
+            "points": [
+              [
+                372,
+                33,
+                88
+              ],
+              [
+                372,
+                33,
+                52
+              ],
+              [
+                408,
+                33,
+                52
+              ]
+            ],
+            "next": "ring_n"
+          },
+          {
+            "id": "n_e",
+            "points": [
+              [
+                408,
+                33,
+                52
+              ],
+              [
+                444,
+                33,
+                52
+              ],
+              [
+                444,
+                33,
+                88
+              ]
+            ],
+            "next": "ring_e"
+          },
+          {
+            "id": "e_s",
+            "points": [
+              [
+                444,
+                33,
+                88
+              ],
+              [
+                444,
+                33,
+                124
+              ],
+              [
+                408,
+                33,
+                124
+              ]
+            ],
+            "next": "ring_s"
+          },
+          {
+            "id": "s_w",
+            "points": [
+              [
+                408,
+                33,
+                124
+              ],
+              [
+                372,
+                33,
+                124
+              ],
+              [
+                372,
+                33,
+                88
+              ]
+            ],
+            "next": "ring_w"
+          },
+          {
+            "id": "n_spur",
+            "points": [
+              [
+                408,
+                33,
+                52
+              ],
+              [
+                408,
+                33,
+                70
+              ]
+            ],
+            "next": "impact_n"
+          },
+          {
+            "id": "e_spur",
+            "points": [
+              [
+                444,
+                33,
+                88
+              ],
+              [
+                426,
+                33,
+                88
+              ]
+            ],
+            "next": "impact_e"
+          },
+          {
+            "id": "s_spur",
+            "points": [
+              [
+                408,
+                33,
+                124
+              ],
+              [
+                408,
+                33,
+                106
+              ]
+            ],
+            "next": "impact_s"
+          },
+          {
+            "id": "w_spur",
+            "points": [
+              [
+                372,
+                33,
+                88
+              ],
+              [
+                390,
+                33,
+                88
+              ]
+            ],
+            "next": "impact_w"
+          }
+        ],
+        "junctions": [
+          {
+            "id": "ring_n",
+            "name": "北の分かれ道",
+            "rail": [
+              408,
+              33,
+              52
+            ],
+            "lever": [
+              408,
+              33,
+              49
+            ],
+            "normal": "n_e",
+            "switched": "n_spur",
+            "shape_normal": "east_west",
+            "shape_switched": "south_west",
+            "seconds": 10,
+            "solo_seconds": 40
+          },
+          {
+            "id": "ring_e",
+            "name": "東の分かれ道",
+            "rail": [
+              444,
+              33,
+              88
+            ],
+            "lever": [
+              447,
+              33,
+              88
+            ],
+            "normal": "e_s",
+            "switched": "e_spur",
+            "shape_normal": "north_south",
+            "shape_switched": "north_west",
+            "seconds": 10,
+            "solo_seconds": 40
+          },
+          {
+            "id": "ring_s",
+            "name": "南の分かれ道",
+            "rail": [
+              408,
+              33,
+              124
+            ],
+            "lever": [
+              408,
+              33,
+              127
+            ],
+            "normal": "s_w",
+            "switched": "s_spur",
+            "shape_normal": "east_west",
+            "shape_switched": "north_east",
+            "seconds": 10,
+            "solo_seconds": 40
+          },
+          {
+            "id": "ring_w",
+            "name": "西の分かれ道",
+            "rail": [
+              372,
+              33,
+              88
+            ],
+            "lever": [
+              369,
+              33,
+              88
+            ],
+            "normal": "w_n",
+            "switched": "w_spur",
+            "shape_normal": "north_south",
+            "shape_switched": "south_east",
+            "seconds": 10,
+            "solo_seconds": 40
+          }
+        ],
+        "ends": [
+          {
+            "id": "impact_n",
+            "pos": [
+              408,
+              33,
+              71
+            ],
+            "name": "大空洞の中ほど",
+            "impact": true,
+            "radius": 6.0
+          },
+          {
+            "id": "impact_e",
+            "pos": [
+              425,
+              33,
+              88
+            ],
+            "name": "大空洞の中ほど",
+            "impact": true,
+            "radius": 6.0
+          },
+          {
+            "id": "impact_s",
+            "pos": [
+              408,
+              33,
+              105
+            ],
+            "name": "大空洞の中ほど",
+            "impact": true,
+            "radius": 6.0
+          },
+          {
+            "id": "impact_w",
+            "pos": [
+              391,
+              33,
+              88
+            ],
+            "name": "大空洞の中ほど",
+            "impact": true,
+            "radius": 6.0
+          }
+        ],
+        "start": "w_n",
+        "interval": 6,
+        "speed": 7.0,
+        "boss": true,
+        "max_junctions": 8,
+        "required": false
+      },
+      {
+        "id": "yard",
+        "name": "選鉱場の線路",
+        "segments": [
+          {
+            "id": "s0",
+            "points": [
+              [
+                410,
+                41,
+                404
+              ],
+              [
+                410,
+                41,
+                372
+              ]
+            ],
+            "next": "yard_j1"
+          },
+          {
+            "id": "s1a",
+            "points": [
+              [
+                410,
+                41,
+                372
+              ],
+              [
+                360,
+                41,
+                372
+              ]
+            ],
+            "next": "west_stop"
+          },
+          {
+            "id": "s1b",
+            "points": [
+              [
+                410,
+                41,
+                372
+              ],
+              [
+                410,
+                41,
+                336
+              ]
+            ],
+            "next": "yard_j2"
+          },
+          {
+            "id": "s2a",
+            "points": [
+              [
+                410,
+                41,
+                336
+              ],
+              [
+                470,
+                41,
+                336
+              ],
+              [
+                470,
+                41,
+                300
+              ]
+            ],
+            "next": "east_stop"
+          },
+          {
+            "id": "s2b",
+            "points": [
+              [
+                410,
+                41,
+                336
+              ],
+              [
+                370,
+                41,
+                336
+              ],
+              [
+                370,
+                41,
+                290
+              ]
+            ],
+            "next": "yard_j3"
+          },
+          {
+            "id": "s3a",
+            "points": [
+              [
+                370,
+                41,
+                290
+              ],
+              [
+                370,
+                41,
+                252
+              ]
+            ],
+            "next": "north_stop"
+          },
+          {
+            "id": "s3b",
+            "points": [
+              [
+                370,
+                41,
+                290
+              ],
+              [
+                410,
+                41,
+                290
+              ],
+              [
+                410,
+                41,
+                254
+              ]
+            ],
+            "next": "crusher"
+          }
+        ],
+        "junctions": [
+          {
+            "id": "yard_j1",
+            "name": "一の分かれ道",
+            "rail": [
+              410,
+              41,
+              372
+            ],
+            "lever": [
+              413,
+              41,
+              374
+            ],
+            "normal": "s1a",
+            "switched": "s1b",
+            "shape_normal": "south_west",
+            "shape_switched": "north_south",
+            "seconds": 12,
+            "solo_seconds": 120
+          },
+          {
+            "id": "yard_j2",
+            "name": "二の分かれ道",
+            "rail": [
+              410,
+              41,
+              336
+            ],
+            "lever": [
+              413,
+              41,
+              338
+            ],
+            "normal": "s2a",
+            "switched": "s2b",
+            "shape_normal": "south_east",
+            "shape_switched": "south_west",
+            "seconds": 12,
+            "solo_seconds": 120
+          },
+          {
+            "id": "yard_j3",
+            "name": "三の分かれ道",
+            "rail": [
+              370,
+              41,
+              290
+            ],
+            "lever": [
+              373,
+              41,
+              292
+            ],
+            "normal": "s3a",
+            "switched": "s3b",
+            "shape_normal": "north_south",
+            "shape_switched": "south_east",
+            "seconds": 12,
+            "solo_seconds": 120
+          }
+        ],
+        "ends": [
+          {
+            "id": "west_stop",
+            "pos": [
+              359,
+              41,
+              372
+            ],
+            "name": "西の止め木"
+          },
+          {
+            "id": "east_stop",
+            "pos": [
+              470,
+              41,
+              299
+            ],
+            "name": "東の止め木"
+          },
+          {
+            "id": "north_stop",
+            "pos": [
+              370,
+              41,
+              251
+            ],
+            "name": "北の止め木"
+          },
+          {
+            "id": "crusher",
+            "pos": [
+              410,
+              41,
+              253
+            ],
+            "name": "砕石機",
+            "goal": true
+          }
+        ],
+        "interval": 16,
+        "speed": 4.0,
+        "need": 1,
+        "activation": 72,
+        "opens": {
+          "box": [
+            404,
+            41,
+            231,
+            416,
+            46,
+            232
+          ],
+          "block": "minecraft:iron_bars"
+        },
+        "required": true
+      },
+      {
+        "id": "practice",
+        "name": "第一坑道の線路",
+        "segments": [
+          {
+            "id": "s0",
+            "points": [
+              [
+                404,
+                41,
+                760
+              ],
+              [
+                404,
+                41,
+                650
+              ]
+            ],
+            "next": "practice_j"
+          },
+          {
+            "id": "north",
+            "points": [
+              [
+                404,
+                41,
+                650
+              ],
+              [
+                404,
+                41,
+                592
+              ]
+            ],
+            "next": "stop"
+          },
+          {
+            "id": "west",
+            "points": [
+              [
+                404,
+                41,
+                650
+              ],
+              [
+                386,
+                41,
+                650
+              ]
+            ],
+            "next": "bell"
+          }
+        ],
+        "junctions": [
+          {
+            "id": "practice_j",
+            "name": "第一坑道の分かれ道",
+            "rail": [
+              404,
+              41,
+              650
+            ],
+            "lever": [
+              407,
+              41,
+              652
+            ],
+            "normal": "north",
+            "switched": "west",
+            "shape_normal": "north_south",
+            "shape_switched": "south_west",
+            "seconds": 30,
+            "solo_seconds": 120
+          }
+        ],
+        "ends": [
+          {
+            "id": "stop",
+            "pos": [
+              404,
+              41,
+              591
+            ],
+            "name": "坑道の奥の止め木"
+          },
+          {
+            "id": "bell",
+            "pos": [
+              385,
+              41,
+              650
+            ],
+            "name": "物置の鐘",
+            "goal": true
+          }
+        ],
+        "interval": 12,
+        "speed": 4.0,
+        "need": 1,
+        "activation": 40,
+        "opens": {
+          "box": [
+            399,
+            41,
+            644,
+            399,
+            43,
+            646
+          ],
+          "block": "minecraft:iron_bars"
+        },
+        "required": false
+      }
+    ]
+  },
+  "relics": [],
+  "boss_marks": {
+    "center": [
+      [
+        408,
+        31,
+        88
+      ]
+    ],
+    "levers": [
+      [
+        408,
+        33,
+        49
+      ],
+      [
+        447,
+        33,
+        88
+      ],
+      [
+        408,
+        33,
+        127
+      ],
+      [
+        369,
+        33,
+        88
+      ]
+    ],
+    "impacts": [
+      [
+        408,
+        33,
+        71
+      ],
+      [
+        425,
+        33,
+        88
+      ],
+      [
+        408,
+        33,
+        105
+      ],
+      [
+        391,
+        33,
+        88
+      ]
+    ],
+    "islands": [
+      [
+        390,
+        33,
+        70
+      ],
+      [
+        426,
+        33,
+        70
+      ],
+      [
+        390,
+        33,
+        106
+      ],
+      [
+        426,
+        33,
+        106
+      ]
+    ],
+    "vents": [
+      [
+        370,
+        33,
+        50
+      ],
+      [
+        446,
+        33,
+        50
+      ],
+      [
+        446,
+        33,
+        126
+      ],
+      [
+        370,
+        33,
+        126
+      ]
+    ],
+    "ring": [
+      [
+        408,
+        33,
+        52
+      ],
+      [
+        444,
+        33,
+        52
+      ],
+      [
+        444,
+        33,
+        88
+      ],
+      [
+        444,
+        33,
+        124
+      ],
+      [
+        408,
+        33,
+        124
+      ],
+      [
+        372,
+        33,
+        124
+      ],
+      [
+        372,
+        33,
+        88
+      ],
+      [
+        372,
+        33,
+        52
+      ]
+    ],
+    "arena_floor": [
+      [
+        373,
+        31,
+        53
+      ],
+      [
+        443,
+        31,
+        123
+      ]
+    ]
+  },
+  "story_zones": [
+    {
+      "id": "arena",
+      "box": [
+        352,
+        30,
+        32,
+        464,
+        60,
+        144
+      ]
+    },
+    {
+      "id": "yard",
+      "box": [
+        320,
+        40,
+        236,
+        500,
+        60,
+        412
+      ]
+    },
+    {
+      "id": "roost",
+      "box": [
+        520,
+        40,
+        150,
+        792,
+        70,
+        360
+      ]
+    },
+    {
+      "id": "hollows",
+      "box": [
+        40,
+        40,
+        120,
+        300,
+        60,
+        360
+      ]
+    },
+    {
+      "id": "graveyard",
+      "box": [
+        540,
+        40,
+        384,
+        792,
+        60,
+        584
+      ]
+    },
+    {
+      "id": "office",
+      "box": [
+        90,
+        40,
+        404,
+        160,
+        50,
+        452
+      ]
+    },
+    {
+      "id": "gallery",
+      "box": [
+        48,
+        40,
+        380,
+        280,
+        54,
+        580
+      ]
+    },
+    {
+      "id": "river",
+      "box": [
+        300,
+        36,
+        440,
+        520,
+        60,
+        584
+      ]
+    },
+    {
+      "id": "emil",
+      "box": [
+        748,
+        40,
+        626,
+        772,
+        48,
+        648
+      ]
+    },
+    {
+      "id": "camp",
+      "box": [
+        520,
+        40,
+        624,
+        684,
+        52,
+        780
+      ]
+    },
+    {
+      "id": "enter",
+      "box": [
+        344,
+        40,
+        722,
+        472,
+        54,
+        800
+      ]
+    }
+  ],
+  "route": {
+    "rest_spots": [
+      {
+        "id": "camp",
+        "name": "坑夫の休み処",
+        "pos": [
+          620,
+          41,
+          700
+        ],
+        "radius": 7.0
+      },
+      {
+        "id": "yard_office",
+        "name": "選鉱場の詰所",
+        "pos": [
+          483,
+          41,
+          400
+        ],
+        "radius": 6.0
+      }
+    ],
+    "tablets": [
+      {
+        "pos": [
+          378,
+          41,
+          451
+        ],
+        "title": "見張り小屋の書きつけ",
+        "text": "溶岩の川のそばでは、体に熱がたまる。熱がたまるほど、足が重くなる。泉のそばで休むか、氷の魔法で冷やし合え。熱い所を抜けるときは、まとまって速く。ひとりで長く立ち止まるな"
+      },
+      {
+        "pos": [
+          452,
+          41,
+          404
+        ],
+        "title": "選鉱場の掲示",
+        "text": "荷車は、分かれ道の台を右クリックすると、しばらく行き先が変わる。台は一つの分かれ道に一人ずつ。荷車が近づいたら切り替えよ。三つの分かれ道をすべて砕石機の方へ向ければ、荷が砕け、北の大扉が開く"
+      },
+      {
+        "pos": [
+          400,
+          41,
+          222
+        ],
+        "title": "掘削の記録板",
+        "text": "掘削機兵は、厚い鎧に守られている。輪の線路を走る荷車を、分かれ道で内へ向けよ。荷車が止めにぶつかるとき、そのそばに掘削機兵がいれば、鎧がはがれる。誘い込む者と、切り替える者に分かれよ。\n溶岩が満ちるときは、土手と島の上へ。熱は、四つの角の冷たい風穴で冷ませ。炉が暴走したら、風穴へ逃げるか、荷車をぶつけて止めよ。最後の全力の掘進では、荷車が二倍で走る"
+      },
+      {
+        "pos": [
+          142,
+          41,
+          428
+        ],
+        "title": "採掘記録",
+        "text": "採掘局の年次報告。人々のつながりを結晶に蓄えれば、もう誰かを頼る必要はない。\n結晶の取引量は、前の年の三倍。「つながり」は、いまや最も高く売れる品である。"
+      }
+    ],
+    "chases": [
+      {
+        "id": "ore_lizard",
+        "name": "灼鋼の原石をくわえた溶岩トカゲ",
+        "enemy": "amemaru:lava_lizard",
+        "variant": "amemaru:lava_lizard_carrier",
+        "spots": [
+          [
+            210,
+            41,
+            470
+          ],
+          [
+            130,
+            41,
+            398
+          ],
+          [
+            262,
+            41,
+            566
+          ]
+        ],
+        "den": [
+          290,
+          41,
+          462
+        ],
+        "activation": 44,
+        "notice": 12,
+        "respawn_seconds": 240,
+        "exp": 200,
+        "items": [
+          {
+            "item": "amemaru:scorch_ore",
+            "count": 3
+          },
+          {
+            "item": "amemaru:magma_core",
+            "count": 1
+          }
+        ],
+        "escaped": "%sは、溶岩の川へ逃げこんだ……",
+        "caught": "%sに追いついた！ くわえていた原石の中で、小さな熱が脈打っている"
+      }
+    ],
+    "defenses": [
+      {
+        "id": "yard_lamp",
+        "name": "選鉱場の灯の守り",
+        "altar": [
+          440,
+          41,
+          380
+        ],
+        "radius": 26,
+        "reach": 7,
+        "seconds": 60,
+        "hp": 100,
+        "wear": 2.5,
+        "cooldown_seconds": 30,
+        "waves": [
+          {
+            "at": 0,
+            "enemy": "amemaru:fire_bat",
+            "count": 3
+          },
+          {
+            "at": 10,
+            "enemy": "amemaru:drill_golem",
+            "count": 1
+          },
+          {
+            "at": 20,
+            "enemy": "amemaru:fire_bat",
+            "count": 3
+          },
+          {
+            "at": 30,
+            "enemy": "amemaru:lava_lizard",
+            "count": 2
+          },
+          {
+            "at": 40,
+            "enemy": "amemaru:drill_golem",
+            "count": 2
+          }
+        ],
+        "spawns": [
+          [
+            424,
+            41,
+            370
+          ],
+          [
+            456,
+            41,
+            370
+          ],
+          [
+            440,
+            41,
+            356
+          ],
+          [
+            420,
+            41,
+            388
+          ]
+        ],
+        "exp": 280,
+        "items": [
+          {
+            "item": "amemaru:scorch_ore",
+            "count": 2
+          },
+          {
+            "item": "amemaru:drill_tip",
+            "count": 2
+          }
+        ],
+        "start": "灯を守れ！ %s秒、火喰いコウモリに灯を喰わせるな",
+        "done": "%sを守りきった！ 灯の下で、荷車の車輪が静かに光った",
+        "failed": "%sの灯が、火喰いコウモリに喰われてしまった……"
+      }
+    ],
+    "scatter": {
+      "guardian": "bat_elder",
+      "enemy": "amemaru:fire_bat",
+      "seconds": 600,
+      "message": "炎呑みの大コウモリが落ちると、火喰いコウモリの群れが、坑道の奥へ散っていった……"
+    }
+  }
+}
