@@ -1,0 +1,26 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "オーロラ氷シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 40,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 67
+  },
+  "durability": 740,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:aurora_ice",
+      "count": 2
+    },
+    {
+      "item": "amemaru:memory_shard",
+      "count": 1
+    }
+  ],
+  "description": "大きな花のがくから伸びる、幅の広いオーロラの霜氷の両手剣。鍔に侍従の銀紐の結び目と房。"
+}

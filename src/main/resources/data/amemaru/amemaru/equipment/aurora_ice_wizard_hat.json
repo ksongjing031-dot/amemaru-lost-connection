@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 2,
+  "series": "オーロラ氷シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 40,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 53,
+    "magic": 6
+  },
+  "durability": 430,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:attendant_cord",
+      "count": 1
+    }
+  ],
+  "description": "つばの広い夜の色の帽子。つばのまわりに、記憶の欠片を通した銀紐が簾のように下がる。"
+}

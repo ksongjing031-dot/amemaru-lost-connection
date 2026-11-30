@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 2,
+  "series": "オーロラ氷シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 40,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 22,
+    "speed": 1
+  },
+  "durability": 430,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:bud_petal",
+      "count": 1
+    }
+  ],
+  "description": "花びらの留め具の、白い靴。"
+}

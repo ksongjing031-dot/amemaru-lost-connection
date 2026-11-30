@@ -53,6 +53,7 @@ public final class FloorGearGameTests {
         map.put(7, List.of("ice_antler_"));
         map.put(8, List.of("silent_ice_"));
         map.put(9, List.of("guard_ice_"));
+        map.put(10, List.of("aurora_ice_"));
         return map;
     }
 
@@ -138,6 +139,14 @@ public final class FloorGearGameTests {
     @GameTest(template = EMPTY)
     public static void guardIceSeriesIsComplete(GameTestHelper helper) {
         checkSeries(helper, "guard_ice", 36, 2);
+        helper.succeed();
+    }
+
+    /** 10階のオーロラ氷シリーズ（Lv40・第2世代）。これで1〜10階のどの階にも、その階の武器と防具がそろった。 */
+    @GameTest(template = EMPTY)
+    public static void auroraIceSeriesIsComplete(GameTestHelper helper) {
+        checkSeries(helper, "aurora_ice", 40, 2);
+        check(helper, floors().size() == 10, "1〜10階のすべての階が、階ごとの装備の表にありません：" + floors().keySet());
         helper.succeed();
     }
 

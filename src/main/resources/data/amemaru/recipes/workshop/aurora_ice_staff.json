@@ -1,0 +1,31 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "weapon",
+  "mastery": 5,
+  "mastery_exp": 34,
+  "ingredients": [
+    {
+      "item": "amemaru:aurora_ice",
+      "count": 3
+    },
+    {
+      "item": "amemaru:memory_shard",
+      "count": 3
+    },
+    {
+      "item": "amemaru:attendant_cord",
+      "count": 1
+    },
+    {
+      "item": "amemaru:crown_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:crystal_filigree",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:aurora_ice_staff"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "オーロラ氷シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 40,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 10,
+    "hp": 53,
+    "crit": 2
+  },
+  "durability": 430,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:attendant_cord",
+      "count": 2
+    }
+  ],
+  "description": "夜の色の胴着に、オーロラの霜氷の胸当てと銀紐。背の矢筒の矢は、記憶の欠片のやじり。"
+}
