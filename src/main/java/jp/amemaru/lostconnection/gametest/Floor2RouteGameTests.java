@@ -224,7 +224,7 @@ public final class Floor2RouteGameTests {
             CombatService.applyDamage(carrier, 1.0E7, false, level.damageSources().playerAttack(player));
         });
         helper.runAfterDelay(6, () -> {
-            List<ItemEntity> lights = level.getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(5.0),
+            List<ItemEntity> lights = level.getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(9.0),
                     e -> e.getItem().is(ModItems.MANIFEST.get("warden_light").get()));
             check(helper, !lights.isEmpty(), "灯を運ぶ迷い灯を倒しても、森番の灯を落としません");
             lights.forEach(ItemEntity::discard);

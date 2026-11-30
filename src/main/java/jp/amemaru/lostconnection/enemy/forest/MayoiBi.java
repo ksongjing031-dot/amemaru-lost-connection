@@ -89,7 +89,8 @@ public class MayoiBi extends AmemaruMob implements DenRunner {
     @Override
     public void onDamagedBy(@Nullable Entity attacker, double amount) {
         super.onDamagedBy(attacker, amount);
-        if (!(level() instanceof ServerLevel level) || isDeadOrDying() || !ready("blink")) {
+        // 11月30日：倒れる一撃では消えない（落とす森番の灯が、倒した所に落ちるように）
+        if (!(level() instanceof ServerLevel level) || isDeadOrDying() || getEnemyHp() <= 0.0 || !ready("blink")) {
             return;
         }
         EnemyDef def = def();
