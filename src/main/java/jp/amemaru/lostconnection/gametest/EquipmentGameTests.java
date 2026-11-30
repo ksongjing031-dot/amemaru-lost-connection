@@ -127,7 +127,8 @@ public final class EquipmentGameTests {
         // 11月29日：9階の祈願の★5、ガチャ限のユニーク武器「銀冠の王弓」で144
         // 11月30日：10階のボスのレア「女王シリーズ」（6職業の武器6と防具一式24）で174
         // 11月30日：階ごとの装備。1階の防具「草原シリーズ」（重鎧・法衣・軽装の12）で186、4階の「祈り石シリーズ」（32）で218、5階の「真鍮シリーズ」（32）で250、7階の「氷角シリーズ」（32）で282、8階の「静氷シリーズ」（32）で314、9階の「近衛氷シリーズ」（32）で346、10階の「オーロラ氷シリーズ」（32）で378
-        check(helper, gear.equipment().size() == 378, "装備の定義が378ではありません：" + gear.equipment().size());
+        // 11月30日：10階の祈願の★5、ガチャ限のユニーク武器「忘れじの鈴杖」で379
+        check(helper, gear.equipment().size() == 379, "装備の定義が379ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
@@ -142,8 +143,9 @@ public final class EquipmentGameTests {
         // 11月27日：祈願（ガチャ）の★4、ガチャ限のアクセサリー（1〜8階に2つずつ）の16で68
         // 11月28日：9階のアクセサリー（作る5つと、名のある魔物2体が落とすレアのお守り2つ）の7で75
         // 11月29日：9階の祈願の★4、ガチャ限のアクセサリー（指輪とお守り）の2で77
-        // 11月30日：10階のユニーク「イゼルナの雫」（22章の隠し条件）で78。10階のアクセサリー（作る5つ・レアのお守り2つ）で85
-        check(helper, AccessoryDefs.all().size() == 85, "アクセサリーの定義が85ではありません：" + AccessoryDefs.all().size());
+        // 11月30日：10階のユニーク「イゼルナの雫」（22章の隠し条件）で78。10階のアクセサリー（作る5つ・レアのお守り2つ）で85。
+        // 10階の祈願の★4、ガチャ限のアクセサリー（記憶灯の指輪と子守歌のお守り）の2で87
+        check(helper, AccessoryDefs.all().size() == 87, "アクセサリーの定義が87ではありません：" + AccessoryDefs.all().size());
         for (RegistryObject<Item> item : ModItems.MANIFEST.category(ItemManifest.Category.ACCESSORY)) {
             check(helper, AccessoryDefs.get(item.get()) != null, "アクセサリーの定義がありません：" + item.getId());
         }

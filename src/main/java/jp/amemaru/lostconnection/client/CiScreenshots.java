@@ -2015,6 +2015,11 @@ public final class CiScreenshots {
             {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:silver_crown_bow"},
             {"p6_front", null, "10"},
             {"snap", null, "20", "p8g_unique_silver_crown_bow"},
+            // 11月30日：10階の祈願の★5「忘れじの鈴杖」（ヒーラー）
+            {"cmd", null, "3", "amemaru admin job set @p amemaru:healer"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:never_forget_bell"},
+            {"p6_front", null, "10"},
+            {"snap", null, "20", "p8g_unique_never_forget_bell"},
             // 11月28日「ユニーク武器には特殊スキルを」：固有スキル（Y）。60ブロック上の空に床を作り、訓練人形を前に置いて、
             // 8本（11月29日から9本）それぞれの技を後ろから撮る（武器の色の星の陣・技の演出・右下のスキル枠のとなりの固有スキルの枠）
             {"view", null, "3", "third"},
@@ -2071,6 +2076,13 @@ public final class CiScreenshots {
             {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
             {"p8u_use", null, "16"},
             {"snap", null, "1", "p8u_silver_crown"},
+            // 11月30日：忘れじの鈴杖の「忘れじの灯」（オーロラの輪が二度広がり、足もとに灯の陣、胸に記憶の灯）。鈴杖は Lv46 から
+            {"cmd", null, "5", "amemaru admin level set @p 48"},
+            {"cmd", null, "3", "amemaru admin job set @p amemaru:healer"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:never_forget_bell"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"p8u_use", null, "10"},
+            {"snap", null, "1", "p8u_never_forget"},
             {"cmd", null, "5", "amemaru admin level set @p 40"},
             // 一人称：右下の固有スキルの枠（クールダウンの影と秒・Yのキー）と、手に持った大剣の説明文（固有スキルの段）
             {"cmd", null, "3", "amemaru admin job set @p amemaru:knight"},
@@ -2103,6 +2115,11 @@ public final class CiScreenshots {
             {"cmd", null, "5", "amemaru admin gacha tokens @p castle 10"},
             {"cmd", null, "20", "amemaru admin gacha open @p castle"},
             {"snap", null, "30", "p8g_banner_castle"},
+            // 11月30日：10階の祈願（左の祈願の札が10になっても枠に収まる・★5の忘れじの鈴杖・★4の記憶灯の指輪と子守歌のお守り）
+            {"screen", null, "10", "hold"},
+            {"cmd", null, "5", "amemaru admin gacha tokens @p throne 10"},
+            {"cmd", null, "20", "amemaru admin gacha open @p throne"},
+            {"snap", null, "30", "p8g_banner_throne"},
             {"screen", null, "10", "hold"},
             {"cmd", null, "40", "amemaru admin city tp plaza @p"},
             // 第七の門鍵（お守りの枠）：左の腰に下がる翠の立方体と、まわりを回る細い環。広場の台に腰が隠れないよう、

@@ -45,6 +45,8 @@ BANNERS = [
     (8, "lake", "湖の祈願", "#A8F7FF", "wish_tag_lake", "湖の祈願札", "声なき湖主の記憶が、真珠色の札になったもの", "声なき湖主ムーネ"),
     # 11月29日：9階（11月28日に9階を作ったとき、祈願を足し忘れていた）
     (9, "castle", "王城の祈願", "#9DB4F2", "wish_tag_castle", "王城の祈願札", "氷の近衛長の記憶が、銀の紋章の札になったもの", "氷の近衛長ヴァルグリム"),
+    # 11月30日：10階（第2章の締め。10階を作ったあとに、1つずつ足す予定だった祈願）
+    (10, "throne", "玉座の祈願", "#E2B8F2", "wish_tag_throne", "玉座の祈願札", "忘却の女王の記憶が、オーロラのふちの札になったもの", "忘却の女王"),
 ]
 
 # ★5：ガチャ限のユニーク武器
@@ -88,6 +90,12 @@ UNIQUES = [
      [{"type": "execute", "threshold": 30, "percent": 15}, {"type": "ally_power", "threshold": 8, "percent": 3}],
      "氷の近衛長が最後まで守ろうとした、王家の冠の銀を打ち直した長弓。弓の両はしに冠の尖りが立ち、弦を引くと霜の紋章が浮かぶ。"
      "近衛の隊列と並んで射るほど、矢は重くなる。"),
+    # 11月30日【補完】：10階はヒーラー（1〜9階でヒーラー・モンク・ローグが1本ずつだったので、そのうち10階の「忘れた記憶を取り戻す」に
+    # いちばん合う癒し手に）。女王が最後まで手放さなかった記憶の鈴：癒した仲間を守り、忘却（ロスト状態）に強い
+    (10, "never_forget_bell", "忘れじの鈴杖", "bell_staff", "healer", 46, {"magic": 48, "mp": 120, "heal_power": 13}, 840,
+     [{"type": "heal_ward", "percent": 12}, {"type": "lost_resist", "percent": 25}],
+     "忘却の玉座で、女王が最後まで手放さなかった記憶の鈴。オーロラの帯が柄を巻き、氷の灯籠の中で、記憶の灯が鈴の舌になって揺れる。"
+     "まわりには、取り戻した記憶の欠片が浮かぶ。鳴らすたびに、忘れかけた名前がひとつ戻ってくる。"),
 ]
 KIND_TO_ITEM = {"gauntlets": "fist"}   # item_types.json の kind（籠手は fist）
 
@@ -131,11 +139,16 @@ ACCESSORIES = [
      "近衛の紋章を刻んだ銀の指輪。そばの仲間へ向いた一撃を、少しだけ代わりに受ける。"),
     (9, "spear_tip_charm", "槍穂のお守り", "charm", {"type": "execute", "threshold": 30, "percent": 10},
      "近衛長の氷槍の、穂先のかけら。弱った敵へ、最後の一突きを導く。"),
+    # 11月30日【補完】：10階。記憶の灯のまわりに集まる仲間（違うパーティどうしで灯に立つ仕掛け）と、女王のオルゴールの子守歌
+    (10, "memory_lamp_ring", "記憶灯の指輪", "ring", {"type": "party_ward", "threshold": 8, "percent": 4},
+     "玉座の間の記憶の灯を、侍従の銀紐の輪にともした指輪。灯のまわりに集まった仲間を、そっと守る。"),
+    (10, "lullaby_charm", "子守歌のお守り", "charm", {"type": "regen", "percent": 2},
+     "女王のオルゴールの、いちばん小さな歯車。耳もとで、忘れられた子守歌がかすかに鳴り、傷を少しずつふさぐ。"),
 ]
 
 # ★4の結晶果（階ごとに2つ）と、★3（その階の素材・結晶の欠片・薬）
 FRUITS = {1: ("crimson", "jade"), 2: ("azure", "jade"), 3: ("amber", "azure"), 4: ("white", "azure"), 5: ("gold", "violet"),
-          6: ("crimson", "white"), 7: ("violet", "gold"), 8: ("azure", "amber"), 9: ("gold", "white")}
+          6: ("crimson", "white"), 7: ("violet", "gold"), 8: ("azure", "amber"), 9: ("gold", "white"), 10: ("violet", "jade")}
 MATERIALS = {
     1: ["ancient_stone", "moss_iron", "tsunomofu_fluff", "bee_stinger", "chipped_fang"],
     2: ["old_bark", "glowcap", "wisp_wick", "shade_tail", "moss_iron"],
@@ -146,6 +159,7 @@ MATERIALS = {
     7: ["ice_feather", "mirror_ice", "ice_antler", "icicle_wing"],
     8: ["fish_scale", "voice_stone", "crane_plume", "mist_thread"],
     9: ["castle_ice", "guard_ice", "torn_page", "hound_collar"],
+    10: ["aurora_ice", "attendant_cord", "bud_petal", "memory_shard"],
 }
 
 

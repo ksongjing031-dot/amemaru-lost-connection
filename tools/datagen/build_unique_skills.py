@@ -4,10 +4,10 @@
 
 11月28日のご指示：「ユニーク武器や装備には特殊効果や特殊スキルをつけましょう」
 決め方【補完】：
-  - 祈願（ガチャ）の★5のユニーク武器（9本。9階の1本は11月29日）に、1つずつ「固有スキル」をつける。その武器を手に持っているときだけ、
+  - 祈願（ガチャ）の★5のユニーク武器（10本。9階の1本は11月29日、10階の1本は11月30日）に、1つずつ「固有スキル」をつける。その武器を手に持っているときだけ、
     固有スキルのキー（初期値：Y）で使える。スキルツリーにも段階にも入らない（武器そのものの技）
   - 強さは、職業のスキル（2〜3倍・クールダウン5〜20秒）と奥義（6〜7倍・90秒）のあいだ。3〜4倍の力と、武器の階の
-    ボスの記憶にちなんだ働き（打ち上げ・根・水・聖歌・誓環・凍結・写し身・波紋・氷槍）。クールダウンは35〜50秒
+    ボスの記憶にちなんだ働き（打ち上げ・根・水・聖歌・誓環・凍結・写し身・波紋・氷槍・記憶の灯）。クールダウンは35〜50秒
   - 色は、その階の祈願の色（tools/datagen/build_gacha.py の BANNERS）。演出は client/UniqueSkillFx.java
   - 詠唱と溜めはない（押した瞬間に出る）。武器の特殊効果（今までのもの）は、そのまま残す
 
@@ -189,6 +189,27 @@ SKILLS = [
         "animation": "archer_star_release",
         "sound": "amemaru:skill.archer.sky_piercer",
         "fx": "unique_silver_crown",
+    },
+    {
+        # 11月30日【補完】：10階の祈願の★5。女王の玉座の間の「記憶の灯」（仲間が集まってともす灯）と、凍った記憶が解けて
+        # 名前が戻ること（10日目）にちなむ。忘却などのロスト状態もほどく
+        "item": "amemaru:never_forget_bell",
+        "name": "忘れじの灯",
+        "description": "鈴を鳴らすと、まわりの仲間（自分も）の胸に記憶の灯がともる。仲間を癒し、悪い状態とロスト状態をすべてほどき、"
+                       "障壁で包む。灯はしばらく残り、少しずつ癒しつづける。",
+        "color": "#E2B8F2",
+        "cost": {"mp": 48},
+        "cooldown": 50,
+        "delivery": {"type": "around", "radius": 10, "affects": "allies", "include_self": True},
+        "effects": [
+            {"type": "heal", "stat": "magic", "coefficient": 1.6},
+            {"type": "cleanse", "count": 0},
+            {"type": "barrier", "stat": "magic", "coefficient": 1.0, "duration": 8},
+            {"type": "regen", "stat": "magic", "coefficient": 0.15, "duration": 8},
+        ],
+        "animation": "healer_lantern",
+        "sound": "amemaru:skill.healer.purifying_chime",
+        "fx": "unique_never_forget",
     },
 ]
 
