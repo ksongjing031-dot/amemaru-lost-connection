@@ -492,6 +492,11 @@
       "id": "core_hammer_sword",
       "kind": "greatsword",
       "model": "geckolib"
+    },
+    {
+      "id": "twin_forge_fists",
+      "kind": "fist",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -1712,6 +1717,14 @@
     {
       "id": "searing_fang_collar",
       "slot": "charm"
+    },
+    {
+      "id": "aizuchi_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "basin_water_charm",
+      "slot": "charm"
     }
   ],
   "materials": [
@@ -2128,6 +2141,10 @@
     {
       "id": "emil_hammer",
       "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_forge",
+      "rarity": "epic"
     }
   ],
   "fruits": [

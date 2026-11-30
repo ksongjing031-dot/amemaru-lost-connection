@@ -45,16 +45,16 @@ public final class GachaGameTests {
     }
 
     /**
-     * 11の階の祈願が読め、中身がみなある。★5はガチャ限のユニーク武器（いつも上限・本人専用）、★4にガチャ限のアクセサリー
-     * （11月29日：9階も。11月30日：10階も。12月1日：11階も）。
+     * 12の階の祈願が読め、中身がみなある。★5はガチャ限のユニーク武器（いつも上限・本人専用）、★4にガチャ限のアクセサリー
+     * （11月29日：9階も。11月30日：10階も。12月1日：11階と12階も）。
      */
     @GameTest(template = EMPTY)
     public static void bannersAreComplete(GameTestHelper helper) {
         check(helper, GachaRules.loader().errors().isEmpty() && GachaRules.loader().get(GachaRules.DEFAULT_ID).isPresent(),
                 "祈願の決まりが読めません：" + GachaRules.loader().errors());
         GachaRules rules = GachaRules.current();
-        check(helper, rules.banners().size() >= 11, "祈願が11ありません：" + rules.banners().size());
-        for (int floor = 1; floor <= 11; floor++) {
+        check(helper, rules.banners().size() >= 12, "祈願が12ありません：" + rules.banners().size());
+        for (int floor = 1; floor <= 12; floor++) {
             GachaRules.Banner banner = rules.bannerOfFloor(floor);
             check(helper, banner != null, floor + "階の祈願がありません");
             check(helper, item(banner.token()) != null, banner.id() + " の祈願札がありません：" + banner.token());

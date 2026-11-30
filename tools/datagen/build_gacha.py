@@ -50,6 +50,9 @@ BANNERS = [
     # 12月1日：11階（第3章のはじめ。11階を作ったあとに、装備・アクセサリーのあとで足す予定だった祈願）
     (11, "mine", "坑道の祈願", "#F28C38", "wish_tag_mine", "坑道の祈願札", "掘削機兵の記憶が、灼鋼のふちの札になったもの",
      "掘削機兵グランドボーラー"),
+    # 12月1日：12階（装備・アクセサリーのあとで足す祈願）。色は燃える鎧の赤（11階の炉の赤橙と見分けがつくよう、赤に寄せた）
+    (12, "forge", "工房の祈願", "#E85A3C", "wish_tag_forge", "工房の祈願札", "炉心の巨人の記憶が、鍛鉄のふちの札になったもの",
+     "炉心の巨人フォージハート"),
 ]
 
 # ★5：ガチャ限のユニーク武器
@@ -107,10 +110,19 @@ UNIQUES = [
      [{"type": "extra_damage", "chance": 20, "percent": 60}, {"type": "heat_resist", "percent": 30}],
      "掘削機兵の胸で燃えていた炉心を、二つに割って打ち直した双刃。黒い刃の芯を溶けた鉄が流れ、鍔の籠の中で炉心が脈を打つ。"
      "振るたびに、手のまわりを火の粉の輪がめぐり、熱は持ち主を避けて流れる。"),
+    # 12月1日【補完】：12階はモンク（1〜11階で、モンクだけが1本（6階）。12階のボスのレア「炉心の槌剣」がナイトの大剣なので、モンクに）。
+    # 炉心の巨人の両腕で燃えていた鎧を、二つの炉ごと打ち直した籠手。12階の「双打」（ふたりが同時に打つ）と「二人打ち」にちなんで、
+    # 片方の拳が当たるともう片方が続き（二重の当たり）、仲間の起点の技に合わせた追撃が重くなる（連携の追撃。ボスのレアと同じ働き）。
+    # 11月30日のご指示で GeckoLib の豪華な形（甲の上の二つの炉・拍ごとに拳を打つ二つの小槌。tools/artgen/make_gacha_twin_forge.py）。
+    # 数は、ほかの階と同じく「その階の工房の品（鍛鉄のふいご籠手・攻撃45）の約1.5倍・その階のボスのレアより少し上」（いつも上限で攻撃67）
+    (12, "twin_forge_fists", "双炉の拳甲", "gauntlets", "monk", 54, {"attack": 48, "hp": 80}, 920,
+     [{"type": "double_hit", "chance": 30, "percent": 70}, {"type": "link_finisher", "percent": 10}],
+     "炉心の巨人の両腕で燃えていた鎧を、二つの炉ごと打ち直した籠手。甲の上で、青白いふいごの炉と赤い金床の炉が肩を並べ、"
+     "浮かぶ二つの小槌が、拍に合わせて拳を打つ。片方の拳が当たると、もう片方が続く。仲間の一打に合わせた拳は、なお重い。"),
 ]
 KIND_TO_ITEM = {"gauntlets": "fist"}   # item_types.json の kind（籠手は fist）
 # GeckoLib で描くユニーク武器（12月1日：11階から。item_types.json に "model": "geckolib" を書く）
-GEO_UNIQUES = {"core_fire_daggers"}
+GEO_UNIQUES = {"core_fire_daggers", "twin_forge_fists"}
 
 # ★4：ガチャ限のアクセサリー（指輪とお守り。体には出さない）
 # (階, ID, 名前, 枠, 特殊効果, 説明)
@@ -163,12 +175,17 @@ ACCESSORIES = [
      "掘削機兵の刃の、いちばん小さな刃先を、灼鋼の輪にはめた指輪。硬い鎧ほど、よく噛む。"),
     (11, "switch_charm", "転轍のお守り", "charm", {"type": "move_speed", "percent": 8},
      "選鉱場の切り替えの台から外れた、小さな真鍮のレバーの札。坑夫たちは、これを持って線路の上を走った。足が軽くなる。"),
+    # 12月1日【補完】：12階。鍛冶の相槌（親方と相方がかわるがわる打つ槌。「二人打ち」。連携の追撃）と、冷却塔の冷たい水盤（熱に強い）
+    (12, "aizuchi_ring", "相槌の指輪", "ring", {"type": "link_finisher", "percent": 6},
+     "親方と相方が、かわるがわる打つ槌の音を、鍛鉄の輪に刻んだ指輪。仲間の一打に、次の一打がぴたりと合う。"),
+    (12, "basin_water_charm", "水盤のお守り", "charm", {"type": "heat_resist", "percent": 25},
+     "冷却塔の水盤の冷たい水を、銅の小さな盃に封じたお守り。熱が寄ってくると、盃の水が静かに揺れて、熱を散らす。"),
 ]
 
 # ★4の結晶果（階ごとに2つ）と、★3（その階の素材・結晶の欠片・薬）
 FRUITS = {1: ("crimson", "jade"), 2: ("azure", "jade"), 3: ("amber", "azure"), 4: ("white", "azure"), 5: ("gold", "violet"),
           6: ("crimson", "white"), 7: ("violet", "gold"), 8: ("azure", "amber"), 9: ("gold", "white"), 10: ("violet", "jade"),
-          11: ("crimson", "amber")}
+          11: ("crimson", "amber"), 12: ("gold", "azure")}
 MATERIALS = {
     1: ["ancient_stone", "moss_iron", "tsunomofu_fluff", "bee_stinger", "chipped_fang"],
     2: ["old_bark", "glowcap", "wisp_wick", "shade_tail", "moss_iron"],
@@ -181,6 +198,7 @@ MATERIALS = {
     9: ["castle_ice", "guard_ice", "torn_page", "hound_collar"],
     10: ["aurora_ice", "attendant_cord", "bud_petal", "memory_shard"],
     11: ["scorch_ore", "drill_tip", "lava_scale", "ember_wing"],
+    12: ["forged_ingot", "hammer_pin", "molten_drop", "mold_shard"],
 }
 
 
@@ -219,6 +237,8 @@ def effect_text(effect):
         return "攻撃が当たるとき、敵の防御の %s%% を無視する" % p
     if kind == "heat_resist":
         return "熱がたまりにくい（熱のたまり方 −%s%%。冷えるのは変わらない）" % p
+    if kind == "link_finisher":
+        return "連携が決まった追撃のダメージ +%s%%" % p
     raise ValueError(kind)
 
 
