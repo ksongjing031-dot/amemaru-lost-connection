@@ -549,8 +549,8 @@ public class Veldhorn extends AmemaruBoss {
             }
             return;
         }
-        // 近づく
-        if (dist > 3.5) {
+        // 近づく（11月30日：体を大きくしたので、体の幅に合わせて止まる。もとの大きさでは 3.5）
+        if (dist > getBbWidth() * 0.5 + 2.2) {
             getNavigation().moveTo(top, 1.0);
         } else {
             getNavigation().stop();

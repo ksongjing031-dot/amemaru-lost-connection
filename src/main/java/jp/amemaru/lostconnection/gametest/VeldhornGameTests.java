@@ -251,6 +251,42 @@ public final class VeldhornGameTests {
         helper.succeed();
     }
 
+    /**
+     * 11月30日のご指示「ボスのサイズをもっと大きく。レイドボスはさらに大きく」：ボスは見た目も当たりも1.5倍、レイドのボスは2.5倍。
+     * 1〜9階のボスの定義は、それより小さくしていない。古樹の光る節は、大きくした幹の受け口に合わせて動く。
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 80)
+    public static void bossesAreBig(GameTestHelper helper) {
+        check(helper, jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.BOSS_SCALE >= 1.5
+                && jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.RAID_SCALE > jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.BOSS_SCALE,
+                "ボスとレイドのボスの大きさの決まりが違います");
+        for (int floor = 1; floor <= 9; floor++) {
+            jp.amemaru.lostconnection.tower.FloorDef def = jp.amemaru.lostconnection.tower.FloorDefs.byNumber(floor);
+            check(helper, def != null && def.bossRoom() != null, floor + "階のボスの部屋がありません");
+            EnemyDef boss = EnemyDefs.get(def.bossRoom().boss());
+            check(helper, boss != null, floor + "階のボスの定義がありません");
+            double scale = boss.behavior().getOrDefault("scale", jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.BOSS_SCALE);
+            check(helper, scale >= jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.BOSS_SCALE,
+                    floor + "階のボスが、決まりより小さい：" + scale);
+        }
+        Veldhorn boss = spawn(helper);
+        jp.amemaru.lostconnection.enemy.boss.OldWard ward = ModEntities.OLD_WARD.get().create(helper.getLevel());
+        check(helper, ward != null, "古樹を作れません");
+        Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5)).add(12.0, 0.0, 0.0);
+        ward.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
+        helper.getLevel().addFreshEntity(ward);
+        helper.startSequence().thenIdle(3).thenExecute(() -> {
+            float scale = (float) jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.BOSS_SCALE;
+            check(helper, Math.abs(boss.modelScale() - scale) < 1.0E-3F, "ボスの大きさが1.5倍になりません：" + boss.modelScale());
+            check(helper, Math.abs(boss.getBbWidth() - 2.6F * scale) < 0.01F && Math.abs(boss.getBbHeight() - 3.2F * scale) < 0.01F,
+                    "ボスの当たりの大きさが、見た目に合いません：" + boss.getBbWidth() + "×" + boss.getBbHeight());
+            check(helper, Math.abs((ward.knotPosition(1).y - ward.getY()) - 3.0 * scale) < 0.01,
+                    "古樹の高い節が、大きくした幹の受け口に合いません：" + (ward.knotPosition(1).y - ward.getY()));
+            boss.discard();
+            ward.discard();
+        }).thenSucceed();
+    }
+
     // ---------------------------------------------------------------- 道具
 
     private static Veldhorn spawn(GameTestHelper helper) {
