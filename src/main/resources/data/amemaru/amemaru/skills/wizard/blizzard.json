@@ -25,6 +25,10 @@
     "mp": 30
   },
   "cooldown": 18,
+  "cast": 1.5,
+  "cast_support_multiplier": 0.75,
+  "interruptible": true,
+  "opening_multiplier": 1.5,
   "delivery": {
     "type": "point",
     "range": 20,
@@ -42,7 +46,7 @@
         {
           "type": "damage",
           "stat": "magic",
-          "coefficient": 0.3,
+          "coefficient": 0.33,
           "coefficient_per_rank": 0.025
         },
         {
@@ -53,8 +57,14 @@
           "freeze": 2
         }
       ]
+    },
+    {
+      "type": "status",
+      "effect": "amemaru:stagger",
+      "duration": 1.0
     }
   ],
   "animation": "wizard_blizzard",
+  "cast_animation": "wizard_chant_long",
   "sound": "amemaru:skill.wizard.blizzard"
 }

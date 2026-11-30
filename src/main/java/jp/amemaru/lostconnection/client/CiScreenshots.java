@@ -3358,8 +3358,8 @@ public final class CiScreenshots {
                 if (minecraft.player != null) {
                     minecraft.player.setXRot(10.0F);
                 }
-                useSkill(minecraft, 2); // 氷柱（凍結を砕く）
-                next(47, 3);
+                useSkill(minecraft, 2); // 氷柱（凍結を砕く。11月30日から0.5秒の短い詠唱のあとに撃つ）
+                next(47, 13);
             }
             case 47 -> {
                 clean(minecraft);
@@ -3371,8 +3371,8 @@ public final class CiScreenshots {
                 if (minecraft.player != null) {
                     minecraft.player.setXRot(16.0F);
                 }
-                useSkill(minecraft, 4); // 星爆
-                next(49, 5);
+                useSkill(minecraft, 4); // 星爆（11月30日から0.5秒の短い詠唱）
+                next(49, 15);
             }
             case 49 -> {
                 clean(minecraft);
@@ -3384,9 +3384,16 @@ public final class CiScreenshots {
                 if (minecraft.player != null) {
                     minecraft.player.setXRot(24.0F);
                 }
-                useSkill(minecraft, 3); // 雷霆（0.4秒後に落ちる）
-                next(51, 9);
+                useSkill(minecraft, 3); // 雷霆（11月30日から0.8秒の短い詠唱。放って0.4秒後に落ちる）
+                next(63, 6);
             }
+            case 63 -> {
+                // 短い詠唱の構え（杖を胸の前に立てる。歩ける）と、足もとの詠唱の印
+                clean(minecraft);
+                pendingShot = "wizard_chant_short";
+                next(64, 2);
+            }
+            case 64 -> next(51, 17);
             case 51 -> {
                 clean(minecraft);
                 pendingShot = "wizard_thunderbolt";
@@ -3453,6 +3460,19 @@ public final class CiScreenshots {
                 next(62, 2);
             }
             case 62 -> {
+                // 11月30日：長い詠唱の説明（流星群を選ぶ。止まって唱える・強い一撃で途切れる・隙の敵に大きく）
+                int meteor = skillIndex("wizard/meteor_shower");
+                if (minecraft.screen instanceof SkillTreeScreen tree && meteor >= 0) {
+                    tree.select(meteor);
+                }
+                next(65, 10);
+            }
+            case 65 -> {
+                clean(minecraft);
+                pendingShot = "wizard_skill_tree_long";
+                next(66, 2);
+            }
+            case 66 -> {
                 minecraft.options.setCameraType(CameraType.FIRST_PERSON);
                 // スキルツリーを閉じ、透明な画面に替える（画面を開いたままにして、自動の確認の終了を待たせる）
                 minecraft.setScreen(new HoldScreen());

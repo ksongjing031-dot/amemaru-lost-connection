@@ -83,18 +83,25 @@ public final class AttackLockGameTests {
         helper.succeed();
     }
 
-    /** 詠唱の間もほぼ止まり、放ったあとは彗星（クールダウン12秒）の重さの分（0.9秒）止まる。 */
+    /**
+     * 11月30日（魔法の詠唱の設計 B-4）：短い詠唱（彗星）の間は、歩ける（詠唱中の効き目で足が半分の速さ。硬直はつかない）。
+     * 長い詠唱（流星群）の間は、ほぼ止まる。
+     * 放ったあとは彗星（クールダウン12秒）の重さの分（0.9秒）止まる。
+     */
     @GameTest(template = EMPTY, timeoutTicks = 100)
     public static void wizardChantLocksLegs(GameTestHelper helper) {
         FakePlayer player = fake(helper, "lock_chant");
         PlayerData data = setUp(player, "wizard", "amemaru:apprentice_staff");
         SkillDef comet = skill("wizard/comet");
+        SkillDef meteor = skill("wizard/meteor_shower");
         int slot = learn(helper, player, data, comet);
+        int meteorSlot = learn(helper, player, data, meteor);
         player.removeEffect(ModEffects.ATTACK_LOCK.get());
         SkillService.Result result = SkillService.tryUse(player, data, slot, -1, null);
         check(helper, result.ok() && data.getCasting() != null, "彗星の詠唱が始まりません：" + result.failure());
         MobEffectInstance during = player.getEffect(ModEffects.ATTACK_LOCK.get());
-        check(helper, during != null && during.getAmplifier() == 2, "詠唱の間に、ほぼ止まる硬直がつきません：" + during);
+        check(helper, during == null && player.hasEffect(ModEffects.CHANTING.get()),
+                "短い詠唱の間は、詠唱中の効き目（足が半分の速さ）だけのはずです：" + during);
         int castTicks = SkillService.castTicks(data, comet, 1, helper.getLevel().getGameTime());
         int afterTicks = AttackLockService.skillTicks(AttackLockService.rule(comet), comet, 1);
         check(helper, afterTicks == 18, "彗星のあとの硬直が0.9秒ではありません：" + afterTicks + "tick");
@@ -105,6 +112,15 @@ public final class AttackLockGameTests {
             MobEffectInstance after = player.getEffect(ModEffects.ATTACK_LOCK.get());
             check(helper, after != null && after.getAmplifier() == 2 && after.getDuration() > 10,
                     "放ったあとに、彗星の重さの硬直がつきません：" + after);
+            // 長い詠唱の間は、ほぼ止まる
+            player.removeEffect(ModEffects.ATTACK_LOCK.get());
+            data.setMp(data.getStats().maxMp());
+            SkillService.Result longCast = SkillService.tryUse(player, data, meteorSlot, -1,
+                    player.position().add(player.getLookAngle().scale(4.0)));
+            check(helper, longCast.ok() && data.getCasting() != null, "流星群の詠唱が始まりません：" + longCast.failure());
+            MobEffectInstance chant = player.getEffect(ModEffects.ATTACK_LOCK.get());
+            check(helper, chant != null && chant.getAmplifier() == 2, "長い詠唱の間に、ほぼ止まる硬直がつきません：" + chant);
+            SkillService.cancelCast(player, data, false);
             helper.succeed();
         });
     }

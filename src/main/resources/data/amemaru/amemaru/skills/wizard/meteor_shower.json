@@ -39,12 +39,20 @@
     {
       "type": "damage",
       "stat": "magic",
-      "coefficient": 2.6,
+      "coefficient": 2.7,
       "coefficient_per_rank": 0.2
+    },
+    {
+      "type": "status",
+      "effect": "amemaru:stagger",
+      "duration": 1.0
     }
   ],
   "cast_animation": "wizard_meteor_cast",
   "animation": "wizard_meteor_release",
   "cast_sound": "amemaru:skill.wizard.meteor_cast",
-  "impact_sound": "amemaru:skill.wizard.meteor_impact"
+  "impact_sound": "amemaru:skill.wizard.meteor_impact",
+  "interruptible": true,
+  "opening_multiplier": 1.5,
+  "cast_support_multiplier": 0.75
 }

@@ -51,7 +51,8 @@ passive(W, "star_guide", "starlight", 4, "星の導き",
         requires="wizard/star_afterglow")
 active(W, "comet", "starlight", 5, 0, "彗星",
        "長い尾を引く彗星を撃ち出す。当たった所で弾け、まわりの敵に大きなダメージを与え、星痕を2つ刻む。",
-       mp=28, cd=12, cast=0.8, link="finisher", delivery=d_projectile(30, speed=1.2, kind="comet", radius=0.6, explode=4),
+       mp=28, cd=12, cast=0.8, cast_lock=0, link="finisher",
+       delivery=d_projectile(30, speed=1.2, kind="comet", radius=0.6, explode=4),
        effects=[dmg("magic", (2.8, 0.4)), brand(2, 8)], anim="wizard_comet", cast_anim="wizard_comet_cast",
        impact_sound="amemaru:skill.wizard.comet_impact", requires="wizard/star_ring")
 passive(W, "starry_sky", "starlight", 5, "満天",
@@ -61,16 +62,17 @@ passive(W, "starry_sky", "starlight", 5, "満天",
 # ================================================================ ウィザード：氷結
 active(W, "blizzard", "frost", 4, 0, "吹雪",
        "狙った地点に吹雪を起こす（6秒）。吹雪の中の敵を打ち続け、凍えを重ねていく（吹雪だけでは4つまで）。",
-       mp=30, cd=18, delivery=d_point(20, (5, 0.5)),
-       effects=[zone((5, 0.5), 6, 0.5, [dmg("magic", (0.3, 0.05)), chill(1, 2, cap=4)])], anim="wizard_blizzard",
-       requires="wizard/thunderbolt")
+       mp=30, cd=18, cast=1.5, support_cast=0.75, interruptible=True, opening=1.5, delivery=d_point(20, (5, 0.5)),
+       effects=[zone((5, 0.5), 6, 0.5, [dmg("magic", (0.33, 0.05)), chill(1, 2, cap=4)]), stagger(1.0)], anim="wizard_blizzard",
+       cast_anim="wizard_chant_long", requires="wizard/thunderbolt")
 passive(W, "thunder_mastery", "frost", 4, "雷の心得",
         "雷の扱いに長けている。感電した敵へのダメージが上がり、感電が長く続く。", "thunder_mastery", (5, 3),
         requires="wizard/deep_chill")
 active(W, "absolute_zero", "frost", 5, 0, "絶対零度",
        "まわりの空気を一瞬で凍らせる。凍えが2つ以上の敵はすぐに凍結し、ほかの敵には凍えが3つ重なる。",
-       mp=30, cd=20, link="starter", delivery=d_around((6, 0.5)),
-       effects=[dmg("magic", (1.2, 0.2)), chill(3, 4, 5, 2.5, 2)], anim="wizard_absolute_zero", requires="wizard/blizzard")
+       mp=30, cd=20, cast=1.5, support_cast=0.75, interruptible=True, opening=1.5, link="starter", delivery=d_around((6, 0.5)),
+       effects=[dmg("magic", (2.5, 0.2)), chill(3, 4, 5, 2.5, 2), stagger(1.0)], anim="wizard_absolute_zero",
+       cast_anim="wizard_chant_long", requires="wizard/blizzard")
 passive(W, "permafrost", "frost", 5, "凍土",
         "砕けた氷は、まわりも凍らせる。凍結を砕くと、氷がまわりの敵に飛び散ってダメージを与え、凍えを重ねる。", "permafrost",
         (0.8, 0.2), requires="wizard/thunder_mastery")
@@ -106,8 +108,10 @@ active(W, "star_shield", "starlight", 1, 3, "星屑の盾",
        mp=16, cd=24, cdpr=-1, delivery=d_self(), effects=[barrier((1.6, 0.4), 8, stat="magic")], anim="wizard_light_veil",
        requires="wizard/lamp_bolt")
 active(W, "mana_focus", "starlight", 2, 3, "魔力集中",
-       "息を整え、魔力をひとところに集める。しばらく自分の与えるダメージが上がる。",
-       mp=18, cd=36, cdpr=-2, delivery=d_self(), effects=[buff("power_up", (10, 1), (15, 4))], anim="wizard_light_veil",
+       "息を整え、魔力をひとところに集める。しばらく自分の与えるダメージが上がり、詠唱が短くなる。",
+       mp=18, cd=36, cdpr=-2, delivery=d_self(),
+       # 11月30日（魔法の詠唱の設計 B-4）：詠唱を短くする手段に（詠唱が20%短くなる。【補完】）
+       effects=[buff("power_up", (10, 1), (15, 4)), buff("quick_chant", (10, 1), 20)], anim="wizard_light_veil",
        requires="wizard/meteor_shower")
 active(W, "frost_mist", "frost", 3, 3, "氷霧",
        "狙った所に凍てつく霧を広げる。中にいる敵に少しずつダメージを与え、凍えさせていく。",
@@ -115,8 +119,9 @@ active(W, "frost_mist", "frost", 3, 3, "氷霧",
        anim="wizard_frost_wave", requires="wizard/icicle")
 active(W, "light_lance", "starlight", 4, 3, "光槍",
        "光を槍のように細くのばし、まっすぐ遠くまで貫く。敵の守りを一部つらぬく。",
-       mp=28, cd=13, cdpr=-0.5, delivery=d_line(20, 1.4), effects=[dmg("magic", (2.0, 0.3), pierce=30)],
-       anim="wizard_thunderbolt", requires="wizard/star_burst")
+       mp=28, cd=13, cdpr=-0.5, cast=1.5, support_cast=0.75, interruptible=True, opening=1.5, delivery=d_line(20, 1.4),
+       effects=[dmg("magic", (2.8, 0.3), pierce=30), stagger(1.0)], anim="wizard_thunderbolt",
+       cast_anim="wizard_chant_long", requires="wizard/star_burst")
 
 # ================================================================ 11月25日に足したパッシブ（近接職の守り）
 # ご指示「剣士は後半のパッシブで体力が少なくなると体力が急激に回復するなどを追加する」【補完】：守護の Lv21 の段の、2つ目の列

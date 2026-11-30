@@ -825,6 +825,13 @@ public final class SkillExecutor {
         if (linked > 1.0 && LinkComboTracker.hasOpenChain(target, ctx.level.getGameTime())) {
             power *= linked;
         }
+        // 11月30日（魔法の詠唱の設計 B-4）：長い詠唱は、隙（崩れ・凍結・よろめき）の敵に大きく当たる
+        double opening = ctx.skill.openingMultiplier();
+        if (opening > 1.0 && inOpening(target)) {
+            power *= opening;
+            ctx.level.sendParticles(net.minecraft.core.particles.ParticleTypes.ENCHANTED_HIT, target.getX(), target.getY() + target.getBbHeight() * 0.7,
+                    target.getZ(), 14, 0.5, 0.5, 0.5, 0.2);
+        }
         power *= ctx.passiveDamageMultiplier(target);
         ctx.currentPierce = effect.value("pierce", rank);
         ctx.currentMagic = effect.stat() == StatType.MAGIC;
@@ -843,6 +850,17 @@ public final class SkillExecutor {
         }
         // 覚醒の「もう一度」（11月27日）
         AwakeningService.afterSkillHit(ctx, target, dealt);
+    }
+
+    /**
+     * 11月30日：敵が隙にいるか（凍結・よろめき・ボスの攻めどき＝崩れ・膝をつく・目がくらむ。{@code AmemaruMob#inOpening}）。
+     * 長い詠唱の魔法（定義の {@code opening_multiplier}）が大きく当たる。
+     */
+    public static boolean inOpening(LivingEntity target) {
+        if (StatusService.frozen(target) || StatusService.staggered(target)) {
+            return true;
+        }
+        return target instanceof jp.amemaru.lostconnection.enemy.AmemaruMob mob && mob.inOpening();
     }
 
     private static void chill(SkillContext ctx, EffectDef effect, LivingEntity target, @Nullable Entity source) {
@@ -1260,7 +1278,8 @@ public final class SkillExecutor {
                 StatusService.sync(player, StatusFxS2C.Event.NONE);
             });
             default -> applyBuff(player, kind, ticks,
-                    Math.min(95.0, value * (kind == BuffKind.CRIT_UP || kind == BuffKind.POWER_UP ? 1.0 : multiplier)), now, caster);
+                    Math.min(95.0, value * (kind == BuffKind.CRIT_UP || kind == BuffKind.POWER_UP || kind == BuffKind.QUICK_CHANT
+                            ? 1.0 : multiplier)), now, caster);
         }
     }
 
@@ -1358,6 +1377,13 @@ public final class SkillExecutor {
                     buffs.powerUpUntil = Math.max(active ? buffs.powerUpUntil : 0L, now + ticks);
                     player.addEffect(new MobEffectInstance(ModEffects.POWER_UP.get(), (int) (buffs.powerUpUntil - now), 0, false, false, true),
                             source);
+                    fresh = !active;
+                }
+                case QUICK_CHANT -> {
+                    // 11月30日（魔法の詠唱の設計 B-4）：魔力集中。重なったら大きい方・長い方。詠唱の長さ（SkillService.castTicks）に効く
+                    boolean active = buffs.quickChant(now) > 0;
+                    buffs.quickChant = Math.min(50.0, Math.max(active ? buffs.quickChant : 0.0, value));
+                    buffs.quickChantUntil = Math.max(active ? buffs.quickChantUntil : 0L, now + ticks);
                     fresh = !active;
                 }
                 case ENDLESS_FLOW -> {

@@ -313,6 +313,13 @@ class Validator:
             self.check_ranked(where + "cost", cost, "gauge", False, 0, 1000, max_rank, (0, 1000))
             self.check_ranked(where, data, "cooldown", True, 0, 3600, max_rank, (0, 3600))
             self.check_ranked(where, data, "cast", False, 0, 30, max_rank, (0, 30))
+            # 11月30日（魔法の詠唱の設計 B-4。SkillDef と同じ決まり）
+            self.check_int(where, data, "cast_lock", False, -1, 3)
+            opening = data.get("opening_multiplier", 1.0)
+            if not isinstance(opening, (int, float)) or not 1.0 <= opening <= 5.0:
+                self.problems.append(f"{where}「opening_multiplier」は1〜5にしてください")
+            if data.get("interruptible") and at(data, "cast", 1) <= 0:
+                self.problems.append(f"{where}途切れる詠唱（interruptible）は、詠唱（cast）のあるスキルにだけ書けます")
             if data.get("link", "none") not in ("none", "starter", "finisher", "support"):
                 self.problems.append(f"{where}「link」が正しくありません（{data.get('link')}）")
             delivery_name = self.check_delivery(where, data.get("delivery"), max_rank)
@@ -410,7 +417,7 @@ class Validator:
 
     AWAKENING_KEYS = {"damage", "skill_damage", "finisher_damage", "crit", "crit_damage", "taken", "cooldown", "heal", "gauge_max",
                       "combo_max", "combo_finisher_per_step", "combo_mp", "ally_power", "ally_power_seconds"}
-    ECHO_CONDITIONS = {"combo_full", "gauge_burst", "cast", "charge_full", "gauge_cost"}
+    ECHO_CONDITIONS = {"combo_full", "gauge_burst", "cast", "long_cast", "charge_full", "gauge_cost"}
 
     def check_awakenings(self, job_id: str, data: dict) -> None:
         """覚醒（11月27日。JobDef.parseAwakenings と同じ決まり）。"""

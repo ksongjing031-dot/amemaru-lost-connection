@@ -147,7 +147,7 @@ public final class JobDef {
 
     /** 覚醒の「もう一度」。 */
     public record Echo(Set<String> when, double percent, double minGauge, int delayTicks) {
-        public static final Set<String> CONDITIONS = Set.of("combo_full", "gauge_burst", "cast", "charge_full", "gauge_cost");
+        public static final Set<String> CONDITIONS = Set.of("combo_full", "gauge_burst", "cast", "long_cast", "charge_full", "gauge_cost");
     }
 
     /** 覚醒の {@code values} に書ける名前。 */
