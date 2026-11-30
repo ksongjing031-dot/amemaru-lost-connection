@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "氷角シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 28,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 8,
+    "hp": 40,
+    "crit": 2
+  },
+  "durability": 370,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:frozen_fur",
+      "count": 2
+    }
+  ],
+  "description": "鹿革の胴着に、鏡氷の胸当て。背の矢筒に、氷角を削った矢。"
+}

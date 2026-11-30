@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "氷角シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 28,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "magic": 39,
+    "mp": 90
+  },
+  "durability": 580,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:mirror_ice",
+      "count": 1
+    },
+    {
+      "item": "amemaru:ice_antler",
+      "count": 1
+    }
+  ],
+  "description": "枝分かれした氷角の冠を先にのせた杖。角のまん中に、プリズムの欠片が浮かぶ。"
+}

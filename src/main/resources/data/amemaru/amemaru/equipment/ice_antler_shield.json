@@ -1,0 +1,27 @@
+{
+  "slot": "offhand",
+  "generation": 2,
+  "series": "氷角シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 28,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 11,
+    "hp": 40
+  },
+  "durability": 680,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:mirror_ice",
+      "count": 2
+    },
+    {
+      "item": "amemaru:ice_antler",
+      "count": 1
+    }
+  ],
+  "description": "鏡氷の凧形の盾。表に、枝分かれした氷角の紋と、まん中のプリズムの欠片。"
+}

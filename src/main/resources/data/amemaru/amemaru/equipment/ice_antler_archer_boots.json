@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 2,
+  "series": "氷角シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 28,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 13,
+    "speed": 2
+  },
+  "durability": 330,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:frozen_fur",
+      "count": 1
+    }
+  ],
+  "description": "ひざ下までの鹿革の長靴。外に、氷角の小さな枝の飾り。"
+}

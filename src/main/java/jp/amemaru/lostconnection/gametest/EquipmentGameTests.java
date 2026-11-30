@@ -126,8 +126,8 @@ public final class EquipmentGameTests {
         // 11月28日：9階のボスのレア「近衛の誓盾」で143
         // 11月29日：9階の祈願の★5、ガチャ限のユニーク武器「銀冠の王弓」で144
         // 11月30日：10階のボスのレア「女王シリーズ」（6職業の武器6と防具一式24）で174
-        // 11月30日：階ごとの装備。1階の防具「草原シリーズ」（重鎧・法衣・軽装の12）で186、4階の「祈り石シリーズ」（32）で218、5階の「真鍮シリーズ」（32）で250
-        check(helper, gear.equipment().size() == 250, "装備の定義が250ではありません：" + gear.equipment().size());
+        // 11月30日：階ごとの装備。1階の防具「草原シリーズ」（重鎧・法衣・軽装の12）で186、4階の「祈り石シリーズ」（32）で218、5階の「真鍮シリーズ」（32）で250、7階の「氷角シリーズ」（32）で282
+        check(helper, gear.equipment().size() == 282, "装備の定義が282ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
@@ -206,8 +206,8 @@ public final class EquipmentGameTests {
         // 11月25日：6階のアクセサリーの5と、霜銀シリーズの32、生産職どうしの部品3（補強金具・台座布・結晶細工）が増えた
         // 11月25日：7階のアクセサリーの5が増えた
         // 11月28日：9階のアクセサリー（作る品）の5が増えた
-        // 11月30日：10階のアクセサリー（作る品）の5が増えて137。1階の防具「草原シリーズ」の12が増えて149、4階の「祈り石シリーズ」の32で181、5階の「真鍮シリーズ」の32で213
-        check(helper, recipes.size() == 213, "工房のレシピが213ではありません：" + recipes.size());
+        // 11月30日：10階のアクセサリー（作る品）の5が増えて137。1階の防具「草原シリーズ」の12が増えて149、4階の「祈り石シリーズ」の32で181、5階の「真鍮シリーズ」の32で213、7階の「氷角シリーズ」の32で245
+        check(helper, recipes.size() == 245, "工房のレシピが245ではありません：" + recipes.size());
         for (WorkshopRecipe recipe : recipes) {
             check(helper, recipe.workshop().makes(recipe.result()), recipe.getId() + " の品が、その工房で作る品ではありません");
             check(helper, !recipe.ingredients().isEmpty(), recipe.getId() + " に素材がありません");

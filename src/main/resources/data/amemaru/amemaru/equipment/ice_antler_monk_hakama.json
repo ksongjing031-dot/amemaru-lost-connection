@@ -1,0 +1,23 @@
+{
+  "slot": "legs",
+  "generation": 2,
+  "series": "氷角シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 28,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 7,
+    "hp": 36
+  },
+  "durability": 350,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:frozen_fur",
+      "count": 1
+    }
+  ],
+  "description": "夜の色の袴。すそに鏡氷の帯。"
+}

@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 2,
+  "series": "氷角シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 28,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 4,
+    "mp": 32,
+    "heal_power": 1
+  },
+  "durability": 370,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:frozen_fur",
+      "count": 1
+    }
+  ],
+  "description": "白い鹿革の頭巾に、小さな氷角の冠と、額のプリズムの雫。"
+}

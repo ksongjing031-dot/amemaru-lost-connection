@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 2,
+  "series": "氷角シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 28,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 19,
+    "crit": 3
+  },
+  "durability": 330,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:frozen_fur",
+      "count": 1
+    }
+  ],
+  "description": "鹿革の頭巾。頭の上に、子鹿のような短い氷角が二本。"
+}
