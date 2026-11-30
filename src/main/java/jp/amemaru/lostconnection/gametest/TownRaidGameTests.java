@@ -72,7 +72,7 @@ import java.util.UUID;
  * <p>{@link #raidDefinitionsLoad}：襲撃の定義（{@code events/town_raid_1.json}）と街の場所（{@code raid_city/conelia.json}）が読め、
  * 敵・台詞・物語・称号がそろい、道の点がつながっていること。</p>
  *
- * <p>{@link #townRaidRoundTrip}：テストの場所の100上の空を中央広場の真ん中として（{@link TownRaidEvent#setOriginForTest}）、
+ * <p>{@link #townRaidRoundTrip}：テストの場所から西へ3000・上へ100の空を中央広場の真ん中として（{@link TownRaidEvent#setOriginForTest}）、
  * 北の柱の頭と、そのそばの結晶灯3つの頭だけを置いて、襲撃を通しで回す：予告とカウントダウン → 始まり（柱・灯・箱）→ 外の軍勢の波 →
  * 柱が折れて大結晶が削れる → しゃがんで直すと立ち直る（直している人は受けるダメージが半分）→ 消えた灯をともす → 灯消しが灯を消す →
  * 補給所の荷を前線の箱へ・箱の回復薬 → 頭を倒すと外の軍勢が散って大結晶が少し戻る → 時間まで守りきる（記念品・称号・物語の印・
@@ -185,9 +185,10 @@ public final class TownRaidGameTests {
         if (TownRaidEvent.running(server)) {
             TownRaidEvent.cancel(server);
         }
+        // 空の街は、テストの場所から西へ3000・上へ100（ほかのテストの場所と、階を建てる所（東）から離す）
         BlockPos test = helper.absolutePos(BlockPos.ZERO);
         int y = Mth.clamp(test.getY() + 100, level.getMinBuildHeight() + 16, level.getMaxBuildHeight() - 32);
-        Sky sky = Sky.open(level, new BlockPos(test.getX(), y, test.getZ()), city);
+        Sky sky = Sky.open(level, new BlockPos(test.getX() - 3000, y, test.getZ()), city);
         active = sky;
         BlockPos pillarHead = sky.pillarHead;
         FakePlayer guard = fake(level, "raid_guard");
@@ -226,9 +227,10 @@ public final class TownRaidGameTests {
                     check(helper, TownRaidEvent.lampCount() == 3 && TownRaidEvent.darkLamps() == 1,
                             "灯（3つ）の3割が消えていません：" + TownRaidEvent.darkLamps() + "/" + TownRaidEvent.lampCount());
                     for (RaidCity.Box box : city.boxes()) {
-                        BlockState state = level.getBlockState(TownRaidEvent.boxPos(box.id()));
+                        BlockPos at = TownRaidEvent.boxPos(box.id());
+                        BlockState state = level.getBlockState(at);
                         check(helper, state.is(ModBlocks.RAID_CRATE.get()) && state.getValue(RaidCrateBlock.DEPOT) == box.depot(),
-                                box.name() + "が置かれていません");
+                                box.name() + "が置かれていません（" + at + "：" + state + "・はじめは " + sky.before.get(box.id()) + "）");
                     }
                     check(helper, TownRaidEvent.boxStock("north") == def.supply().startStock() && TownRaidEvent.boxStock("depot") == 0,
                             "前線の箱の回復薬が、はじめの数ではありません");
@@ -446,6 +448,8 @@ public final class TownRaidGameTests {
         final CompoundTag record;
         /** テストの前から立っていた物語の印（終わったら戻す）。 */
         final List<ResourceLocation> hadFlags = new ArrayList<>();
+        /** 箱を置く所に、はじめからあったもの。 */
+        final java.util.Map<String, String> before = new java.util.HashMap<>();
 
         private Sky(ServerLevel level, BlockPos origin, BlockPos pillarHead, CompoundTag record) {
             this.level = level;
@@ -463,6 +467,14 @@ public final class TownRaidGameTests {
             sky.hold(-24, -152, 24, -36);
             sky.hold(-6, -6, 12, 20);
             sky.place(sky.pillarHead);
+            // 箱を置く所に、はじめから何があったか（失敗したときの手がかり）
+            for (RaidCity.Box box : city.boxes()) {
+                BlockState state = level.getBlockState(origin.offset(box.pos()));
+                sky.before.put(box.id(), state.toString());
+                if (!state.isAir()) {
+                    AmemaruMod.LOGGER.warn("[amemaru][raid-test] box spot {} at {} is {}", box.id(), origin.offset(box.pos()), state);
+                }
+            }
             List<RaidCity.Lamp> near = new ArrayList<>(city.lamps());
             near.removeIf(lamp -> RaidDefs.get(RAID).lamp().protectedAreas().contains(lamp.area()));
             near.sort(Comparator.comparingDouble(lamp -> lamp.head().distSqr(north.head())));

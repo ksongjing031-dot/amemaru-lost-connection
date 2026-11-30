@@ -530,6 +530,8 @@ public final class TownRaidEvent {
                 state.placed = true;
             } else if (here.is(ModBlocks.RAID_CRATE.get())) {
                 state.placed = true;
+            } else {
+                AmemaruMod.LOGGER.warn("[amemaru][raid] {} at {} is blocked by {} (not placed)", box.id(), state.pos, here);
             }
             r.boxes.put(box.id(), state);
         }
