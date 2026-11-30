@@ -125,7 +125,8 @@ public final class EquipmentGameTests {
         // 11月27日：祈願（ガチャ）の★5、ガチャ限のユニーク武器8本で142
         // 11月28日：9階のボスのレア「近衛の誓盾」で143
         // 11月29日：9階の祈願の★5、ガチャ限のユニーク武器「銀冠の王弓」で144
-        check(helper, gear.equipment().size() == 144, "装備の定義が144ではありません：" + gear.equipment().size());
+        // 11月30日：10階のボスのレア「女王シリーズ」（6職業の武器6と防具一式24）で174
+        check(helper, gear.equipment().size() == 174, "装備の定義が174ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {

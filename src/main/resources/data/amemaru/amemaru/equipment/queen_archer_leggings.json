@@ -1,0 +1,35 @@
+{
+  "slot": "legs",
+  "generation": 2,
+  "series": "女王シリーズ（アーチャー）",
+  "rarity": "epic",
+  "required_level": 42,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 10,
+    "hp": 42,
+    "speed": 2
+  },
+  "durability": 390,
+  "binding": "on_equip",
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crown_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:aurora_ice",
+      "count": 1
+    }
+  ],
+  "set_effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ],
+  "description": "すねに氷の板を当てた、軽い脚絆。"
+}

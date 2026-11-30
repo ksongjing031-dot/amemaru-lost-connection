@@ -1,0 +1,35 @@
+{
+  "slot": "head",
+  "generation": 2,
+  "series": "女王シリーズ（ヒーラー）",
+  "rarity": "epic",
+  "required_level": 42,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 5,
+    "mp": 46,
+    "heal_power": 2
+  },
+  "durability": 440,
+  "binding": "on_equip",
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crown_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:aurora_ice",
+      "count": 1
+    }
+  ],
+  "set_effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ],
+  "description": "肩までの白いヴェールに、小さな氷の冠と、額の涙の形の結晶。"
+}

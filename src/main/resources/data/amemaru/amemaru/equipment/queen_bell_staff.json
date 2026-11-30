@@ -1,0 +1,36 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "女王シリーズ（ヒーラー）",
+  "rarity": "epic",
+  "required_level": 42,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "magic": 51,
+    "mp": 128,
+    "heal_power": 11
+  },
+  "durability": 690,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "kindred_power",
+      "threshold": 10,
+      "percent": 4
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crown_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:aurora_ice",
+      "count": 2
+    }
+  ],
+  "description": "女王の寝所に下がっていた、氷の鈴の杖。鳴らすと、オーロラの帯がほどけるように揺れる。王女の子守歌の音がする、と言う人もいる。"
+}

@@ -1,0 +1,35 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "女王シリーズ（アーチャー）",
+  "rarity": "epic",
+  "required_level": 42,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "attack": 42,
+    "crit": 5
+  },
+  "durability": 690,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "kindred_power",
+      "threshold": 10,
+      "percent": 4
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crown_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:aurora_ice",
+      "count": 2
+    }
+  ],
+  "description": "三日月のように反った、透きとおる氷の弓。弭（ゆはず）の紫の結晶が、射る前の一瞬だけ、オーロラの色に変わる。"
+}

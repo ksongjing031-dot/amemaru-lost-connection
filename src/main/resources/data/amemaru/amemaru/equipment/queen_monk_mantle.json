@@ -1,0 +1,41 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "女王シリーズ（モンク）",
+  "rarity": "epic",
+  "required_level": 42,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 11,
+    "hp": 70,
+    "speed": 2
+  },
+  "durability": 460,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "lost_resist",
+      "percent": 20
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crown_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:aurora_ice",
+      "count": 2
+    }
+  ],
+  "set_effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ],
+  "description": "白い道着に、氷青の段の帯と、紫の記憶の玉の数珠。"
+}

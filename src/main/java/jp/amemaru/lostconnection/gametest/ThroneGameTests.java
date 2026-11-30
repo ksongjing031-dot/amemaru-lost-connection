@@ -14,6 +14,10 @@ import jp.amemaru.lostconnection.enemy.throne.BuffEater;
 import jp.amemaru.lostconnection.enemy.throne.ForgottenAttendant;
 import jp.amemaru.lostconnection.enemy.throne.IceBud;
 import jp.amemaru.lostconnection.enemy.throne.MemoryEater;
+import jp.amemaru.lostconnection.equipment.EquipmentDef;
+import jp.amemaru.lostconnection.equipment.EquipmentDefs;
+import jp.amemaru.lostconnection.equipment.GearEffects;
+import jp.amemaru.lostconnection.equipment.GearSlot;
 import jp.amemaru.lostconnection.equipment.Rarity;
 import jp.amemaru.lostconnection.equipment.SpecialEffect;
 import jp.amemaru.lostconnection.guild.RecordDefs;
@@ -70,6 +74,8 @@ import java.util.UUID;
  *   <li>忘却の女王：技・段階（60%・25%）・冠（全忘却をしのぐと砕け、受けるダメージが増える。溶かした氷像ごとにさらに）・
  *       全忘却の決まり（灯の数は人数で増える・灯の輪の中の人が75%）</li>
  *   <li>22章：女王の書簡3通を届けた人だけが、女王を倒したときに「イゼルナの雫」を受け取る（1回だけ）。物語・記録・会話</li>
+ *   <li>女王シリーズ（10階のレア。11月30日）：職業ごとに武器1と防具一式4・武器4%と防具3%・自分の職業の品だけを引く・
+ *       武器の「記憶の絆」（違うパーティの味方の数）・霜衣のロスト耐性・一式の効果</li>
  * </ul>
  * <p>灯に立って扉と大門を開け、台から灯を取り、玉座の座に書簡を届け、通信の装置を触る道は、10階を本当に建てて
  * {@link FloorRealPlayGameTests} で確かめる。</p>
@@ -500,6 +506,92 @@ public final class ThroneGameTests {
             check(helper, ForgeRegistries.ITEMS.containsKey(AmemaruMod.id(id)), "10階の品「" + id + "」がありません");
         }
         check(helper, ForgeRegistries.SOUND_EVENTS.containsKey(AmemaruMod.id("music.boss.forgotten_queen")), "忘却の女王の曲がありません");
+        helper.succeed();
+    }
+
+    // ---------------------------------------------------------------- 女王シリーズ（11月30日）
+
+    private static final String[] JOBS = {"knight", "wizard", "healer", "archer", "rogue", "monk"};
+
+    /** 女王シリーズ：職業ごとに武器1（記憶の絆）と防具一式4（霜衣にロスト耐性・一式の効果）。武器4%・防具3%。自分の職業の品だけを引く。 */
+    @GameTest(template = EMPTY)
+    public static void queenGearIsPerJob(GameTestHelper helper) {
+        EnemyDef boss = EnemyDefs.get(AmemaruMod.id("forgotten_queen"));
+        check(helper, boss != null, "忘却の女王の定義がありません");
+        long matched = boss.rare().stream().filter(EnemyDef.RareDrop::jobMatch).count();
+        check(helper, matched == 30, "女王シリーズ（職業ごとの武器1と防具一式4）が30ではありません：" + matched);
+        for (String job : JOBS) {
+            int weapons = 0;
+            int mantles = 0;
+            java.util.Set<GearSlot> armor = java.util.EnumSet.noneOf(GearSlot.class);
+            for (EnemyDef.RareDrop rare : boss.rare()) {
+                EquipmentDef gear = EquipmentDefs.server().get(rare.item());
+                if (!rare.jobMatch() || gear == null || !gear.jobs().contains(AmemaruMod.id(job))) {
+                    continue;
+                }
+                check(helper, gear.rare() && gear.requiredLevel() == 42, rare.item() + " が、Lv42 のレア（エピック）ではありません");
+                if (gear.slot() == GearSlot.WEAPON) {
+                    check(helper, Math.abs(rare.chance() - 4.0) < EPSILON, rare.item() + " の確率が4%ではありません");
+                    weapons += gear.effects().stream().anyMatch(e -> e.type() == SpecialEffect.Type.KINDRED_POWER && e.threshold() > 0) ? 1 : 0;
+                    continue;
+                }
+                check(helper, Math.abs(rare.chance() - 3.0) < EPSILON, rare.item() + " の確率が3%ではありません");
+                check(helper, gear.setEffects().stream().anyMatch(e -> e.type() == SpecialEffect.Type.DAMAGE_REDUCTION),
+                        rare.item() + " に、一式の効果（被ダメージ減）がありません");
+                check(helper, ForgeRegistries.ITEMS.getValue(rare.item()) instanceof jp.amemaru.lostconnection.item.AmemaruArmorItem piece
+                        && piece.series().equals("queen_" + job), rare.item() + " が、女王シリーズの防具として登録されていません");
+                armor.add(gear.slot());
+                if (gear.slot() == GearSlot.CHEST && gear.effects().stream().anyMatch(e -> e.type() == SpecialEffect.Type.LOST_RESIST)) {
+                    mantles++;
+                }
+            }
+            check(helper, weapons == 1 && mantles == 1 && armor.size() == 4,
+                    job + " の女王シリーズが、武器1（記憶の絆）と防具一式（頭・霜衣〈ロスト耐性〉・脚・足）ではありません");
+        }
+        // 霜銀シリーズの同じ品より強い
+        EquipmentDef frost = EquipmentDefs.server().get(AmemaruMod.id("frost_silver_knight_cuirass"));
+        EquipmentDef queen = EquipmentDefs.server().get(AmemaruMod.id("queen_knight_mantle"));
+        check(helper, frost != null && queen != null && queen.stats().getOrDefault(jp.amemaru.lostconnection.player.StatType.DEFENSE, 0.0)
+                        > frost.stats().getOrDefault(jp.amemaru.lostconnection.player.StatType.DEFENSE, 0.0),
+                "女王の霜衣が、霜銀の胴鎧より硬くありません");
+        FakePlayer player = fake(helper, "queen_gear_job");
+        PlayerData data = data(player);
+        ResourceLocation before = data.getCombatJob();
+        data.setCombatJob(AmemaruMod.id("knight"));
+        check(helper, jp.amemaru.lostconnection.loot.DropService.forJob(AmemaruMod.id("queen_greatsword"), data)
+                        && !jp.amemaru.lostconnection.loot.DropService.forJob(AmemaruMod.id("queen_staff"), data),
+                "ナイトが、ナイトの女王シリーズだけを引くようになっていません");
+        data.setCombatJob(before);
+        helper.succeed();
+    }
+
+    /** 記憶の絆：数えるのは、違うパーティ（またはパーティなし）の味方だけ。同じパーティの仲間と、遠い人は数えない。 */
+    @GameTest(template = EMPTY)
+    public static void kindredPowerCountsOtherParties(GameTestHelper helper) {
+        FakePlayer a = fake(helper, "kindred_a");
+        FakePlayer mate = fake(helper, "kindred_mate");
+        FakePlayer stranger = fake(helper, "kindred_other");
+        FakePlayer far = fake(helper, "kindred_far");
+        cleanupParties(helper, a, mate, stranger, far);
+        try {
+            PartyService.invite(a, mate);
+            PartyService.accept(mate, a.getUUID());
+            check(helper, PartyService.sameParty(a, mate), "パーティが作れません");
+            mate.setPos(a.getX() + 2.0, a.getY(), a.getZ());
+            stranger.setPos(a.getX() - 2.0, a.getY(), a.getZ());
+            far.setPos(a.getX() + 20.0, a.getY(), a.getZ());
+            List<ServerPlayer> among = List.of(a, mate, stranger, far);
+            check(helper, GearEffects.kindredNear(a, 10.0, among) == 1,
+                    "違うパーティの近くの味方だけが数えられていません：" + GearEffects.kindredNear(a, 10.0, among));
+            check(helper, GearEffects.kindredNear(a, 30.0, among) == 2, "遠い人を、距離をのばしても数えません");
+            EquipmentDef sword = EquipmentDefs.server().get(AmemaruMod.id("queen_greatsword"));
+            check(helper, sword != null, "女王の氷冠剣の定義がありません");
+            SpecialEffect bond = sword.effects().stream().filter(e -> e.type() == SpecialEffect.Type.KINDRED_POWER).findFirst().orElse(null);
+            check(helper, bond != null && bond.threshold() == 10.0 && bond.percent() == 4.0, "記憶の絆が、10ブロック・+4% ではありません");
+            check(helper, bond.describe().getString().contains("違うパーティ"), "記憶の絆の説明文がありません：" + bond.describe().getString());
+        } finally {
+            cleanupParties(helper, a, mate, stranger, far);
+        }
         helper.succeed();
     }
 

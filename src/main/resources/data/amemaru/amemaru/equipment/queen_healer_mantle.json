@@ -1,0 +1,42 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "女王シリーズ（ヒーラー）",
+  "rarity": "epic",
+  "required_level": 42,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 10,
+    "mp": 70,
+    "hp": 35,
+    "heal_power": 4
+  },
+  "durability": 490,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "lost_resist",
+      "percent": 20
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crown_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:aurora_ice",
+      "count": 2
+    }
+  ],
+  "set_effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ],
+  "description": "女王のドレスを写した、三段のすその白い法衣。胸の紫の結晶が、癒した人の名前を覚えている。"
+}

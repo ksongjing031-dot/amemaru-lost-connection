@@ -108,6 +108,10 @@ public final class GearEffects {
                 // 味方が近いほど強い（5階のレア。5人まで）
                 multiplier *= 1.0 + effect.percent() / 100.0 * Math.min(5, alliesNear(attacker, effect.threshold()));
             }
+            if (effect.type() == SpecialEffect.Type.KINDRED_POWER && effect.source().matches(skill)) {
+                // 11月30日：違うパーティの味方が近いほど強い（10階のレア「女王シリーズ」の武器「記憶の絆」。5人まで）
+                multiplier *= 1.0 + effect.percent() / 100.0 * Math.min(5, kindredNear(attacker, effect.threshold(), null));
+            }
             if (effect.type() == SpecialEffect.Type.EXECUTE && effect.source().matches(skill)) {
                 double maxHp = TargetVitals.maxHp(target);
                 if (maxHp > 0 && TargetVitals.hp(target) / maxHp * 100.0 <= effect.threshold()) {
@@ -215,6 +219,25 @@ public final class GearEffects {
             if (other != player && other.isAlive() && !other.isSpectator() && other.distanceToSqr(player) <= radius * radius
                     && !jp.amemaru.lostconnection.player.DownHandler.isDown(other)
                     && !jp.amemaru.lostconnection.social.DuelService.areOpponents(player, other)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /**
+     * 「記憶の絆」（10階のレア。11月30日）：{@code radius} ブロック以内の、違うパーティ（またはパーティなし）の味方の数。
+     * {@code among} は数える人（null ならワールドの人。自動テストからも渡す）。
+     */
+    public static int kindredNear(ServerPlayer player, double radius, @javax.annotation.Nullable java.util.List<ServerPlayer> among) {
+        int count = 0;
+        Iterable<ServerPlayer> pool = among != null ? among : player.serverLevel().players();
+        for (ServerPlayer other : pool) {
+            if (other != player && other.level() == player.level() && other.isAlive() && !other.isSpectator()
+                    && other.distanceToSqr(player) <= radius * radius
+                    && !jp.amemaru.lostconnection.player.DownHandler.isDown(other)
+                    && !jp.amemaru.lostconnection.social.DuelService.areOpponents(player, other)
+                    && !jp.amemaru.lostconnection.party.PartyService.sameParty(player, other)) {
                 count++;
             }
         }

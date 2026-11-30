@@ -1,0 +1,41 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "女王シリーズ（ウィザード）",
+  "rarity": "epic",
+  "required_level": 42,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 10,
+    "mp": 93,
+    "magic": 10
+  },
+  "durability": 490,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "lost_resist",
+      "percent": 20
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crown_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:aurora_ice",
+      "count": 2
+    }
+  ],
+  "set_effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ],
+  "description": "段になった白い長衣に、オーロラの帯を背に流したもの。帯は、唱えるたびに緑と紫に揺れる。"
+}

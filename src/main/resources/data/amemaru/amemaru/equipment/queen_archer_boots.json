@@ -1,0 +1,35 @@
+{
+  "slot": "feet",
+  "generation": 2,
+  "series": "女王シリーズ（アーチャー）",
+  "rarity": "epic",
+  "required_level": 42,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 4,
+    "hp": 19,
+    "speed": 3
+  },
+  "durability": 390,
+  "binding": "on_equip",
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crown_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:aurora_ice",
+      "count": 1
+    }
+  ],
+  "set_effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ],
+  "description": "白い毛皮の折り返しと、氷の留め金の長靴。"
+}
