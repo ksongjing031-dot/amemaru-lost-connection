@@ -29,16 +29,20 @@ import java.util.Random;
  *   <li>{@code chases}：追跡のできごと（光を帯びた狼・2階の灯を運ぶ迷い灯・3階の鍵をくわえた水門ネズミが、人に気づくと巣 {@code den} へ逃げる。巣に着く前に倒すと、おまけ）。
  *       出る所は進行日で決まる。ごほうびは人ごとに1日1回</li>
  *   <li>{@code timed}：時間つきのできごと（11月30日。3階から）。水が戻る前に、水を引いた通路の端から端へ抜ける</li>
+ *   <li>{@code defenses}：防衛のできごと（11月30日。4階から）。祭壇を右クリックすると、決まった秒数のあいだ敵が祭壇へ押し寄せる。
+ *       祭壇が持ちこたえると、まわりの人にごほうび</li>
+ *   <li>{@code fragments}：散らばったかけら（11月30日。4階の「欠けた壁画」から）。近づくと拾い（人ごと）、すべてそろえて額の前に立つと、
+ *       全文が読めて古代記録に残る。追跡のできごとの {@code fragment} で、捕まえたときに渡すかけらもある</li>
  * </ul>
  */
 public record FloorRoute(double hideInGrass, List<RestSpot> restSpots, List<FloorDef.Tablet> tablets, List<Rescue> rescues,
-                         List<Chase> chases, List<Timed> timed) {
+                         List<Chase> chases, List<Timed> timed, List<Defense> defenses, @javax.annotation.Nullable Fragments fragments) {
     /** 休み処：打たれてから、この秒で戦いの外の回復が始まる（ふつうは config の outOfCombatSeconds＝8秒）。 */
     public static final int REST_QUIET_SECONDS = 3;
     /** 休み処：戦いの外の回復の倍率。 */
     public static final double REST_REGEN = 2.0;
 
-    public static final FloorRoute NONE = new FloorRoute(1.0, List.of(), List.of(), List.of(), List.of(), List.of());
+    public static final FloorRoute NONE = new FloorRoute(1.0, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), null);
 
     /** 休み処。 */
     public record RestSpot(String id, String name, BlockPos pos, double radius) {
@@ -68,7 +72,8 @@ public record FloorRoute(double hideInGrass, List<RestSpot> restSpots, List<Floo
      * ことば（{@code %s} に名前）。ないときは1階の狼のことば。逃げる敵は {@link jp.amemaru.lostconnection.enemy.DenRunner}。
      */
     public record Chase(String id, String name, ResourceLocation enemy, ResourceLocation variant, List<BlockPos> spots, BlockPos den,
-                        double activation, double notice, int respawnSeconds, int exp, List<Reward> items, String escaped, String caught) {
+                        double activation, double notice, int respawnSeconds, int exp, List<Reward> items, String escaped, String caught,
+                        int fragment) {
     }
 
     /**
@@ -80,9 +85,36 @@ public record FloorRoute(double hideInGrass, List<RestSpot> restSpots, List<Floo
                         String failed) {
     }
 
+    /**
+     * 防衛のできごと（11月30日。4階の「結晶の祭壇の守り」【提案】）。{@code altar} を右クリックすると始まり、{@code seconds} 秒のあいだ、
+     * {@code waves} の敵が {@code spawns} から祭壇へ押し寄せる。祭壇のそば（{@code reach}）にいる敵の数だけ、毎秒 {@code wear} ずつ
+     * 祭壇がすり減る（はじめは {@code hp}）。持ちこたえると、そば（{@code radius}）の人にごほうび（人ごとに1日1回）。
+     * {@code offering}：始めるときに手に持っていると1つ使い、ごほうびが倍になる品（道具を使うか残すか）。
+     */
+    public record Defense(String id, String name, BlockPos altar, double radius, double reach, int seconds, double hp, double wear,
+                          List<Wave> waves, List<BlockPos> spawns, int exp, List<Reward> items, @javax.annotation.Nullable ResourceLocation offering,
+                          int cooldownSeconds, String start, String done, String failed) {
+    }
+
+    /** 防衛の敵の組：始まってから {@code at} 秒で、{@code enemy} を {@code count} 体（ひとりのときは半分）。 */
+    public record Wave(int at, ResourceLocation enemy, int count) {
+    }
+
+    /**
+     * 散らばったかけら（11月30日。4階の「欠けた壁画」【提案】）。{@code pieces} のかけらに近づくと拾う（人ごと。進行日が変わっても
+     * 消えない）。場所のないかけら（{@code pos} なし）は、追跡のできごと（{@code chases[].fragment}）で捕まえたときにもらえる。
+     * すべてそろえて額 {@code frame} の前に立つと、全文（かけらの文をつないだもの）が {@code title} として読め、古代記録に残る。
+     */
+    public record Fragments(String title, BlockPos frame, List<Piece> pieces) {
+    }
+
+    /** かけら1つ（{@code pos} は null のとき、できごとでもらう）。 */
+    public record Piece(@javax.annotation.Nullable BlockPos pos, String text) {
+    }
+
     public boolean active() {
         return hideInGrass < 1.0 || !restSpots.isEmpty() || !tablets.isEmpty() || !rescues.isEmpty() || !chases.isEmpty()
-                || !timed.isEmpty();
+                || !timed.isEmpty() || !defenses.isEmpty() || fragments != null;
     }
 
     /** 進行日で選ぶ（同じ日・同じ階・同じ名前なら、いつでも誰にも同じ）。{@code size} が 0 なら 0。 */
@@ -142,7 +174,7 @@ public record FloorRoute(double hideInGrass, List<RestSpot> restSpots, List<Floo
                     spots(c, "chases"), FloorDef.blockPos(Json.array(c, "den"), "chases.den"),
                     Json.optionalDouble(c, "activation", 40.0, 8.0, 256.0), Json.optionalDouble(c, "notice", 14.0, 2.0, 64.0),
                     Json.optionalInt(c, "respawn_seconds", 240, 5, 86_400), Json.optionalInt(c, "exp", 0, 0, 1_000_000), rewards(c, "chases"),
-                    Json.optionalString(c, "escaped", ""), Json.optionalString(c, "caught", "")));
+                    Json.optionalString(c, "escaped", ""), Json.optionalString(c, "caught", ""), Json.optionalInt(c, "fragment", -1, -1, 64)));
         }
         List<Timed> timed = new ArrayList<>();
         JsonArray timedArray = Json.optionalArray(json, "timed");
@@ -160,8 +192,57 @@ public record FloorRoute(double hideInGrass, List<RestSpot> restSpots, List<Floo
                     Json.optionalInt(t, "exp", 0, 0, 1_000_000), rewards(t, "timed"), Json.optionalString(t, "start", ""),
                     Json.optionalString(t, "done", ""), Json.optionalString(t, "failed", "")));
         }
+        List<Defense> defenses = new ArrayList<>();
+        JsonArray defenseArray = Json.optionalArray(json, "defenses");
+        for (int i = 0; i < defenseArray.size(); i++) {
+            JsonObject d = Json.asObject(defenseArray.get(i), "defenses");
+            List<Wave> waves = new ArrayList<>();
+            JsonArray waveArray = Json.array(d, "waves");
+            for (int k = 0; k < waveArray.size(); k++) {
+                JsonObject w = Json.asObject(waveArray.get(k), "defenses.waves");
+                waves.add(new Wave(Json.optionalInt(w, "at", 0, 0, 3600), Json.id(w, "enemy"), Json.optionalInt(w, "count", 1, 1, 16)));
+            }
+            if (waves.isEmpty()) {
+                throw new DefinitionException("「defenses.waves」が空です（敵の組を1つ以上）");
+            }
+            List<BlockPos> spawnPoints = new ArrayList<>();
+            JsonArray spawnArray = Json.array(d, "spawns");
+            for (int k = 0; k < spawnArray.size(); k++) {
+                spawnPoints.add(FloorDef.blockPos(spawnArray.get(k).getAsJsonArray(), "defenses.spawns"));
+            }
+            if (spawnPoints.isEmpty()) {
+                throw new DefinitionException("「defenses.spawns」が空です（敵の出る所を1つ以上）");
+            }
+            defenses.add(new Defense(Json.string(d, "id"), Json.string(d, "name"), FloorDef.blockPos(Json.array(d, "altar"), "defenses.altar"),
+                    Json.optionalDouble(d, "radius", 24.0, 4.0, 128.0), Json.optionalDouble(d, "reach", 8.0, 1.0, 32.0),
+                    Json.optionalInt(d, "seconds", 60, 10, 900), Json.optionalDouble(d, "hp", 100.0, 1.0, 100_000.0),
+                    Json.optionalDouble(d, "wear", 2.0, 0.0, 1000.0), List.copyOf(waves), List.copyOf(spawnPoints),
+                    Json.optionalInt(d, "exp", 0, 0, 1_000_000), rewards(d, "defenses"),
+                    d.has("offering") ? Json.id(d, "offering") : null, Json.optionalInt(d, "cooldown_seconds", 30, 0, 3600),
+                    Json.optionalString(d, "start", ""), Json.optionalString(d, "done", ""), Json.optionalString(d, "failed", "")));
+        }
+        Fragments fragments = null;
+        JsonObject f = Json.optionalObject(json, "fragments");
+        if (f != null) {
+            List<Piece> pieces = new ArrayList<>();
+            JsonArray pieceArray = Json.array(f, "pieces");
+            for (int k = 0; k < pieceArray.size(); k++) {
+                JsonObject p = Json.asObject(pieceArray.get(k), "fragments.pieces");
+                pieces.add(new Piece(p.has("pos") ? FloorDef.blockPos(Json.array(p, "pos"), "fragments.pieces.pos") : null, Json.string(p, "text")));
+            }
+            if (pieces.isEmpty()) {
+                throw new DefinitionException("「fragments.pieces」が空です（かけらを1つ以上）");
+            }
+            fragments = new Fragments(Json.string(f, "title"), FloorDef.blockPos(Json.array(f, "frame"), "fragments.frame"), List.copyOf(pieces));
+        }
+        for (Chase chase : chases) {
+            if (chase.fragment() >= 0 && (fragments == null || chase.fragment() >= fragments.pieces().size()
+                    || fragments.pieces().get(chase.fragment()).pos() != null)) {
+                throw new DefinitionException("追跡のできごと " + chase.id() + " の「fragment」が、場所のないかけらを指していません");
+            }
+        }
         return new FloorRoute(hide, List.copyOf(rests), List.copyOf(tablets), List.copyOf(rescues), List.copyOf(chases),
-                List.copyOf(timed));
+                List.copyOf(timed), List.copyOf(defenses), fragments);
     }
 
     private static List<BlockPos> spots(JsonObject json, String name) {
