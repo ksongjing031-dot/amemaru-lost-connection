@@ -4411,5 +4411,14 @@
   "item.amemaru.flame_throat_charm": "炎呑みの喉袋",
   "item.amemaru.flame_throat_charm.desc": "炎呑みの大コウモリが、溶岩の川の熱を呑みこんでいた喉の袋。中はいつもぬるい。持つ者の体に、熱がたまりにくくなる。11階の名のある魔物が落とす。（11階の品）",
   "item.amemaru.flame_throat_charm.effect": "熱がたまりにくい（熱のたまり方 −30%。冷えるのは変わらない）",
-  "effect.amemaru.heat_resist": "熱がたまりにくい（熱のたまり方 −%s%%。冷えるのは変わらない）"
+  "effect.amemaru.heat_resist": "熱がたまりにくい（熱のたまり方 −%s%%。冷えるのは変わらない）",
+  "item.amemaru.wish_tag_mine": "坑道の祈願札",
+  "item.amemaru.wish_tag_mine.desc": "掘削機兵の記憶が、灼鋼のふちの札になったもの。11階のボス（掘削機兵グランドボーラー）を2回目から倒すと手に入る。塔の入口の祈願所で「坑道の祈願」を1回引ける。",
+  "item.amemaru.core_fire_daggers": "炉心の双刃",
+  "item.amemaru.drill_blade_ring": "掘削刃の指輪",
+  "item.amemaru.drill_blade_ring.desc": "掘削機兵の刃の、いちばん小さな刃先を、灼鋼の輪にはめた指輪。硬い鎧ほど、よく噛む。（11階の祈願の品）",
+  "item.amemaru.drill_blade_ring.effect": "攻撃が当たるとき、敵の防御の 12% を無視する",
+  "item.amemaru.switch_charm": "転轍のお守り",
+  "item.amemaru.switch_charm.desc": "選鉱場の切り替えの台から外れた、小さな真鍮のレバーの札。坑夫たちは、これを持って線路の上を走った。足が軽くなる。（11階の祈願の品）",
+  "item.amemaru.switch_charm.effect": "移動の速さ +8%"
 }

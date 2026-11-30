@@ -18,9 +18,16 @@ import jp.amemaru.lostconnection.enemy.mine.DrillGolem;
 import jp.amemaru.lostconnection.enemy.mine.FireBat;
 import jp.amemaru.lostconnection.enemy.mine.LavaLizard;
 import jp.amemaru.lostconnection.enemy.mine.MinerEcho;
+import jp.amemaru.lostconnection.equipment.EquipmentDef;
+import jp.amemaru.lostconnection.equipment.EquipmentDefs;
 import jp.amemaru.lostconnection.equipment.GearEffects;
 import jp.amemaru.lostconnection.equipment.Rarity;
 import jp.amemaru.lostconnection.equipment.SpecialEffect;
+import jp.amemaru.lostconnection.equipment.UniqueSkillDef;
+import jp.amemaru.lostconnection.equipment.UniqueSkills;
+import jp.amemaru.lostconnection.gacha.GachaRules;
+import jp.amemaru.lostconnection.item.GeoWeaponItem;
+import jp.amemaru.lostconnection.job.def.DeliveryDef;
 import jp.amemaru.lostconnection.guild.RecordDefs;
 import jp.amemaru.lostconnection.player.PlayerData;
 import jp.amemaru.lostconnection.player.PlayerDataCapability;
@@ -63,7 +70,8 @@ import java.util.UUID;
 
 /**
  * 11階「灼熱の坑道」（11月30日。Phase 8 その10）：階の定義（熱・線路・封印）、熱の決まり（足の遅さ・冷える所・冷気の魔法）、
- * 線路の進み方（分かれ道ごとの行き先）、敵とボス（装甲板）、物語と素材。12月1日：11階のアクセサリーと、熱に強いお守り。
+ * 線路の進み方（分かれ道ごとの行き先）、敵とボス（装甲板）、物語と素材。12月1日：11階のアクセサリーと、熱に強いお守り・
+ * 11階の祈願。
  */
 @GameTestHolder(AmemaruMod.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -367,7 +375,8 @@ public final class MineGameTests {
                 floor11++;
             }
         }
-        check(helper, floor11 == 8, "11階のアクセサリーが8（作る6つ・レアのお守り2つ）ではありません：" + floor11);
+        // 12月1日：11階の祈願の★4（ガチャ限のアクセサリー2つ）で10
+        check(helper, floor11 == 10, "11階のアクセサリーが10（作る6つ・レアのお守り2つ・祈願の2つ）ではありません：" + floor11);
         AccessoryDef pawl = accessory("foreman_pawl");
         check(helper, pawl != null && pawl.rarity() == Rarity.RARE && pawl.effects().stream()
                         .anyMatch(e -> e.type() == SpecialEffect.Type.DAMAGE_REDUCTION && Math.abs(e.percent() - 4.0) < EPSILON),
@@ -438,6 +447,48 @@ public final class MineGameTests {
             HeatService.freezeForTest(player, false);
             HeatService.clear(player);
         }
+        helper.succeed();
+    }
+
+    // ---------------------------------------------------------------- 11階の祈願（12月1日）
+
+    /**
+     * 11階の祈願「坑道の祈願」：祈願札・★5「炉心の双刃」（ローグ・Lv50・いつも上限・本人専用・GeckoLib の豪華な形・
+     * 燃える一撃と熱に強い・固有スキル「炉心の火走り」）・★4（掘削刃の指輪と転轍のお守り・結晶果）・★3（11階の素材）。
+     */
+    @GameTest(template = EMPTY)
+    public static void floor11Wish(GameTestHelper helper) {
+        GachaRules.Banner banner = GachaRules.current().bannerOfFloor(11);
+        check(helper, banner != null && "mine".equals(banner.id()) && banner.token().equals(AmemaruMod.id("wish_tag_mine"))
+                && ForgeRegistries.ITEMS.containsKey(banner.token()), "11階の祈願（坑道の祈願と祈願札）がありません");
+        check(helper, banner.pool(5).size() == 1 && banner.pool(5).get(0).item().equals(AmemaruMod.id("core_fire_daggers")),
+                "11階の祈願の★5が、炉心の双刃ではありません");
+        EquipmentDef weapon = EquipmentDefs.server().get(AmemaruMod.id("core_fire_daggers"));
+        check(helper, weapon != null && weapon.rarity() == Rarity.UNIQUE && weapon.fixed() && weapon.binding() == EquipmentDef.Binding.BOUND
+                        && weapon.requiredLevel() == 50 && weapon.jobs().contains(AmemaruMod.id("rogue")),
+                "炉心の双刃が、Lv50・ローグの、いつも上限・本人専用のユニーク武器ではありません");
+        check(helper, weapon.effects().stream().anyMatch(e -> e.type() == SpecialEffect.Type.EXTRA_DAMAGE)
+                        && weapon.effects().stream().anyMatch(e -> e.type() == SpecialEffect.Type.HEAT_RESIST && Math.abs(e.percent() - 30.0) < EPSILON),
+                "炉心の双刃の特殊効果が、燃える一撃（追加ダメージ）と熱に強い 30% ではありません");
+        check(helper, ForgeRegistries.ITEMS.getValue(AmemaruMod.id("core_fire_daggers")) instanceof GeoWeaponItem,
+                "炉心の双刃が、GeckoLib で描く武器になっていません（11階からの豪華な形）");
+        UniqueSkillDef skill = UniqueSkills.forItem(AmemaruMod.id("core_fire_daggers"));
+        check(helper, skill != null && "unique_core_fire".equals(skill.skill().fx()) && skill.skill().delivery().type() == DeliveryDef.Type.LINE,
+                "炉心の双刃の固有スキル「炉心の火走り」（一直線）がありません");
+        int accessories = 0;
+        for (GachaRules.Entry entry : banner.pool(4)) {
+            AccessoryDef def = accessory(entry.item().getPath());
+            if (def != null) {
+                accessories++;
+                check(helper, def.floor() == 11 && def.rarity() == Rarity.LEGENDARY, entry.item() + " が、11階のレジェンダリーではありません");
+            }
+        }
+        check(helper, accessories == 2, "11階の祈願の★4のアクセサリーが2つ（掘削刃の指輪と転轍のお守り）ではありません：" + accessories);
+        AccessoryDef ring = accessory("drill_blade_ring");
+        check(helper, ring != null && ring.effects().stream().anyMatch(e -> e.type() == SpecialEffect.Type.ARMOR_PIERCE),
+                "掘削刃の指輪に、防御を無視する効き目がありません");
+        check(helper, banner.pool(3).stream().anyMatch(e -> e.item().equals(AmemaruMod.id("scorch_ore"))),
+                "11階の祈願の★3に、11階の素材（灼鋼の原石）がありません");
         helper.succeed();
     }
 

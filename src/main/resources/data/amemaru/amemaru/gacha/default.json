@@ -1115,6 +1115,114 @@
           }
         ]
       }
+    },
+    {
+      "id": "mine",
+      "floor": 11,
+      "name": "坑道の祈願",
+      "text": "掘削機兵グランドボーラーの記憶を引く。★5は「炉心の双刃」（ローグ）。",
+      "token": "amemaru:wish_tag_mine",
+      "color": "#F28C38",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:core_fire_daggers"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:drill_blade_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:switch_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_crimson",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_amber",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:scorch_ore",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:drill_tip",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:lava_scale",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:ember_wing",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
     }
   ]
 }

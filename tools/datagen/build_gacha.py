@@ -47,6 +47,9 @@ BANNERS = [
     (9, "castle", "王城の祈願", "#9DB4F2", "wish_tag_castle", "王城の祈願札", "氷の近衛長の記憶が、銀の紋章の札になったもの", "氷の近衛長ヴァルグリム"),
     # 11月30日：10階（第2章の締め。10階を作ったあとに、1つずつ足す予定だった祈願）
     (10, "throne", "玉座の祈願", "#E2B8F2", "wish_tag_throne", "玉座の祈願札", "忘却の女王の記憶が、オーロラのふちの札になったもの", "忘却の女王"),
+    # 12月1日：11階（第3章のはじめ。11階を作ったあとに、装備・アクセサリーのあとで足す予定だった祈願）
+    (11, "mine", "坑道の祈願", "#F28C38", "wish_tag_mine", "坑道の祈願札", "掘削機兵の記憶が、灼鋼のふちの札になったもの",
+     "掘削機兵グランドボーラー"),
 ]
 
 # ★5：ガチャ限のユニーク武器
@@ -96,8 +99,18 @@ UNIQUES = [
      [{"type": "heal_ward", "percent": 12}, {"type": "lost_resist", "percent": 25}],
      "忘却の玉座で、女王が最後まで手放さなかった記憶の鈴。オーロラの帯が柄を巻き、氷の灯籠の中で、記憶の灯が鈴の舌になって揺れる。"
      "まわりには、取り戻した記憶の欠片が浮かぶ。鳴らすたびに、忘れかけた名前がひとつ戻ってくる。"),
+    # 12月1日【補完】：11階はローグ（1〜10階でモンクとローグが1本ずつだったうち、11階のボスのレアが籠手（モンク）なので、ローグに）。
+    # 掘削機兵の胸の炉心（装甲板をはがすと出る）を割って打った双刃：燃える一撃と、熱に強い。11月30日のご指示
+    # 「11層からは…役職の武器をもっと豪華なものにして」で、GeckoLib で描く（回る火の粉の輪・脈を打つ炉心。tools/artgen/make_gacha_core_fire.py）
+    # 数は、ほかの階と同じく「その階の工房の品の1.4〜1.5倍・その階のボスのレア（掘削の拳。エピックで攻撃60）より少し上」（いつも上限で攻撃62）
+    (11, "core_fire_daggers", "炉心の双刃", "daggers", "rogue", 50, {"attack": 44, "crit": 8}, 880,
+     [{"type": "extra_damage", "chance": 20, "percent": 60}, {"type": "heat_resist", "percent": 30}],
+     "掘削機兵の胸で燃えていた炉心を、二つに割って打ち直した双刃。黒い刃の芯を溶けた鉄が流れ、鍔の籠の中で炉心が脈を打つ。"
+     "振るたびに、手のまわりを火の粉の輪がめぐり、熱は持ち主を避けて流れる。"),
 ]
 KIND_TO_ITEM = {"gauntlets": "fist"}   # item_types.json の kind（籠手は fist）
+# GeckoLib で描くユニーク武器（12月1日：11階から。item_types.json に "model": "geckolib" を書く）
+GEO_UNIQUES = {"core_fire_daggers"}
 
 # ★4：ガチャ限のアクセサリー（指輪とお守り。体には出さない）
 # (階, ID, 名前, 枠, 特殊効果, 説明)
@@ -144,11 +157,18 @@ ACCESSORIES = [
      "玉座の間の記憶の灯を、侍従の銀紐の輪にともした指輪。灯のまわりに集まった仲間を、そっと守る。"),
     (10, "lullaby_charm", "子守歌のお守り", "charm", {"type": "regen", "percent": 2},
      "女王のオルゴールの、いちばん小さな歯車。耳もとで、忘れられた子守歌がかすかに鳴り、傷を少しずつふさぐ。"),
+    # 12月1日【補完】：11階。掘削機兵の刃（硬い鎧を削る。ボスのレア「掘削の拳」と同じ働きを、指輪の小ささで）と、坑道の線路の
+    # 切り替えの台（荷車が走る線路）
+    (11, "drill_blade_ring", "掘削刃の指輪", "ring", {"type": "armor_pierce", "percent": 12},
+     "掘削機兵の刃の、いちばん小さな刃先を、灼鋼の輪にはめた指輪。硬い鎧ほど、よく噛む。"),
+    (11, "switch_charm", "転轍のお守り", "charm", {"type": "move_speed", "percent": 8},
+     "選鉱場の切り替えの台から外れた、小さな真鍮のレバーの札。坑夫たちは、これを持って線路の上を走った。足が軽くなる。"),
 ]
 
 # ★4の結晶果（階ごとに2つ）と、★3（その階の素材・結晶の欠片・薬）
 FRUITS = {1: ("crimson", "jade"), 2: ("azure", "jade"), 3: ("amber", "azure"), 4: ("white", "azure"), 5: ("gold", "violet"),
-          6: ("crimson", "white"), 7: ("violet", "gold"), 8: ("azure", "amber"), 9: ("gold", "white"), 10: ("violet", "jade")}
+          6: ("crimson", "white"), 7: ("violet", "gold"), 8: ("azure", "amber"), 9: ("gold", "white"), 10: ("violet", "jade"),
+          11: ("crimson", "amber")}
 MATERIALS = {
     1: ["ancient_stone", "moss_iron", "tsunomofu_fluff", "bee_stinger", "chipped_fang"],
     2: ["old_bark", "glowcap", "wisp_wick", "shade_tail", "moss_iron"],
@@ -160,6 +180,7 @@ MATERIALS = {
     8: ["fish_scale", "voice_stone", "crane_plume", "mist_thread"],
     9: ["castle_ice", "guard_ice", "torn_page", "hound_collar"],
     10: ["aurora_ice", "attendant_cord", "bud_petal", "memory_shard"],
+    11: ["scorch_ore", "drill_tip", "lava_scale", "ember_wing"],
 }
 
 
@@ -194,6 +215,10 @@ def effect_text(effect):
         return "ロスト状態「静寂」の間も、予兆の音が自分にだけ聞こえる"
     if kind == "oath_guard":
         return "%sブロック以内の味方が受けるダメージの%s%%を、代わりに受ける" % (fmt(effect["threshold"]), p)
+    if kind == "armor_pierce":
+        return "攻撃が当たるとき、敵の防御の %s%% を無視する" % p
+    if kind == "heat_resist":
+        return "熱がたまりにくい（熱のたまり方 −%s%%。冷えるのは変わらない）" % p
     raise ValueError(kind)
 
 
@@ -281,7 +306,10 @@ def main():
     known = {w["id"] for w in manifest["weapons"]}
     for (floor, wid, name, kind, job, level, stats, durability, effects, desc) in UNIQUES:
         if wid not in known:
-            manifest["weapons"].append({"id": wid, "kind": KIND_TO_ITEM.get(kind, kind)})
+            entry = {"id": wid, "kind": KIND_TO_ITEM.get(kind, kind)}
+            if wid in GEO_UNIQUES:
+                entry["model"] = "geckolib"
+            manifest["weapons"].append(entry)
         write_json(os.path.join(DATA, "amemaru", "equipment", wid + ".json"), {
             "_comment": "%s（%d階の祈願の★5。ガチャ限のユニーク武器。11月27日【補完】。tools/datagen/build_gacha.py）" % (name, floor),
             "slot": "weapon",
