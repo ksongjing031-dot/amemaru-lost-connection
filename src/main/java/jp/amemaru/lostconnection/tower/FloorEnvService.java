@@ -110,6 +110,27 @@ public final class FloorEnvService {
             if (env.silent() && def != null && !jp.amemaru.lostconnection.tower.lake.BellService.soundRestored(server, def)) {
                 tag.putBoolean("silent", true);
             }
+            // 11月30日（2階）：霧が特に濃い所（世界の座標で送る）と、灯を持つと霧の奥が見えるか
+            if (def != null && !env.thickFog().isEmpty()) {
+                net.minecraft.nbt.ListTag zones = new net.minecraft.nbt.ListTag();
+                for (FloorFeatures.FogZone zone : env.thickFog()) {
+                    net.minecraft.world.phys.AABB box = zone.box().move(def.originVec());
+                    CompoundTag z = new CompoundTag();
+                    z.putDouble("x0", box.minX);
+                    z.putDouble("y0", box.minY);
+                    z.putDouble("z0", box.minZ);
+                    z.putDouble("x1", box.maxX);
+                    z.putDouble("y1", box.maxY);
+                    z.putDouble("z1", box.maxZ);
+                    z.putFloat("start", zone.start());
+                    z.putFloat("end", zone.end());
+                    zones.add(z);
+                }
+                tag.put("thick", zones);
+            }
+            if (env.lanternClears()) {
+                tag.putBoolean("lanternClears", true);
+            }
         }
         return tag;
     }

@@ -10,6 +10,8 @@ check_floor1.py と同じ歩き方）
      （迷いの森を、まわりのやぶや段差から抜けられない）
   3. 白い木立からの近道は一方通行（広場から白い木立へは上がれない。2 で一緒に確かめる）
   4. 封印の内側（森番の空き地）へは、封印を通らないと入れない。空き地の中から戻りの円まで歩ける
+  5. 11月30日（道中）：森番のたき火・森番の石板・森番の覚え書き（隠し部屋）・小屋の囲いの中・灯だまり・子ギツネと灯を盗んだ
+     迷い灯の出る所へ歩いて行ける。入口から広場へ、獣道（霧の箱の中）をふさいでも灯の道で、灯の道をふさいでも獣道で行ける
 """
 import math
 import os
@@ -45,6 +47,20 @@ def main():
         x, y, z = g["pos"]
         targets.append(("守り手 " + g["id"], (int(x), int(y), int(z))))
     targets.append(("森番の日誌", tuple(data["tablet"]["pos"])))
+    route = data.get("route", {})
+    for r in route.get("rest_spots", []):
+        targets.append(("休み処 " + r["name"], tuple(r["pos"])))
+    for t in route.get("tablets", []):
+        targets.append(("石板 " + t["title"], tuple(t["pos"])))
+    for r in route.get("rescues", []):
+        for i, p in enumerate(r["spots"]):
+            targets.append(("救助の子 %d" % i, tuple(p)))
+        x0, y0, z0, x1, y1, z1 = r["pen"]
+        targets.append(("囲いの中", ((x0 + x1) // 2, y0 + 1, (z0 + z1) // 2)))
+    for c in route.get("chases", []):
+        for i, p in enumerate(c["spots"]):
+            targets.append(("追跡の敵 %d" % i, tuple(p)))
+        targets.append(("灯だまり", tuple(c["den"])))
     targets.append(("道しるべの石", tuple(data["travel_stone"])))
     seal = data["boss_room"]["seal"]
     sx = (seal[0][0] + seal[1][0]) // 2
@@ -52,6 +68,20 @@ def main():
     for name, pos in targets:
         if not stand_near(f, seen, pos, radius=3.2):
             problems.append("行けない：" + name + " " + str(pos))
+    # 11月30日：入口から広場へ、獣道をふさいでも（灯の道）、灯の道をふさいでも（獣道）行ける
+    hx0, hz0 = B.HUB
+    hub_pos = (hx0, f.top(hx0, hz0) + 1, hz0)
+    fx0, fz0, fx1, fz1 = B.BEAST_FOG
+    beast = {(x, z) for x in range(fx0, fx1 + 1) for z in range(fz0, fz1 + 1) if f.walk[x, z] and not f.route_walk[x, z]}
+    lantern = {(x, z) for x in range(B.SIZE) for z in range(B.SIZE) if f.route_walk[x, z] and (x, z) not in beast
+               and (x < 200 or z > 380)}
+    for name, block_cells in (("獣道", beast), ("灯の道", lantern)):
+        other = Walker(f, blocked=block_cells).reach(start, limit=6_000_000)
+        if not stand_near(f, other, hub_pos, radius=3.0):
+            problems.append(name + "をふさぐと、入口から広場へ行けない")
+    for name, pts in (("灯の道", B.LANTERN_ROAD), ("獣道", B.PATHS["main"])):
+        length = sum(math.hypot(x1 - x0, z1 - z0) for (x0, z0), (x1, z1) in zip(pts, pts[1:]))
+        print(name, "の長さ（道の線）:", round(length))
     # 封印の内側へは入れない
     cx, cy, cz = data["boss_room"]["arena"]["center"]
     if any(abs(x - cx) < 20 and abs(z - cz) < 20 for (x, y, z) in seen):

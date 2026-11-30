@@ -1,0 +1,27 @@
+{
+  "_comment": "帰り道を忘れた子ギツネ（11月30日。ゲーム体験改善の2階の道中「救助のできごと」【提案】）。見た目は葉影ギツネ（大きさ0.55倍）。叩かれず、だれも狙わない。右クリックした人についていく。霧をこわがり、ついていく人が灯（手提げランタン・森番の灯）を手に持っている間だけ歩く（behavior.needs_light）。森番の小屋の囲い（floors/floor2.json の route.rescues の pen）に入ると、連れてきた人とそばの仲間にごほうび。tower/RouteService.java が、今日の場所に出す。図鑑には出さない",
+  "name": "帰り道を忘れた子ギツネ",
+  "model": "amemaru:hakage_kitsune",
+  "floor": 2,
+  "level": 1,
+  "description": "霧の中で帰り道を忘れた、小さな葉影ギツネの子。暗い霧をこわがって、灯のそばでしか歩けない。",
+  "stats": {
+    "hp": 400,
+    "attack": 0,
+    "defense": 0,
+    "move_speed": 0.29,
+    "follow_range": 32,
+    "aggro_range": 0
+  },
+  "exp": 0,
+  "skills": {},
+  "behavior": {
+    "scale": 0.55,
+    "rescue": 1,
+    "needs_light": 1
+  },
+  "drops": {
+    "rare": []
+  },
+  "bestiary": false
+}

@@ -14,7 +14,7 @@ import java.util.Random;
 
 /**
  * 道中の仕組み（11月30日のご指示「ゲーム体験改善・冒険システム・戦闘システム再設計」の追加指示書 4章「冒険と探索」。
- * 改善計画 Stage B-2・B-6【提案】）。どれも無くてよい（今は1階だけが使う。ほかの階は今のまま）。座標は {@link FloorDef} と同じく、
+ * 改善計画 Stage B-2・B-6【提案】）。どれも無くてよい（1階・2階が使う。ほかの階は今のまま）。座標は {@link FloorDef} と同じく、
  * 階の (0, 0, 0) から。
  *
  * <ul>
@@ -24,9 +24,9 @@ import java.util.Random;
  *       戦いの外の回復が始まり（ふつうは8秒）、回復が {@link #REST_REGEN} 倍になり、悪い状態（毒・鈍足など）がほどける</li>
  *   <li>{@code tablets}：2つ目からの石板（近づくと一度だけ、右クリックで何度でも読める。同じ階・同じ名前の古代記録を記録帳に残す。
  *       1つ目は今までどおり {@code tablet}）</li>
- *   <li>{@code rescues}：救助のできごと（はぐれたツノモフの子を、柵 {@code pen} まで連れ帰る）。どこに出るか（{@code spots}）は
+ *   <li>{@code rescues}：救助のできごと（1階ははぐれたツノモフの子、2階は帰り道を忘れた子ギツネを、柵 {@code pen} まで連れ帰る）。どこに出るか（{@code spots}）は
  *       進行日で決まる（同じ日は誰にも同じ）。ごほうびは人ごとに1日1回</li>
- *   <li>{@code chases}：追跡のできごと（光を帯びた狼が、人に気づくと巣 {@code den} へ逃げる。巣に着く前に倒すと、おまけ）。
+ *   <li>{@code chases}：追跡のできごと（光を帯びた狼・2階の灯を運ぶ迷い灯が、人に気づくと巣 {@code den} へ逃げる。巣に着く前に倒すと、おまけ）。
  *       出る所は進行日で決まる。ごほうびは人ごとに1日1回</li>
  * </ul>
  */
@@ -51,18 +51,23 @@ public record FloorRoute(double hideInGrass, List<RestSpot> restSpots, List<Floo
      * 救助のできごと。{@code enemy} の種類で {@code variant} の定義の子が、今日の {@code spots} の1つに出る（人が {@code activation}
      * より近づいたとき）。右クリックするとついてきて、柵 {@code pen} の中に入ると、連れてきた人とそばの仲間にごほうび。
      * {@code hint}：ついてき始めたときに出す、柵のある方の手がかり。
+     * {@code follow}・{@code home}（11月30日。2階の子ギツネから【提案】）：ついてき始めたとき・柵に着いたときのことば
+     * （{@code %s} に名前）。ないときは1階のツノモフの子のことば。子は {@link jp.amemaru.lostconnection.enemy.RescueKid}。
      */
     public record Rescue(String id, String name, ResourceLocation enemy, ResourceLocation variant, List<BlockPos> spots, AABB pen,
-                         double activation, int respawnSeconds, int exp, List<Reward> items, String hint, String clue) {
+                         double activation, int respawnSeconds, int exp, List<Reward> items, String hint, String clue,
+                         String follow, String home) {
     }
 
     /**
      * 追跡のできごと。{@code enemy} の種類で {@code variant} の定義の狼が、今日の {@code spots} の1つに出る（人が {@code activation}
      * より近づいたとき）。人が {@code notice} より近づくと、巣 {@code den} へ逃げる（ときどき息を切らして止まる）。巣に着くと消え、
      * {@code respawn_seconds} 秒のあとにまた出る。巣に着く前に倒すと、倒した人とそばの仲間におまけ。
+     * {@code escaped}・{@code caught}（11月30日。2階の「灯を盗んだ迷い灯」から【提案】）：巣に逃げこまれたとき・追いついたときの
+     * ことば（{@code %s} に名前）。ないときは1階の狼のことば。逃げる敵は {@link jp.amemaru.lostconnection.enemy.DenRunner}。
      */
     public record Chase(String id, String name, ResourceLocation enemy, ResourceLocation variant, List<BlockPos> spots, BlockPos den,
-                        double activation, double notice, int respawnSeconds, int exp, List<Reward> items) {
+                        double activation, double notice, int respawnSeconds, int exp, List<Reward> items, String escaped, String caught) {
     }
 
     public boolean active() {
@@ -115,7 +120,8 @@ public record FloorRoute(double hideInGrass, List<RestSpot> restSpots, List<Floo
             rescues.add(new Rescue(Json.string(r, "id"), Json.string(r, "name"), Json.id(r, "enemy"), Json.id(r, "variant"),
                     spots(r, "rescues"), box(Json.array(r, "pen"), "rescues.pen"), Json.optionalDouble(r, "activation", 40.0, 8.0, 256.0),
                     Json.optionalInt(r, "respawn_seconds", 180, 5, 86_400), Json.optionalInt(r, "exp", 0, 0, 1_000_000),
-                    rewards(r, "rescues"), Json.optionalString(r, "hint", ""), Json.optionalString(r, "clue", "")));
+                    rewards(r, "rescues"), Json.optionalString(r, "hint", ""), Json.optionalString(r, "clue", ""),
+                    Json.optionalString(r, "follow", ""), Json.optionalString(r, "home", "")));
         }
         List<Chase> chases = new ArrayList<>();
         JsonArray chaseArray = Json.optionalArray(json, "chases");
@@ -124,7 +130,8 @@ public record FloorRoute(double hideInGrass, List<RestSpot> restSpots, List<Floo
             chases.add(new Chase(Json.string(c, "id"), Json.string(c, "name"), Json.id(c, "enemy"), Json.id(c, "variant"),
                     spots(c, "chases"), FloorDef.blockPos(Json.array(c, "den"), "chases.den"),
                     Json.optionalDouble(c, "activation", 40.0, 8.0, 256.0), Json.optionalDouble(c, "notice", 14.0, 2.0, 64.0),
-                    Json.optionalInt(c, "respawn_seconds", 240, 5, 86_400), Json.optionalInt(c, "exp", 0, 0, 1_000_000), rewards(c, "chases")));
+                    Json.optionalInt(c, "respawn_seconds", 240, 5, 86_400), Json.optionalInt(c, "exp", 0, 0, 1_000_000), rewards(c, "chases"),
+                    Json.optionalString(c, "escaped", ""), Json.optionalString(c, "caught", "")));
         }
         return new FloorRoute(hide, List.copyOf(rests), List.copyOf(tablets), List.copyOf(rescues), List.copyOf(chases));
     }

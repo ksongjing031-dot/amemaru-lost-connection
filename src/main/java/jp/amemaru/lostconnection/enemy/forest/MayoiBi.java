@@ -1,5 +1,7 @@
 package jp.amemaru.lostconnection.enemy.forest;
 
+import jp.amemaru.lostconnection.enemy.DenRunner;
+
 import jp.amemaru.lostconnection.enemy.AmemaruMob;
 import jp.amemaru.lostconnection.enemy.EnemyDef;
 import jp.amemaru.lostconnection.enemy.ai.EnemyMeleeGoal;
@@ -38,8 +40,19 @@ import java.util.EnumSet;
  *   <li>追いつかれると、まわりへ光の火花（周りの円の予兆のあと）</li>
  *   <li>打たれると、まぶしく光って（近くの人は少しの間、目がくらむ）6〜8ブロック離れた所へ消えて現れる（6秒に1回）</li>
  * </ul>
+ * <p>11月30日（ゲーム体験改善の2階。改善計画 Stage B-7【提案】）：定義の {@code behavior.carrier} があるもの（灯を運ぶ迷い灯）は、
+ * 倒すと「森番の灯」を落とす（持つと霧の奥が見える＝ボスの暗い森の灯の予習）。追跡のできごとでは、巣（灯だまり）へ逃げる
+ * （{@link DenRunner}。1階の光を帯びた狼と同じ動き）。</p>
  */
-public class MayoiBi extends AmemaruMob {
+public class MayoiBi extends AmemaruMob implements DenRunner {
+    /** 追跡のできごと：走る時間（tick）と、息を切らして止まる時間。 */
+    private static final int RUN_TICKS = 70;
+    private static final int REST_TICKS = 25;
+    @Nullable
+    private BlockPos den;
+    private double notice = 14.0;
+    private int fleeClock;
+
     public MayoiBi(EntityType<? extends MayoiBi> type, Level level) {
         super(type, level);
         moveControl = new FlyingMoveControl(this, 20, true);
@@ -67,6 +80,8 @@ public class MayoiBi extends AmemaruMob {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        // 11月30日：追跡のできごとの迷い灯は、灯だまりへ逃げる（ほかの動きをしない）
+        goalSelector.addGoal(0, new FleeToDenGoal());
         goalSelector.addGoal(1, new LureGoal(this));
         goalSelector.addGoal(2, new EnemyMeleeGoal(this, "spark", "attack", TELEGRAPH_CIRCLE, 1.0, SoundEvents.AMETHYST_CLUSTER_BREAK));
     }
@@ -74,7 +89,8 @@ public class MayoiBi extends AmemaruMob {
     @Override
     public void onDamagedBy(@Nullable Entity attacker, double amount) {
         super.onDamagedBy(attacker, amount);
-        if (!(level() instanceof ServerLevel level) || isDeadOrDying() || !ready("blink")) {
+        // 11月30日：倒れる一撃では消えない（落とす森番の灯が、倒した所に落ちるように）
+        if (!(level() instanceof ServerLevel level) || isDeadOrDying() || getEnemyHp() <= 0.0 || !ready("blink")) {
             return;
         }
         EnemyDef def = def();
@@ -112,6 +128,154 @@ public class MayoiBi extends AmemaruMob {
         super.tick();
         if (level().isClientSide() && isAlive() && random.nextInt(2) == 0) {
             level().addParticle(ParticleTypes.GLOW, getRandomX(0.5), getY() + 0.3 + random.nextDouble() * 0.3, getRandomZ(0.5), 0.0, 0.01, 0.0);
+        }
+        if (!level().isClientSide() && isAlive() && tickCount % 5 == 0 && (carrier() || den != null)
+                && level() instanceof ServerLevel level) {
+            // 灯を運ぶ迷い灯：抱えた灯の炎（遠くからでも見つけられるように）
+            level.sendParticles(ParticleTypes.SMALL_FLAME, getX(), getY() + 0.5, getZ(), 2, 0.15, 0.15, 0.15, 0.005);
+            level.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 0.4, getZ(), 1, 0.3, 0.3, 0.3, 0.01);
+        }
+    }
+
+    // ---------------------------------------------------------------- 11月30日：灯を運ぶ迷い灯・追跡のできごと
+
+    /** 灯を運ぶ迷い灯か（定義の {@code behavior.carrier}）。 */
+    public boolean carrier() {
+        EnemyDef def = def();
+        return def != null && def.behavior("carrier", 0.0) > 0.0;
+    }
+
+    @Override
+    public void setDen(@Nullable BlockPos den, double notice) {
+        this.den = den;
+        this.notice = notice;
+        fleeClock = 0;
+    }
+
+    @Override
+    @Nullable
+    public BlockPos den() {
+        return den;
+    }
+
+    @Override
+    public boolean running() {
+        return den != null && fleeClock > 0 && fleeClock <= RUN_TICKS;
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        // 逃げる迷い灯は、だれも狙わない（叩かれても、灯だまりへ逃げ続ける）
+        if (target != null && den != null) {
+            return;
+        }
+        super.setTarget(target);
+    }
+
+    @Override
+    protected boolean usesLeash() {
+        return den == null && super.usesLeash();
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (level() instanceof ServerLevel level) {
+            if (carrier()) {
+                // 抱えていた森番の灯を落とす
+                net.minecraft.world.entity.item.ItemEntity drop = new net.minecraft.world.entity.item.ItemEntity(level, getX(), getY() + 0.3,
+                        getZ(), new net.minecraft.world.item.ItemStack(jp.amemaru.lostconnection.core.registry.ModItems.MANIFEST
+                        .get("warden_light").get()));
+                drop.setDefaultPickUpDelay();
+                level.addFreshEntity(drop);
+                level.sendParticles(ParticleTypes.GLOW, getX(), getY() + 0.4, getZ(), 16, 0.3, 0.3, 0.3, 0.05);
+            }
+            if (den != null) {
+                jp.amemaru.lostconnection.tower.RouteService.onChaseKilled(level, this, source);
+            }
+        }
+    }
+
+    /** いちばん近い、気づく距離の中の人（だれもいなければ null）。 */
+    @Nullable
+    private ServerPlayer chaser() {
+        if (!(level() instanceof ServerLevel level)) {
+            return null;
+        }
+        ServerPlayer best = null;
+        double bestDistance = notice * notice;
+        for (ServerPlayer player : level.players()) {
+            if (!player.isAlive() || player.isSpectator() || player.isCreative()) {
+                continue;
+            }
+            double distance = player.distanceToSqr(this);
+            if (distance < bestDistance) {
+                best = player;
+                bestDistance = distance;
+            }
+        }
+        return best;
+    }
+
+    /** 灯だまりへ逃げる（人が気づく距離にいる間。飛んで、ときどき息を切らして止まる）。 */
+    private final class FleeToDenGoal extends Goal {
+        private int repath;
+
+        FleeToDenGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            return den != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return den != null && isAlive();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            if (den == null || !(level() instanceof ServerLevel level)) {
+                return;
+            }
+            boolean chased = fleeClock > 0 || chaser() != null || getEnemyHp() < getEnemyMaxHp();
+            if (!chased) {
+                getNavigation().stop();
+                return;
+            }
+            fleeClock++;
+            if (fleeClock == 1) {
+                level.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 1.4F, 1.6F);
+            }
+            if (fleeClock > RUN_TICKS) {
+                // 灯が重くて、ひと休み（追いつける）
+                getNavigation().stop();
+                setDeltaMovement(getDeltaMovement().scale(0.5));
+                if (fleeClock % 10 == 0) {
+                    level.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 0.6, getZ(), 3, 0.2, 0.1, 0.2, 0.01);
+                }
+                if (fleeClock >= RUN_TICKS + REST_TICKS) {
+                    fleeClock = chaser() != null ? 1 : 0;
+                    repath = 0;
+                }
+                return;
+            }
+            if (--repath <= 0) {
+                repath = 10;
+                getNavigation().moveTo(den.getX() + 0.5, den.getY() + 1.5, den.getZ() + 0.5, 1.2);
+            }
         }
     }
 

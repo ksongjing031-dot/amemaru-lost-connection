@@ -96,6 +96,15 @@ public abstract class AmemaruBoss extends AmemaruMob {
         setPersistenceRequired();
     }
 
+    /**
+     * 11月30日：{@code helper} が、根に絡まれた・捕まった {@code bound} をほどけるか（そばでしゃがんでいる仲間。倒れている人は
+     * 手を貸せない）。1階の根の絡みと2階の根の牢で同じ答え。
+     */
+    public static boolean allyFrees(ServerPlayer bound, ServerPlayer helper, double range) {
+        return helper != bound && helper.isAlive() && !helper.isSpectator() && helper.isShiftKeyDown() && !BossRoom.isDown(helper)
+                && helper.level() == bound.level() && helper.distanceTo(bound) <= range;
+    }
+
     /** ボスは大きく、レイドのボスはさらに大きく（11月30日。{@link #BOSS_SCALE}・{@link #RAID_SCALE}）。 */
     @Override
     protected double defaultScale(EnemyDef def) {

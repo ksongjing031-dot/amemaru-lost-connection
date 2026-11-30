@@ -22,6 +22,14 @@ Phase 0-A 9章の2階：古代の金属の管に根を巻きつけた巨木の�
   - 白い木立から広場へは、台地のふちから飛び下りる一方通行の近道（迷いの森を逆から抜けられないように）
   - 中継の灯は5つ（番号の順に、広場・胞子の窪地・白い木立・管の谷・空き地の前）。入口の道しるべの石から、ともした中で
     番号のいちばん大きい灯へ
+
+11月30日（ゲーム体験改善・冒険システム・戦闘システム再設計の追加指示書。改善計画 B-2・B-7 の2階【提案】。docs/phase8_1130_floor2.md）：
+  - 入口の北で道が分かれる。今までの道は「獣道」（近いが霧が濃く、狐が群れる。灯を運ぶ迷い灯）、西を回る新しい「灯の道」
+    （遠いが、灯がともり、敵がいない）。分かれ目に看板と骨
+  - 空き地の前の灯のそばに休み処「森番のたき火」と「森番の石板」。森番の小屋の東に「森番の小屋の囲い」（救助のできごと）、
+    獣道の東の奥に「迷い灯の灯だまり」（追跡のできごと）、管の谷の西の壁の、根に隠れた古い管の奥に「森番の隠し部屋」
+    （古代記録と、どちらか1つだけ開けられる宝箱2つ）
+  - 木は今までの場所のまま（新しい道や部屋にかかる木だけ建てない。scatter_trees の legacy）
 """
 import json
 import math
@@ -69,6 +77,26 @@ RAVINE_HALF = 8.5                           # 谷の底の半分の幅
 RAVINE_FLOOR = 8
 RAMP_T0, RAMP_T1 = 0.40, 0.47                # 谷へ下りる坂の始まりと終わり（谷の長さの割合）
 CHEST_LOOT = "amemaru:chests/floor2_ancient"
+
+# 11月30日：道中（ゲーム体験改善の2階【提案】）
+LANTERN_ROAD = [(213, 386), (198, 384), (180, 374), (164, 354), (158, 330), (164, 308), (178, 293), (191, 276), (197, 268)]
+BEAST_FOG = (186, 286, 264, 372)            # 獣道の濃い霧の箱（x0, z0, x1, z1）
+BEAST_FOG_RANGE = (2, 16)                   # その中の霧（始まり・終わり）
+FIRE = (226, 103)                           # 森番のたき火（空き地の前の灯の東。休み処）
+TABLET2 = (210, 103)                        # 森番の石板（たき火の向かい、道の西）
+PEN = (237, 240, 245, 250)                  # 森番の小屋の囲い（x0, z0, x1, z1。南に口）
+DEN = (258, 330)                            # 迷い灯の灯だまり（獣道の東の奥）
+DEN_PATH = [(230, 333), (244, 331), (253, 330)]
+KIT_SPOTS = [(234, 346), (160, 340), (198, 312)]
+CHASE_SPOTS = [(206, 300), (226, 318), (204, 352)]
+HIDDEN_T = 0.60                             # 森番の隠し部屋（管の谷の西の壁。谷の長さの割合）
+CHOICE_LOOT = ("amemaru:chests/floor2_choice_medicine", "amemaru:chests/floor2_choice_tools")
+DEEP_LOOT = "amemaru:chests/floor2_deep"
+TABLET2_TEXT = ("古樹の節は、根と枝に宿る。根の節を二つとも断てば、高い枝の節は地に落ちる。届かぬ枝には、矢と術を\n"
+                "芽吹いた種は、砕くか、森番の灯で焼け。焼けば、灯は痩せる")
+NOTES_TEXT = ("森が暗くなると、古樹の根は灯を持つ者を探す。灯を持てば狙われ、灯がなければ、みな目がくらむ。誰が灯を持つか、"
+              "先に決めておけ\n根に捕らわれた仲間は、そばで身をかがめてやれば、ほどける。古樹は、もとはこの森の番人だった。"
+              "森番の灯は、古樹が森に分けた、最後の光だ")
 
 # 迷いの森（箱は階の座標。入口・鐘・出口）。正しい出口は1つ
 WOODS = [
@@ -180,6 +208,10 @@ class Floor(World):
         self.tablet = None
         self.seal_cells = []
         self.lost = set()
+        # 11月30日：道中（新しく歩ける所・道。木は今までの場所のまま、ここにかかる木だけ建てない）
+        self.route_walk = np.zeros((SIZE, SIZE), dtype=bool)
+        self.route_path = np.zeros((SIZE, SIZE), dtype=bool)
+        self.route = {}
 
     def top(self, x, z):
         return int(self.height[x, z])
@@ -244,6 +276,26 @@ def lay_out(f):
     f.walk[-8:, :] = False
     f.walk[:, :8] = False
     f.walk[:, -8:] = False
+
+
+def route_layout(f):
+    """11月30日：道中の新しい歩ける所（灯の道・灯だまりへの脇道・たき火と石板のくぼみ・小屋の囲い・灯だまり）。
+    今までの歩ける所にない所だけを f.route_walk・f.route_path に残す（木は今までの場所のまま。scatter_trees の legacy）"""
+    walk0 = f.walk.copy()
+    path0 = f.path.copy()
+    for pts, width in ((LANTERN_ROAD, 2.6), (DEN_PATH, 2.0)):
+        best, _, _ = polyline_distance(pts)
+        f.walk |= best < width
+        f.path |= best < width - 0.4
+    # くぼみ（たき火は、空き地の前の灯の歩ける所 x≦222 に重ならないよう東へ広げる）
+    for (cx, cz, r) in ((FIRE[0], FIRE[1], 3.3), (FIRE[0] + 2, FIRE[1], 3.6), (TABLET2[0] + 1.5, TABLET2[1], 3.2),
+                        (DEN[0], DEN[1], 5.6)):
+        f.walk |= circle_dist(cx + 0.5, cz + 0.5) < r
+    x0, z0, x1, z1 = PEN
+    f.walk[x0 - 1:x1 + 2, z0 - 1:z1 + 2] = True
+    f.walk[x0 + 2:x1 - 1, z1 + 1:z1 + 6] = True          # 囲いの口（南）から広場へ
+    f.route_walk = f.walk & ~walk0
+    f.route_path = f.path & ~path0
 
 
 # ================================================================ 地形
@@ -520,9 +572,18 @@ def thicket(f, dist):
                     f.put(x, yy, z, log("dark_oak"))
 
 
-def scatter_trees(f, dist):
-    """やぶの奥の大きな木と、歩ける森の中の木"""
+def scatter_trees(f, dist, legacy=None):
+    """やぶの奥の大きな木と、歩ける森の中の木。
+
+    11月30日：legacy（道中を足す前の歩ける所・道・とっておいた所・距離）があれば、木の場所はそれで決める（今までの木の並びの
+    まま）。新しい歩ける所（f.route_walk）にかかる木だけ、建てない"""
     placed = []
+    walk = legacy["walk"] if legacy else f.walk
+    path = legacy["path"] if legacy else f.path
+    reserved = legacy["reserved"] if legacy else f.reserved
+    ldist = legacy["dist"] if legacy else dist
+    near_new = ndimage.distance_transform_edt(~f.route_walk) if f.route_walk.any() else np.full((SIZE, SIZE), 1e9)
+    skipped = []
 
     def far(x, z, gap):
         return all((x - px) ** 2 + (z - pz) ** 2 >= gap * gap for px, pz in placed)
@@ -531,15 +592,18 @@ def scatter_trees(f, dist):
     for k in range(1600):
         x = int(R.at(k, 1, 130) * (SIZE - 40)) + 20
         z = int(R.at(k, 2, 130) * (SIZE - 40)) + 20
-        d = dist[x, z]
-        if f.walk[x, z] or d < 6 or d > 16 or not far(x, z, 24):
+        d = ldist[x, z]
+        if walk[x, z] or d < 6 or d > 16 or not far(x, z, 24):
             continue
-        if any(f.walk[xx, zz] for xx in range(x - 6, x + 7, 3) for zz in range(z - 6, z + 7, 3) if 0 <= xx < SIZE and 0 <= zz < SIZE) \
+        if any(walk[xx, zz] for xx in range(x - 6, x + 7, 3) for zz in range(z - 6, z + 7, 3) if 0 <= xx < SIZE and 0 <= zz < SIZE) \
                 and d < 6:
             continue
         r = 2 + int(R.at(k, 3, 130) * 2)
         lost = 0.18 if f.grove_d[x, z] < GROVE_R + 12 else 0.0
-        giant_tree(f, x, z, r, 16 + int(R.at(k, 4, 130) * 12), 1000 + k * 7, pipe=R.at(k, 5, 130) < 0.25, lost=lost)
+        if near_new[x, z] >= r + 7:
+            giant_tree(f, x, z, r, 16 + int(R.at(k, 4, 130) * 12), 1000 + k * 7, pipe=R.at(k, 5, 130) < 0.25, lost=lost)
+        else:
+            skipped.append((x, z))
         placed.append((x, z))
     # 歩ける森の中の木（外れの森・胞子の窪地・白い木立）
     for k in range(9000):
@@ -547,19 +611,22 @@ def scatter_trees(f, dist):
         z = int(R.at(k, 7, 131) * SIZE)
         if not (12 <= x < SIZE - 12 and 12 <= z < SIZE - 12):
             continue
-        if not f.open_[x, z] or f.path[x, z] or (x, z) in f.reserved:
+        if not f.open_[x, z] or path[x, z] or (x, z) in reserved:
             continue
-        near_path = any(f.path[xx, zz] for xx in range(x - 3, x + 4) for zz in range(z - 3, z + 4))
+        near_path = any(path[xx, zz] for xx in range(x - 3, x + 4) for zz in range(z - 3, z + 4))
         if near_path or not far(x, z, 7):
             continue
         reg = f.region[x, z]
-        if reg == 4:
+        if near_new[x, z] < 4.5:
+            skipped.append((x, z))
+        elif reg == 4:
             giant_mushroom(f, x, z, 2000 + k)
         elif reg == 5:
             white_tree(f, x, z, 3000 + k)
         else:
             small_tree(f, x, z, 4000 + k, "dark_oak" if R.at(k, 8, 131) < 0.7 else "spruce")
         placed.append((x, z))
+    f.skipped_trees = skipped
     return placed
 
 
@@ -800,14 +867,16 @@ def waypoint(f, wid, name, x, z, facing_yaw, look_at=None):
                         "arrive": {"pos": [ax + 0.5, f.top(ax, az) + 1, az + 0.5], "yaw": yaw}})
 
 
-def chest(f, x, z, facing, guardian=""):
-    g = f.top(x, z)
+def chest(f, x, z, facing, guardian="", loot=CHEST_LOOT, choice="", y=None):
+    """古代の宝箱。11月30日：loot（中身の決まり）・choice（選ぶ宝箱の組）・y（地下の部屋の床の高さ。なければ地面）"""
+    g = f.top(x, z) if y is None else y - 1
     clear(f, x, g, z, 0, 2)
     index = len(f.chests)
     f.put(x, g + 1, z, block("amemaru:tower_chest", facing=facing),
           Compound({"id": String("amemaru:floor_thing"), "floor": Int(FLOOR), "index": Int(index), "group": String("")}))
-    f.chests.append(((x, g + 1, z), guardian))
-    f.reserved.add((x, z))
+    f.chests.append(((x, g + 1, z), guardian, loot, choice))
+    if y is None:
+        f.reserved.add((x, z))
     return index
 
 
@@ -998,9 +1067,9 @@ def ravine(f):
     a = ravine_point(RAMP_T0)
     b = ravine_point(RAMP_T1)
     ramp(f, (a[0] + a[3] * 12.5, a[1] - a[2] * 12.5), (b[0] + b[3] * 5.5, b[1] - b[2] * 5.5), BASE, RAVINE_FLOOR + 1)
-    # 谷の北のはて：宝箱（行き止まり）
+    # 谷の北のはて：宝箱（行き止まり）。11月30日：中継の灯から遠い奥の宝箱は、中身が良い（改善計画 B-2「撤退か前進か」）
     ex, ez, _, _ = ravine_point(0.97)
-    chest(f, int(ex), int(ez), "south")
+    chest(f, int(ex), int(ez), "south", loot=DEEP_LOOT)
 
 
 def ravine_point(t):
@@ -1160,6 +1229,308 @@ def outer_chests(f):
             chest(f, tx, tz, "south")
 
 
+# ================================================================ 11月30日：道中（ゲーム体験改善の2階【提案】）
+
+FACE_OF = {(0, 1): "south", (0, -1): "north", (1, 0): "east", (-1, 0): "west"}
+SIGN_ROT = {"south": 0, "west": 4, "north": 8, "east": 12}
+
+
+def glow_lichen(face):
+    props = {"north": False, "south": False, "east": False, "west": False, "up": False, "down": False, "waterlogged": False}
+    props[face] = True
+    return block("glow_lichen", **props)
+
+
+def facing_to(dx, dz):
+    """(dx, dz) の向きにいちばん近い、東西南北"""
+    if abs(dx) >= abs(dz):
+        return "east" if dx > 0 else "west"
+    return "south" if dz > 0 else "north"
+
+
+def sign_at(f, x, z, facing, lines, y=None):
+    g = f.top(x, z) if y is None else y - 1
+    clear(f, x, g, z, 0, 2)
+    f.put(x, g + 1, z, block("spruce_sign", rotation=SIGN_ROT[facing], waterlogged=False), sign_nbt(lines))
+    if y is None:
+        f.reserved.add((x, z))
+
+
+def route_features(f):
+    """2階の道中（11月30日）：灯の道と分かれ目・森番のたき火と石板・森番の小屋の囲い・迷い灯の灯だまり・森番の隠し部屋"""
+    lantern_road(f)
+    fork(f)
+    warden_fire(f)
+    pen(f)
+    den(f)
+    hidden_room(f)
+
+
+def lantern_road(f):
+    """灯の道：西を回る道（遠いが、灯がともり、敵がいない）。道の脇に、14ブロックごとに灯の柱（左右かわるがわる）"""
+    best, along, total = polyline_distance(LANTERN_ROAD)
+    k = 0
+    t = 10.0
+    while t < total - 6.0:
+        # 道の t の所と向き
+        acc = 0.0
+        for (x0, z0), (x1, z1) in zip(LANTERN_ROAD, LANTERN_ROAD[1:]):
+            seg = math.hypot(x1 - x0, z1 - z0)
+            if acc + seg >= t:
+                u = (t - acc) / seg
+                px, pz = x0 + (x1 - x0) * u, z0 + (z1 - z0) * u
+                ux, uz = (x1 - x0) / seg, (z1 - z0) / seg
+                break
+            acc += seg
+        side = 1 if k % 2 == 0 else -1
+        x = int(math.floor(px - uz * 2.4 * side + 0.5))
+        z = int(math.floor(pz + ux * 2.4 * side + 0.5))
+        g = f.top(x, z)
+        clear(f, x, g, z, 0, 5)
+        f.put(x, g + 1, z, wall("mossy_cobblestone"))
+        f.put(x, g + 2, z, block("dark_oak_fence", north=False, south=False, east=False, west=False, waterlogged=False))
+        f.put(x, g + 3, z, lantern(False))
+        f.reserved.add((x, z))
+        k += 1
+        t += 14.0
+    f.route["lantern_posts"] = k
+
+
+def fork(f):
+    """入口の北の分かれ目：西の「灯の道」と、北の「獣道」の看板。獣道の口に骨（危ない道ほど報酬が良いことが、口で分かる）"""
+    fx, fz = LANTERN_ROAD[0]
+    sign_at(f, fx - 4, fz + 3, "south", ["灯の道", "広場への回り道", "遠いが、", "灯がともり安全"])
+    sign_at(f, fx + 5, fz + 1, "south", ["獣道", "広場への近道", "霧が濃く狐が多い", "霧の奥に古い宝箱"])
+    for (dx, dz, st) in ((7, -2, "bone_block"), (6, -4, "bone_block"), (8, 0, "skeleton_skull")):
+        x, z = fx + dx, fz + dz
+        g = f.top(x, z)
+        clear(f, x, g, z, 0, 2)
+        if st == "skeleton_skull":
+            f.put(x, g + 1, z, block("skeleton_skull", rotation=0))
+        else:
+            f.put(x, g + 1, z, block(st, axis="x"))
+        f.reserved.add((x, z))
+
+
+def warden_fire(f):
+    """森番のたき火（空き地の前の灯の東。休み処）と丸太の腰かけ。道の西に森番の石板（ボスの手がかり）"""
+    fx, fz = FIRE
+    g = f.top(fx, fz)
+    for x in range(fx - 3, fx + 7):
+        for z in range(fz - 4, fz + 5):
+            if math.hypot(x - fx, z - fz) <= 3.2 or math.hypot(x - fx - 2, z - fz) <= 3.5:
+                clear(f, x, f.top(x, z), z, 0, 6)
+                f.reserved.add((x, z))
+    f.put(fx, g + 1, fz, block("campfire", lit=True, signal_fire=False, waterlogged=False, facing="south"))
+    for (x, z, axis) in ((fx - 2, fz - 1, "z"), (fx - 2, fz, "z"), (fx + 2, fz, "z"), (fx + 2, fz + 1, "z"),
+                         (fx, fz + 2, "x"), (fx + 1, fz + 2, "x")):
+        f.put(x, f.top(x, z) + 1, z, log("spruce", axis=axis, stripped=True))
+    f.put(fx + 2, f.top(fx + 2, fz - 2) + 1, fz - 2, wall("mossy_stone_brick"))
+    f.put(fx + 2, f.top(fx + 2, fz - 2) + 2, fz - 2, lantern(False))
+    f.route["fire"] = (fx, g + 1, fz)
+    # 森番の石板：横3（南北）・高さ2の立った石（真ん中の上に古代文字の彫り）。道の方（東）を向く
+    tx, tz = TABLET2
+    tg = f.top(tx, tz)
+    for dz in (-1, 0, 1):
+        x, z = tx, tz + dz
+        clear(f, x, f.top(x, z), z, 0, 4)
+        for dy in (1, 2):
+            if dy == 2 and dz == 0:
+                st = block("chiseled_stone_bricks")
+            elif dy == 2:
+                st = slab("mossy_stone_brick")
+            else:
+                st = block(R.pick(OLD_STONE, x, tg + dy, z, 300))
+            f.put(x, tg + dy, z, st)
+        f.reserved.add((x, z))
+    f.put(tx, tg + 3, tz, block("moss_carpet"))
+    f.route["tablet2"] = (tx, tg + 2, tz)
+
+
+def pen(f):
+    """森番の小屋の囲い（小屋の東。南に3マスの口）：帰り道を忘れた子ギツネを連れてくる所。中に干し草と水おけ、小さな屋根"""
+    x0, z0, x1, z1 = PEN
+    mid = (x0 + x1) // 2
+    g0 = f.top(mid, (z0 + z1) // 2)
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            edge = x in (x0, x1) or z in (z0, z1)
+            g = f.top(x, z)
+            clear(f, x, g, z, 0, 6)
+            f.reserved.add((x, z))
+            if not edge:
+                f.put(x, g, z, block("podzol", snowy=False) if R.at(x, z, 310) < 0.4 else block("grass_block", snowy=False))
+                continue
+            if z == z1 and mid - 1 <= x <= mid + 1:
+                f.put(x, g, z, block("coarse_dirt"))
+                continue
+            f.put(x, g + 1, z, block("spruce_fence", north=False, south=False, east=False, west=False, waterlogged=False))
+    # 北の壁ぎわの小さな屋根（子が雨宿りする所）
+    for x in range(x0 + 1, x1):
+        f.put(x, g0 + 3, z0 + 1, slab("spruce", "bottom"))
+        f.put(x, g0 + 3, z0 + 2, slab("spruce", "bottom"))
+    for x in (x0 + 1, x1 - 1):
+        f.put(x, g0 + 1, z0 + 1, log("spruce"))
+        f.put(x, g0 + 2, z0 + 1, log("spruce"))
+    for (x, z) in ((x0 + 2, z0 + 1), (x0 + 3, z0 + 1), (x0 + 2, z0 + 2)):
+        f.put(x, f.top(x, z) + 1, z, block("hay_block", axis="y"))
+    wx, wz = x1 - 2, z0 + 1
+    f.put(wx, f.top(wx, wz) + 1, wz, block("water_cauldron", level=3))
+    f.put(x1 - 1, f.top(x1 - 1, z1 - 1) + 1, z1 - 1, lantern(False))
+    sign_at(f, mid + 3, z1 + 1, "south", ["森番の小屋の囲い", "", "迷った子は", "ここへ"])
+    inner = [(x, z) for x in range(x0 + 1, x1) for z in range(z0 + 1, z1)]
+    f.route["pen"] = [x0 + 1, min(f.top(x, z) for x, z in inner), z0 + 1, x1 - 1, max(f.top(x, z) for x, z in inner) + 3, z1 - 1]
+
+
+def den(f):
+    """迷い灯の灯だまり（獣道の東の奥）：根のアーチの下に、盗まれた灯（ランタン・ろうそく・光る苔）が転がる小さな空き地"""
+    cx, cz = DEN
+    g = f.top(cx, cz)
+    for x in range(cx - 6, cx + 7):
+        for z in range(cz - 6, cz + 7):
+            d = math.hypot(x - cx, z - cz)
+            if d <= 5.6:
+                clear(f, x, f.top(x, z), z, 0, 12)
+                f.put(x, f.top(x, z), z, block("moss_block") if R.at(x, z, 320) < 0.6 else block("podzol", snowy=False))
+                f.reserved.add((x, z))
+    # 根のアーチ（東西にまたがる3本。下に根が垂れる）
+    for k, zoff in enumerate((-3, 0, 3)):
+        for dx in range(-5, 6):
+            x, z = cx + dx, cz + zoff
+            yy = g + 6 - int(round((dx / 5.0) ** 2 * 5))
+            if f.inside(x, yy, z) and yy > f.top(x, z):
+                f.put(x, yy, z, block("mangrove_roots", waterlogged=False))
+                if abs(dx) < 4 and R.at(x, z, 321 + k) < 0.45 and f.get(x, yy - 1, z) is None:
+                    f.put(x, yy - 1, z, block("hanging_roots", waterlogged=False))
+    # 盗まれた灯
+    for (dx, dz, st) in ((-2, -1, "lantern"), (1, 2, "lantern"), (3, -2, "lantern"), (-1, 3, "candle"), (2, 0, "candle"),
+                         (-3, 1, "candle"), (4, 1, "shroomlight"), (-4, -2, "shroomlight")):
+        x, z = cx + dx, cz + dz
+        gy = f.top(x, z)
+        if st == "lantern":
+            f.put(x, gy + 1, z, lantern(False))
+        elif st == "candle":
+            f.put(x, gy + 1, z, block("candle", candles=2 + int(R.at(x, z, 325) * 2), lit=True, waterlogged=False))
+        else:
+            f.put(x, gy, z, block("shroomlight"))
+    f.route["den"] = (cx, g + 1, cz)
+
+
+def hidden_room(f):
+    """森番の隠し部屋：管の谷の西の壁の、根に隠れた古い管の口から、奥へのびる通路の先。古代記録の石（森番の覚え書き）と、
+    どちらか1つだけ開けられる宝箱2つ（森番の薬箱・森番の道具箱）"""
+    cx, cz, ux, uz = ravine_point(HIDDEN_T)
+    wx, wz = uz, -ux                         # 谷の西の壁の向き（谷に沿う向き u を、左へ90度）
+    if wx > 0:
+        wx, wz = -wx, -wz
+    floor_y = min(f.top(int(math.floor(cx + wx * s_)), int(math.floor(cz + wz * s_))) for s_ in (5.0, 6.0, 7.0))
+    rcx, rcz = cx + wx * 19.0, cz + wz * 19.0
+    passage = []
+    s_ = 7.5
+    while s_ <= 16.0:
+        for side in (-0.5, 0.5):
+            x = int(math.floor(cx + wx * s_ + ux * side))
+            z = int(math.floor(cz + wz * s_ + uz * side))
+            if (x, z) not in passage:
+                passage.append((x, z))
+        s_ += 0.5
+    room = []
+    for x in range(int(rcx) - 5, int(rcx) + 6):
+        for z in range(int(rcz) - 5, int(rcz) + 6):
+            d = math.hypot(x + 0.5 - rcx, z + 0.5 - rcz)
+            if d <= 3.6:
+                room.append((x, z, d))
+    room_cells = {(x, z) for x, z, _ in room}
+    # まわりを岩で満たす（崖の奥の地面は薄いので、部屋と通路のまわりを、谷の底より下から地面まで）
+    shell = set()
+    for (x, z) in list(passage) + list(room_cells):
+        for dx in range(-3, 4):
+            for dz in range(-3, 4):
+                shell.add((x + dx, z + dz))
+    for (x, z) in shell:
+        if not (1 <= x < SIZE - 1 and 1 <= z < SIZE - 1) or f.ravine_d[x, z] < RAVINE_HALF:
+            continue
+        top = f.top(x, z)
+        for yy in range(floor_y - 2, max(top, floor_y + 7) + 1):
+            if yy > top:
+                break
+            if f.get(x, yy, z) is None:
+                f.put(x, yy, z, block(R.pick([("stone", 4), ("tuff", 2), ("andesite", 1), ("mossy_cobblestone", 1)], x, yy, z, 330)))
+    # 通路（幅2・高さ3）
+    for (x, z) in passage:
+        if (x, z) in room_cells:
+            continue
+        for yy in range(floor_y + 1, floor_y + 4):
+            f.put(x, yy, z, block("air"))
+        f.put(x, floor_y, z, block(R.pick([("moss_block", 2), ("mossy_cobblestone", 2), ("waxed_oxidized_cut_copper", 1)], x, z, 331)))
+        if f.top(x, z) <= floor_y + 3:
+            f.height[x, z] = floor_y
+        f.reserved.add((x, z))
+    # 古い管の口：入口のまわりを古代の銅の輪で囲み、上から根を垂らす（向こうが見えにくい）
+    mouth = [c for c in passage if c not in room_cells and f.ravine_d[c[0], c[1]] < RAVINE_HALF + 2.6][:4]
+    for (x, z) in mouth:
+        for (dx, dz) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (x + dx, z + dz)
+            if n in passage:
+                continue
+            for yy in range(floor_y + 1, floor_y + 5):
+                if f.get(n[0], yy, n[1]) is not None:
+                    f.put(n[0], yy, n[1], block("waxed_oxidized_cut_copper" if R.at(n[0], yy, n[1], 332) < 0.7 else "waxed_weathered_copper"))
+        if f.get(x, floor_y + 4, z) is not None:
+            f.put(x, floor_y + 3, z, block("hanging_roots", waterlogged=False))
+        faces = {"north": False, "south": False, "east": False, "west": False, "up": False}
+        for (dx, dz, face) in ((1, 0, "east"), (-1, 0, "west"), (0, 1, "south"), (0, -1, "north")):
+            if (x + dx, z + dz) not in passage and f.get(x + dx, floor_y + 2, z + dz) is not None:
+                faces[face] = True
+        if any(faces.values()):
+            for yy in (floor_y + 1, floor_y + 2):
+                f.put(x, yy, z, block("vine", **faces))
+    # 部屋（半径3.6・高さ4の丸天井）
+    for (x, z, d) in room:
+        ceil = floor_y + 2 + int(round(2.2 * math.sqrt(max(0.0, 1.0 - (d / 3.9) ** 2))))
+        for yy in range(floor_y + 1, ceil + 1):
+            f.put(x, yy, z, block("air"))
+        f.put(x, floor_y, z, block(R.pick(OLD_STONE, x, z, 333)) if d > 1.4 else block("waxed_oxidized_cut_copper"))
+        if f.top(x, z) <= ceil:
+            f.height[x, z] = floor_y
+        f.reserved.add((x, z))
+    for x in range(int(rcx) - 6, int(rcx) + 7):
+        for z in range(int(rcz) - 6, int(rcz) + 7):
+            d = math.hypot(x + 0.5 - rcx, z + 0.5 - rcz)
+            if d <= 3.6 or d > 4.8:
+                continue
+            for yy in range(floor_y, floor_y + 6):
+                if f.get(x, yy, z) is not None:
+                    f.put(x, yy, z, block(R.pick([("mossy_stone_bricks", 3), ("stone_bricks", 2), ("cracked_stone_bricks", 1)], x, yy, z, 334)))
+    rx, rz = int(math.floor(rcx)), int(math.floor(rcz))
+    f.put(rx, floor_y + 4, rz, lantern(True))
+    # 古代記録の石（部屋の奥＝通路と反対の側）：森番の覚え書き
+    bx = int(math.floor(rcx + wx * 2.6))
+    bz = int(math.floor(rcz + wz * 2.6))
+    f.put(bx, floor_y + 1, bz, block("chiseled_stone_bricks"))
+    f.put(bx, floor_y + 2, bz, block("chiseled_stone_bricks"))
+    f.route["notes"] = (bx, floor_y + 2, bz)
+    # 選ぶ宝箱（部屋の左右の壁ぎわ。部屋の真ん中を向く）と、それぞれの看板
+    chests = []
+    for side, loot, lines in ((1, CHOICE_LOOT[0], ["森番の薬箱", "回復の品", "", "どちらか一つだけ"]),
+                              (-1, CHOICE_LOOT[1], ["森番の道具箱", "素材と装備", "", "どちらか一つだけ"])):
+        kx = int(math.floor(rcx + ux * side * 2.5))
+        kz = int(math.floor(rcz + uz * side * 2.5))
+        facing = facing_to(-ux * side, -uz * side)
+        chests.append(chest(f, kx, kz, facing, loot=loot, choice="warden_hidden", y=floor_y + 1))
+        sx = int(math.floor(rcx + ux * side * 2.4 - wx * 1.3))
+        sz = int(math.floor(rcz + uz * side * 2.4 - wz * 1.3))
+        sign_at(f, sx, sz, facing, lines, y=floor_y + 1)
+    # 壁の光る苔
+    for (x, z, d) in room:
+        if d > 2.8 and f.get(x, floor_y + 2, z) is None:
+            for (dx, dz, face) in ((1, 0, "east"), (-1, 0, "west"), (0, 1, "south"), (0, -1, "north")):
+                if (x + dx, z + dz) not in room_cells and f.get(x + dx, floor_y + 2, z + dz) is not None and R.at(x, z, 335) < 0.35:
+                    f.put(x, floor_y + 2, z, glow_lichen(face))
+                    break
+    f.route["hidden"] = {"mouth": mouth[0] if mouth else None, "room": (rx, floor_y + 1, rz), "floor": floor_y, "chests": chests}
+
+
 # ================================================================ 階のふち・草
 
 def boundary(f):
@@ -1207,24 +1578,54 @@ def vegetation(f):
 # ================================================================ 階の定義（floors/floor2.json）
 
 def spawn_zones(f):
-    def zone(id_, enemy, cx, cz, radius, max_, respawn, group, activation=52, route=None, variant=None):
+    def zone(id_, enemy, cx, cz, radius, max_, respawn, group, activation=52, route=None, variant=None, daily=None):
         y = f.top(cx, cz) + 1
         z = {"id": id_, "enemy": "amemaru:" + enemy, "center": [cx, y, cz], "radius": radius, "max": max_,
              "respawn_seconds": respawn, "group": list(group), "activation": activation}
         if route:
             z["route"] = [[x, f.top(x, zz) + 1, zz] for (x, zz) in route]
+        if variant:
+            # 11月30日：湧く敵の個体（灯を運ぶ迷い灯）
+            z["variant"] = "amemaru:" + variant
+        if daily:
+            # 11月30日：日替わり（書いていない項目は、もとのまま）
+            days = []
+            for d in daily:
+                e = {}
+                if "enemy" in d:
+                    e["enemy"] = "amemaru:" + d["enemy"]
+                if "center" in d:
+                    x, zz = d["center"]
+                    e["center"] = [x, f.top(x, zz) + 1, zz]
+                if "route" in d:
+                    e["route"] = [[x, f.top(x, zz) + 1, zz] for (x, zz) in d["route"]]
+                for k in ("group", "max", "radius", "respawn_seconds"):
+                    if k in d:
+                        e[k] = d[k]
+                days.append(e)
+            z["daily"] = days
         return z
+
+    def rp(t):
+        x, z, _, _ = ravine_point(t)
+        return int(round(x)), int(round(z))
 
     def ring(cx, cz, r, k=8):
         return [(int(round(cx + math.cos(a / k * math.tau) * r)), int(round(cz + math.sin(a / k * math.tau) * r))) for a in range(k)]
     hx, hz = HOLLOW
     gx, gz = GROVE
     out = [
-        # 外れの森：迷い灯（道からそれた方へ誘う）・葉影ギツネ・ポコダケ
-        zone("outer_lure_south", "mayoi_bi", 224, 372, 12, 3, 45, (1, 2)),
-        zone("outer_lure_mid", "mayoi_bi", 204, 334, 12, 3, 45, (1, 2)),
-        zone("outer_foxes", "hakage_kitsune", 228, 312, 12, 3, 60, (2, 3)),
-        zone("outer_shrooms", "pokodake", 196, 350, 10, 3, 50, (1, 2)),
+        # 外れの森（獣道）：迷い灯（道からそれた方へ誘う）・葉影ギツネ。11月30日【提案】：獣道は霧が濃く、狐が群れる
+        # （ポコダケの所を葉影ギツネに。日替わりでポコダケの日もある）。真ん中の迷い灯は「灯を運ぶ迷い灯」（倒すと森番の灯を
+        # 落とす）。湧く数の上限は今までどおり。どれも日替わり
+        zone("outer_lure_south", "mayoi_bi", 224, 372, 12, 3, 45, (1, 2),
+             daily=[{}, {"center": (218, 362)}, {"center": (230, 380), "group": [2, 2]}]),
+        zone("beast_carriers", "mayoi_bi", 204, 334, 12, 3, 45, (1, 2), variant="mayoi_bi_carrier",
+             daily=[{}, {"center": (214, 318)}, {"center": (200, 352), "group": [1, 1]}]),
+        zone("outer_foxes", "hakage_kitsune", 228, 312, 12, 3, 60, (2, 3),
+             daily=[{}, {"center": (218, 300)}, {"center": (232, 340), "group": [2, 2]}]),
+        zone("beast_foxes", "hakage_kitsune", 210, 352, 10, 3, 60, (2, 3),
+             daily=[{}, {"center": (214, 366)}, {"enemy": "pokodake", "center": (196, 350), "group": [1, 2], "respawn_seconds": 50}]),
         # 迷いの森の中
         zone("west_woods", "hakage_kitsune", 136, 258, 10, 3, 60, (2, 2), 40),
         zone("east_woods", "juhihei", 300, 258, 6, 2, 60, (1, 1), 40, route=[(282, 258), (300, 248), (316, 258), (300, 270)]),
@@ -1241,16 +1642,22 @@ def spawn_zones(f):
         zone("grove_loop_a", "hakage_kitsune", gx + 12, gz + 8, 8, 2, 60, (1, 1), 44, route=ring(gx + 12, gz + 8, 7)),
         zone("grove_loop_b", "hakage_kitsune", gx - 18, gz + 14, 8, 2, 60, (1, 1), 44, route=ring(gx - 18, gz + 14, 6)),
         zone("grove_lure", "mayoi_bi", gx + 20, gz - 20, 12, 3, 45, (1, 2)),
-        # 管の谷：巡回の樹皮兵（谷の底）・ポコダケ
+        # 管の谷：巡回の樹皮兵（谷の底）・ポコダケ。11月30日：巡回の道は日替わり
         zone("ravine_south", "juhihei", 368, 320, 6, 2, 55, (1, 1), 44,
-             route=[(366, 338), (368, 320), (374, 300), (380, 282)]),
+             route=[(366, 338), (368, 320), (374, 300), (380, 282)],
+             daily=[{}, {"center": rp(0.08), "route": [rp(0.02), rp(0.06), rp(0.10), rp(0.14)]},
+                    {"center": rp(0.27), "route": [rp(0.22), rp(0.27), rp(0.32)]}]),
         zone("ravine_mid", "juhihei", 382, 214, 6, 2, 55, (1, 1), 44,
-             route=[(384, 240), (382, 220), (376, 196), (372, 176)]),
+             route=[(384, 240), (382, 220), (376, 196), (372, 176)],
+             daily=[{}, {"center": rp(0.60), "route": [rp(0.56), rp(0.60), rp(0.64)]},
+                    {"center": rp(0.47), "route": [rp(0.44), rp(0.47), rp(0.49)]}]),
         zone("ravine_north", "juhihei", 380, 110, 6, 2, 55, (1, 1), 44,
-             route=[(374, 140), (380, 120), (386, 96), (384, 76)]),
+             route=[(374, 140), (380, 120), (386, 96), (384, 76)],
+             daily=[{}, {"center": rp(0.74), "route": [rp(0.70), rp(0.74), rp(0.78)]},
+                    {"center": rp(0.88), "route": [rp(0.84), rp(0.88), rp(0.92)]}]),
         zone("ravine_shrooms", "pokodake", 372, 268, 6, 3, 50, (1, 2), 44),
-        # 空き地の前
-        zone("approach", "juhihei", 220, 112, 6, 2, 60, (1, 1), 40, route=[(224, 120), (218, 106), (212, 114)]),
+        # 空き地の前。11月30日：森番のたき火（休み処）のそばに来ないよう、迷いの森・奥の出口からの道を見張る
+        zone("approach", "juhihei", 226, 122, 4, 2, 60, (1, 1), 40, route=[(227, 127), (224, 118)]),
     ]
     return out
 
@@ -1299,8 +1706,13 @@ def floor_json(f, woods_json):
                    "text": "木々の根は、地の下で細い糸を運んでいる。……最近、獣たちが帰り道を忘れる。"},
         "spawns": spawn_zones(f),
         "guardians": f.guardians,
-        "chests": [dict({"pos": list(p), "loot": CHEST_LOOT}, **({"guardian": g} if g else {})) for p, g in f.chests],
-        "environment": {"fog": [6, 46], "fog_color": "#8EA396"},
+        "chests": [dict({"pos": list(p), "loot": loot}, **({"guardian": g} if g else {}), **({"choice": c} if c else {}))
+                   for p, g, loot, c in f.chests],
+        # 11月30日：獣道の濃い霧。灯（手提げランタン・森番の灯）を手に持つと、霧の奥まで見える
+        "environment": {"fog": [6, 46], "fog_color": "#8EA396",
+                        "thick_fog": [{"box": [BEAST_FOG[0], 0, BEAST_FOG[1], BEAST_FOG[2], HEIGHT - 1, BEAST_FOG[3]],
+                                       "fog": list(BEAST_FOG_RANGE)}],
+                        "lantern_clears": True},
         "lost_woods": woods_json,
         "waypoints": f.waypoints,
         "travel_stone": list(f.travel_stone),
@@ -1310,7 +1722,45 @@ def floor_json(f, woods_json):
         "story_zones": [{"id": "noa_sighting", "box": [NOA[0] - 12, GROVE_TOP - 2, NOA[1] + 6, NOA[0] + 12, GROVE_TOP + 12,
                                                         NOA[1] + 22]}],
     }
+    route = route_json(f)
+    if route:
+        data["route"] = route
     return data
+
+
+def route_json(f):
+    """11月30日：道中の定義（floors/floor2.json の route。tower/FloorRoute.java）【提案】"""
+    if not f.route:
+        return None
+    fx, fy, fz = f.route["fire"]
+    tx, ty, tz = f.route["tablet2"]
+    nx, ny, nz = f.route["notes"]
+    dx, dy, dz = f.route["den"]
+    return {
+        "rest_spots": [{"id": "warden_fire", "name": "森番のたき火", "pos": [fx, fy, fz], "radius": 5.0}],
+        "tablets": [
+            {"pos": [tx, ty, tz], "title": "森番の石板", "text": TABLET2_TEXT},
+            {"pos": [nx, ny, nz], "title": "森番の覚え書き", "text": NOTES_TEXT},
+        ],
+        "rescues": [{
+            "id": "lost_kit", "name": "帰り道を忘れた子ギツネ", "enemy": "amemaru:hakage_kitsune",
+            "variant": "amemaru:hakage_kitsune_kit", "spots": [[x, f.top(x, z) + 1, z] for (x, z) in KIT_SPOTS],
+            "pen": f.route["pen"], "activation": 40, "respawn_seconds": 180, "exp": 80,
+            "items": [{"item": "amemaru:shade_tail", "count": 3}, {"item": "amemaru:echo_fragment", "count": 1}],
+            "hint": "森番の広場の北東、森番の小屋の東どなりの囲い（霧の中では、灯を手に持って歩こう）",
+            "clue": "子ギツネは、灯のそばでしか歩けなかった。森番の古樹が森を暗くしたら、灯を持つ仲間のそばを離れないようにしよう",
+            "follow": "%sが、灯のあとをついてくる。森番の小屋の囲いまで連れていこう",
+            "home": "%sを森番の小屋の囲いまで連れてきた！ 安心して丸くなった",
+        }],
+        "chases": [{
+            "id": "light_thief", "name": "灯を盗んだ迷い灯", "enemy": "amemaru:mayoi_bi", "variant": "amemaru:mayoi_bi_carrier",
+            "spots": [[x, f.top(x, z) + 1, z] for (x, z) in CHASE_SPOTS], "den": [dx, dy, dz], "activation": 44,
+            "notice": 14, "respawn_seconds": 240, "exp": 70,
+            "items": [{"item": "amemaru:wisp_wick", "count": 2}, {"item": "amemaru:echo_fragment", "count": 1}],
+            "escaped": "%sは、灯だまりへ逃げこんだ……",
+            "caught": "%sに追いついた！ 盗まれた灯を取り返した",
+        }],
+    }
 
 
 # ================================================================ 書き出し
@@ -1354,9 +1804,11 @@ def save_pieces(f, out_dir):
     return written
 
 
-def build():
+def build(route=True):
     f = Floor()
     lay_out(f)
+    if route:
+        route_layout(f)
     woods(f)
     # 管の谷・空き地の門・坂は、歩ける所に足す
     terrain(f)
@@ -1374,9 +1826,16 @@ def build():
     clearing(f)
     woods_json = woods_things(f)
     outer_chests(f)
+    # 11月30日：木の場所は、道中を足す前の歩ける所・道・とっておいた所で決める（今までの木の並びのまま）
+    legacy_walk = f.walk & ~f.route_walk
+    legacy = {"walk": legacy_walk, "path": f.path & ~f.route_path,
+              "reserved": {c for c in f.reserved if not f.route_path[c[0], c[1]]},
+              "dist": ndimage.distance_transform_edt(~legacy_walk)}
+    if route:
+        route_features(f)
     dist = ndimage.distance_transform_edt(~f.walk)
     thicket(f, dist)
-    scatter_trees(f, dist)
+    f.placed = scatter_trees(f, dist, legacy)
     boundary(f)
     vegetation(f)
     f.finalize()

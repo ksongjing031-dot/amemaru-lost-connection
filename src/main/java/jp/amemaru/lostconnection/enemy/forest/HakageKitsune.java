@@ -30,13 +30,23 @@ import java.util.EnumSet;
  *   <li>相手の背中へ回り込み（相手が向きを変えると回り直す）、背後から噛みつく。背後からの噛みつきは1.5倍【補完】</li>
  *   <li>噛んだら、すぐに5〜7ブロック離れ、また回り込む（3秒で背中へ回れなければ、前から噛む）</li>
  * </ul>
+ * <p>11月30日（ゲーム体験改善の2階。救助のできごと【提案】）：定義の {@code behavior.rescue} がある個体（帰り道を忘れた子ギツネ）は
+ * 救助のできごとの子（{@link jp.amemaru.lostconnection.enemy.RescueKid}）。叩かれず、だれも狙わない。右クリックした人に
+ * ついていく。{@code behavior.needs_light} があれば、霧をこわがって、ついていく人が灯（手提げランタン・森番の灯）を手に
+ * 持っている間だけ歩く。</p>
  */
-public class HakageKitsune extends AmemaruMob implements jp.amemaru.lostconnection.enemy.Patroller {
+public class HakageKitsune extends AmemaruMob implements jp.amemaru.lostconnection.enemy.Patroller,
+        jp.amemaru.lostconnection.enemy.RescueKid {
     /**
      * 歩く輪（2階の白い木立の「帰り道を忘れた獣」。Phase 0-A 9章のロストの侵食：同じ場所をぐるぐる歩く）。湧く所の
      * {@code route} があるときだけ。なければ、ふつうにうろつく。
      */
     private final java.util.List<net.minecraft.core.BlockPos> loop = new java.util.ArrayList<>();
+    /** 11月30日：救助のできごとの子が、ついていく人と、灯がないときの知らせの間（tick）。 */
+    @javax.annotation.Nullable
+    private java.util.UUID leader;
+    private int lightNag;
+
     public HakageKitsune(EntityType<? extends HakageKitsune> type, Level level) {
         super(type, level);
     }
@@ -49,12 +59,14 @@ public class HakageKitsune extends AmemaruMob implements jp.amemaru.lostconnecti
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        // 11月30日：救助のできごとの子ギツネは、ついていく人のそばへ
+        goalSelector.addGoal(1, new FollowLeaderGoal());
         goalSelector.addGoal(1, new FlankGoal(this));
         goalSelector.addGoal(4, new jp.amemaru.lostconnection.enemy.ai.PatrolGoal(this, () -> loop, 0.7));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.7) {
             @Override
             public boolean canUse() {
-                return loop.isEmpty() && super.canUse();
+                return loop.isEmpty() && leader == null && super.canUse();
             }
         });
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -70,6 +82,150 @@ public class HakageKitsune extends AmemaruMob implements jp.amemaru.lostconnecti
     /** 歩く輪（自動テスト用）。 */
     public java.util.List<net.minecraft.core.BlockPos> loop() {
         return loop;
+    }
+
+    // ---------------------------------------------------------------- 11月30日：救助のできごとの子ギツネ
+
+    @Override
+    public boolean isKid() {
+        EnemyDef def = def();
+        return def != null && def.behavior("rescue", 0.0) > 0.0;
+    }
+
+    /** 霧をこわがる子（ついていく人が灯を手に持っている間だけ歩く）。 */
+    public boolean needsLight() {
+        EnemyDef def = def();
+        return def != null && def.behavior("needs_light", 0.0) > 0.0;
+    }
+
+    @Override
+    @javax.annotation.Nullable
+    public java.util.UUID leader() {
+        return leader;
+    }
+
+    @Override
+    public void setLeader(@javax.annotation.Nullable java.util.UUID player) {
+        leader = player;
+        lightNag = 0;
+        if (player != null) {
+            getNavigation().stop();
+        }
+    }
+
+    /** ついていく人が、いま歩かせてくれるか（灯が要る子なら、灯を手に持っているか）。 */
+    public boolean leaderLit(Player player) {
+        return !needsLight() || (player instanceof ServerPlayer serverPlayer
+                && jp.amemaru.lostconnection.item.LightService.holdsLantern(serverPlayer));
+    }
+
+    @Override
+    public net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
+        if (isKid() && hand == net.minecraft.world.InteractionHand.MAIN_HAND) {
+            if (player instanceof ServerPlayer serverPlayer) {
+                jp.amemaru.lostconnection.tower.RouteService.onKidInteract(serverPlayer, this);
+            }
+            return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide());
+        }
+        return super.mobInteract(player, hand);
+    }
+
+    @Override
+    public void setTarget(@javax.annotation.Nullable LivingEntity target) {
+        // 子は、だれも狙わない
+        if (target != null && isKid()) {
+            return;
+        }
+        super.setTarget(target);
+    }
+
+    @Override
+    public boolean isInvulnerable() {
+        return isKid() || super.isInvulnerable();
+    }
+
+    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        return isKid() || super.isInvulnerableTo(source);
+    }
+
+    @Override
+    public boolean isAttackable() {
+        return !isKid() && super.isAttackable();
+    }
+
+    @Override
+    protected boolean usesLeash() {
+        return !isKid() && super.usesLeash();
+    }
+
+    /** 子：ついていく人のそば（2.5ブロック）まで歩く。灯が要る子は、灯がなければ、その場で待つ（ときどき知らせる）。 */
+    private final class FollowLeaderGoal extends Goal {
+        private int repath;
+
+        FollowLeaderGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @javax.annotation.Nullable
+        private Player leaderEntity() {
+            return leader == null ? null : level().getPlayerByUUID(leader);
+        }
+
+        @Override
+        public boolean canUse() {
+            Player player = leaderEntity();
+            return player != null && player.isAlive() && distanceToSqr(player) > 2.5 * 2.5;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            Player player = leaderEntity();
+            return player != null && player.isAlive() && distanceToSqr(player) > 2.0 * 2.0;
+        }
+
+        @Override
+        public void start() {
+            repath = 0;
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            Player player = leaderEntity();
+            if (player == null) {
+                return;
+            }
+            getLookControl().setLookAt(player, 30.0F, 30.0F);
+            if (!leaderLit(player)) {
+                // 霧がこわくて動けない：灯を持つまで待つ
+                getNavigation().stop();
+                if (--lightNag <= 0 && player instanceof ServerPlayer serverPlayer) {
+                    lightNag = 80;
+                    EnemyDef def = def();
+                    serverPlayer.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                            "message.amemaru.route.kid_needs_light", def == null ? "" : def.name())
+                            .withStyle(net.minecraft.ChatFormatting.YELLOW), true);
+                    if (level() instanceof ServerLevel level) {
+                        level.playSound(null, getX(), getY(), getZ(), SoundEvents.FOX_SNIFF, SoundSource.NEUTRAL, 0.8F, 1.6F);
+                    }
+                }
+                return;
+            }
+            if (--repath <= 0) {
+                repath = 8;
+                getNavigation().moveTo(player, distanceToSqr(player) > 10.0 * 10.0 ? 1.4 : 1.1);
+            }
+        }
     }
 
     /** 相手の背中の側にいるか（相手の向きから見て、真後ろ±60度ほど）。 */

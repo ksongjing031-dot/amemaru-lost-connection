@@ -203,6 +203,9 @@ public final class FloorRealPlayGameTests {
         waypoints(helper, seq, tower, def, player);
         if (floor == 1) {
             veldhornArena(helper, seq, tower, def);
+        }
+        if (def.features().route().active()) {
+            // 11月30日：道中（1階・2階）
             routeOnFloor(helper, seq, tower, def);
         }
         switch (floor) {
@@ -1100,6 +1103,8 @@ public final class FloorRealPlayGameTests {
     /**
      * 11月30日（1階の道中）：実際の1階に、道標のたき火・石板・二・古い祈り場の覚え書きの石・ツノモフの柵があり、できごとの出る所と
      * 巣穴の前に立てる。できごとの敵（はぐれた子・光を帯びた狼）を今日の場所に出すと、床に立つ（落ちない）。
+     * 2階も同じ（森番のたき火・森番の石板・森番の覚え書きの石・森番の小屋の囲い・灯だまり。子ギツネと灯を盗んだ迷い灯）。2階は、
+     * 森番の隠し部屋へ、谷の底から古い管の口を通って歩いて入れることも確かめる。
      */
     private static void routeOnFloor(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def) {
         jp.amemaru.lostconnection.tower.FloorRoute route = def.features().route();
@@ -1120,7 +1125,7 @@ public final class FloorRealPlayGameTests {
             for (int dy = 0; dy <= 5; dy++) {
                 fence |= tower.getBlockState(corner.above(dy)).is(net.minecraft.tags.BlockTags.FENCES);
             }
-            check(helper, fence, "ツノモフの柵がありません " + corner);
+            check(helper, fence, "できごとの柵がありません " + corner);
             java.util.List<BlockPos> stands = new java.util.ArrayList<>(rescue.spots());
             stands.addAll(route.chases().get(0).spots());
             stands.add(route.chases().get(0).den());
@@ -1132,8 +1137,12 @@ public final class FloorRealPlayGameTests {
             }
             spawned.add(jp.amemaru.lostconnection.tower.RouteService.spawnNow(tower, def, rescue.id(), null));
             spawned.add(jp.amemaru.lostconnection.tower.RouteService.spawnNow(tower, def, route.chases().get(0).id(), null));
-            check(helper, spawned.get(0) instanceof jp.amemaru.lostconnection.enemy.Tsunomofu kid && kid.isKid(), "はぐれた子が出ません");
-            check(helper, spawned.get(1) instanceof jp.amemaru.lostconnection.enemy.KakekibaWolf wolf && wolf.den() != null, "光を帯びた狼が出ません");
+            check(helper, spawned.get(0) instanceof jp.amemaru.lostconnection.enemy.RescueKid kid && kid.isKid(), "救助の子が出ません");
+            check(helper, spawned.get(1) instanceof jp.amemaru.lostconnection.enemy.DenRunner runner && runner.den() != null,
+                    "追跡の敵が出ません");
+            if (def.number() == 2) {
+                hiddenRoomOpen(helper, tower, def);
+            }
             startY[0] = spawned.get(0).getY();
             startY[1] = spawned.get(1).getY();
         }).thenIdle(20).thenExecute(() -> {
@@ -1144,6 +1153,70 @@ public final class FloorRealPlayGameTests {
             }
             jp.amemaru.lostconnection.tower.RouteService.clear(tower, def);
         });
+    }
+
+    /**
+     * 2階の森番の隠し部屋：覚え書きの石の前から、谷の底へ、足と頭の空いた道がつながっている（古い管の口のつると根は通れる）。
+     * 選ぶ宝箱2つが、部屋の中にある。
+     */
+    private static void hiddenRoomOpen(GameTestHelper helper, ServerLevel tower, FloorDef def) {
+        FloorDef.Tablet notes = null;
+        for (FloorDef.Tablet tablet : def.features().route().tablets()) {
+            if ("森番の覚え書き".equals(tablet.title())) {
+                notes = tablet;
+            }
+        }
+        check(helper, notes != null, "森番の覚え書きの石板がありません");
+        BlockPos stone = def.world(notes.pos());
+        // 石の前（部屋の中）から歩ける所を広げ、谷の底（空が見える所）に出られるか
+        java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            BlockPos feet = stone.below().relative(d);
+            if (walkable(tower, feet)) {
+                queue.add(feet);
+                seen.add(feet);
+            }
+        }
+        boolean out = false;
+        while (!queue.isEmpty() && seen.size() < 4000 && !out) {
+            BlockPos at = queue.poll();
+            // 上に何もない（葉のほか）：谷の底に出た（光の計算を待たないよう、高さの地図で見る）
+            if (tower.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ())
+                    <= at.getY()) {
+                out = true;
+                break;
+            }
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos next = at.relative(d).above(dy);
+                    if (!seen.contains(next) && walkable(tower, next)) {
+                        seen.add(next);
+                        queue.add(next);
+                    }
+                }
+            }
+        }
+        check(helper, out, "森番の隠し部屋から、谷の底へ歩いて出られません（" + seen.size() + "マス）");
+        int chests = 0;
+        for (FloorDef.ChestDef chest : def.extras().chests()) {
+            if (!chest.choice().isEmpty()) {
+                BlockPos pos = def.world(chest.pos());
+                check(helper, tower.getBlockState(pos).getBlock() instanceof jp.amemaru.lostconnection.tower.TowerChestBlock,
+                        "選ぶ宝箱#" + chest.index() + " がありません " + pos);
+                check(helper, seen.contains(pos) || seen.stream().anyMatch(p -> p.distSqr(pos) <= 2.0 * 2.0),
+                        "選ぶ宝箱#" + chest.index() + " に手が届きません " + pos);
+                chests++;
+            }
+        }
+        check(helper, chests == 2, "選ぶ宝箱が2つではありません");
+    }
+
+    /** 足と頭のマスが空いていて（つる・根・光る苔は通れる）、足もとが立てる床か。 */
+    private static boolean walkable(ServerLevel level, BlockPos feet) {
+        return level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
+                && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()
+                && !level.getBlockState(feet.below()).getCollisionShape(level, feet.below()).isEmpty();
     }
 
     // ---------------------------------------------------------------- 封印

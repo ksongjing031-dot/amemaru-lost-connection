@@ -260,7 +260,12 @@ public final class ForestGameTests {
                 // 11月30日（ボスを1.5倍に）：節の場所も体と同じ倍率で離れる。元の大きさに戻して確かめる
                 Vec3 p = knot.position().subtract(ward.position()).scale(1.0 / ward.modelScale());
                 double r = Math.sqrt(p.x * p.x + p.z * p.z);
-                check(helper, r > 1.0 && r < 2.0 && p.y > 0.5 && p.y < 3.6, "光る節が幹の面にありません：" + p);
+                if (knot.index() == OldWard.KNOT_BRANCH) {
+                    // 11月30日（2階の改善）：高い節は、横に伸びた枝の先の受け口
+                    check(helper, r > 2.4 && r < 3.1 && p.y > 3.6 && p.y < 4.4, "高い節が枝の受け口にありません：" + p);
+                } else {
+                    check(helper, r > 1.0 && r < 2.0 && p.y > 0.5 && p.y < 3.6, "光る節が幹の面にありません：" + p);
+                }
             }
             EnemyDef knotDef = EnemyDefs.get(AmemaruMod.id("old_ward_knot"));
             check(helper, knotDef != null && !knotDef.bestiary() && knotDef.exp() == 0, "光る節が図鑑に載るか、経験値があります");
