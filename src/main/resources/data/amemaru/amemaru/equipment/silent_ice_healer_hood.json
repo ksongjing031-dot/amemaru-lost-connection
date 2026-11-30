@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 2,
+  "series": "静氷シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 5,
+    "mp": 36,
+    "heal_power": 1
+  },
+  "durability": 390,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:mist_thread",
+      "count": 1
+    }
+  ],
+  "description": "白い頭巾の上に、凍て鶴の淡い水色の冠。両わきに、黒い先の羽が重なる。"
+}

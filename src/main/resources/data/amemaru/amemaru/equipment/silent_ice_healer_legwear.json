@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 2,
+  "series": "静氷シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 5,
+    "mp": 36,
+    "hp": 19
+  },
+  "durability": 390,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:mist_thread",
+      "count": 1
+    }
+  ],
+  "description": "すそに黒い先の羽を重ねた、白い長い下衣。"
+}

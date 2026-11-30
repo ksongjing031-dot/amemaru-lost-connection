@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "静氷シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 7,
+    "mp": 55,
+    "hp": 27,
+    "heal_power": 3
+  },
+  "durability": 440,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:mist_thread",
+      "count": 2
+    }
+  ],
+  "description": "白い法衣の上に、黒い先の鶴の羽を重ねた肩掛け。首に湖の真珠の首飾り。"
+}

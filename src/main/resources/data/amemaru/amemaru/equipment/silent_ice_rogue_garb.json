@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "静氷シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 7,
+    "hp": 40,
+    "speed": 1,
+    "crit": 2
+  },
+  "durability": 390,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:mist_thread",
+      "count": 2
+    }
+  ],
+  "description": "湖の底の色の装束に、大魚の鱗のたすき。腰に、透けたひれの飾り。"
+}

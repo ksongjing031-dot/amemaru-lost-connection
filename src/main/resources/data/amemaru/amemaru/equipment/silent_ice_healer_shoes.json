@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 2,
+  "series": "静氷シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 19,
+    "speed": 1
+  },
+  "durability": 390,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:mist_thread",
+      "count": 1
+    }
+  ],
+  "description": "白い布の靴に、湖の真珠の留め金。"
+}

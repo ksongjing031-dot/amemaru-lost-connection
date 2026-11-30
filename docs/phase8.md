@@ -114,7 +114,7 @@ Phase 0-B の Phase 8 は「残りの階層とボス（5階ずつ）、ストー
 | 5階 | 真鍮シリーズ（6職業。[`docs/gear/brass.md`](gear/brass.md)） | Lv21 | 11月30日 |
 | 6階 | 霜銀シリーズ（6職業） | Lv24 | 前から |
 | 7階 | 氷角シリーズ（6職業。[`docs/gear/ice_antler.md`](gear/ice_antler.md)） | Lv28 | 11月30日 |
-| 8階 | 静氷シリーズ（6職業）【提案】 | Lv32 | これから |
+| 8階 | 静氷シリーズ（6職業。[`docs/gear/silent_ice.md`](gear/silent_ice.md)） | Lv32 | 11月30日 |
 | 9階 | 近衛氷シリーズ（6職業）【提案】 | Lv36 | これから |
 | 10階 | オーロラ氷シリーズ（6職業）【提案】 | Lv40 | これから |
 

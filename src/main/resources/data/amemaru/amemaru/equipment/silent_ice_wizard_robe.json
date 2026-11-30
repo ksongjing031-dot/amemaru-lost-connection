@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "静氷シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 7,
+    "mp": 72,
+    "magic": 7
+  },
+  "durability": 440,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:mist_thread",
+      "count": 2
+    }
+  ],
+  "description": "すそへいくほど霧のように淡くなる長衣。肩に大魚の鱗の肩掛け、胸に声石の留め具。"
+}

@@ -1,0 +1,23 @@
+{
+  "slot": "feet",
+  "generation": 2,
+  "series": "静氷シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 5,
+    "hp": 21
+  },
+  "durability": 630,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:silent_ice",
+      "count": 1
+    }
+  ],
+  "description": "鱗の甲をつけた静氷の鉄靴。氷の上を歩いても、足音がしない。"
+}

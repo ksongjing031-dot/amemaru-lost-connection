@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 2,
+  "series": "静氷シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 45,
+    "magic": 5
+  },
+  "durability": 390,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:mist_thread",
+      "count": 1
+    }
+  ],
+  "description": "霧の糸で織った高い頭巾。口もとは霧のヴェールでおおい、額に声石の輪。"
+}
