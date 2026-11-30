@@ -1,0 +1,23 @@
+{
+  "slot": "head",
+  "generation": 3,
+  "series": "灼鋼シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 44,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 10,
+    "hp": 42
+  },
+  "durability": 730,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:scorch_ore",
+      "count": 1
+    }
+  ],
+  "description": "黒曜石の面頬と、前へ反った真鍮の飾りの、灼鋼の兜。"
+}

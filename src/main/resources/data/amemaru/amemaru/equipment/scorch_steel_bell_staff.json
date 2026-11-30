@@ -1,0 +1,28 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "灼鋼シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 44,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "magic": 51,
+    "mp": 128,
+    "heal_power": 11
+  },
+  "durability": 720,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:scorch_ore",
+      "count": 1
+    },
+    {
+      "item": "amemaru:drill_tip",
+      "count": 1
+    }
+  ],
+  "description": "灼鋼の柄の先に、赤橙に光る輪。輪から下がる三つの真鍮の鈴が、輪にそってゆっくり回る。"
+}

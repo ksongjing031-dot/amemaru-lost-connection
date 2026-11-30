@@ -54,6 +54,7 @@ public final class FloorGearGameTests {
         map.put(8, List.of("silent_ice_"));
         map.put(9, List.of("guard_ice_"));
         map.put(10, List.of("aurora_ice_"));
+        map.put(11, List.of("scorch_steel_"));
         return map;
     }
 
@@ -146,7 +147,29 @@ public final class FloorGearGameTests {
     @GameTest(template = EMPTY)
     public static void auroraIceSeriesIsComplete(GameTestHelper helper) {
         checkSeries(helper, "aurora_ice", 40, 2);
-        check(helper, floors().size() == 10, "1〜10階のすべての階が、階ごとの装備の表にありません：" + floors().keySet());
+        check(helper, floors().keySet().containsAll(List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)),
+                "1〜10階のすべての階が、階ごとの装備の表にありません：" + floors().keySet());
+        helper.succeed();
+    }
+
+    /**
+     * 12月1日：11階の灼鋼シリーズ（Lv44・第3世代）。11階からの武器は、職業ごとに一段豪華な形（GeckoLib で描く。11月30日のご指示）。
+     * 11階のボスのレア「掘削の拳」は、工房では作れず、掘削機兵が4%で落とす。
+     */
+    @GameTest(template = EMPTY)
+    public static void scorchSteelSeriesIsComplete(GameTestHelper helper) {
+        checkSeries(helper, "scorch_steel", 44, 3);
+        for (String w : List.of("sword", "greatsword", "staff", "bell_staff", "bow", "daggers", "gauntlets", "drill_fist")) {
+            String name = w.equals("drill_fist") ? w : "scorch_steel_" + w;
+            Item item = ForgeRegistries.ITEMS.getValue(AmemaruMod.id(name));
+            check(helper, item instanceof jp.amemaru.lostconnection.item.GeoWeaponItem,
+                    name + " が、GeckoLib で描く武器（回る・浮かぶ部品のある形）になっていません");
+        }
+        List<WorkshopRecipe> recipes = helper.getLevel().getServer().getRecipeManager().getAllRecipesFor(ModRecipes.WORKSHOP_TYPE.get());
+        check(helper, recipes.stream().noneMatch(r -> r.getId().getPath().endsWith("drill_fist")), "掘削の拳を工房で作れます（ボスのレア）");
+        jp.amemaru.lostconnection.enemy.EnemyDef borer = jp.amemaru.lostconnection.enemy.EnemyDefs.get(AmemaruMod.id("grand_borer"));
+        check(helper, borer != null && borer.rare().stream().anyMatch(r -> r.item().equals(AmemaruMod.id("drill_fist"))
+                && Math.abs(r.chance() - 4.0) < 1.0e-6), "掘削機兵が、掘削の拳を4%で落としません");
         helper.succeed();
     }
 

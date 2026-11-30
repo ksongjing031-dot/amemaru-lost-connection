@@ -128,7 +128,8 @@ public final class EquipmentGameTests {
         // 11月30日：10階のボスのレア「女王シリーズ」（6職業の武器6と防具一式24）で174
         // 11月30日：階ごとの装備。1階の防具「草原シリーズ」（重鎧・法衣・軽装の12）で186、4階の「祈り石シリーズ」（32）で218、5階の「真鍮シリーズ」（32）で250、7階の「氷角シリーズ」（32）で282、8階の「静氷シリーズ」（32）で314、9階の「近衛氷シリーズ」（32）で346、10階の「オーロラ氷シリーズ」（32）で378
         // 11月30日：10階の祈願の★5、ガチャ限のユニーク武器「忘れじの鈴杖」で379
-        check(helper, gear.equipment().size() == 379, "装備の定義が379ではありません：" + gear.equipment().size());
+        // 12月1日：11階の「灼鋼シリーズ」（32）で411、11階のボスのレア「掘削の拳」で412
+        check(helper, gear.equipment().size() == 412, "装備の定義が412ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
@@ -212,7 +213,8 @@ public final class EquipmentGameTests {
         // 11月25日：7階のアクセサリーの5が増えた
         // 11月28日：9階のアクセサリー（作る品）の5が増えた
         // 11月30日：10階のアクセサリー（作る品）の5が増えて137。1階の防具「草原シリーズ」の12が増えて149、4階の「祈り石シリーズ」の32で181、5階の「真鍮シリーズ」の32で213、7階の「氷角シリーズ」の32で245、8階の「静氷シリーズ」の32で277、9階の「近衛氷シリーズ」の32で309、10階の「オーロラ氷シリーズ」の32で341
-        check(helper, recipes.size() == 341, "工房のレシピが341ではありません：" + recipes.size());
+        // 12月1日：11階の「灼鋼シリーズ」の32で373
+        check(helper, recipes.size() == 373, "工房のレシピが373ではありません：" + recipes.size());
         for (WorkshopRecipe recipe : recipes) {
             check(helper, recipe.workshop().makes(recipe.result()), recipe.getId() + " の品が、その工房で作る品ではありません");
             check(helper, !recipe.ingredients().isEmpty(), recipe.getId() + " に素材がありません");
@@ -445,6 +447,34 @@ public final class EquipmentGameTests {
         expectStat(helper, data, StatType.DEFENSE, defense, "壊れた胴鎧");
         player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
         LevelService.recompute(player, data);
+        helper.succeed();
+    }
+
+    /**
+     * 12月1日：特殊効果「防御を一部無視」（11階のボスのレア「掘削の拳」）：モンクが持つと、近接もスキルも敵の防御の30%を無視する。
+     * 持っていない・壊れると効かない。いくつあっても60%まで。
+     */
+    @GameTest(template = EMPTY)
+    public static void gearArmorPierceEffect(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "pierce");
+        PlayerData data = knight(player, 48);
+        JobService.setJobForced(player, data, job("monk"));
+        LevelService.recompute(player, data);
+        check(helper, GearEffects.armorPierce(player, false) == 0.0, "何も持っていないのに、防御を無視しています");
+        EquipmentDef def = gearDef("drill_fist");
+        check(helper, def.rare() && def.rarity() == Rarity.EPIC && def.generation() == 3 && def.requiredLevel() == 48
+                && def.jobs().equals(List.of(id("monk"))), "掘削の拳が、エピック・第3世代・Lv48・モンクのレアではありません");
+        SpecialEffect pierce = def.effects().stream().filter(e -> e.type() == SpecialEffect.Type.ARMOR_PIERCE).findFirst().orElse(null);
+        check(helper, pierce != null && pierce.percent() == 30.0, "掘削の拳の「防御を一部無視」が30%ではありません");
+        check(helper, pierce.describe().getString().contains("防御の 30% を無視"), "説明文がありません：" + pierce.describe().getString());
+        ItemStack fist = rolled("drill_fist", Rarity.EPIC, 1.0, 0);
+        equip(player, data, fist, ItemStack.EMPTY);
+        check(helper, Math.abs(GearEffects.armorPierce(player, false) - 0.30) < EPSILON, "近接で防御の30%を無視しません："
+                + GearEffects.armorPierce(player, false));
+        check(helper, Math.abs(GearEffects.armorPierce(player, true) - 0.30) < EPSILON, "スキルで防御の30%を無視しません");
+        GearData.setDurability(fist, def, 0);
+        check(helper, GearEffects.armorPierce(player, false) == 0.0, "壊れた掘削の拳で、防御を無視しています");
+        equip(player, data, ItemStack.EMPTY, ItemStack.EMPTY);
         helper.succeed();
     }
 

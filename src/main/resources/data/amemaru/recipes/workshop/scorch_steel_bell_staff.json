@@ -1,0 +1,31 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "weapon",
+  "mastery": 6,
+  "mastery_exp": 38,
+  "ingredients": [
+    {
+      "item": "amemaru:scorch_ore",
+      "count": 4
+    },
+    {
+      "item": "amemaru:blast_stone",
+      "count": 3
+    },
+    {
+      "item": "amemaru:faded_lamp",
+      "count": 1
+    },
+    {
+      "item": "amemaru:magma_core",
+      "count": 1
+    },
+    {
+      "item": "amemaru:crystal_filigree",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:scorch_steel_bell_staff"
+  }
+}

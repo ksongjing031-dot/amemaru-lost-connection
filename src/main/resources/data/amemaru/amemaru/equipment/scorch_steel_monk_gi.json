@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "灼鋼シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 44,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 11,
+    "hp": 70,
+    "speed": 1
+  },
+  "durability": 480,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:ember_wing",
+      "count": 2
+    }
+  ],
+  "description": "赤橙の道着に、煤色の打ち合わせ。首に黒曜石の数珠。"
+}

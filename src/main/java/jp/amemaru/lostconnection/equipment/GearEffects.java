@@ -126,6 +126,26 @@ public final class GearEffects {
         return multiplier;
     }
 
+    /**
+     * 12月1日：敵の防御を無視する割合（0〜0.6。11階のボスのレア「掘削の拳」：防御を一部無視）。{@code skill} はスキルの攻撃か。
+     */
+    public static double armorPierce(ServerPlayer attacker, boolean skill) {
+        PlayerData data = PlayerDataCapability.get(attacker).orElse(null);
+        if (data == null) {
+            return 0.0;
+        }
+        double sum = 0.0;
+        for (SpecialEffect effect : active(attacker, data)) {
+            if (effect.type() == SpecialEffect.Type.ARMOR_PIERCE && effect.source().matches(skill)) {
+                sum += effect.percent();
+            }
+        }
+        return Math.min(ARMOR_PIERCE_CAP, sum) / 100.0;
+    }
+
+    /** 防御を無視する割合の上限（%）。 */
+    public static final double ARMOR_PIERCE_CAP = 60.0;
+
     /** 攻撃が当たった後（追加ダメージ・吸収）。 */
     public static void afterHit(ServerPlayer attacker, LivingEntity target, double dealt, boolean skill, DamageSource source) {
         if (procActive || dealt <= 0) {

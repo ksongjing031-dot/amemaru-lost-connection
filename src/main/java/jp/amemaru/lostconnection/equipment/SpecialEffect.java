@@ -38,6 +38,8 @@ import java.util.Locale;
  *   <li>{@code kindred_power}：{@code threshold} ブロック以内の、<b>違うパーティ</b>（またはパーティなし）の味方1人ごとに、与えるダメージ
  *       +{@code percent}%（5人まで。10階のボスのレア「女王シリーズ」の武器「記憶の絆」。10階の記憶の灯の「ひとりの記憶は凍っても、
  *       ふたりの記憶は凍らない」から【補完】。11月30日）</li>
+ *   <li>{@code armor_pierce}：攻撃が当たるとき、敵の防御の {@code percent}% を無視する（いくつあっても 60% まで。11階のボスのレア
+ *       「掘削の拳」。Phase 0-A 20章「拳装備：防御を一部無視」。12月1日）</li>
  * </ul>
  *
  * <p>{@code source} は効く攻撃の種類（{@code any}：すべて、{@code melee}：近接攻撃だけ、{@code skill}：スキルだけ）。</p>
@@ -58,7 +60,8 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         LOST_RESIST("lost_resist"),
         WARNING_EAR("warning_ear"),
         OATH_GUARD("oath_guard"),
-        KINDRED_POWER("kindred_power");
+        KINDRED_POWER("kindred_power"),
+        ARMOR_PIERCE("armor_pierce");
 
         private final String id;
 
@@ -78,7 +81,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
             }
             throw new DefinitionException("特殊効果の種類「" + id + "」はありません（extra_damage・execute・heal_on_hit・"
                     + "damage_reduction・regen・move_speed・heal_ward・ally_power・party_ward・cold_resist・double_hit・lost_resist・"
-                    + "warning_ear・oath_guard・kindred_power のどれかにしてください）");
+                    + "warning_ear・oath_guard・kindred_power・armor_pierce のどれかにしてください）");
         }
     }
 
