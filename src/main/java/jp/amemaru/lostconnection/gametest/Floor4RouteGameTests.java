@@ -243,7 +243,9 @@ public final class Floor4RouteGameTests {
         beetle.setVariant(chase.variant());
         // 11月30日：巣はテストの場所のすぐ東の空き地に（16ブロック先は、となりのテストの建物の中になることがあり、地面を歩く敵は
         // 巣への道を作れなかった。巣のブロックがふさがっていると、道の行き先が建物の上になる）
-        BlockPos den = BlockPos.containing(at.add(6.0, 0.0, 0.0));
+        // 4ブロック先：テストの置き場所は、まわり（東は3ブロック）だけ平らにならされる。6ブロック先は、その外の自然の地形
+        // （丘の中）になることがあり、道の行き先が丘の上になって落ちた（6階の枝のCI）
+        BlockPos den = BlockPos.containing(at.add(4.0, 0.0, 0.0));
         // 11月30日：逃げる道の区画を読みこんだままにする（隣の区画へ入ると動かなくなり、テストの置き場所しだいで落ちていた）
         java.util.List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(level, at, Vec3.atCenterOf(den));
         beetle.setDen(den, chase.notice());
