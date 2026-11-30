@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 3,
+  "series": "鍛鉄シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 48,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 62,
+    "magic": 7
+  },
+  "durability": 480,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:coolant_gel",
+      "count": 1
+    }
+  ],
+  "description": "鋳物師の高い帽子。銅の帯に、小さな鋳型の印。"
+}

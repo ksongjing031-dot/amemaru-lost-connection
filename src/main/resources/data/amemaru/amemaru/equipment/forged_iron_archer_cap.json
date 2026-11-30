@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 3,
+  "series": "鍛鉄シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 48,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 29,
+    "crit": 3
+  },
+  "durability": 420,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:coolant_gel",
+      "count": 1
+    }
+  ],
+  "description": "番犬の牙を額に並べた、革の頭巾。"
+}

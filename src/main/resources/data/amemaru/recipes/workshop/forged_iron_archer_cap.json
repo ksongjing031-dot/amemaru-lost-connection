@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 5,
+  "mastery_exp": 30,
+  "ingredients": [
+    {
+      "item": "amemaru:coolant_gel",
+      "count": 3
+    },
+    {
+      "item": "amemaru:hound_fang",
+      "count": 1
+    },
+    {
+      "item": "amemaru:forged_ingot",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:forged_iron_archer_cap"
+  }
+}

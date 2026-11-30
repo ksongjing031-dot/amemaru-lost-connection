@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 3,
+  "series": "鍛鉄シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 48,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 7,
+    "mp": 50,
+    "heal_power": 1
+  },
+  "durability": 480,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:coolant_gel",
+      "count": 1
+    }
+  ],
+  "description": "白い頭巾の額に、冷却材の青いガラスをはめた銅の輪。"
+}

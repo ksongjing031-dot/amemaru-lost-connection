@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 3,
+  "series": "鍛鉄シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 48,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 26,
+    "crit": 3
+  },
+  "durability": 420,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:coolant_gel",
+      "count": 1
+    }
+  ],
+  "description": "工房の遮光眼鏡（青いレンズ）と、口もとを覆う煤色の布。"
+}

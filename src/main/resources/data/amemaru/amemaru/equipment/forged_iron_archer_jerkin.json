@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "鍛鉄シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 48,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 12,
+    "hp": 62,
+    "crit": 2
+  },
+  "durability": 480,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:coolant_gel",
+      "count": 2
+    }
+  ],
+  "description": "鍛鉄の鋲を打った革の胴着。背の矢筒に、火花の色の羽根の矢。"
+}
