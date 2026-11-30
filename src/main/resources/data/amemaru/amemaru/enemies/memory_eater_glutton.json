@@ -50,6 +50,10 @@
         "chance": 60.0
       },
       {
+        "item": "amemaru:glutton_stone",
+        "chance": 5.0
+      },
+      {
         "item": "amemaru:crystal_fruit_crimson",
         "chance": 6.0
       }

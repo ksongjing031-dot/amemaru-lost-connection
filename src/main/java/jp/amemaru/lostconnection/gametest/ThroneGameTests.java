@@ -509,6 +509,50 @@ public final class ThroneGameTests {
         helper.succeed();
     }
 
+    /** 10階のアクセサリー（11月30日）：作る5つ（レシピ）・名のある魔物のレアのお守り2つ（5%）・選ぶ宝箱と奥の宝箱に10階の品。 */
+    @GameTest(template = EMPTY)
+    public static void floor10Accessories(GameTestHelper helper) {
+        int floor10 = 0;
+        for (Item item : ForgeRegistries.ITEMS.getValues()) {
+            AccessoryDef def = AccessoryDefs.get(item);
+            if (def != null && def.floor() == 10) {
+                floor10++;
+            }
+        }
+        // 作る5つ・レアのお守り2つ・ユニーク「イゼルナの雫」で8（10階の祈願のガチャ限を足すときは、ここも足す）
+        check(helper, floor10 == 8, "10階のアクセサリーが8つ（作る5つ・レアのお守り2つ・イゼルナの雫）ではありません：" + floor10);
+        AccessoryDef wick = AccessoryDefs.get(ForgeRegistries.ITEMS.getValue(AmemaruMod.id("everlit_wick")));
+        check(helper, wick != null && wick.rarity() == Rarity.RARE
+                && wick.effects().stream().anyMatch(e -> e.type() == SpecialEffect.Type.COLD_RESIST && e.percent() == 30),
+                "消えない燭芯の効き目が「寒さに強い 30%」ではありません");
+        AccessoryDef stone = AccessoryDefs.get(ForgeRegistries.ITEMS.getValue(AmemaruMod.id("glutton_stone")));
+        check(helper, stone != null && stone.rarity() == Rarity.RARE
+                && stone.effects().stream().anyMatch(e -> e.type() == SpecialEffect.Type.HEAL_ON_HIT && e.chance() == 15 && e.percent() == 5),
+                "大食らいの胃石の効き目が「15%の確率で、与えたダメージの5%だけ回復」ではありません");
+        String[][] named = {{"forgotten_attendant_head", "everlit_wick"}, {"memory_eater_glutton", "glutton_stone"}};
+        for (String[] pair : named) {
+            EnemyDef def = EnemyDefs.get(AmemaruMod.id(pair[0]));
+            check(helper, def != null && def.rare().stream().anyMatch(r -> r.item().getPath().equals(pair[1]) && Math.abs(r.chance() - 5.0) < 1e-6),
+                    pair[0] + "（名のある魔物）が、レアのお守り " + pair[1] + " を5%で落としません");
+        }
+        java.util.List<jp.amemaru.lostconnection.workshop.WorkshopRecipe> recipes = helper.getLevel().getServer().getRecipeManager()
+                .getAllRecipesFor(jp.amemaru.lostconnection.workshop.ModRecipes.WORKSHOP_TYPE.get());
+        String[] crafted = {"aurora_ice_battle_ring", "aurora_ice_wisdom_ring", "memory_vial_necklace", "frost_bloom_bracelet", "white_doll_charm"};
+        for (String name : crafted) {
+            check(helper, recipes.stream().anyMatch(r -> r.getId().getPath().endsWith(name)), name + " のレシピがありません");
+            AccessoryDef def = AccessoryDefs.get(ForgeRegistries.ITEMS.getValue(AmemaruMod.id(name)));
+            check(helper, def != null && def.floor() == 10 && def.generation() == 2 && def.rarity() == Rarity.UNCOMMON,
+                    name + " が、10階（第2世代）のアンコモンのアクセサリーではありません");
+        }
+        // 選ぶ宝箱（道具箱）と奥の宝箱に入るのは、10階の品（前は9階の品だった）
+        for (String table : new String[]{"chests/floor10_choice_tools", "chests/floor10_deep"}) {
+            String text = resourceText(helper, AmemaruMod.id("loot_tables/" + table + ".json"));
+            check(helper, text.contains("amemaru:memory_vial_necklace") && !text.contains("amemaru:portrait_necklace"),
+                    table + " に10階のアクセサリーが入っていません");
+        }
+        helper.succeed();
+    }
+
     // ---------------------------------------------------------------- 女王シリーズ（11月30日）
 
     private static final String[] JOBS = {"knight", "wizard", "healer", "archer", "rogue", "monk"};
@@ -603,6 +647,22 @@ public final class ThroneGameTests {
         entity.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
         helper.getLevel().addFreshEntity(entity);
         return entity;
+    }
+
+    /** データの中のファイル（宝箱の表など）を、文字のまま読む（ないときは空）。 */
+    private static String resourceText(GameTestHelper helper, ResourceLocation id) {
+        try {
+            java.util.Optional<net.minecraft.server.packs.resources.Resource> resource =
+                    helper.getLevel().getServer().getResourceManager().getResource(id);
+            if (resource.isEmpty()) {
+                return "";
+            }
+            try (java.io.InputStream in = resource.get().open()) {
+                return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            }
+        } catch (java.io.IOException e) {
+            return "";
+        }
     }
 
     private static FakePlayer fake(GameTestHelper helper, String name) {
