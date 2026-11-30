@@ -30,10 +30,20 @@ import net.minecraft.world.level.block.state.BlockState;
  *   <li>噛みつき（前）と、少し離れた所からの飛びかかり（短い線の予兆。{@link ChargeGoal}）</li>
  *   <li>ネズミの親分（名のある魔物。定義の {@code behavior.summon}）：HPが70%と40%を下回ると、子分を呼ぶ【補完】</li>
  * </ul>
+ * <p>11月30日（ゲーム体験改善の3階。追跡のできごと「鍵をくわえた水門ネズミ」【提案】）：巣（{@link #den}）があるものは、だれも
+ * 襲わない。人が気づく距離（{@code notice}）より近づくと、巣穴へ走って逃げ、ときどき止まって鍵をくわえ直す（追いつける）。
+ * 巣に着くと消える（{@link jp.amemaru.lostconnection.enemy.DenRunner}。1階の光を帯びた狼と同じ動き）。</p>
  */
-public class SuimonNezumi extends AmemaruMob {
+public class SuimonNezumi extends AmemaruMob implements jp.amemaru.lostconnection.enemy.DenRunner {
     /** 子分を呼んだ回数（0〜2）。 */
     private int summonStage;
+    /** 追跡のできごと：走る時間（tick）と、止まる時間。 */
+    private static final int RUN_TICKS = 60;
+    private static final int REST_TICKS = 30;
+    @javax.annotation.Nullable
+    private BlockPos den;
+    private double notice = 12.0;
+    private int fleeClock;
 
     public SuimonNezumi(EntityType<? extends SuimonNezumi> type, Level level) {
         super(type, level);
@@ -47,6 +57,8 @@ public class SuimonNezumi extends AmemaruMob {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        // 11月30日：追跡のできごとのネズミは、巣穴へ逃げる（ほかの動きをしない）
+        goalSelector.addGoal(0, new FleeToDenGoal());
         goalSelector.addGoal(1, new ChargeGoal(this, SoundEvents.SILVERFISH_AMBIENT));
         goalSelector.addGoal(2, new EnemyMeleeGoal(this, "bite", "attack", TELEGRAPH_WINDUP, 1.4, SoundEvents.SILVERFISH_HURT));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
@@ -59,9 +71,140 @@ public class SuimonNezumi extends AmemaruMob {
         return new String[]{"skill_charge", "skill_call"};
     }
 
+    // ---------------------------------------------------------------- 11月30日：追跡のできごと
+
+    @Override
+    public void setDen(@javax.annotation.Nullable BlockPos den, double notice) {
+        this.den = den;
+        this.notice = notice;
+        fleeClock = 0;
+    }
+
+    @Override
+    @javax.annotation.Nullable
+    public BlockPos den() {
+        return den;
+    }
+
+    @Override
+    public boolean running() {
+        return den != null && fleeClock > 0 && fleeClock <= RUN_TICKS;
+    }
+
+    @Override
+    public void setTarget(@javax.annotation.Nullable net.minecraft.world.entity.LivingEntity target) {
+        // 逃げるネズミは、だれも狙わない（叩かれても、巣穴へ逃げ続ける）
+        if (target != null && den != null) {
+            return;
+        }
+        super.setTarget(target);
+    }
+
+    @Override
+    protected boolean usesLeash() {
+        return den == null && super.usesLeash();
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (den != null && level() instanceof ServerLevel level) {
+            jp.amemaru.lostconnection.tower.RouteService.onChaseKilled(level, this, source);
+        }
+    }
+
+    @javax.annotation.Nullable
+    private ServerPlayer chaser() {
+        if (!(level() instanceof ServerLevel level)) {
+            return null;
+        }
+        ServerPlayer best = null;
+        double bestDistance = notice * notice;
+        for (ServerPlayer player : level.players()) {
+            if (!player.isAlive() || player.isSpectator() || player.isCreative()) {
+                continue;
+            }
+            double distance = player.distanceToSqr(this);
+            if (distance < bestDistance) {
+                best = player;
+                bestDistance = distance;
+            }
+        }
+        return best;
+    }
+
+    /** 巣穴へ逃げる（人が気づく距離にいる間。走って、ときどき止まって鍵をくわえ直す）。 */
+    private final class FleeToDenGoal extends net.minecraft.world.entity.ai.goal.Goal {
+        private int repath;
+
+        FleeToDenGoal() {
+            setFlags(java.util.EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            return den != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return den != null && isAlive();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            if (den == null || !(level() instanceof ServerLevel level)) {
+                return;
+            }
+            boolean chased = fleeClock > 0 || chaser() != null || getEnemyHp() < getEnemyMaxHp();
+            if (!chased) {
+                getNavigation().stop();
+                return;
+            }
+            fleeClock++;
+            if (fleeClock == 1) {
+                level.playSound(null, getX(), getY(), getZ(), SoundEvents.SILVERFISH_AMBIENT, SoundSource.HOSTILE, 1.6F, 1.6F);
+            }
+            if (fleeClock > RUN_TICKS) {
+                // 鍵をくわえ直して止まる（追いつける）
+                getNavigation().stop();
+                if (fleeClock % 10 == 0) {
+                    level.playSound(null, getX(), getY(), getZ(), SoundEvents.CHAIN_HIT, SoundSource.HOSTILE, 0.8F, 1.8F);
+                    level.sendParticles(ParticleTypes.CRIT, getX(), getY() + getBbHeight(), getZ(), 3, 0.2, 0.1, 0.2, 0.01);
+                }
+                if (fleeClock >= RUN_TICKS + REST_TICKS) {
+                    fleeClock = chaser() != null ? 1 : 0;
+                    repath = 0;
+                }
+                return;
+            }
+            if (--repath <= 0) {
+                repath = 10;
+                getNavigation().moveTo(den.getX() + 0.5, den.getY(), den.getZ() + 0.5, 1.25);
+            }
+            if (fleeClock % 3 == 0) {
+                // くわえた鍵がきらめく（追いかける目印）
+                level.sendParticles(ParticleTypes.WAX_OFF, getX(), getY() + getBbHeight() * 0.8, getZ(), 2, 0.2, 0.1, 0.2, 0.01);
+            }
+        }
+    }
+
     /** 1匹が気づくと、群れ（behavior.swarm_radius の中のネズミ）がみな向かってくる。 */
     @Override
     protected void onAggro(ServerPlayer player, boolean hurt) {
+        if (den != null) {
+            return;
+        }
         EnemyDef def = def();
         double radius = def == null ? 10.0 : def.behavior("swarm_radius", 10.0);
         for (SuimonNezumi other : level().getEntitiesOfClass(SuimonNezumi.class, getBoundingBox().inflate(radius))) {
@@ -76,6 +219,10 @@ public class SuimonNezumi extends AmemaruMob {
         super.tick();
         if (level() instanceof ServerLevel level && isAlive()) {
             tickSummon(level, true);
+            if (den != null && tickCount % 8 == 0) {
+                // 鍵をくわえたネズミ：止まっていても、口もとの鍵が光る
+                level.sendParticles(ParticleTypes.WAX_ON, getX(), getY() + getBbHeight() * 0.8, getZ(), 1, 0.15, 0.1, 0.15, 0.0);
+            }
         }
     }
 

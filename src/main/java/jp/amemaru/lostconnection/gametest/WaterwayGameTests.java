@@ -104,7 +104,9 @@ public final class WaterwayGameTests {
         FloorFeatures fx = def.features();
         check(helper, fx.requires(FloorFeatures.SEAL_FLOODGATES) && fx.requires(FloorFeatures.SEAL_GUARDIANS),
                 "3階の封印の条件が、水門と名のある魔物になっていません：" + fx.sealRequires());
-        check(helper, fx.floodgates().size() == 4 && fx.floodgate(FloorFeatures.DRAIN) != null, "水門が3組と排水になっていません");
+        // 11月30日：ひとりで回せる「管理局の点検路の水門」（近道。封印の条件には数えない）で5
+        check(helper, fx.floodgates().size() == 5 && fx.floodgate(FloorFeatures.DRAIN) != null && fx.floodgate("conduit") != null
+                && !fx.floodgate("conduit").sealed(), "水門が3組と排水と点検路になっていません");
         FloorFeatures.Floodgate first = fx.floodgate("first");
         FloorFeatures.Floodgate deep = fx.floodgate("deep");
         FloorFeatures.Floodgate moat = fx.floodgate("moat");
@@ -122,7 +124,8 @@ public final class WaterwayGameTests {
             double apart = gate.valves().get(0).distSqr(gate.valves().get(1));
             check(helper, apart > 40.0 * 40.0, gate.id() + " の2つのハンドルが近すぎます（ひとりで回せてしまう）");
         }
-        check(helper, fx.waterSections().size() == 5, "水の区画が5つではありません：" + fx.waterSections().size());
+        // 11月30日：点検路と、管理局の金庫（部屋と通路。はじめは乾いている）で8
+        check(helper, fx.waterSections().size() == 8, "水の区画が8つではありません：" + fx.waterSections().size());
         check(helper, fx.waypoints().size() == 5 && fx.travelStone() != null, "中継の灯が5つ・道しるべの石がありません");
         check(helper, fx.environment() != null, "3階の霧がありません");
         check(helper, fx.storyZones().stream().anyMatch(z -> z.id().equals("white_flow")), "白い流れの物語の場所がありません");

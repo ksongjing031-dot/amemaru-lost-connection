@@ -25,6 +25,13 @@ Phase 0-A 9章の3階（確定）：地下に広がる古代の水路網。水�
     check_floor3.py が確かめる）。水に沈む所には、水に浸かると形の変わるブロック（階段・板・柵など）を置かない
     （階段は水を含ませて置く。水門の水が引くと、水も抜ける）
   - 中継の灯は5つ（広間・西の貯水槽・東の水車の間・沈んだ区画・大水門の前）
+
+11月30日（ゲーム体験改善・冒険システム・戦闘システム再設計の追加指示書。改善計画 B-7 の3階と B-2【提案】。docs/phase8_1130_floor3.md）：
+  - 管理局の点検路：広間の西の回廊から大水門の前へ、沈んだ区画の西の壁ぞいにのびる近道（上の層）。いつもは水が満ちている。
+    両はしのハンドルを1つ回すと、45秒だけ水が引く（時間つきのできごと）。そのかわり、管理局の金庫に水が流れこみ、その日のうちは沈む
+  - 管理局の金庫（大水門の前の西の、白い流れへの通路の南）：古代の宝箱。点検路を開けるまでは、乾いている
+  - 水車番の隠し部屋（東の水車の間の南の壁の、木箱のかげの割れ目の奥）：古代記録と古代の宝箱
+  - 大水門の前の西に、休み処「水路番のたき火」と「大水門の石板」。回廊の西の掃除機兵の巡回は、たき火から離した
 """
 import json
 import math
@@ -76,6 +83,24 @@ SEAL_Z = 75                              # 封印の面
 ARENA = (240, 40)                        # ボスの部屋（大水門）の真ん中。床は LOW
 ARENA_R = 28
 WARREN_DEN = (420, 66)
+# 11月30日：道中（【提案】）
+CONDUIT = (150, 106, 153, 255)           # 管理局の点検路（x0, z0, x1, z1。上の層。北の扉 z=105・南の扉 z=256）
+CONDUIT_SECONDS = 45                     # ハンドルを回してから水が戻るまで
+VAULT = (126, 100, 142, 114)             # 管理局の金庫（部屋）。通路は x 132〜134・z 93〜99、扉は z=96
+VAULT_DOOR_Z = 96
+WHEEL_ROOM = (393, 327, 409, 339)        # 水車番の隠し部屋（部屋）。割れ目は x 400〜401・z 321〜326（南の壁の銅の柱と柱の間）
+WHEEL_CRACK = (400, 401)
+REST_FIRE = (160, 84)                    # 水路番のたき火（大水門の前の西）
+GATE_TABLET = (150, 96)                  # 大水門の石板（回廊の西の壁ぎわ。東を向く）
+KEY_DEN = (420, 197)                     # 鍵をくわえた水門ネズミの巣穴の入口（東の水車の間の北の壁の穴の奥）
+KEY_SPOTS = [(356, 236), (388, 228), (444, 244)]   # 水車の間の北の半分（水車の溝を渡らない）
+VAULT_LOOT = "amemaru:chests/floor3_vault"
+VAULT_EXIT = (133, 91)                   # 金庫が沈むとき、中にいた人を押し出す所（回廊）
+CHOICE_LOOT = ("amemaru:chests/floor3_choice_medicine", "amemaru:chests/floor3_choice_tools")
+GATE_TABLET_TEXT = ("番人の大砲は、青銅の堤を砕く。大水の前に立つ堤を、砲の線に入れるな。狙われた者は、堤を背にするか、線から退け\n"
+                    "胸の炉心が水の外へ出ると、番人は水の技を失う。長い詠唱は、そのときに")
+WHEEL_NOTES_TEXT = ("排水の弁は東と西に一つずつ。二人で同時に回さねば、水は引かぬ。弁のそばの者を、ネズミどもが狙う。"
+                    "盾を持つ者が、弁を回す者を守れ\n監督機兵の噴射は、左右の止め弁を同時に叩けば止まる。番人の排水の弁も、同じ理屈だ")
 
 
 class Rand:
@@ -144,6 +169,10 @@ class Floor:
         self.doors = {}          # 水門の id → [扉の箱]
         self.lost_zones = []     # ロストの侵食：（箱 (x0, z0, x1, z1)、高さ (y0, y1)、白い空白の面、向き）
         self.sections = []       # 水門の水の区画：(id, x0, z0, x1, z1, low, high)
+        self.dry_sections = []   # 11月30日：はじめは乾いている水の区画（水門を開くと沈む）
+        self.route = {}          # 11月30日：道中（休み処・石板・できごと）
+        self.chest_loot = {}     # 11月30日：宝箱の番号 → 中身の決まり（ないものは CHEST_LOOT）
+        self.chest_choice = {}   # 11月30日：宝箱の番号 → 選ぶ宝箱の組
 
     def idx(self, state):
         i = self.index.get(state)
@@ -1099,6 +1128,126 @@ def arena(f):
 
 # ================================================================ 仕上げ
 
+# ================================================================ 11月30日：道中（ゲーム体験改善の3階【提案】）
+
+def conduit(f):
+    """管理局の点検路：広間の西の回廊（南）から、大水門の前（北）への近道。いつもは水が満ちている（水門 conduit。ひとりで回せる。
+    45秒で水が戻る）。両はしに青銅の扉とハンドル、壁に結晶の灯"""
+    x0, z0, x1, z1 = CONDUIT
+    room(f, x0, z0, x1, z1, UP, 4, FLOOR_STONE, salt=401)
+    door = block("waxed_oxidized_cut_copper")
+    doors = []
+    for dz in (z0 - 1, z1 + 1):
+        f.fill(x0, UP + 1, dz, x1, UP + 4, dz, door)
+        doors.append({"box": [x0, UP + 1, dz, x1, UP + 4, dz], "block": "minecraft:waxed_oxidized_cut_copper"})
+    f.doors["conduit"] = doors
+    f.sections.append(("conduit", x0, z0, x1, z1, UP, UP + 4))
+    for z in range(z0 + 6, z1, 12):
+        f.solid(x0 - 1, UP + 3, z, block("sea_lantern"))
+        f.solid(x1 + 1, UP + 3, z + 6, block("sea_lantern"))
+    # ハンドル：南（回廊の側）と北（大水門の前の側）
+    valve(f, "conduit", 0, x1 + 2, UP + 1, z1 + 2, "south")
+    valve(f, "conduit", 1, x1 + 2, UP + 1, z0 - 2, "north")
+    sign(f, x1 + 3, UP + 1, z1 + 2, 0, ["管理局の点検路", "大水門の前への近道", "ハンドルで水を引く", "45秒で水が戻る"])
+    sign(f, x1 + 3, UP + 1, z0 - 2, 8, ["管理局の点検路", "広間への近道", "ハンドルで水を引く", "45秒で水が戻る"])
+    f.route["conduit_ends"] = [[x0 - 1, UP + 1, z1 + 2, x1 + 1, UP + 3, z1 + 4], [x0 - 1, UP + 1, z0 - 4, x1 + 1, UP + 3, z0 - 2]]
+
+
+def vault_room(f):
+    """管理局の金庫：白い流れから大水門の前への通路の南。古代の宝箱。点検路の水門を開くと、水が流れこんで扉が閉じる（その日のうちは沈む）"""
+    x0, z0, x1, z1 = VAULT
+    # 通路（幅3）と扉の所
+    f.carve(132, UP + 1, 93, 134, UP + 3, z0 - 1)
+    floor_plate(f, 132, 93, 134, z0 - 1, UP, FLOOR_STONE, salt=411)
+    room(f, x0, z0, x1, z1, UP, 5, FLOOR_STONE, salt=412)
+    f.doors["vault"] = [{"box": [132, UP + 1, VAULT_DOOR_Z, 134, UP + 3, VAULT_DOOR_Z], "block": "minecraft:waxed_oxidized_cut_copper"}]
+    # 水の区画は、掘った所だけ（箱に外の空気が入ると、水が外へ流れ出す）：部屋と、扉から部屋までの通路
+    f.dry_sections.append(("vault", x0, z0, x1, z1, UP, UP + 5))
+    f.dry_sections.append(("vault_hall", 132, VAULT_DOOR_Z + 1, 134, z0 - 1, UP, UP + 3))
+    # 棚と、金庫の箱
+    for x in range(x0 + 1, x1, 3):
+        for y in range(UP + 1, UP + 4):
+            f.deco(x, y, z1, block("barrel", facing="south", open=False))
+    for z in range(z0 + 2, z1 - 1, 4):
+        f.solid(x0 - 1, UP + 3, z, block("sea_lantern"))
+        f.solid(x1 + 1, UP + 3, z, block("sea_lantern"))
+    f.route["vault_chest"] = chest(f, (x0 + x1) // 2, UP + 1, z1 - 2, "north")
+    f.chest_loot[f.route["vault_chest"]] = VAULT_LOOT
+    sign(f, 131, UP + 1, 92, 8, ["管理局の金庫", "", "点検路を開くと", "水が流れこむ"])
+
+
+def wheel_room(f):
+    """水車番の隠し部屋：東の水車の間の南の壁の、木箱のかげの割れ目（つるがかかる）の奥。古代記録「水車番の覚え書き」と古代の宝箱"""
+    cx0, cx1 = WHEEL_CRACK
+    z_wall = EAST[3]
+    f.carve(cx0, UP + 1, z_wall + 1, cx1, UP + 3, WHEEL_ROOM[1] - 1)
+    floor_plate(f, cx0, z_wall + 1, cx1, WHEEL_ROOM[1] - 1, UP, FLOOR_STONE, salt=421)
+    # 割れ目の口のつる（向こうが見えにくい）
+    for x in (cx0, cx1):
+        for y in (UP + 1, UP + 2, UP + 3):
+            face = "west" if x == cx0 else "east"
+            f.deco(x, y, z_wall + 1, block("vine", **{"north": False, "south": False, "up": False, "east": face == "east",
+                                                      "west": face == "west"}))
+    # 割れ目の前の木箱の山（間を抜けられる）
+    for (bx, bz) in ((cx0 - 2, z_wall - 2), (cx1 + 1, z_wall - 2)):
+        for dx in range(2):
+            for y in (UP + 1, UP + 2):
+                f.solid(bx + dx, y, bz, block("spruce_planks" if (dx + y) % 2 else "stripped_spruce_wood", axis="y"))
+    x0, z0, x1, z1 = WHEEL_ROOM
+    room(f, x0, z0, x1, z1, UP, 5, FLOOR_STONE, salt=422)
+    for x in range(x0, x1 + 1):
+        f.solid(x, UP + 4, z1 + 1, block("waxed_oxidized_cut_copper"))
+    for y in range(UP + 1, UP + 6):
+        f.solid(x0 - 1, y, z0 + 3, block("waxed_oxidized_copper"))
+        f.solid(x1 + 1, y, z1 - 3, block("waxed_oxidized_copper"))
+    f.solid(x0 - 1, UP + 3, (z0 + z1) // 2, block("sea_lantern"))
+    f.solid(x1 + 1, UP + 3, (z0 + z1) // 2, block("sea_lantern"))
+    # 覚え書きの石（部屋の奥＝南のまん中）と、作業台・樽
+    bx, bz = (x0 + x1) // 2, z1 - 1
+    f.solid(bx, UP + 1, bz, block("chiseled_stone_bricks"))
+    f.solid(bx, UP + 2, bz, block("chiseled_stone_bricks"))
+    f.route["wheel_notes"] = (bx, UP + 2, bz)
+    f.deco(x0 + 1, UP + 1, z0 + 1, block("crafting_table"))
+    f.deco(x0 + 2, UP + 1, z0 + 1, block("barrel", facing="up", open=False))
+    for (dx, dz) in ((-2, 0), (2, 0)):
+        f.deco(bx + dx, UP + 1, bz, block("candle", candles=3, lit=True, waterlogged=False))
+    # 選ぶ宝箱（どちらか1つだけ開く）：水車番の薬箱と道具箱
+    for k, z in enumerate((z0 + 3, z1 - 3)):
+        index = chest(f, x1 - 1, UP + 1, z, "west")
+        f.chest_loot[index] = CHOICE_LOOT[k]
+        f.chest_choice[index] = "wheel_hidden"
+
+
+def rest_and_tablet(f):
+    """大水門の前の西：休み処「水路番のたき火」（たき火と丸太の腰かけ）と、回廊の西の壁ぎわの「大水門の石板」"""
+    fx, fz = REST_FIRE
+    f.deco(fx, UP + 1, fz, block("campfire", lit=True, signal_fire=False, waterlogged=False, facing="south"))
+    for (x, z, axis) in ((fx - 2, fz - 1, "z"), (fx - 2, fz, "z"), (fx + 2, fz, "z"), (fx + 2, fz + 1, "z"),
+                         (fx, fz + 2, "x"), (fx + 1, fz + 2, "x")):
+        f.deco(x, UP + 1, z, block("stripped_spruce_log", axis=axis))
+    lamp_post(f, fx - 3, fz - 3, UP, tall=3)
+    f.route["fire"] = (fx, UP + 1, fz)
+    tx, tz = GATE_TABLET
+    for dz in (-1, 0, 1):
+        for dy in (1, 2):
+            if dy == 2 and dz == 0:
+                st = block("chiseled_stone_bricks")
+            elif dy == 2:
+                st = block("stone_brick_slab", type="bottom", waterlogged=False)
+            else:
+                st = block(R.pick(UPPER_WALL, tx, UP + dy, tz + dz, 431))
+            f.deco(tx, UP + dy, tz + dz, st)
+    f.route["tablet"] = (tx, UP + 2, tz)
+
+
+def route_features(f):
+    """3階の道中（11月30日）：管理局の点検路・管理局の金庫・水車番の隠し部屋・水路番のたき火と大水門の石板"""
+    conduit(f)
+    vault_room(f)
+    wheel_room(f)
+    rest_and_tablet(f)
+
+
 def flood_sections(f):
     """水門の水の区画を、水の満ちた形にする（掘った所の空気を水に。水に浸かると形の変わるブロックは水を含ませる）"""
     water = f.idx(WATER)
@@ -1194,25 +1343,46 @@ def ambient_lights(f):
 # ================================================================ 階の定義（floors/floor3.json）
 
 def spawn_zones(f):
-    def zone(id_, enemy, cx, y, cz, radius, max_, respawn, group, activation=48, route=None, in_water=False):
+    def zone(id_, enemy, cx, y, cz, radius, max_, respawn, group, activation=48, route=None, in_water=False, daily=None):
         z = {"id": id_, "enemy": "amemaru:" + enemy, "center": [cx, y, cz], "radius": radius, "max": max_,
              "respawn_seconds": respawn, "group": list(group), "activation": activation}
         if route:
             z["route"] = [[x, y, zz] for (x, zz) in route]
         if in_water:
             z["in_water"] = True
+        if daily:
+            # 11月30日：日替わり（書いていない項目は、もとのまま）
+            days = []
+            for d in daily:
+                e = {}
+                if "enemy" in d:
+                    e["enemy"] = "amemaru:" + d["enemy"]
+                if "center" in d:
+                    e["center"] = [d["center"][0], y, d["center"][1]]
+                if "route" in d:
+                    e["route"] = [[x, y, zz] for (x, zz) in d["route"]]
+                for k in ("group", "max", "radius", "respawn_seconds"):
+                    if k in d:
+                        e[k] = d[k]
+                days.append(e)
+            z["daily"] = days
         return z
     u = UP + 1
     lo = LOW + 1
     return [
         # 大水路：ネズミの群れ・澱みスライム・巡回する掃除機兵
-        zone("canal_rats_south", "suimon_nezumi", 226, u, 400, 8, 6, 60, (4, 6)),
+        # 11月30日：日替わり（大水路のネズミ・巡回・貯水槽のスライム・水車の間のネズミ・沈んだ区画のスライム・回廊のネズミ）
+        zone("canal_rats_south", "suimon_nezumi", 226, u, 400, 8, 6, 60, (4, 6),
+             daily=[{}, {"center": (252, 410)}, {"center": (230, 372), "group": [3, 5]}]),
         zone("canal_rats_north", "suimon_nezumi", 254, u, 322, 8, 6, 60, (4, 6)),
         zone("canal_slimes", "yodomi_slime", 226, u, 352, 8, 3, 50, (1, 2)),
-        zone("canal_cleaner", "soujikihei", 254, u, 380, 6, 2, 55, (1, 1), route=[(254, 420), (254, 380), (254, 340), (254, 312)]),
+        zone("canal_cleaner", "soujikihei", 254, u, 380, 6, 2, 55, (1, 1), route=[(254, 420), (254, 380), (254, 340), (254, 312)],
+             daily=[{}, {"center": (254, 340), "route": [(254, 312), (254, 340), (254, 370)]},
+                    {"center": (254, 400), "route": [(254, 424), (254, 400), (254, 372)]}]),
         zone("canal_cleaner_w", "soujikihei", 225, u, 330, 6, 1, 55, (1, 1), route=[(225, 312), (225, 350), (225, 390)]),
         # 西の貯水槽：細い通路の上の澱みスライム・ネズミ
-        zone("cistern_slimes_a", "yodomi_slime", 75, u, 220, 10, 3, 50, (1, 2), 44),
+        zone("cistern_slimes_a", "yodomi_slime", 75, u, 220, 10, 3, 50, (1, 2), 44,
+             daily=[{}, {"center": (95, 230)}, {"enemy": "suimon_nezumi", "center": (70, 214), "group": [2, 3], "respawn_seconds": 60}]),
         zone("cistern_slimes_b", "yodomi_slime", 105, u, 300, 10, 3, 50, (1, 2), 44),
         zone("cistern_slimes_c", "yodomi_slime", 45, u, 265, 10, 3, 50, (1, 2), 44),
         zone("cistern_rats", "suimon_nezumi", 120, u, 265, 6, 5, 60, (3, 5), 44),
@@ -1221,7 +1391,8 @@ def spawn_zones(f):
         zone("east_cleaner_n", "soujikihei", 380, u, 232, 6, 2, 55, (1, 1), route=[(350, 236), (380, 236), (412, 236), (440, 240)]),
         zone("east_cleaner_s", "soujikihei", 400, u, 290, 6, 2, 55, (1, 1), route=[(440, 286), (400, 290), (366, 286), (344, 290)]),
         zone("east_cleaner_m", "soujikihei", 420, u, 210, 6, 1, 55, (1, 1), route=[(400, 210), (440, 212)]),
-        zone("east_rats", "suimon_nezumi", 430, u, 214, 8, 6, 60, (4, 6)),
+        zone("east_rats", "suimon_nezumi", 430, u, 214, 8, 6, 60, (4, 6),
+             daily=[{}, {"center": (380, 214)}, {"center": (420, 306), "group": [3, 5]}]),
         zone("east_slimes", "yodomi_slime", 360, u, 306, 8, 3, 50, (1, 2)),
         # ネズミの巣穴：群れ
         zone("warren_a", "suimon_nezumi", 420, u, 180, 4, 6, 50, (4, 6), 36),
@@ -1233,7 +1404,8 @@ def spawn_zones(f):
         zone("sunken_namazu_b", "kiba_namazu", 290, LOW - 1, 162, 5, 2, 60, (1, 1), 36, in_water=True),
         zone("sunken_namazu_c", "kiba_namazu", 238, LOW - 1, 130, 3, 1, 60, (1, 1), 36, in_water=True),
         zone("sunken_namazu_d", "kiba_namazu", 238, LOW - 1, 190, 3, 1, 60, (1, 1), 36, in_water=True),
-        zone("sunken_slimes_a", "yodomi_slime", 216, lo, 146, 8, 3, 50, (1, 2), 40),
+        zone("sunken_slimes_a", "yodomi_slime", 216, lo, 146, 8, 3, 50, (1, 2), 40,
+             daily=[{}, {"center": (264, 146)}, {"center": (200, 206)}]),
         zone("sunken_slimes_b", "yodomi_slime", 290, lo, 122, 8, 3, 50, (1, 2), 40),
         zone("sunken_cleaner_a", "soujikihei", 204, lo, 176, 6, 1, 55, (1, 1), 40, route=[(176, 176), (204, 176), (228, 176)]),
         zone("sunken_cleaner_b", "soujikihei", 276, lo, 198, 6, 1, 55, (1, 1), 40, route=[(256, 198), (276, 198), (300, 198)]),
@@ -1243,9 +1415,11 @@ def spawn_zones(f):
         zone("white_slimes_b", "yodomi_slime", 50, lo, 106, 8, 2, 50, (1, 2), 44),
         zone("white_namazu", "kiba_namazu", 84, LOW - 1, 104, 4, 1, 60, (1, 1), 36, in_water=True),
         # 大水門の前の回廊
-        zone("gallery_cleaner_w", "soujikihei", 190, u, 96, 6, 1, 55, (1, 1), 40, route=[(170, 96), (195, 96), (214, 96)]),
+        # 11月30日：回廊の西の掃除機兵は、水路番のたき火（休み処）のそばを通らない
+        zone("gallery_cleaner_w", "soujikihei", 196, u, 96, 6, 1, 55, (1, 1), 40, route=[(184, 96), (200, 96), (214, 96)]),
         zone("gallery_cleaner_e", "soujikihei", 290, u, 96, 6, 1, 55, (1, 1), 40, route=[(266, 96), (290, 96), (320, 96)]),
-        zone("gallery_rats", "suimon_nezumi", 300, u, 82, 6, 5, 60, (3, 5), 40),
+        zone("gallery_rats", "suimon_nezumi", 300, u, 82, 6, 5, 60, (3, 5), 40,
+             daily=[{}, {"center": (276, 82)}, {"center": (312, 98), "group": [2, 4]}]),
     ]
 
 
@@ -1260,6 +1434,10 @@ def floor_json(f):
          "doors": f.doors["deep"]},
         {"id": "moat", "name": "大水門の前の水門", "valves": f.valves["moat"], "drains": ["moat"], "after": "deep"},
         {"id": "drain", "name": "排水口", "valves": f.valves["drain"], "drains": ["arena"]},
+        # 11月30日：管理局の点検路（ひとりで回せる。45秒で水が戻る。開くと管理局の金庫が沈む）【提案】
+        {"id": "conduit", "name": "管理局の点検路の水門", "valves": f.valves["conduit"], "drains": ["conduit"], "doors": f.doors["conduit"],
+         "single": True, "seconds": CONDUIT_SECONDS, "floods": ["vault", "vault_hall"], "closes": f.doors["vault"],
+         "flood_exit": [VAULT_EXIT[0], UP + 1, VAULT_EXIT[1]]},
     ]
     ex, ez = ENTRY
     data = {
@@ -1299,18 +1477,53 @@ def floor_json(f):
                    "text": "水路管理局より告知。この水路は、魔力の循環路を兼ねる。流れが止まれば、街は乾く。"},
         "spawns": spawn_zones(f),
         "guardians": f.guardians,
-        "chests": [dict({"pos": list(p), "loot": CHEST_LOOT}, **({"guardian": g} if g else {})) for p, g in f.chests],
+        "chests": [dict({"pos": list(p), "loot": f.chest_loot.get(i, CHEST_LOOT)}, **({"guardian": g} if g else {}),
+                        **({"choice": f.chest_choice[i]} if i in f.chest_choice else {}))
+                   for i, (p, g) in enumerate(f.chests)],
         # 11月24日：暗すぎたので、霧を明るい青緑に・遠くに（水の上の湿った霧）
         "environment": {"fog": [18, 110], "fog_color": "#41707C"},
         "waypoints": f.waypoints,
         "travel_stone": list(f.travel_stone),
         # 3組の水門をすべて開き（みんなの分）、名のある魔物を3体とも倒す（人ごと）と、封印が開く【補完】
         "seal_requires": "floodgates+guardians",
-        "water_sections": f.water_sections,
+        "water_sections": f.water_sections + [{"id": sid, "box": [x0, low, z0, x1, high, z1], "low": low, "high": high}
+                                              for (sid, x0, z0, x1, z1, low, high) in f.dry_sections],
         "floodgates": gates,
         "story_zones": f.story_zones,
     }
+    if f.route:
+        data["route"] = route_json(f)
     return data
+
+
+def route_json(f):
+    """11月30日：道中の定義（floors/floor3.json の route。tower/FloorRoute.java）【提案】"""
+    fx, fy, fz = f.route["fire"]
+    tx, ty, tz = f.route["tablet"]
+    nx, ny, nz = f.route["wheel_notes"]
+    dx, dz = KEY_DEN
+    return {
+        "rest_spots": [{"id": "keeper_fire", "name": "水路番のたき火", "pos": [fx, fy, fz], "radius": 5.0}],
+        "tablets": [
+            {"pos": [tx, ty, tz], "title": "大水門の石板", "text": GATE_TABLET_TEXT},
+            {"pos": [nx, ny, nz], "title": "水車番の覚え書き", "text": WHEEL_NOTES_TEXT},
+        ],
+        "chases": [{
+            "id": "key_rat", "name": "鍵をくわえた水門ネズミ", "enemy": "amemaru:suimon_nezumi", "variant": "amemaru:suimon_nezumi_key",
+            "spots": [[x, UP + 1, z] for (x, z) in KEY_SPOTS], "den": [dx, UP + 1, dz], "activation": 44, "notice": 12,
+            "respawn_seconds": 240, "exp": 120,
+            "items": [{"item": "amemaru:gnawed_cog", "count": 3}, {"item": "amemaru:waterway_bronze", "count": 1}],
+            "escaped": "%sは、巣穴に逃げこんだ……",
+            "caught": "%sに追いついた！ くわえていた古い鍵の飾りを取り返した",
+        }],
+        "timed": [{
+            "id": "conduit_run", "name": "管理局の点検路", "gate": "conduit", "ends": f.route["conduit_ends"], "exp": 100,
+            "items": [{"item": "amemaru:murky_gel", "count": 2}, {"item": "amemaru:echo_fragment", "count": 1}],
+            "start": "点検路を走れ！ 水が戻るまで、あと%s秒",
+            "done": "%sを、水が戻る前に抜けた！",
+            "failed": "%sに水が戻ってきた……",
+        }],
+    }
 
 
 # ================================================================ 書き出し
@@ -1370,6 +1583,7 @@ def build():
     warren(f)
     gallery(f)
     arena(f)
+    route_features(f)
     flood_sections(f)
     shell(f)
     lost(f)

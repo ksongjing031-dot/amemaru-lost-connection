@@ -26,18 +26,19 @@ import java.util.Random;
  *       1つ目は今までどおり {@code tablet}）</li>
  *   <li>{@code rescues}：救助のできごと（1階ははぐれたツノモフの子、2階は帰り道を忘れた子ギツネを、柵 {@code pen} まで連れ帰る）。どこに出るか（{@code spots}）は
  *       進行日で決まる（同じ日は誰にも同じ）。ごほうびは人ごとに1日1回</li>
- *   <li>{@code chases}：追跡のできごと（光を帯びた狼・2階の灯を運ぶ迷い灯が、人に気づくと巣 {@code den} へ逃げる。巣に着く前に倒すと、おまけ）。
+ *   <li>{@code chases}：追跡のできごと（光を帯びた狼・2階の灯を運ぶ迷い灯・3階の鍵をくわえた水門ネズミが、人に気づくと巣 {@code den} へ逃げる。巣に着く前に倒すと、おまけ）。
  *       出る所は進行日で決まる。ごほうびは人ごとに1日1回</li>
+ *   <li>{@code timed}：時間つきのできごと（11月30日。3階から）。水が戻る前に、水を引いた通路の端から端へ抜ける</li>
  * </ul>
  */
 public record FloorRoute(double hideInGrass, List<RestSpot> restSpots, List<FloorDef.Tablet> tablets, List<Rescue> rescues,
-                         List<Chase> chases) {
+                         List<Chase> chases, List<Timed> timed) {
     /** 休み処：打たれてから、この秒で戦いの外の回復が始まる（ふつうは config の outOfCombatSeconds＝8秒）。 */
     public static final int REST_QUIET_SECONDS = 3;
     /** 休み処：戦いの外の回復の倍率。 */
     public static final double REST_REGEN = 2.0;
 
-    public static final FloorRoute NONE = new FloorRoute(1.0, List.of(), List.of(), List.of(), List.of());
+    public static final FloorRoute NONE = new FloorRoute(1.0, List.of(), List.of(), List.of(), List.of(), List.of());
 
     /** 休み処。 */
     public record RestSpot(String id, String name, BlockPos pos, double radius) {
@@ -70,8 +71,18 @@ public record FloorRoute(double hideInGrass, List<RestSpot> restSpots, List<Floo
                         double activation, double notice, int respawnSeconds, int exp, List<Reward> items, String escaped, String caught) {
     }
 
+    /**
+     * 時間つきのできごと（11月30日。3階の「点検路を抜ける」【提案】）。ひとりで回せる、決まった秒数で閉じる水門 {@code gate} が
+     * 開いている間に、{@code ends} の片方の端から入り、水が戻る前にもう片方の端に着くと、ごほうび（人ごとに1日1回）。
+     * {@code start}・{@code done}・{@code failed}：走りだしたとき（{@code %s} に残りの秒）・着いたとき・水が戻ったときのことば。
+     */
+    public record Timed(String id, String name, String gate, List<AABB> ends, int exp, List<Reward> items, String start, String done,
+                        String failed) {
+    }
+
     public boolean active() {
-        return hideInGrass < 1.0 || !restSpots.isEmpty() || !tablets.isEmpty() || !rescues.isEmpty() || !chases.isEmpty();
+        return hideInGrass < 1.0 || !restSpots.isEmpty() || !tablets.isEmpty() || !rescues.isEmpty() || !chases.isEmpty()
+                || !timed.isEmpty();
     }
 
     /** 進行日で選ぶ（同じ日・同じ階・同じ名前なら、いつでも誰にも同じ）。{@code size} が 0 なら 0。 */
@@ -133,7 +144,24 @@ public record FloorRoute(double hideInGrass, List<RestSpot> restSpots, List<Floo
                     Json.optionalInt(c, "respawn_seconds", 240, 5, 86_400), Json.optionalInt(c, "exp", 0, 0, 1_000_000), rewards(c, "chases"),
                     Json.optionalString(c, "escaped", ""), Json.optionalString(c, "caught", "")));
         }
-        return new FloorRoute(hide, List.copyOf(rests), List.copyOf(tablets), List.copyOf(rescues), List.copyOf(chases));
+        List<Timed> timed = new ArrayList<>();
+        JsonArray timedArray = Json.optionalArray(json, "timed");
+        for (int i = 0; i < timedArray.size(); i++) {
+            JsonObject t = Json.asObject(timedArray.get(i), "timed");
+            JsonArray endArray = Json.array(t, "ends");
+            if (endArray.size() != 2) {
+                throw new DefinitionException("「timed.ends」は、両はしの箱2つにしてください");
+            }
+            List<AABB> ends = new ArrayList<>();
+            for (int k = 0; k < 2; k++) {
+                ends.add(box(endArray.get(k).getAsJsonArray(), "timed.ends"));
+            }
+            timed.add(new Timed(Json.string(t, "id"), Json.string(t, "name"), Json.string(t, "gate"), List.copyOf(ends),
+                    Json.optionalInt(t, "exp", 0, 0, 1_000_000), rewards(t, "timed"), Json.optionalString(t, "start", ""),
+                    Json.optionalString(t, "done", ""), Json.optionalString(t, "failed", "")));
+        }
+        return new FloorRoute(hide, List.copyOf(rests), List.copyOf(tablets), List.copyOf(rescues), List.copyOf(chases),
+                List.copyOf(timed));
     }
 
     private static List<BlockPos> spots(JsonObject json, String name) {

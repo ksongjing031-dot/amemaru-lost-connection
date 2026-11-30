@@ -438,7 +438,8 @@ public final class StoryCommands {
         }
         int opened = 0;
         for (jp.amemaru.lostconnection.tower.FloorFeatures.Floodgate gate : def.features().floodgates()) {
-            if (jp.amemaru.lostconnection.tower.FloorFeatures.DRAIN.equals(gate.id()) || !(which.equals("all") || which.equals(gate.id()))
+            // 11月30日：all は封印に数える水門だけ（ひとりで回せる水門は、名前で開く）
+            if (jp.amemaru.lostconnection.tower.FloorFeatures.DRAIN.equals(gate.id()) || !(which.equals("all") && gate.sealed() || which.equals(gate.id()))
                     || jp.amemaru.lostconnection.tower.waterway.FloodgateService.isOpen(source.getServer(), floor, gate.id())) {
                 continue;
             }
