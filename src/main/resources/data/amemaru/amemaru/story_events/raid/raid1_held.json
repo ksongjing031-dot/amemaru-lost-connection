@@ -1,0 +1,39 @@
+{
+  "_comment": "1回目の街の襲撃を守りきった（街と塔前広場にいる人の画面。敵を霧に戻したあと。襲撃の結果の画面は隠さない）。ガルドは団員の名前を思い出せないまま、持ち場を守った人々の背中を見ていた（9日目のガルド）。物語の印 ch2/raid1_done・ch2/raid1_held は襲撃の定義が立てる。台詞は【補完】",
+  "title": "白霧の夜　守りきった",
+  "trigger": {
+    "type": "amemaru:raid_held",
+    "raid": "amemaru:town_raid_1"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "霧が晴れていく。東の空が、白みはじめていた。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルドは、折れずに残った柱を見上げて、しばらく黙っていた。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「……名前は出てこない。だが、今夜の背中は、ちゃんと覚えた」",
+      "ticks": 130,
+      "wait": false
+    }
+  ]
+}

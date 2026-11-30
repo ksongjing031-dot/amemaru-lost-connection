@@ -306,6 +306,20 @@ public final class ModBlocks {
                     .noOcclusion()
                     .pushReaction(PushReaction.BLOCK)));
 
+    /**
+     * 街の襲撃の箱（11月30日）：前線の箱（回復薬を受け取る・補給の荷を入れる）と、ギルドの補給所（荷を受け取る）。
+     * 襲撃のときだけ置く。壊せない。
+     */
+    public static final RegistryObject<Block> RAID_CRATE = BLOCKS.register("raid_crate", () -> new jp.amemaru.lostconnection.raid.RaidCrateBlock(
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.WOOD)
+                    .lightLevel(state -> 7)
+                    .noOcclusion()
+                    .noLootTable()
+                    .pushReaction(PushReaction.BLOCK)));
+
     /** 店のカウンターの呼び鈴（Phase 6）：右クリックで、その店の「買う・売る」の画面を開く。どの店かはブロックエンティティが持つ。 */
     public static final RegistryObject<Block> SHOP_COUNTER = BLOCKS.register("shop_counter", () -> new jp.amemaru.lostconnection.block.ShopCounterBlock(
             BlockBehaviour.Properties.of()

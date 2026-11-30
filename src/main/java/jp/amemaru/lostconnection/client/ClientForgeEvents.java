@@ -152,5 +152,6 @@ public final class ClientForgeEvents {
         ClientParty.reset();
         ClientConnection.clear();
         ClientFishing.clear();
+        ClientRaid.clear();
     }
 }

@@ -495,6 +495,8 @@ public final class CombatService {
             damage = reduce(player, data, damage, attacker, now, true);
             damage = shareWithBond(player, data, damage, attacker, now);
             damage = shareWithOathShield(player, damage, attacker, now);
+            // 11月30日：街の襲撃で、結界の柱をしゃがんで直している人は、柱の光に守られる
+            damage *= jp.amemaru.lostconnection.raid.TownRaidEvent.incomingMultiplier(player);
         } else {
             // 落下・溺れ・溶岩などは、最大HPに対する割合のまま（Phase 1）
             damage = event.getAmount() / vanillaMax * maxHp;

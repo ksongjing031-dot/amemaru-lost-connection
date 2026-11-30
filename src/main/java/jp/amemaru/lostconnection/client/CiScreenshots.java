@@ -426,7 +426,7 @@ public final class CiScreenshots {
      * 遠くへ移ると、まわりの形を作り直すのに時間がかかる（上からと斜めは長めに待つ）。
      */
     private static final String[][] CITY_SHOTS = joinShots(cityShots1(), cityShots2(), cityShots3(), cityShots4(), cityShots5(),
-            cityShots6(), cityShotsEnd());
+            cityShots6(), cityShots7(), cityShotsEnd());
 
     /** 写真の台本を、いくつかに分けて作る（11月30日：ひとつの配列では、メソッドの大きさの上限（64KB）を超えたので）。 */
     private static String[][] joinShots(String[][]... parts) {
@@ -3555,6 +3555,82 @@ public final class CiScreenshots {
         };
     }
 
+    /** 11月30日：9日目の夜の襲撃（街の襲撃。Phase 0-A 15章）。 */
+    private static String[][] cityShots7() {
+        return new String[][]{
+            // ロストの軍勢5種（昼の塔前広場に並べ、北門の前から見る）：白抜けの兵・灯消し・柱かじり・霧の射手・白い角笛の旗手
+            {"cmd", null, "5", "time set noon"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "80", "tp @p {at:0.5,1,-116.5} 180 4"},
+            {"cmd", null, "5", "summon amemaru:lost_soldier {at:-11.5,2,-127.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "summon amemaru:lamp_snuffer {at:-5.5,3,-127.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "summon amemaru:pillar_gnawer {at:0.5,2,-128.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "summon amemaru:mist_archer {at:6.5,2,-127.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "summon amemaru:lost_herald {at:12.5,2,-128.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "40", "tp @p {at:0.5,1,-116.5} 180 4"},
+            {"snap", null, "40", "phase8_raid_enemies"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:lost_soldier,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:lamp_snuffer,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:pillar_gnawer,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:mist_archer,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:lost_herald,distance=..60]"},
+            // 夜。中央広場の南から大結晶を見て、襲撃を予告する（カウントダウン20秒）。霧が流れこむ字幕（襲撃の画面は隠さない）
+            {"cmd", null, "5", "time set 18000"},
+            {"cmd", null, "60", "tp @p {at:0.5,1,24.5} 180 -12"},
+            {"cmd", null, "10", "amemaru admin raid start amemaru:town_raid_1 5 20"},
+            {"await_text", null, "0"},
+            {"snap_keep", null, "30", "phase8_raid_scene"},
+            {"await_idle", null, "0"},
+            {"snap_keep", null, "10", "phase8_raid_countdown"},
+            // 始まり（題と、大結晶の耐久・柱の地図・灯・箱の画面）
+            {"await_raid", null, "0"},
+            {"snap_keep", null, "20", "phase8_raid_start"},
+            // 外の軍勢：塔前広場の北のはしの霧から、北門へ
+            {"cmd", null, "60", "tp @p {at:0.5,1,-116.5} 180 2"},
+            {"snap_keep", null, "40", "phase8_raid_army"},
+            // 北の柱が折れる（頭の光が消える）
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "10", "amemaru admin raid pillar n 0"},
+            {"cmd", null, "60", "tp @p {at:-7.5,1,-49.5} 180 -26"},
+            {"snap_keep", null, "40", "phase8_raid_pillar_broken"},
+            {"cmd", null, "10", "amemaru admin raid pillar n 100"},
+            // 消えた結晶灯（塔の道を南へ見る）と、近くの用事の手がかり
+            {"cmd", null, "10", "amemaru admin raid lamps dark 20"},
+            {"cmd", null, "60", "tp @p {at:0.5,1,-100.5} 0 6"},
+            {"snap_keep", null, "40", "phase8_raid_lamps"},
+            {"cmd", null, "10", "amemaru admin raid lamps light"},
+            // 前線の箱（北の交差点。回復薬の小瓶）と、ギルドの補給所（大結晶の前）
+            {"cmd", null, "60", "tp @p {at:-7.5,1,-64.5} 180 20"},
+            {"snap_keep", null, "30", "phase8_raid_crate"},
+            {"cmd", null, "60", "tp @p {at:4.5,1,19.5} 180 16"},
+            {"snap_keep", null, "30", "phase8_raid_depot"},
+            // 最後の波の頭（白い角笛の旗手）と、頭のHPの帯
+            {"cmd", null, "5", "amemaru admin raid wave"},
+            {"cmd", null, "5", "amemaru admin raid wave"},
+            {"cmd", null, "5", "amemaru admin raid wave"},
+            {"cmd", null, "5", "amemaru admin raid wave"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "60", "tp @p {at:0.5,1,-116.5} 180 0"},
+            {"snap_keep", null, "40", "phase8_raid_leader"},
+            // 守りきった（題・結果と役割ごとの上位。霧が晴れていく字幕）
+            {"cmd", null, "10", "amemaru admin raid finish held"},
+            {"snap_keep", null, "40", "phase8_raid_held"},
+            {"snap_keep", null, "60", "phase8_raid_held_line"},
+            {"await_idle", null, "0"},
+            // 2回目（すぐに始めて）、結界が破られた（大結晶の輝きが一晩だけ一段下がる）。そのあと戻す
+            {"cmd", null, "10", "amemaru admin raid start amemaru:town_raid_1 5 0"},
+            {"await_text", null, "0"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "10", "amemaru admin raid finish failed"},
+            {"snap_keep", null, "40", "phase8_raid_failed"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "10", "amemaru admin raid dim clear"},
+            {"cmd", null, "5", "time set noon"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            {"screen", null, "10", "hold"},
+        };
+    }
+
     private static String[][] cityShotsEnd() {
         return new String[][]{
             // 11月26日：見た目と音の設定の画面（Mod の一覧の「設定」から開く）。「曲を試しに聞く」で2階のボスの曲を流す
@@ -4967,6 +5043,8 @@ public final class CiScreenshots {
                     .anyMatch(t -> t.kind() == jp.amemaru.lostconnection.network.s2c.StoryTextS2C.Kind.SUBTITLE);
             // 場面が終わった
             case "await_idle" -> !ScenePlayer.isActive();
+            // 11月30日：街の襲撃が始まった（カウントダウンが終わった）
+            case "await_raid" -> "running".equals(ClientRaid.state().getString("phase"));
             default -> true;
         };
     }

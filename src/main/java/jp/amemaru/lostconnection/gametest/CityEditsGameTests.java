@@ -2,6 +2,7 @@ package jp.amemaru.lostconnection.gametest;
 
 import jp.amemaru.lostconnection.AmemaruMod;
 import jp.amemaru.lostconnection.admin.CityCommands;
+import jp.amemaru.lostconnection.raid.RaidCity;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -72,6 +73,8 @@ public final class CityEditsGameTests {
                     check(helper, CityCommands.builds > builds[0], "街が建ちません（" + (level.getGameTime() - start) + " tick）");
                 })
                 .thenExecute(() -> step(helper, "built"))
+                // 11月30日：街の襲撃の場所（raid_city/conelia.json）が、建てた街と合う
+                .thenExecute(() -> raidPoints(helper, level, origin))
                 // 落ちる砂利・水の流れ・形のつながりなどが落ち着くまで待つ
                 .thenIdle(60)
                 .thenExecute(() -> clean(helper, level, "建てた直後"))
@@ -110,6 +113,46 @@ public final class CityEditsGameTests {
                 .thenWaitUntil(() -> check(helper, !CityCommands.hasEditFile(level, "guild_hall"), "元に戻して書き出しても、ギルドの直しのファイルが消えません"))
                 .thenExecute(() -> clean(helper, level, "元に戻して書き出した直後"))
                 .thenSucceed();
+    }
+
+    /**
+     * 街の襲撃の場所（{@code tools/mapgen/raid_points.py} が街の形から書き出す）が、建てた街と合うか：結界の柱8本と、使う結晶灯の
+     * 頭が光り、前線の箱と補給所を置く所が空き、道の点・外の軍勢が現れる所・柱を叩く所・灯のそばの入り込む所に立てる。
+     */
+    private static void raidPoints(GameTestHelper helper, ServerLevel level, BlockPos origin) {
+        RaidCity city = RaidCity.current();
+        check(helper, city != null, "襲撃の街の場所（raid_city/conelia.json）が読めません");
+        for (RaidCity.Pillar pillar : city.pillars()) {
+            BlockPos head = origin.offset(pillar.head());
+            check(helper, level.getBlockState(head).is(Blocks.SEA_LANTERN), pillar.name() + "が建っていません（" + pillar.head() + "：" + level.getBlockState(head) + "）");
+            stand(helper, level, origin, pillar.hit(), pillar.name() + "を叩く所");
+        }
+        List<BlockPos> unlit = new java.util.ArrayList<>();
+        for (RaidCity.Lamp lamp : city.lamps()) {
+            if (!level.getBlockState(origin.offset(lamp.head())).is(Blocks.SEA_LANTERN)) {
+                unlit.add(lamp.head());
+            }
+            stand(helper, level, origin, lamp.spawn(), "結晶灯 " + lamp.head() + " のそばの入り込む所");
+        }
+        check(helper, unlit.isEmpty(), "襲撃で使う結晶灯の頭が、光っていません：" + unlit);
+        for (RaidCity.Box box : city.boxes()) {
+            net.minecraft.world.level.block.state.BlockState state = level.getBlockState(origin.offset(box.pos()));
+            check(helper, state.isAir() || state.canBeReplaced(), box.name() + "を置く所がふさがっています（" + box.pos() + "：" + state + "）");
+        }
+        city.nodes().forEach((name, pos) -> stand(helper, level, origin, pos, "道の点 " + name));
+        for (BlockPos pos : city.outside()) {
+            stand(helper, level, origin, pos, "外の軍勢が現れる所");
+        }
+        step(helper, "raid points match the city (" + city.pillars().size() + " pillars, " + city.lamps().size() + " lamps)");
+    }
+
+    /** 足もと（中央広場の真ん中からの位置）に立てるか：足と頭の所が通れて、下が通れない。 */
+    private static void stand(GameTestHelper helper, ServerLevel level, BlockPos origin, BlockPos local, String what) {
+        BlockPos feet = origin.offset(local);
+        boolean ok = level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
+                && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()
+                && !level.getBlockState(feet.below()).getCollisionShape(level, feet.below()).isEmpty();
+        check(helper, ok, what + "に立てません（" + local + "：" + level.getBlockState(feet.below()) + " / " + level.getBlockState(feet) + "）");
     }
 
     private static void run(MinecraftServer server, CommandSourceStack source, String command) {

@@ -1,0 +1,30 @@
+{
+  "_comment": "白抜けの兵（街の襲撃のロストの軍勢。Phase 0-A 15章「ロストの軍勢がコネリアを襲う」【提案】）。白い霧が昔の兵の形を取ったもの。結界の柱か大結晶へ歩き、着いたら叩く（pillar_wear・crystal_wear は1秒あたりの削り。輝き段階の強さの倍率もかかる）。近くの人（aggro_range）には前を斬る（slash）。数値は【補完】。enemy/raid/LostSoldier.java",
+  "name": "白抜けの兵",
+  "floor": 0,
+  "level": 36,
+  "lost": true,
+  "description": "白い霧が、昔の兵の形を取ったもの。ひびの入った胸当てと、ぼろの外套。顔は白く抜けている。――名前を失った兵は、守るものの名前も知らない。",
+  "stats": {
+    "hp": 1500,
+    "attack": 190,
+    "defense": 20,
+    "move_speed": 0.24,
+    "follow_range": 40,
+    "aggro_range": 8
+  },
+  "exp": 40,
+  "skills": {
+    "slash": {
+      "power": 1.0,
+      "windup": 0.8,
+      "cooldown": 2.6,
+      "range": 2.8,
+      "angle": 100
+    }
+  },
+  "behavior": {
+    "pillar_wear": 1.2,
+    "crystal_wear": 2.0
+  }
+}

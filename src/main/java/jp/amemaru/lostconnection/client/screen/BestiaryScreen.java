@@ -59,7 +59,8 @@ public class BestiaryScreen extends Screen {
                 enemies.add(info);
             }
         }
-        enemies.sort(Comparator.comparingInt(EnemyDef.Info::floor).thenComparingInt(EnemyDef.Info::level)
+        // 11月30日：街の襲撃の敵（階 0）は、階の敵のあとに
+        enemies.sort(Comparator.comparingInt((EnemyDef.Info info) -> info.floor() <= 0 ? 999 : info.floor()).thenComparingInt(EnemyDef.Info::level)
                 .thenComparing(info -> info.id().toString()));
         selected = Math.min(selected, Math.max(0, enemies.size() - 1));
         addRenderableWidget(new CrystalButton(left + WIDTH - 54, top + HEIGHT - 20, 46, 14,
@@ -94,7 +95,8 @@ public class BestiaryScreen extends Screen {
                 graphics.fill(left + 6, y - 2, left + 98, y + ROW - 3, 0x608FD3FF);
             }
             String name = met ? info.name() : "？？？";
-            graphics.drawString(font, Component.translatable("screen.amemaru.bestiary.row", info.floor(), name), left + 8, y,
+            graphics.drawString(font, info.floor() <= 0 ? Component.translatable("screen.amemaru.bestiary.row_town", name)
+                            : Component.translatable("screen.amemaru.bestiary.row", info.floor(), name), left + 8, y,
                     met ? UiStyle.TEXT : UiStyle.TEXT_DIM, false);
         }
         renderDetail(graphics, enemies.get(selected), mouseX, mouseY);
@@ -109,7 +111,8 @@ public class BestiaryScreen extends Screen {
         SyncAdventureS2C.Bestiary record = ClientAdventure.bestiary(info.id());
         if (!met) {
             graphics.drawString(font, "？？？", x + 2, y + 2, UiStyle.TEXT_DIM, true);
-            graphics.drawString(font, Component.translatable("screen.amemaru.bestiary.unknown", info.floor()), x + 2, y + 14,
+            graphics.drawString(font, info.floor() <= 0 ? Component.translatable("screen.amemaru.bestiary.unknown_town")
+                            : Component.translatable("screen.amemaru.bestiary.unknown", info.floor()), x + 2, y + 14,
                     UiStyle.TEXT_DIM, false);
         } else {
             LivingEntity preview = preview(info.entity());
@@ -118,7 +121,9 @@ public class BestiaryScreen extends Screen {
                         (float) (left + WIDTH - 36 - mouseX), (float) (y + 30 - mouseY), preview);
             }
             graphics.drawString(font, info.name(), x + 2, y + 2, info.lost() ? 0xE8F4FF : UiStyle.TEXT, true);
-            graphics.drawString(font, Component.translatable("screen.amemaru.bestiary.info", info.floor(), info.level(),
+            graphics.drawString(font, info.floor() <= 0
+                    ? Component.translatable("screen.amemaru.bestiary.info_town", info.level(), record == null ? 0 : record.kills())
+                    : Component.translatable("screen.amemaru.bestiary.info", info.floor(), info.level(),
                     record == null ? 0 : record.kills()), x + 2, y + 13, UiStyle.TEXT_GOLD, false);
             if (info.lost()) {
                 graphics.drawString(font, Component.translatable("screen.amemaru.bestiary.lost"), x + 2, y + 23, 0xBFEFFF, false);
