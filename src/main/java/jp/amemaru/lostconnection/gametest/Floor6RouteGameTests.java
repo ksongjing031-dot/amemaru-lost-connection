@@ -156,12 +156,15 @@ public final class Floor6RouteGameTests {
         helper.succeed();
     }
 
-    /** 結晶を仲間へ投げ渡す：見ている向きの仲間へ渡る。熱の結晶を持っている人には、もう渡せない。後ろの人には渡らない。 */
+    /**
+     * 結晶を仲間へ投げ渡す：見ている向きの仲間へ渡る。熱の結晶を持っている人には、もう渡せない。後ろの人には渡らない。
+     * 11月30日：受け手を、テストの区画（3×3×3）の中に置いた（区画の外だと、となりのテストの区画のブロックで、見通しがふさがることがある）。
+     */
     @GameTest(template = EMPTY, timeoutTicks = 40)
     public static void throwCrystalToAlly(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        FakePlayer from = fake(helper, "thrower", new Vec3(1.5, 1.0, 1.5), -90.0F);
-        FakePlayer to = fake(helper, "catcher", new Vec3(7.5, 1.0, 1.5), 90.0F);
+        FakePlayer from = fake(helper, "thrower", new Vec3(0.5, 1.0, 1.5), -90.0F);
+        FakePlayer to = fake(helper, "catcher", new Vec3(2.5, 1.0, 1.5), 90.0F);
         FakePlayer back = fake(helper, "behind", new Vec3(-4.5, 1.0, 1.5), 90.0F);
         from.getInventory().clearContent();
         to.getInventory().clearContent();

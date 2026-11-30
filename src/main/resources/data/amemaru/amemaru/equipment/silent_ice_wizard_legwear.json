@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 2,
+  "series": "静氷シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 5,
+    "mp": 45,
+    "magic": 3
+  },
+  "durability": 390,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:mist_thread",
+      "count": 1
+    }
+  ],
+  "description": "すそが霧のように淡くほどける下衣。"
+}

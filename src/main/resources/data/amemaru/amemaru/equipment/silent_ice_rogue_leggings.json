@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 2,
+  "series": "静氷シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 5,
+    "hp": 29,
+    "speed": 1
+  },
+  "durability": 350,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:mist_thread",
+      "count": 1
+    }
+  ],
+  "description": "すねに大魚の鱗の当てをつけた、湖の底の色の脚絆。"
+}

@@ -1,0 +1,23 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "静氷シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 11,
+    "hp": 55
+  },
+  "durability": 670,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:silent_ice",
+      "count": 2
+    }
+  ],
+  "description": "静氷の胸板に、大魚の白い鱗を重ねた胴鎧。三段の鱗の肩当てと、胸の声石。"
+}

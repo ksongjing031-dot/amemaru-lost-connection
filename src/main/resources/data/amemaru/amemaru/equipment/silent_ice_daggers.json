@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "静氷シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "attack": 32,
+    "crit": 5
+  },
+  "durability": 620,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:silent_ice",
+      "count": 1
+    },
+    {
+      "item": "amemaru:fish_scale",
+      "count": 1
+    }
+  ],
+  "description": "静氷の刃の背に、無音の大魚の透けたひれをつけた短剣。水を切るように、音もなく走る。"
+}

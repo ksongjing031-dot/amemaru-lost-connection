@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 2,
+  "series": "静氷シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 19,
+    "crit": 3
+  },
+  "durability": 350,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:mist_thread",
+      "count": 1
+    }
+  ],
+  "description": "湖の底の色の頭巾。頭の上に、大魚の透けた背びれが立つ。口もとを鱗の覆面がおおう。"
+}

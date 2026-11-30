@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "静氷シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 9,
+    "hp": 45,
+    "crit": 2
+  },
+  "durability": 390,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:fish_scale",
+      "count": 2
+    }
+  ],
+  "description": "霧の糸の胴着の胸に、大魚の鱗を重ねた当て。背の矢筒の矢羽根は凍て鶴の羽。"
+}
