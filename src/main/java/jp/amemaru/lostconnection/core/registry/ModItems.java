@@ -246,6 +246,17 @@ public final class ModItems {
             new ForgeSpawnEggItem(ModEntities.FORGE_HOUND, 0x332B28, 0xFF7A2A, new Item.Properties()));
     public static final RegistryObject<Item> FORGEHEART_SPAWN_EGG = ITEMS.register("forgeheart_spawn_egg", () ->
             new ForgeSpawnEggItem(ModEntities.FORGEHEART, 0x1E1C1E, 0xFF5A1E, new Item.Properties()));
+    // 12月1日：13階「崩壊した研究都市」
+    public static final RegistryObject<Item> WARDEN_SPAWN_EGG = ITEMS.register("warden_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.WARDEN, 0xE6E8EC, 0x4AA8E0, new Item.Properties()));
+    public static final RegistryObject<Item> FAILED_CHIMERA_SPAWN_EGG = ITEMS.register("failed_chimera_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.FAILED_CHIMERA, 0x7A6A5A, 0xF4F4F4, new Item.Properties()));
+    public static final RegistryObject<Item> LOG_GHOST_SPAWN_EGG = ITEMS.register("log_ghost_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.LOG_GHOST, 0xF0F2F6, 0x7EC8FF, new Item.Properties()));
+    public static final RegistryObject<Item> OBSERVER_ORB_SPAWN_EGG = ITEMS.register("observer_orb_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.OBSERVER_ORB, 0xDDE2EA, 0x3E9CE0, new Item.Properties()));
+    public static final RegistryObject<Item> ARCHIVIST_SPAWN_EGG = ITEMS.register("archivist_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.ARCHIVIST, 0x2A2E3A, 0x7EC8FF, new Item.Properties()));
     /** 冷却材の瓶（12階の冷却材のタンクで汲む。投げると割れて、まわりを冷やす）。 */
     public static final RegistryObject<Item> COOLANT_FLASK = ITEMS.register("coolant_flask", () ->
             new jp.amemaru.lostconnection.tower.forge.CoolantFlaskItem(new Item.Properties().stacksTo(4)));

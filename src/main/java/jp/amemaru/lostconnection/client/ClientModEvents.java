@@ -230,6 +230,12 @@ public final class ClientModEvents {
         event.registerEntityRenderer(ModEntities.FORGE_HOUND.get(), context -> new AmemaruMobRenderer<>(context, "forge_hound", 0.5F));
         event.registerEntityRenderer(ModEntities.FORGEHEART.get(), context -> new AmemaruMobRenderer<>(context, "forgeheart", 2.2F, true));
         event.registerEntityRenderer(ModEntities.COOLANT_FLASK.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        // 12月1日：13階「崩壊した研究都市」の敵とボス
+        event.registerEntityRenderer(ModEntities.WARDEN.get(), context -> new AmemaruMobRenderer<>(context, "warden", 0.5F));
+        event.registerEntityRenderer(ModEntities.FAILED_CHIMERA.get(), context -> new AmemaruMobRenderer<>(context, "failed_chimera", 0.6F));
+        event.registerEntityRenderer(ModEntities.LOG_GHOST.get(), context -> new AmemaruMobRenderer<>(context, "log_ghost", 0.3F, true));
+        event.registerEntityRenderer(ModEntities.OBSERVER_ORB.get(), context -> new AmemaruMobRenderer<>(context, "observer_orb", 0.3F, true));
+        event.registerEntityRenderer(ModEntities.ARCHIVIST.get(), context -> new AmemaruMobRenderer<>(context, "archivist", 2.2F, true));
         event.registerEntityRenderer(ModEntities.YODOMI_SLIME.get(), context -> new AmemaruMobRenderer<>(context, "yodomi_slime", 0.6F));
         event.registerEntityRenderer(ModEntities.SOUJIKIHEI.get(), context -> new AmemaruMobRenderer<>(context, "soujikihei", 0.7F));
         event.registerEntityRenderer(ModEntities.KIBA_NAMAZU.get(), context -> new AmemaruMobRenderer<>(context, "kiba_namazu", 0.6F));
