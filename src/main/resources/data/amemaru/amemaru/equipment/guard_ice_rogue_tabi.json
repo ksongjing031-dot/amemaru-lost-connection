@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 2,
+  "series": "近衛氷シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 16,
+    "speed": 3
+  },
+  "durability": 370,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:hound_collar",
+      "count": 1
+    }
+  ],
+  "description": "上のふちがとがった、黒い騎兵の靴。"
+}

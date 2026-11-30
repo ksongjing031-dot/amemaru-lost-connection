@@ -1,0 +1,23 @@
+{
+  "slot": "legs",
+  "generation": 2,
+  "series": "近衛氷シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 8,
+    "hp": 44
+  },
+  "durability": 390,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:lace_scrap",
+      "count": 1
+    }
+  ],
+  "description": "青い袴。すそに銀の帯。"
+}

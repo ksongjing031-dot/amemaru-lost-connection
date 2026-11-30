@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 2,
+  "series": "近衛氷シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 8,
+    "hp": 35,
+    "speed": 1
+  },
+  "durability": 370,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:hound_collar",
+      "count": 1
+    }
+  ],
+  "description": "白い乗馬の脚衣と、ひざの銀の留め具。"
+}

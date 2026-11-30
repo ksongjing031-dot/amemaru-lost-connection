@@ -1,0 +1,28 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "近衛氷シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "magic": 44,
+    "mp": 109,
+    "heal_power": 10
+  },
+  "durability": 650,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:guard_ice",
+      "count": 1
+    },
+    {
+      "item": "amemaru:castle_ice",
+      "count": 1
+    }
+  ],
+  "description": "銀の八角の輪の中に、王家の雪の花の印をはめた杖。輪の下の両わきから、青いリボンの小さな鈴が下がる。"
+}

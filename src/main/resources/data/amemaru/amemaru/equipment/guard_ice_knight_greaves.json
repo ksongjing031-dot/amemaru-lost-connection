@@ -1,0 +1,23 @@
+{
+  "slot": "legs",
+  "generation": 2,
+  "series": "近衛氷シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 10,
+    "hp": 48
+  },
+  "durability": 660,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:guard_ice",
+      "count": 1
+    }
+  ],
+  "description": "外に青い線の入った、近衛の氷の脚甲。"
+}

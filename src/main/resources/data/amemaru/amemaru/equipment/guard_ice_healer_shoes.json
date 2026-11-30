@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 2,
+  "series": "近衛氷シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 20,
+    "speed": 1
+  },
+  "durability": 410,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:lace_scrap",
+      "count": 1
+    }
+  ],
+  "description": "銀の留め金の、黒い靴。"
+}

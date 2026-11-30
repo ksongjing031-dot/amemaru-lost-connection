@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 2,
+  "series": "近衛氷シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 5,
+    "mp": 39,
+    "heal_power": 1
+  },
+  "durability": 410,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:lace_scrap",
+      "count": 1
+    }
+  ],
+  "description": "白いレースの縁飾りのついた、城の侍女の帽子。うしろに長い青いリボンが二本。"
+}

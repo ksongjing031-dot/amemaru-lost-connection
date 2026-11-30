@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 2,
+  "series": "近衛氷シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 30,
+    "crit": 2
+  },
+  "durability": 390,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:lace_scrap",
+      "count": 1
+    }
+  ],
+  "description": "額に、上を向いた氷の蹄鉄をつけた青い鉢巻。"
+}
