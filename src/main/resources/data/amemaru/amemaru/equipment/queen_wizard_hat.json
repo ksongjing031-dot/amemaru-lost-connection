@@ -1,0 +1,35 @@
+{
+  "slot": "head",
+  "generation": 2,
+  "series": "女王シリーズ（ウィザード）",
+  "rarity": "epic",
+  "required_level": 42,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 4,
+    "mp": 58,
+    "magic": 5
+  },
+  "durability": 440,
+  "binding": "on_equip",
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crown_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:aurora_ice",
+      "count": 1
+    }
+  ],
+  "set_effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ],
+  "description": "夜の藍の尖り帽。頭の上に、氷の冠の輪が浮かんで、ゆっくり回る。"
+}

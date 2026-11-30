@@ -211,6 +211,30 @@
     {
       "id": "silver_crown_bow",
       "kind": "bow"
+    },
+    {
+      "id": "queen_greatsword",
+      "kind": "greatsword"
+    },
+    {
+      "id": "queen_staff",
+      "kind": "staff"
+    },
+    {
+      "id": "queen_bell_staff",
+      "kind": "bell_staff"
+    },
+    {
+      "id": "queen_bow",
+      "kind": "bow"
+    },
+    {
+      "id": "queen_daggers",
+      "kind": "daggers"
+    },
+    {
+      "id": "queen_gauntlets",
+      "kind": "fist"
     }
   ],
   "shields": [
@@ -430,6 +454,60 @@
         "chest": "mayor_fur_coat",
         "legs": "mayor_fur_leggings",
         "feet": "mayor_fur_boots"
+      }
+    },
+    {
+      "series": "queen_knight",
+      "pieces": {
+        "head": "queen_knight_helm",
+        "chest": "queen_knight_mantle",
+        "legs": "queen_knight_greaves",
+        "feet": "queen_knight_sabatons"
+      }
+    },
+    {
+      "series": "queen_wizard",
+      "pieces": {
+        "head": "queen_wizard_hat",
+        "chest": "queen_wizard_mantle",
+        "legs": "queen_wizard_legwear",
+        "feet": "queen_wizard_shoes"
+      }
+    },
+    {
+      "series": "queen_healer",
+      "pieces": {
+        "head": "queen_healer_hood",
+        "chest": "queen_healer_mantle",
+        "legs": "queen_healer_legwear",
+        "feet": "queen_healer_shoes"
+      }
+    },
+    {
+      "series": "queen_archer",
+      "pieces": {
+        "head": "queen_archer_cap",
+        "chest": "queen_archer_mantle",
+        "legs": "queen_archer_leggings",
+        "feet": "queen_archer_boots"
+      }
+    },
+    {
+      "series": "queen_rogue",
+      "pieces": {
+        "head": "queen_rogue_mask",
+        "chest": "queen_rogue_mantle",
+        "legs": "queen_rogue_leggings",
+        "feet": "queen_rogue_tabi"
+      }
+    },
+    {
+      "series": "queen_monk",
+      "pieces": {
+        "head": "queen_monk_headband",
+        "chest": "queen_monk_mantle",
+        "legs": "queen_monk_hakama",
+        "feet": "queen_monk_sandals"
       }
     }
   ],
