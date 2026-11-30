@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 4,
+  "mastery_exp": 28,
+  "ingredients": [
+    {
+      "item": "amemaru:attendant_cord",
+      "count": 4
+    },
+    {
+      "item": "amemaru:bud_petal",
+      "count": 1
+    },
+    {
+      "item": "amemaru:memory_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:aurora_ice_monk_hakama"
+  }
+}

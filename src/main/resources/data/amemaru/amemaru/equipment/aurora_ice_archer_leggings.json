@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 2,
+  "series": "オーロラ氷シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 40,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 9,
+    "hp": 38,
+    "speed": 1
+  },
+  "durability": 380,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:attendant_cord",
+      "count": 1
+    }
+  ],
+  "description": "膝にオーロラの霜氷の当てをつけた、夜の色の脚絆。"
+}

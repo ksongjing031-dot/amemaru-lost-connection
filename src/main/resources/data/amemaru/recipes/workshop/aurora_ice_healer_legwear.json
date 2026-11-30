@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 4,
+  "mastery_exp": 28,
+  "ingredients": [
+    {
+      "item": "amemaru:bud_petal",
+      "count": 4
+    },
+    {
+      "item": "amemaru:attendant_cord",
+      "count": 1
+    },
+    {
+      "item": "amemaru:aurora_ice",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:aurora_ice_healer_legwear"
+  }
+}

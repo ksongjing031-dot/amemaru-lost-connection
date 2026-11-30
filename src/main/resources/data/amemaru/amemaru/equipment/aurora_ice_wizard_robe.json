@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "オーロラ氷シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 40,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 9,
+    "mp": 86,
+    "magic": 9
+  },
+  "durability": 480,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:attendant_cord",
+      "count": 2
+    }
+  ],
+  "description": "肩の緑から、すその紫へ移るオーロラの長衣。腰の銀紐に、小さな白い灯が下がる。"
+}

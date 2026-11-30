@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "オーロラ氷シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 40,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 9,
+    "hp": 47,
+    "speed": 1,
+    "crit": 2
+  },
+  "durability": 430,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:attendant_cord",
+      "count": 2
+    }
+  ],
+  "description": "夜の色の装束に、紫の帯と、胸を交差する銀紐。"
+}

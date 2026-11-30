@@ -375,6 +375,34 @@
     {
       "id": "guard_ice_gauntlets",
       "kind": "fist"
+    },
+    {
+      "id": "aurora_ice_sword",
+      "kind": "sword"
+    },
+    {
+      "id": "aurora_ice_greatsword",
+      "kind": "greatsword"
+    },
+    {
+      "id": "aurora_ice_staff",
+      "kind": "staff"
+    },
+    {
+      "id": "aurora_ice_bell_staff",
+      "kind": "bell_staff"
+    },
+    {
+      "id": "aurora_ice_bow",
+      "kind": "bow"
+    },
+    {
+      "id": "aurora_ice_daggers",
+      "kind": "daggers"
+    },
+    {
+      "id": "aurora_ice_gauntlets",
+      "kind": "fist"
     }
   ],
   "shields": [
@@ -410,6 +438,9 @@
     },
     {
       "id": "guard_ice_shield"
+    },
+    {
+      "id": "aurora_ice_shield"
     }
   ],
   "armor": [
@@ -960,6 +991,60 @@
         "chest": "guard_ice_monk_gi",
         "legs": "guard_ice_monk_hakama",
         "feet": "guard_ice_monk_sandals"
+      }
+    },
+    {
+      "series": "aurora_ice_knight",
+      "pieces": {
+        "head": "aurora_ice_knight_helm",
+        "chest": "aurora_ice_knight_cuirass",
+        "legs": "aurora_ice_knight_greaves",
+        "feet": "aurora_ice_knight_sabatons"
+      }
+    },
+    {
+      "series": "aurora_ice_wizard",
+      "pieces": {
+        "head": "aurora_ice_wizard_hat",
+        "chest": "aurora_ice_wizard_robe",
+        "legs": "aurora_ice_wizard_legwear",
+        "feet": "aurora_ice_wizard_shoes"
+      }
+    },
+    {
+      "series": "aurora_ice_healer",
+      "pieces": {
+        "head": "aurora_ice_healer_hood",
+        "chest": "aurora_ice_healer_robe",
+        "legs": "aurora_ice_healer_legwear",
+        "feet": "aurora_ice_healer_shoes"
+      }
+    },
+    {
+      "series": "aurora_ice_archer",
+      "pieces": {
+        "head": "aurora_ice_archer_cap",
+        "chest": "aurora_ice_archer_jerkin",
+        "legs": "aurora_ice_archer_leggings",
+        "feet": "aurora_ice_archer_boots"
+      }
+    },
+    {
+      "series": "aurora_ice_rogue",
+      "pieces": {
+        "head": "aurora_ice_rogue_mask",
+        "chest": "aurora_ice_rogue_garb",
+        "legs": "aurora_ice_rogue_leggings",
+        "feet": "aurora_ice_rogue_tabi"
+      }
+    },
+    {
+      "series": "aurora_ice_monk",
+      "pieces": {
+        "head": "aurora_ice_monk_headband",
+        "chest": "aurora_ice_monk_gi",
+        "legs": "aurora_ice_monk_hakama",
+        "feet": "aurora_ice_monk_sandals"
       }
     }
   ],

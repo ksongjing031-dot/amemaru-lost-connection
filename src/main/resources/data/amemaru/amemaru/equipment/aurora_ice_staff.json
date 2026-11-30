@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "オーロラ氷シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 40,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "magic": 52,
+    "mp": 118
+  },
+  "durability": 680,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:aurora_ice",
+      "count": 1
+    },
+    {
+      "item": "amemaru:memory_shard",
+      "count": 1
+    }
+  ],
+  "description": "先に、記憶の欠片を花のように三つ開いて銀紐で束ねた杖。まん中に、オーロラの霜氷の玉。"
+}
