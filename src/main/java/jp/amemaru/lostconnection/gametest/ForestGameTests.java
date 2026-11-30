@@ -257,7 +257,8 @@ public final class ForestGameTests {
             List<OldWardKnot> knots = level.getEntitiesOfClass(OldWardKnot.class, ward.getBoundingBox().inflate(4.0));
             check(helper, knots.size() == 3, "光る節が幹のまわりにありません：" + knots.size());
             for (OldWardKnot knot : knots) {
-                Vec3 p = knot.position().subtract(ward.position());
+                // 11月30日（ボスを1.5倍に）：節の場所も体と同じ倍率で離れる。元の大きさに戻して確かめる
+                Vec3 p = knot.position().subtract(ward.position()).scale(1.0 / ward.modelScale());
                 double r = Math.sqrt(p.x * p.x + p.z * p.z);
                 check(helper, r > 1.0 && r < 2.0 && p.y > 0.5 && p.y < 3.6, "光る節が幹の面にありません：" + p);
             }
