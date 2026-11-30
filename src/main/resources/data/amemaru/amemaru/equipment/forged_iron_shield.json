@@ -1,0 +1,27 @@
+{
+  "slot": "offhand",
+  "generation": 3,
+  "series": "鍛鉄シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 48,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 17,
+    "hp": 62
+  },
+  "durability": 870,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:forged_ingot",
+      "count": 2
+    },
+    {
+      "item": "amemaru:hammer_pin",
+      "count": 1
+    }
+  ],
+  "description": "槌目の残る鍛鉄の盾。銅のふちと、まん中の金床の紋。紋の上に、冷却材の青いガラス。"
+}

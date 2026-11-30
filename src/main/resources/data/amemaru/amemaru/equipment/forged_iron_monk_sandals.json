@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 3,
+  "series": "鍛鉄シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 48,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 26,
+    "speed": 2
+  },
+  "durability": 450,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:coolant_gel",
+      "count": 1
+    }
+  ],
+  "description": "鍛鉄の底に、銅の鼻緒の草鞋。"
+}

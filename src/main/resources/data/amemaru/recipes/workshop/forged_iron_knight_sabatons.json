@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 5,
+  "mastery_exp": 30,
+  "ingredients": [
+    {
+      "item": "amemaru:forged_ingot",
+      "count": 4
+    },
+    {
+      "item": "amemaru:hammer_pin",
+      "count": 1
+    },
+    {
+      "item": "amemaru:mold_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:forged_iron_knight_sabatons"
+  }
+}

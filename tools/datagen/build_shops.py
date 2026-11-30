@@ -102,6 +102,15 @@ MATERIALS = {
     "amemaru:faded_lamp": 120,          # 坑夫の残響から（アンコモン）
     "amemaru:blast_stone": 50,          # 爆ぜ岩から（爆ぜる前に倒す）
     "amemaru:magma_core": 1150,         # 名のある魔物と掘削機兵から（レア）
+    # 12階の素材（12月1日。tools/datagen/build_floor12_data.py と同じ値。鍛鉄シリーズの材料にもなった）【補完】
+    "amemaru:forged_ingot": 110,        # どの敵からも・宝箱・できごとのごほうび
+    "amemaru:hammer_pin": 60,           # 自動槌から
+    "amemaru:molten_drop": 60,          # 溶鉄スライムから
+    "amemaru:mold_shard": 55,           # 鋳型の騎士から
+    "amemaru:spark_ember": 55,          # 火花の精から
+    "amemaru:hound_fang": 60,           # 炉の番犬から
+    "amemaru:coolant_gel": 130,         # ボスから・宝箱・できごとのごほうび（アンコモン）
+    "amemaru:forge_heart_shard": 1250,  # 名のある魔物と炉心の巨人から（レア）
 }
 DROPS = {
     "amemaru:ancient_stone": 0.7 * 1.5,
@@ -150,6 +159,8 @@ FIXED = {
     # 12月1日：11階の名のある魔物のレアのお守り（5%）【補完】
     "amemaru:foreman_pawl": 4800,
     "amemaru:flame_throat_charm": 5000,
+    # 12月1日：12階のボスのレア「炉心の槌剣」（4%。1回15分 → 375分 × 33）【補完】
+    "amemaru:core_hammer_sword": 12400,
 }
 # 表にない物：レアリティごとの基準額（×（1＋0.035×装備レベル）はゲームの中で計算する。11月24日にレベルの上限を上げたため 0.08 から）【補完】
 RARITY_BASE = {"common": 30, "uncommon": 100, "rare": 400, "epic": 1600, "legendary": 6000, "unique": 20000}

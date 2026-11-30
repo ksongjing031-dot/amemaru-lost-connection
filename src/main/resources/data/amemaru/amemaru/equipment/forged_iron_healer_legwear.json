@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 3,
+  "series": "鍛鉄シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 48,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 7,
+    "mp": 50,
+    "hp": 26
+  },
+  "durability": 480,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:coolant_gel",
+      "count": 1
+    }
+  ],
+  "description": "すそに銅の帯の、白い長い下衣。"
+}

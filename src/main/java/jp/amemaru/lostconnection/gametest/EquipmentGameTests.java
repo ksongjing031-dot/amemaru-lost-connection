@@ -129,7 +129,8 @@ public final class EquipmentGameTests {
         // 11月30日：階ごとの装備。1階の防具「草原シリーズ」（重鎧・法衣・軽装の12）で186、4階の「祈り石シリーズ」（32）で218、5階の「真鍮シリーズ」（32）で250、7階の「氷角シリーズ」（32）で282、8階の「静氷シリーズ」（32）で314、9階の「近衛氷シリーズ」（32）で346、10階の「オーロラ氷シリーズ」（32）で378
         // 11月30日：10階の祈願の★5、ガチャ限のユニーク武器「忘れじの鈴杖」で379
         // 12月1日：11階の「灼鋼シリーズ」（32）で411、11階のボスのレア「掘削の拳」で412、11階の祈願の★5「炉心の双刃」で413
-        check(helper, gear.equipment().size() == 413, "装備の定義が413ではありません：" + gear.equipment().size());
+        // 12月1日：12階の「鍛鉄シリーズ」（32）で445、12階のボスのレア「炉心の槌剣」で446
+        check(helper, gear.equipment().size() == 446, "装備の定義が446ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
@@ -218,8 +219,8 @@ public final class EquipmentGameTests {
         // 11月25日：7階のアクセサリーの5が増えた
         // 11月28日：9階のアクセサリー（作る品）の5が増えた
         // 11月30日：10階のアクセサリー（作る品）の5が増えて137。1階の防具「草原シリーズ」の12が増えて149、4階の「祈り石シリーズ」の32で181、5階の「真鍮シリーズ」の32で213、7階の「氷角シリーズ」の32で245、8階の「静氷シリーズ」の32で277、9階の「近衛氷シリーズ」の32で309、10階の「オーロラ氷シリーズ」の32で341
-        // 12月1日：11階の「灼鋼シリーズ」の32で373。11階のアクセサリー（作る6つ）で379
-        check(helper, recipes.size() == 379, "工房のレシピが379ではありません：" + recipes.size());
+        // 12月1日：11階の「灼鋼シリーズ」の32で373。11階のアクセサリー（作る6つ）で379。12階の「鍛鉄シリーズ」の32で411
+        check(helper, recipes.size() == 411, "工房のレシピが411ではありません：" + recipes.size());
         for (WorkshopRecipe recipe : recipes) {
             check(helper, recipe.workshop().makes(recipe.result()), recipe.getId() + " の品が、その工房で作る品ではありません");
             check(helper, !recipe.ingredients().isEmpty(), recipe.getId() + " に素材がありません");
@@ -479,6 +480,32 @@ public final class EquipmentGameTests {
         check(helper, Math.abs(GearEffects.armorPierce(player, true) - 0.30) < EPSILON, "スキルで防御の30%を無視しません");
         GearData.setDurability(fist, def, 0);
         check(helper, GearEffects.armorPierce(player, false) == 0.0, "壊れた掘削の拳で、防御を無視しています");
+        equip(player, data, ItemStack.EMPTY, ItemStack.EMPTY);
+        helper.succeed();
+    }
+
+    /**
+     * 12月1日：特殊効果「連携の追撃」（12階のボスのレア「炉心の槌剣」。Phase 0-A 20章「連携の追撃+10%」）：ナイトが持つと、
+     * 連携が決まった追撃のダメージが +10%（連携の上がり幅にかける）。持っていない・壊れると効かない。いくつあっても +50% まで。
+     */
+    @GameTest(template = EMPTY)
+    public static void gearLinkFinisherEffect(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "linkfin");
+        PlayerData data = knight(player, 52);
+        LevelService.recompute(player, data);
+        check(helper, Math.abs(GearEffects.linkFinisher(player) - 1.0) < EPSILON, "何も持っていないのに、連携の追撃が上がっています");
+        EquipmentDef def = gearDef("core_hammer_sword");
+        check(helper, def.rare() && def.rarity() == Rarity.EPIC && def.generation() == 3 && def.requiredLevel() == 52
+                && def.jobs().equals(List.of(id("knight"))), "炉心の槌剣が、エピック・第3世代・Lv52・ナイトのレアではありません");
+        SpecialEffect link = def.effects().stream().filter(e -> e.type() == SpecialEffect.Type.LINK_FINISHER).findFirst().orElse(null);
+        check(helper, link != null && link.percent() == 10.0, "炉心の槌剣の「連携の追撃」が +10% ではありません");
+        check(helper, link.describe().getString().contains("連携が決まった追撃のダメージ +10%"), "説明文がありません：" + link.describe().getString());
+        ItemStack sword = rolled("core_hammer_sword", Rarity.EPIC, 1.0, 0);
+        equip(player, data, sword, ItemStack.EMPTY);
+        check(helper, Math.abs(GearEffects.linkFinisher(player) - 1.10) < EPSILON, "炉心の槌剣で、連携の追撃が +10% になりません："
+                + GearEffects.linkFinisher(player));
+        GearData.setDurability(sword, def, 0);
+        check(helper, Math.abs(GearEffects.linkFinisher(player) - 1.0) < EPSILON, "壊れた炉心の槌剣で、連携の追撃が上がっています");
         equip(player, data, ItemStack.EMPTY, ItemStack.EMPTY);
         helper.succeed();
     }

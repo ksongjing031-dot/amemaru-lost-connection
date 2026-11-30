@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "鍛鉄シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 48,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "attack": 45,
+    "crit": 7
+  },
+  "durability": 750,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:forged_ingot",
+      "count": 1
+    },
+    {
+      "item": "amemaru:hammer_pin",
+      "count": 1
+    }
+  ],
+  "description": "鍛鉄の腕の弓。握りの上と下で銅の歯車がゆっくり回り、腕の先の滑車を通る弦が金色に光る。"
+}

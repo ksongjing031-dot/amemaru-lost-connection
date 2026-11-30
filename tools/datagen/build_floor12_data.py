@@ -193,9 +193,10 @@ ENEMIES["forge_hound_carrier"] = enemy(
 
 
 def forgeheart_rare():
-    # ボスのレア（Phase 0-A 20章の12階のボスのレア「炉心の槌剣（両手剣：連携の追撃+10%）」4%）は、12階の装備と一緒に足す（次のPR）。
-    # ここでは、炉心のかけら（かならず）と結晶果だけ
-    return [{"item": "amemaru:forge_heart_shard", "chance": 100, "count": 2, "pity": False},
+    # ボスのレア「炉心の槌剣」（Phase 0-A 20章の12階のボスのレア「炉心の槌剣（両手剣：連携の追撃+10%）」4%。出ないと少しずつ
+    # 出やすくなる）。品の定義は tools/datagen/build_gear_forged_iron.py（12階の装備と一緒に。12月1日）
+    return [{"item": "amemaru:core_hammer_sword", "chance": 4, "rarity": "epic"},
+            {"item": "amemaru:forge_heart_shard", "chance": 100, "count": 2, "pity": False},
             {"item": "amemaru:crystal_fruit_crimson", "chance": 20, "pity": False},
             {"item": "amemaru:crystal_fruit_amber", "chance": 20, "pity": False},
             {"item": "amemaru:crystal_fruit_azure", "chance": 15, "pity": False}]

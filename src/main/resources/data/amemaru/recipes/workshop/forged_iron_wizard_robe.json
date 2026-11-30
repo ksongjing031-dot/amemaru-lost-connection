@@ -1,0 +1,31 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 6,
+  "mastery_exp": 38,
+  "ingredients": [
+    {
+      "item": "amemaru:coolant_gel",
+      "count": 5
+    },
+    {
+      "item": "amemaru:spark_ember",
+      "count": 1
+    },
+    {
+      "item": "amemaru:forged_ingot",
+      "count": 1
+    },
+    {
+      "item": "amemaru:forge_heart_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:forged_iron_wizard_robe"
+  }
+}

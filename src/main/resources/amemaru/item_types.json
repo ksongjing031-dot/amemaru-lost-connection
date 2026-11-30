@@ -452,6 +452,46 @@
       "id": "core_fire_daggers",
       "kind": "daggers",
       "model": "geckolib"
+    },
+    {
+      "id": "forged_iron_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "forged_iron_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "forged_iron_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "forged_iron_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "forged_iron_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "forged_iron_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "forged_iron_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
+    },
+    {
+      "id": "core_hammer_sword",
+      "kind": "greatsword",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -493,6 +533,9 @@
     },
     {
       "id": "scorch_steel_shield"
+    },
+    {
+      "id": "forged_iron_shield"
     }
   ],
   "armor": [
@@ -1151,6 +1194,60 @@
         "chest": "scorch_steel_monk_gi",
         "legs": "scorch_steel_monk_hakama",
         "feet": "scorch_steel_monk_sandals"
+      }
+    },
+    {
+      "series": "forged_iron_knight",
+      "pieces": {
+        "head": "forged_iron_knight_helm",
+        "chest": "forged_iron_knight_cuirass",
+        "legs": "forged_iron_knight_greaves",
+        "feet": "forged_iron_knight_sabatons"
+      }
+    },
+    {
+      "series": "forged_iron_wizard",
+      "pieces": {
+        "head": "forged_iron_wizard_hat",
+        "chest": "forged_iron_wizard_robe",
+        "legs": "forged_iron_wizard_legwear",
+        "feet": "forged_iron_wizard_shoes"
+      }
+    },
+    {
+      "series": "forged_iron_healer",
+      "pieces": {
+        "head": "forged_iron_healer_hood",
+        "chest": "forged_iron_healer_robe",
+        "legs": "forged_iron_healer_legwear",
+        "feet": "forged_iron_healer_shoes"
+      }
+    },
+    {
+      "series": "forged_iron_archer",
+      "pieces": {
+        "head": "forged_iron_archer_cap",
+        "chest": "forged_iron_archer_jerkin",
+        "legs": "forged_iron_archer_leggings",
+        "feet": "forged_iron_archer_boots"
+      }
+    },
+    {
+      "series": "forged_iron_rogue",
+      "pieces": {
+        "head": "forged_iron_rogue_mask",
+        "chest": "forged_iron_rogue_garb",
+        "legs": "forged_iron_rogue_leggings",
+        "feet": "forged_iron_rogue_tabi"
+      }
+    },
+    {
+      "series": "forged_iron_monk",
+      "pieces": {
+        "head": "forged_iron_monk_headband",
+        "chest": "forged_iron_monk_gi",
+        "legs": "forged_iron_monk_hakama",
+        "feet": "forged_iron_monk_sandals"
       }
     }
   ],

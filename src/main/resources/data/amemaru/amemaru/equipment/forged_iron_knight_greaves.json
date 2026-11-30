@@ -1,0 +1,23 @@
+{
+  "slot": "legs",
+  "generation": 3,
+  "series": "鍛鉄シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 48,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 12,
+    "hp": 60
+  },
+  "durability": 760,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:forged_ingot",
+      "count": 1
+    }
+  ],
+  "description": "膝に銅の当ての、鍛鉄の脚甲。"
+}

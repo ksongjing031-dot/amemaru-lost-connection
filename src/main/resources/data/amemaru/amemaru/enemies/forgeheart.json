@@ -141,6 +141,11 @@
     "pity": true,
     "rare": [
       {
+        "item": "amemaru:core_hammer_sword",
+        "chance": 4,
+        "rarity": "epic"
+      },
+      {
         "item": "amemaru:forge_heart_shard",
         "chance": 100,
         "count": 2,
