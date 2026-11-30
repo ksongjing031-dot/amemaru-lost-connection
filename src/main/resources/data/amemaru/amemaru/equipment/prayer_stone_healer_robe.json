@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 1,
+  "series": "祈り石シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 5,
+    "mp": 35,
+    "hp": 17,
+    "heal_power": 2
+  },
+  "durability": 370,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 2
+    }
+  ],
+  "description": "白い聖歌衣に、聖獣の金のたてがみで縁どった肩掛け。すそに藤色の鈴が三つ下がる。"
+}

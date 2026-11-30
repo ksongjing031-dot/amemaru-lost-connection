@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 1,
+  "series": "祈り石シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "attack": 21,
+    "hp": 35
+  },
+  "durability": 520,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:statue_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:song_crystal",
+      "count": 1
+    }
+  ],
+  "description": "たてがみの布を巻いた拳に、祈り石の板を重ねた籠手。甲に、歌声の結晶がひとつ。"
+}

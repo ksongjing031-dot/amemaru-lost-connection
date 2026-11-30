@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 1,
+  "series": "祈り石シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "attack": 21,
+    "crit": 3
+  },
+  "durability": 520,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:statue_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:song_crystal",
+      "count": 1
+    }
+  ],
+  "description": "藤色の結晶をふちに埋めた、白い石の双短剣。鍔は小さな鈴の形。"
+}

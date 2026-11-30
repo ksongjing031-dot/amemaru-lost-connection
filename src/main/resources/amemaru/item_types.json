@@ -235,6 +235,34 @@
     {
       "id": "queen_gauntlets",
       "kind": "fist"
+    },
+    {
+      "id": "prayer_stone_sword",
+      "kind": "sword"
+    },
+    {
+      "id": "prayer_stone_greatsword",
+      "kind": "greatsword"
+    },
+    {
+      "id": "prayer_stone_staff",
+      "kind": "staff"
+    },
+    {
+      "id": "prayer_stone_bell_staff",
+      "kind": "bell_staff"
+    },
+    {
+      "id": "prayer_stone_bow",
+      "kind": "bow"
+    },
+    {
+      "id": "prayer_stone_daggers",
+      "kind": "daggers"
+    },
+    {
+      "id": "prayer_stone_gauntlets",
+      "kind": "fist"
     }
   ],
   "shields": [
@@ -255,6 +283,9 @@
     },
     {
       "id": "royal_oath_shield"
+    },
+    {
+      "id": "prayer_stone_shield"
     }
   ],
   "armor": [
@@ -535,6 +566,60 @@
         "chest": "grassland_vest",
         "legs": "grassland_leggings",
         "feet": "grassland_shoes"
+      }
+    },
+    {
+      "series": "prayer_stone_knight",
+      "pieces": {
+        "head": "prayer_stone_knight_helm",
+        "chest": "prayer_stone_knight_cuirass",
+        "legs": "prayer_stone_knight_greaves",
+        "feet": "prayer_stone_knight_sabatons"
+      }
+    },
+    {
+      "series": "prayer_stone_wizard",
+      "pieces": {
+        "head": "prayer_stone_wizard_hat",
+        "chest": "prayer_stone_wizard_robe",
+        "legs": "prayer_stone_wizard_legwear",
+        "feet": "prayer_stone_wizard_shoes"
+      }
+    },
+    {
+      "series": "prayer_stone_healer",
+      "pieces": {
+        "head": "prayer_stone_healer_hood",
+        "chest": "prayer_stone_healer_robe",
+        "legs": "prayer_stone_healer_legwear",
+        "feet": "prayer_stone_healer_shoes"
+      }
+    },
+    {
+      "series": "prayer_stone_archer",
+      "pieces": {
+        "head": "prayer_stone_archer_cap",
+        "chest": "prayer_stone_archer_jerkin",
+        "legs": "prayer_stone_archer_leggings",
+        "feet": "prayer_stone_archer_boots"
+      }
+    },
+    {
+      "series": "prayer_stone_rogue",
+      "pieces": {
+        "head": "prayer_stone_rogue_mask",
+        "chest": "prayer_stone_rogue_garb",
+        "legs": "prayer_stone_rogue_leggings",
+        "feet": "prayer_stone_rogue_tabi"
+      }
+    },
+    {
+      "series": "prayer_stone_monk",
+      "pieces": {
+        "head": "prayer_stone_monk_headband",
+        "chest": "prayer_stone_monk_gi",
+        "legs": "prayer_stone_monk_hakama",
+        "feet": "prayer_stone_monk_sandals"
       }
     }
   ],

@@ -1,0 +1,27 @@
+{
+  "slot": "offhand",
+  "generation": 1,
+  "series": "祈り石シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 8,
+    "hp": 29
+  },
+  "durability": 600,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:statue_shard",
+      "count": 2
+    },
+    {
+      "item": "amemaru:song_crystal",
+      "count": 1
+    }
+  ],
+  "description": "上が丸い、神殿の扉の形の盾。金のふちと、まん中のアーチの窓に藤色の結晶。すそに手をつなぐ人の列。"
+}

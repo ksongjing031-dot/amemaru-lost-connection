@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 1,
+  "series": "祈り石シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 2,
+    "hp": 12,
+    "speed": 2
+  },
+  "durability": 300,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 1
+    }
+  ],
+  "description": "祈り石の底の草鞋。"
+}
