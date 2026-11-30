@@ -1,12 +1,12 @@
 {
-  "_comment": "13日目（day_min 13）に、13階の記録を3つ読んだ人（ch3/read_sync_plan・read_admin_log・read_ring_memo）がエルネストと話す。記録を解読し、全域同期計画に「実に、実に興味深い！」……そして青ざめる（0-A 8章のエルネスト「13〜14日目 大断絶の真相に青ざめる」）。大断絶とのつながりは日付が近いことに気づくだけ（13日目は△。はっきりするのは14日目）。NULLは誕生と本来の役割だけ（過去は16〜17日目）。クエスト city_records の報告。物語フラグ ch3/ernesto_pale。台詞は【補完】",
+  "_comment": "13日目（day_min 13）に、13階の記録を3つ読んだ人（ch3/sync_plan・read_admin_log・read_ring_memo）がエルネストと話す。記録を解読し、全域同期計画に「実に、実に興味深い！」……そして青ざめる（0-A 8章のエルネスト「13〜14日目 大断絶の真相に青ざめる」）。大断絶とのつながりは日付が近いことに気づくだけ（13日目は△。はっきりするのは14日目）。NULLは誕生と本来の役割だけ（過去は16〜17日目）。クエスト city_records の報告。物語フラグ ch3/ernesto_pale。台詞は【補完】",
   "npc": "amemaru:ernesto",
   "priority": 46,
   "conditions": {
     "opening": 2,
     "day_min": 13,
     "flags_all": [
-      "amemaru:ch3/read_sync_plan",
+      "amemaru:ch3/sync_plan",
       "amemaru:ch3/read_admin_log",
       "amemaru:ch3/read_ring_memo"
     ],

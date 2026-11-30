@@ -1,5 +1,5 @@
 {
-  "_comment": "「全域同期計画・概要書」を再構成したとき（台のそばの人。一人一度。ArchiveService が物語の場所 archive_plan として流す）。Phase 0-A 9章の13階の古代記録（全員の心を完全につなげる計画＝過ち3）。13日目は、大断絶とのつながりを「におわせる」だけ。本人の物語フラグ ch3/read_sync_plan と、クエスト city_records。台詞は【補完】",
+  "_comment": "「全域同期計画・概要書」を再構成したとき（台のそばの人。一人一度。ArchiveService が物語の場所 archive_plan として流す）。Phase 0-A 9章の13階の古代記録（全員の心を完全につなげる計画＝過ち3）。13日目は、大断絶とのつながりを「におわせる」だけ。本人の物語フラグ ch3/sync_plan（0-A 11章の物語フラグの案）と、クエスト city_records。台詞は【補完】",
   "title": "全域同期計画",
   "trigger": {
     "type": "amemaru:floor_zone",
@@ -11,7 +11,7 @@
   "replayable": true,
   "conditions": {
     "flags_none": [
-      "amemaru:ch3/read_sync_plan"
+      "amemaru:ch3/sync_plan"
     ]
   },
   "steps": [
@@ -34,7 +34,7 @@
     {
       "type": "amemaru:set_flags",
       "add": [
-        "amemaru:ch3/read_sync_plan"
+        "amemaru:ch3/sync_plan"
       ]
     },
     {

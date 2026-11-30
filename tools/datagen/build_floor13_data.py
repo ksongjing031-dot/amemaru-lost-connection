@@ -291,7 +291,8 @@ def choice_tools():
 
 # ================================================================ 物語（13日目）
 
-READ_PLAN = "amemaru:ch3/read_sync_plan"
+# Phase 0-A 11章の「物語フラグの案」の sync_plan（13階の計画書を読む）
+READ_PLAN = "amemaru:ch3/sync_plan"
 READ_ADMIN = "amemaru:ch3/read_admin_log"
 READ_RING = "amemaru:ch3/read_ring_memo"
 ERNESTO_SEEN = "amemaru:story/ernesto_sync_plan_seen"
@@ -383,7 +384,7 @@ def story():
         ("plan", "全域同期計画", READ_PLAN,
          "「全域同期計画・概要書」を再構成したとき（台のそばの人。一人一度。ArchiveService が物語の場所 archive_plan として流す）。"
          "Phase 0-A 9章の13階の古代記録（全員の心を完全につなげる計画＝過ち3）。13日目は、大断絶とのつながりを「におわせる」だけ。"
-         "本人の物語フラグ ch3/read_sync_plan と、クエスト city_records。台詞は【補完】",
+         "本人の物語フラグ ch3/sync_plan（0-A 11章の物語フラグの案）と、クエスト city_records。台詞は【補完】",
          ["再構成台の光が、静かにおさまった。頁の終わりに、計画書の日付が刻まれている。",
           "古い暦の日付だ。……どこかで聞いた年のような気がする。",
           "全員の心を、ひとつに。この計画は、どうなったのだろう。街のエルネストに、見せに行こう。"]),
@@ -435,7 +436,7 @@ def story():
 def dialogues():
     out = OrderedDict()
     out[("ernesto", "sync_plan")] = OrderedDict([
-        ("_comment", "13日目（day_min 13）に、13階の記録を3つ読んだ人（ch3/read_sync_plan・read_admin_log・read_ring_memo）がエルネストと"
+        ("_comment", "13日目（day_min 13）に、13階の記録を3つ読んだ人（ch3/sync_plan・read_admin_log・read_ring_memo）がエルネストと"
                      "話す。記録を解読し、全域同期計画に「実に、実に興味深い！」……そして青ざめる（0-A 8章のエルネスト「13〜14日目 大断絶の"
                      "真相に青ざめる」）。大断絶とのつながりは日付が近いことに気づくだけ（13日目は△。はっきりするのは14日目）。NULLは誕生と"
                      "本来の役割だけ（過去は16〜17日目）。クエスト city_records の報告。物語フラグ ch3/ernesto_pale。台詞は【補完】"),
