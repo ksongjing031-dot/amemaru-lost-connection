@@ -332,6 +332,8 @@ public final class SkillService {
             return 0;
         }
         seconds *= PassiveService.castMultiplier(data);
+        // 11月30日（魔法の詠唱の設計 B-4）：魔力集中の間は、詠唱が短くなる
+        seconds *= 1.0 - data.getBuffs().quickChant(now) / 100.0;
         if (data.getBuffs().supported(now)) {
             seconds *= skill.castSupportMultiplier();
         }
@@ -373,6 +375,90 @@ public final class SkillService {
         if (notify) {
             player.displayClientMessage(Component.translatable(Failure.CANCELLED.key()).withStyle(ChatFormatting.GRAY), true);
         }
+    }
+
+    // ---------------------------------------------------------------- 11月30日：詠唱が途切れる（魔法の詠唱の設計 B-4）【提案】
+
+    /** ボスの「強い一撃」とみなす技の倍率（敵の定義の power。ふつうの攻撃は1前後。強攻撃・吹き飛ばし・打ち上げは1.3から）。 */
+    public static final double STRONG_HIT_POWER = 1.3;
+    /** 途切れた詠唱で使う MP の割合（終えたときに払う MP の半分。残りの半分は戻ったことになる）。 */
+    public static final double INTERRUPT_MP_SHARE = 0.5;
+    /** 途切れたあとの、次までの間（ふつうの間に対する割合。1秒より短くしない）。 */
+    public static final double INTERRUPT_COOLDOWN_SHARE = 0.3;
+    /** ひとりで戦っているとみなす、まわりに仲間のいない距離。 */
+    private static final double ALONE_RANGE = 32.0;
+
+    /** ボスの強い一撃を受けた（{@code EnemyCombat.strike} から）。途切れる詠唱の途中なら、守られていない限り途切れる。途切れたら true。 */
+    public static boolean onStrongHit(ServerPlayer player) {
+        PlayerData data = jp.amemaru.lostconnection.player.PlayerDataCapability.get(player).orElse(null);
+        return data != null && interruptCast(player, data, player.level().getGameTime());
+    }
+
+    /**
+     * 途切れる詠唱（長い詠唱・奥義。定義の {@code interruptible}）を途切れさせる。盾結び・誓いの円陣・障壁（光の帳・祝福の盾）に
+     * 守られている間は途切れない。途切れると、MP の半分を使い（半分は戻る）、次までの間は短くなる（ひとりで戦っているときは、
+     * すぐに唱え直せる）。途切れたら true。
+     */
+    public static boolean interruptCast(ServerPlayer player, PlayerData data, long now) {
+        CastState casting = data.getCasting();
+        if (casting == null || casting.charging()) {
+            return false;
+        }
+        SkillDef skill = SkillRegistry.get().skill(casting.skill());
+        if (skill == null || !skill.interruptible()) {
+            return false;
+        }
+        if (castProtected(data, now)) {
+            player.displayClientMessage(Component.translatable("message.amemaru.skill.cast_guarded").withStyle(ChatFormatting.AQUA), true);
+            return false;
+        }
+        cancelCast(player, data, false);
+        data.setMp(Math.max(0.0, data.getMp() - skill.mpCost(casting.rank()) * INTERRUPT_MP_SHARE));
+        int ticks = interruptCooldownTicks(data, skill, casting.rank(), now, fightingAlone(player));
+        if (ticks > 0) {
+            // 詠唱の途中ではクールダウンは始まっていない（放ったときに始まる）ので、短い間だけをつける。ひとりなら何もつけない
+            data.setCooldown(skill.id(), new SkillCooldown(now + ticks, ticks));
+        }
+        data.markDirty(PlayerData.SYNC_VITALS);
+        player.displayClientMessage((ticks > 0
+                ? Component.translatable("message.amemaru.skill.cast_interrupted", String.format(java.util.Locale.ROOT, "%.1f", ticks / 20.0))
+                : Component.translatable("message.amemaru.skill.cast_interrupted_solo")).withStyle(ChatFormatting.RED), true);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.GLASS_BREAK,
+                SoundSource.PLAYERS, 0.9F, 1.5F);
+        return true;
+    }
+
+    /** 自動テスト：詠唱を、すぐに終わらせて放つ（テストの仮のプレイヤーは毎 tick の処理が動かないため）。 */
+    public static void testFinishCast(ServerPlayer player, PlayerData data) {
+        CastState casting = data.getCasting();
+        if (casting != null && !casting.charging()) {
+            finishCast(player, data, casting, player.level().getGameTime());
+        }
+    }
+
+    /** 途切れたあとの、次までの間（tick）。ひとりで戦っているときは0（すぐに唱え直せる）。 */
+    public static int interruptCooldownTicks(PlayerData data, SkillDef skill, int rank, long now, boolean alone) {
+        if (alone) {
+            return 0;
+        }
+        int full = cooldownTicks(data, skill, rank, now);
+        return full <= 0 ? 0 : Math.max(20, (int) Math.round(full * INTERRUPT_COOLDOWN_SHARE));
+    }
+
+    /** 詠唱が守られているか（ナイトの盾結び・誓いの円陣の中・障壁＝ヒーラーの祝福の盾・ウィザードの光の帳）。 */
+    public static boolean castProtected(PlayerData data, long now) {
+        BuffState buffs = data.getBuffs();
+        return buffs.bonded(now) || buffs.warded(now) || buffs.barrier(now);
+    }
+
+    /** ひとりで戦っているか（まわり {@link #ALONE_RANGE} ブロックに、ほかのプレイヤーがいない）。 */
+    public static boolean fightingAlone(ServerPlayer player) {
+        for (ServerPlayer other : player.serverLevel().players()) {
+            if (other != player && other.isAlive() && !other.isSpectator() && other.distanceToSqr(player) < ALONE_RANGE * ALONE_RANGE) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** 詠唱が終わったら、もう一度確かめてから放つ。 */
@@ -518,6 +604,10 @@ public final class SkillService {
         }
         if (skill.cast(rank) > 0 || skill.isCharged()) {
             conditions.add("cast");
+        }
+        // 11月30日：長い詠唱（1.5秒から。奥義も）か溜めの技（ウィザードの覚醒「大魔導」）
+        if (skill.cast(rank) + 1.0E-6 >= SkillDef.LONG_CAST_SECONDS || skill.isCharged()) {
+            conditions.add("long_cast");
         }
         if (ctx.fullCharge) {
             conditions.add("charge_full");

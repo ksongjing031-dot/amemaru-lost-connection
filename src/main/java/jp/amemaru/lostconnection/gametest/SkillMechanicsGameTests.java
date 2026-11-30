@@ -479,12 +479,15 @@ public final class SkillMechanicsGameTests {
             double before = TargetVitals.hp(target);
             SkillService.Result result = SkillService.tryUse(player, data, slot, -1, null);
             check(helper, result.ok(), "星爆を使えません：" + result.failure());
+            // 11月30日（魔法の詠唱の設計 B-4）：星爆は短い詠唱（0.5秒）。テストでは、詠唱をすぐに終わらせて放つ
+            check(helper, data.getCasting() != null, "星爆の短い詠唱が始まりません");
+            SkillService.testFinishCast(player, data);
             check(helper, StatusService.brands(target) == 0, "星痕が消えていません");
-            double expected = data.getStats().get(StatType.MAGIC) * (0.8 + 0.6 * 5)
+            double expected = data.getStats().get(StatType.MAGIC) * (0.9 + 0.68 * 5)
                     * DamageCalculator.mitigation(TargetVitals.defense(target));
             double dealt = before - TargetVitals.hp(target);
             check(helper, dealt >= expected * 0.9 && dealt <= expected * 3.2,
-                    "星爆（星痕5つ）のダメージが、魔力×3.8倍になっていません：" + dealt + "（" + expected + "）");
+                    "星爆（星痕5つ）のダメージが、魔力×4.3倍になっていません：" + dealt + "（" + expected + "）");
         } finally {
             target.discard();
         }

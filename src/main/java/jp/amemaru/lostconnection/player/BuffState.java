@@ -84,6 +84,9 @@ public final class BuffState {
     /** 気炎など：与えるダメージ+%（11月24日）。 */
     public long powerUpUntil;
     public double powerUp;
+    /** 魔力集中：詠唱が短くなる（%。11月30日）。 */
+    public long quickChantUntil;
+    public double quickChant;
     /** 影走り：敵の攻撃をすり抜ける。 */
     public long evadeUntil;
     /** 天地流転：【極】の技を使っても連撃が消えない。 */
@@ -190,6 +193,11 @@ public final class BuffState {
         return now < powerUpUntil ? powerUp : 0.0;
     }
 
+    /** 詠唱が短くなる割合（%。魔力集中。11月30日）。 */
+    public double quickChant(long now) {
+        return now < quickChantUntil ? quickChant : 0.0;
+    }
+
     public double bowDance(long now) {
         return now < bowDanceUntil ? bowDance : 0.0;
     }
@@ -254,6 +262,8 @@ public final class BuffState {
         bowDance = 0;
         powerUpUntil = 0;
         powerUp = 0;
+        quickChantUntil = 0;
+        quickChant = 0;
         evadeUntil = 0;
         endlessFlowUntil = 0;
         regenUntil = 0;

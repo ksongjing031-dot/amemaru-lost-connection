@@ -26,6 +26,7 @@
   },
   "cooldown": 12,
   "cast": 0.8,
+  "cast_lock": 0,
   "link": "finisher",
   "delivery": {
     "type": "projectile",

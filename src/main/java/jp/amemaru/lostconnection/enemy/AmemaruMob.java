@@ -1024,6 +1024,14 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         controllers.add(action);
     }
 
+    /**
+     * 11月30日（魔法の詠唱の設計 B-4）：隙にいるか（凍結・よろめきのほか、ボスの攻めどき。{@code SkillExecutor#inOpening}）。
+     * ふつうの敵は、凍結・よろめきだけ。
+     */
+    public boolean inOpening() {
+        return false;
+    }
+
     /** 技が当たったとき（Phase 8：根が絡む・毒など、技ごとの追加の効き目。ふつうは何もしない）。 */
     public void onSkillHit(String skill, ServerPlayer player) {
     }

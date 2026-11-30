@@ -864,6 +864,20 @@ define("wizard_absolute_zero", 20,
        left_leg=[(0, ZERO), (7, [35, 0, -8]), (15, [35, 0, -8], "easeInOutSine"), (20, ZERO)])
 
 
+# ================================================================ 11月30日（魔法の詠唱の設計 B-4）：詠唱の構え
+# 短い詠唱（氷柱・雷鎖・雷霆・星爆）：杖を胸の前に立て、左手を添える。歩きながら唱えるので、脚はふだんのまま。くり返し
+define("wizard_chant_short", 12, loop=True,
+       right_arm=[(0, [-70, -10, 0], "easeInOutSine"), (6, [-78, -12, 0], "easeInOutSine"), (12, [-70, -10, 0])],
+       left_arm=[(0, [-60, 30, 0], "easeInOutSine"), (6, [-66, 34, 0], "easeInOutSine"), (12, [-60, 30, 0])])
+
+# 長い詠唱（吹雪・光槍・絶対零度）：足を開いて止まり、杖を高く掲げ、左手を前へ開く。くり返し
+define("wizard_chant_long", 20, loop=True,
+       right_arm=[(0, [-150, 0, -12], "easeInOutSine"), (10, [-158, 0, -8], "easeInOutSine"), (20, [-150, 0, -12])],
+       left_arm=[(0, [-85, 0, -25], "easeInOutSine"), (10, [-92, 0, -20], "easeInOutSine"), (20, [-85, 0, -25])],
+       body=[(0, [-4, 0, 0], "easeInOutSine"), (10, [-6, 0, 0], "easeInOutSine"), (20, [-4, 0, 0])],
+       right_leg=[(0, [0, 0, 6]), (20, [0, 0, 6])],
+       left_leg=[(0, [0, 0, -6]), (20, [0, 0, -6])])
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for name, data in ANIMS.items():

@@ -45,11 +45,30 @@ public final class SkillDescriber {
             if (skill.cast(rank) > 0 && skill.castSupportMultiplier() < 1.0) {
                 lines.add("味方の支援を受けていると、詠唱が" + percent(1.0 - skill.castSupportMultiplier()) + "短くなる");
             }
+            describeCastKind(skill, rank, lines);
             describeLock(skill, job, rank, lines);
         } else if (skill.passive() != null) {
             describePassive(skill.passive(), rank, gaugeName, lines);
         }
         return lines;
+    }
+
+    /** 11月30日（魔法の詠唱の設計 B-4）：詠唱の種類・途切れる決まり・隙の敵に大きく当たる。 */
+    private static void describeCastKind(SkillDef skill, int rank, List<String> lines) {
+        switch (skill.castKind(rank)) {
+            case SHORT -> lines.add("短い詠唱（" + num(skill.cast(rank)) + "秒）：足が半分の速さで歩ける。打たれても途切れない");
+            case LONG -> lines.add("長い詠唱（" + num(skill.cast(rank)) + "秒）：止まって唱える");
+            case ULTIMATE -> lines.add("奥義の詠唱（" + num(skill.cast(rank)) + "秒）：止まって唱える");
+            default -> {
+            }
+        }
+        if (skill.interruptible()) {
+            lines.add("ボスの強い一撃（強攻撃・吹き飛ばし・打ち上げ）で途切れる（MPは半分だけ使い、次までの間は短い。ひとりならすぐ唱え直せる）。"
+                    + "盾結び・誓いの円陣・光の帳・祝福の盾に守られていれば途切れない");
+        }
+        if (skill.openingMultiplier() > 1.0) {
+            lines.add("隙（崩れ・凍結・よろめき）の敵には、ダメージ×" + num(skill.openingMultiplier()));
+        }
     }
 
     /** 遠距離職の攻撃のあとの硬直（11月26日。職業の attack_lock）。 */
@@ -58,8 +77,9 @@ public final class SkillDescriber {
         if (!AttackLockService.applies(lock, skill)) {
             return;
         }
-        if (skill.cast(rank) > 0 && lock.chantLevel() > 0) {
-            lines.add("詠唱の間も、" + legs(lock.chantLevel()));
+        int chant = AttackLockService.chantLevel(lock, skill, false);
+        if (skill.cast(rank) > 0 && chant > 0) {
+            lines.add("詠唱の間も、" + legs(chant));
         }
         if (skill.isCharged() && lock.chargeLevel() > 0) {
             lines.add("溜めている間も、" + legs(lock.chargeLevel()));
@@ -346,6 +366,7 @@ public final class SkillDescriber {
             case SHADOW_CLONE -> lines.add(prefix + num(duration) + "秒、スキルが当たるたびに、影がもう一度斬る（ダメージの" + num(value) + "%）");
             case VENOM -> lines.add(prefix + num(duration) + "秒、攻撃が当たるたびに毒が1つ重なる（毎秒、攻撃の" + percent(value) + "）");
             case POWER_UP -> lines.add(prefix + num(duration) + "秒、与えるダメージ+" + num(value) + "%");
+            case QUICK_CHANT -> lines.add(prefix + num(duration) + "秒、詠唱が" + num(value) + "%短くなる");
             case BOW_DANCE -> lines.add(prefix + num(duration) + "秒、足・矢のダメージ+" + num(value) + "%、クールダウンが" + num(value) + "%早く戻る");
             case EVADE -> lines.add(prefix + num(duration) + "秒、敵の攻撃をすり抜ける");
             case ENDLESS_FLOW -> lines.add(prefix + num(duration) + "秒、【極】の技を使っても連撃が消えない");

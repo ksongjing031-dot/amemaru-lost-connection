@@ -62,5 +62,7 @@
   "cast_animation": "wizard_ice_garden_cast",
   "animation": "wizard_ice_garden_release",
   "cast_sound": "amemaru:skill.wizard.ice_garden_cast",
-  "impact_sound": "amemaru:skill.wizard.ice_garden_impact"
+  "impact_sound": "amemaru:skill.wizard.ice_garden_impact",
+  "interruptible": true,
+  "opening_multiplier": 1.5
 }
