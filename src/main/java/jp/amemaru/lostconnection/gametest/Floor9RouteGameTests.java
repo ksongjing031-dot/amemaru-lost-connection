@@ -283,8 +283,8 @@ public final class Floor9RouteGameTests {
         Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
         hound.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
         hound.setVariant(chase.variant());
-        // 巣はテストの場所のすぐ東の空き地に（地面を歩く敵。4階の結晶甲虫と同じ）
-        BlockPos den = BlockPos.containing(at.add(6.0, 0.0, 0.0));
+        // 巣はテストの場所のすぐ東、平らにならされた中に（地面を歩く敵。4階の結晶甲虫と同じ4ブロック先）
+        BlockPos den = BlockPos.containing(at.add(4.0, 0.0, 0.0));
         List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(level, at, Vec3.atCenterOf(den));
         hound.setDen(den, chase.notice());
         level.addFreshEntity(hound);
