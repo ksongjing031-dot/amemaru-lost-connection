@@ -69,6 +69,12 @@ public final class RouteService {
     private static final Set<UUID> RESTING = new HashSet<>();
     /** 草むらに身をひそめている人と、その階の倍率。 */
     private static final Map<UUID, Double> HIDING = new HashMap<>();
+    /** 11月30日（3階「点検路を抜ける」）：時間つきのできごとを走っている人（階:名前・走りだした端）。 */
+    private static final Map<UUID, TimedRun> RUNS = new HashMap<>();
+
+    private record TimedRun(int floor, String id, int from) {
+    }
+
     /** 11月30日（2階「獣道」）：霧が特に濃い所にいる人（入ったときに一度だけ、灯のことを知らせる）。 */
     private static final Set<UUID> IN_THICK_FOG = new HashSet<>();
     /** 2つ目からの石板を読んだ人（ログインの間だけ覚える。近づいたときに一度だけ出す）。 */
@@ -135,6 +141,9 @@ public final class RouteService {
             }
             for (FloorRoute.Chase chase : route.chases()) {
                 tickChase(tower, def, chase, entry.getValue(), day, now);
+            }
+            for (FloorRoute.Timed timed : route.timed()) {
+                tickTimed(def, timed, entry.getValue(), day);
             }
         }
         RESTING.clear();
@@ -274,6 +283,8 @@ public final class RouteService {
         TABLET_SEEN.remove(player);
         RESTING.remove(player);
         HIDING.remove(player);
+        RUNS.remove(player);
+        IN_THICK_FOG.remove(player);
     }
 
     /**
@@ -287,6 +298,79 @@ public final class RouteService {
         IN_THICK_FOG.clear();
         TABLET_SEEN.clear();
         EVENTS.clear();
+        RUNS.clear();
+    }
+
+    // ================================================================ 時間つきのできごと（11月30日。3階から）
+
+    /**
+     * 水門が開いている間に、片方の端の箱に入ると走りだし（残りの秒を知らせる）、もう片方の端の箱に着くとごほうび（人ごとに1日1回）。
+     * 水門が閉じた（水が戻った）ら、走っていた人はしくじり（水門が、通路の中の人を外へ押し戻す。{@code FloodgateService#close}）。
+     * 自動テストからも呼ぶ。
+     */
+    public static void tickTimed(FloorDef def, FloorRoute.Timed timed, List<ServerPlayer> players, int day) {
+        net.minecraft.server.MinecraftServer server = players.isEmpty() ? null : players.get(0).server;
+        if (server == null) {
+            return;
+        }
+        boolean open = jp.amemaru.lostconnection.tower.waterway.FloodgateService.isOpen(server, def.number(), timed.gate());
+        for (ServerPlayer player : players) {
+            if (player.isSpectator()) {
+                continue;
+            }
+            TimedRun run = RUNS.get(player.getUUID());
+            if (run != null && (run.floor() != def.number() || !run.id().equals(timed.id()))) {
+                continue;
+            }
+            if (!open) {
+                if (run != null) {
+                    RUNS.remove(player.getUUID());
+                    player.displayClientMessage(chaseText(timed.failed(), "message.amemaru.route.timed_failed", timed.name())
+                            .withStyle(ChatFormatting.GRAY), true);
+                }
+                continue;
+            }
+            int at = -1;
+            for (int i = 0; i < timed.ends().size(); i++) {
+                if (FloorFeatures.inside(timed.ends().get(i), player.position(), def.originVec())) {
+                    at = i;
+                }
+            }
+            if (at < 0) {
+                continue;
+            }
+            if (run == null) {
+                RUNS.put(player.getUUID(), new TimedRun(def.number(), timed.id(), at));
+                long left = jp.amemaru.lostconnection.tower.waterway.FloodgateService.closingIn(server, def.number(), timed.gate()) / 20L;
+                net.minecraft.network.chat.MutableComponent text = timed.start().isEmpty()
+                        ? Component.translatable("message.amemaru.route.timed_start", left)
+                        : Component.literal(timed.start().replace("%s", Long.toString(left)));
+                player.displayClientMessage(text.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
+            } else if (run.from() != at) {
+                RUNS.remove(player.getUUID());
+                completeTimed(player, def, timed, day);
+            }
+        }
+    }
+
+    /** 時間つきのできごとを抜けた：ごほうび（人ごとに1日1回）。ごほうびを渡したら true。 */
+    public static boolean completeTimed(ServerPlayer player, FloorDef def, FloorRoute.Timed timed, int day) {
+        if (reward(player, def, timed.id(), day, timed.exp(), timed.items())) {
+            player.displayClientMessage(chaseText(timed.done(), "message.amemaru.route.timed_done", timed.name())
+                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
+            if (player.level() instanceof ServerLevel level) {
+                level.sendParticles(ParticleTypes.SPLASH, player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.6, 0.6, 0.6, 0.2);
+            }
+            AmemaruMod.LOGGER.info("[amemaru] Route event {} completed by {}", timed.id(), player.getGameProfile().getName());
+            return true;
+        }
+        player.displayClientMessage(Component.translatable("message.amemaru.route.timed_again", timed.name()).withStyle(ChatFormatting.GRAY), true);
+        return false;
+    }
+
+    /** 自動テスト：その人が、時間つきのできごとを走っているか。 */
+    public static boolean timedRunning(ServerPlayer player) {
+        return RUNS.containsKey(player.getUUID());
     }
 
     // ================================================================ 救助のできごと
@@ -623,6 +707,12 @@ public final class RouteService {
             Entity entity = state == null || state.entity == null ? null : level.getEntity(state.entity);
             lines.add(chase.id() + " " + FloorRoute.spotFor(chase, day, def.number()).toShortString()
                     + (entity != null && entity.isAlive() ? " 出ている" : " 出ていない"));
+        }
+        // 11月30日：時間つき（水門が開いているか・閉じるまでの秒）
+        for (FloorRoute.Timed timed : route.timed()) {
+            boolean open = jp.amemaru.lostconnection.tower.waterway.FloodgateService.isOpen(level.getServer(), def.number(), timed.gate());
+            long left = jp.amemaru.lostconnection.tower.waterway.FloodgateService.closingIn(level.getServer(), def.number(), timed.gate());
+            lines.add(timed.id() + " " + timed.gate() + (open ? " 開いている（あと" + Math.max(0L, left / 20L) + "秒）" : " 閉じている"));
         }
         for (FloorDef.SpawnZone zone : def.spawns()) {
             if (!zone.daily().isEmpty()) {

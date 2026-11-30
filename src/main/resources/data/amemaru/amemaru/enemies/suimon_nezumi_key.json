@@ -1,0 +1,50 @@
+{
+  "_comment": "鍵をくわえた水門ネズミ（11月30日。ゲーム体験改善の3階の追跡のできごと【提案】）。水門ネズミの見た目を借りる。だれも襲わない（attack 0・aggro_range 0）。人が気づく距離に入ると、東の水車の間の北の壁の巣穴へ走って逃げ、ときどき止まって鍵をくわえ直す。巣穴に着く前に倒すと、ごほうび。数値は【補完】。",
+  "name": "鍵をくわえた水門ネズミ",
+  "model": "amemaru:suimon_nezumi",
+  "floor": 3,
+  "level": 14,
+  "lost": false,
+  "bestiary": false,
+  "description": "古い水門の鍵の飾りをくわえて走り回る水門ネズミ。光る物を巣穴にため込む癖がある。",
+  "stats": {
+    "hp": 900,
+    "attack": 0,
+    "defense": 4,
+    "move_speed": 0.34,
+    "follow_range": 22,
+    "aggro_range": 0
+  },
+  "exp": 30,
+  "skills": {
+    "bite": {
+      "power": 0.8,
+      "windup": 0.4,
+      "cooldown": 1.2,
+      "range": 1.8,
+      "angle": 90
+    },
+    "charge": {
+      "power": 1.0,
+      "windup": 0.7,
+      "cooldown": 5.0,
+      "range": 6.0,
+      "min_range": 3.0,
+      "speed": 0.6,
+      "width": 1.2,
+      "recover": 0.6
+    }
+  },
+  "behavior": {
+    "scale": 1.15
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/suimon_nezumi",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_amber",
+        "chance": 3.0
+      }
+    ]
+  }
+}

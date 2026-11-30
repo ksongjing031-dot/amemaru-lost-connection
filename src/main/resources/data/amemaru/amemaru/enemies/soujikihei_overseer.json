@@ -1,5 +1,5 @@
 {
-  "_comment": "監督機兵（Phase 8 その2。3階の名のある魔物。西の貯水槽の宝箱の守り手。水路掃除機兵の大きな監督機。数値は【補完】）",
+  "_comment": "監督機兵（Phase 8 その2。3階の名のある魔物。西の貯水槽の宝箱の守り手。水路掃除機兵の大きな監督機。数値は【補完】） 11月30日（ゲーム体験改善の3階「監督機兵で『2人で同時に止める』を予習」【提案】）：behavior.twin_stop。噴射のためが長く（jet.stop_windup 秒）、体の左右の止め弁が光る。左右の両方の側から打つと噴射が止まり、jet.stop_stagger 秒よろめいて、受けるダメージが jet.stop_weak 倍。そばに人がひとりなら片側で止まる。",
   "name": "監督機兵",
   "model": "amemaru:soujikihei",
   "floor": 3,
@@ -29,13 +29,17 @@
       "range": 13.0,
       "min_range": 3.0,
       "width": 2.2,
-      "push": 1.3
+      "push": 1.3,
+      "stop_windup": 2.2,
+      "stop_stagger": 3.0,
+      "stop_weak": 1.25
     }
   },
   "behavior": {
     "front_armor": 0.4,
     "front_angle": 150,
-    "scale": 1.35
+    "scale": 1.35,
+    "twin_stop": 1
   },
   "drops": {
     "loot_table": "amemaru:entities/soujikihei",

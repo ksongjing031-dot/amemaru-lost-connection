@@ -49,7 +49,8 @@ public record SyncStoryS2C(int opening, boolean openingPending, Map<Integer, Int
                 if (features.requires(jp.amemaru.lostconnection.tower.FloorFeatures.SEAL_FLOODGATES)) {
                     // Phase 8 その2：開いた水門（みんなで同じ）
                     for (jp.amemaru.lostconnection.tower.FloorFeatures.Floodgate gate : features.floodgates()) {
-                        if (jp.amemaru.lostconnection.tower.FloorFeatures.DRAIN.equals(gate.id())) {
+                        // 排水のハンドルと、ひとりで回せる水門（11月30日）は、封印の数に入れない
+                        if (!gate.sealed()) {
                             continue;
                         }
                         if (jp.amemaru.lostconnection.tower.waterway.FloodgateService.isOpen(player.server, def.number(), gate.id())) {

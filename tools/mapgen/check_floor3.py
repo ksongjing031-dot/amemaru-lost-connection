@@ -11,6 +11,10 @@
   3. 水門をすべて開けたとき：入口から、すべての宝箱・中継の灯・水門のハンドル・守り手・古代記録の掲示・封印の前まで行ける。
      封印を通れば、ボスの部屋の中から戻りの円まで行ける
   4. ハンドルの前（向いている方の1マス）に立てる
+  5. 11月30日（道中）：管理局の点検路は、水門を開けたときだけ通れ、南のはしから北のはしまで歩いて行ける（歩く長さを出す。
+     45秒のうちに歩いて抜けられる長さか）。点検路の水門を開けると、管理局の金庫が沈み、扉が閉じて入れない。
+     水門を開けていないとき、点検路の両はしのハンドル・金庫の宝箱・水車番の隠し部屋（覚え書きと選ぶ宝箱）・
+     水路番のたき火・大水門の石板・鍵をくわえた水門ネズミの出る所と巣穴へ行ける
 """
 import math
 import os
@@ -23,7 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_floor3 as B  # noqa: E402
 
 # light：見えない灯（11月24日に足した。当たり判定がない）
-PASSABLE = {"water", "spruce_sign", "dark_oak_wall_sign", "light"}
+PASSABLE = {"water", "spruce_sign", "dark_oak_wall_sign", "light", "vine"}
 DIRS = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}
 
 
@@ -41,17 +45,23 @@ def tables(f):
     return solid, wet
 
 
-def state_volume(f, open_gates, seal_open):
-    """水門 open_gates を開けたときの立体（v のコピー）"""
+def state_volume(f, open_gates, seal_open, used=()):
+    """水門 open_gates を開けたときの立体（v のコピー）。used：その日に一度開いて、閉じた水門（ほかの区画を沈めたまま。11月30日）"""
     v = f.v.copy()
     water = f.idx(B.WATER)
     drained = set()
+    flooded = set()
     for g in B_GATES(f):
         if g["id"] in open_gates:
             drained.update(g["drains"])
             for door in g.get("doors", []):
                 x0, y0, z0, x1, y1, z1 = door["box"]
                 v[x0:x1 + 1, y0:y1 + 1, z0:z1 + 1] = 0
+        if g["id"] in open_gates or g["id"] in used:
+            flooded.update(g.get("floods", []))
+            for door in g.get("closes", []):
+                x0, y0, z0, x1, y1, z1 = door["box"]
+                v[x0:x1 + 1, y0:y1 + 1, z0:z1 + 1] = f.idx(B.block(door["block"].split(":", 1)[1]))
     dry = dry_table(f)
     for sec in f.water_sections:
         if sec["id"] in drained:
@@ -60,10 +70,30 @@ def state_volume(f, open_gates, seal_open):
             sub[sub == water] = 0
             # 水を含んだブロック（階段・見えない灯など）は、ゲームと同じく水が抜ける
             v[x0:x1 + 1, low + 1:high + 1, z0:z1 + 1] = dry[sub]
+    # 11月30日：沈めた区画（はじめは乾いている。ゲームと同じく、空気を水にし、水を含める物は水を含ませる）
+    for (sid, x0, z0, x1, z1, low, high) in f.dry_sections:
+        if sid in flooded:
+            sub = v[x0:x1 + 1, low + 1:high + 1, z0:z1 + 1]
+            sub[sub == 0] = water
+            v[x0:x1 + 1, low + 1:high + 1, z0:z1 + 1] = wet_table(f)[sub]
     if seal_open:
         for (x, y, z) in f.seal_cells:
             v[x, y, z] = 0
     return v
+
+
+def wet_table(f):
+    """ブロックの番号 → 水を含んだ番号（waterlogged=false のものだけ変わる）"""
+    n = len(f.states)
+    table = np.arange(n, dtype=f.v.dtype)
+    for i, st in enumerate(list(f.states)):
+        if st is not None and dict(st[1]).get("waterlogged") == "false":
+            props = dict(st[1])
+            props["waterlogged"] = "true"
+            table[i] = f.idx(B.block(st[0], **props))
+    if len(f.states) > n:
+        table = np.concatenate([table, np.arange(n, len(f.states), dtype=f.v.dtype)])
+    return table
 
 
 def dry_table(f):
@@ -161,6 +191,33 @@ class Walker:
         return seen
 
 
+def walk_steps(walker, start, box):
+    """start から箱 box（x0, y0, z0, x1, y1, z1）までの歩数（幅優先。たどり着けなければ None）"""
+    sx, sy, sz = start
+    if not walker.stand[sx, sy, sz]:
+        for dy in range(-2, 3):
+            if walker.stand[sx, sy + dy, sz]:
+                sy += dy
+                break
+    x0, y0, z0, x1, y1, z1 = box
+    dist = {(sx, sy, sz): 0}
+    q = deque([(sx, sy, sz)])
+    st, pa = walker.stand, walker.passable
+    while q:
+        x, y, z = q.popleft()
+        d = dist[(x, y, z)]
+        if x0 <= x <= x1 and z0 <= z <= z1 and y0 - 1 <= y <= y1:
+            return d
+        for (dx, dz) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            for ny in (y, y + 1, y - 1):
+                nx, nz = x + dx, z + dz
+                if st[nx, ny, nz] and (ny <= y or pa[x, y + 2, z]) and (nx, ny, nz) not in dist:
+                    dist[(nx, ny, nz)] = d + 1
+                    q.append((nx, ny, nz))
+                    break
+    return None
+
+
 def near(seen, pos, radius=3.2, dy=3):
     x, y, z = pos
     r = int(math.ceil(radius))
@@ -174,12 +231,19 @@ def main():
     problems = []
     gate_ids = ["first", "deep", "moat"]
     # 1. 水が流れ出さない（水門の組み合わせごと。排水は、ボスの部屋だけ）
-    combos = [(), ("first",), ("first", "deep"), ("first", "deep", "moat"), ("drain",), ("first", "deep", "moat", "drain")]
+    combos = [(), ("first",), ("first", "deep"), ("first", "deep", "moat"), ("drain",), ("first", "deep", "moat", "drain"),
+              ("conduit",), ("first", "deep", "moat", "conduit"), ("first", "deep", "moat", "drain", "conduit")]
     for combo in combos:
         v = state_volume(f, set(combo), seal_open=False)
         leaks = water_leaks(f, v)
         if leaks:
             problems.append("水が流れ出す（開いた水門 %s）：%s" % (combo or "なし", leaks[:8]))
+    # 点検路の水門を一度開けて、閉じたあと（金庫は沈んだまま）
+    for combo in ((), ("first", "deep", "moat")):
+        v = state_volume(f, set(combo), seal_open=False, used={"conduit"})
+        leaks = water_leaks(f, v)
+        if leaks:
+            problems.append("水が流れ出す（点検路の水門を開けて閉じたあと。開いた水門 %s）：%s" % (combo or "なし", leaks[:8]))
     ex, ez = B.ENTRY
     start = (ex, B.UP + 1, ez - 8)
     # 2. 水門を開けていないとき
@@ -190,9 +254,26 @@ def main():
             ("監督機兵", [int(c) for c in data["guardians"][0]["pos"]]), ("ネズミの親分", [int(c) for c in data["guardians"][2]["pos"]]),
             ("古代記録の掲示", data["tablet"]["pos"]), ("中継の灯 広間", data["waypoints"][0]["pos"]),
             ("中継の灯 西の貯水槽", data["waypoints"][1]["pos"]), ("中継の灯 東の水車の間", data["waypoints"][2]["pos"])]
+    # 11月30日：道中
+    route = data["route"]
+    conduit = next(g for g in data["floodgates"] if g["id"] == "conduit")
+    must += [("点検路のハンドル（南）", conduit["valves"][0]), ("点検路のハンドル（北）", conduit["valves"][1]),
+             ("水路番のたき火", route["rest_spots"][0]["pos"]), ("巣穴（鍵をくわえた水門ネズミ）", route["chases"][0]["den"])]
+    for k, t in enumerate(route["tablets"]):
+        must.append(("石板 " + t["title"], t["pos"]))
+    for k, p in enumerate(route["chases"][0]["spots"]):
+        must.append(("鍵をくわえた水門ネズミの出る所 %d" % k, p))
+    for i, c in enumerate(data["chests"]):
+        if c.get("choice") or c["loot"].endswith("floor3_vault"):
+            must.append(("宝箱 %d（%s）" % (i, c.get("choice", "金庫")), c["pos"]))
     for name, pos in must:
         if not near(seen, tuple(pos)):
             problems.append("（水門を開けていないとき）行けない：" + name + " " + str(pos))
+    # 点検路：閉じているとき（水が満ちて、扉が閉じている）は、中に入れない
+    cx0, cz0, cx1, cz1 = B.CONDUIT
+    mid = ((cx0 + cx1) // 2, B.UP + 1, (cz0 + cz1) // 2)
+    if near(seen, mid, radius=1.5, dy=1):
+        problems.append("点検路の水門を開けていないのに、点検路の中に入れる")
     # 白い流れは、大水門の前の回廊（ネズミの巣穴から。堀を泳いで渡る）からも行ける。水門②の扉は、沈んだ区画からの近道
     sunken_seen = seen[B.SUNKEN[0]:B.SUNKEN[2] + 1, B.LOW + 1:B.LOW + 3, B.SUNKEN[1]:B.SUNKEN[3] + 1]
     print("水門を開けていないとき、沈んだ区画の床に立てる所（泳いで行ける水の底）:", int(sunken_seen.sum()))
@@ -238,6 +319,27 @@ def main():
                       ("排水のハンドル（西）", data["floodgates"][3]["valves"][0]), ("排水のハンドル（東）", data["floodgates"][3]["valves"][1])):
         if not near(seen, tuple(pos)):
             problems.append("（封印を通ったとき）行けない：" + name + " " + str(pos))
+    # 5. 点検路を開けたとき：南のはしから北のはしまで、点検路を通って歩ける。金庫は沈んで入れない
+    v = state_volume(f, {"conduit"}, seal_open=False)
+    walker = Walker(f, v)
+    ends = [g for g in route["timed"] if g["gate"] == "conduit"][0]["ends"]
+    south = ends[0]
+    start_c = ((south[0] + south[3]) // 2, B.UP + 1, (south[2] + south[5]) // 2)
+    steps = walk_steps(walker, start_c, ends[1])
+    if steps is None:
+        problems.append("点検路を開けても、南のはしから北のはしまで歩けない")
+    else:
+        print("点検路を開けたとき、南のはしから北のはしまで歩く長さ: %d マス（歩いて約 %.0f 秒・走って約 %.0f 秒。水が戻るまで %d 秒）"
+              % (steps, steps / 4.317, steps / 5.612, conduit["seconds"]))
+        if steps / 4.317 > conduit["seconds"] * 0.85:
+            problems.append("点検路が長すぎる（歩いて %.0f 秒）" % (steps / 4.317))
+    seen_c = walker.reach(start)
+    vault = next(c for c in data["chests"] if c["loot"].endswith("floor3_vault"))
+    if near(seen_c, tuple(vault["pos"]), radius=2.5):
+        problems.append("点検路の水門を開けても、金庫の宝箱へ行ける（沈んでいない）")
+    ex_ = conduit["flood_exit"]
+    if not near(seen_c, tuple(ex_), radius=1.5, dy=1):
+        problems.append("金庫から押し出す所に立てない：" + str(ex_))
     # 4. ハンドルの前に立てる
     w = Walker(f, state_volume(f, set(gate_ids) | {"drain"}, seal_open=True))
     for g in data["floodgates"]:
