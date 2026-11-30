@@ -321,6 +321,22 @@ public final class StoryCommands {
                                         .then(Commands.argument("furnace", StringArgumentType.word())
                                                 .executes(ctx -> forgeFurnace(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"),
                                                         StringArgumentType.getString(ctx, "furnace")))))))
+                // 12月1日（13階）：記録をすべて再構成したことにする・朝に戻す・ひとつの記録の欠片をそろえる（再構成は再構成台で。確かめ用）
+                .then(Commands.literal("archive")
+                        .then(Commands.argument("floor", IntegerArgumentType.integer(1, 99)).suggests(FLOORS)
+                                .then(Commands.literal("solve")
+                                        .executes(ctx -> solveArchive(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"))))
+                                .then(Commands.literal("reset")
+                                        .executes(ctx -> {
+                                            jp.amemaru.lostconnection.tower.archive.ArchiveService.onDayChanged(ctx.getSource().getServer());
+                                            AdminCommands.log(ctx.getSource(), "floor archive reset");
+                                            ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.floor.archive_reset"), true);
+                                            return 1;
+                                        }))
+                                .then(Commands.literal("gather")
+                                        .then(Commands.argument("record", StringArgumentType.word())
+                                                .executes(ctx -> gatherArchive(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"),
+                                                        StringArgumentType.getString(ctx, "record")))))))
                 // 11月30日（11階）：熱を決める（確かめ用）
                 .then(Commands.literal("heat")
                         .then(Commands.argument("targets", EntityArgument.players())
@@ -424,6 +440,33 @@ public final class StoryCommands {
         int[] count = jp.amemaru.lostconnection.tower.forge.ForgeService.count(source.getServer(), def);
         AdminCommands.log(source, "floor forge " + floor + " solve");
         source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.forge_solved", floor, count[0], count[1]), true);
+        return 1;
+    }
+
+    /** 13階の記録を、すべて再構成したことにする（記録庫の大扉が開く。記録の文は流さない）。 */
+    private static int solveArchive(CommandSourceStack source, int floor) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        if (def == null || def.features().archive() == null) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_archive", floor));
+            return 0;
+        }
+        jp.amemaru.lostconnection.tower.archive.ArchiveService.solve(source.getServer(), def);
+        int[] count = jp.amemaru.lostconnection.tower.archive.ArchiveService.count(source.getServer(), def);
+        AdminCommands.log(source, "floor archive " + floor + " solve");
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.archive_solved", floor, count[0], count[1]), true);
+        return 1;
+    }
+
+    /** 13階のひとつの記録の欠片を、すべて拾ったことにする（再構成台で再構成すると、記録の文が流れる）。 */
+    private static int gatherArchive(CommandSourceStack source, int floor, String record) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        if (def == null || def.features().archive() == null
+                || !jp.amemaru.lostconnection.tower.archive.ArchiveService.gather(source.getServer(), def, record)) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_record", record));
+            return 0;
+        }
+        AdminCommands.log(source, "floor archive " + floor + " gather " + record);
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.record_gathered", record), true);
         return 1;
     }
 

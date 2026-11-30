@@ -317,6 +317,11 @@ public final class ModItems {
             new BlockItem(ModBlocks.FORGE_BELLOWS.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> FORGE_ANVIL = ITEMS.register("forge_anvil", () ->
             new BlockItem(ModBlocks.FORGE_ANVIL.get(), new Item.Properties().rarity(Rarity.RARE)));
+    /** 13階の研究都市のブロック（12月1日）。 */
+    public static final RegistryObject<Item> RECORD_FRAGMENT = ITEMS.register("record_fragment", () ->
+            new BlockItem(ModBlocks.RECORD_FRAGMENT.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> RECONSTRUCTION_TERMINAL = ITEMS.register("reconstruction_terminal", () ->
+            new BlockItem(ModBlocks.RECONSTRUCTION_TERMINAL.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> MURAL_PANEL = ITEMS.register("mural_panel", () ->
             new BlockItem(ModBlocks.MURAL_PANEL.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> SOUND_PLATE = ITEMS.register("sound_plate", () ->

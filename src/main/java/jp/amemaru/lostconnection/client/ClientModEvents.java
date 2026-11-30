@@ -124,6 +124,8 @@ public final class ClientModEvents {
         event.registerAboveAll("mine_tracks", ClientMine.TRACKS);
         // 12月1日（12階）：双つの炉の拍（画面の真ん中の下）
         event.registerAboveAll("forge_beat", ClientForge.HUD);
+        // 12月1日（13階）：記録の再構成（記録ごとの欠片の数）
+        event.registerAboveAll("archive_records", ClientArchive.HUD);
     }
 
     @SubscribeEvent

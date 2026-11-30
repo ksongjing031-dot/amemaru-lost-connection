@@ -291,6 +291,18 @@ public final class ModBlocks {
             new jp.amemaru.lostconnection.tower.forge.ForgeBlocks.Anvil(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).sound(SoundType.ANVIL).lightLevel(state -> 5)
                     .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
+    // ---------------------------------------------------------------- 12月1日：13階「崩壊した研究都市」（tower.archive.ArchiveBlocks）
+    /** 記録の欠片（右クリックで拾う。拾われると光が消える）。 */
+    public static final RegistryObject<Block> RECORD_FRAGMENT = BLOCKS.register("record_fragment", () ->
+            new jp.amemaru.lostconnection.tower.archive.ArchiveBlocks.Fragment(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.AMETHYST)
+                    .lightLevel(state -> state.getValue(jp.amemaru.lostconnection.tower.archive.ArchiveBlocks.LIT) ? 10 : 2)
+                    .noOcclusion().noCollission().pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 中央広場の再構成台（欠片がそろった記録を再構成する）。 */
+    public static final RegistryObject<Block> RECONSTRUCTION_TERMINAL = BLOCKS.register("reconstruction_terminal", () ->
+            new jp.amemaru.lostconnection.tower.archive.ArchiveBlocks.Terminal(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).lightLevel(state -> 8)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
     /** 凍った村人の氷像（人の形は、ブロックの実体が描く）。 */
     public static final RegistryObject<Block> VILLAGE_STATUE = BLOCKS.register("village_statue", () ->
             new jp.amemaru.lostconnection.tower.village.VillageBlocks.Statue(BlockBehaviour.Properties.of()
