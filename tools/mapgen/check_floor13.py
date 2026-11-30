@@ -150,7 +150,7 @@ def main():
     expect(seen, "（まだ）大記録庫の注意書き", boss_tablet, want=False)
     expect(seen, "防衛の閲覧台", route["defenses"][0]["altar"])
     for sp in route["defenses"][0]["spawns"]:
-        expect(seen, "防衛の敵の出る所", sp)
+        expect_exact(seen, "防衛の敵の出る所", sp)
     for sp in route["chases"][0]["spots"]:
         expect_exact(seen, "追跡のログゴーストの出る所", sp)
     expect_exact(seen, "追跡の逃げこむ所", route["chases"][0]["den"])
