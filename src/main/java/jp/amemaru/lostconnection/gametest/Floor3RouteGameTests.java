@@ -231,7 +231,9 @@ public final class Floor3RouteGameTests {
         Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
         rat.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
         rat.setVariant(chase.variant());
-        BlockPos den = BlockPos.containing(at.add(16.0, 0.0, 0.0));
+        // 11月30日：巣はテストの場所のすぐ東の空き地に（16ブロック先は、となりのテストの建物の中になることがあり、地面を歩く敵は
+        // 巣への道を作れなかった。巣のブロックがふさがっていると、道の行き先が建物の上になる）
+        BlockPos den = BlockPos.containing(at.add(6.0, 0.0, 0.0));
         // 11月30日：逃げる道の区画を読みこんだままにする（隣の区画へ入ると動かなくなり、テストの置き場所しだいで落ちていた）
         java.util.List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(level, at, Vec3.atCenterOf(den));
         rat.setDen(den, chase.notice());
