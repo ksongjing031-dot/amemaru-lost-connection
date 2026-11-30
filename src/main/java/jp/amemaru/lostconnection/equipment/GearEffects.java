@@ -221,6 +221,24 @@ public final class GearEffects {
     /** 拍の幅を広げる割合の上限（%）。 */
     public static final double FORGE_RHYTHM_CAP = 100.0;
 
+    /**
+     * 12月1日：13階のボス戦で認証鍵を運ぶときの足の重さを減らす割合（0〜1。13階のレアのお守り「統括機の認証札」）。
+     * いくつあっても 100% まで。
+     */
+    public static double keyCarry(ServerPlayer player) {
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (data == null) {
+            return 0.0;
+        }
+        double sum = 0.0;
+        for (SpecialEffect effect : active(player, data)) {
+            if (effect.type() == SpecialEffect.Type.KEY_CARRY) {
+                sum += effect.percent();
+            }
+        }
+        return Math.min(100.0, sum) / 100.0;
+    }
+
     /** 攻撃が当たった後（追加ダメージ・吸収）。 */
     public static void afterHit(ServerPlayer attacker, LivingEntity target, double dealt, boolean skill, DamageSource source) {
         if (procActive || dealt <= 0) {

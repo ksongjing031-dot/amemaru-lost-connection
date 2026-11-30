@@ -1823,6 +1823,42 @@
     {
       "id": "basin_water_charm",
       "slot": "charm"
+    },
+    {
+      "id": "porcelain_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "porcelain_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "lens_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "signal_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "index_card_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "record_clasp",
+      "slot": "clasp",
+      "model": "geckolib"
+    },
+    {
+      "id": "supervisor_pass",
+      "slot": "charm"
+    },
+    {
+      "id": "cage_number_tag",
+      "slot": "charm"
     }
   ],
   "materials": [

@@ -433,8 +433,10 @@ public class Archivist extends AmemaruBoss {
                 }
                 level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 2.4, p.getZ(), 2, 0.1, 0.1, 0.1, 0.0);
                 if (!alone()) {
-                    p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, (int) Math.round(lockSkill().param("carry_slow", 1.0)),
-                            false, false, true));
+                    int amplifier = carrySlowAmplifier(p, (int) Math.round(lockSkill().param("carry_slow", 1.0)));
+                    if (amplifier >= 0) {
+                        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, amplifier, false, false, true));
+                    }
                 }
                 if (p.position().distanceToSqr(console) <= 3.2 * 3.2 && Math.abs(p.getY() - console.y) < 3.0) {
                     insertKey(level, i, p);
@@ -444,6 +446,16 @@ public class Archivist extends AmemaruBoss {
         if (keysOut) {
             level.sendParticles(ParticleTypes.ENCHANT, console.x, console.y + 1.4, console.z, 6, 0.6, 0.6, 0.6, 0.3);
         }
+    }
+
+    /**
+     * 12月1日：認証鍵を運ぶ人にかける鈍足の強さ（-1 なら鈍足なし）。{@code base} は鍵の技の {@code carry_slow}（0 で鈍足Ⅰ）。
+     * 13階のレアのお守り「統括機の認証札」（{@code key_carry}）で、重さの段を減らす（+50% なら鈍足Ⅱ → Ⅰ、100% なら鈍足なし）。
+     */
+    public static int carrySlowAmplifier(ServerPlayer player, int base) {
+        int levels = Math.max(0, base + 1);
+        double cut = jp.amemaru.lostconnection.equipment.GearEffects.keyCarry(player);
+        return (int) Math.round(levels * (1.0 - cut)) - 1;
     }
 
     /** その人が運んでいる鍵の番号（なければ -1）。 */

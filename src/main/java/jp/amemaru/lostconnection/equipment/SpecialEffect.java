@@ -45,6 +45,8 @@ import java.util.Locale;
  *   <li>{@code record_sight}：まだ読んでいない古代記録のある所（石板・遺物・13階の記録の欠片と再構成台）が、{@code threshold} ブロックの
  *       うちで、自分にだけ青い光の柱に見える（13階のボスのレア「記録者の眼鏡」。Phase 0-A 20章「古代記録の場所が光って見える」。
  *       12月1日。働きは {@code tower.RecordSightService}。{@code percent} は使わないが、100 と書く）</li>
+ *   <li>{@code key_carry}：13階のボス戦（記録管理機アーキビスト）で認証鍵を運ぶときの足の重さ −{@code percent}%（いくつあっても 100% まで。
+ *       13階の名のある魔物のレアのお守り「統括機の認証札」【補完】。12月1日。働きは {@code enemy.boss.Archivist#carrySlowAmplifier}）</li>
  * </ul>
  *
  * <p>{@code source} は効く攻撃の種類（{@code any}：すべて、{@code melee}：近接攻撃だけ、{@code skill}：スキルだけ）。</p>
@@ -73,7 +75,8 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         // 12月1日：双つの炉の拍の幅 +%（12階のレアのお守り「鋳鉄の拍子木」）
         FORGE_RHYTHM("forge_rhythm"),
         // 12月1日：まだ読んでいない古代記録の場所が光って見える（13階のボスのレア「記録者の眼鏡」。threshold はブロック）
-        RECORD_SIGHT("record_sight");
+        RECORD_SIGHT("record_sight"),
+        KEY_CARRY("key_carry");
 
         private final String id;
 
@@ -93,7 +96,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
             }
             throw new DefinitionException("特殊効果の種類「" + id + "」はありません（extra_damage・execute・heal_on_hit・"
                     + "damage_reduction・regen・move_speed・heal_ward・ally_power・party_ward・cold_resist・double_hit・lost_resist・"
-                    + "warning_ear・oath_guard・kindred_power・armor_pierce・heat_resist・link_finisher・forge_rhythm・record_sight のどれかにしてください）");
+                    + "warning_ear・oath_guard・kindred_power・armor_pierce・heat_resist・link_finisher・forge_rhythm・record_sight・key_carry のどれかにしてください）");
         }
     }
 

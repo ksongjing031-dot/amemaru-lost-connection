@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "accessory",
+  "mastery": 5,
+  "mastery_exp": 36,
+  "ingredients": [
+    {
+      "item": "amemaru:warden_plate",
+      "count": 2
+    },
+    {
+      "item": "amemaru:research_paper",
+      "count": 2
+    },
+    {
+      "item": "amemaru:echo_fragment",
+      "count": 1
+    },
+    {
+      "item": "amemaru:pedestal_cloth",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:record_clasp"
+  }
+}
