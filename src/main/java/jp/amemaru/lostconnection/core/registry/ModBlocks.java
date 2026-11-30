@@ -230,6 +230,28 @@ public final class ModBlocks {
             new jp.amemaru.lostconnection.tower.castle.CastleBlocks.Latch(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).sound(SoundType.METAL)
                     .noOcclusion().noCollission().pushReaction(PushReaction.BLOCK)));
+    // ---- 11月30日：10階「忘却の玉座」（壊せない）
+    /** 記憶の灯（そばに立つとともる。違う組の人と一緒が速い）。 */
+    public static final RegistryObject<Block> MEMORY_LAMP = BLOCKS.register("memory_lamp", () ->
+            new jp.amemaru.lostconnection.tower.throne.ThroneBlocks.MemoryLamp(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SNOW).strength(-1.0F, 3600000.0F).sound(SoundType.AMETHYST)
+                    .lightLevel(state -> state.getValue(jp.amemaru.lostconnection.tower.throne.ThroneBlocks.LIT) ? 15 : 4)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK)));
+    /** 温もりの灯の台（右クリックで、温もりの灯を手に取る）。 */
+    public static final RegistryObject<Block> WARMTH_BRAZIER = BLOCKS.register("warmth_brazier", () ->
+            new jp.amemaru.lostconnection.tower.throne.ThroneBlocks.WarmthBrazier(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).lightLevel(state -> 14)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK)));
+    /** 玉座の座（22章：女王の書簡を届ける）。 */
+    public static final RegistryObject<Block> THRONE_SEAT = BLOCKS.register("throne_seat", () ->
+            new jp.amemaru.lostconnection.tower.throne.ThroneBlocks.ThroneSeat(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.ICE).strength(-1.0F, 3600000.0F).sound(SoundType.GLASS).lightLevel(state -> 6)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK)));
+    /** 玉座の奥の、通信の装置（NULLの通信記録）。 */
+    public static final RegistryObject<Block> NULL_RELAY = BLOCKS.register("null_relay", () ->
+            new jp.amemaru.lostconnection.tower.throne.ThroneBlocks.NullRelay(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).lightLevel(state -> 5)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK)));
     /** 凍った村人の氷像（人の形は、ブロックの実体が描く）。 */
     public static final RegistryObject<Block> VILLAGE_STATUE = BLOCKS.register("village_statue", () ->
             new jp.amemaru.lostconnection.tower.village.VillageBlocks.Statue(BlockBehaviour.Properties.of()

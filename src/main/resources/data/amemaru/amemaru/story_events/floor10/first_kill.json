@@ -1,0 +1,80 @@
+{
+  "_comment": "10階のボスの初撃破（倒したパーティの画面だけ。サーバー全体には知らせが出る）。撃破の台詞は本来の女王の声で（Phase 0-A 10章）。10日目：凍った記憶が解け、街の人々の記憶が戻る（物語フラグ ch2/queen_down。サーバー全体。ガルド・リリア・セレナ・ポッカ爺・街の人の記憶が戻る）。NULLの存在を示す記録は、玉座の奥の通信の装置【確定】。台詞は【補完】",
+  "title": "忘却の女王",
+  "trigger": {
+    "type": "amemaru:floor_first_kill",
+    "floor": 10
+  },
+  "scope": "party",
+  "once": true,
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "white",
+      "ticks": 40
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "white",
+      "to": "none",
+      "ticks": 80
+    },
+    {
+      "type": "amemaru:title",
+      "title": "忘却の玉座　踏破",
+      "subtitle": "第2章　凍てついた記憶",
+      "ticks": 110
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "砕けた冠から、小さな人影がこぼれ落ちた。人影は、ひとつ、またひとつと、光になって空へのぼっていく。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「……ありがとう。わたしは、ほんとうは、忘れたくなかったの」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "やわらかな声だった。白い目に、一瞬だけ、色が戻った気がした。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "オーロラが、ほどけるように揺れた。凍っていた記憶が、塔の下へ、街へと流れていく。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "玉座の奥で、何かが白く光っている。……古い、通信の装置だ。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "scope": "server",
+      "add": [
+        "amemaru:ch2/queen_down"
+      ]
+    }
+  ]
+}

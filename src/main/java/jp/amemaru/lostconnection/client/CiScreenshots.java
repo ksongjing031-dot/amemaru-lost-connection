@@ -425,7 +425,8 @@ public final class CiScreenshots {
      * コマンドを送る（cmd。4つめがコマンド）・はじめの形を建て直す（rebuild）・育ったあとの形を建て直す（grown）。
      * 遠くへ移ると、まわりの形を作り直すのに時間がかかる（上からと斜めは長めに待つ）。
      */
-    private static final String[][] CITY_SHOTS = joinShots(cityShots1(), cityShots2(), cityShots3(), cityShots4(), cityShots5());
+    private static final String[][] CITY_SHOTS = joinShots(cityShots1(), cityShots2(), cityShots3(), cityShots4(), cityShots5(),
+            cityShots6(), cityShotsEnd());
 
     /** 写真の台本を、いくつかに分けて作る（11月30日：ひとつの配列では、メソッドの大きさの上限（64KB）を超えたので）。 */
     private static String[][] joinShots(String[][]... parts) {
@@ -2896,6 +2897,235 @@ public final class CiScreenshots {
             {"snap", null, "20", "p8q_candy_buff"},
             {"cmd", null, "5", "effect clear @p"},
             {"screen", null, "10", "hold"},
+        };
+    }
+
+    private static String[][] cityShots6() {
+        return new String[][]{
+            // ---- 11月30日：10階「忘却の玉座」。はじまりの場面（10階の題）・入口・参道の記憶の灯（ひとりで8秒そばに立つと、ともって
+            // 氷の扉が開く）・忘れられた街・白紙の灯と王女の部屋・凍った庭園と氷華のつぼみ・侍従の回廊と温もりの灯の台・10階の敵と名のある
+            // 魔物・三つの灯の広場と忘却の大門・前庭・玉座の間と忘却の女王（氷の扇・氷槍の帯・忘却の刻印・吹雪・全忘却（白い画面と
+            // 玉座の前の記憶の灯。灯をともして耐えると冠が砕ける）・凍らせてあげる（氷像）・侍従を呼ぶ・大技）・通信の装置・
+            // イゼルナの雫（首飾り）・名前を思い出したガルド
+            {"view", null, "5", "first"},
+            {"cmd", null, "10", "gamemode creative @p"},
+            {"p5_build_floor", null, "20", "10"},
+            {"await_floor", null, "0"},
+            {"cmd", null, "10", "gamemode adventure @p"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "10", "amemaru admin floor lamps 10 reset"},
+            {"cmd", null, "10", "amemaru admin floor tp 10 enter @p"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "100", "phase8_f10_title"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "20", "amemaru admin floor tp 10 entrance @p"},
+            {"snap", null, "60", "phase8_f10_entrance"},
+            // 参道の記憶の灯（消えている）と、閉じた氷の扉
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f10:288.5,31,493.5} 180 6"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:forgotten_attendant,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:ice_bud,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:memory_eater,distance=..48]"},
+            {"snap", null, "30", "phase8_f10_lamp_unlit"},
+            // ひとりで灯のそばに立つ（8秒）：灯がともり、氷の扉が開く
+            {"cmd", null, "200", "execute in amemaru:tower run tp @p {f10:290.5,31,483.5} 168 4"},
+            {"snap", null, "10", "phase8_f10_lamp_lit"},
+            // 忘れられた街（物語の場所）と、白紙の灯・王女の部屋（灯をともすと、白い壁が開く）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f10:116.5,31,404.5} 180 4"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:forgotten_attendant,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:memory_eater,distance=..48]"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "60", "phase8_f10_town"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f10:93.5,31,349.5} 180 10"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:forgotten_attendant,distance=..30]"},
+            {"snap", null, "30", "phase8_f10_blank_wall"},
+            {"cmd", null, "200", "execute in amemaru:tower run tp @p {f10:95.5,31,342.5} 170 8"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f10:93.5,31,327.5} 180 8"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "60", "phase8_f10_princess"},
+            {"await_idle", null, "0"},
+            // 凍った庭園（物語の場所）と、氷華のつぼみ（そばに来るとひらきはじめ、ひらききると弾ける）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f10:445.5,31,446.5} 180 6"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:ice_bud,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:memory_eater,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:forgotten_attendant,distance=..48]"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "60", "phase8_f10_garden"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "45", "execute in amemaru:tower run summon amemaru:ice_bud {f10:445.5,31,442.5} {Rotation:[0f,0f]}"},
+            {"snap", null, "5", "phase8_f10_bud_bloom"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:ice_bud,distance=..20]"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            // 侍従の回廊（物語の場所）と、侍従長のそばの温もりの灯の台。温もりの灯を持つ（運ぶ間は足が遅い）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f10:288.5,31,338.5} 180 6"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:forgotten_attendant,distance=..48]"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "60", "phase8_f10_cloister"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f10:272.5,31,322.5} 180 20"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:forgotten_attendant,distance=..30]"},
+            {"snap", null, "30", "phase8_f10_brazier"},
+            {"cmd", null, "5", "amemaru admin floor lantern @p"},
+            {"p8_hold", null, "20", "warmth_lantern"},
+            {"p6_front", null, "10"},
+            {"snap", null, "30", "phase8_f10_lantern"},
+            {"p8_hold", null, "5", "-"},
+            {"cmd", null, "5", "clear @p amemaru:warmth_lantern"},
+            {"view", null, "5", "first"},
+            // 三つの灯の広場（物語の場所。まん中の灯）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f10:288.5,31,262.5} 180 4"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "60", "phase8_f10_plaza"},
+            {"await_idle", null, "0"},
+            // 10階の敵（三つの灯の広場に並べ、南から見る）と、名のある魔物（侍従長・大食らい）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f10:288.5,31,284.5} 180 8"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:forgotten_attendant,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:memory_eater,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:ice_bud,distance=..60]"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:forgotten_attendant {f10:282.5,31,274.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:ice_bud {f10:288.5,31,273.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:memory_eater {f10:294.5,31,274.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f10:288.5,31,284.5} 180 8"},
+            {"snap", null, "30", "phase8_f10_enemies"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:forgotten_attendant,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:memory_eater,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:ice_bud,distance=..60]"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:forgotten_attendant {f10:284.5,31,274.5} "
+                    + "{NoAI:1b,Rotation:[20f,0f],Amemaru:{variant:\"amemaru:forgotten_attendant_head\"}}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:memory_eater {f10:292.5,31,274.5} "
+                    + "{NoAI:1b,Rotation:[-20f,0f],Amemaru:{variant:\"amemaru:memory_eater_glutton\"}}"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f10:288.5,31,284.5} 180 8"},
+            {"snap", null, "30", "phase8_f10_named"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:forgotten_attendant,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:memory_eater,distance=..60]"},
+            // 忘却の大門（閉じている）。記憶の灯がそろうと、大門が開く
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f10:288.5,31,182.5} 180 4"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:forgotten_attendant,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:memory_eater,distance=..48]"},
+            {"snap", null, "30", "phase8_f10_gate_closed"},
+            {"cmd", null, "40", "amemaru admin floor lamps 10 solve"},
+            {"snap", null, "30", "phase8_f10_gate_open"},
+            // 前庭（物語の場所）と、女王の碑
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f10:288.5,31,152.5} 180 4"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "60", "phase8_f10_forecourt"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f10:326.5,31,144.5} 180 18"},
+            {"snap", null, "30", "phase8_f10_queen_stele"},
+            // 玉座の間：忘却の女王（玉座と一体のドレス・記憶の冠・背のオーロラ。レイドのボスは2.5倍の大きさ）
+            {"cmd", null, "5", "amemaru admin floor guardians 10 done @p"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f10:288.5,31,124.5} 180 4"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f10:288.5,31,102.5} 180 6"},
+            {"await_intro", null, "0", "phase8_f10_boss_intro"},
+            {"p8_bossfx", null, "0", "f10"},
+            {"cmd", null, "5", "amemaru admin boss party manual"},
+            {"cmd", null, "2", "effect give @p minecraft:slow_falling 300 0 true"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f10:288.5,42,82.5} 180 10"},
+            {"snap", null, "20", "phase8_f10_boss"},
+            // 氷の扇（扇の予兆）
+            {"cmd", null, "2", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f10:288.5,31,40.5} 180 0"},
+            {"cmd", null, "0", "amemaru admin boss skill 10 fan"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:forgotten_queen,limit=1] run tp @p ~8 ~8 ~16 facing entity @e[type=amemaru:forgotten_queen,limit=1] feet"},
+            {"await_mark", null, "5", "phase8_f10_boss_fan"},
+            {"cmd", null, "40", "amemaru admin debug vitals @a 100 100"},
+            // 予兆つきの氷槍（帯の上の氷像は割れる）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f10:288.5,31,52.5} 180 10"},
+            {"cmd", null, "0", "amemaru admin boss skill 10 lance"},
+            {"await_ground", null, "0", "phase8_f10_boss_lance"},
+            {"cmd", null, "60", "amemaru admin debug vitals @a 100 100"},
+            // 忘却の刻印（スキル枠を1つ忘れる。スキルの欄に「？」）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f10:288.5,31,50.5} 180 6"},
+            {"cmd", null, "45", "amemaru admin boss skill 10 mark"},
+            {"snap_keep", null, "5", "phase8_f10_boss_mark"},
+            {"cmd", null, "5", "effect clear @p amemaru:lost_oblivion"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            // 吹雪（温もりの灯の台のそばだけ、寒くない）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f10:251.5,31,66.5} 80 8"},
+            {"cmd", null, "50", "amemaru admin boss skill 10 blizzard"},
+            {"snap", null, "5", "phase8_f10_boss_blizzard"},
+            {"cmd", null, "90", "amemaru admin debug vitals @a 100 100"},
+            // 全忘却（第3段階のギミック）：画面が白くなり、名前とパーティの欄が消える。玉座の前の記憶の灯のそばに立ちつづけると灯がともり、
+            // 耐えられる（ひとりは8秒）。しのぐと、女王の冠が砕ける
+            {"cmd", null, "2", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "2", "amemaru admin boss skill 10 oblivion"},
+            {"cmd", null, "30", "execute in amemaru:tower run tp @p {f10:267.5,31,45.5} -127 -6"},
+            {"snap_keep", null, "10", "phase8_f10_boss_oblivion"},
+            {"cmd", null, "185", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f10:288.5,31,44.5} 180 -16"},
+            {"snap", null, "10", "phase8_f10_boss_crown"},
+            {"cmd", null, "160", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "5", "effect clear @p amemaru:lost_oblivion"},
+            // 凍らせてあげる（氷像。ひとりのときは短い）
+            {"cmd", null, "2", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f10:288.5,31,52.5} 180 6"},
+            {"cmd", null, "55", "amemaru admin boss skill 10 freeze"},
+            {"view", null, "20", "third"},
+            {"snap", null, "5", "phase8_f10_boss_statue"},
+            {"view", null, "5", "first"},
+            {"cmd", null, "120", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "2", "amemaru admin debug vitals @a 100 100"},
+            // 侍従を呼ぶ
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f10:288.5,31,58.5} 180 4"},
+            {"cmd", null, "50", "amemaru admin boss skill 10 attendants"},
+            {"snap", null, "5", "phase8_f10_boss_attendants"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:forgotten_attendant,distance=..80]"},
+            {"cmd", null, "20", "amemaru admin debug vitals @a 100 100"},
+            // 大技（部屋の金の円）：部屋のまん中の上から、真下を写す
+            {"cmd", null, "2", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f10:288.5,31,64.5} 180 12"},
+            {"cmd", null, "0", "amemaru admin boss skill 10 nova_safe"},
+            {"cmd", null, "1", "execute in amemaru:tower run tp @p {f10:288.5,62,66.5} 180 90"},
+            {"await_ground", null, "30", "phase8_f10_boss_nova"},
+            {"cmd", null, "120", "amemaru admin debug vitals @a 100 100"},
+            // 床に下りてから、ゆっくり落ちるのをやめる
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f10:288.5,31,72.5} 180 6"},
+            {"cmd", null, "2", "effect clear @p minecraft:slow_falling"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "5", "amemaru admin boss party auto"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:forgotten_attendant,distance=..80]"},
+            {"cmd", null, "5", "kill @e[type=amemaru:forgotten_queen]"},
+            {"snap_keep", null, "100", "phase8_f10_boss_defeated"},
+            {"snap_keep", null, "120", "phase8_f10_boss_title"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "5", "effect clear @p"},
+            // 玉座の奥の、通信の装置（女王のあとは、動く）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f10:288.5,31,17.5} 180 25"},
+            {"snap", null, "30", "phase8_f10_null_relay"},
+            // イゼルナの雫（首飾りの枠）：首から胸の前に下りる銀の鎖と、オーロラの雫。空の小さな床の上で撮る（前と後ろ）
+            {"cmd", null, "40", "amemaru admin city tp plaza @p"},
+            {"cmd", null, "5", "time set noon"},
+            {"cmd", null, "20", "execute as @p at @p run fill ~-4 ~39 ~-4 ~4 ~39 ~4 minecraft:smooth_stone"},
+            {"cmd", null, "20", "execute as @p at @p run tp @s ~ ~40 ~ 180 0"},
+            {"p8_necklace", null, "10", "izelna_drop"},
+            {"p6_front", null, "10"},
+            {"snap", null, "30", "phase8_f10_izelna_drop"},
+            {"view", null, "5", "third"},
+            {"snap", null, "20", "phase8_f10_izelna_drop_back"},
+            {"view", null, "5", "first"},
+            {"p8_necklace", null, "5", "-"},
+            {"cmd", null, "10", "execute as @p at @p run tp @s ~ ~-40 ~"},
+            {"screen", null, "10", "hold"},
+            // 女王のあと：団員の名前を思い出したガルド（ギルドの奥）
+            {"cmd", null, "2", "amemaru admin flag add amemaru:story/promotion_ceremony_done @p"},
+            {"cmd", null, "2", "amemaru admin flag add amemaru:story/gard_expedition_told @p"},
+            {"cmd", null, "2", "amemaru admin flag add amemaru:story/gard_forgot_seen @p"},
+            {"cmd", null, "60", "tp @p {at:23.5,3,-82.5} -90 5"},
+            {"p6g_talk", null, "10", "gard"},
+            {"await_dialogue", null, "0"},
+            {"snap", null, "30", "phase8_f10_gard_names"},
+            {"dialogue_finish", null, "10"},
+            {"screen", null, "10", "hold"},
+            {"cmd", null, "2", "amemaru admin flag remove amemaru:story/promotion_ceremony_done @p"},
+            {"cmd", null, "2", "amemaru admin flag remove amemaru:story/gard_expedition_told @p"},
+            {"screen", null, "10", "hold"},
+        };
+    }
+
+    private static String[][] cityShotsEnd() {
+        return new String[][]{
             // 11月26日：見た目と音の設定の画面（Mod の一覧の「設定」から開く）。「曲を試しに聞く」で2階のボスの曲を流す
             // （録った音に、その曲が入っているかを tools/ci/boss_audio.py が確かめる）
             {"p8_settings", null, "20", "open"},

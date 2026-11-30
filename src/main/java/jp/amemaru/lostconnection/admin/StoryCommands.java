@@ -277,6 +277,32 @@ public final class StoryCommands {
                                 // 11月30日：女王の抜け道の隠し戸を、すべて開ける（確かめ用・CIの写真）
                                 .then(Commands.literal("passage")
                                         .executes(ctx -> openPassage(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"))))))
+                // 11月30日（10階）：記憶の灯をすべてともして組を開く・朝に戻す（確かめ用）
+                .then(Commands.literal("lamps")
+                        .then(Commands.argument("floor", IntegerArgumentType.integer(1, 99)).suggests(FLOORS)
+                                .then(Commands.literal("solve")
+                                        .executes(ctx -> solveLamps(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"))))
+                                .then(Commands.literal("reset")
+                                        .executes(ctx -> {
+                                            jp.amemaru.lostconnection.tower.throne.MemoryLampService.onDayChanged(ctx.getSource().getServer());
+                                            AdminCommands.log(ctx.getSource(), "floor lamps reset");
+                                            ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.floor.lamps_reset"), true);
+                                            return 1;
+                                        }))))
+                // 11月30日（10階）：温もりの灯を渡す（氷像を溶かす確かめ用）
+                .then(Commands.literal("lantern")
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .executes(ctx -> {
+                                    for (ServerPlayer player : EntityArgument.getPlayers(ctx, "targets")) {
+                                        net.minecraft.world.item.ItemStack stack = jp.amemaru.lostconnection.tower.throne.WarmthService
+                                                .lantern(player.level().getGameTime());
+                                        if (!player.getInventory().add(stack)) {
+                                            player.drop(stack, false);
+                                        }
+                                    }
+                                    AdminCommands.log(ctx.getSource(), "floor lantern");
+                                    return 1;
+                                })))
                 .then(Commands.literal("passphrase")
                         .then(Commands.argument("floor", IntegerArgumentType.integer(1, 99)).suggests(FLOORS)
                                 .then(Commands.literal("done")
@@ -324,7 +350,21 @@ public final class StoryCommands {
                                                         EntityArgument.getPlayers(ctx, "targets"), false))))));
     }
 
-    /** 8階の鐘の組を、正しく鳴らしきったことにする（group が "" なら、すべて）。 */
+    /** 10階の記憶の灯を、すべてともし、組を開いたことにする。 */
+    private static int solveLamps(CommandSourceStack source, int floor) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        if (def == null || def.features().memoryLamps() == null) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_lamps", floor));
+            return 0;
+        }
+        jp.amemaru.lostconnection.tower.throne.MemoryLampService.solve(source.getServer(), def);
+        int[] count = jp.amemaru.lostconnection.tower.throne.MemoryLampService.count(source.getServer(), def);
+        AdminCommands.log(source, "floor lamps " + floor + " solve");
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.lamps_solved", floor, count[0], count[1]), true);
+        return 1;
+    }
+
+    /** 9階の王家の肖像画を、戻したことにする（group が "" なら、すべて）。 */
     private static int solveLineage(CommandSourceStack source, int floor, String group) {
         FloorDef def = FloorDefs.byNumber(floor);
         if (def == null || def.features().lineage() == null) {

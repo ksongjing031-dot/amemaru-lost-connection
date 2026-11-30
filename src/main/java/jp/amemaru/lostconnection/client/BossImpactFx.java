@@ -46,11 +46,14 @@ public final class BossImpactFx {
             "reflecta", new Theme(0x9A7CF0, 0xC9A8FF, 0xF0F4FF, Material.PRISM),
             "mune", new Theme(0x2E6E9E, 0x7FDDE8, 0xA8F7FF, Material.WATER),
             // 11月28日：9階の近衛長（氷の槍と、近衛の青）
-            "valgrim", new Theme(0x3C5A9E, 0x9CC8FF, 0xEAF4FF, Material.ICE));
+            "valgrim", new Theme(0x3C5A9E, 0x9CC8FF, 0xEAF4FF, Material.ICE),
+            // 11月30日：10階の女王（氷と、オーロラの紫）
+            "forgotten_queen", new Theme(0x6C8EB4, 0xC6B4EA, 0xF2F8FC, Material.ICE));
 
     /** 固有のギミックをしくじったときの、大きな一撃（衝撃を大きく）。 */
     private static final java.util.Set<String> BIG = java.util.Set.of("veldhorn:earth_roar", "hydram:flood", "cantare:echo",
-            "ancient_guardian:judge", "ancient_guardian:sever", "ordo:gaze", "mune:wave", "valgrim:march");
+            "ancient_guardian:judge", "ancient_guardian:sever", "ordo:gaze", "mune:wave", "valgrim:march",
+            "forgotten_queen:oblivion");
 
     private BossImpactFx() {
     }

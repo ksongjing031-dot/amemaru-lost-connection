@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "amemaru:block/memory_lamp"
+    },
+    "lit=true": {
+      "model": "amemaru:block/memory_lamp_lit"
+    }
+  }
+}

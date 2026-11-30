@@ -770,6 +770,11 @@
     {
       "id": "spear_tip_charm",
       "slot": "charm"
+    },
+    {
+      "id": "izelna_drop",
+      "slot": "necklace",
+      "model": "geckolib"
     }
   ],
   "materials": [
@@ -1094,6 +1099,26 @@
     {
       "id": "wish_tag_castle",
       "rarity": "epic"
+    },
+    {
+      "id": "aurora_ice",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "attendant_cord",
+      "rarity": "common"
+    },
+    {
+      "id": "bud_petal",
+      "rarity": "common"
+    },
+    {
+      "id": "memory_shard",
+      "rarity": "common"
+    },
+    {
+      "id": "crown_shard",
+      "rarity": "rare"
     }
   ],
   "fruits": [
@@ -1226,6 +1251,11 @@
       "id": "knot_cord",
       "kind": "knot_cord",
       "stack": 16
+    },
+    {
+      "id": "warmth_lantern",
+      "kind": "warmth",
+      "stack": 1
     }
   ],
   "fish": [

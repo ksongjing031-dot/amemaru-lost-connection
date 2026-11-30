@@ -1,0 +1,38 @@
+{
+  "_comment": "10日目（ch2/queen_down）から、ポッカ爺は魚の名前をすべて思い出す（6日目からの、魚の名前を忘れていた間の続き）。台詞は【補完】",
+  "npc": "amemaru:pokka",
+  "priority": 38,
+  "conditions": {
+    "opening": 2,
+    "flags_all": [
+      "amemaru:ch2/queen_down",
+      "amemaru:ch2/lost_in_town"
+    ],
+    "flags_none": [
+      "amemaru:story/pokka_fish_back_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "smile",
+      "text": "おお、お前さんか！ 聞いてくれ、今朝、湖をのぞいたらな",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "泳いでおる魚の名前が、ぜんぶ口から出てきおった。小石ウグイ、苔ブナ、霧ナマズ……ははは",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "名前を呼べるというのは、ありがたいことじゃのう。また釣りに来い"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/pokka_fish_back_seen"
+      ]
+    }
+  ]
+}

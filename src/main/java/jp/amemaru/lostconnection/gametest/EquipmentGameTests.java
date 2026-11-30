@@ -140,7 +140,8 @@ public final class EquipmentGameTests {
         // 11月27日：祈願（ガチャ）の★4、ガチャ限のアクセサリー（1〜8階に2つずつ）の16で68
         // 11月28日：9階のアクセサリー（作る5つと、名のある魔物2体が落とすレアのお守り2つ）の7で75
         // 11月29日：9階の祈願の★4、ガチャ限のアクセサリー（指輪とお守り）の2で77
-        check(helper, AccessoryDefs.all().size() == 77, "アクセサリーの定義が77ではありません：" + AccessoryDefs.all().size());
+        // 11月30日：10階のユニーク「イゼルナの雫」（22章の隠し条件）で78
+        check(helper, AccessoryDefs.all().size() == 78, "アクセサリーの定義が78ではありません：" + AccessoryDefs.all().size());
         for (RegistryObject<Item> item : ModItems.MANIFEST.category(ItemManifest.Category.ACCESSORY)) {
             check(helper, AccessoryDefs.get(item.get()) != null, "アクセサリーの定義がありません：" + item.getId());
         }
@@ -166,7 +167,9 @@ public final class EquipmentGameTests {
         // 11月30日（7階の道中）：できごとの「鏡のかけらを抱えたつらら蝙蝠」と、白角の幻（どちらも図鑑には載せない）で79
         // 11月30日（8階の道中）：できごとの「声石を抱えた声喰い」（図鑑には載せない）で80
         // 11月30日（9階の道中）：できごとの「封蝋をくわえた霜の猟犬」と、綴じ手の呼ぶ「綴じられた頁」（どちらも図鑑には載せない）で82
-        check(helper, EnemyDefs.all().size() == 82, "敵の定義が82ではありません：" + EnemyDefs.all().keySet());
+        // 11月30日（10階）：雑魚3種（忘却の侍従・氷華のつぼみ・記憶喰い）と名のある魔物2体（侍従長・大食らい）、ボス「忘却の女王」と、
+        // その呼ぶ侍従・できごとの「冠のかけらを抱えた記憶喰い」（どちらも図鑑には載せない）で90
+        check(helper, EnemyDefs.all().size() == 90, "敵の定義が90ではありません：" + EnemyDefs.all().keySet());
         EnemyDef alpha = EnemyDefs.get(AmemaruMod.id("tsunomofu_alpha"));
         check(helper, alpha != null && AmemaruMod.id("tsunomofu").equals(alpha.entity()) && alpha.behavior().getOrDefault("scale", 1.0) > 1.0,
                 "群れの長が、ツノモフの見た目を借りる大きな個体になっていません");

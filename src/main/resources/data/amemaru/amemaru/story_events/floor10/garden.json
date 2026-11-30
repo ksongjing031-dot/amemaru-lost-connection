@@ -1,0 +1,37 @@
+{
+  "_comment": "氷華の庭（本人だけ。一人一度）。氷の花のつぼみと、白い塔【補完】",
+  "title": "氷華の庭",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 10,
+    "zone": "garden"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/throne_garden_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "一面の氷の花。つぼみの奥で、光が脈を打っている。近づくと、つぼみがゆっくりとひらきはじめた。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "庭の北の隅に、白い塔が立っている。てっぺんで、何かが光っている。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/throne_garden_seen"
+      ]
+    }
+  ]
+}

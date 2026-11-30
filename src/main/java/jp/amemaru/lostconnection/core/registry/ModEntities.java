@@ -333,6 +333,28 @@ public final class ModEntities {
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.Valgrim>of(jp.amemaru.lostconnection.enemy.boss.Valgrim::new, MobCategory.MONSTER)
                     .sized(1.4F, 3.4F).clientTrackingRange(16).updateInterval(2).build(AmemaruMod.id("valgrim").toString()));
 
+    // ---------------------------------------------------------------- 11月30日：10階「忘却の玉座」
+    /** 忘却の侍従（手燭の一振り・忘却の礼。侍従長は凍てつく抱擁）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.throne.ForgottenAttendant>> FORGOTTEN_ATTENDANT =
+            ENTITIES.register("forgotten_attendant", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.throne.ForgottenAttendant>of(jp.amemaru.lostconnection.enemy.throne.ForgottenAttendant::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.9F).clientTrackingRange(10).build(AmemaruMod.id("forgotten_attendant").toString()));
+    /** 氷華のつぼみ（動かない。人が近づくとひらき、ひらききると弾ける）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.throne.IceBud>> ICE_BUD =
+            ENTITIES.register("ice_bud", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.throne.IceBud>of(jp.amemaru.lostconnection.enemy.throne.IceBud::new, MobCategory.MONSTER)
+                    .sized(0.8F, 1.2F).clientTrackingRange(10).build(AmemaruMod.id("ice_bud").toString()));
+    /** 記憶喰い（噛むと連携支援と障壁を食べ、倒されると弾けて、まわりの強化を消す）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.throne.MemoryEater>> MEMORY_EATER =
+            ENTITIES.register("memory_eater", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.throne.MemoryEater>of(jp.amemaru.lostconnection.enemy.throne.MemoryEater::new, MobCategory.MONSTER)
+                    .sized(1.0F, 1.3F).clientTrackingRange(10).build(AmemaruMod.id("memory_eater").toString()));
+    /** 10階のボス、忘却の女王（Phase 0-A 10章。章ボス・レイド）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.ForgottenQueen>> FORGOTTEN_QUEEN =
+            ENTITIES.register("forgotten_queen", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.ForgottenQueen>of(jp.amemaru.lostconnection.enemy.boss.ForgottenQueen::new, MobCategory.MONSTER)
+                    .sized(1.2F, 3.4F).clientTrackingRange(20).updateInterval(2).build(AmemaruMod.id("forgotten_queen").toString()));
+
     /** 1階のボス、草原の主ヴェルドホーン（Phase 0-A 9章）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.Veldhorn>> VELDHORN = ENTITIES.register("veldhorn", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.Veldhorn>of(jp.amemaru.lostconnection.enemy.boss.Veldhorn::new,
@@ -424,5 +446,12 @@ public final class ModEntities {
         event.put(FROST_HOUND.get(), AmemaruMob.createAttributes().build());
         event.put(FORGOTTEN_MAID.get(), AmemaruMob.createAttributes().build());
         event.put(VALGRIM.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
+        // 11月30日：10階
+        event.put(FORGOTTEN_ATTENDANT.get(), AmemaruMob.createAttributes().build());
+        event.put(ICE_BUD.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 1.0).build());
+        event.put(MEMORY_EATER.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.4).build());
+        event.put(FORGOTTEN_QUEEN.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
     }
 }

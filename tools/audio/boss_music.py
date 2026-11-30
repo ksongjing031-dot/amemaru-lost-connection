@@ -25,6 +25,9 @@
 - 9階 氷の近衛長ヴァルグリム「近衛の誓い」：ト短調・4拍子・120。行進の小太鼓と、金管の「誓いの動機」。
   なかほどは、合唱が誓いの歌をゆっくり歌い、兵の足音（低い太鼓）だけが残る（守れなかった隊長の祈り）。
   終わりは小太鼓の連打と、金管と弦の刻みで、行進をはっきりと（11月28日）
+- 10階 忘却の女王「忘却の玉座」：ロ短調・3拍子・120（ゆっくりした円舞曲）。オルゴールの「忘れられた子守歌」が、
+  ところどころ音を落としながら鳴る（記憶が欠ける）。オーロラの帳のような長いパッドと、氷の鐘。なかほどは合唱が子守歌を
+  ゆっくり歌い、竪琴の分散和音。終わりは金管とティンパニと弦の刻みで、子守歌をはっきりと（ふたりの記憶は消えない。11月30日）
 """
 
 import json
@@ -53,6 +56,7 @@ TITLES = {
     "reflecta": "鏡の湖",
     "mune": "声なき湖",
     "valgrim": "近衛の誓い",
+    "forgotten_queen": "忘却の玉座",
 }
 
 
@@ -907,6 +911,92 @@ def valgrim():
     return song, S.reverb_ir(3.4, 0.03, 6800.0, seed=31)
 
 
+# ---------------------------------------------------------------- 10階 忘却の女王
+
+def forgotten_queen():
+    song = S.Song(120, 48, beats_per_bar=3, seed=110)
+    rng = song.rng
+    song.bus("box", -19.0, 0.65)        # オルゴール（忘れられた子守歌）
+    song.bus("pad", -24.0, 0.7)         # オーロラの帳
+    song.bus("strings", -22.0, 0.5)
+    song.bus("choir", -21.0, 0.65)
+    song.bus("harp", -23.0, 0.55)
+    song.bus("bells", -25.0, 0.75)
+    song.bus("bass", -21.0, 0.25)
+    song.bus("brass", -21.0, 0.45)
+    song.bus("timp", -19.0, 0.4)
+    song.bus("ost", -24.0, 0.35)
+    song.bus("riser", -28.0, 0.5)
+
+    names_a = ["Bm", "Bm", "G", "G", "Em", "Em", "F#", "F#", "Bm", "D", "G", "A", "Em", "G", "F#", "F#"]
+    names_b = ["G", "G", "D", "D", "Em", "Em", "Bm", "Bm", "G", "A", "D", "Bm", "Em", "F#", "F#", "F#"]
+    names = names_a + names_b + names_a
+    voice = {"Bm": "B2 D3 F#3 B3", "G": "G2 B2 D3 G3", "Em": "E3 G3 B3 E4", "F#": "F#2 A#2 C#3 F#3", "D": "D3 F#3 A3 D4",
+             "A": "A2 C#3 E3 A3"}
+    low = {"Bm": "B1", "G": "G1", "Em": "E2", "F#": "F#1", "D": "D2", "A": "A1"}
+    harp_notes = {"Bm": "B3 D4 F#4 B4", "G": "G3 B3 D4 G4", "Em": "E4 G4 B4 E5", "F#": "F#3 A#3 C#4 F#4", "D": "D4 F#4 A4 D5",
+                  "A": "A3 C#4 E4 A4"}
+    ost = {"Bm": "F#4 B4 D5", "G": "G4 B4 D5", "Em": "G4 B4 E5", "F#": "F#4 A#4 C#5", "D": "F#4 A4 D5", "A": "E4 A4 C#5"}
+    chime = lambda f, on: S.bell(f, 2.8, index=2.4, ratio=3.01)  # noqa: E731
+
+    for bar in range(48):
+        sec = bar // 16
+        name = names[bar]
+        chord = triad(voice[name])
+        # オーロラの帳（2小節ずつ、長くゆっくり）
+        if bar % 2 == 0:
+            song.put("pad", song.beat(bar), S.pad(chord, song.dur(6) * 0.98, bright=1600.0, a=1.0, r=1.6), pan=-0.25, gain=0.8)
+            song.put("pad", song.beat(bar, 0.5), S.pad([f * 2 for f in chord[1:]], song.dur(5.5) * 0.98, bright=2400.0, a=1.2, r=1.6),
+                     pan=0.3, gain=0.45)
+        # 弦（なかほどと終わり）
+        if sec >= 1:
+            song.put("strings", song.beat(bar), S.strings(chord, song.dur(3) * 0.98, a=0.3 if sec == 1 else 0.12, r=0.6,
+                                                             bright=2600.0), pan=-0.1, gain=0.7 if sec == 1 else 0.85)
+        # ベース：円舞曲の1拍目（終わりは2・3拍目にも短く）
+        song.put("bass", song.beat(bar), S.bass(S.freq(low[name]), song.dur(2.6), rng, bright=520.0, kind="sine", sub=0.8))
+        if sec == 2:
+            for k in (1, 2):
+                song.put("ost", song.beat(bar, k), S.staccato_strings(S.freq(ost[name].split()[k - 1]), song.dur(0.4)), pan=0.25,
+                         gain=0.7)
+        # 竪琴の分散和音（なかほど）
+        if sec == 1:
+            arpeggio(song, "harp", bar, harp_notes[name], [0, 1, 2, 3, 2, 1], 0.5, lambda f, on: S.pluck(f, on, bright=1.1),
+                     pan=0.35, gain=0.8, pan_walk=0.1)
+        # 氷の鐘（4小節ごと）と、ティンパニ（終わり）
+        if bar % 4 == 0:
+            song.put("bells", song.beat(bar), chime(S.freq(low[name]) * 16, 0), pan=0.4, gain=0.55)
+        if sec == 2 and bar % 2 == 0:
+            song.put("timp", song.beat(bar), S.timpani(rng, S.freq(low[name]) * 2, 1.8))
+            song.put("brass", song.beat(bar), S.brass(chord, song.dur(5.6), a=0.1, bright=2100.0), pan=-0.2, gain=0.55)
+        if bar in (46, 47):
+            for k in range(12):
+                song.put("timp", song.beat(bar, k * 0.25), S.timpani(rng, S.freq("F#2") * 2, 0.6), gain=0.25 + 0.04 * k + 0.3 * (bar - 46))
+        if bar == 46:
+            song.put("riser", song.beat(bar), S.riser(rng, song.dur(6), 6500.0))
+        if bar % 16 == 15 and bar != 47:
+            song.put("riser", song.beat(bar), S.riser(rng, song.dur(3), 5200.0))
+
+    # 忘れられた子守歌（オルゴール）。はじめは、ところどころ音が抜ける（記憶が欠ける）
+    lullaby = ("B4:1 D5:1 F#5:1 | E5:2 D5:1 | C#5:1 D5:1 E5:1 | F#5:3 |"
+               " G5:1 F#5:1 E5:1 | D5:2 B4:1 | C#5:1 A#4:1 C#5:1 | F#4:3 |"
+               " B4:1 D5:1 F#5:1 | A5:2 G5:1 | F#5:1 E5:1 D5:1 | E5:3 |"
+               " G5:1.5 F#5:.5 E5:1 | D5:1 C#5:1 B4:1 | A#4:1 C#5:1 E5:1 | F#5:3")
+    hole = set(int(rng.integers(0, 48)) for _ in range(9))
+    box = lambda f, on: S.bell(f, 1.6, index=1.6, ratio=4.0)  # noqa: E731
+    t = song.beat(0)
+    for i, (n, beats) in enumerate(line(lullaby)):
+        if n is not None and i not in hole:
+            song.put("box", t, box(S.freq(n), song.dur(beats)), pan=0.15, gain=0.85)
+        t += song.dur(beats)
+    play(song, "choir", 16, lullaby.replace(":1 ", ":1 ").replace("F#5:3", "F#5:3"), lambda f, on: S.choir([f], on, vowel="o", a=0.15,
+                                                                                                       r=0.6), pan=-0.05, gain=1.3,
+         octave=-1)
+    play(song, "box", 16, lullaby, box, pan=0.2, gain=0.45)
+    play(song, "brass", 32, lullaby, lambda f, on: S.brass([f], on, bright=2400.0), pan=-0.15, gain=0.85, octave=-1)
+    play(song, "box", 32, lullaby, box, pan=0.2, gain=0.7)
+    return song, S.reverb_ir(4.2, 0.035, 6400.0, seed=41)
+
+
 SONGS = {
     "veldhorn": veldhorn,
     "old_ward": old_ward,
@@ -917,6 +1007,7 @@ SONGS = {
     "reflecta": reflecta,
     "mune": mune,
     "valgrim": valgrim,
+    "forgotten_queen": forgotten_queen,
 }
 
 
