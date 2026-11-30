@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 2,
+  "series": "氷角シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 28,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 17,
+    "speed": 1
+  },
+  "durability": 370,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:frozen_fur",
+      "count": 1
+    }
+  ],
+  "description": "鹿革の白い靴と、鏡氷の留め金。"
+}

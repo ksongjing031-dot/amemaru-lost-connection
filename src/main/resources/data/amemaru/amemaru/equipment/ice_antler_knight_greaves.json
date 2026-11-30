@@ -1,0 +1,23 @@
+{
+  "slot": "legs",
+  "generation": 2,
+  "series": "氷角シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 28,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 8,
+    "hp": 39
+  },
+  "durability": 590,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:mirror_ice",
+      "count": 1
+    }
+  ],
+  "description": "鏡氷の腿当てと、膝の氷角の短い枝。"
+}

@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "氷角シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 28,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 8,
+    "hp": 49,
+    "speed": 1
+  },
+  "durability": 390,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:frozen_fur",
+      "count": 2
+    }
+  ],
+  "description": "淡い氷の色の道着に、夜の色の帯。首にプリズムの珠の数珠。"
+}

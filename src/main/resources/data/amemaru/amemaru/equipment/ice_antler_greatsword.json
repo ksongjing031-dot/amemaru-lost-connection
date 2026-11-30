@@ -1,0 +1,26 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "氷角シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 28,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 50
+  },
+  "durability": 640,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:mirror_ice",
+      "count": 2
+    },
+    {
+      "item": "amemaru:ice_antler",
+      "count": 1
+    }
+  ],
+  "description": "幅の広い鏡氷の刃に、枝分かれした氷角の鍔をつけた両手剣。柄頭にプリズムの欠片。"
+}

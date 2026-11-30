@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "氷角シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 28,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 7,
+    "mp": 49,
+    "hp": 25,
+    "heal_power": 3
+  },
+  "durability": 410,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:frozen_fur",
+      "count": 2
+    }
+  ],
+  "description": "白い鹿革の法衣。肩から氷角の色の帯が二本下がり、胸にプリズムの雫の首飾り。"
+}

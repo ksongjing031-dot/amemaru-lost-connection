@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 2,
+  "series": "氷角シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 28,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 13,
+    "speed": 3
+  },
+  "durability": 330,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:icicle_wing",
+      "count": 1
+    }
+  ],
+  "description": "底に鏡氷を張った、夜の色の足袋。"
+}

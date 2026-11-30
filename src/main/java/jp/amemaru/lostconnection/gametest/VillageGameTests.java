@@ -351,8 +351,9 @@ public final class VillageGameTests {
             check(helper, recipe.ingredients().stream().anyMatch(c -> c.item().equals(need)),
                     recipe.getId() + " に、別の生産職の部品（" + need + "）がありません");
         }
-        // 11月25日：7階のアクセサリーの5が増えて10、8階の5が増えて15。11月28日：9階の5が増えて20。11月30日：10階の5が増えて25
-        check(helper, gear == 32 && accessories == 25, "第2章の工房の品が、霜銀シリーズ32と6〜10階のアクセサリー25ではありません：" + gear + "・"
+        // 11月25日：7階のアクセサリーの5が増えて10、8階の5が増えて15。11月28日：9階の5が増えて20。11月30日：10階の5が増えて25。
+        // 11月30日（階ごとの装備）：7階の「氷角シリーズ」の32が増えて、装備は64
+        check(helper, gear == 64 && accessories == 25, "第2章の工房の品が、霜銀・氷角シリーズの64と6〜10階のアクセサリー25ではありません：" + gear + "・"
                 + accessories);
         for (WorkshopType type : WorkshopType.values()) {
             long made = recipes.stream().filter(r -> r.workshop() == type

@@ -1,0 +1,31 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 5,
+  "mastery_exp": 30,
+  "ingredients": [
+    {
+      "item": "amemaru:icicle_wing",
+      "count": 5
+    },
+    {
+      "item": "amemaru:mirror_ice",
+      "count": 1
+    },
+    {
+      "item": "amemaru:blizzard_core",
+      "count": 1
+    },
+    {
+      "item": "amemaru:prism_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:ice_antler_wizard_robe"
+  }
+}

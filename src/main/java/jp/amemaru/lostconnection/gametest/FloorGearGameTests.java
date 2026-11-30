@@ -50,6 +50,7 @@ public final class FloorGearGameTests {
         map.put(4, List.of("prayer_stone_"));
         map.put(5, List.of("brass_"));
         map.put(6, List.of("frost_silver_"));
+        map.put(7, List.of("ice_antler_"));
         return map;
     }
 
@@ -114,6 +115,13 @@ public final class FloorGearGameTests {
     @GameTest(template = EMPTY)
     public static void brassSeriesIsComplete(GameTestHelper helper) {
         checkSeries(helper, "brass", 21, 1);
+        helper.succeed();
+    }
+
+    /** 7階の氷角シリーズ（Lv28・第2世代）。 */
+    @GameTest(template = EMPTY)
+    public static void iceAntlerSeriesIsComplete(GameTestHelper helper) {
+        checkSeries(helper, "ice_antler", 28, 2);
         helper.succeed();
     }
 

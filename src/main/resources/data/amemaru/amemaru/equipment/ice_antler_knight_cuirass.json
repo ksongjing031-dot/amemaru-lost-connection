@@ -1,0 +1,23 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "氷角シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 28,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 10,
+    "hp": 49
+  },
+  "durability": 640,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:mirror_ice",
+      "count": 2
+    }
+  ],
+  "description": "鏡氷の胴鎧。肩当ての外に氷角の枝が並び、下に夜の色の蝙蝠の翼の革。"
+}

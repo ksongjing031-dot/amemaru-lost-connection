@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 5,
+  "mastery_exp": 32,
+  "ingredients": [
+    {
+      "item": "amemaru:mirror_ice",
+      "count": 6
+    },
+    {
+      "item": "amemaru:ice_antler",
+      "count": 2
+    },
+    {
+      "item": "amemaru:prism_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:ice_antler_shield"
+  }
+}

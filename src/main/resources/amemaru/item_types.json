@@ -291,6 +291,34 @@
     {
       "id": "brass_gauntlets",
       "kind": "fist"
+    },
+    {
+      "id": "ice_antler_sword",
+      "kind": "sword"
+    },
+    {
+      "id": "ice_antler_greatsword",
+      "kind": "greatsword"
+    },
+    {
+      "id": "ice_antler_staff",
+      "kind": "staff"
+    },
+    {
+      "id": "ice_antler_bell_staff",
+      "kind": "bell_staff"
+    },
+    {
+      "id": "ice_antler_bow",
+      "kind": "bow"
+    },
+    {
+      "id": "ice_antler_daggers",
+      "kind": "daggers"
+    },
+    {
+      "id": "ice_antler_gauntlets",
+      "kind": "fist"
     }
   ],
   "shields": [
@@ -317,6 +345,9 @@
     },
     {
       "id": "brass_shield"
+    },
+    {
+      "id": "ice_antler_shield"
     }
   ],
   "armor": [
@@ -705,6 +736,60 @@
         "chest": "brass_monk_gi",
         "legs": "brass_monk_hakama",
         "feet": "brass_monk_sandals"
+      }
+    },
+    {
+      "series": "ice_antler_knight",
+      "pieces": {
+        "head": "ice_antler_knight_helm",
+        "chest": "ice_antler_knight_cuirass",
+        "legs": "ice_antler_knight_greaves",
+        "feet": "ice_antler_knight_sabatons"
+      }
+    },
+    {
+      "series": "ice_antler_wizard",
+      "pieces": {
+        "head": "ice_antler_wizard_hat",
+        "chest": "ice_antler_wizard_robe",
+        "legs": "ice_antler_wizard_legwear",
+        "feet": "ice_antler_wizard_shoes"
+      }
+    },
+    {
+      "series": "ice_antler_healer",
+      "pieces": {
+        "head": "ice_antler_healer_hood",
+        "chest": "ice_antler_healer_robe",
+        "legs": "ice_antler_healer_legwear",
+        "feet": "ice_antler_healer_shoes"
+      }
+    },
+    {
+      "series": "ice_antler_archer",
+      "pieces": {
+        "head": "ice_antler_archer_cap",
+        "chest": "ice_antler_archer_jerkin",
+        "legs": "ice_antler_archer_leggings",
+        "feet": "ice_antler_archer_boots"
+      }
+    },
+    {
+      "series": "ice_antler_rogue",
+      "pieces": {
+        "head": "ice_antler_rogue_mask",
+        "chest": "ice_antler_rogue_garb",
+        "legs": "ice_antler_rogue_leggings",
+        "feet": "ice_antler_rogue_tabi"
+      }
+    },
+    {
+      "series": "ice_antler_monk",
+      "pieces": {
+        "head": "ice_antler_monk_headband",
+        "chest": "ice_antler_monk_gi",
+        "legs": "ice_antler_monk_hakama",
+        "feet": "ice_antler_monk_sandals"
       }
     }
   ],
