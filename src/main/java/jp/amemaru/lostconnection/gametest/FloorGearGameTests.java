@@ -6,6 +6,7 @@ import jp.amemaru.lostconnection.equipment.EquipmentDefs;
 import jp.amemaru.lostconnection.equipment.GearSlot;
 import jp.amemaru.lostconnection.equipment.Rarity;
 import jp.amemaru.lostconnection.workshop.ModRecipes;
+import jp.amemaru.lostconnection.workshop.ProductionRules;
 import jp.amemaru.lostconnection.workshop.WorkshopRecipe;
 import jp.amemaru.lostconnection.workshop.WorkshopType;
 import net.minecraft.core.registries.Registries;
@@ -119,6 +120,7 @@ public final class FloorGearGameTests {
     /**
      * 階ごとの工房のシリーズ（6職業の武器7・盾1・防具一式24。tools/datagen/floor_gear.py）：決まったレベル・コモン・世代で、
      * 職業ごとの品がそろい、武器は職業の武器のタグに入り、工房で作れる。第2世代は、別の生産職の部品を使う。
+     * 要る熟練度は、その階の章の上限（世代と同じ章。第1章は3・第2章は5）をこえない（その階にいるうちに作れる）。
      */
     static void checkSeries(GameTestHelper helper, String prefix, int level, int generation) {
         EquipmentDefs.Snapshot gear = EquipmentDefs.server();
@@ -157,6 +159,9 @@ public final class FloorGearGameTests {
         WorkshopRecipe recipe = recipes.stream().filter(r -> r.getId().getPath().equals("workshop/" + name)
                 || r.getId().getPath().endsWith("/" + name) || r.getId().getPath().equals(name)).findFirst().orElse(null);
         check(helper, recipe != null && recipe.workshop() == workshop, name + " を、" + workshop.id() + " の工房で作れません");
+        int cap = ProductionRules.current().cap(generation);
+        check(helper, recipe.mastery() <= cap, name + " の熟練度（" + recipe.mastery() + "）が、第" + generation + "章の上限（" + cap
+                + "）より高く、その階にいるうちに作れません");
         if (generation >= 2) {
             ResourceLocation part = AmemaruMod.id(workshop == WorkshopType.WEAPON ? "crystal_filigree" : "reinforcement_fitting");
             check(helper, recipe.ingredients().stream().anyMatch(c -> c.item().equals(part)),

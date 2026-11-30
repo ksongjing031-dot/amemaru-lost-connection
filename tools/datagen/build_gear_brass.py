@@ -82,7 +82,7 @@ def recipe(suffix, job, slot):
         mats = [("sacred_mane", n), ("sentinel_plate", 1), ("watcher_lens" if job in ("wizard", "healer", "rogue") else "drone_spring", 1)]
     if slot == "chest":
         mats.append(("jade_core_shard", 1))
-    return ing(*mats), (4 if slot == "chest" else 3), EXP[slot]
+    return ing(*mats), 3, EXP[slot]  # 5階は第1章：熟練度は章の上限（3）まで（胴も3。11月30日に直した）
 
 
 def repair(suffix, job, slot):
