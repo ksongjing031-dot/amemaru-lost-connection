@@ -762,19 +762,20 @@ SPAWNS = [
     # 冷却塔（休み処のまわりは少ない）
     ("cool_sprites", "spark_sprite", 680, G + 1, 760, 10, 2, 120, (1, 2), 26),
     # 自動槌の列（自動槌は動かない。両わきに並ぶ）
-    ("hammer_1w", "auto_hammer", 380, G + 1, 428, 0, 1, 160, (1, 1), 30),
-    ("hammer_1e", "auto_hammer", 436, G + 1, 440, 0, 1, 160, (1, 1), 30),
-    ("hammer_2w", "auto_hammer", 380, G + 1, 464, 0, 1, 160, (1, 1), 30),
-    ("hammer_2e", "auto_hammer", 436, G + 1, 476, 0, 1, 160, (1, 1), 30),
-    ("hammer_3w", "auto_hammer", 380, G + 1, 500, 0, 1, 160, (1, 1), 30),
-    ("hammer_3e", "auto_hammer", 436, G + 1, 512, 0, 1, 160, (1, 1), 30),
-    ("hammer_4w", "auto_hammer", 380, G + 1, 536, 0, 1, 160, (1, 1), 30),
+    # 自動槌は動かない。湧く所の半径は、定義の決まりの最小の 1（0 は読めない。12月1日）
+    ("hammer_1w", "auto_hammer", 380, G + 1, 428, 1, 1, 160, (1, 1), 30),
+    ("hammer_1e", "auto_hammer", 436, G + 1, 440, 1, 1, 160, (1, 1), 30),
+    ("hammer_2w", "auto_hammer", 380, G + 1, 464, 1, 1, 160, (1, 1), 30),
+    ("hammer_2e", "auto_hammer", 436, G + 1, 476, 1, 1, 160, (1, 1), 30),
+    ("hammer_3w", "auto_hammer", 380, G + 1, 500, 1, 1, 160, (1, 1), 30),
+    ("hammer_3e", "auto_hammer", 436, G + 1, 512, 1, 1, 160, (1, 1), 30),
+    ("hammer_4w", "auto_hammer", 380, G + 1, 536, 1, 1, 160, (1, 1), 30),
     ("hammer_sprites", "spark_sprite", 408, G + 1, 480, 10, 3, 80, (2, 2), 30),
     # 鋳型の間
     ("mold_knights_e", "mold_knight", 220, G + 1, 420, 18, 3, 100, (1, 2), 34),
     ("mold_knights_s", "mold_knight", 200, G + 1, 556, 14, 2, 100, (1, 1), 32),
     ("mold_slimes", "molten_slime", 120, G + 1, 500, 14, 3, 90, (1, 2), 30),
-    ("mold_hammers", "auto_hammer", 180, G + 1, 466, 0, 1, 160, (1, 1), 28),
+    ("mold_hammers", "auto_hammer", 180, G + 1, 466, 1, 1, 160, (1, 1), 28),
     # 番犬の檻
     ("kennel_hounds_w", "forge_hound", 600, G + 1, 450, 18, 3, 90, (2, 2), 36),
     ("kennel_hounds_e", "forge_hound", 690, G + 1, 530, 16, 3, 90, (1, 2), 34),
@@ -783,8 +784,8 @@ SPAWNS = [
     ("kennel_knights", "mold_knight", 620, G + 1, 400, 10, 2, 110, (1, 1), 30),
     # 白い工房（深い所。強い組）
     ("white_knights_s", "mold_knight", 170, G + 1, 330, 20, 3, 90, (2, 2), 38),
-    ("white_hammers_a", "auto_hammer", 186, G + 1, 196, 0, 1, 140, (1, 1), 30),
-    ("white_hammers_b", "auto_hammer", 224, G + 1, 226, 0, 1, 140, (1, 1), 30),
+    ("white_hammers_a", "auto_hammer", 186, G + 1, 196, 1, 1, 140, (1, 1), 30),
+    ("white_hammers_b", "auto_hammer", 224, G + 1, 226, 1, 1, 140, (1, 1), 30),
     ("white_slimes", "molten_slime", 90, G + 1, 220, 18, 4, 80, (2, 3), 36),
     ("white_hounds", "forge_hound", 210, G + 1, 200, 26, 4, 90, (2, 3), 40),
     ("white_sprites", "spark_sprite", 250, G + 1, 260, 18, 3, 80, (2, 3), 34),

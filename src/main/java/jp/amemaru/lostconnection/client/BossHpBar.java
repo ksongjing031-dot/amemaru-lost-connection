@@ -65,6 +65,13 @@ public final class BossHpBar {
     /** 減った分の、遅れて縮む明るい帯（バーごと）。 */
     private static final Map<UUID, Trail> TRAILS = new HashMap<>();
 
+    /**
+     * ボスの種類ごとの枠の絵（12月1日【補完】：枠の絵のないボスは、黒と紫の「絵がない」模様にならないよう、{@code default} の枠を使う。
+     * あるかどうかは、はじめに一度だけ資源から調べる）。
+     */
+    private static final Map<String, ResourceLocation> FRAMES = new HashMap<>();
+    private static final ResourceLocation DEFAULT_FRAME = AmemaruMod.id("textures/gui/boss_bar/default.png");
+
     private BossHpBar() {
     }
 
@@ -106,6 +113,17 @@ public final class BossHpBar {
         StoryHud.noteBossBar(top + TEX_H + 2);
     }
 
+    /** ボスの種類の枠の絵（資源にない時は {@link #DEFAULT_FRAME}）。 */
+    static ResourceLocation frame(Minecraft minecraft, String key) {
+        if (key == null || key.isEmpty()) {
+            return DEFAULT_FRAME;
+        }
+        return FRAMES.computeIfAbsent(key, k -> {
+            ResourceLocation id = AmemaruMod.id("textures/gui/boss_bar/" + k + ".png");
+            return minecraft.getResourceManager().getResource(id).isPresent() ? id : DEFAULT_FRAME;
+        });
+    }
+
     /** 帯を描く（{@code top}：枠の上の端。名前はその上）。 */
     static void draw(GuiGraphics graphics, int x, int top, Info info, float progress, UUID id) {
         Minecraft minecraft = Minecraft.getInstance();
@@ -118,9 +136,8 @@ public final class BossHpBar {
         float within = p <= 0.0F ? 0.0F : Math.min(1.0F, p * bars - index);
         int[] colors = colors(info.key(), bars);
 
-        // 枠（ボスごとの絵）
-        ResourceLocation frame = AmemaruMod.id("textures/gui/boss_bar/" + (info.key().isEmpty() ? "default" : info.key()) + ".png");
-        graphics.blit(frame, x, top, 0, 0, TEX_W, TEX_H, TEX_W, TEX_H);
+        // 枠（ボスごとの絵。ない時は default）
+        graphics.blit(frame(minecraft, info.key()), x, top, 0, 0, TEX_W, TEX_H, TEX_W, TEX_H);
 
         int fx = x + FILL_X;
         int fy = top + FILL_Y;

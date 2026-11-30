@@ -317,7 +317,7 @@
         41,
         428
       ],
-      "radius": 0,
+      "radius": 1,
       "max": 1,
       "respawn_seconds": 160,
       "group": [
@@ -334,7 +334,7 @@
         41,
         440
       ],
-      "radius": 0,
+      "radius": 1,
       "max": 1,
       "respawn_seconds": 160,
       "group": [
@@ -351,7 +351,7 @@
         41,
         464
       ],
-      "radius": 0,
+      "radius": 1,
       "max": 1,
       "respawn_seconds": 160,
       "group": [
@@ -368,7 +368,7 @@
         41,
         476
       ],
-      "radius": 0,
+      "radius": 1,
       "max": 1,
       "respawn_seconds": 160,
       "group": [
@@ -385,7 +385,7 @@
         41,
         500
       ],
-      "radius": 0,
+      "radius": 1,
       "max": 1,
       "respawn_seconds": 160,
       "group": [
@@ -402,7 +402,7 @@
         41,
         512
       ],
-      "radius": 0,
+      "radius": 1,
       "max": 1,
       "respawn_seconds": 160,
       "group": [
@@ -419,7 +419,7 @@
         41,
         536
       ],
-      "radius": 0,
+      "radius": 1,
       "max": 1,
       "respawn_seconds": 160,
       "group": [
@@ -525,7 +525,7 @@
         41,
         466
       ],
-      "radius": 0,
+      "radius": 1,
       "max": 1,
       "respawn_seconds": 160,
       "group": [
@@ -665,7 +665,7 @@
         41,
         196
       ],
-      "radius": 0,
+      "radius": 1,
       "max": 1,
       "respawn_seconds": 140,
       "group": [
@@ -682,7 +682,7 @@
         41,
         226
       ],
-      "radius": 0,
+      "radius": 1,
       "max": 1,
       "respawn_seconds": 140,
       "group": [

@@ -511,8 +511,15 @@ public final class StoryTowerGameTests {
             String path = def.model().getPath();
             String name = path.substring(path.lastIndexOf('/') + 1);
             String geo = read("/assets/" + ns + "/geo/entity/" + path + ".geo.json");
-            check(helper, geo != null && geo.contains("\"name\": \"head\"") && geo.contains("\"name\": \"eyelids\""),
-                    def.name() + " のモデルがないか、頭・まぶたの骨がありません");
+            if (name.startsWith("echo_")) {
+                // 12月1日：残響（12階のエミルの残響）は、人の方を向かず（頭の骨は head_e。head だと人の方を向く）、顔が白く抜けていて
+                // まばたきもしない（まぶたの骨はない）
+                check(helper, geo != null && geo.contains("\"name\": \"head_e\"") && !geo.contains("\"name\": \"head\""),
+                        def.name() + " のモデルがないか、人の方を向かない頭の骨（head_e）がありません");
+            } else {
+                check(helper, geo != null && geo.contains("\"name\": \"head\"") && geo.contains("\"name\": \"eyelids\""),
+                        def.name() + " のモデルがないか、頭・まぶたの骨がありません");
+            }
             String anim = read("/assets/" + ns + "/animations/entity/" + path + ".animation.json");
             check(helper, anim != null && anim.contains("animation.npc_" + name + ".idle") && anim.contains("animation.npc_" + name + ".walk"),
                     def.name() + " の動き（idle・walk）がありません");

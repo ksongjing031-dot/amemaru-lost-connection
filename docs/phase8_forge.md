@@ -205,6 +205,9 @@ HP 190000（2人のときの基準。6人まで入れる。人数が多いと1�
   変わる）・冷却の弁（真鍮の輪のハンドル）・炉のふいご・炉の金床・冷却材の瓶・素材8つ・エミルの金槌）
 - エミルの残響：`tools/artgen/make_npc_models.py` の `echo_emil` と `npc_anims.py`（idle は槌と彫刻刀の同じ動き）
 - ボスの色（名前・光の波・段階の字）：溶けた鉄の金。技の当たった瞬間：溶けた鉄と金床の火花（`BossFx`・`BossImpactFx`・`BossHpBar`）
+- HPの帯の枠：黒鉄の板に赤く焼けた継ぎ目と真鍮の鋲、両はしに金床と燃える火（`tools/artgen/make_boss_bars.py`）。12月1日に、枠の絵が
+  なかった10階の忘却の女王（霜の白銀とオーロラ・記憶の結晶の冠）と11階の掘削機兵（黒曜石と青い回路・掘削の刃）の枠も足した。
+  枠の絵のないボスは、黒と紫の「絵がない」模様でなく、default の枠になる（`BossHpBar.frame`）
 
 ## 自動テスト
 
@@ -240,3 +243,4 @@ HP 190000（2人のときの基準。6人まで入れる。人数が多いと1�
 | `enemy/forge/*.java`・`enemy/boss/Forgeheart.java` | 12階の敵とボス |
 | `tools/artgen/make_forge_models.py`・`make_forge_things.py`・`make_npc_models.py`（`echo_emil`）・`npc_anims.py` | 敵とボスのモデル・仕掛けのブロック・持ち物・エミルの残響 |
 | `tools/audio/boss_music.py` | 曲「双つの炉」 |
+| `story/StoryEventDef.java`・`StoryEventManager.java` | 場面の手順に、品を渡す（`amemaru:give_item`）・クエストを始める（`amemaru:start_quest`）を足した（見終えたときにサーバーが行う。記憶の再生では行わない） |
