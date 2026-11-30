@@ -185,10 +185,11 @@ public final class TownRaidGameTests {
         if (TownRaidEvent.running(server)) {
             TownRaidEvent.cancel(server);
         }
-        // 空の街は、テストの場所の260上（自動テストのワールドは起伏のある地形なので、山より上。使う所は空気にしておく）
+        // 空の街は、テストの場所の260上（自動テストのワールドは起伏のある地形なので、山より上。使う所は空気にしておく）。
+        // 外の軍勢が現れる所（塔前広場の北のはし。中央広場の真ん中から北へ143）が、テストの場所の真上に来るように置く
         BlockPos test = helper.absolutePos(BlockPos.ZERO);
         int y = Mth.clamp(test.getY() + 260, level.getMinBuildHeight() + 16, level.getMaxBuildHeight() - 40);
-        Sky sky = Sky.open(level, new BlockPos(test.getX(), y, test.getZ()), city);
+        Sky sky = Sky.open(level, new BlockPos(test.getX(), y, test.getZ() + 143), city);
         active = sky;
         BlockPos pillarHead = sky.pillarHead;
         FakePlayer guard = fake(level, "raid_guard");
@@ -240,7 +241,9 @@ public final class TownRaidGameTests {
                     // 外の軍勢の最初の波（塔前広場の北のはし）
                     TownRaidEvent.testStep(server);
                     seen.addAll(TownRaidEvent.mobs());
-                    check(helper, seen.size() >= 2, "最初の波の敵が出ません：" + seen.size());
+                    BlockPos spot = sky.origin.offset(city.outside().get(0));
+                    check(helper, seen.size() >= 2, "最初の波の敵が出ません：" + seen.size() + "（数えている敵 " + TownRaidEvent.liveMobs()
+                            + "・読み込み " + level.isLoaded(spot) + "・動く区画 " + level.isPositionEntityTicking(spot) + "・" + spot + "）");
                     for (RaidEnemy mob : seen) {
                         check(helper, mob.outside(), "最初の波の敵が、外の軍勢になっていません");
                         if (mob instanceof MistArcher) {
