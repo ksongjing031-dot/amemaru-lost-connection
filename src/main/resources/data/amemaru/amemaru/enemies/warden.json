@@ -1,0 +1,49 @@
+{
+  "_comment": "警備機兵ウォーデン（13階の雑魚。Phase 0-A 9章の13階「警備機兵ウォーデン」。enemy/archive/Warden.java）。警棒の打ちつけ（baton。前の扇。当たると bind_seconds 秒、足が重くなる）。盾：前（front_angle）から受けるダメージは × front_taken。背中の核（後ろ back_angle）は × back_taken。数値は【補完】",
+  "name": "警備機兵ウォーデン",
+  "floor": 13,
+  "level": 53,
+  "description": "接続研究院を守っていた、白い装甲の警備の機兵。左腕に大きな盾、右手に拘束の警棒。背中の動力の核だけが、青くむき出しになっている。……守るべき研究員は、もう一人もいないのに。",
+  "stats": {
+    "hp": 5600,
+    "attack": 336,
+    "defense": 46,
+    "move_speed": 0.22,
+    "follow_range": 24,
+    "aggro_range": 14
+  },
+  "exp": 110,
+  "skills": {
+    "baton": {
+      "power": 1.15,
+      "windup": 0.9,
+      "cooldown": 2.4,
+      "range": 2.8,
+      "angle": 100
+    }
+  },
+  "behavior": {
+    "front_taken": 0.4,
+    "front_angle": 80,
+    "back_taken": 1.5,
+    "back_angle": 80,
+    "bind_seconds": 1.5
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/warden",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_violet",
+        "chance": 0.3
+      },
+      {
+        "item": "amemaru:archive_core_shard",
+        "chance": 0.8
+      }
+    ]
+  }
+}

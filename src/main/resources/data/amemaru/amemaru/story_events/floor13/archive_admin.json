@@ -1,0 +1,51 @@
+{
+  "_comment": "「管理者開発記録」を再構成したとき（台のそばの人。一人一度。物語の場所 archive_admin）。NULLの誕生と本来の役割（13日目に出してよい）。NULLの過去（優しかった頃・実験への反対）は出さない（16〜17日目）。本人の物語フラグ ch3/read_admin_log と、クエスト city_records。台詞は【補完】",
+  "title": "管理者の誕生",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 13,
+    "zone": "archive_admin"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:ch3/read_admin_log"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 50
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "管理者、NULL。……10階の通信の装置で聞いた、あの名だ。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "痛みを数え、ゼロに近づける役目。はじめは、人を守るための管理者だったのだろうか。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:ch3/read_admin_log"
+      ]
+    },
+    {
+      "type": "amemaru:start_quest",
+      "quest": "amemaru:city_records"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "頁の終わりに、起動試験に立ち会った人たちの名前が並んでいる。どの名前も、白くかすれて読めない。",
+      "ticks": 130,
+      "wait": false
+    }
+  ]
+}

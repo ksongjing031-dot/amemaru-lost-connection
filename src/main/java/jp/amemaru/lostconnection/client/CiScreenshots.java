@@ -426,7 +426,7 @@ public final class CiScreenshots {
      * 遠くへ移ると、まわりの形を作り直すのに時間がかかる（上からと斜めは長めに待つ）。
      */
     private static final String[][] CITY_SHOTS = joinShots(cityShots1(), cityShots2(), cityShots3(), cityShots4(), cityShots5(),
-            cityShots6(), cityShots7(), cityShots8(), cityShots9(), cityShotsEnd());
+            cityShots6(), cityShots7(), cityShots8(), cityShots9(), cityShots10(), cityShotsEnd());
 
     /** 写真の台本を、いくつかに分けて作る（11月30日：ひとつの配列では、メソッドの大きさの上限（64KB）を超えたので）。 */
     private static String[][] joinShots(String[][]... parts) {
@@ -4191,6 +4191,185 @@ public final class CiScreenshots {
             {"cmd", null, "5", "effect clear @p"},
             {"cmd", null, "5", "amemaru admin floor heat @p 0"},
             {"cmd", null, "5", "amemaru admin floor forge 12 reset"},
+        };
+    }
+
+    private static String[][] cityShots10() {
+        return new String[][]{
+            // ---- 12月1日：13階「崩壊した研究都市」。はじまりの場面・研究院の正門・研究院の大通り・講義棟と記録の欠片（HUDの記録の
+            // 再構成の欄）・再構成台で概要書を再構成（記録の文と物語）・中央広場・折れた空中回廊・観測塔の展望・記録保管庫・白く欠けた
+            // 区画・13階の敵と名のある魔物・記録庫の大扉・大記録庫と記録管理機（書架の打ちつけ・索引の環・索引の雨・削除の光・区画の
+            // 封鎖と認証鍵・止まる・全削除の秒読み・大技）・踏破
+            {"view", null, "5", "first"},
+            {"cmd", null, "10", "gamemode creative @p"},
+            {"p5_build_floor", null, "20", "13"},
+            {"await_floor", null, "0"},
+            {"cmd", null, "10", "gamemode adventure @p"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "10", "amemaru admin floor archive 13 reset"},
+            {"cmd", null, "10", "amemaru admin floor tp 13 enter @p"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "100", "phase8_f13_title"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "20", "amemaru admin floor tp 13 entrance @p"},
+            {"snap", null, "60", "phase8_f13_entrance"},
+            // 研究院の大通り（光る古代文字の看板・白衣のかかった椅子・頭の上の折れた空中回廊）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f13:408.5,41,714.5} 180 2"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:warden,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:failed_chimera,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:log_ghost,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:observer_orb,distance=..48]"},
+            {"snap", null, "30", "phase8_f13_avenue"},
+            // 講義棟（段の椅子に白衣・黒板の走り書き・教壇の上の概要書の欠片）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f13:252.5,43,690.5} 160 12"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:warden,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:failed_chimera,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:log_ghost,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:observer_orb,distance=..48]"},
+            {"snap", null, "30", "phase8_f13_lecture"},
+            // 教壇の上の欠片を拾う（拾った欠片は光が消え、右上に記録の再構成の欄）
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f13:238.5,41,655.5} 160 35"},
+            {"p8_archive", null, "20", "collect:plan:0"},
+            {"snap", null, "20", "phase8_f13_fragment"},
+            // 概要書の残りの欠片を拾ったことにして、中央広場の再構成台で再構成する（記録の文と、物語の場面）
+            {"cmd", null, "10", "amemaru admin floor archive 13 gather plan"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f13:408.5,41,494.5} 180 30"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:warden,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:failed_chimera,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:log_ghost,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:observer_orb,distance=..48]"},
+            {"snap", null, "20", "phase8_f13_terminal"},
+            {"p8_archive", null, "5", "terminal"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "60", "phase8_f13_record_plan"},
+            {"await_idle", null, "0"},
+            // 中央広場（半分白く欠けた噴水・白衣のかかった外の席）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f13:408.5,46,552.5} 180 14"},
+            {"snap", null, "30", "phase8_f13_plaza"},
+            // 折れた空中回廊（まん中の折れ目と、白く欠けた東寄り）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f13:330.5,57,436.5} -90 8"},
+            {"snap", null, "30", "phase8_f13_skyway"},
+            // 観測塔の展望（研究院の備忘録の欠片）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f13:700.5,65,460.5} 0 8"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:warden,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:failed_chimera,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:log_ghost,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:observer_orb,distance=..48]"},
+            {"snap", null, "30", "phase8_f13_observatory"},
+            // 記録保管庫（本棚の迷路と、防衛のできごとの閲覧台）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f13:170.5,41,500.5} 180 8"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:warden,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:failed_chimera,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:log_ghost,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:observer_orb,distance=..48]"},
+            {"snap", null, "30", "phase8_f13_stacks"},
+            // 白く欠けた区画（ロストの侵食：建物の一部がまるごと白く欠けている）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f13:150.5,41,176.5} 180 6"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:warden,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:failed_chimera,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:log_ghost,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:observer_orb,distance=..48]"},
+            {"snap", null, "30", "phase8_f13_white"},
+            // 13階の敵（大通りに並べ、南から見る）と、名のある魔物（警備統括機・融けあった失敗作）
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:warden {f13:398.5,41,640.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:failed_chimera {f13:404.5,41,640.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:log_ghost {f13:411.5,42,640.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:observer_orb {f13:417.5,44,640.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f13:408.5,41,654.5} 180 6"},
+            {"snap", null, "30", "phase8_f13_enemies"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:warden,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:failed_chimera,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:log_ghost,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:observer_orb,distance=..60]"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:warden {f13:401.5,41,638.5} "
+                    + "{NoAI:1b,Rotation:[20f,0f],Amemaru:{variant:\"amemaru:warden_supervisor\"}}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:failed_chimera {f13:414.5,41,638.5} "
+                    + "{NoAI:1b,Rotation:[-20f,0f],Amemaru:{variant:\"amemaru:fused_chimera\"}}"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f13:408.5,41,656.5} 180 4"},
+            {"snap", null, "30", "phase8_f13_named"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:warden,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:failed_chimera,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:log_ghost,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:observer_orb,distance=..60]"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            // 記録庫の大扉（閉じている）と、3つの記録を再構成して開いた大扉
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f13:408.5,41,254.5} 180 4"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:warden,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:failed_chimera,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:log_ghost,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:observer_orb,distance=..48]"},
+            {"snap", null, "30", "phase8_f13_gate_closed"},
+            {"cmd", null, "40", "amemaru admin floor archive 13 solve"},
+            {"snap", null, "30", "phase8_f13_gate_open"},
+            // 大記録庫：記録管理機アーキビスト（書架の胴・レンズの目・まわりを回る光の板。ボスは1.5倍の大きさ）
+            {"cmd", null, "5", "amemaru admin floor guardians 13 done @p"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f13:408.5,41,230.5} 180 4"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f13:408.5,31,128.5} 180 6"},
+            {"await_intro", null, "0", "phase8_f13_boss_intro"},
+            {"p8_bossfx", null, "0", "f13"},
+            {"cmd", null, "5", "amemaru admin boss party manual"},
+            {"cmd", null, "2", "effect give @p minecraft:slow_falling 300 0 true"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f13:408.5,45,112.5} 180 16"},
+            {"snap", null, "20", "phase8_f13_boss"},
+            // 書架の打ちつけ（前の扇）
+            {"cmd", null, "2", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f13:408.5,31,80.5} 180 0"},
+            {"cmd", null, "0", "amemaru admin boss skill 13 slam"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:archivist,limit=1] run tp @p ~8 ~8 ~16 facing entity @e[type=amemaru:archivist,limit=1] feet"},
+            {"await_mark", null, "5", "phase8_f13_boss_slam"},
+            {"cmd", null, "40", "amemaru admin debug vitals @a 100 100"},
+            // 索引の環（まわりの円）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f13:408.5,31,84.5} 180 0"},
+            {"cmd", null, "0", "amemaru admin boss skill 13 ring"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:archivist,limit=1] run tp @p ~10 ~10 ~12 facing entity @e[type=amemaru:archivist,limit=1] feet"},
+            {"await_mark", null, "5", "phase8_f13_boss_ring"},
+            {"cmd", null, "40", "amemaru admin debug vitals @a 100 100"},
+            // 索引の雨（みんなの足もと）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f13:408.5,31,100.5} 180 20"},
+            {"cmd", null, "0", "amemaru admin boss skill 13 rain"},
+            {"await_ground", null, "0", "phase8_f13_boss_rain"},
+            {"cmd", null, "60", "amemaru admin debug vitals @a 100 100"},
+            // 削除の光（「不要な記録」の青い円。仲間と集まって分けて受ける）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f13:408.5,31,104.5} 180 20"},
+            {"cmd", null, "0", "amemaru admin boss skill 13 delete"},
+            {"await_ground", null, "10", "phase8_f13_boss_delete"},
+            {"cmd", null, "100", "amemaru admin debug vitals @a 100 100"},
+            // 第2段階：区画の封鎖（光の殻をまとい、三つの区画の認証台に鍵が出る）。南の高い所から
+            {"cmd", null, "5", "amemaru admin boss hp 13 69"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f13:408.5,40,134.5} 180 18"},
+            {"snap", null, "20", "phase8_f13_boss_lock"},
+            // 西の認証台（金の円と、浮かぶ鍵）
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f13:378.5,33,76.5} 130 22"},
+            {"snap", null, "20", "phase8_f13_boss_key"},
+            // 三つの鍵がそろうと、記録管理機が止まる（攻めどき）
+            {"cmd", null, "5", "amemaru admin boss skill 13 keys"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:archivist,limit=1] run tp @p ^ ^5 ^13 facing entity @e[type=amemaru:archivist,limit=1] feet"},
+            {"snap", null, "30", "phase8_f13_boss_stopped"},
+            {"cmd", null, "200", "amemaru admin debug vitals @a 100 100"},
+            // 第3段階：全削除の秒読み（赤い目。鍵がまた出る）
+            {"cmd", null, "5", "amemaru admin boss hp 13 39"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f13:408.5,40,134.5} 180 18"},
+            {"snap", null, "20", "phase8_f13_boss_purge"},
+            {"cmd", null, "5", "amemaru admin boss skill 13 keys"},
+            {"cmd", null, "200", "amemaru admin debug vitals @a 100 100"},
+            // 大技（保存の光 ― 金の円へ）：記録管理機を大記録庫のまん中へ戻し、真上から
+            {"cmd", null, "2", "execute in amemaru:tower run tp @e[type=amemaru:archivist] {f13:408.5,31,88.5}"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f13:408.5,31,100.5} 180 12"},
+            {"cmd", null, "0", "amemaru admin boss skill 13 nova_safe"},
+            {"cmd", null, "1", "execute in amemaru:tower run tp @p {f13:408.5,57,92.5} 180 90"},
+            {"await_ground", null, "30", "phase8_f13_boss_nova"},
+            {"cmd", null, "120", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f13:408.5,31,128.5} 180 6"},
+            {"cmd", null, "2", "effect clear @p minecraft:slow_falling"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "5", "amemaru admin boss party auto"},
+            {"cmd", null, "5", "kill @e[type=amemaru:archivist]"},
+            {"snap_keep", null, "100", "phase8_f13_boss_defeated"},
+            {"snap_keep", null, "120", "phase8_f13_boss_title"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "5", "effect clear @p"},
+            {"cmd", null, "5", "amemaru admin floor archive 13 reset"},
         };
     }
 

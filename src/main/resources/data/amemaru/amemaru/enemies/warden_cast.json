@@ -1,0 +1,34 @@
+{
+  "_comment": "警備統括機が合図で集めた応援の機兵（図鑑には出さない。Warden.CAST）。統括機が倒れると止まる。落とし物はない。数値は【補完】",
+  "name": "応援の警備機兵",
+  "model": "amemaru:warden",
+  "floor": 13,
+  "level": 53,
+  "description": "警備統括機の合図で駆けつけた、応援の警備機兵。装甲の塗りが新しい。統括機が倒れると、その場で止まってしまう。",
+  "stats": {
+    "hp": 3400,
+    "attack": 320,
+    "defense": 36,
+    "move_speed": 0.26,
+    "follow_range": 24,
+    "aggro_range": 16
+  },
+  "exp": 40,
+  "skills": {
+    "baton": {
+      "power": 1.0,
+      "windup": 0.9,
+      "cooldown": 2.6,
+      "range": 2.6,
+      "angle": 100
+    }
+  },
+  "behavior": {
+    "front_taken": 0.4,
+    "front_angle": 80,
+    "back_taken": 1.5,
+    "back_angle": 80,
+    "bind_seconds": 1.0
+  },
+  "bestiary": false
+}

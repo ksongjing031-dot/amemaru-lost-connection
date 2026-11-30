@@ -139,6 +139,7 @@ public final class ProgressionService {
         // 11月30日（11階）：線路の荷車の届いた印が消え、選鉱場の門は閉じる
         jp.amemaru.lostconnection.tower.mine.TrackService.onDayChanged(server);
         jp.amemaru.lostconnection.tower.forge.ForgeService.onDayChanged(server);
+        jp.amemaru.lostconnection.tower.archive.ArchiveService.onDayChanged(server);
         broadcastWorldState(server);
         TowerHall.update(server);
         return now;

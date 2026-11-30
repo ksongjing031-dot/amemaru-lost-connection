@@ -1,0 +1,37 @@
+{
+  "_comment": "研究員の寮（本人だけ。一人一度）。談話室の青い魂のたき火（休み処）【補完】",
+  "title": "研究員の寮",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 13,
+    "zone": "dorm"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/city_dorm_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "寮の談話室。青い魂のたき火が、静かに燃えている。ここなら、ひと息つける。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "机の上に、書きかけの手紙。あて名の所だけ、白くかすれて読めない。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/city_dorm_seen"
+      ]
+    }
+  ]
+}

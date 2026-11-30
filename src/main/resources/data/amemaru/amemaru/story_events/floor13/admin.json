@@ -1,0 +1,37 @@
+{
+  "_comment": "管理棟（本人だけ。一人一度）。受付の広間と、管理者開発室【補完】",
+  "title": "管理棟",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 13,
+    "zone": "admin"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/city_admin_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "管理棟の受付。壁の掲示板に、色あせた日程表が貼られたままだ。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "奥の部屋で、画面がひとつだけ光っている。扉の札には「管理者開発室」とある。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/city_admin_seen"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "_comment": "飼育区画（本人だけ。一人一度）。失敗作の檻と、強敵の道【補完】",
+  "title": "飼育区画",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 13,
+    "zone": "lab"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/city_lab_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "鉄格子の檻が並んでいる。中にいるのは、つぎはぎの体の獣だ。ところどころが、白く抜けている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "檻の札には、番号だけが書かれている。名前は、ひとつもない。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/city_lab_seen"
+      ]
+    }
+  ]
+}

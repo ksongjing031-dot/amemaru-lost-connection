@@ -1,0 +1,50 @@
+{
+  "_comment": "失敗作（13階の雑魚。Phase 0-A 9章の13階「失敗作（実験で生まれた、ロスト混じりの合成獣）」。enemy/archive/FailedChimera.java）。爪（claw。前の扇。当たると fade_chance の確率でロスト状態「薄れ」fade_seconds 秒）。flicker_interval 秒ごとに flicker_seconds 秒、体じゅうが白くちらつき、そのあいだ受けるダメージは × flicker_taken。数値は【補完】",
+  "name": "失敗作",
+  "floor": 13,
+  "level": 53,
+  "description": "研究院の実験で生まれた、つぎはぎの体の獣。ところどころが白く抜けていて、ときどき体じゅうが白くちらつく。ちらついている間は、打っても手ごたえがない。",
+  "stats": {
+    "hp": 5200,
+    "attack": 334,
+    "defense": 34,
+    "move_speed": 0.3,
+    "follow_range": 24,
+    "aggro_range": 14
+  },
+  "exp": 106,
+  "skills": {
+    "claw": {
+      "power": 1.2,
+      "windup": 0.8,
+      "cooldown": 2.2,
+      "range": 2.8,
+      "angle": 110
+    }
+  },
+  "behavior": {
+    "flicker_interval": 10.0,
+    "flicker_seconds": 3.0,
+    "flicker_taken": 0.3,
+    "fade_chance": 0.25,
+    "fade_seconds": 6.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/failed_chimera",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_violet",
+        "chance": 0.3
+      },
+      {
+        "item": "amemaru:archive_core_shard",
+        "chance": 0.8
+      }
+    ]
+  },
+  "lost": true
+}

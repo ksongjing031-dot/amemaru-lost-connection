@@ -70,6 +70,12 @@ PARTY = {
         {"power": 1.3, "windup": 1.5, "cooldown": 24.0, "range": 2.8, "waves": 3, "gap": 0.9, "first": 18.0, "lift": 0.35},
         {"power": 2.25, "windup": 3.2, "cooldown": 48.0, "range": 15.0, "kinds": OUT | SAFE, "safe_count": 3, "safe_radius": 5.0,
          "first": 38.0, "lift": 0.6}),
+    # 12月1日：13階の記録管理機アーキビスト（しくじったときの一撃は、全削除 purge 2.6）。大技は「消去の嵐（管理機の足もとへ）」と
+    # 「保存の光（金の円へ）」
+    "archivist": (
+        {"power": 1.3, "windup": 1.5, "cooldown": 24.0, "range": 2.8, "waves": 3, "gap": 0.9, "first": 18.0, "lift": 0.35},
+        {"power": 2.3, "windup": 3.2, "cooldown": 48.0, "range": 15.0, "kinds": IN | SAFE, "safe_radius": 6.0, "safe_count": 3,
+         "first": 40.0, "lift": 0.6}),
 }
 
 NOTE = ("11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を"

@@ -1,0 +1,46 @@
+{
+  "_comment": "初めて13階に入ったとき（本人だけ）。接続研究院の都市。折れた空中回廊、光る古代文字の看板、講義棟。椅子に白衣がかかったまま時が止まっている（Phase 0-A 9章の13階）。記録の再構成の手引き。台詞は【補完】",
+  "title": "崩壊した研究都市",
+  "trigger": {
+    "type": "amemaru:floor_enter",
+    "floor": 13
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.ambient",
+      "volume": 0.9,
+      "pitch": 0.7
+    },
+    {
+      "type": "amemaru:title",
+      "title": "第3章　灼熱の深層",
+      "subtitle": "13階　崩壊した研究都市",
+      "ticks": 110
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "夜のように暗い天井の下に、白い石の都市が広がっていた。光る古代文字の看板が、誰もいない通りを照らしている。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "椅子の背に、白衣がかかったまま。……ここだけ、時が止まっているようだ。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "都市の記録は砕けて、あちこちに散っている。欠片を拾い集め、中央広場の再構成台で、読める形に戻そう。",
+      "ticks": 130,
+      "wait": false
+    }
+  ]
+}

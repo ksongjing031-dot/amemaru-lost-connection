@@ -185,7 +185,10 @@ public final class EquipmentGameTests {
         // 12月1日（12階）：雑魚5種（自動槌・溶鉄スライム・鋳型の騎士・火花の精・炉の番犬）と名のある魔物2体（鋳型の騎士長・灼牙の番犬）、
         // ボス「炉心の巨人フォージハート」と、分かれた小さな溶鉄スライム・騎士長の鋳出した騎士・できごとの「鍛鉄の地金をくわえた炉の番犬」
         // （どれも図鑑には載せない）で115
-        check(helper, EnemyDefs.all().size() == 115, "敵の定義が115ではありません：" + EnemyDefs.all().keySet());
+        // 12月1日（13階）：雑魚4種（警備機兵ウォーデン・失敗作・ログゴースト・浮遊観測球）と名のある魔物2体（警備統括機・融けあった
+        // 失敗作）、ボス「記録管理機アーキビスト」と、統括機の集める応援の機兵・できごとの「記録の写しを抱えたログゴースト」
+        // （どちらも図鑑には載せない）で124
+        check(helper, EnemyDefs.all().size() == 124, "敵の定義が124ではありません：" + EnemyDefs.all().keySet());
         EnemyDef alpha = EnemyDefs.get(AmemaruMod.id("tsunomofu_alpha"));
         check(helper, alpha != null && AmemaruMod.id("tsunomofu").equals(alpha.entity()) && alpha.behavior().getOrDefault("scale", 1.0) > 1.0,
                 "群れの長が、ツノモフの見た目を借りる大きな個体になっていません");

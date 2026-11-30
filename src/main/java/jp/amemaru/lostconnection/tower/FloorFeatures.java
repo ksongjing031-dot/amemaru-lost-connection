@@ -73,12 +73,12 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                             List<Hearth> hearths, List<MemoryStatue> memoryStatues, List<LightMaze> lightMazes,
                             @Nullable Passphrase passphrase, List<BellGroup> bells, @Nullable Lake lake, @Nullable Lineage lineage,
                             FloorRoute route, @Nullable MemoryLamps memoryLamps, @Nullable Heat heat, @Nullable Tracks tracks,
-                            @Nullable Forge forge) {
+                            @Nullable Forge forge, @Nullable Archive archive) {
     /** 奈落のない階の {@link #abyssY}。 */
     public static final int NO_ABYSS = Integer.MIN_VALUE;
     public static final FloorFeatures NONE = new FloorFeatures(null, List.of(), List.of(), null, "pillars", List.of(), List.of(),
             List.of(), List.of(), List.of(), List.of(), java.util.Map.<String, List<BlockPos>>of(), NO_ABYSS, List.of(), List.of(),
-            List.of(), null, List.of(), null, null, FloorRoute.NONE, null, null, null, null);
+            List.of(), null, List.of(), null, null, FloorRoute.NONE, null, null, null, null, null);
     /** 11月25日（6階）：記憶の氷像がすべて溶けた（みんなで同じ。その日のうち）。 */
     public static final String SEAL_STATUES = "statues";
     /** 11月25日（7階）：光の迷路をすべて解いた（みんなで同じ。その日のうち）。 */
@@ -113,6 +113,34 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
     public static final String SEAL_TRACKS = "tracks";
     /** 12月1日（12階）：双つの炉の鍵がそろい、門（gates）がすべて開いた（みんなで同じ。その日のうち）。 */
     public static final String SEAL_FORGE = "forge";
+    /** 12月1日（13階）：記録の再構成で、門（gates）がすべて開いた（みんなで同じ。その日のうち）。 */
+    public static final String SEAL_ARCHIVE = "archive";
+
+    /**
+     * 13階「崩壊した研究都市」の記録の再構成（12月1日。Phase 0-A 9章の13階「都市中に散った記録の欠片を、パーティで手分けして集める」）
+     * 【補完】。記録 {@code records} は、それぞれ欠片 {@code fragments}（ブロックの所）を持つ。欠片を右クリックすると拾える（みんなで同じ。
+     * その日のうち）。欠片がそろった記録は、再構成台 {@code terminal} を右クリックすると再構成され、まわりの人に記録の文（{@code title}・
+     * {@code text}。同じ階・同じ名前の古代記録が記録帳に残る）が流れる。門 {@code gates} は、{@code needs} の記録がすべて再構成されると
+     * 開く。{@code story}：再構成したときの物語の印（{@code archive_<story>} の場面）。働きは {@code tower.archive.ArchiveService}。
+     */
+    public record Archive(BlockPos terminal, List<ArchiveRecord> records, List<ArchiveGate> gates) {
+        @Nullable
+        public ArchiveRecord record(String id) {
+            for (ArchiveRecord r : records) {
+                if (r.id().equals(id)) {
+                    return r;
+                }
+            }
+            return null;
+        }
+    }
+
+    /** 記録（{@code color}：欠片と字の色。0xRRGGBB）。 */
+    public record ArchiveRecord(String id, String name, int color, String title, String text, List<BlockPos> fragments, String story) {
+    }
+
+    public record ArchiveGate(String id, String name, Door door, List<String> needs) {
+    }
 
     /**
      * 12階「溶岩の工房」の双つの炉（12月1日。Phase 0-A 9章の12階「2人が息を合わせてふいごと槌を動かすリズムミニゲームで、扉の鍵を鍛える
@@ -745,8 +773,9 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
             if (!token.equals(SEAL_PILLARS) && !token.equals(SEAL_LOST_WOODS) && !token.equals(SEAL_GUARDIANS)
                     && !token.equals(SEAL_FLOODGATES) && !token.equals(SEAL_MURALS) && !token.equals(SEAL_STATUES)
                     && !token.equals(SEAL_LIGHTS) && !token.equals(SEAL_PASSPHRASE) && !token.equals(SEAL_BELLS)
-                    && !token.equals(SEAL_LINEAGE) && !token.equals(SEAL_LAMPS) && !token.equals(SEAL_TRACKS) && !token.equals(SEAL_FORGE)) {
-                throw new DefinitionException("「seal_requires」は pillars・lost_woods・guardians・floodgates・murals・statues・lights・passphrase・bells・lineage・lamps・tracks・forge を"
+                    && !token.equals(SEAL_LINEAGE) && !token.equals(SEAL_LAMPS) && !token.equals(SEAL_TRACKS) && !token.equals(SEAL_FORGE)
+                    && !token.equals(SEAL_ARCHIVE)) {
+                throw new DefinitionException("「seal_requires」は pillars・lost_woods・guardians・floodgates・murals・statues・lights・passphrase・bells・lineage・lamps・tracks・forge・archive を"
                         + " + でつないだものにしてください（今は "
                         + seal + "）");
             }
@@ -988,10 +1017,56 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
         if (requires(seal, SEAL_FORGE) && (forge == null || forge.gates().isEmpty())) {
             throw new DefinitionException("「seal_requires」が forge なのに、「forge」に門（gates）がありません");
         }
+        Archive archive = archive(Json.optionalObject(json, "archive"));
+        if (requires(seal, SEAL_ARCHIVE) && (archive == null || archive.gates().isEmpty())) {
+            throw new DefinitionException("「seal_requires」が archive なのに、「archive」に門（gates）がありません");
+        }
         return new FloorFeatures(env, List.copyOf(woods), List.copyOf(waypoints), travel, seal, List.copyOf(zones), List.copyOf(gates),
                 List.copyOf(sections), List.copyOf(murals), List.copyOf(songs), List.copyOf(relics), java.util.Map.copyOf(marks), abyss,
                 List.copyOf(hearths), List.copyOf(statues), List.copyOf(mazes), passphrase, List.copyOf(bellGroups), lake, lineage,
-                FloorRoute.parse(json), lamps, heat, tracks, forge);
+                FloorRoute.parse(json), lamps, heat, tracks, forge, archive);
+    }
+
+    /** 13階の記録の再構成を読む（なければ null）。 */
+    @Nullable
+    private static Archive archive(@Nullable JsonObject a) {
+        if (a == null) {
+            return null;
+        }
+        List<ArchiveRecord> records = new ArrayList<>();
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (JsonElement element : Json.array(a, "records")) {
+            JsonObject o = Json.asObject(element, "archive.records");
+            String id = Json.string(o, "id");
+            if (!ids.add(id)) {
+                throw new DefinitionException("「archive.records」の id「" + id + "」が重なっています");
+            }
+            List<BlockPos> fragments = new ArrayList<>();
+            for (JsonElement f : Json.array(o, "fragments")) {
+                fragments.add(FloorDef.blockPos(f.getAsJsonArray(), "archive.records.fragments"));
+            }
+            if (fragments.isEmpty() || fragments.size() > 16) {
+                throw new DefinitionException("「archive.records」の「" + id + "」の欠片は1〜16にしてください（今は " + fragments.size() + "）");
+            }
+            String name = Json.optionalString(o, "name", id);
+            records.add(new ArchiveRecord(id, name, Json.optionalColor(o, "color", 0x9ADFFF) & 0xFFFFFF, Json.optionalString(o, "title", name),
+                    Json.optionalString(o, "text", ""), List.copyOf(fragments), Json.optionalString(o, "story", "")));
+        }
+        List<ArchiveGate> gates = new ArrayList<>();
+        for (JsonElement element : Json.optionalArray(a, "gates")) {
+            JsonObject o = Json.asObject(element, "archive.gates");
+            List<String> needs = new ArrayList<>();
+            for (JsonElement n : Json.array(o, "needs")) {
+                String need = n.getAsString();
+                if (!ids.contains(need)) {
+                    throw new DefinitionException("「archive.gates.needs」の記録「" + need + "」がありません");
+                }
+                needs.add(need);
+            }
+            gates.add(new ArchiveGate(Json.string(o, "id"), Json.optionalString(o, "name", ""), door(Json.object(o, "door"), "archive.gates.door"),
+                    List.copyOf(needs)));
+        }
+        return new Archive(FloorDef.blockPos(Json.array(a, "terminal"), "archive.terminal"), List.copyOf(records), List.copyOf(gates));
     }
 
     /** 12階の双つの炉を読む（なければ null）。 */

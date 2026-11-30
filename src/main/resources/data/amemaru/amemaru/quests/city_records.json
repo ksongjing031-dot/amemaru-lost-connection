@@ -1,0 +1,29 @@
+{
+  "_comment": "13日目（13階）：記録の再構成で、研究都市の3つの古代記録を読み、エルネストに見せる（記録を1つ再構成すると始まる。エルネストの会話 ernesto/sync_plan で報告）【補完】",
+  "name": "研究都市の記録",
+  "kind": "story",
+  "giver": "amemaru:ernesto",
+  "report": "amemaru:ernesto",
+  "board": false,
+  "description": "13階の崩壊した研究都市で、砕けた記録の欠片を集め、中央広場の再構成台で3つの記録を読める形に戻そう。読んだ記録は、街のギルドの資料室にいるエルネストに見せよう。",
+  "requires": {},
+  "objectives": [
+    {
+      "type": "record",
+      "count": 3,
+      "floor": 13,
+      "label": "13階の古代記録を3つ読む"
+    }
+  ],
+  "rewards": {
+    "knots": 1000,
+    "exp": 1500,
+    "affinity": {
+      "amemaru:ernesto": 30
+    },
+    "flags": [
+      "amemaru:story/city_records_reported"
+    ]
+  },
+  "order": 160
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "amemaru:block/record_fragment"
+    },
+    "lit=false": {
+      "model": "amemaru:block/record_fragment_off"
+    }
+  }
+}

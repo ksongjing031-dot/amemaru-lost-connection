@@ -469,6 +469,12 @@ public final class ModNetwork {
                 .decoder(jp.amemaru.lostconnection.network.s2c.ForgeS2C::decode)
                 .consumerMainThread(jp.amemaru.lostconnection.network.s2c.ForgeS2C::handle)
                 .add();
+        // 12月1日（13階）：記録の再構成（記録ごとの欠片の数）
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.ArchiveS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.ArchiveS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.ArchiveS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.ArchiveS2C::handle)
+                .add();
     }
 
     /** 1人のプレイヤーに送る。 */

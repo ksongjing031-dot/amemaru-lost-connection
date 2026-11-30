@@ -61,7 +61,8 @@ final class CiPhase8 {
     static boolean action(Minecraft minecraft, String[] shot, boolean first) {
         String kind = shot[0];
         if (!List.of("p8_bell", "p8_listen", "p8_knot", "p8_hold", "p8_valve", "p8_bench", "p8_bench_open", "p8_charm", "p8_necklace",
-                "p8_bracelet", "p8_clasp", "p8_forge", "p8_lock", "p8_bossfx", "p8_tooltip", "p8_say", "p8_settings", "p8_tips", "p8_eat", "p8_tabs", "p8_song", "p8_route")
+                "p8_bracelet", "p8_clasp", "p8_forge", "p8_lock", "p8_bossfx", "p8_tooltip", "p8_say", "p8_settings", "p8_tips", "p8_eat", "p8_tabs",
+                "p8_song", "p8_route", "p8_archive")
                 .contains(kind)) {
             return false;
         }
@@ -190,6 +191,15 @@ final class CiPhase8 {
                 String[] parts = shot[3].split(":");
                 jp.amemaru.lostconnection.tower.forge.ForgeService.ciHits(player, 12, parts[0],
                         parts.length > 1 ? Integer.parseInt(parts[1]) : 1);
+            });
+            // 12月1日（13階）：記録の欠片を拾う（「collect:記録:番号」）・再構成台を使う（「terminal」）
+            case "p8_archive" -> CiPhase3.onServer(minecraft, player -> {
+                String[] parts = shot[3].split(":");
+                if ("terminal".equals(parts[0])) {
+                    jp.amemaru.lostconnection.tower.archive.ArchiveService.useTerminal(player, 13);
+                } else if (parts.length >= 3) {
+                    jp.amemaru.lostconnection.tower.archive.ArchiveService.collect(player, 13, parts[1], Integer.parseInt(parts[2]));
+                }
             });
             // Phase 8 その2：3階の水門のハンドルの前（2マス）に立って、回す（「組:0か1」）
             case "p8_valve" -> CiPhase3.onServer(minecraft, player -> turnValve(player, shot[3]));
