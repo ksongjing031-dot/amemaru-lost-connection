@@ -157,6 +157,12 @@ public final class FloorRealPlayGameTests {
         run(helper, 12);
     }
 
+    // 12月1日：13階「崩壊した研究都市」（記録の再構成：欠片を拾い、再構成台で3つの記録を再構成すると、記録庫の大扉が開く）
+    @GameTest(template = EMPTY, batch = "floor_real_13", timeoutTicks = 6000)
+    public static void floor13RealPlay(GameTestHelper helper) {
+        run(helper, 13);
+    }
+
     /** 1つの階を建てて、すべての仕掛けを触る。 */
     private static void run(GameTestHelper helper, int floor) {
         // 11月25日：クライアントの確かめ（CIの写真を撮る世界）では行わない。写真の台本が同じ階を建てて仕掛けを解くので、ぶつかって
@@ -218,6 +224,8 @@ public final class FloorRealPlayGameTests {
                         jp.amemaru.lostconnection.tower.mine.TrackService.reconcile(tower, def);
                     } else if (floor == 12) {
                         jp.amemaru.lostconnection.tower.forge.ForgeService.reconcile(tower, def);
+                    } else if (floor == 13) {
+                        jp.amemaru.lostconnection.tower.archive.ArchiveService.reconcile(tower, def);
                     }
                     List<String> problems = structure(tower, def);
                     check(helper, problems.isEmpty(), floor + "階の仕掛けのブロックがおかしい（" + problems.size() + "）："
@@ -260,6 +268,7 @@ public final class FloorRealPlayGameTests {
             case 10 -> throne(helper, seq, tower, def, player, data);
             case 11 -> mine(helper, seq, tower, def, player);
             case 12 -> forge(helper, seq, tower, def, player);
+            case 13 -> archive(helper, seq, tower, def, player);
             default -> {
             }
         }
@@ -514,6 +523,28 @@ public final class FloorRealPlayGameTests {
             for (BlockPos valve : fx.bossMarks("valves")) {
                 if (!(tower.getBlockState(def.world(valve)).getBlock() instanceof jp.amemaru.lostconnection.tower.forge.ForgeBlocks.CoolantValve)) {
                     out.add("冷却の弁が " + name(tower.getBlockState(def.world(valve))) + " " + local(valve));
+                }
+            }
+        }
+        // 13階：記録の欠片（番号は記録の中の順・組は記録の名前）と再構成台（組 terminal）。欠片ははじめは光っていて、記録庫の大扉は閉じている
+        if (fx.archive() != null) {
+            for (FloorFeatures.ArchiveRecord record : fx.archive().records()) {
+                for (int i = 0; i < record.fragments().size(); i++) {
+                    BlockPos local = record.fragments().get(i);
+                    thing(out, tower, def, local, jp.amemaru.lostconnection.tower.archive.ArchiveBlocks.Fragment.class, i, record.id(),
+                            record.name() + "の欠片#" + i);
+                    BlockState state = tower.getBlockState(def.world(local));
+                    if (state.hasProperty(jp.amemaru.lostconnection.tower.archive.ArchiveBlocks.LIT)
+                            && !state.getValue(jp.amemaru.lostconnection.tower.archive.ArchiveBlocks.LIT)) {
+                        out.add(record.name() + "の欠片#" + i + "が、はじめから消えている " + local(local));
+                    }
+                }
+            }
+            thing(out, tower, def, fx.archive().terminal(), jp.amemaru.lostconnection.tower.archive.ArchiveBlocks.Terminal.class, 0, "terminal",
+                    "再構成台");
+            for (FloorFeatures.ArchiveGate gate : fx.archive().gates()) {
+                if (tower.getBlockState(def.world(gate.door().min())).isAir()) {
+                    out.add(gate.name() + "が、はじめから開いている " + local(gate.door().min()));
                 }
             }
         }
@@ -1304,6 +1335,46 @@ public final class FloorRealPlayGameTests {
         });
     }
 
+    /**
+     * 13階：記録の再構成。記録ごとに、欠片を右クリックして拾い（拾うと光が消える。同じ欠片は2度拾えない）、中央広場の再構成台を
+     * 右クリックして再構成する。3つの記録がそろうと、記録庫の大扉が開き、封印の条件（archive）がそろう。
+     */
+    private static void archive(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def, FakePlayer player) {
+        int n = def.number();
+        MinecraftServer server = tower.getServer();
+        FloorFeatures.Archive archive = def.features().archive();
+        seq.thenExecute(() -> {
+            check(helper, archive != null && archive.records().size() == 3 && archive.gates().size() == 1,
+                    n + "階の記録の数か、記録庫の大扉の数が違います");
+            check(helper, !jp.amemaru.lostconnection.tower.archive.ArchiveService.allOpen(server, def), n + "階：何もしていないのに、大扉が開いています");
+            BlockPos terminal = def.world(archive.terminal());
+            for (FloorFeatures.ArchiveRecord record : archive.records()) {
+                for (int i = 0; i < record.fragments().size(); i++) {
+                    BlockPos at = def.world(record.fragments().get(i));
+                    tower.getChunk(at.getX() >> 4, at.getZ() >> 4);
+                    use(helper, tower, player, at, record.name() + "の欠片#" + i);
+                    check(helper, jp.amemaru.lostconnection.tower.archive.ArchiveService.collected(server, n, record.id(), i),
+                            record.name() + "の欠片#" + i + "：右クリックしても拾えません " + local(record.fragments().get(i)));
+                    check(helper, !tower.getBlockState(at).getValue(jp.amemaru.lostconnection.tower.archive.ArchiveBlocks.LIT),
+                            record.name() + "の欠片#" + i + "：拾っても光が消えません");
+                }
+                check(helper, !jp.amemaru.lostconnection.tower.archive.ArchiveService.collect(player, n, record.id(), 0),
+                        record.name() + "：拾った欠片を、もう一度拾えました");
+                tower.getChunk(terminal.getX() >> 4, terminal.getZ() >> 4);
+                use(helper, tower, player, terminal, "再構成台");
+                check(helper, jp.amemaru.lostconnection.tower.archive.ArchiveService.rebuilt(server, n, record.id()),
+                        record.name() + "：欠片がそろっても、再構成台で再構成できません");
+                check(helper, record.id().equals("ring") || !jp.amemaru.lostconnection.tower.archive.ArchiveService.allOpen(server, def),
+                        n + "階：記録がそろう前に、大扉が開きました");
+            }
+            FloorFeatures.ArchiveGate gate = archive.gates().get(0);
+            BlockPos door = def.world(gate.door().min());
+            tower.getChunk(door.getX() >> 4, door.getZ() >> 4);
+            check(helper, jp.amemaru.lostconnection.tower.archive.ArchiveService.allOpen(server, def) && tower.getBlockState(door).isAir(),
+                    n + "階：3つの記録を再構成しても、" + gate.name() + "が開きません");
+        });
+    }
+
     private static void throne(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def, FakePlayer player,
                                PlayerData data) {
         int n = def.number();
@@ -2038,6 +2109,7 @@ public final class FloorRealPlayGameTests {
                 jp.amemaru.lostconnection.tower.forge.ForgeService.resetSessions();
                 jp.amemaru.lostconnection.tower.forge.ForgeService.onDayChanged(server);
             }
+            case 13 -> jp.amemaru.lostconnection.tower.archive.ArchiveService.onDayChanged(server);
             default -> {
             }
         }

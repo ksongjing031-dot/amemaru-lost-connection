@@ -1625,5 +1625,13 @@
         "stream": true
       }
     ]
+  },
+  "music.boss.archivist": {
+    "sounds": [
+      {
+        "name": "amemaru:music/boss_archivist",
+        "stream": true
+      }
+    ]
   }
 }

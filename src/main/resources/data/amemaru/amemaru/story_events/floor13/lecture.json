@@ -1,0 +1,37 @@
+{
+  "_comment": "講義棟（本人だけ。一人一度）。段の椅子に白衣・黒板・ログゴースト【補完】",
+  "title": "講義棟",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 13,
+    "zone": "lecture"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/city_lecture_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "段になった椅子が、教壇を囲んでいる。どの椅子の背にも、白衣がかかったままだ。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "黒板に、最後の講義の題が残っている。教壇のそばで、白い影が、同じ言葉をくり返している。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/city_lecture_seen"
+      ]
+    }
+  ]
+}

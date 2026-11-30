@@ -1,0 +1,37 @@
+{
+  "_comment": "折れた空中回廊（本人だけ。一人一度）。まん中の折れ目と、白く欠けた東寄り【補完】",
+  "title": "折れた空中回廊",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 13,
+    "zone": "skyway"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/city_skyway_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "建物と建物をつなぐ、空中の回廊。下の広場が、ずいぶん小さく見える。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "回廊は、まん中で折れている。東の方は、白く欠けて消えていた。……足もとに気をつけよう。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/city_skyway_seen"
+      ]
+    }
+  ]
+}

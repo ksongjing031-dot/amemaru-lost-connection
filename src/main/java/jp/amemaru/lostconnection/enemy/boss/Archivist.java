@@ -483,7 +483,7 @@ public class Archivist extends AmemaruBoss {
         deleteTarget = null;
         stopsTotal++;
         action = Action.STOPPED;
-        EnemyDef.Skill lock = lockSkill();
+        EnemyDef.Skill lock = wasPurge ? purgeSkill() : lockSkill();
         timer = ticks(lock.param("stop_seconds", wasPurge ? 10.0 : 8.0));
         setBusy(timer + 4);
         getNavigation().stop();
@@ -528,6 +528,7 @@ public class Archivist extends AmemaruBoss {
         }
         level.sendParticles(LIGHT, getX(), getY() + 1.0, getZ(), 200, 18.0, 1.0, 18.0, 0.0);
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 3.0F, 0.6F);
+        impactFx(wasPurge ? "purge" : "lock");
         announce(wasPurge ? "boss.amemaru.archivist.purged" : "boss.amemaru.archivist.wave", ChatFormatting.RED);
         nextLock = cooldown(wasPurge ? purgeSkill() : lockSkill());
         action = Action.RECOVER;

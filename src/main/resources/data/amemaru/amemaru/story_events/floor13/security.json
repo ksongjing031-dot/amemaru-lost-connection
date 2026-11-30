@@ -1,0 +1,37 @@
+{
+  "_comment": "警備詰所（本人だけ。一人一度）。見張りの部屋と、警備機兵【補完】",
+  "title": "警備詰所",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 13,
+    "zone": "security"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/city_security_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "暗い画面が並ぶ、見張りの部屋。光る点が、都市の地図の上を、今もゆっくり動いている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い装甲の機兵が、持ち場を守りつづけている。盾の正面からでは、歯が立たない。背中に回りこもう。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/city_security_seen"
+      ]
+    }
+  ]
+}

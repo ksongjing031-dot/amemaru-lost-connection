@@ -1,0 +1,106 @@
+{
+  "_comment": "13日目（day_min 13）に、13階の記録を3つ読んだ人（ch3/read_sync_plan・read_admin_log・read_ring_memo）がエルネストと話す。記録を解読し、全域同期計画に「実に、実に興味深い！」……そして青ざめる（0-A 8章のエルネスト「13〜14日目 大断絶の真相に青ざめる」）。大断絶とのつながりは日付が近いことに気づくだけ（13日目は△。はっきりするのは14日目）。NULLは誕生と本来の役割だけ（過去は16〜17日目）。クエスト city_records の報告。物語フラグ ch3/ernesto_pale。台詞は【補完】",
+  "npc": "amemaru:ernesto",
+  "priority": 46,
+  "conditions": {
+    "opening": 2,
+    "day_min": 13,
+    "flags_all": [
+      "amemaru:ch3/read_sync_plan",
+      "amemaru:ch3/read_admin_log",
+      "amemaru:ch3/read_ring_memo"
+    ],
+    "flags_none": [
+      "amemaru:story/ernesto_sync_plan_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "おお、{player}。……ん？ その記録帳、何やら分厚くなっておるのう",
+      "choices": [
+        {
+          "text": "13階の研究都市で、記録を再構成した",
+          "actions": [
+            {
+              "type": "amemaru:decipher_records"
+            }
+          ],
+          "next": "s2"
+        }
+      ]
+    },
+    "s2": {
+      "text": "研究都市！ 古代の者たちが、つながりを研究しておった都じゃな。どれどれ……",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "excited",
+      "text": "「全域同期計画」。すべての人の心を、ひとつの回路で完全につなぐ……実に、実に興味深い！",
+      "next": "s4"
+    },
+    "s4": {
+      "expression": "excited",
+      "text": "誤解も、孤独もなくなる。古代の者たちは、なんと大きな夢を見ておったのじゃ",
+      "next": "s5"
+    },
+    "s5": {
+      "expression": "worried",
+      "text": "…………いや。待て",
+      "next": "s6"
+    },
+    "s6": {
+      "expression": "worried",
+      "text": "この計画書の日付じゃ。古い暦で、この年……大断絶の年の、ほんの少し前ではないか",
+      "next": "s7"
+    },
+    "s7": {
+      "expression": "worried",
+      "text": "……たまたま、かもしれん。まだ決めつけるのは早い。わしの仮説じゃ。仮説じゃが……",
+      "choices": [
+        {
+          "text": "管理者の記録もあった",
+          "next": "s8"
+        },
+        {
+          "text": "顔が、青い",
+          "next": "a1"
+        }
+      ]
+    },
+    "a1": {
+      "expression": "worried",
+      "text": "……そうか。年寄りの顔色など、気にせんでよい。それより、もうひとつの記録じゃ",
+      "next": "s8"
+    },
+    "s8": {
+      "text": "「管理者開発記録」。回路の調停役として、管理者を作る。名は、NULL。痛みを数え、ゼロに近づける役目……",
+      "next": "s9"
+    },
+    "s9": {
+      "text": "NULLは、はじめは人を守るために作られた管理者じゃったのか。……10階の記録とは、まるで別のものに見えるのう",
+      "next": "s10"
+    },
+    "s10": {
+      "text": "それに、この「観測環」。何を観測しておったのか、どこにも書いておらん。……わからんことばかりじゃ",
+      "next": "s11"
+    },
+    "s11": {
+      "expression": "worried",
+      "text": "{player}。わしは、少し怖くなってきた。じゃが、読むのをやめるわけにはいかん。この先の階の記録も、持ってきてくれんか"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:report_quest",
+      "quest": "amemaru:city_records"
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/ernesto_sync_plan_seen",
+        "amemaru:ch3/ernesto_pale"
+      ]
+    }
+  ]
+}

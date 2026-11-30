@@ -1,0 +1,58 @@
+{
+  "_comment": "融けあった失敗作（13階の名のある魔物。北東の飼育区画の強敵の道の奥、いちばん奥の檻の守り手。改善計画 B-8 の第3章「強敵の道の奥に隠しボス」）。roar（白い咆哮。まわりの円。当たるとロスト状態「薄れ」）。倒すと、檻の失敗作が散る（階の定義の route.scatter）。数値は【補完】",
+  "name": "融けあった失敗作",
+  "model": "amemaru:failed_chimera",
+  "floor": 13,
+  "level": 56,
+  "description": "飼育区画のいちばん奥の檻で、いくつもの失敗作が融けあってしまったもの。白い咆哮を浴びると、自分の輪郭まで薄れていく。檻の札に書かれた番号は、ひとつではなかった。",
+  "stats": {
+    "hp": 40000,
+    "attack": 356,
+    "defense": 38,
+    "move_speed": 0.28,
+    "follow_range": 30,
+    "aggro_range": 18
+  },
+  "exp": 860,
+  "skills": {
+    "claw": {
+      "power": 1.4,
+      "windup": 0.8,
+      "cooldown": 2.0,
+      "range": 3.4,
+      "angle": 120
+    },
+    "roar": {
+      "power": 1.2,
+      "windup": 1.6,
+      "cooldown": 14.0,
+      "range": 6.0
+    }
+  },
+  "behavior": {
+    "flicker_interval": 9.0,
+    "flicker_seconds": 3.0,
+    "flicker_taken": 0.3,
+    "fade_chance": 0.35,
+    "fade_seconds": 6.0,
+    "scale": 1.6
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/failed_chimera",
+    "rare": [
+      {
+        "item": "amemaru:archive_core_shard",
+        "chance": 40.0
+      },
+      {
+        "item": "amemaru:chimera_hide",
+        "chance": 60.0
+      },
+      {
+        "item": "amemaru:crystal_fruit_violet",
+        "chance": 6.0
+      }
+    ]
+  },
+  "lost": true
+}

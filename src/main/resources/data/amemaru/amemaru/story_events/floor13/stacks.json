@@ -1,0 +1,37 @@
+{
+  "_comment": "記録保管庫（本人だけ。一人一度）。本棚の迷路と浮遊観測球・防衛のできごとの閲覧台【補完】",
+  "title": "記録保管庫",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 13,
+    "zone": "stacks"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/city_stacks_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "背の高い書架が、迷路のように並んでいる。書架の間を、宙に浮いた観測球が見張っている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "閲覧台の上の記録を、白い獣がかじっていた跡がある。……ここの記録は、守らないと消えてしまう。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/city_stacks_seen"
+      ]
+    }
+  ]
+}

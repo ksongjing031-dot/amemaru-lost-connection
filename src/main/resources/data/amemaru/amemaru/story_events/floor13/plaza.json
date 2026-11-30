@@ -1,0 +1,43 @@
+{
+  "_comment": "中央広場（本人だけ。一人一度）。再構成台と、半分白く欠けた噴水【補完】",
+  "title": "中央広場",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 13,
+    "zone": "plaza"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/city_plaza_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "広場のまん中に、光の板を組んだ台がある。都市の案内板にあった、再構成台だ。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "噴水は半分が白く欠けて、水のない水盤だけが残っている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "欠片は、誰が拾っても、みんなの分になる。手分けして集めて、この台に手をかざそう。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/city_plaza_seen"
+      ]
+    }
+  ]
+}

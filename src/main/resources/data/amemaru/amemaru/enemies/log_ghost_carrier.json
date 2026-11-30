@@ -1,0 +1,35 @@
+{
+  "_comment": "記録の写しを抱えたログゴースト（13階の追跡のできごと【提案】）。ログゴーストの見た目を借りる。だれも襲わない（attack 0・aggro_range 0・技なし）。人が気づく距離に入るか傷つくと、講義棟の控え室の暗がり（巣）へ飛んで逃げる。巣に着く前に倒すと、ごほうび。数値は【補完】",
+  "name": "記録の写しを抱えたログゴースト",
+  "model": "amemaru:log_ghost",
+  "floor": 13,
+  "level": 52,
+  "description": "記録の写しを、大事そうに抱えたログゴースト。人の気配を感じると、講義棟の控え室の暗がりへ逃げていく。",
+  "stats": {
+    "hp": 2600,
+    "attack": 0,
+    "defense": 18,
+    "move_speed": 0.34,
+    "follow_range": 18,
+    "aggro_range": 0
+  },
+  "exp": 60,
+  "skills": {},
+  "behavior": {
+    "keep_distance": 4,
+    "hover_height": 1.2,
+    "speak_range": 10.0,
+    "scale": 1.1
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/log_ghost",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 3.0
+      }
+    ]
+  },
+  "lost": true,
+  "bestiary": false
+}

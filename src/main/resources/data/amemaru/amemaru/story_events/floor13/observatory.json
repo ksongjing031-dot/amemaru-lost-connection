@@ -1,0 +1,37 @@
+{
+  "_comment": "観測塔（本人だけ。一人一度）。らせん階段の上の展望と、記録室の帳面【補完】",
+  "title": "観測塔",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 13,
+    "zone": "observatory"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/city_observatory_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "細い塔が、天井の暗がりへ伸びている。らせん階段の上に、大きな望遠鏡が見える。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "記録室の帳面に、同じ言葉が何度も出てくる。「観測環」。……何のことだろう。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/city_observatory_seen"
+      ]
+    }
+  ]
+}

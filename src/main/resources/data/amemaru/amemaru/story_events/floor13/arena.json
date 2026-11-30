@@ -1,0 +1,43 @@
+{
+  "_comment": "大記録庫（本人だけ。一人一度）。ボスの前の物語【補完】",
+  "title": "大記録庫",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 13,
+    "zone": "arena"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/city_arena_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "円い大広間を、天井まで届く書架がぐるりと囲んでいる。三つの区画に、認証台が見える。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "まん中で、書架と光の板でできた管理機が、青いレンズの目を開いた。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "管理機「侵入者を確認。……不要な記録として、削除します」",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/city_arena_seen"
+      ]
+    }
+  ]
+}

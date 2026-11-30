@@ -33,9 +33,12 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * 13階「崩壊した研究都市」の記録の再構成（12月1日。Phase 0-A 9章の13階「記録の再構成。都市中に散った記録の欠片を、パーティで手分けして
@@ -54,6 +57,11 @@ import java.util.Set;
 public final class ArchiveService {
     /** 再構成した記録の文を見せる、再構成台からの距離（ブロック）。 */
     public static final double READ_RANGE = 24.0;
+    /**
+     * 記録の物語の場面を待っている人（ほかの場面を見ている間に再構成された記録。その場面が終わってから流す。12月1日：中央広場の場面を
+     * 見ている間に台を使うと、記録の場面〈読んだ印のフラグ〉が流れないままになるため）。人 → [階, 場所]。
+     */
+    private static final Map<UUID, List<Object[]>> PENDING_SCENES = new HashMap<>();
 
     private ArchiveService() {
     }
@@ -158,7 +166,10 @@ public final class ArchiveService {
         }
         AmemaruMod.LOGGER.info("[amemaru] Archive fragment {}#{} on floor {} by {} ({}/{})", recordId, index, floor,
                 player.getGameProfile().getName(), have, all);
-        reconcile(level, def);
+        ServerLevel tower = towerOf(level);
+        if (tower != null) {
+            reconcile(tower, def);
+        }
         syncFloor(server, def);
         return true;
     }
@@ -196,6 +207,13 @@ public final class ArchiveService {
             }
         }
         if (ready.isEmpty()) {
+            // 今日もう再構成された記録で、この人がまだ読んでいないもの（あとから台へ来た人）は、台がもう一度見せる
+            for (FloorFeatures.ArchiveRecord record : archive.records()) {
+                if (data.rebuilt(floor, record.id()) && !record.text().isEmpty() && !hasRead(player, def, record)) {
+                    show(server, def, record, List.of(player));
+                    return 0;
+                }
+            }
             // まだ再構成できる記録がない：それぞれの欠片の数を知らせる
             Component status = Component.empty();
             boolean first = true;
@@ -228,7 +246,8 @@ public final class ArchiveService {
         for (FloorFeatures.ArchiveRecord record : ready) {
             rebuild(server, level, def, record, readers);
         }
-        boolean opened = reconcile(level, def);
+        ServerLevel tower = towerOf(level);
+        boolean opened = tower != null && reconcile(tower, def);
         if (opened) {
             for (ServerPlayer p : onFloor(server, def)) {
                 if (!def.pillarsDoneMessage().isEmpty()) {
@@ -255,20 +274,83 @@ public final class ArchiveService {
             p.displayClientMessage(Component.translatable("message.amemaru.archive.rebuilt", record.name())
                     .withStyle(style -> style.withColor(record.color()).withBold(true)), false);
         }
+        AmemaruMod.LOGGER.info("[amemaru] Archive record {} on floor {} rebuilt ({} reader(s))", record.id(), def.number(), readers.size());
+        show(server, def, record, readers);
+    }
+
+    /**
+     * 再構成した記録を見せる：記録の文（古代文字が、大結晶の仲立ちで読める字に変わる。同じ階・同じ題の古代記録が記録帳に残る）と、
+     * 記録の物語（物語の場所 {@code archive_<story>}）。
+     */
+    private static void show(MinecraftServer server, FloorDef def, FloorFeatures.ArchiveRecord record, List<ServerPlayer> readers) {
         if (!record.text().isEmpty()) {
-            // 記録の文（古代文字が、大結晶の仲立ちで読める字に変わる）。同じ階・同じ名前の古代記録が記録帳に残る
             FloorDef.Tablet tablet = new FloorDef.Tablet(def.features().archive().terminal(), record.title(), record.text());
             for (ServerPlayer p : readers) {
                 TowerService.showTablet(p, def, tablet);
             }
         }
-        AmemaruMod.LOGGER.info("[amemaru] Archive record {} on floor {} rebuilt ({} reader(s))", record.id(), def.number(), readers.size());
         if (!record.story().isEmpty()) {
-            StoryEventManager.triggerZone(server, def.number(), "archive_" + record.story(), readers);
+            String zone = "archive_" + record.story();
+            for (ServerPlayer p : readers) {
+                if (StoryEventManager.isPlaying(p)) {
+                    PENDING_SCENES.computeIfAbsent(p.getUUID(), k -> new ArrayList<>()).add(new Object[]{def.number(), zone});
+                } else {
+                    StoryEventManager.triggerZone(server, def.number(), zone, List.of(p));
+                }
+            }
         }
     }
 
+    /** ほかの場面が終わった人に、待っていた記録の場面を1つずつ流す（20 tick ごと）。 */
+    private static void playPendingScenes(MinecraftServer server) {
+        if (PENDING_SCENES.isEmpty()) {
+            return;
+        }
+        for (Map.Entry<UUID, List<Object[]>> entry : new ArrayList<>(PENDING_SCENES.entrySet())) {
+            ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+            if (player == null || entry.getValue().isEmpty()) {
+                PENDING_SCENES.remove(entry.getKey());
+                continue;
+            }
+            if (StoryEventManager.isPlaying(player)) {
+                continue;
+            }
+            Object[] next = entry.getValue().remove(0);
+            StoryEventManager.triggerZone(server, (Integer) next[0], (String) next[1], List.of(player));
+            if (entry.getValue().isEmpty()) {
+                PENDING_SCENES.remove(entry.getKey());
+            }
+        }
+    }
+
+    /** 自動テスト：記録の場面を待っている数（その人）。 */
+    public static int pendingScenes(ServerPlayer player) {
+        List<Object[]> list = PENDING_SCENES.get(player.getUUID());
+        return list == null ? 0 : list.size();
+    }
+
+    /** その人が、この記録（同じ階・同じ題の古代記録）を記録帳に持っているか。記録帳に載らない記録は、読んだとみなす。 */
+    public static boolean hasRead(ServerPlayer player, FloorDef def, FloorFeatures.ArchiveRecord record) {
+        jp.amemaru.lostconnection.player.PlayerData data =
+                jp.amemaru.lostconnection.player.PlayerDataCapability.get(player).orElse(null);
+        if (data == null) {
+            return true;
+        }
+        for (jp.amemaru.lostconnection.guild.RecordDef r : jp.amemaru.lostconnection.guild.RecordDefs.sorted()) {
+            if (r.floor() == def.number() && r.title().equals(record.title())) {
+                return data.getGuild().records().containsKey(r.id());
+            }
+        }
+        return true;
+    }
+
     // ================================================================ 欠片の光と門
+
+    /** 塔の世界（人が塔の外にいるとき・自動テストのときも、ブロックは塔の世界だけで変える）。なければ null。 */
+    @Nullable
+    private static ServerLevel towerOf(ServerLevel level) {
+        return level.dimension().equals(FloorDefs.TOWER) ? level : FloorDefs.towerLevel(level.getServer());
+    }
 
     /** 欠片の光と門を、保存の状態に合わせる（中に人がいれば、閉じるのを待つ）。新しく開いた門があれば true。 */
     public static boolean reconcile(ServerLevel level, FloorDef def) {
@@ -470,6 +552,9 @@ public final class ArchiveService {
     public static void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
             return;
+        }
+        if (event.getServer().getTickCount() % 20 == 7) {
+            playPendingScenes(event.getServer());
         }
         ServerLevel tower = FloorDefs.towerLevel(event.getServer());
         if (tower == null) {

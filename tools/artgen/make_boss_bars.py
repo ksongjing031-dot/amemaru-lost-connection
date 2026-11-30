@@ -386,6 +386,43 @@ def forgeheart():
     return img
 
 
+def archivist():
+    """13階：白い石の板。上の縁に本の背の並び、下の縁に青い回路の線と光の点。両はしはレンズの目（真鍮の縁）"""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    plate(img, hexc("C8CDD2"), hexc("7A8188"), hexc("F2F4F6"), hexc("3E444A"))
+    d = ImageDraw.Draw(img)
+    speckle(img, hexc("A2A9B0"), 64, 17)
+    # 上の縁：本の背（くすんだ赤・緑・紺・茶・黄土が並ぶ。ところどころ白く欠けた本）
+    books = ["7A2A28", "2A5A40", "2C427C", "5E3C20", "84681E"]
+    x = 16
+    k = 0
+    while x < 240:
+        w = 2 + (k * 7) % 3
+        col = hexc("EEF1F4") if k % 11 == 7 else hexc(books[(k * 3) % len(books)])
+        d.rectangle([x, 5, x + w - 1, 7], fill=col)
+        d.point((x, 5), fill=hexc("CCA04C"))
+        x += w + 1
+        k += 1
+    # 下の縁：青い回路の線と、光の点
+    d.line([(16, 17), (240, 17)], fill=hexc("2E7ABA"))
+    for x in range(24, 236, 18):
+        d.point((x, 17), fill=hexc("CCEBFF"))
+        d.point((x, 18), fill=hexc("4FA8E6"))
+
+    def cap(c):
+        d = ImageDraw.Draw(c)
+        # レンズの目：真鍮の丸い縁に、青く光るレンズと白い光
+        d.ellipse([2, 3, 18, 19], fill=hexc("8C6424"), outline=OUT)
+        d.ellipse([4, 5, 16, 17], fill=hexc("14528F"))
+        d.ellipse([6, 7, 14, 15], fill=hexc("2E8AD0"))
+        d.ellipse([8, 9, 12, 13], fill=hexc("86CAF4"))
+        d.point((9, 9), fill=hexc("FFFFFF"))
+        d.point((8, 10), fill=hexc("CCEBFF"))
+    both_ends(img, cap)
+    slot(img)
+    return img
+
+
 def default():
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     plate(img, hexc("3A3D4A"), hexc("22242C"), hexc("5A5E70"), hexc("14151A"))
@@ -400,7 +437,8 @@ def default():
 
 BARS = {"veldhorn": veldhorn, "old_ward": old_ward, "hydram": hydram, "cantare": cantare,
         "ancient_guardian": ancient_guardian, "ordo": ordo, "reflecta": reflecta, "mune": mune, "valgrim": valgrim,
-        "forgotten_queen": forgotten_queen, "grand_borer": grand_borer, "forgeheart": forgeheart, "default": default}
+        "forgotten_queen": forgotten_queen, "grand_borer": grand_borer, "forgeheart": forgeheart, "archivist": archivist,
+        "default": default}
 
 
 def sheet(images, out):
@@ -410,7 +448,7 @@ def sheet(images, out):
     s = Image.new("RGBA", (W * scale + 40, rows * (H * scale + 18) + 10), (34, 36, 44, 255))
     colors = {"veldhorn": "E2B65A", "old_ward": "7ED957", "hydram": "4FB6F0", "cantare": "F2C94C", "ancient_guardian": "4FCC9E",
               "ordo": "BFEFFF", "reflecta": "C9A8FF", "mune": "A8F7FF", "valgrim": "9CC8FF", "forgotten_queen": "C6B4EA",
-              "grand_borer": "FFB458", "forgeheart": "FF7A2A", "default": "E0C89A"}
+              "grand_borer": "FFB458", "forgeheart": "FF7A2A", "archivist": "7EC8FF", "default": "E0C89A"}
     for i, (name, img) in enumerate(images.items()):
         filled = img.copy()
         d = ImageDraw.Draw(filled)

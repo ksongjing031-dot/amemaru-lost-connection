@@ -1,0 +1,45 @@
+{
+  "_comment": "「接続研究院の備忘録」を再構成したとき（台のそばの人。一人一度。物語の場所 archive_ring）。「観測環」という名前だけが出る（伏線。何を観測していたのかは書かない）。本人の物語フラグ ch3/read_ring_memo と、クエスト city_records。台詞は【補完】",
+  "title": "観測環",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 13,
+    "zone": "archive_ring"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:ch3/read_ring_memo"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 50
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "観測環。……観測塔の帳面にも、この名前だけがあった。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:ch3/read_ring_memo"
+      ]
+    },
+    {
+      "type": "amemaru:start_quest",
+      "quest": "amemaru:city_records"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "何を観測していたのかは、どこにも書かれていない。",
+      "ticks": 130,
+      "wait": false
+    }
+  ]
+}

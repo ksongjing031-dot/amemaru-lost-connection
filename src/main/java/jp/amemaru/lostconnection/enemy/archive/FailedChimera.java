@@ -94,7 +94,9 @@ public class FailedChimera extends AmemaruMob {
 
     @Override
     public Map<String, Boolean> boneToggles() {
-        return Map.of("white", white());
+        // 白い殻は胴（white）と頭（white_head。頭といっしょに動く）の2つ
+        boolean w = white();
+        return Map.of("white", w, "white_head", w);
     }
 
     @Override
