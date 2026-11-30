@@ -66,7 +66,9 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         ARMOR_PIERCE("armor_pierce"),
         HEAT_RESIST("heat_resist"),
         // 12月1日：連携が決まった追撃のダメージ +%（12階のボスのレア「炉心の槌剣」。Phase 0-A 20章「連携の追撃+10%」）
-        LINK_FINISHER("link_finisher");
+        LINK_FINISHER("link_finisher"),
+        // 12月1日：双つの炉の拍の幅 +%（12階のレアのお守り「鋳鉄の拍子木」）
+        FORGE_RHYTHM("forge_rhythm");
 
         private final String id;
 
@@ -86,7 +88,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
             }
             throw new DefinitionException("特殊効果の種類「" + id + "」はありません（extra_damage・execute・heal_on_hit・"
                     + "damage_reduction・regen・move_speed・heal_ward・ally_power・party_ward・cold_resist・double_hit・lost_resist・"
-                    + "warning_ear・oath_guard・kindred_power・armor_pierce・heat_resist・link_finisher のどれかにしてください）");
+                    + "warning_ear・oath_guard・kindred_power・armor_pierce・heat_resist・link_finisher・forge_rhythm のどれかにしてください）");
         }
     }
 

@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "accessory",
+  "mastery": 5,
+  "mastery_exp": 36,
+  "ingredients": [
+    {
+      "item": "amemaru:mold_shard",
+      "count": 2
+    },
+    {
+      "item": "amemaru:forged_ingot",
+      "count": 2
+    },
+    {
+      "item": "amemaru:echo_fragment",
+      "count": 1
+    },
+    {
+      "item": "amemaru:pedestal_cloth",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:mold_clasp"
+  }
+}

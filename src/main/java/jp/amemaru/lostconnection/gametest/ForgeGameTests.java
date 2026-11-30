@@ -344,6 +344,133 @@ public final class ForgeGameTests {
         });
     }
 
+    // ---------------------------------------------------------------- 12階のアクセサリー（12月1日）
+
+    /**
+     * 12階のアクセサリー：作る6つ（第3世代・台座布を使う。鋳型の留め具は留め具の枠）・名のある魔物のレアのお守り2つ（5%）・
+     * 選ぶ宝箱（道具箱）と奥の宝箱に12階の品。
+     */
+    @GameTest(template = EMPTY)
+    public static void floor12Accessories(GameTestHelper helper) {
+        int floor12 = 0;
+        for (net.minecraft.world.item.Item item : ForgeRegistries.ITEMS.getValues()) {
+            jp.amemaru.lostconnection.accessory.AccessoryDef def = jp.amemaru.lostconnection.accessory.AccessoryDefs.get(item);
+            if (def != null && def.floor() == 12) {
+                floor12++;
+            }
+        }
+        check(helper, floor12 == 8, "12階のアクセサリーが8（作る6つ・レアのお守り2つ）ではありません：" + floor12);
+        jp.amemaru.lostconnection.accessory.AccessoryDef clappers = accessory("cast_iron_clappers");
+        check(helper, clappers != null && clappers.rarity() == jp.amemaru.lostconnection.equipment.Rarity.RARE && clappers.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.FORGE_RHYTHM
+                                && Math.abs(e.percent() - 60.0) < EPSILON),
+                "鋳鉄の拍子木の効き目が「双つの炉の拍の幅 +60%」ではありません");
+        jp.amemaru.lostconnection.accessory.AccessoryDef collar = accessory("searing_fang_collar");
+        check(helper, collar != null && collar.rarity() == jp.amemaru.lostconnection.equipment.Rarity.RARE && collar.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.MOVE_SPEED
+                                && Math.abs(e.percent() - 6.0) < EPSILON),
+                "灼牙の首輪の効き目が「移動の速さ +6%」ではありません");
+        String[][] named = {{"mold_knight_captain", "cast_iron_clappers"}, {"forge_hound_alpha", "searing_fang_collar"}};
+        for (String[] pair : named) {
+            EnemyDef def = EnemyDefs.get(AmemaruMod.id(pair[0]));
+            check(helper, def != null && def.rare().stream()
+                            .anyMatch(r -> r.item().getPath().equals(pair[1]) && Math.abs(r.chance() - 5.0) < EPSILON),
+                    pair[0] + "（名のある魔物）が、レアのお守り " + pair[1] + " を5%で落としません");
+        }
+        List<jp.amemaru.lostconnection.workshop.WorkshopRecipe> recipes = helper.getLevel().getServer().getRecipeManager()
+                .getAllRecipesFor(jp.amemaru.lostconnection.workshop.ModRecipes.WORKSHOP_TYPE.get());
+        String[] crafted = {"forged_iron_battle_ring", "forged_iron_wisdom_ring", "twin_hammer_necklace", "coolant_bracelet",
+                "bellows_charm", "mold_clasp"};
+        for (String name : crafted) {
+            check(helper, recipes.stream().anyMatch(r -> r.getId().getPath().endsWith(name)), name + " のレシピがありません");
+            jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory(name);
+            check(helper, def != null && def.floor() == 12 && def.generation() == 3
+                            && def.rarity() == jp.amemaru.lostconnection.equipment.Rarity.UNCOMMON,
+                    name + " が、12階（第3世代）のアンコモンのアクセサリーではありません");
+        }
+        jp.amemaru.lostconnection.accessory.AccessoryDef clasp = accessory("mold_clasp");
+        check(helper, clasp != null && clasp.slot() == jp.amemaru.lostconnection.accessory.AccessorySlot.CLASP,
+                "鋳型の留め具が、留め具の枠のアクセサリーではありません");
+        for (String table : new String[]{"chests/floor12_choice_tools", "chests/floor12_deep"}) {
+            String text = resourceText(helper, AmemaruMod.id("loot_tables/" + table + ".json"));
+            check(helper, text.contains("amemaru:twin_hammer_necklace") && text.contains("amemaru:mold_clasp"),
+                    table + " に12階のアクセサリーが入っていません");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 鋳鉄の拍子木（双つの炉の拍の幅 +60%）：拍の前の幅が 3 → 5 tick、後ろが 6 → 8 tick になり、ふつうなら外れの
+     * 「拍の7 tick あと」の金床がそろう。外すと、もとの幅に戻る。
+     */
+    @GameTest(template = EMPTY, batch = "forge_rhythm")
+    public static void forgeRhythmCharm(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "rhythm");
+        FloorFeatures.Forge forge = FloorDefs.byNumber(12).features().forge();
+        top.theillusivec4.curios.api.type.capability.ICuriosItemHandler handler =
+                top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).resolve().orElse(null);
+        check(helper, handler != null, "Curios の持ち物がありません");
+        top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler charm =
+                handler.getCurios().get(jp.amemaru.lostconnection.accessory.AccessorySlot.CHARM.curiosId());
+        check(helper, charm != null, "お守りの枠がありません");
+        jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory("cast_iron_clappers");
+        check(helper, def != null, "鋳鉄の拍子木の定義がありません");
+        MinecraftServer server = helper.getLevel().getServer();
+        int tempo = ForgeService.tempoTicks(forge);
+        ForgeService.resetSessions();
+        ForgeService.onDayChanged(server);
+        ForgeService.testSolo(true);
+        try {
+            charm.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+            check(helper, ForgeService.rhythmBonus(player) < EPSILON, "何も付けていないのに、拍の幅が広がっています");
+            ItemStack stack = new ItemStack(jp.amemaru.lostconnection.core.registry.ModItems.MANIFEST.get("cast_iron_clappers").get());
+            jp.amemaru.lostconnection.accessory.AccessoryRoller.roll(stack, def, jp.amemaru.lostconnection.accessory.AccessoryRules.current(),
+                    net.minecraft.util.RandomSource.create(12L), false, null, 1);
+            charm.getStacks().setStackInSlot(0, stack);
+            double bonus = ForgeService.rhythmBonus(player);
+            check(helper, Math.abs(bonus - 0.60) < EPSILON, "鋳鉄の拍子木で、拍の幅が +60% になりません：" + bonus);
+            check(helper, ForgeService.earlyTicks(forge, false, bonus) == 5 && ForgeService.lateTicks(forge, false, bonus) == 8,
+                    "拍子木の拍の幅が、前5・後ろ8 tick ではありません：" + ForgeService.earlyTicks(forge, false, bonus) + " "
+                            + ForgeService.lateTicks(forge, false, bonus));
+            long t = helper.getLevel().getGameTime() + 2000;
+            // ひとり（古い自動のふいご）：金床を打ちはじめる（拍0）→ 拍1の7 tick あと（ふつうは外れ）がそろう
+            ForgeService.hit(player, 12, "east", true, t);
+            ForgeService.hit(player, 12, "east", true, t + tempo + 7);
+            check(helper, ForgeService.progress(12, "east") == 2, "拍子木を持っていても、拍の7 tick あとがそろいません："
+                    + ForgeService.progress(12, "east"));
+            charm.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+            ForgeService.hit(player, 12, "east", true, t + 2L * tempo + 7);
+            check(helper, ForgeService.progress(12, "east") == 1, "拍子木を外しても、拍の7 tick あとがそろいます："
+                    + ForgeService.progress(12, "east"));
+        } finally {
+            charm.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+            ForgeService.testSolo(null);
+            ForgeService.resetSessions();
+            ForgeService.onDayChanged(server);
+        }
+        helper.succeed();
+    }
+
+    private static jp.amemaru.lostconnection.accessory.AccessoryDef accessory(String name) {
+        net.minecraft.world.item.Item item = ForgeRegistries.ITEMS.getValue(AmemaruMod.id(name));
+        return item == null ? null : jp.amemaru.lostconnection.accessory.AccessoryDefs.get(item);
+    }
+
+    private static String resourceText(GameTestHelper helper, net.minecraft.resources.ResourceLocation id) {
+        try {
+            java.util.Optional<net.minecraft.server.packs.resources.Resource> resource =
+                    helper.getLevel().getServer().getResourceManager().getResource(id);
+            if (resource.isEmpty()) {
+                return "";
+            }
+            try (java.io.InputStream in = resource.get().open()) {
+                return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            }
+        } catch (java.io.IOException e) {
+            return "";
+        }
+    }
+
     // ---------------------------------------------------------------- 道具
 
     private static <T extends net.minecraft.world.entity.Entity> T spawn(GameTestHelper helper, T entity, Vec3 local) {

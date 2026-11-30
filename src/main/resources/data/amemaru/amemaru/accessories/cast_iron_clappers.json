@@ -1,0 +1,13 @@
+{
+  "_comment": "鋳鉄の拍子木（12階。11月24日「階層ごとにアクセサリーも追加しましょう」【補完】。tools/datagen/build_floor_accessories.py）",
+  "slot": "charm",
+  "generation": 3,
+  "floor": 12,
+  "rarity": "rare",
+  "effects": [
+    {
+      "type": "forge_rhythm",
+      "percent": 60
+    }
+  ]
+}

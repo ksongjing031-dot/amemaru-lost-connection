@@ -185,6 +185,24 @@ public final class GearEffects {
     /** 連携の追撃の上がり幅の上限（%）。 */
     public static final double LINK_FINISHER_CAP = 50.0;
 
+    /** 12月1日：双つの炉の拍の幅を広げる割合（0〜1。12階のレアのお守り「鋳鉄の拍子木」）。 */
+    public static double forgeRhythm(ServerPlayer player) {
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (data == null) {
+            return 0.0;
+        }
+        double sum = 0.0;
+        for (SpecialEffect effect : active(player, data)) {
+            if (effect.type() == SpecialEffect.Type.FORGE_RHYTHM) {
+                sum += effect.percent();
+            }
+        }
+        return Math.min(FORGE_RHYTHM_CAP, sum) / 100.0;
+    }
+
+    /** 拍の幅を広げる割合の上限（%）。 */
+    public static final double FORGE_RHYTHM_CAP = 100.0;
+
     /** 攻撃が当たった後（追加ダメージ・吸収）。 */
     public static void afterHit(ServerPlayer attacker, LivingEntity target, double dealt, boolean skill, DamageSource source) {
         if (procActive || dealt <= 0) {

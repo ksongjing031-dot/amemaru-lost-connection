@@ -178,12 +178,28 @@ public final class ForgeService {
 
     /** 拍の前の幅（tick）。生産職は広い。 */
     public static int earlyTicks(FloorFeatures.Forge forge, boolean smith) {
-        return Math.max(1, (int) Math.round((smith ? forge.smithWindow() : forge.window()) * 20.0));
+        return earlyTicks(forge, smith, 0.0);
+    }
+
+    /**
+     * 拍の前の幅（tick）。{@code bonus} は装備の「双つの炉の拍の幅」（12月1日。12階のレアのお守り「鋳鉄の拍子木」。0.6 で +60%）。
+     */
+    public static int earlyTicks(FloorFeatures.Forge forge, boolean smith, double bonus) {
+        return Math.max(1, (int) Math.round((smith ? forge.smithWindow() : forge.window()) * (1.0 + Math.max(0.0, bonus)) * 20.0));
     }
 
     /** 拍の後の幅（tick。遅れて届く分のゆとりを足す）。 */
     public static int lateTicks(FloorFeatures.Forge forge, boolean smith) {
-        return earlyTicks(forge, smith) + (int) Math.round(forge.late() * 20.0);
+        return lateTicks(forge, smith, 0.0);
+    }
+
+    public static int lateTicks(FloorFeatures.Forge forge, boolean smith, double bonus) {
+        return earlyTicks(forge, smith, bonus) + (int) Math.round(forge.late() * 20.0);
+    }
+
+    /** 装備の「双つの炉の拍の幅」の分（0〜1）。 */
+    public static double rhythmBonus(ServerPlayer player) {
+        return jp.amemaru.lostconnection.equipment.GearEffects.forgeRhythm(player);
     }
 
     /** 生産職か（工房の職人）。 */
@@ -237,11 +253,12 @@ public final class ForgeService {
             return;
         }
         boolean smith = smith(player);
-        int early = earlyTicks(forge, smith);
+        double bonus = rhythmBonus(player);
+        int early = earlyTicks(forge, smith, bonus);
         Beat beat = beatAt(session.start, now, tempo, early);
         Map<Integer, UUID> marks = anvil ? session.anvil : session.bellows;
         Vec3 at = Vec3.atCenterOf(def.world(anvil ? furnace.anvil() : furnace.bellows()));
-        if (!beat.within(early, lateTicks(forge, smith)) || marks.containsKey(beat.index())) {
+        if (!beat.within(early, lateTicks(forge, smith, bonus)) || marks.containsKey(beat.index())) {
             // 外れ（拍の幅の外・同じ拍で二度）
             miss(level, def, forge, furnace, session, at, now);
             return;
@@ -692,8 +709,9 @@ public final class ForgeService {
             tag.putLong("start", session.start);
             tag.putInt("tempo", tempoTicks(forge));
             boolean smith = smith(player);
-            tag.putInt("early", earlyTicks(forge, smith));
-            tag.putInt("late", lateTicks(forge, smith));
+            double bonus = rhythmBonus(player);
+            tag.putInt("early", earlyTicks(forge, smith, bonus));
+            tag.putInt("late", lateTicks(forge, smith, bonus));
             tag.putInt("progress", session.progress);
             tag.putInt("beats", forge.beats());
             tag.putBoolean("solo", session.solo);
