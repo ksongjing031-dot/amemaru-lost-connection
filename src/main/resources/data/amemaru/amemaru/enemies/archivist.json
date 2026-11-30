@@ -101,6 +101,11 @@
     "pity": true,
     "rare": [
       {
+        "item": "amemaru:recorder_glasses",
+        "chance": 4,
+        "rarity": "epic"
+      },
+      {
         "item": "amemaru:archive_core_shard",
         "chance": 100,
         "count": 2,

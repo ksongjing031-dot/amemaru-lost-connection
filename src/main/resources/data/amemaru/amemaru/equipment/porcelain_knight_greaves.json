@@ -1,0 +1,23 @@
+{
+  "slot": "legs",
+  "generation": 3,
+  "series": "白磁シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 52,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 13,
+    "hp": 64
+  },
+  "durability": 800,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:warden_plate",
+      "count": 1
+    }
+  ],
+  "description": "白い磁器の板を重ねた脚甲。膝に黒い鋼の当て。"
+}
