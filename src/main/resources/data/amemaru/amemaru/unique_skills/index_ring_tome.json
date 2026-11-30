@@ -1,0 +1,35 @@
+{
+  "_comment": "ユニーク武器の固有スキル（11月28日【補完】。tools/datagen/build_unique_skills.py）",
+  "item": "amemaru:index_ring_tome",
+  "name": "全頁照合",
+  "description": "魔導書の千の頁を光の札にして舞い上げ、狙った地へ四度ふりそそがせる。札に打たれた敵には照合の印が残り、しばらくプレイヤーから受けるダメージが上がる。",
+  "color": "#7EC8FF",
+  "cost": {
+    "mp": 46
+  },
+  "cooldown": 45,
+  "delivery": {
+    "type": "point",
+    "range": 22,
+    "radius": 5,
+    "impact_delay": 0.6
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "stat": "magic",
+      "coefficient": 0.8,
+      "hits": 4,
+      "hit_interval": 4
+    },
+    {
+      "type": "mark",
+      "value": 12,
+      "duration": 8
+    }
+  ],
+  "animation": "wizard_star_burst",
+  "sound": "amemaru:skill.wizard.star_burst",
+  "impact_sound": "amemaru:skill.wizard.meteor_impact",
+  "fx": "unique_index_rain"
+}

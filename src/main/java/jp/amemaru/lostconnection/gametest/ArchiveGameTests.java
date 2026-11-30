@@ -44,7 +44,8 @@ import java.util.UUID;
  * 13階「崩壊した研究都市」（12月1日。Phase 8 その12）：階の定義（記録の再構成・封印）、欠片を拾う・再構成台で再構成する・大扉が開く・
  * 日が変わると戻る、あとから台へ来た人も読める、敵（警備機兵・失敗作・ログゴースト・浮遊観測球）、ボス（光の殻・認証鍵・止まる・段階）、
  * 物語と素材。ボスのレア「記録者の眼鏡」で光って見える所（まだ読んでいない古代記録のある所）。13階のアクセサリー（作る6つと、
- * 名のある魔物のレアのお守り2つ。統括機の認証札は、鍵を運ぶ足の重さを軽くする）。
+ * 名のある魔物のレアのお守り2つ。統括機の認証札は、鍵を運ぶ足の重さを軽くする）。13階の祈願（記録庫の祈願。★5 索環の大魔導書と
+ * 固有スキル「全頁照合」・★4 目録の指輪〈記録の在りかが24ブロックのうちで光って見える〉と保全の札）。
  */
 @GameTestHolder(AmemaruMod.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -339,7 +340,7 @@ public final class ArchiveGameTests {
                 floor13++;
             }
         }
-        check(helper, floor13 == 8, "13階のアクセサリーが8（作る6つ・レアのお守り2つ）ではありません：" + floor13);
+        check(helper, floor13 == 10, "13階のアクセサリーが10（作る6つ・レアのお守り2つ・祈願の2つ）ではありません：" + floor13);
         jp.amemaru.lostconnection.accessory.AccessoryDef pass = accessory("supervisor_pass");
         check(helper, pass != null && pass.rarity() == jp.amemaru.lostconnection.equipment.Rarity.RARE && pass.effects().stream()
                         .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.KEY_CARRY
@@ -414,6 +415,92 @@ public final class ArchiveGameTests {
             check(helper, Archivist.carrySlowAmplifier(player, 1) == 1, "札を外しても、鍵を運ぶ足が軽いままです");
         } finally {
             charm.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+        }
+        helper.succeed();
+    }
+
+    // ---------------------------------------------------------------- 13階の祈願（12月1日）
+
+    /**
+     * 13階の祈願「記録庫の祈願」と祈願札。★5は索環の大魔導書（Lv58・ウィザード・いつも上限・本人専用・GeckoLib の魔導書）と
+     * 固有スキル「全頁照合」（狙った地に4度ふりそそぐ光の札と照合の印）。★4は目録の指輪と保全の札。★3は13階の素材。
+     */
+    @GameTest(template = EMPTY)
+    public static void floor13Wish(GameTestHelper helper) {
+        jp.amemaru.lostconnection.gacha.GachaRules.Banner banner = jp.amemaru.lostconnection.gacha.GachaRules.current().bannerOfFloor(13);
+        check(helper, banner != null && "archive".equals(banner.id()) && banner.token().equals(AmemaruMod.id("wish_tag_archive"))
+                && ForgeRegistries.ITEMS.containsKey(banner.token()), "13階の祈願（記録庫の祈願と祈願札）がありません");
+        check(helper, banner.pool(5).size() == 1 && banner.pool(5).get(0).item().equals(AmemaruMod.id("index_ring_tome")),
+                "13階の祈願の★5が、索環の大魔導書ではありません");
+        jp.amemaru.lostconnection.equipment.EquipmentDef weapon =
+                jp.amemaru.lostconnection.equipment.EquipmentDefs.server().get(AmemaruMod.id("index_ring_tome"));
+        check(helper, weapon != null && weapon.rarity() == jp.amemaru.lostconnection.equipment.Rarity.UNIQUE && weapon.fixed()
+                        && weapon.binding() == jp.amemaru.lostconnection.equipment.EquipmentDef.Binding.BOUND
+                        && weapon.requiredLevel() == 58 && weapon.jobs().contains(AmemaruMod.id("wizard")),
+                "索環の大魔導書が、Lv58・ウィザードの、いつも上限・本人専用のユニーク武器ではありません");
+        check(helper, weapon.effects().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.EXTRA_DAMAGE)
+                        && weapon.effects().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.ALLY_POWER
+                        && Math.abs(e.percent() - 3.0) < EPSILON),
+                "索環の大魔導書の特殊効果が、追加ダメージと味方1人ごとの +3% ではありません");
+        check(helper, ForgeRegistries.ITEMS.getValue(AmemaruMod.id("index_ring_tome")) instanceof jp.amemaru.lostconnection.item.GeoWeaponItem,
+                "索環の大魔導書が、GeckoLib で描く武器になっていません（11階からの豪華な形）");
+        jp.amemaru.lostconnection.equipment.UniqueSkillDef skill =
+                jp.amemaru.lostconnection.equipment.UniqueSkills.forItem(AmemaruMod.id("index_ring_tome"));
+        check(helper, skill != null && "unique_index_rain".equals(skill.skill().fx())
+                        && skill.skill().delivery().type() == jp.amemaru.lostconnection.job.def.DeliveryDef.Type.POINT
+                        && skill.skill().effects().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.job.def.EffectDef.Type.MARK),
+                "索環の大魔導書の固有スキル「全頁照合」（狙った地・照合の印）がありません");
+        int accessories = 0;
+        for (jp.amemaru.lostconnection.gacha.GachaRules.Entry entry : banner.pool(4)) {
+            jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory(entry.item().getPath());
+            if (def != null) {
+                accessories++;
+                check(helper, def.floor() == 13 && def.rarity() == jp.amemaru.lostconnection.equipment.Rarity.LEGENDARY,
+                        entry.item() + " が、13階のレジェンダリーではありません");
+            }
+        }
+        check(helper, accessories == 2, "13階の祈願の★4のアクセサリーが2つ（目録の指輪と保全の札）ではありません：" + accessories);
+        jp.amemaru.lostconnection.accessory.AccessoryDef charm = accessory("preservation_charm");
+        check(helper, charm != null && charm.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.DAMAGE_REDUCTION
+                                && Math.abs(e.percent() - 5.0) < EPSILON),
+                "保全の札の効き目が「敵から受けるダメージ −5%」ではありません");
+        check(helper, banner.pool(3).stream().anyMatch(e -> e.item().equals(AmemaruMod.id("research_paper"))),
+                "13階の祈願の★3に、13階の素材（研究院の書きつけ）がありません");
+        helper.succeed();
+    }
+
+    /**
+     * 目録の指輪（指輪の枠）を着けると、記録の在りかが24ブロックのうちで光って見える（記録者の眼鏡の半分。両方なら遠いほう）。
+     * 外すと戻る。
+     */
+    @GameTest(template = EMPTY)
+    public static void catalogRingRecordSight(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "catalog");
+        top.theillusivec4.curios.api.type.capability.ICuriosItemHandler handler =
+                top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).resolve().orElse(null);
+        check(helper, handler != null, "Curios の持ち物がありません");
+        top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler rings =
+                handler.getCurios().get(jp.amemaru.lostconnection.accessory.AccessorySlot.RING.curiosId());
+        check(helper, rings != null, "指輪の枠がありません");
+        jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory("catalog_ring");
+        check(helper, def != null, "目録の指輪の定義がありません");
+        try {
+            rings.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, ItemStack.EMPTY);
+            check(helper, jp.amemaru.lostconnection.equipment.GearEffects.recordSight(player) < EPSILON, "何も着けていないのに、記録の在りかが光ります");
+            ItemStack stack = new ItemStack(jp.amemaru.lostconnection.core.registry.ModItems.MANIFEST.get("catalog_ring").get());
+            jp.amemaru.lostconnection.accessory.AccessoryRoller.roll(stack, def, jp.amemaru.lostconnection.accessory.AccessoryRules.current(),
+                    net.minecraft.util.RandomSource.create(13L), false, null, 1);
+            rings.getStacks().setStackInSlot(0, stack);
+            check(helper, Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.recordSight(player) - 24.0) < EPSILON,
+                    "目録の指輪で、記録の在りかが24ブロックのうちで光りません：" + jp.amemaru.lostconnection.equipment.GearEffects.recordSight(player));
+            check(helper, def.effects().get(0).describe().getString().contains("（24ブロックのうち）"),
+                    "目録の指輪の説明文がありません：" + def.effects().get(0).describe().getString());
+            rings.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+            check(helper, jp.amemaru.lostconnection.equipment.GearEffects.recordSight(player) < EPSILON, "目録の指輪を外しても、記録の在りかが光ります");
+        } finally {
+            rings.getStacks().setStackInSlot(0, ItemStack.EMPTY);
         }
         helper.succeed();
     }

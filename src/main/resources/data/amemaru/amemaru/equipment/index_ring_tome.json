@@ -1,0 +1,38 @@
+{
+  "_comment": "索環の大魔導書（13階の祈願の★5。ガチャ限のユニーク武器。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "weapon",
+  "generation": 3,
+  "series": "13階の祈願",
+  "rarity": "unique",
+  "required_level": 58,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "magic": 68,
+    "mp": 156
+  },
+  "fixed": true,
+  "durability": 960,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "extra_damage",
+      "chance": 25,
+      "percent": 40
+    },
+    {
+      "type": "ally_power",
+      "threshold": 8,
+      "percent": 3
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crystal_shard",
+      "count": 3
+    }
+  ],
+  "description": "記録管理機アーキビストの胸で回っていた索引の環を、白い磁器の表紙の大きな魔導書に移したもの。開くと、千の頁が光の札になって舞い上がり、持ち主のまわりを環になってめぐる。ときどき、札がもう一枚、敵を打つ。仲間がそばにいるほど、頁はよく響く。（13階の祈願の品）"
+}
