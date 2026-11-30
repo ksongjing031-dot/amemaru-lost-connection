@@ -1,0 +1,27 @@
+{
+  "slot": "offhand",
+  "generation": 1,
+  "series": "真鍮シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 21,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 9,
+    "hp": 32
+  },
+  "durability": 640,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sentinel_plate",
+      "count": 2
+    },
+    {
+      "item": "amemaru:drone_spring",
+      "count": 1
+    }
+  ],
+  "description": "防衛兵の盾を写した、縦長の真鍮の盾。継ぎ目の模様と鋲。まん中に、翠の核をのぞかせる大きなレンズの眼。"
+}

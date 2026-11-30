@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 4,
+  "mastery_exp": 26,
+  "ingredients": [
+    {
+      "item": "amemaru:sentinel_plate",
+      "count": 6
+    },
+    {
+      "item": "amemaru:drone_spring",
+      "count": 1
+    },
+    {
+      "item": "amemaru:moss_iron",
+      "count": 1
+    },
+    {
+      "item": "amemaru:jade_core_shard",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:brass_knight_cuirass"
+  }
+}

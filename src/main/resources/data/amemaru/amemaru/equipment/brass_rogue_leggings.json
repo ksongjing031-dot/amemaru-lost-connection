@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 1,
+  "series": "真鍮シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 21,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 21,
+    "speed": 1
+  },
+  "durability": 300,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 1
+    }
+  ],
+  "description": "すねに真鍮の当てをつけた、炭色の脚絆。"
+}

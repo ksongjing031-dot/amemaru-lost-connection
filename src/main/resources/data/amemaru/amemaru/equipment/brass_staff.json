@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 1,
+  "series": "真鍮シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 21,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "magic": 31,
+    "mp": 71
+  },
+  "durability": 550,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sentinel_plate",
+      "count": 1
+    },
+    {
+      "item": "amemaru:drone_spring",
+      "count": 1
+    }
+  ],
+  "description": "鋼の柄の先に、遠眼鏡のような真鍮の筒をのせた杖。筒の先のレンズの奥で、翠の核片が光の糸を結ぶ。"
+}

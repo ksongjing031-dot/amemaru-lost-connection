@@ -47,6 +47,7 @@ public final class FloorGearGameTests {
         map.put(2, List.of("ancient_stone_"));
         map.put(3, List.of("ryumon_"));
         map.put(4, List.of("prayer_stone_"));
+        map.put(5, List.of("brass_"));
         map.put(6, List.of("frost_silver_"));
         return map;
     }
@@ -105,6 +106,13 @@ public final class FloorGearGameTests {
     @GameTest(template = EMPTY)
     public static void prayerStoneSeriesIsComplete(GameTestHelper helper) {
         checkSeries(helper, "prayer_stone", 18, 1);
+        helper.succeed();
+    }
+
+    /** 5階の真鍮シリーズ（Lv21・第1世代）。 */
+    @GameTest(template = EMPTY)
+    public static void brassSeriesIsComplete(GameTestHelper helper) {
+        checkSeries(helper, "brass", 21, 1);
         helper.succeed();
     }
 

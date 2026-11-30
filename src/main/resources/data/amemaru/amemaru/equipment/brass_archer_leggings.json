@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 1,
+  "series": "真鍮シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 21,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 5,
+    "hp": 23,
+    "speed": 1
+  },
+  "durability": 300,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 1
+    }
+  ],
+  "description": "炭色の脚絆に、真鍮の膝当て。"
+}
