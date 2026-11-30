@@ -1029,6 +1029,28 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         return normal;
     }
 
+    // ---------------------------------------------------------------- 11月30日：歌の守り（4階の祈りの導き手）
+
+    /** 歌の守りの終わり（ゲームの時。この時までは {@link #songGuardValue} 倍）。 */
+    private long songGuardUntil = -1L;
+    private double songGuardValue = 1.0;
+
+    /** 歌の守りを受ける（{@code ticks} の間、受けるダメージ {@code value} 倍。4階の祈りの導き手の守りの歌）。 */
+    public void applySongGuard(double value, int ticks) {
+        songGuardValue = value;
+        songGuardUntil = level().getGameTime() + ticks;
+    }
+
+    /** 歌の守りを消す（歌が止まった）。 */
+    public void clearSongGuard() {
+        songGuardUntil = -1L;
+    }
+
+    /** 歌の守りの倍率（守られていなければ 1）。{@link jp.amemaru.lostconnection.combat.TargetVitals} が掛ける。 */
+    public double songGuard() {
+        return songGuardUntil >= 0L && level().getGameTime() < songGuardUntil ? songGuardValue : 1.0;
+    }
+
     /**
      * 受けるダメージの倍率（魔力のダメージかどうかで変わる敵のため。11月24日：4階の結晶甲虫「硬いが魔法に弱い」）。
      * ふつうは {@link #damageTakenMultiplier(net.minecraft.world.entity.Entity)} と同じ。

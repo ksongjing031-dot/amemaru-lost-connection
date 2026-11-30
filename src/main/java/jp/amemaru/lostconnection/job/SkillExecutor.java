@@ -78,6 +78,8 @@ public final class SkillExecutor {
         Vec3 origin = caster.position();
         prepare(ctx, caster);
         playSound(level, origin, skill.sound(), 1.0F);
+        // 11月30日：ヒーラーの鈴の技は、まわりの歌に届く（4階の祈り手の残響・カンターレの選律の歌）
+        jp.amemaru.lostconnection.enemy.temple.BellSound.onSkill(caster, skill);
         // 11月24日：重ねる音（放ったとき）
         SkillSounds.play(level, origin, skill, SkillSounds.Phase.RELEASE);
         float power = fxPower(ctx);

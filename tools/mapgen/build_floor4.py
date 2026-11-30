@@ -23,6 +23,13 @@ Phase 0-A 9章の4階（確定）：崩れた柱と浮かぶ瓦礫の神殿。�
   - 祈りの間の「音の順番」：鈴の石を鳴らすと、4つの音の床が3つ光る。同じ順番で踏むと、奥の院の扉が開く（ボスの練習）
   - 外まわりは高い塀（落ちて外へ出ない）。浮石の庭は深い谷で、落ちると谷の底（床 4）から長い坂で前庭へ戻れる
   - 中継の灯は5つ（前庭・浮石の庭・聖獣の庭・納骨堂・祈りの間）
+
+11月30日（ゲーム体験改善・冒険システム・戦闘システム再設計の追加指示書。改善計画 B-7 の4階と B-2【提案】。docs/phase8_1130_floor4.md）：
+  - 前室：休み処「巡礼者のたき火」・「歌い手の石板」・西の壁の「欠けた壁画「祈りの歌」」（4枚の白いパネルの額）
+  - 欠けた壁画のかけら：浮石の庭の南西の島・納骨堂の西の小部屋・崩れた鐘楼のてっぺん（と、追跡のできごとの甲虫が抱える1枚）
+  - 聖獣の庭の高い段の南の壁の、瓦礫とつるのかげの割れ目の奥に「番獣の世話係の部屋」（隠し部屋。覚え書きと選ぶ宝箱2つ）
+  - 前庭の割れた結晶の祭壇で、防衛のできごと「結晶の祭壇の守り」。崩れた鐘楼の東の崩れた建物に、結晶甲虫の巣
+  - 足した物は、散らばる瓦礫と草のあとに置く（今までの散らばりの並びを変えないため）
 """
 import json
 import math
@@ -138,6 +145,9 @@ class Floor:
         self.tablet = None
         self.signs = []
         self.doors = {}
+        self.chest_loot = {}     # 11月30日：宝箱の番号 → 中身の決まり（ないものは CHEST_LOOT）
+        self.chest_choice = {}   # 11月30日：宝箱の番号 → 選ぶ宝箱の組
+        self.route = {}          # 11月30日：道中（休み処・石板・かけら・できごと）
 
     def idx(self, state):
         i = self.index.get(state)
@@ -1265,11 +1275,25 @@ def ambient_lights(f):
 # ================================================================ 階の定義
 
 def spawn_zones(f):
-    def zone(id_, enemy, cx, y, cz, radius, max_, respawn, group, activation=48, route=None):
+    def zone(id_, enemy, cx, y, cz, radius, max_, respawn, group, activation=48, route=None, daily=None):
         z = {"id": id_, "enemy": "amemaru:" + enemy, "center": [cx, y, cz], "radius": radius, "max": max_,
              "respawn_seconds": respawn, "group": list(group), "activation": activation}
         if route:
             z["route"] = [[x, y, zz] for (x, zz) in route]
+        if daily:
+            # 11月30日：日替わり（書いていない項目は、もとのまま）
+            days = []
+            for d in daily:
+                e = {}
+                if "enemy" in d:
+                    e["enemy"] = "amemaru:" + d["enemy"]
+                if "center" in d:
+                    e["center"] = [d["center"][0], y, d["center"][1]]
+                for k in ("group", "max", "radius", "respawn_seconds"):
+                    if k in d:
+                        e[k] = d[k]
+                days.append(e)
+            z["daily"] = days
         return z
     g = GROUND + 1
     lo = LOW + 1
@@ -1277,21 +1301,28 @@ def spawn_zones(f):
     return [
         # 参道：石像（眠っている）と、聖獣
         zone("avenue_statues_s", "silent_statue", 264, g, 450, 9, 4, 70, (2, 3)),
-        zone("avenue_statues_m", "silent_statue", 264, g, 400, 9, 4, 70, (2, 3)),
+        # 11月30日：日替わり（参道の石像と聖獣・前庭の祈り手・回廊の石像・納骨堂の甲虫・鐘楼の聖獣）
+        zone("avenue_statues_m", "silent_statue", 264, g, 400, 9, 4, 70, (2, 3),
+             daily=[{}, {"center": (258, 386)}, {"center": (270, 416)}]),
         zone("avenue_statues_n", "silent_statue", 264, g, 340, 9, 4, 70, (2, 3)),
-        zone("avenue_beasts", "broken_beast", 220, g, 380, 10, 3, 60, (1, 2)),
+        zone("avenue_beasts", "broken_beast", 220, g, 380, 10, 3, 60, (1, 2),
+             daily=[{}, {"center": (226, 356)}, {"enemy": "crystal_beetle", "center": (214, 404)}]),
         zone("avenue_ruins_e", "broken_beast", 310, g, 356, 10, 2, 60, (1, 2)),
         # 前庭：聖獣と祈り手
         zone("plaza_beasts", "broken_beast", 240, g, 230, 12, 3, 60, (1, 2)),
-        zone("plaza_echoes", "prayer_echo", 290, g, 270, 10, 3, 55, (1, 2)),
+        zone("plaza_echoes", "prayer_echo", 290, g, 270, 10, 3, 55, (1, 2),
+             daily=[{}, {"center": (288, 232)}, {"center": (300, 258), "group": [1, 1]}]),
         zone("plaza_statues", "silent_statue", 236, g, 272, 6, 2, 70, (1, 1)),
         # 壁画の回廊：祈り手と石像
         zone("gallery_echoes_w", "prayer_echo", 340, g, 250, 10, 3, 55, (1, 2)),
         zone("gallery_echoes_e", "prayer_echo", 420, g, 250, 10, 3, 55, (1, 2)),
-        zone("gallery_statues", "silent_statue", 380, g, 260, 8, 3, 70, (1, 2)),
+        zone("gallery_statues", "silent_statue", 380, g, 260, 8, 3, 70, (1, 2),
+             daily=[{}, {"center": (360, 256)}, {"center": (404, 262)}]),
         # 祈りの間：祈り手の群れと甲虫
         zone("chapel_echoes_a", "prayer_echo", 390, g, 148, 10, 4, 50, (2, 3)),
-        zone("chapel_echoes_b", "prayer_echo", 450, g, 160, 10, 4, 50, (2, 3)),
+        # 11月30日：祈りの間の南の祈り手を2減らし、奥の院の祈りの導き手のそばに石像2（守りの歌が守る相手。湧く数の合計は同じ）
+        zone("chapel_echoes_b", "prayer_echo", 450, g, 160, 10, 2, 50, (1, 2)),
+        zone("sanctum_statues", "silent_statue", 410, g, 105, 4, 2, 80, (1, 2), 30),
         zone("chapel_beetles", "crystal_beetle", 420, g, 185, 10, 3, 55, (1, 2)),
         # 浮石の庭：甲虫（島ごと）
         zone("float_beetles_a", "crystal_beetle", 150, g, 290, 7, 3, 55, (1, 2)),
@@ -1308,11 +1339,13 @@ def spawn_zones(f):
         # 納骨堂：石像と甲虫
         zone("crypt_statues_s", "silent_statue", 265, lo, 400, 5, 3, 70, (1, 2), 32),
         zone("crypt_statues_n", "silent_statue", 265, lo, 340, 5, 3, 70, (1, 2), 32),
-        zone("crypt_beetles", "crystal_beetle", 240, lo, 370, 8, 3, 55, (1, 2), 32),
+        zone("crypt_beetles", "crystal_beetle", 240, lo, 370, 8, 3, 55, (1, 2), 32,
+             daily=[{}, {"center": (284, 374)}, {"center": (246, 342)}]),
         zone("crypt_echoes", "prayer_echo", 284, lo, 358, 8, 2, 55, (1, 1), 32),
         # 鐘楼：甲虫と聖獣
         zone("tower_beetles", "crystal_beetle", 380, g, 410, 10, 3, 55, (1, 2)),
-        zone("tower_beasts", "broken_beast", 440, g, 350, 10, 2, 60, (1, 2)),
+        zone("tower_beasts", "broken_beast", 440, g, 350, 10, 2, 60, (1, 2),
+             daily=[{}, {"center": (372, 344)}, {"center": (452, 380)}]),
         zone("tower_echoes", "prayer_echo", 406, g + 18, 376, 6, 2, 55, (1, 1), 32),
         # 石の道：石像
         zone("causeway_statues", "silent_statue", 264, g, 175, 8, 3, 70, (1, 2)),
@@ -1361,7 +1394,9 @@ def floor_json(f):
         "tablet": {"pos": list(f.tablet), "title": "神殿の碑文", "text": "われらは神を祀らない。祀るのは、人と人の間にあるものである。"},
         "spawns": spawn_zones(f),
         "guardians": f.guardians,
-        "chests": [dict({"pos": list(p), "loot": CHEST_LOOT}, **({"guardian": g} if g else {})) for p, g in f.chests],
+        "chests": [dict({"pos": list(p), "loot": f.chest_loot.get(i, CHEST_LOOT)}, **({"guardian": g} if g else {}),
+                        **({"choice": f.chest_choice[i]} if i in f.chest_choice else {}))
+                   for i, (p, g) in enumerate(f.chests)],
         # 金色にかすむ、崩れた神殿の空（昼は明るく、遠くはかすむ）
         "environment": {"fog": [30, 170], "fog_color": "#CDBF96"},
         "waypoints": f.waypoints,
@@ -1374,6 +1409,8 @@ def floor_json(f):
         "boss_marks": {"sound_plates": f.plates},
         "story_zones": f.story_zones,
     }
+    if f.route:
+        data["route"] = route_json(f)
     return data
 
 
@@ -1421,6 +1458,193 @@ def save_pieces(f, out_dir):
     return written
 
 
+# ================================================================ 11月30日：道中（ゲーム体験改善の4階【提案】）
+
+REST_FIRE = (251, 137)                   # 巡礼者のたき火（前室の南西）
+SINGER_TABLET = (277, 137)               # 歌い手の石板（前室の南東）
+FRAME = (240, 133)                       # 欠けた壁画の額（前室の西の壁。z 133〜136）
+FRAGMENT_SPOTS = [((70, GROUND + 1, 363), "north", 4),     # 浮石の庭の南西の島
+                  ((240, LOW + 1, 358), "east", 8),        # 納骨堂の西の小部屋（棺のとなり）
+                  ((399, GROUND + 19, 369), "south", 10)]  # 崩れた鐘楼のてっぺん
+KEEPER_ROOM = (130, 192, 150, 203)       # 番獣の世話係の部屋（聖獣の庭の高い段の中。割れ目は x 139〜140・z 204〜210）
+KEEPER_CRACK = (139, 140)
+BEETLE_DEN = (448, 418)                  # 結晶甲虫の巣（鐘楼の東の崩れた建物の中）
+BEETLE_SPOTS = [(380, 362), (432, 372), (392, 398)]
+ALTAR = (264, GROUND + 4, 250)           # 前庭の割れた結晶の祭壇（右クリックする結晶の根もと）
+ALTAR_SPAWNS = [(243, 229), (285, 229), (285, 271), (243, 271)]
+DEEP_CHEST = (414, GROUND + 19, 384)     # 鐘楼のてっぺんの宝箱（奥の宝箱）
+DEEP_LOOT = "amemaru:chests/floor4_deep"
+CHOICE_LOOT = ("amemaru:chests/floor4_choice_medicine", "amemaru:chests/floor4_choice_tools")
+FRAGMENT_TITLE = "欠けた壁画「祈りの歌」"
+FRAGMENT_TEXTS = [
+    "祈りの歌は、四人の歌い手が一節ずつ歌う。聞いた順に、同じ色の床を踏め",
+    "歌は、はじめの音にかえって終わる。最後の一節は、はじめの一節と同じ色",
+    "鈴の音は、歌の一節を打ち消す。癒し手は、歌の間に鈴を鳴らせ",
+    "残響の色は、手を取り合えば移せる。色のちがう友のそばで、身をかがめよ",
+]
+SINGER_TEXT = ("歌の守りは、歌い手の歌がそろうと解ける。鈴の音は、その歌の一節を打ち消す。癒し手は、歌の間に鈴を鳴らせ\n"
+               "祈り手の残響は、歌い手を繕う。導き手の守りの歌は、大きな一撃か、鈴の音で止まる")
+KEEPER_TEXT = ("祈りの導き手が守りの歌を歌うと、まわりの者は傷つきにくくなる。先に導き手を倒すか、歌を止めてからまわりを倒すか、決めてから入れ\n"
+               "聖獣たちは、壁画の人々を守っていた。いま、絵の人々が白く消えていく。守るものを忘れた聖獣は、ときどき立ち止まる")
+
+
+def antechamber_route(f):
+    """前室：巡礼者のたき火（休み処）・歌い手の石板・欠けた壁画の額"""
+    fx, fz = REST_FIRE
+    f.put(fx, GROUND + 1, fz, block("campfire", lit=True, signal_fire=False, waterlogged=False, facing="south"))
+    for (x, z, axis) in ((fx - 2, fz - 1, "z"), (fx - 2, fz, "z"), (fx + 2, fz, "z"), (fx + 2, fz + 1, "z"),
+                         (fx, fz + 2, "x"), (fx - 1, fz + 2, "x")):
+        f.put(x, GROUND + 1, z, block("stripped_birch_log", axis=axis))
+    f.route["fire"] = (fx, GROUND + 1, fz)
+    tx, tz = SINGER_TABLET
+    for dx in (-1, 0, 1):
+        f.put(tx + dx, GROUND + 1, tz, block("chiseled_stone_bricks" if dx == 0 else "stone_brick_wall", **({} if dx == 0 else
+              {"north": "none", "south": "none", "east": "none", "west": "none", "up": True, "waterlogged": False})))
+    f.put(tx, GROUND + 2, tz, block("chiseled_stone_bricks"))
+    f.put(tx, GROUND + 3, tz, slab("smooth_quartz"))
+    f.route["tablet"] = (tx, GROUND + 2, tz)
+    sign(f, tx, GROUND + 1, tz - 1, 8, ["歌い手の石板", "", "近づくと読める", ""])
+    # 欠けた壁画（西の壁。白いパネル4枚。絵のないパネル）
+    wx, wz = FRAME
+    for k in range(4):
+        f.put(wx, GROUND + 3, wz + k, block("amemaru:mural_panel", facing="east", turn=0, piece=12, lit=False))
+    sign(f, wx + 1, GROUND + 1, wz + 1, 12, ["欠けた壁画", "「祈りの歌」", "かけらを集めると", "読める"])
+    f.route["frame"] = (wx, GROUND + 3, wz + 1)
+
+
+def fragments(f):
+    """欠けた壁画のかけら（壁画のパネルが、倒れて転がっている）"""
+    pieces = []
+    for (pos, facing, piece) in FRAGMENT_SPOTS:
+        x, y, z = pos
+        f.clear(x, y, z, x, y + 1, z)
+        f.put(x, y, z, block("amemaru:mural_panel", facing=facing, turn=2, piece=piece, lit=False))
+        pieces.append([x, y, z])
+    f.route["pieces"] = pieces
+
+
+def keeper_room(f):
+    """番獣の世話係の部屋（隠し部屋）：聖獣の庭の高い段の南の壁の、瓦礫とつるのかげの割れ目の奥"""
+    x0, z0, x1, z1 = KEEPER_ROOM
+    cx0, cx1 = KEEPER_CRACK
+    zw = TERRACE[3]
+    # 割れ目と通路（幅2・高さ3）
+    for x in (cx0, cx1):
+        for z in range(z1 + 1, zw + 1):
+            f.put(x, GROUND, z, block(R.pick(TEMPLE_FLOOR, x, z, 301)))
+            for y in range(GROUND + 1, GROUND + 4):
+                f.put(x, y, z, None)
+    # 割れ目の口のつる（向こうが見えにくい）
+    for y in range(GROUND + 1, GROUND + 4):
+        f.put(cx0, y, zw, block("vine", north=False, south=False, up=False, east=False, west=True))
+        f.put(cx1, y, zw, block("vine", north=False, south=False, up=False, east=True, west=False))
+    # 口の前の瓦礫の山（間を抜けられる）
+    f.clear(cx0 - 3, GROUND + 1, zw + 1, cx1 + 3, GROUND + 4, zw + 3)
+    for (bx, bz, h) in ((cx0 - 2, zw + 1, 2), (cx0 - 3, zw + 2, 1), (cx1 + 2, zw + 1, 2), (cx1 + 3, zw + 1, 1), (cx1 + 2, zw + 2, 1)):
+        for y in range(GROUND + 1, GROUND + 1 + h):
+            f.put(bx, y, bz, block(R.pick(RUBBLE, bx, y, bz, 302)))
+    # 部屋（床と、高さ5の空き）
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            f.put(x, GROUND, z, block(R.pick(WARM_FLOOR, x, z, 303)))
+            for y in range(GROUND + 1, GROUND + 6):
+                f.put(x, y, z, None)
+    for x in range(x0 - 1, x1 + 2):
+        f.put(x, GROUND + 6, z0 - 1, block("smooth_quartz"))
+    for (lx, lz) in ((x0, z0), (x1, z0), (x0, z1), (x1, z1)):
+        f.put(lx, GROUND + 5, lz, block("lantern", hanging=True, waterlogged=False))
+    # 世話係の机・干し草・飼い葉桶
+    f.put(x0 + 1, GROUND + 1, z0 + 1, block("crafting_table"))
+    f.put(x0 + 2, GROUND + 1, z0 + 1, block("barrel", facing="up", open=False))
+    for (hx, hz) in ((x1 - 1, z0 + 1), (x1 - 2, z0 + 1), (x1 - 1, z0 + 2)):
+        f.put(hx, GROUND + 1, hz, block("hay_block", axis="y"))
+    f.put(x0 + 1, GROUND + 1, z1 - 1, block("composter", level=3))
+    # 覚え書きの石（北のまん中）
+    bx, bz = (x0 + x1) // 2, z0
+    f.put(bx, GROUND + 1, bz, block("chiseled_stone_bricks"))
+    f.put(bx, GROUND + 2, bz, block("chiseled_stone_bricks"))
+    f.put(bx - 1, GROUND + 1, bz, block("candle", candles=3, lit=True, waterlogged=False))
+    f.put(bx + 1, GROUND + 1, bz, block("candle", candles=2, lit=True, waterlogged=False))
+    f.route["notes"] = (bx, GROUND + 2, bz)
+    # 選ぶ宝箱（どちらか1つだけ開く）：番獣の世話係の薬箱と道具箱
+    for k, z in enumerate((z0 + 4, z1 - 3)):
+        index = chest(f, x0, GROUND + 1, z, "east")
+        f.chest_loot[index] = CHOICE_LOOT[k]
+        f.chest_choice[index] = "keeper_hidden"
+
+
+def beetle_den(f):
+    """結晶甲虫の巣：崩れた建物の中の、結晶のかけらの山"""
+    dx, dz = BEETLE_DEN
+    f.clear(dx - 2, GROUND + 1, dz - 2, dx + 2, GROUND + 3, dz + 2)
+    for (x, z) in ((dx - 2, dz - 1), (dx + 2, dz), (dx - 1, dz + 2), (dx + 1, dz - 2)):
+        f.put(x, GROUND + 1, z, block("amethyst_cluster", facing="up", waterlogged=False))
+    for (x, z) in ((dx - 2, dz + 1), (dx + 2, dz - 2)):
+        f.put(x, GROUND + 1, z, block("calcite"))
+    f.route["den"] = (dx, GROUND + 1, dz)
+
+
+def deep_chest(f):
+    """鐘楼のてっぺんの宝箱を、奥の宝箱の中身に（撤退か前進か）"""
+    for i, (p, g) in enumerate(f.chests):
+        if tuple(p) == DEEP_CHEST:
+            f.chest_loot[i] = DEEP_LOOT
+            return
+    raise SystemExit("鐘楼のてっぺんの宝箱が見つかりません")
+
+
+def route_features(f):
+    """4階の道中（11月30日）：前室のたき火・石板・欠けた壁画・かけら・番獣の世話係の部屋・結晶甲虫の巣・奥の宝箱"""
+    antechamber_route(f)
+    fragments(f)
+    keeper_room(f)
+    beetle_den(f)
+    deep_chest(f)
+
+
+def route_json(f):
+    """11月30日：道中の定義（floors/floor4.json の route。tower/FloorRoute.java）【提案】"""
+    fx, fy, fz = f.route["fire"]
+    dx, dy, dz = f.route["den"]
+    pieces = [{"pos": p, "text": t} for p, t in zip(f.route["pieces"], FRAGMENT_TEXTS[:3])] + [{"text": FRAGMENT_TEXTS[3]}]
+    ax, ay, az = ALTAR
+    return {
+        "rest_spots": [{"id": "pilgrim_fire", "name": "巡礼者のたき火", "pos": [fx, fy, fz], "radius": 5.0}],
+        "tablets": [
+            {"pos": list(f.route["tablet"]), "title": "歌い手の石板", "text": SINGER_TEXT},
+            {"pos": list(f.route["notes"]), "title": "番獣の世話係の覚え書き", "text": KEEPER_TEXT},
+        ],
+        "fragments": {"title": FRAGMENT_TITLE, "frame": list(f.route["frame"]), "pieces": pieces},
+        "chases": [{
+            "id": "shard_beetle", "name": "かけらを抱えた結晶甲虫", "enemy": "amemaru:crystal_beetle",
+            "variant": "amemaru:crystal_beetle_carrier", "spots": [[x, GROUND + 1, z] for (x, z) in BEETLE_SPOTS],
+            "den": [dx, dy, dz], "activation": 44, "notice": 12, "respawn_seconds": 240, "exp": 110,
+            "items": [{"item": "amemaru:beetle_shell", "count": 2}, {"item": "amemaru:echo_fragment", "count": 1}],
+            "fragment": 3,
+            "escaped": "%sは、崩れた建物の巣へ逃げこんだ……",
+            "caught": "%sに追いついた！ 抱えていた壁画のかけらを取り返した",
+        }],
+        "defenses": [{
+            "id": "altar_watch", "name": "結晶の祭壇の守り", "altar": [ax, ay, az], "radius": 26, "reach": 8, "seconds": 60,
+            "hp": 100, "wear": 2.5, "cooldown_seconds": 30,
+            "waves": [{"at": 0, "enemy": "amemaru:broken_beast", "count": 2},
+                      {"at": 15, "enemy": "amemaru:crystal_beetle", "count": 2},
+                      {"at": 20, "enemy": "amemaru:prayer_echo", "count": 1},
+                      {"at": 30, "enemy": "amemaru:broken_beast", "count": 2},
+                      {"at": 40, "enemy": "amemaru:prayer_echo", "count": 1},
+                      {"at": 45, "enemy": "amemaru:crystal_beetle", "count": 2}],
+            "spawns": [[x, GROUND + 1, z] for (x, z) in ALTAR_SPAWNS],
+            "exp": 150,
+            "items": [{"item": "amemaru:sacred_mane", "count": 2}, {"item": "amemaru:song_crystal", "count": 2},
+                      {"item": "amemaru:echo_fragment", "count": 1}],
+            "offering": "amemaru:prayer_stone",
+            "start": "祭壇を守れ！ %s秒、祭壇のそばに敵を寄せつけるな",
+            "done": "%sを守りきった！ 祭壇の結晶が、澄んだ音で鳴った",
+            "failed": "%sの結晶が、くもってしまった……",
+        }],
+    }
+
+
 def build():
     f = Floor()
     terrain(f)
@@ -1441,6 +1665,7 @@ def build():
     f.scatter = scatter_ruins(f)
     sky_rubble(f)
     scatter_grass(f, 3, 3, SIZE - 4, SIZE - 4, y=GROUND, density=0.1, salt=201)
+    route_features(f)
     lost(f)
     ambient_lights(f)
     return f

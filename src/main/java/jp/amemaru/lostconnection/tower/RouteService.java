@@ -30,6 +30,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -126,6 +127,7 @@ public final class RouteService {
                     }
                 }
                 readNearTablets(player, def, route);
+                collectFragments(tower, player, def, route);
                 if (inThickFog(def, player.position())) {
                     fog.add(player.getUUID());
                     if (!IN_THICK_FOG.contains(player.getUUID())) {
@@ -144,6 +146,9 @@ public final class RouteService {
             }
             for (FloorRoute.Timed timed : route.timed()) {
                 tickTimed(def, timed, entry.getValue(), day);
+            }
+            for (FloorRoute.Defense defense : route.defenses()) {
+                tickDefense(tower, def, defense, now);
             }
         }
         RESTING.clear();
@@ -285,6 +290,7 @@ public final class RouteService {
         HIDING.remove(player);
         RUNS.remove(player);
         IN_THICK_FOG.remove(player);
+        FRAME_TOLD.remove(player);
     }
 
     /**
@@ -299,6 +305,391 @@ public final class RouteService {
         TABLET_SEEN.clear();
         EVENTS.clear();
         RUNS.clear();
+        DEFENSES.clear();
+        FRAME_TOLD.clear();
+    }
+
+    // ================================================================ かけら（11月30日。4階の「欠けた壁画」から）
+
+    /** かけらの足りない額の前に来たと知らせた人（離れると消す）。 */
+    private static final Set<UUID> FRAME_TOLD = new HashSet<>();
+
+    /** かけらを拾った印（人ごと。進行日が変わっても消えない）。 */
+    public static ResourceLocation fragmentFlag(FloorDef def, int index) {
+        return AmemaruMod.id("route/floor" + def.number() + "_fragment_" + index);
+    }
+
+    /** その人が拾ったかけらの数。 */
+    public static int fragmentsFound(PlayerData data, FloorDef def) {
+        FloorRoute.Fragments fragments = def.features().route().fragments();
+        if (fragments == null) {
+            return 0;
+        }
+        int found = 0;
+        for (int i = 0; i < fragments.pieces().size(); i++) {
+            found += data.getStory().has(fragmentFlag(def, i)) ? 1 : 0;
+        }
+        return found;
+    }
+
+    /** かけらの全文（かけらの文を、順につないだもの）。 */
+    public static String fragmentsText(FloorRoute.Fragments fragments) {
+        StringBuilder b = new StringBuilder();
+        for (FloorRoute.Piece piece : fragments.pieces()) {
+            if (b.length() > 0) {
+                b.append('\n');
+            }
+            b.append(piece.text());
+        }
+        return b.toString();
+    }
+
+    /** かけらを渡す（まだ持っていなければ。拾ったかけらの文を出す）。渡したら true。 */
+    public static boolean giveFragment(ServerPlayer player, FloorDef def, int index) {
+        FloorRoute.Fragments fragments = def.features().route().fragments();
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (fragments == null || data == null || index < 0 || index >= fragments.pieces().size()
+                || !data.getStory().add(fragmentFlag(def, index))) {
+            return false;
+        }
+        int found = fragmentsFound(data, def);
+        int total = fragments.pieces().size();
+        String title = fragments.title() + "のかけら（" + found + "/" + total + "）";
+        ModNetwork.sendTo(player, new StoryTextS2C(StoryTextS2C.Kind.ANCIENT, title, fragments.pieces().get(index).text(), 140));
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS,
+                1.2F, 1.2F);
+        player.displayClientMessage(Component.translatable(found >= total ? "message.amemaru.route.fragment_all" : "message.amemaru.route.fragment",
+                fragments.title(), found, total).withStyle(ChatFormatting.AQUA), false);
+        AmemaruMod.LOGGER.info("[amemaru] {} found fragment {} on floor {} ({}/{})", player.getGameProfile().getName(), index, def.number(),
+                found, total);
+        return true;
+    }
+
+    /** かけらに近づくと拾う。まだのかけらは、その人にだけ光って見える。そろえて額の前に立つと、全文を読む。 */
+    private static void collectFragments(ServerLevel level, ServerPlayer player, FloorDef def, FloorRoute route) {
+        FloorRoute.Fragments fragments = route.fragments();
+        if (fragments == null) {
+            return;
+        }
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (data == null) {
+            return;
+        }
+        for (int i = 0; i < fragments.pieces().size(); i++) {
+            BlockPos pos = fragments.pieces().get(i).pos();
+            if (pos == null || data.getStory().has(fragmentFlag(def, i))) {
+                continue;
+            }
+            Vec3 at = def.world(Vec3.atCenterOf(pos));
+            double d = player.position().distanceTo(at);
+            if (d <= 2.8) {
+                giveFragment(player, def, i);
+            } else if (d <= 28.0) {
+                level.sendParticles(player, ParticleTypes.END_ROD, true, at.x, at.y + 0.4, at.z, 2, 0.25, 0.35, 0.25, 0.01);
+            }
+        }
+        Vec3 frame = def.world(Vec3.atCenterOf(fragments.frame()));
+        if (player.position().distanceTo(frame) > 4.0) {
+            FRAME_TOLD.remove(player.getUUID());
+            return;
+        }
+        int found = fragmentsFound(data, def);
+        int total = fragments.pieces().size();
+        if (found >= total) {
+            if (TABLET_SEEN.computeIfAbsent(player.getUUID(), k -> new HashSet<>()).add(def.number() + ":fragments")) {
+                TowerService.showTablet(player, def, new FloorDef.Tablet(fragments.frame(), fragments.title(), fragmentsText(fragments)));
+            }
+        } else if (FRAME_TOLD.add(player.getUUID())) {
+            player.displayClientMessage(Component.translatable("message.amemaru.route.fragment_missing", fragments.title(), found, total)
+                    .withStyle(ChatFormatting.GRAY), true);
+        }
+    }
+
+    // ================================================================ 防衛のできごと（11月30日。4階から）
+
+    /** 防衛のできごとの様子（階:名前ごと）。 */
+    private static final Map<String, DefenseState> DEFENSES = new HashMap<>();
+
+    /** 防衛のできごとの様子（自動テストからも読む）。 */
+    public static final class DefenseState {
+        long startedAt;
+        double hp;
+        final boolean offered;
+        final double scale;
+        final List<UUID> spawned = new ArrayList<>();
+        final List<ServerPlayer> joined = new ArrayList<>();
+        int wavesDone;
+        int calls;
+        long endedAt = -1L;
+        boolean succeeded;
+
+        DefenseState(long startedAt, double hp, boolean offered, double scale) {
+            this.startedAt = startedAt;
+            this.hp = hp;
+            this.offered = offered;
+            this.scale = scale;
+        }
+
+        public boolean running() {
+            return endedAt < 0L;
+        }
+
+        public boolean succeeded() {
+            return succeeded;
+        }
+
+        public double hp() {
+            return hp;
+        }
+
+        public boolean offered() {
+            return offered;
+        }
+
+        public int spawnedCount() {
+            return spawned.size();
+        }
+
+        public List<UUID> spawned() {
+            return List.copyOf(spawned);
+        }
+
+        /** 自動テスト：始まってからの時を進める（tick）。 */
+        public void testElapse(long ticks) {
+            startedAt -= ticks;
+        }
+    }
+
+    @Nullable
+    public static DefenseState defenseState(FloorDef def, String id) {
+        return DEFENSES.get(key(def, id));
+    }
+
+    /** 祭壇を右クリックしたとき：防衛のできごとを始める。 */
+    @SubscribeEvent
+    public static void onRightClickAltar(PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND
+                || !(player.level() instanceof ServerLevel level) || !level.dimension().equals(FloorDefs.TOWER)) {
+            return;
+        }
+        FloorDef def = FloorDefs.floorAt(level, player.position());
+        if (def == null) {
+            return;
+        }
+        for (FloorRoute.Defense defense : def.features().route().defenses()) {
+            if (event.getPos().distSqr(def.world(defense.altar())) <= 2.5 * 2.5) {
+                startDefense(level, def, defense, player);
+                event.setCanceled(true);
+                event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+                return;
+            }
+        }
+    }
+
+    /** 防衛のできごとを始める（祭壇の右クリック・管理者・自動テスト）。始まったら true。 */
+    public static boolean startDefense(ServerLevel level, FloorDef def, FloorRoute.Defense defense, @Nullable ServerPlayer by) {
+        String key = key(def, defense.id());
+        DefenseState state = DEFENSES.get(key);
+        long now = level.getGameTime();
+        if (state != null && state.running()) {
+            if (by != null) {
+                by.displayClientMessage(Component.translatable("message.amemaru.route.defense_running", defense.name()).withStyle(ChatFormatting.GRAY),
+                        true);
+            }
+            return false;
+        }
+        if (state != null && now < state.endedAt + defense.cooldownSeconds() * 20L) {
+            if (by != null) {
+                long left = (state.endedAt + defense.cooldownSeconds() * 20L - now + 19L) / 20L;
+                by.displayClientMessage(Component.translatable("message.amemaru.route.defense_rest", defense.name(), left)
+                        .withStyle(ChatFormatting.GRAY), true);
+            }
+            return false;
+        }
+        Vec3 altar = def.world(Vec3.atCenterOf(defense.altar()));
+        List<ServerPlayer> near = playersNear(level, altar, defense.radius());
+        if (by != null && !near.contains(by)) {
+            near.add(by);
+        }
+        // 人数で敵の数を変える（ひとりは半分・2人は4分の3・3人から全部）【補完】
+        double scale = Math.min(1.0, 0.5 + 0.25 * Math.max(0, near.size() - 1));
+        boolean offered = false;
+        if (by != null && defense.offering() != null) {
+            ItemStack held = by.getMainHandItem();
+            if (!held.isEmpty() && defense.offering().equals(ForgeRegistries.ITEMS.getKey(held.getItem()))) {
+                held.shrink(1);
+                offered = true;
+            }
+        }
+        DefenseState started = new DefenseState(now, defense.hp(), offered, scale);
+        started.joined.addAll(near);
+        DEFENSES.put(key, started);
+        for (ServerPlayer p : near) {
+            p.displayClientMessage((defense.start().isEmpty()
+                    ? Component.translatable("message.amemaru.route.defense_start", defense.name(), defense.seconds())
+                    : Component.literal(defense.start().replace("%s", Integer.toString(defense.seconds()))))
+                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
+            if (offered) {
+                p.sendSystemMessage(Component.translatable("message.amemaru.route.defense_offered", defense.name()).withStyle(ChatFormatting.AQUA));
+            }
+        }
+        level.playSound(null, altar.x, altar.y, altar.z, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 2.0F, 0.8F);
+        level.sendParticles(ParticleTypes.END_ROD, altar.x, altar.y + 1.0, altar.z, 40, 0.8, 1.2, 0.8, 0.05);
+        AmemaruMod.LOGGER.info("[amemaru] Route defense {} started on floor {} ({} player(s), offered={})", defense.id(), def.number(),
+                near.size(), offered);
+        return true;
+    }
+
+    private static List<ServerPlayer> playersNear(ServerLevel level, Vec3 at, double radius) {
+        List<ServerPlayer> list = new ArrayList<>();
+        for (ServerPlayer p : level.players()) {
+            if (p.isAlive() && !p.isSpectator() && p.position().distanceTo(at) <= radius) {
+                list.add(p);
+            }
+        }
+        return list;
+    }
+
+    /** 10 tick ごと：敵の組を出し、祭壇へ向かわせ、祭壇のすり減りを数える。持ちこたえた・すり切れた・だれもいなくなったら終わり。自動テストからも。 */
+    public static void tickDefense(ServerLevel level, FloorDef def, FloorRoute.Defense defense, long now) {
+        DefenseState state = DEFENSES.get(key(def, defense.id()));
+        if (state == null || !state.running()) {
+            return;
+        }
+        state.calls++;
+        int elapsed = (int) ((now - state.startedAt) / 20L);
+        BlockPos altarPos = def.world(defense.altar());
+        Vec3 altar = Vec3.atCenterOf(altarPos);
+        while (state.wavesDone < defense.waves().size() && defense.waves().get(state.wavesDone).at() <= elapsed) {
+            spawnWave(level, def, defense, defense.waves().get(state.wavesDone), state);
+            state.wavesDone++;
+        }
+        for (ServerPlayer p : playersNear(level, altar, defense.radius())) {
+            if (!state.joined.contains(p)) {
+                state.joined.add(p);
+            }
+        }
+        int near = 0;
+        for (UUID id : state.spawned) {
+            Entity entity = level.getEntity(id);
+            if (!(entity instanceof AmemaruMob mob) || !mob.isAlive()) {
+                continue;
+            }
+            Vec3 rel = mob.position().subtract(altar).multiply(1.0, 0.0, 1.0);
+            double d = rel.length();
+            if (d <= defense.reach()) {
+                near++;
+            } else if (mob.getTarget() == null && state.calls % 2 == 0) {
+                // 祭壇のふちへ向かう（人に狙いを変えたら、人と戦う）
+                Vec3 to = d < 1.0E-3 ? altar : altar.add(rel.normalize().scale(Math.max(1.5, defense.reach() - 2.5)));
+                mob.getNavigation().moveTo(to.x, mob.getY(), to.z, 1.0);
+            }
+        }
+        // 10 tick ごとに呼ばれる：毎秒のすり減りの半分ずつ
+        state.hp -= near * defense.wear() * 0.5;
+        if (near > 0 && state.calls % 2 == 0) {
+            level.sendParticles(ParticleTypes.CRIT, altar.x, altar.y + 0.5, altar.z, 8 * near, 0.6, 0.6, 0.6, 0.1);
+            level.playSound(null, altar.x, altar.y, altar.z, SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.BLOCKS, 1.2F, 0.6F);
+        }
+        if (state.calls % 2 == 0) {
+            int left = Math.max(0, defense.seconds() - elapsed);
+            int pct = (int) Math.max(0, Math.ceil(state.hp * 100.0 / defense.hp()));
+            for (ServerPlayer p : playersNear(level, altar, defense.radius() + 16.0)) {
+                p.displayClientMessage(Component.translatable("message.amemaru.route.defense_status", defense.name(), left, pct)
+                        .withStyle(pct <= 30 ? ChatFormatting.RED : ChatFormatting.GOLD), true);
+            }
+        }
+        if (state.hp <= 0.0) {
+            finishDefense(level, def, defense, state, false, now);
+        } else if (elapsed >= defense.seconds()) {
+            finishDefense(level, def, defense, state, true, now);
+        } else if (playersNear(level, altar, defense.radius() * 2.0).isEmpty() && state.joined.stream().noneMatch(
+                p -> p.isAlive() && p.level() == level && p.position().distanceTo(altar) <= defense.radius() * 2.0)) {
+            // だれもいなくなった
+            finishDefense(level, def, defense, state, false, now);
+        }
+    }
+
+    private static void spawnWave(ServerLevel level, FloorDef def, FloorRoute.Defense defense, FloorRoute.Wave wave, DefenseState state) {
+        int count = Math.max(1, (int) Math.ceil(wave.count() * state.scale));
+        EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(wave.enemy());
+        BlockPos home = def.world(defense.altar());
+        for (int k = 0; k < count && type != null; k++) {
+            BlockPos spot = def.world(defense.spawns().get((state.wavesDone + k) % defense.spawns().size()));
+            Entity entity = type.create(level);
+            if (!(entity instanceof AmemaruMob mob)) {
+                if (entity != null) {
+                    entity.discard();
+                }
+                continue;
+            }
+            mob.moveTo(spot.getX() + 0.5 + (k % 2) * 0.8, spot.getY() + (mob.isNoGravity() ? 1.0 : 0.0), spot.getZ() + 0.5, level.random.nextFloat() * 360.0F,
+                    0.0F);
+            // 帰る所を祭壇に（ひもで、祭壇の方へ戻る）
+            mob.setHome(home);
+            mob.setTransient(true);
+            level.addFreshEntity(mob);
+            state.spawned.add(mob.getUUID());
+            level.sendParticles(ParticleTypes.POOF, spot.getX() + 0.5, spot.getY() + 1.0, spot.getZ() + 0.5, 12, 0.4, 0.6, 0.4, 0.02);
+        }
+    }
+
+    private static void finishDefense(ServerLevel level, FloorDef def, FloorRoute.Defense defense, DefenseState state, boolean success, long now) {
+        state.endedAt = now;
+        state.succeeded = success;
+        for (UUID id : state.spawned) {
+            Entity entity = level.getEntity(id);
+            if (entity != null) {
+                entity.discard();
+            }
+        }
+        state.spawned.clear();
+        Vec3 altar = def.world(Vec3.atCenterOf(defense.altar()));
+        int day = ProgressionData.currentDay(level.getServer());
+        List<FloorRoute.Reward> items = new ArrayList<>();
+        for (FloorRoute.Reward reward : defense.items()) {
+            items.add(state.offered ? new FloorRoute.Reward(reward.item(), Math.min(64, reward.count() * 2)) : reward);
+        }
+        int rewarded = 0;
+        for (ServerPlayer p : state.joined) {
+            if (!p.isAlive() || p.level() != level || p.position().distanceTo(altar) > defense.radius() * 2.0) {
+                continue;
+            }
+            if (!success) {
+                p.displayClientMessage((defense.failed().isEmpty()
+                        ? Component.translatable("message.amemaru.route.defense_failed", defense.name())
+                        : Component.literal(defense.failed().replace("%s", defense.name()))).withStyle(ChatFormatting.GRAY), true);
+            } else if (reward(p, def, defense.id(), day, defense.exp() * (state.offered ? 2 : 1), items)) {
+                rewarded++;
+                p.displayClientMessage(chaseText(defense.done(), "message.amemaru.route.defense_done", defense.name())
+                        .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
+            } else {
+                p.displayClientMessage(Component.translatable("message.amemaru.route.defense_again", defense.name()).withStyle(ChatFormatting.GRAY),
+                        true);
+            }
+        }
+        if (success) {
+            level.sendParticles(ParticleTypes.END_ROD, altar.x, altar.y + 1.0, altar.z, 60, 1.0, 1.5, 1.0, 0.08);
+            level.playSound(null, altar.x, altar.y, altar.z, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 1.4F, 1.2F);
+        } else {
+            level.sendParticles(ParticleTypes.SMOKE, altar.x, altar.y + 1.0, altar.z, 30, 0.8, 1.0, 0.8, 0.02);
+            level.playSound(null, altar.x, altar.y, altar.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.BLOCKS, 1.4F, 0.6F);
+        }
+        AmemaruMod.LOGGER.info("[amemaru] Route defense {} ended on floor {}: {} (rewarded {})", defense.id(), def.number(),
+                success ? "held" : "failed", rewarded);
+    }
+
+    /** 自動テスト：防衛のできごとを止めて忘れる（残った敵は消す）。 */
+    public static void clearDefense(ServerLevel level, FloorDef def, String id) {
+        DefenseState state = DEFENSES.remove(key(def, id));
+        if (state != null) {
+            for (UUID uuid : state.spawned) {
+                Entity entity = level.getEntity(uuid);
+                if (entity != null) {
+                    entity.discard();
+                }
+            }
+        }
     }
 
     // ================================================================ 時間つきのできごと（11月30日。3階から）
@@ -652,6 +1043,10 @@ public final class RouteService {
                 player.displayClientMessage(chaseText(chase.caught(), "message.amemaru.route.wolf_caught", chase.name())
                         .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
             }
+            // 11月30日（4階）：かけらを抱えていた敵なら、かけらも（ずっと残る。1日1回のごほうびとは別）
+            if (chase.fragment() >= 0) {
+                giveFragment(player, def, chase.fragment());
+            }
         }
         level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 0.6, at.z, 30, 0.6, 0.6, 0.6, 0.08);
         AmemaruMod.LOGGER.info("[amemaru] Route event {} completed (rewarded {})", chase.id(), rewarded);
@@ -713,6 +1108,13 @@ public final class RouteService {
             boolean open = jp.amemaru.lostconnection.tower.waterway.FloodgateService.isOpen(level.getServer(), def.number(), timed.gate());
             long left = jp.amemaru.lostconnection.tower.waterway.FloodgateService.closingIn(level.getServer(), def.number(), timed.gate());
             lines.add(timed.id() + " " + timed.gate() + (open ? " 開いている（あと" + Math.max(0L, left / 20L) + "秒）" : " 閉じている"));
+        }
+        // 11月30日：防衛（戦っているか・祭壇の残り）
+        for (FloorRoute.Defense defense : route.defenses()) {
+            DefenseState state = DEFENSES.get(key(def, defense.id()));
+            lines.add(defense.id() + " " + (state == null ? "まだ" : state.running()
+                    ? "戦っている（祭壇 " + (int) Math.ceil(state.hp * 100.0 / defense.hp()) + "%・敵 " + state.spawned.size() + "）"
+                    : state.succeeded ? "持ちこたえた" : "すり切れた"));
         }
         for (FloorDef.SpawnZone zone : def.spawns()) {
             if (!zone.daily().isEmpty()) {

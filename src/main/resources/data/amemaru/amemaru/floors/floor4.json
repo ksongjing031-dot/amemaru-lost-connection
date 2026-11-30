@@ -138,7 +138,24 @@
         2,
         3
       ],
-      "activation": 48
+      "activation": 48,
+      "daily": [
+        {},
+        {
+          "center": [
+            258,
+            25,
+            386
+          ]
+        },
+        {
+          "center": [
+            270,
+            25,
+            416
+          ]
+        }
+      ]
     },
     {
       "id": "avenue_statues_n",
@@ -172,7 +189,25 @@
         1,
         2
       ],
-      "activation": 48
+      "activation": 48,
+      "daily": [
+        {},
+        {
+          "center": [
+            226,
+            25,
+            356
+          ]
+        },
+        {
+          "enemy": "amemaru:crystal_beetle",
+          "center": [
+            214,
+            25,
+            404
+          ]
+        }
+      ]
     },
     {
       "id": "avenue_ruins_e",
@@ -223,7 +258,28 @@
         1,
         2
       ],
-      "activation": 48
+      "activation": 48,
+      "daily": [
+        {},
+        {
+          "center": [
+            288,
+            25,
+            232
+          ]
+        },
+        {
+          "center": [
+            300,
+            25,
+            258
+          ],
+          "group": [
+            1,
+            1
+          ]
+        }
+      ]
     },
     {
       "id": "plaza_statues",
@@ -291,7 +347,24 @@
         1,
         2
       ],
-      "activation": 48
+      "activation": 48,
+      "daily": [
+        {},
+        {
+          "center": [
+            360,
+            25,
+            256
+          ]
+        },
+        {
+          "center": [
+            404,
+            25,
+            262
+          ]
+        }
+      ]
     },
     {
       "id": "chapel_echoes_a",
@@ -319,13 +392,30 @@
         160
       ],
       "radius": 10,
-      "max": 4,
+      "max": 2,
       "respawn_seconds": 50,
       "group": [
-        2,
-        3
+        1,
+        2
       ],
       "activation": 48
+    },
+    {
+      "id": "sanctum_statues",
+      "enemy": "amemaru:silent_statue",
+      "center": [
+        410,
+        25,
+        105
+      ],
+      "radius": 4,
+      "max": 2,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
     },
     {
       "id": "chapel_beetles",
@@ -563,7 +653,24 @@
         1,
         2
       ],
-      "activation": 32
+      "activation": 32,
+      "daily": [
+        {},
+        {
+          "center": [
+            284,
+            11,
+            374
+          ]
+        },
+        {
+          "center": [
+            246,
+            11,
+            342
+          ]
+        }
+      ]
     },
     {
       "id": "crypt_echoes",
@@ -614,7 +721,24 @@
         1,
         2
       ],
-      "activation": 48
+      "activation": 48,
+      "daily": [
+        {},
+        {
+          "center": [
+            372,
+            25,
+            344
+          ]
+        },
+        {
+          "center": [
+            452,
+            25,
+            380
+          ]
+        }
+      ]
     },
     {
       "id": "tower_echoes",
@@ -886,7 +1010,7 @@
         43,
         384
       ],
-      "loot": "amemaru:chests/floor4_ancient"
+      "loot": "amemaru:chests/floor4_deep"
     },
     {
       "pos": [
@@ -895,6 +1019,24 @@
         436
       ],
       "loot": "amemaru:chests/floor4_ancient"
+    },
+    {
+      "pos": [
+        130,
+        25,
+        196
+      ],
+      "loot": "amemaru:chests/floor4_choice_medicine",
+      "choice": "keeper_hidden"
+    },
+    {
+      "pos": [
+        130,
+        25,
+        200
+      ],
+      "loot": "amemaru:chests/floor4_choice_tools",
+      "choice": "keeper_hidden"
     }
   ],
   "environment": {
@@ -1374,5 +1516,213 @@
         385
       ]
     }
-  ]
+  ],
+  "route": {
+    "rest_spots": [
+      {
+        "id": "pilgrim_fire",
+        "name": "巡礼者のたき火",
+        "pos": [
+          251,
+          25,
+          137
+        ],
+        "radius": 5.0
+      }
+    ],
+    "tablets": [
+      {
+        "pos": [
+          277,
+          26,
+          137
+        ],
+        "title": "歌い手の石板",
+        "text": "歌の守りは、歌い手の歌がそろうと解ける。鈴の音は、その歌の一節を打ち消す。癒し手は、歌の間に鈴を鳴らせ\n祈り手の残響は、歌い手を繕う。導き手の守りの歌は、大きな一撃か、鈴の音で止まる"
+      },
+      {
+        "pos": [
+          140,
+          26,
+          192
+        ],
+        "title": "番獣の世話係の覚え書き",
+        "text": "祈りの導き手が守りの歌を歌うと、まわりの者は傷つきにくくなる。先に導き手を倒すか、歌を止めてからまわりを倒すか、決めてから入れ\n聖獣たちは、壁画の人々を守っていた。いま、絵の人々が白く消えていく。守るものを忘れた聖獣は、ときどき立ち止まる"
+      }
+    ],
+    "fragments": {
+      "title": "欠けた壁画「祈りの歌」",
+      "frame": [
+        240,
+        27,
+        134
+      ],
+      "pieces": [
+        {
+          "pos": [
+            70,
+            25,
+            363
+          ],
+          "text": "祈りの歌は、四人の歌い手が一節ずつ歌う。聞いた順に、同じ色の床を踏め"
+        },
+        {
+          "pos": [
+            240,
+            11,
+            358
+          ],
+          "text": "歌は、はじめの音にかえって終わる。最後の一節は、はじめの一節と同じ色"
+        },
+        {
+          "pos": [
+            399,
+            43,
+            369
+          ],
+          "text": "鈴の音は、歌の一節を打ち消す。癒し手は、歌の間に鈴を鳴らせ"
+        },
+        {
+          "text": "残響の色は、手を取り合えば移せる。色のちがう友のそばで、身をかがめよ"
+        }
+      ]
+    },
+    "chases": [
+      {
+        "id": "shard_beetle",
+        "name": "かけらを抱えた結晶甲虫",
+        "enemy": "amemaru:crystal_beetle",
+        "variant": "amemaru:crystal_beetle_carrier",
+        "spots": [
+          [
+            380,
+            25,
+            362
+          ],
+          [
+            432,
+            25,
+            372
+          ],
+          [
+            392,
+            25,
+            398
+          ]
+        ],
+        "den": [
+          448,
+          25,
+          418
+        ],
+        "activation": 44,
+        "notice": 12,
+        "respawn_seconds": 240,
+        "exp": 110,
+        "items": [
+          {
+            "item": "amemaru:beetle_shell",
+            "count": 2
+          },
+          {
+            "item": "amemaru:echo_fragment",
+            "count": 1
+          }
+        ],
+        "fragment": 3,
+        "escaped": "%sは、崩れた建物の巣へ逃げこんだ……",
+        "caught": "%sに追いついた！ 抱えていた壁画のかけらを取り返した"
+      }
+    ],
+    "defenses": [
+      {
+        "id": "altar_watch",
+        "name": "結晶の祭壇の守り",
+        "altar": [
+          264,
+          28,
+          250
+        ],
+        "radius": 26,
+        "reach": 8,
+        "seconds": 60,
+        "hp": 100,
+        "wear": 2.5,
+        "cooldown_seconds": 30,
+        "waves": [
+          {
+            "at": 0,
+            "enemy": "amemaru:broken_beast",
+            "count": 2
+          },
+          {
+            "at": 15,
+            "enemy": "amemaru:crystal_beetle",
+            "count": 2
+          },
+          {
+            "at": 20,
+            "enemy": "amemaru:prayer_echo",
+            "count": 1
+          },
+          {
+            "at": 30,
+            "enemy": "amemaru:broken_beast",
+            "count": 2
+          },
+          {
+            "at": 40,
+            "enemy": "amemaru:prayer_echo",
+            "count": 1
+          },
+          {
+            "at": 45,
+            "enemy": "amemaru:crystal_beetle",
+            "count": 2
+          }
+        ],
+        "spawns": [
+          [
+            243,
+            25,
+            229
+          ],
+          [
+            285,
+            25,
+            229
+          ],
+          [
+            285,
+            25,
+            271
+          ],
+          [
+            243,
+            25,
+            271
+          ]
+        ],
+        "exp": 150,
+        "items": [
+          {
+            "item": "amemaru:sacred_mane",
+            "count": 2
+          },
+          {
+            "item": "amemaru:song_crystal",
+            "count": 2
+          },
+          {
+            "item": "amemaru:echo_fragment",
+            "count": 1
+          }
+        ],
+        "offering": "amemaru:prayer_stone",
+        "start": "祭壇を守れ！ %s秒、祭壇のそばに敵を寄せつけるな",
+        "done": "%sを守りきった！ 祭壇の結晶が、澄んだ音で鳴った",
+        "failed": "%sの結晶が、くもってしまった……"
+      }
+    ]
+  }
 }

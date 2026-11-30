@@ -206,8 +206,12 @@ public final class FloorRealPlayGameTests {
             veldhornArena(helper, seq, tower, def);
         }
         if (def.features().route().active()) {
-            // 11月30日：道中（1階・2階・3階）
+            // 11月30日：道中（1階・2階・3階・4階）
             routeOnFloor(helper, seq, tower, def);
+            if (!def.features().route().defenses().isEmpty() || def.features().route().fragments() != null) {
+                // 11月30日（4階から）：かけらと防衛のできごと
+                fragmentsAndDefense(helper, seq, tower, def, player);
+            }
         }
         switch (floor) {
             case 1, 5 -> pillarsAndSwitches(helper, seq, tower, def, player, data);
@@ -1194,6 +1198,9 @@ public final class FloorRealPlayGameTests {
             } else if (def.number() == 3) {
                 // 3階：水車番の隠し部屋から、割れ目を抜けて、東の水車の間（木箱の山の北）へ歩いて出られる
                 hiddenRoomOpen(helper, tower, def, "水車番の覚え書き", def.world(new BlockPos(400, 27, 316)));
+            } else if (def.number() == 4) {
+                // 4階：番獣の世話係の部屋から、割れ目を抜けて、聖獣の庭の高い段の南の地面へ歩いて出られる
+                hiddenRoomOpen(helper, tower, def, "番獣の世話係の覚え書き", def.world(new BlockPos(140, 25, 215)));
             }
             for (jp.amemaru.lostconnection.enemy.AmemaruMob mob : spawned) {
                 startY.add(mob.getY());
@@ -1206,6 +1213,75 @@ public final class FloorRealPlayGameTests {
             }
             jp.amemaru.lostconnection.tower.RouteService.clear(tower, def);
         });
+    }
+
+    /**
+     * 11月30日（4階から）：かけら（置いたかけらは壁画のパネル。近くで拾える印・そろうと全文）と、防衛のできごと（祭壇を右クリックで
+     * 始まり、敵の組が出て、持ちこたえるとごほうび。すぐには始め直せない。祭壇がすり切れるとしくじり）。
+     */
+    private static void fragmentsAndDefense(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def, FakePlayer player) {
+        jp.amemaru.lostconnection.tower.FloorRoute route = def.features().route();
+        PlayerData data = jp.amemaru.lostconnection.player.PlayerDataCapability.get(player).orElse(null);
+        int day = jp.amemaru.lostconnection.progression.ProgressionData.currentDay(tower.getServer());
+        seq.thenExecute(() -> {
+            check(helper, data != null, "プレイヤーデータがありません");
+            jp.amemaru.lostconnection.tower.FloorRoute.Fragments fragments = route.fragments();
+            if (fragments != null) {
+                for (int i = 0; i < fragments.pieces().size(); i++) {
+                    data.getStory().remove(jp.amemaru.lostconnection.tower.RouteService.fragmentFlag(def, i));
+                    BlockPos pos = fragments.pieces().get(i).pos();
+                    if (pos != null) {
+                        check(helper, tower.getBlockState(def.world(pos)).getBlock() instanceof jp.amemaru.lostconnection.tower.temple.TempleBlocks.MuralPanel,
+                                "かけら#" + i + " が壁画のパネルではありません " + pos);
+                    }
+                }
+                check(helper, tower.getBlockState(def.world(fragments.frame())).getBlock() instanceof jp.amemaru.lostconnection.tower.temple.TempleBlocks.MuralPanel,
+                        "欠けた壁画の額がありません " + fragments.frame());
+                for (int i = 0; i < fragments.pieces().size(); i++) {
+                    check(helper, jp.amemaru.lostconnection.tower.RouteService.giveFragment(player, def, i), "かけら#" + i + " を拾えません");
+                    check(helper, !jp.amemaru.lostconnection.tower.RouteService.giveFragment(player, def, i), "かけら#" + i + " を2回拾えました");
+                }
+                check(helper, jp.amemaru.lostconnection.tower.RouteService.fragmentsFound(data, def) == fragments.pieces().size(), "かけらがそろいません");
+                for (int i = 0; i < fragments.pieces().size(); i++) {
+                    data.getStory().remove(jp.amemaru.lostconnection.tower.RouteService.fragmentFlag(def, i));
+                }
+            }
+        });
+        for (jp.amemaru.lostconnection.tower.FloorRoute.Defense defense : route.defenses()) {
+            seq.thenExecute(() -> {
+                jp.amemaru.lostconnection.tower.RouteService.clearDefense(tower, def, defense.id());
+                data.getStory().remove(jp.amemaru.lostconnection.tower.RouteService.rewardFlag(def, defense.id(), day));
+                BlockPos altar = def.world(defense.altar());
+                check(helper, !tower.getBlockState(altar).isAir(), "防衛の祭壇がありません " + altar);
+                for (BlockPos spawn : defense.spawns()) {
+                    check(helper, walkable(tower, def.world(spawn)), "防衛の敵の出る所に立てません " + spawn);
+                }
+                player.teleportTo(tower, altar.getX() + 0.5, altar.getY(), altar.getZ() + 2.5, 0.0F, 0.0F);
+                check(helper, jp.amemaru.lostconnection.tower.RouteService.startDefense(tower, def, defense, player), "防衛のできごとが始まりません");
+                check(helper, !jp.amemaru.lostconnection.tower.RouteService.startDefense(tower, def, defense, player), "防衛のできごとが、2つ同時に始まりました");
+                jp.amemaru.lostconnection.tower.RouteService.tickDefense(tower, def, defense, tower.getGameTime());
+                jp.amemaru.lostconnection.tower.RouteService.DefenseState state = jp.amemaru.lostconnection.tower.RouteService.defenseState(def, defense.id());
+                check(helper, state != null && state.running() && state.spawnedCount() > 0, "防衛のはじめの敵の組が出ません");
+            }).thenIdle(30).thenExecute(() -> {
+                jp.amemaru.lostconnection.tower.RouteService.DefenseState state = jp.amemaru.lostconnection.tower.RouteService.defenseState(def, defense.id());
+                check(helper, state != null && state.running() && state.hp() > 0.0, "防衛のできごとが、すぐに終わりました");
+                // 終わりまで時を進めて、持ちこたえる（敵を消して、祭壇がすり減らないように）
+                for (java.util.UUID id : state.spawned()) {
+                    net.minecraft.world.entity.Entity e = tower.getEntity(id);
+                    if (e != null) {
+                        e.discard();
+                    }
+                }
+                state.testElapse(defense.seconds() * 20L);
+                jp.amemaru.lostconnection.tower.RouteService.tickDefense(tower, def, defense, tower.getGameTime());
+                check(helper, !state.running() && state.succeeded(), "時間まで持ちこたえても、防衛のできごとが終わりません");
+                check(helper, data.getStory().has(jp.amemaru.lostconnection.tower.RouteService.rewardFlag(def, defense.id(), day)),
+                        "防衛のできごとを持ちこたえても、ごほうびがもらえません");
+                check(helper, !jp.amemaru.lostconnection.tower.RouteService.startDefense(tower, def, defense, player), "終わってすぐに、また始められます");
+                data.getStory().remove(jp.amemaru.lostconnection.tower.RouteService.rewardFlag(def, defense.id(), day));
+                jp.amemaru.lostconnection.tower.RouteService.clearDefense(tower, def, defense.id());
+            });
+        }
     }
 
     /**

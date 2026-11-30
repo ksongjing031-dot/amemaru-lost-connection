@@ -42,7 +42,34 @@ public final class RouteCommands {
                                 .then(Commands.argument("id", StringArgumentType.word())
                                         .executes(ctx -> spawn(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"),
                                                 StringArgumentType.getString(ctx, "id"), true))))
+                        .then(Commands.literal("start")
+                                .then(Commands.argument("id", StringArgumentType.word())
+                                        .executes(ctx -> startDefense(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"),
+                                                StringArgumentType.getString(ctx, "id")))))
                         .then(Commands.literal("stance").executes(ctx -> stance(ctx.getSource()))));
+    }
+
+    /** 11月30日（4階）：防衛のできごとを始める（祭壇の右クリックと同じ。手に持った供え物も使う）。 */
+    private static int startDefense(CommandSourceStack source, int number, String id) {
+        FloorDef def = floor(source, number);
+        if (def == null) {
+            return 0;
+        }
+        ServerLevel tower = FloorDefs.towerLevel(source.getServer());
+        for (jp.amemaru.lostconnection.tower.FloorRoute.Defense defense : def.features().route().defenses()) {
+            if (defense.id().equals(id) && tower != null) {
+                net.minecraft.server.level.ServerPlayer player = source.getEntity() instanceof net.minecraft.server.level.ServerPlayer p ? p : null;
+                if (!jp.amemaru.lostconnection.tower.RouteService.startDefense(tower, def, defense, player)) {
+                    source.sendFailure(Component.translatable("commands.amemaru.route.start_failed", id));
+                    return 0;
+                }
+                AdminCommands.log(source, "route " + number + " start " + id);
+                source.sendSuccess(() -> Component.translatable("commands.amemaru.route.started", id), true);
+                return 1;
+            }
+        }
+        source.sendFailure(Component.translatable("commands.amemaru.route.unknown", id));
+        return 0;
     }
 
     private static int stance(CommandSourceStack source) {

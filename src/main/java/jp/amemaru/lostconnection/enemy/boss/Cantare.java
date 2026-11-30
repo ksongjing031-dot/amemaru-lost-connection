@@ -53,6 +53,15 @@ import java.util.UUID;
  * <p>11月25日のご指示「ボスそれぞれの固有のギミックを追加する」【提案】：<b>残響の色</b>。ときどき、ひとりひとりの頭の上に
  * 歌い手の色（白・青・金・紅）が灯る。{@code skills.echo.windup} 秒のうちに、自分の色の音の床のそば（{@code safe} ブロック）へ
  * 行く。行けなかった人に、残響の和音（{@code power}）。選律の歌（順番）とちがい、色と場所の仕掛け。</p>
+ *
+ * <p>11月30日のご指示（ゲーム体験改善の4階）【提案】：</p>
+ * <ul>
+ *   <li>鈴の音：選律の歌の間（歌っている間・答えを待つ間）に、戦いに加わっている人がヒーラーの鈴の技を放つと、次にそろえる一節を
+ *       打ち消す（そろったと数える。歌ごとに1回。{@link jp.amemaru.lostconnection.enemy.temple.BellSound}）</li>
+ *   <li>歌は、はじめの音にかえって終わる（最後の音は1音目と同じ。4階の「欠けた壁画」のかけらで分かる手がかり）</li>
+ *   <li>残響の色を取りかえる：色の出ている間に、色のちがう仲間のそば（{@link #SWAP_DISTANCE}）でしゃがむと、ふたりの色が入れかわる
+ *       （ひとりにつき1回。協力）</li>
+ * </ul>
  */
 public class Cantare extends AmemaruBoss {
     public static final List<String> SKILLS = List.of("wave", "pillars", "song", "call", "echo");
@@ -85,11 +94,17 @@ public class Cantare extends AmemaruBoss {
     private int[] notes = new int[0];
     /** そろった音の数（{@link jp.amemaru.lostconnection.tower.temple.SongAnswer}）。 */
     private int answered;
+    /** 11月30日：この歌で、もう鈴の音を使ったか（歌ごとに1回）。 */
+    private boolean bellUsed;
     /** 歌い始めてから踏まれた床（番号。歌の長さの分だけ）。11月29日 */
     private final List<Integer> steps = new ArrayList<>();
     private int songCooldown = -1;
     /** 残響の色（11月25日）：ひとりひとりの色と、次に出すまで */
     private final Map<UUID, Integer> echoColors = new java.util.HashMap<>();
+    /** 11月30日：この残響の色で、もう色を取りかえた人。 */
+    private final Set<UUID> swapped = new HashSet<>();
+    /** 残響の色を取りかえられる、仲間との距離。 */
+    public static final double SWAP_DISTANCE = 2.5;
     private int echoCooldown = -1;
     private final List<Vec3> pillarSpots = new ArrayList<>();
     private final List<UUID> summoned = new ArrayList<>();
@@ -380,8 +395,14 @@ public class Cantare extends AmemaruBoss {
         playAction("skill_song");
         setCast("echo", timer);
         line("boss.amemaru.cantare.line.echo");
+        boolean laterEcho = tips.contains("echo");
         tipOnce("echo");
+        if (laterEcho) {
+            // 11月30日：2回目からは、色を取りかえる手がかり
+            tipOnce("swap");
+        }
         echoColors.clear();
+        swapped.clear();
         // 色は、なるべく人ごとに分ける（4人より多ければ、また白から）
         List<Integer> deck = new ArrayList<>(List.of(0, 1, 2, 3));
         java.util.Collections.shuffle(deck, new java.util.Random(random.nextLong()));
@@ -406,6 +427,9 @@ public class Cantare extends AmemaruBoss {
     }
 
     private void tickEcho(ServerLevel level) {
+        if (timer % 2 == 0) {
+            trySwaps(level);
+        }
         if (timer % 5 == 0) {
             for (ServerPlayer player : targets(level)) {
                 Integer color = echoColors.get(player.getUUID());
@@ -452,6 +476,60 @@ public class Cantare extends AmemaruBoss {
         echoCooldown = cooldown(echo);
         action = Action.RECOVER;
         timer = 16;
+    }
+
+    /** 11月30日：しゃがんだ人と、そばの色のちがう仲間の色を取りかえる（ひとりにつき1回）。 */
+    private void trySwaps(ServerLevel level) {
+        List<ServerPlayer> players = targets(level);
+        for (ServerPlayer a : players) {
+            if (!a.isShiftKeyDown() || swapped.contains(a.getUUID()) || !echoColors.containsKey(a.getUUID())) {
+                continue;
+            }
+            for (ServerPlayer b : players) {
+                if (b != a && b.distanceTo(a) <= SWAP_DISTANCE && swapColors(echoColors, swapped, a.getUUID(), b.getUUID())) {
+                    announceSwap(level, a, b);
+                    break;
+                }
+            }
+        }
+    }
+
+    /**
+     * 色を取りかえる決まり（自動テストからも）：ふたりとも色があり、色がちがい、どちらもまだ取りかえていなければ、入れかえて true。
+     */
+    public static boolean swapColors(Map<UUID, Integer> colors, Set<UUID> swapped, UUID a, UUID b) {
+        Integer ca = colors.get(a);
+        Integer cb = colors.get(b);
+        if (ca == null || cb == null || ca.equals(cb) || swapped.contains(a) || swapped.contains(b)) {
+            return false;
+        }
+        colors.put(a, cb);
+        colors.put(b, ca);
+        swapped.add(a);
+        swapped.add(b);
+        return true;
+    }
+
+    private void announceSwap(ServerLevel level, ServerPlayer a, ServerPlayer b) {
+        for (ServerPlayer p : List.of(a, b)) {
+            ServerPlayer other = p == a ? b : a;
+            int color = echoColors.get(p.getUUID());
+            p.displayClientMessage(Component.translatable("boss.amemaru.cantare.swapped", other.getDisplayName(),
+                    Component.translatable("status.amemaru.note." + NOTE_KEYS[color]).withStyle(ECHO_TEXT[color], ChatFormatting.BOLD))
+                    .withStyle(ECHO_TEXT[color]), true);
+            level.sendParticles(ECHO_DUST[color], p.getX(), p.getY() + p.getBbHeight() + 0.6, p.getZ(), 16, 0.3, 0.3, 0.3, 0.0);
+        }
+        level.playSound(null, a.getX(), a.getY(), a.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2F, 1.5F);
+    }
+
+    /** 自動テスト：ふたりの色を取りかえる（しゃがむ・距離の判定はしない）。 */
+    public boolean testSwap(ServerPlayer a, ServerPlayer b) {
+        return swapColors(echoColors, swapped, a.getUUID(), b.getUUID());
+    }
+
+    /** 自動テスト：色を決める（残響の色が出ていないときに試すため）。 */
+    public void testSetEchoColor(ServerPlayer player, int color) {
+        echoColors.put(player.getUUID(), color);
     }
 
     /** その人が、自分の色の床のそば（横の距離が {@code safe} まで、高さ3まで）にいるか。 */
@@ -659,14 +737,10 @@ public class Cantare extends AmemaruBoss {
         EnemyDef.Skill song = songSkill();
         action = Action.SONG;
         int length = phase() >= 3 ? 5 : 4;
-        notes = new int[length];
-        for (int i = 0; i < length; i++) {
-            notes[i] = random.nextInt(4);
-            if (i > 0 && notes[i] == notes[i - 1]) {
-                notes[i] = (notes[i] + 1 + random.nextInt(3)) % 4;
-            }
-        }
+        notes = songNotes(length, random);
+        boolean later = tips.contains("song");
         answered = 0;
+        bellUsed = false;
         steps.clear();
         int noteTicks = (int) Math.round(song.param("note_seconds", 0.9) * 20);
         timer = noteTicks * length + 10;
@@ -675,7 +749,87 @@ public class Cantare extends AmemaruBoss {
         setCast("song", timer);
         line("boss.amemaru.cantare.line.song");
         tipOnce("song");
+        if (later) {
+            // 11月30日：2つ目の歌からは、鈴の音の手がかり（はじめの歌は、踏み方の手がかりだけ）
+            tipOnce("bell");
+        }
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 2.0F, 1.2F);
+    }
+
+    /**
+     * 歌の音の並び（11月30日）：となり同士は同じ色にしない。最後の音は1音目と同じ（歌は、はじめの音にかえって終わる）。
+     * 自動テストからも呼ぶ。
+     */
+    public static int[] songNotes(int length, net.minecraft.util.RandomSource random) {
+        int[] out = new int[length];
+        for (int i = 0; i < length; i++) {
+            if (i > 0 && i == length - 1) {
+                out[i] = out[0];
+                break;
+            }
+            out[i] = random.nextInt(4);
+            if (i > 0 && out[i] == out[i - 1]) {
+                out[i] = (out[i] + 1 + random.nextInt(3)) % 4;
+            }
+            if (i > 0 && i == length - 2) {
+                // 最後から2つ目は、前の音とも1音目ともちがう（最後に1音目へかえるので）
+                while (out[i] == out[i - 1] || out[i] == out[0]) {
+                    out[i] = random.nextInt(4);
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * 11月30日：鈴の音（{@link jp.amemaru.lostconnection.enemy.temple.BellSound}）。選律の歌の間なら、次にそろえる一節を打ち消す
+     * （そろったと数える）。歌ごとに1回。戦いに加わっている人の鈴だけ。打ち消したら true。
+     */
+    public boolean onBell(ServerLevel level, ServerPlayer player) {
+        if (!(action == Action.SONG || action == Action.ANSWER) || notes.length == 0 || bellUsed) {
+            return false;
+        }
+        BossRoom room = room();
+        if (room != null && !room.participants().contains(player)) {
+            return false;
+        }
+        List<BlockPos> plates = plates();
+        if (plates.size() != 4) {
+            return false;
+        }
+        bellUsed = true;
+        int note = bellNote(notes, answered);
+        BlockPos plate = plates.get(note);
+        level.sendParticles(ParticleTypes.NOTE, plate.getX() + 0.5, plate.getY() + 1.2, plate.getZ() + 0.5, 10, 0.8, 0.3, 0.8, note / 4.0);
+        level.sendParticles(ParticleTypes.END_ROD, plate.getX() + 0.5, plate.getY() + 1.0, plate.getZ() + 0.5, 16, 0.6, 0.6, 0.6, 0.04);
+        level.playSound(null, plate, SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.6F, 1.6F);
+        if (room != null) {
+            for (ServerPlayer p : room.participants()) {
+                p.sendSystemMessage(Component.translatable("boss.amemaru.cantare.bell", player.getDisplayName(),
+                        Component.translatable("status.amemaru.note." + NOTE_KEYS[note]).withStyle(ECHO_TEXT[note], ChatFormatting.BOLD))
+                        .withStyle(ChatFormatting.AQUA));
+            }
+        }
+        stepped(level, plate, note, true);
+        return true;
+    }
+
+    /** 鈴の音が打ち消す一節（次にそろえる音。自動テストからも）。 */
+    public static int bellNote(int[] notes, int answered) {
+        return notes[Math.min(Math.max(0, answered), notes.length - 1)];
+    }
+
+    /** 自動テスト：この歌で鈴の音を使ったか・そろった音の数・歌の音。 */
+    public boolean bellUsed() {
+        return bellUsed;
+    }
+
+    public int answeredNotes() {
+        return answered;
+    }
+
+    public int[] songNotesNow() {
+        return notes.clone();
     }
 
     /** 歌い手が1人ずつ歌い、同じ色の床が光る。 */

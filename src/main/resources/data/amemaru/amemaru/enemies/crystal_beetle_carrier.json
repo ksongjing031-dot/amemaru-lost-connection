@@ -1,0 +1,51 @@
+{
+  "_comment": "かけらを抱えた結晶甲虫（11月30日。ゲーム体験改善の4階の追跡のできごと【提案】）。結晶甲虫の見た目を借りる。だれも襲わない（attack 0・aggro_range 0）。人が気づく距離に入るか傷つくと、崩れた鐘楼の東の崩れた建物の巣へ走って逃げ、ときどき止まってかけらを抱え直す。巣に着く前に倒すと、ごほうびと「欠けた壁画」のかけら。数値は【補完】。",
+  "name": "かけらを抱えた結晶甲虫",
+  "model": "amemaru:crystal_beetle",
+  "floor": 4,
+  "level": 18,
+  "lost": false,
+  "bestiary": false,
+  "description": "壁画のかけらを背中の殻に抱えこんだ結晶甲虫。光るものを巣へ運ぶ癖がある。",
+  "stats": {
+    "hp": 1400,
+    "attack": 0,
+    "defense": 20,
+    "move_speed": 0.26,
+    "follow_range": 18,
+    "aggro_range": 0
+  },
+  "exp": 30,
+  "skills": {
+    "bite": {
+      "power": 1.1,
+      "windup": 0.6,
+      "cooldown": 1.8,
+      "range": 2.4
+    },
+    "charge": {
+      "power": 1.6,
+      "windup": 1.2,
+      "cooldown": 8.0,
+      "range": 10.0,
+      "min_range": 4.0,
+      "width": 1.4,
+      "speed": 0.8,
+      "recover": 1.2
+    }
+  },
+  "behavior": {
+    "physical_taken": 0.6,
+    "magic_taken": 1.4,
+    "scale": 1.1
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/crystal_beetle",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_amber",
+        "chance": 3.0
+      }
+    ]
+  }
+}
