@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "灼鋼シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 44,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "attack": 42,
+    "crit": 6
+  },
+  "durability": 720,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:scorch_ore",
+      "count": 1
+    },
+    {
+      "item": "amemaru:drill_tip",
+      "count": 1
+    }
+  ],
+  "description": "火の粉の翼膜を羽根の板のように重ねた、長い灼鋼の弓。弦は赤橙に光る。"
+}

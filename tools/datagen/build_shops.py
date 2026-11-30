@@ -94,6 +94,14 @@ MATERIALS = {
     "amemaru:bud_petal": 55,            # 氷華のつぼみから65%（ひらききる前に倒す）
     "amemaru:memory_shard": 55,         # 記憶喰いから60%（倒すと強化が消える）・女王から2〜4個
     "amemaru:crown_shard": 1100,        # 名のある魔物から40%・女王から2〜4個・雑魚から0.4〜0.8%（レア）
+    # 11階の素材（11月30日。tools/datagen/build_floor11_data.py と同じ値。12月1日に灼鋼シリーズの材料にもなった）【補完】
+    "amemaru:scorch_ore": 100,          # 掘削ゴーレム・溶岩トカゲから・宝箱・できごとのごほうび
+    "amemaru:drill_tip": 55,            # 掘削ゴーレムから
+    "amemaru:lava_scale": 55,           # 溶岩トカゲから
+    "amemaru:ember_wing": 50,           # 火喰いコウモリから
+    "amemaru:faded_lamp": 120,          # 坑夫の残響から（アンコモン）
+    "amemaru:blast_stone": 50,          # 爆ぜ岩から（爆ぜる前に倒す）
+    "amemaru:magma_core": 1150,         # 名のある魔物と掘削機兵から（レア）
 }
 DROPS = {
     "amemaru:ancient_stone": 0.7 * 1.5,
@@ -137,6 +145,8 @@ FIXED = {
     # 11月30日：10階の名のある魔物のレアのお守り（5%）【補完】。女王シリーズは表に入れない（守護者シリーズと同じく、エピックの基準額）
     "amemaru:everlit_wick": 4400,
     "amemaru:glutton_stone": 4600,
+    # 12月1日：11階のボスのレア「掘削の拳」（4%。1回14分 → 350分 × 33）【補完】
+    "amemaru:drill_fist": 11600,
 }
 # 表にない物：レアリティごとの基準額（×（1＋0.035×装備レベル）はゲームの中で計算する。11月24日にレベルの上限を上げたため 0.08 から）【補完】
 RARITY_BASE = {"common": 30, "uncommon": 100, "rare": 400, "epic": 1600, "legendary": 6000, "unique": 20000}

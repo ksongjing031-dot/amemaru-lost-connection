@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "灼鋼シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 44,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 10,
+    "mp": 70,
+    "hp": 35,
+    "heal_power": 3
+  },
+  "durability": 510,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:ember_wing",
+      "count": 2
+    }
+  ],
+  "description": "真鍮のふちどりの白い法衣。腰に、小さな坑夫の灯を下げる。"
+}

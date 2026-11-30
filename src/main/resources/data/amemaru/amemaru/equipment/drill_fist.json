@@ -1,0 +1,34 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "11階のレア装備",
+  "rarity": "epic",
+  "required_level": 48,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "attack": 48,
+    "hp": 80
+  },
+  "durability": 760,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "armor_pierce",
+      "percent": 30
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:scorch_ore",
+      "count": 2
+    },
+    {
+      "item": "amemaru:magma_core",
+      "count": 1
+    }
+  ],
+  "description": "掘削機兵グランドボーラーの刃を、拳に合わせて打ち直した籠手。拳の先で、小さな掘削の刃が回る。どんなに硬い鎧も、少しずつ削り取っていく。"
+}

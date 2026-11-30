@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 5,
+  "mastery_exp": 32,
+  "ingredients": [
+    {
+      "item": "amemaru:ember_wing",
+      "count": 4
+    },
+    {
+      "item": "amemaru:blast_stone",
+      "count": 1
+    },
+    {
+      "item": "amemaru:scorch_ore",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:scorch_steel_rogue_leggings"
+  }
+}

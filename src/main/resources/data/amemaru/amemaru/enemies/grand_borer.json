@@ -175,6 +175,11 @@
     "pity": true,
     "rare": [
       {
+        "item": "amemaru:drill_fist",
+        "chance": 4,
+        "rarity": "epic"
+      },
+      {
         "item": "amemaru:magma_core",
         "chance": 100,
         "count": 2,
