@@ -53,9 +53,9 @@ add("knight_greaves", E, "...DDDDDDDDDD...", "...wWWw..wWWw...", "...WwWw..wWwW.
 add("knight_sabatons", E, E, E, "..DddD..........", "..wWWw..DddD....", "..WwWw..wWWw....", "..wWWw..WwWw....",
     "..wWWw..wWWw....", "..wWWWWwwWWw....", "..uvvvvdWWWWWw..", "........uvvvvd..")
 
-# ---------------------------------------------------------------- ウィザード（研究院の講師）
-add("wizard_hat", E, ".....kNNNNk.....", ".....mNNNNm.....", ".....mNNNNm.....", ".....mNNNNm.....", ".....mNLlNm.....",
-    ".....mNllNm.....", "....wWwwwwWw....", "....mNNNNNNm....", "kkmNNNNNNNNNNmkk", ".kkkkkkkkkkkkkk.")
+# ---------------------------------------------------------------- ウィザード（研究院の講師。紺の角帽）
+add("wizard_hat", E, E, ".......k........", ".....kmNmk......", "...kmNNYNNmk....", ".kmNNNNNNNNNmk..", "...kmNNNNNmk.b..",
+    ".....kmNmk...b..", "....mNNNNNm..b..", "....mNlLlNm..B..", "....mNNNNNm.bBb.", "....kmmmmmk.....")
 add("wizard_robe", E, "mNk........kNm..", "kNmwWwwwwwWwmNk.", ".kmwWWYyYWWwmk..", "..kwWWWWWWWWwk..", "...wWmNNNNmWw...",
     "...wWmNNNNmWw...", "...wWmNNNNmWw...", "...wWmbbbbmWw...", "...wWmNNNNmWw...", "...vwmNNNNmwv...", "....kkkkkkkk....")
 add("wizard_legwear", E, "...kkkkkkkkkk...", "...mNNm..mNNm...", "...NmNm..mNmN...", "...mNNm..mNNm...", "...mNNm..mNNm...",
@@ -74,10 +74,10 @@ add("healer_shoes", E, E, E, E, "..vwwv..........", "..wWWw..vwwv....", "..WwWw.
     "..wWbWWvwWWw....", "..vvvvwWWbWWWw..", "........vvvvvv..")
 
 # ---------------------------------------------------------------- アーチャー（観測塔の当番）
-add("archer_cap", E, ".....thhhht.....", "....tHHHHHHt....", "...tHHHHHHHHt...", "..YyLLyHyLLyY...", "..yoLlyhyLlyo...",
-    "...hHHHHHHHHh...", "...hHHHHHHHHh...", "...thHHHHHHht...", "....tttttttt....")
-add("archer_jerkin", E, "wWv........vWw..", "vWwthHHHHHHthwWv", ".vwhHHHHHHHHhwv.", "..vHHHHyHHHHHv..", "....hHHHHyHHh...",
-    "....hHHHHHyHh...", "....hHHHHHHy....", "....tDDDDDDt....", "....hHHHHHHh....", "....thHHHHht....", ".....t....t.....")
+add("archer_cap", E, E, ".....thhhht.....", "....tHHHHHHt....", "...tHHHHHHHHt...", "...hHHHHHHHHh...", "...tHHHHHHHHt...",
+    ".DvwWWWWWWWWwvD.", "..uvvvvvvvvvvu..", "..yYYy..........", "..YlLY..........", "..YLlY..........", "..yYYy..........")
+add("archer_jerkin", E, "tHh........vWw..", "hHhthHHHHHHtvwWv", ".hhhHHHHHHHHhwv.", "..tHHHHHHmWWt...", "....hHHHmHWWh...",
+    "....hHHmHHWWh...", "....hHmHHHHHh...", "....tDDDDDDDt...", "....hHHHHHyHh...", "....thHHHHYht...", ".....t....y.....")
 add("archer_leggings", E, "...tttttttttt...", "...hHHh..hHHh...", "...HhHh..hHhH...", "...wWWw..wWWw...", "...vwwv..vwwv...",
     "...hHHh..hHHh...", "...HHHh..hHHH...", "...hHHh..hHHh...", "...thht..thht...")
 add("archer_boots", E, E, E, "..hHHh..........", "..hHHh..hHHh....", "..HhHh..hHHh....", "..wWWw..HhHh....",
@@ -96,8 +96,8 @@ add("rogue_tabi", E, E, E, E, "..mNNm..........", "..mNNm..mNNm....", "..NmNm..m
 # ---------------------------------------------------------------- モンク（白い道着）
 add("monk_headband", E, E, E, E, E, "...vwwwwwwwwv...", "..vwWWWLlWWWwv..", "..vwWWWllWWWwv..", "...vwwwwwwwwv...",
     "..........wv....", "..........vw....", "...........w....")
-add("monk_gi", E, "wWv........vWw..", "vWwvwWWWWWWwvwWv", ".vwwWWWkkWWWwwv.", "..v.wWWWkkWWw.v.", "....wWWkkWWw....",
-    "....wWkkWWWw....", "....wkkWWWWw....", "....mNNNNNNm....", "....wWWWWWWw....", "....vwWWWWwv....", ".....v....v.....")
+add("monk_gi", E, "wWv........vWw..", "vWwvwWWWWWWwvwWv", ".vwwkWWWWWWkwwv.", "..v.wkWWWWkw.v..", "....wWkWWkWw....",
+    "....wWWkkWWw....", "....wWWWkWWw....", "....mNNNNNNm....", "....wWWWWWWw....", "....vwWWWWwv....", ".....v....v.....")
 add("monk_hakama", E, "...kkkkkkkkkk...", "...mNNNNNNNNm...", "...NmNmNNmNmN...", "...mNmNNNNmNm...", "...NmNm..mNmN...",
     "...mNNm..mNNm...", "...NNNm..mNNN...", "...mNNm..mNNm...", "...wwww..wwww...")
 add("monk_sandals", E, E, E, E, E, "...k............", "..kNk.....k.....", "..mNm....kNk....", "..wWw....mNm....",
@@ -121,8 +121,8 @@ add("bow", E, ".........vw.....", "........vwWL....", ".......vwW.L....", ".....
 add("daggers", "..........wWl...", "..........WWl...", ".........wWl....", ".........WWl....", "........wWl.....",
     "........WWl.....", ".......wWl......", "......DdD..I....", ".......h........", "...I...h....I...", ".......h........",
     "......dYd.......", "..I..........I..")
-add("gauntlets", E, E, "....uvvvvvvu....", "...vwWWWWWWwv...", "...wWWdLldWWw...", "...wWWdLldWWw...", "...wWWWWWWWWw...",
-    "...vwWWWWWWwv...", ".v.DDDDDDDDDD.w.", "..hHtHHtHHtHh...", ".w.tHHtHHtHHt.v.")
+add("gauntlets", E, E, "....uvvvvvvu....", "...vwWWWWWWwv...", "...wWWWddWWWw...", "...wWWdLLdWWw...", "...wWWdLldWWw...",
+    "...wWWWddWWWw...", "...vwWWWWWWwv...", ".v.DDDDDDDDDD.w.", "..hHtHHtHHtHh...", ".w.tHHtHHtHHt.v.")
 
 # ---------------------------------------------------------------- 13階のボスのレア（記録者の眼鏡）
 add("recorder_glasses", E, E, E, E, ".yYYy....yYYy...", "yLllLy..yLllLy..", "YlLLlYooYlLLlY..", "YlLLlY..YlLLlY..",

@@ -130,7 +130,8 @@ public final class EquipmentGameTests {
         // 11月30日：10階の祈願の★5、ガチャ限のユニーク武器「忘れじの鈴杖」で379
         // 12月1日：11階の「灼鋼シリーズ」（32）で411、11階のボスのレア「掘削の拳」で412、11階の祈願の★5「炉心の双刃」で413
         // 12月1日：12階の「鍛鉄シリーズ」（32）で445、12階のボスのレア「炉心の槌剣」で446、12階の祈願の★5「双炉の拳甲」で447
-        check(helper, gear.equipment().size() == 447, "装備の定義が447ではありません：" + gear.equipment().size());
+        // 12月1日：13階の「白磁シリーズ」（32）で479、13階のボスのレア「記録者の眼鏡」で480
+        check(helper, gear.equipment().size() == 480, "装備の定義が480ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
@@ -225,8 +226,8 @@ public final class EquipmentGameTests {
         // 11月28日：9階のアクセサリー（作る品）の5が増えた
         // 11月30日：10階のアクセサリー（作る品）の5が増えて137。1階の防具「草原シリーズ」の12が増えて149、4階の「祈り石シリーズ」の32で181、5階の「真鍮シリーズ」の32で213、7階の「氷角シリーズ」の32で245、8階の「静氷シリーズ」の32で277、9階の「近衛氷シリーズ」の32で309、10階の「オーロラ氷シリーズ」の32で341
         // 12月1日：11階の「灼鋼シリーズ」の32で373。11階のアクセサリー（作る6つ）で379。12階の「鍛鉄シリーズ」の32で411、
-        // 12階のアクセサリー（作る6つ）で417
-        check(helper, recipes.size() == 417, "工房のレシピが417ではありません：" + recipes.size());
+        // 12階のアクセサリー（作る6つ）で417。13階の「白磁シリーズ」の32で449
+        check(helper, recipes.size() == 449, "工房のレシピが449ではありません：" + recipes.size());
         for (WorkshopRecipe recipe : recipes) {
             check(helper, recipe.workshop().makes(recipe.result()), recipe.getId() + " の品が、その工房で作る品ではありません");
             check(helper, !recipe.ingredients().isEmpty(), recipe.getId() + " に素材がありません");
@@ -513,6 +514,40 @@ public final class EquipmentGameTests {
         GearData.setDurability(sword, def, 0);
         check(helper, Math.abs(GearEffects.linkFinisher(player) - 1.0) < EPSILON, "壊れた炉心の槌剣で、連携の追撃が上がっています");
         equip(player, data, ItemStack.EMPTY, ItemStack.EMPTY);
+        helper.succeed();
+    }
+
+    /**
+     * 12月1日：特殊効果「記録の在りか」（13階のボスのレア「記録者の眼鏡」。Phase 0-A 20章「頭：古代記録の場所が光って見える」）：
+     * かけると、まだ読んでいない古代記録のある所が光って見える（48ブロックのうち。どの職業でもかけられる）。かけていない・
+     * 壊れると効かない。光る所は tower/RecordSightService（ArchiveGameTests で確かめる）。
+     */
+    @GameTest(template = EMPTY)
+    public static void gearRecordSightEffect(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "recsight");
+        PlayerData data = knight(player, 56);
+        check(helper, GearEffects.recordSight(player) == 0.0, "何もかけていないのに、古代記録の場所が光って見えます");
+        EquipmentDef def = gearDef("recorder_glasses");
+        check(helper, def.rare() && def.rarity() == Rarity.EPIC && def.generation() == 3 && def.requiredLevel() == 56
+                && def.jobs().isEmpty() && def.slot() == GearSlot.HEAD, "記録者の眼鏡が、エピック・第3世代・Lv56・どの職業でもかけられる頭の防具ではありません");
+        SpecialEffect sight = def.effects().stream().filter(e -> e.type() == SpecialEffect.Type.RECORD_SIGHT).findFirst().orElse(null);
+        check(helper, sight != null && Math.abs(sight.threshold() - 48.0) < EPSILON, "記録者の眼鏡の「記録の在りか」が48ブロックではありません");
+        check(helper, sight.describe().getString().contains("まだ読んでいない古代記録のある所が、光って見える（48ブロックのうち）"),
+                "説明文がありません：" + sight.describe().getString());
+        ItemStack glasses = rolled("recorder_glasses", Rarity.EPIC, 1.0, 0);
+        player.setItemSlot(EquipmentSlot.HEAD, glasses);
+        LevelService.recompute(player, data);
+        check(helper, Math.abs(GearEffects.recordSight(player) - 48.0) < EPSILON, "記録者の眼鏡をかけても、48ブロックのうちの記録の在りかが光りません："
+                + GearEffects.recordSight(player));
+        JobService.setJobForced(player, data, job("monk"));
+        check(helper, Math.abs(GearEffects.recordSight(player) - 48.0) < EPSILON, "モンクがかけると、記録の在りかが効きません");
+        LevelService.setLevel(player, data, 55);
+        check(helper, GearEffects.recordSight(player) == 0.0, "レベルが足りないのに、記録の在りかが効いています");
+        LevelService.setLevel(player, data, 56);
+        GearData.setDurability(glasses, def, 0);
+        check(helper, GearEffects.recordSight(player) == 0.0, "壊れた記録者の眼鏡で、記録の在りかが効いています");
+        player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        LevelService.recompute(player, data);
         helper.succeed();
     }
 

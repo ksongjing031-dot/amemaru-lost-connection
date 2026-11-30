@@ -18,6 +18,7 @@ import jp.amemaru.lostconnection.story.StoryEventManager;
 import jp.amemaru.lostconnection.tower.FloorDef;
 import jp.amemaru.lostconnection.tower.FloorDefs;
 import jp.amemaru.lostconnection.tower.FloorFeatures;
+import jp.amemaru.lostconnection.tower.RecordSightService;
 import jp.amemaru.lostconnection.tower.archive.ArchiveService;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
@@ -41,7 +42,7 @@ import java.util.UUID;
 /**
  * 13階「崩壊した研究都市」（12月1日。Phase 8 その12）：階の定義（記録の再構成・封印）、欠片を拾う・再構成台で再構成する・大扉が開く・
  * 日が変わると戻る、あとから台へ来た人も読める、敵（警備機兵・失敗作・ログゴースト・浮遊観測球）、ボス（光の殻・認証鍵・止まる・段階）、
- * 物語と素材。
+ * 物語と素材。ボスのレア「記録者の眼鏡」で光って見える所（まだ読んでいない古代記録のある所）。
  */
 @GameTestHolder(AmemaruMod.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -145,6 +146,51 @@ public final class ArchiveGameTests {
                     "あとから台へ来た人に、再構成された記録が見えません");
         } finally {
             ArchiveService.onDayChanged(server);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 12月1日：13階のボスのレア「記録者の眼鏡」（record_sight）で光って見える所：まだ拾われていない記録の欠片（48ブロックのうち）。
+     * 拾われた欠片は光らない。欠片がそろった記録は再構成台が光り、読んだ記録の所はもう光らない。
+     */
+    @GameTest(template = EMPTY, batch = "archive_sight")
+    public static void recordSightShowsUnreadRecords(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        FloorDef def = FloorDefs.byNumber(13);
+        FloorFeatures.Archive archive = def.features().archive();
+        FloorFeatures.ArchiveRecord plan = archive.record("plan");
+        FakePlayer reader = fake(helper, "arc_sight");
+        Vec3 home = reader.position();
+        ArchiveService.onDayChanged(server);
+        try {
+            check(helper, !ArchiveService.hasRead(reader, def, plan), "まだ読んでいない人が、記録を読んだことになっています");
+            Vec3 shard = def.world(Vec3.atCenterOf(plan.fragments().get(0)));
+            reader.moveTo(shard.x, shard.y, shard.z, 0.0F, 0.0F);
+            List<Vec3> near = RecordSightService.spots(reader, def, 48.0);
+            check(helper, near.stream().anyMatch(v -> v.distanceToSqr(shard) < EPSILON), "足もとの、まだ拾われていない欠片が光りません");
+            check(helper, near.stream().allMatch(v -> v.distanceToSqr(shard) <= 48.0 * 48.0 + EPSILON), "48ブロックより遠い所が光っています");
+            check(helper, RecordSightService.spots(reader, def, 0.5).size() == 1, "すぐそばの欠片だけが光るようになっていません");
+            check(helper, ArchiveService.collect(reader, 13, "plan", 0), "欠片を拾えません");
+            check(helper, RecordSightService.spots(reader, def, 48.0).stream().noneMatch(v -> v.distanceToSqr(shard) < EPSILON),
+                    "拾われた欠片が、まだ光っています");
+            check(helper, ArchiveService.gather(server, def, "plan"), "管理者の確かめ（欠片をすべて拾う）が動きません");
+            Vec3 terminal = def.world(Vec3.atCenterOf(archive.terminal()));
+            reader.moveTo(terminal.x, terminal.y, terminal.z, 0.0F, 0.0F);
+            check(helper, RecordSightService.spots(reader, def, 1000.0).stream().anyMatch(v -> v.distanceToSqr(terminal) < EPSILON),
+                    "欠片がそろった記録の再構成台が光りません");
+            check(helper, ArchiveService.useTerminal(reader, 13) == 1 && ArchiveService.hasRead(reader, def, plan), "そろった記録を再構成して読めません");
+            List<Vec3> after = RecordSightService.spots(reader, def, 1000.0);
+            check(helper, after.stream().noneMatch(v -> v.distanceToSqr(terminal) < EPSILON), "読んだ記録の再構成台が、まだ光っています");
+            for (Vec3 one : plan.fragments().stream().map(p -> def.world(Vec3.atCenterOf(p))).toList()) {
+                check(helper, after.stream().noneMatch(v -> v.distanceToSqr(one) < EPSILON), "読んだ記録の欠片の所が、まだ光っています");
+            }
+            FloorFeatures.ArchiveRecord ring = archive.record("ring");
+            Vec3 other = def.world(Vec3.atCenterOf(ring.fragments().get(0)));
+            check(helper, after.stream().anyMatch(v -> v.distanceToSqr(other) < EPSILON), "まだ読んでいない記録の欠片が光りません");
+        } finally {
+            ArchiveService.onDayChanged(server);
+            reader.moveTo(home.x, home.y, home.z, 0.0F, 0.0F);
         }
         helper.succeed();
     }
