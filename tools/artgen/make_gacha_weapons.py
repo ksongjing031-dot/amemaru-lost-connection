@@ -1,4 +1,4 @@
-"""祈願（ガチャ）の★5：ガチャ限のユニーク武器（9本。11月27日。9階の1本は11月29日）。
+"""祈願（ガチャ）の★5：ガチャ限のユニーク武器（10本。11月27日。9階の1本は11月29日、10階の1本は11月30日）。
 
   python3 tools/artgen/make_gacha_weapons.py <リポジトリ> [確認画像の出力先]
 
@@ -14,6 +14,8 @@
   8 静湖の真珠杖（ウィザード）：静氷の柄（霧の糸の握り）・先に浮かぶ大きな真珠・それを囲む波紋の環（光る）・垂れるひげの光の糸
   9 銀冠の王弓（アーチャー）  ：王家の銀の腕（帯の刻み）・外側に光る霜のすじ・近衛の青の握り・握りの前の光る霜の紋章・
                                弭に立つ金の冠の尖り（三つ）と光る雪の粒
+ 10 忘れじの鈴杖（ヒーラー）  ：白銀の柄に巻きつく光るオーロラの帯（緑と紫）・柄の先で、緑と紫の二本の光る帯がしずくの形の輪に
+                               なり、輪の中に霜ガラスの鈴と、光る記憶の灯の舌・まわりに浮かぶ光る記憶の欠片（11月30日）
 持ち方と大きさは、その種類のいつもの武器と同じ（weapon_display・phase6_display）。持ち物の絵は16×16（enhance_icons.py で32×32）。
 """
 import math
@@ -72,6 +74,12 @@ RAMPS.update({
     "royalsilver": ramp("#3C4658", "#58647A", "#78859C", "#9CA8BE", "#BFC9DA", "#DCE3EE", "#F5F8FD"),
     "royalblue": ramp("#0E1634", "#16224C", "#1F3066", "#2A4282", "#3A579E", "#5272B8", "#7090D0"),
     "crest_glow": ramp("#22346E", "#34509A", "#4A6CC4", "#6E8EE4", "#9DB4F2", "#CBD8FA", "#F2F6FF"),
+    # 10 忘れじ（11月30日）
+    "whitesilver": ramp("#5E6470", "#7A808C", "#989EAA", "#B6BCC6", "#D2D6DE", "#E8EBF0", "#FAFBFD"),
+    "frostglass": ramp("#6A84A0", "#82A0BC", "#9CBAD4", "#B6D2E6", "#CEE4F2", "#E4F2FA", "#F8FCFF"),
+    "aurora_g_glow": ramp("#0E5A48", "#14785E", "#1E9A78", "#34BC94", "#5ED8B2", "#9CF0D2", "#E0FFF2"),
+    "aurora_v_glow": ramp("#3E2478", "#56339E", "#7046C2", "#8E62DE", "#B08AF0", "#D4BCFA", "#F4EEFF"),
+    "memory_glow": ramp("#8A5A1E", "#B07A2C", "#D49E42", "#F0C064", "#FFDC92", "#FFF0C8", "#FFFDF4"),
 })
 
 # 材質ごとの塗り方（glow：光る・4コマで脈を打つ。ほかは std の数）
@@ -98,8 +106,11 @@ STYLE = {
     "pearl": {"base": 4.4, "noise": 0.12, "blob": 0.35, "up": 1.6},
     "royalsilver": {"base": 4.1, "noise": 0.14, "blob": 0.15, "up": 1.6},
     "royalblue": {"base": 3.5, "noise": 0.22, "blob": 0.1},
+    "whitesilver": {"base": 4.2, "noise": 0.14, "blob": 0.15, "up": 1.6},
+    "frostglass": {"base": 4.2, "noise": 0.18, "blob": 0.3, "up": 1.5},
 }
-GLOW = {"amber_glow", "seed_glow", "water_glow", "violet_glow", "jade_glow", "lamp_glow", "prism_glow", "ripple_glow", "crest_glow"}
+GLOW = {"amber_glow", "seed_glow", "water_glow", "violet_glow", "jade_glow", "lamp_glow", "prism_glow", "ripple_glow", "crest_glow",
+        "aurora_g_glow", "aurora_v_glow", "memory_glow"}
 
 
 class GachaPainter(Painter):
@@ -421,6 +432,43 @@ def build_silver_crown():
     return lift(m, 0.7)
 
 
+# ================================================================ 10 忘れじの鈴杖（ヒーラー。11月30日）
+
+def build_never_forget():
+    """聖歌の大鈴と同じ持ち方の鈴杖。白銀の柄に光るオーロラの帯（緑と紫が交互）が巻きつき、柄の先で、緑（左）と紫（右）の
+    二本の光る帯が、しずくの形の輪になって上で結ばれる。輪の中に、霜ガラスの鈴と光る記憶の灯の舌。まわりに光る記憶の欠片が浮かぶ。"""
+    m = JavaModel("never_forget_bell", 64, 64)
+    m.box("foot", (7.3, -8.2, 7.3), (8.7, -6.4, 8.7), "whitesilver")
+    m.box("shaft", (7.6, -6.4, 7.6), (8.4, 16.0, 8.4), "whitesilver", tags={"bands": 5})
+    m.box("grip", (7.25, 0, 7.25), (8.75, 6, 8.75), "cloth", tags={"wrap": True})
+    for k, y in enumerate((-4.0, 6.6)):
+        m.box(f"ring_{k}", (7.3, y, 7.3), (8.7, y + 0.7, 8.7), "whitesilver")
+    # 柄に巻きつくオーロラの帯（緑は左の面・紫は右の面に、互いちがいに）
+    for k, y in enumerate((7.8, 10.0, 12.2)):
+        glow(m, f"spiral_g{k}", (7.15, y, 7.5), (7.6, y + 1.3, 8.5), "aurora_g_glow")
+        glow(m, f"spiral_v{k}", (8.4, y + 1.1, 7.5), (8.85, y + 2.4, 8.5), "aurora_v_glow")
+    m.box("collar", (7.0, 15.6, 7.0), (9.0, 16.4, 9.0), "whitesilver")
+    # しずくの形の輪：左は緑・右は紫。下で外へ開き（22.5度）、上で内へ戻る（−22.5度）
+    glow(m, "ribbon_l_0", (6.4, 16.2, 7.7), (7.0, 20.4, 8.3), "aurora_g_glow", rot=((7.0, 16.2, 8.0), "z", 22.5))
+    glow(m, "ribbon_l_1", (5.09, 20.0, 7.7), (5.69, 23.9, 8.3), "aurora_g_glow", rot=((5.39, 20.08, 8.0), "z", -22.5))
+    glow(m, "ribbon_l_2", (6.8, 23.3, 7.7), (8.2, 23.9, 8.3), "aurora_g_glow")
+    glow(m, "ribbon_r_0", (9.0, 16.2, 7.7), (9.6, 20.4, 8.3), "aurora_v_glow", rot=((9.0, 16.2, 8.0), "z", -22.5))
+    glow(m, "ribbon_r_1", (10.31, 20.0, 7.7), (10.91, 23.9, 8.3), "aurora_v_glow", rot=((10.61, 20.08, 8.0), "z", 22.5))
+    glow(m, "ribbon_r_2", (7.8, 23.3, 7.7), (9.2, 23.9, 8.3), "aurora_v_glow")
+    m.box("knot", (7.4, 23.4, 7.4), (8.6, 24.6, 8.6), "whitesilver")
+    glow(m, "finial", (7.7, 24.6, 7.7), (8.3, 25.6, 8.3), "memory_glow")
+    # 輪の中の鈴：霜ガラスの鈴と白銀のふち・光る記憶の灯の舌
+    m.box("hanger", (7.85, 21.6, 7.85), (8.15, 23.4, 8.15), "whitesilver")
+    m.box("bell_top", (7.2, 20.8, 7.2), (8.8, 21.6, 8.8), "frostglass")
+    m.box("bell_mid", (6.7, 19.0, 6.7), (9.3, 20.8, 9.3), "frostglass", tags={"edge": "both"})
+    m.box("bell_lip", (6.4, 18.4, 6.4), (9.6, 19.0, 9.6), "whitesilver")
+    glow(m, "flame", (7.5, 17.5, 7.5), (8.5, 18.6, 8.5), "memory_glow")
+    # まわりに浮かぶ記憶の欠片（ひし形）
+    for k, (x, y) in enumerate(((3.9, 18.6), (12.1, 18.6), (4.4, 23.4), (11.6, 23.4), (8.0, 27.0))):
+        glow(m, f"shard_{k}", (x - 0.35, y - 0.55, 7.75), (x + 0.35, y + 0.55, 8.25), "memory_glow", rot=((x, y, 8.0), "z", 45.0))
+    return m
+
+
 def C(h):
     return hexc(h)
 
@@ -645,10 +693,40 @@ def icon_silver_crown():
     return p
 
 
+def icon_never_forget():
+    p = Pixel()
+    rows = [
+        "...........m....",
+        "..m......gGvV...",
+        ".........G...V..",
+        "........G.....V.",
+        "........G.ff..V.",
+        "........G.FF..V.",
+        "....m....GFFFV..",
+        ".........gwywv..",
+        "..........SSm...",
+        ".........gS.....",
+        "........Sv......",
+        ".......gS.......",
+        "......cS........",
+        ".....cS.........",
+        "....S...........",
+        "...s............",
+    ]
+    pal = {"m": "#FFF0C8", "g": "#34BC94", "G": "#5ED8B2", "v": "#8E62DE", "V": "#B08AF0", "f": "#CEE4F2", "F": "#9CBAD4",
+           "w": "#FAFBFD", "y": "#FFDC92", "S": "#D2D6DE", "s": "#989EAA", "c": "#C0BBAD"}
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                p.put(x, y, C(pal[ch]))
+    return p
+
+
 ICONS = {
     "earth_horn_greatsword": icon_earth_horn, "millennium_tree_staff": icon_millennium_tree, "tide_chime_bow": icon_tide_chime,
     "hymn_great_bell": icon_hymn_bell, "jade_oath_sword": icon_jade_oath, "snowlight_fists": icon_snowlight,
     "mirror_moon_daggers": icon_mirror_moon, "still_lake_pearl_staff": icon_still_lake, "silver_crown_bow": icon_silver_crown,
+    "never_forget_bell": icon_never_forget,
 }
 
 WEAPONS = (
@@ -670,6 +748,8 @@ WEAPONS = (
      "静氷の柄と霧の糸の握り・浮かぶ大きな真珠\n光る波紋の環・垂れるひげの光の糸"),
     (build_silver_crown, "bow", lambda: phase6_display("bow"), "銀冠の王弓（アーチャー・9階）",
      "王家の銀の腕と外の光る霜のすじ・近衛の青の握り\n握りの前の霜の紋章・弭に立つ金の冠の尖り"),
+    (build_never_forget, "bell_staff", lambda: phase6_display("bell_staff"), "忘れじの鈴杖（ヒーラー・10階）",
+     "白銀の柄に巻きつく光るオーロラの帯\nしずくの形の緑と紫の輪・霜ガラスの鈴と記憶の灯・浮かぶ欠片"),
 )
 
 
@@ -691,7 +771,7 @@ def main():
         print("wrote", m.name, "部品", len(m.elements), "光る部品", sum(1 for e in m.elements if e.glow))
     from setsheet import make_set_sheet
     path = os.path.join(repo, "docs", "gear", "gacha_sheet.png")
-    make_set_sheet(path, "祈願の★5：ガチャ限のユニーク武器（1〜9階）",
+    make_set_sheet(path, "祈願の★5：ガチャ限のユニーク武器（1〜10階）",
                    "ユニーク・光る部品は4コマで脈を打つ｜11月27日：階ごとのボスの記憶から形を取った", rows)
     import shutil
     shutil.copy(path, os.path.join(out, "gacha_weapons_sheet.png"))

@@ -4131,5 +4131,14 @@
   "item.amemaru.aurora_ice_monk_headband": "オーロラ氷の結び鉢巻",
   "item.amemaru.aurora_ice_monk_gi": "オーロラ氷の道着",
   "item.amemaru.aurora_ice_monk_hakama": "オーロラ氷の袴",
-  "item.amemaru.aurora_ice_monk_sandals": "オーロラ氷の草鞋"
+  "item.amemaru.aurora_ice_monk_sandals": "オーロラ氷の草鞋",
+  "item.amemaru.wish_tag_throne": "玉座の祈願札",
+  "item.amemaru.wish_tag_throne.desc": "忘却の女王の記憶が、オーロラのふちの札になったもの。10階のボス（忘却の女王）を2回目から倒すと手に入る。塔の入口の祈願所で「玉座の祈願」を1回引ける。",
+  "item.amemaru.never_forget_bell": "忘れじの鈴杖",
+  "item.amemaru.memory_lamp_ring": "記憶灯の指輪",
+  "item.amemaru.memory_lamp_ring.desc": "玉座の間の記憶の灯を、侍従の銀紐の輪にともした指輪。灯のまわりに集まった仲間を、そっと守る。（10階の祈願の品）",
+  "item.amemaru.memory_lamp_ring.effect": "8ブロック以内に味方が3人以上いると、自分とその味方の受けるダメージ −4%",
+  "item.amemaru.lullaby_charm": "子守歌のお守り",
+  "item.amemaru.lullaby_charm.desc": "女王のオルゴールの、いちばん小さな歯車。耳もとで、忘れられた子守歌がかすかに鳴り、傷を少しずつふさぐ。（10階の祈願の品）",
+  "item.amemaru.lullaby_charm.effect": "5秒ごとに、最大HPの2%だけHPが回復する"
 }

@@ -23,7 +23,8 @@ import javax.annotation.Nullable;
  *
  * <ul>
  *   <li>固有スキル：使った瞬間、武器が目を覚ます合図（足もとに武器の色の星の陣・手もとの光・星の輪）のあと、武器ごとの演出
- *       （大地の角・千年樹の根と花・水門の水柱・聖歌の波・翠の誓環・雪灯の拳・鏡の写し身・湖の波紋・近衛の氷槍（11月29日））。</li>
+ *       （大地の角・千年樹の根と花・水門の水柱・聖歌の波・翠の誓環・雪灯の拳・鏡の写し身・湖の波紋・近衛の氷槍（11月29日）・
+ *       記憶の灯（11月30日））。</li>
  *   <li>特殊効果（{@link GearFxS2C}）：追加ダメージの衝撃の輪・二重の当たりの写しの刃・吸収の光の流れ・処刑の環・
  *       認証の盾と足もとの環。</li>
  * </ul>
@@ -40,6 +41,10 @@ public final class UniqueSkillFx {
     private static final int HEARTH = 0xFFB070;
     private static final int FROST = 0xCFEFFF;
     private static final int[] PRISM = {0xC8D8FF, 0xFFC8E8, 0xFFFFFF};
+    /** 記憶の灯の、あたたかい白（11月30日：忘れじの鈴杖）。 */
+    private static final int MEMORY = 0xFFF0C8;
+    /** オーロラの緑（忘れじの鈴杖の帯）。 */
+    private static final int AURORA_GREEN = 0x5ED8B2;
 
     private UniqueSkillFx() {
     }
@@ -234,6 +239,30 @@ public final class UniqueSkillFx {
                 }
                 SkillFx.hitSparks(level, targets, FROST, 10);
                 FxWorld.shake(from, 6, 0.6F);
+            }
+            case "unique_never_forget" -> {
+                // 忘れじの鈴杖（11月30日）：鈴の音が、緑と紫のオーロラの輪になって二度広がり、足もとに灯の陣。
+                // 届いた仲間の胸に、記憶の灯（あたたかい白い光）がともり、まわりに記憶の欠片が集まって、上へのぼる
+                for (int k = 0; k < 2; k++) {
+                    int tint = k == 0 ? AURORA_GREEN : color;
+                    FxWorld.later(1 + k * 6, () -> FxWorld.add(new FxWorld.Shockwave(from, 0.5F, Math.max(2.5F, radius), 20, tint, 1.5F,
+                            0.8F)));
+                }
+                FxWorld.add(new FxWorld.Sigil(Anchor.at(from), Math.max(1.5F, radius * 0.5F), FxTextures.SIGIL_STAR, MEMORY, 34, 0.025F, 6,
+                        0.75F));
+                FxWorld.add(new FxWorld.Flare(Anchor.center(id, new Vec3(0.0, 1.2, 0.0)), 2.2F, MEMORY, 12, FxTextures.GLOW, 0.0F, 2));
+                Fx.ring(level, ModParticles.GLOW.get(), from.add(0.0, 0.3, 0.0), Math.max(1.5, radius * 0.4), 18, AURORA_GREEN, 0.2F, 24,
+                        0.04, 0.05);
+                for (int target : targets) {
+                    FxWorld.add(new FxWorld.Flare(Anchor.center(target, new Vec3(0.0, 0.5, 0.0)), 1.4F, MEMORY, 30, FxTextures.GLOW, 0.0F,
+                            6));
+                    Entity ally = level.getEntity(target);
+                    if (ally != null) {
+                        Vec3 chest = ally.position().add(0.0, ally.getBbHeight() * 0.6, 0.0);
+                        Fx.converge(level, ModParticles.GLOW.get(), chest, 1.4, 10, MEMORY, 0.18F, 14);
+                        Fx.fountain(level, ModParticles.STAR.get(), chest, 6, color, 0.16F, 30, 0.2, 0.35);
+                    }
+                }
             }
             default -> {
                 Fx.burst(level, ModParticles.STAR.get(), to, 16, color, 0.25F, 14, 0.25);

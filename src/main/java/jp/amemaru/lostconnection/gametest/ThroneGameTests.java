@@ -519,8 +519,8 @@ public final class ThroneGameTests {
                 floor10++;
             }
         }
-        // 作る5つ・レアのお守り2つ・ユニーク「イゼルナの雫」で8（10階の祈願のガチャ限を足すときは、ここも足す）
-        check(helper, floor10 == 8, "10階のアクセサリーが8つ（作る5つ・レアのお守り2つ・イゼルナの雫）ではありません：" + floor10);
+        // 作る5つ・レアのお守り2つ・ユニーク「イゼルナの雫」で8。11月30日：10階の祈願のガチャ限（記憶灯の指輪・子守歌のお守り）で10
+        check(helper, floor10 == 10, "10階のアクセサリーが10（作る5つ・レアのお守り2つ・イゼルナの雫・祈願の2つ）ではありません：" + floor10);
         AccessoryDef wick = AccessoryDefs.get(ForgeRegistries.ITEMS.getValue(AmemaruMod.id("everlit_wick")));
         check(helper, wick != null && wick.rarity() == Rarity.RARE
                 && wick.effects().stream().anyMatch(e -> e.type() == SpecialEffect.Type.COLD_RESIST && e.percent() == 30),

@@ -1,0 +1,37 @@
+{
+  "_comment": "忘れじの鈴杖（10階の祈願の★5。ガチャ限のユニーク武器。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "weapon",
+  "generation": 2,
+  "series": "10階の祈願",
+  "rarity": "unique",
+  "required_level": 46,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "magic": 48,
+    "mp": 120,
+    "heal_power": 13
+  },
+  "fixed": true,
+  "durability": 840,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "heal_ward",
+      "percent": 12
+    },
+    {
+      "type": "lost_resist",
+      "percent": 25
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crystal_shard",
+      "count": 3
+    }
+  ],
+  "description": "忘却の玉座で、女王が最後まで手放さなかった記憶の鈴。オーロラの帯が柄を巻き、氷の灯籠の中で、記憶の灯が鈴の舌になって揺れる。まわりには、取り戻した記憶の欠片が浮かぶ。鳴らすたびに、忘れかけた名前がひとつ戻ってくる。（10階の祈願の品）"
+}
