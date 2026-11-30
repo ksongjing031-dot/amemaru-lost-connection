@@ -1256,7 +1256,8 @@ public final class FloorRealPlayGameTests {
                 for (BlockPos spawn : defense.spawns()) {
                     check(helper, walkable(tower, def.world(spawn)), "防衛の敵の出る所に立てません " + spawn);
                 }
-                player.teleportTo(tower, altar.getX() + 0.5, altar.getY(), altar.getZ() + 2.5, 0.0F, 0.0F);
+                // 自動テストの人は teleportTo では動かない（つながりがない）ので、置き直す
+                player.setPos(altar.getX() + 0.5, altar.getY(), altar.getZ() + 2.5);
                 check(helper, jp.amemaru.lostconnection.tower.RouteService.startDefense(tower, def, defense, player), "防衛のできごとが始まりません");
                 check(helper, !jp.amemaru.lostconnection.tower.RouteService.startDefense(tower, def, defense, player), "防衛のできごとが、2つ同時に始まりました");
                 jp.amemaru.lostconnection.tower.RouteService.tickDefense(tower, def, defense, tower.getGameTime());
