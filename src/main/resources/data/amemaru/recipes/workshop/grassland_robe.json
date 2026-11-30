@@ -1,0 +1,23 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 1,
+  "mastery_exp": 8,
+  "ingredients": [
+    {
+      "item": "amemaru:tsunomofu_fluff",
+      "count": 4
+    },
+    {
+      "item": "amemaru:bee_stinger",
+      "count": 1
+    },
+    {
+      "item": "amemaru:crystal_shard",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:grassland_robe"
+  }
+}

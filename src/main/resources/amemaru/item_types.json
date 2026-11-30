@@ -509,6 +509,33 @@
         "legs": "queen_monk_hakama",
         "feet": "queen_monk_sandals"
       }
+    },
+    {
+      "series": "grassland_plate",
+      "pieces": {
+        "head": "grassland_helm",
+        "chest": "grassland_cuirass",
+        "legs": "grassland_greaves",
+        "feet": "grassland_sabatons"
+      }
+    },
+    {
+      "series": "grassland_cloth",
+      "pieces": {
+        "head": "grassland_hat",
+        "chest": "grassland_robe",
+        "legs": "grassland_skirt",
+        "feet": "grassland_slippers"
+      }
+    },
+    {
+      "series": "grassland_light",
+      "pieces": {
+        "head": "grassland_cap",
+        "chest": "grassland_vest",
+        "legs": "grassland_leggings",
+        "feet": "grassland_shoes"
+      }
     }
   ],
   "accessories": [

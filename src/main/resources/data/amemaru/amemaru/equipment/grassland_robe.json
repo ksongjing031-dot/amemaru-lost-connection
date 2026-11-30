@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 1,
+  "series": "草原シリーズ（法衣）",
+  "rarity": "common",
+  "required_level": 3,
+  "jobs": [
+    "amemaru:wizard",
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 1,
+    "mp": 14,
+    "magic": 1
+  },
+  "durability": 190,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:tsunomofu_fluff",
+      "count": 1
+    }
+  ],
+  "description": "生成りの毛の長衣に、草の色の肩掛け。背に麦の穂の縫い取り。腰の紐に、結晶蜂の針の小さな飾り。"
+}
