@@ -52,6 +52,7 @@ public final class FloorGearGameTests {
         map.put(6, List.of("frost_silver_"));
         map.put(7, List.of("ice_antler_"));
         map.put(8, List.of("silent_ice_"));
+        map.put(9, List.of("guard_ice_"));
         return map;
     }
 
@@ -130,6 +131,13 @@ public final class FloorGearGameTests {
     @GameTest(template = EMPTY)
     public static void silentIceSeriesIsComplete(GameTestHelper helper) {
         checkSeries(helper, "silent_ice", 32, 2);
+        helper.succeed();
+    }
+
+    /** 9階の近衛氷シリーズ（Lv36・第2世代）。 */
+    @GameTest(template = EMPTY)
+    public static void guardIceSeriesIsComplete(GameTestHelper helper) {
+        checkSeries(helper, "guard_ice", 36, 2);
         helper.succeed();
     }
 

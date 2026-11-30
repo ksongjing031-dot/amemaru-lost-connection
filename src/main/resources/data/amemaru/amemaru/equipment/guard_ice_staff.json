@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "近衛氷シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "magic": 48,
+    "mp": 109
+  },
+  "durability": 650,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:guard_ice",
+      "count": 1
+    },
+    {
+      "item": "amemaru:castle_ice",
+      "count": 1
+    }
+  ],
+  "description": "大きな羽ペンの形の杖。白い羽の先で、消えた名前を書きもどすという。ペン先は銀で、青い封蝋のインクが光る。"
+}

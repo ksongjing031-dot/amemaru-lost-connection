@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 4,
+  "mastery_exp": 24,
+  "ingredients": [
+    {
+      "item": "amemaru:hound_collar",
+      "count": 3
+    },
+    {
+      "item": "amemaru:ice_horseshoe",
+      "count": 1
+    },
+    {
+      "item": "amemaru:castle_ice",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:guard_ice_archer_boots"
+  }
+}

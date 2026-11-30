@@ -22,6 +22,8 @@
     "amemaru:ice_antler_sword",
     "amemaru:ice_antler_greatsword",
     "amemaru:silent_ice_sword",
-    "amemaru:silent_ice_greatsword"
+    "amemaru:silent_ice_greatsword",
+    "amemaru:guard_ice_sword",
+    "amemaru:guard_ice_greatsword"
   ]
 }
