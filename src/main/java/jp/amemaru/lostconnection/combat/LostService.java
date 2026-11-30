@@ -195,6 +195,8 @@ public final class LostService {
                 .withStyle(ChatFormatting.GOLD), true);
         AmemaruMod.LOGGER.info("[amemaru] {} retied with {} ({} lost state(s) cleared)", player.getGameProfile().getName(),
                 partner.getGameProfile().getName(), n);
+        // 11月30日：鏡像獣リフレクタとの戦いの間なら、そばの写し身の正体が見える（7階）
+        jp.amemaru.lostconnection.enemy.boss.Reflecta.onRetied(level, player, partner);
         return true;
     }
 

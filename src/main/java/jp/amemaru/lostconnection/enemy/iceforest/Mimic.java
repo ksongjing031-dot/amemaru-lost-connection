@@ -39,6 +39,12 @@ import java.util.UUID;
  * </ul>
  */
 public class Mimic extends AmemaruMob {
+    /** 11月30日：写し身は、にせもの（影がない・足音が澄んでいる・標の矢で光る）。 */
+    @Override
+    public boolean fakeCopy() {
+        return true;
+    }
+
     public static final double COPY_RANGE = 24.0;
     private static final EntityDataAccessor<String> DATA_COPY = SynchedEntityData.defineId(Mimic.class, EntityDataSerializers.STRING);
 

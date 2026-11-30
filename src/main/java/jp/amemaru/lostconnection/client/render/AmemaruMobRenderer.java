@@ -33,6 +33,8 @@ public class AmemaruMobRenderer<T extends AmemaruMob> extends GeoEntityRenderer<
 
     /** 半透明で描くか（4階の祈り手の残響：声だけが残った、淡い姿。11月24日）。 */
     private final boolean translucent;
+    /** 足もとの影の大きさ（11月30日：にせもの（白角の幻など）は影を描かない）。 */
+    private final float baseShadow;
 
     public AmemaruMobRenderer(EntityRendererProvider.Context context, String name, float shadow) {
         this(context, name, shadow, false);
@@ -42,6 +44,7 @@ public class AmemaruMobRenderer<T extends AmemaruMob> extends GeoEntityRenderer<
         super(context, new AssetGeoModel<>("entity", name));
         addRenderLayer(new OptionalGlowLayer<>(this));
         shadowRadius = shadow;
+        baseShadow = shadow;
         this.translucent = translucent;
     }
 
@@ -59,6 +62,8 @@ public class AmemaruMobRenderer<T extends AmemaruMob> extends GeoEntityRenderer<
 
     @Override
     public void render(T entity, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        // 11月30日：にせものには影がない（影は、この描き方のあとに shadowRadius で描かれる）
+        shadowRadius = entity.fakeCopy() ? 0.0F : baseShadow;
         float scale = entity.modelScale();
         if (Math.abs(scale - 1.0F) > 1.0E-3F) {
             // 大きな個体（群れの長など。定義の behavior の scale。11月22日）：体だけ大きく描く（名前とHPのバーはそのまま）

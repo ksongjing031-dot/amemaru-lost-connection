@@ -785,12 +785,45 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         }
     }
 
+    // ---------------------------------------------------------------- 11月30日：にせものの手がかり（7階）
+
+    /**
+     * にせもの（写し身・白角の幻）か（11月30日のご指示：ゲーム体験改善の7階「写し身の見分けに手がかりを複数（影の向き・足音・標の矢で
+     * 光る）」【提案】）。にせものは、足もとに影が出ない（{@code client.render}）・足音が氷の鈴のように澄んでいる・標の矢を受けると光る。
+     * クライアントでも同じ答え（形と同期した個体の定義から決める）。
+     */
+    public boolean fakeCopy() {
+        return false;
+    }
+
+    @Override
+    protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        if (fakeCopy()) {
+            // にせものの足音は、氷の鈴のように澄んでいる
+            playSound(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, 0.35F, 1.6F + random.nextFloat() * 0.3F);
+            return;
+        }
+        super.playStepSound(pos, state);
+    }
+
+    /** にせものが標の矢を受けている間は光る（壁ごしにも見える）。 */
+    private void tickFakeMark() {
+        if (!fakeCopy() || tickCount % 5 != 0) {
+            return;
+        }
+        boolean marked = jp.amemaru.lostconnection.combat.AfflictionService.marked(this);
+        if (marked != hasGlowingTag()) {
+            setGlowingTag(marked);
+        }
+    }
+
     // ---------------------------------------------------------------- 毎 tick
 
     @Override
     public void tick() {
         super.tick();
         if (level() instanceof ServerLevel level && isAlive()) {
+            tickFakeMark();
             if (appliedGeneration != EnemyDefs.loader().generation()) {
                 applyDefinition();
             }

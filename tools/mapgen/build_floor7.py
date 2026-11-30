@@ -50,6 +50,7 @@ BARRIERS = [500, 300, 176]          # 氷の崖（z）。3本目の真ん中が�
 GATE1 = (330, 342)                  # 崖1の門（x0, x1）
 GATE2_W = (196, 204)
 GATE2_E = (468, 476)
+GATE2_M = (331, 341)                # 11月30日：崖2の真ん中の門（鏡の近道の庭で開く。開けると写し身が出る）
 SEAL = (331, 341)                   # 崖3の封印（x0, x1）
 STATION = (336, 246)
 GARDENS = {
@@ -60,6 +61,14 @@ GARDENS = {
              [(5, -5), (-1, 1), (5, 2)], [(-2, -5), (-6, 0), (6, -3), (0, 3), (-1, -6), (4, 6)], "gate2w"),
     "east": ("東の鏡の庭", (472, 400), (2, 8), "north", (8, 1), [(2, 4), (-5, 4), (-5, -3), (4, -3), (4, 1)],
              [(-2, 1), (2, -6), (-6, 0), (6, 5)], [(3, 6), (-3, 6), (-7, -6), (0, -1), (6, -6), (-2, -5), (2, 2), (7, -2)], "gate2e"),
+    # 11月30日：鏡の近道の庭（封印の条件に数えない。解くと崖2の真ん中の門が開くが、写し身が出る）【提案】
+    "shortcut": ("鏡の近道の庭", (336, 330), (6, 6), "west", (3, -6), [(-4, 6), (-4, -2), (3, -2)], [(0, 2), (-6, -5)],
+                 [(5, -5), (-1, 4), (6, 0)], "gate2m"),
+}
+# 11月30日：封印の条件に数えない迷路と、解けたときに出る敵（出る所は庭のまん中からのずれ）
+OPTIONAL_MAZES = {
+    "shortcut": {"enemy": "amemaru:mimic", "count": 1, "spots": [(-9, 0), (9, 0), (0, -9)],
+                 "text": "光が森の氷に映り、写し身が現れた！"},
 }
 
 # 道（折れ線, 半幅）
@@ -73,8 +82,10 @@ STATION_NORTH = [(336, 240), (336, 200), (336, 179)]
 LAKE_ROAD = [(336, 173), (336, 146)]
 WEST_GLADE = [(196, 409), (150, 418), (110, 426), (92, 430)]
 EAST_FALLS = [(472, 409), (520, 420), (566, 428), (586, 432)]
+SHORTCUT_SOUTH = [(336, 470), (336, 341)]               # 11月30日：分かれ道から鏡の近道の庭へ
+SHORTCUT_NORTH = [(336, 319), (336, 297), (336, 262)]   # 11月30日：近道の庭から真ん中の門を抜けて監視所へ
 PATHS = [(MAIN_SOUTH, 3.0), (MAIN_MID, 2.6), (WEST_ROAD, 2.2), (EAST_ROAD, 2.2), (WEST_NORTH, 2.0), (EAST_NORTH, 2.0),
-         (STATION_NORTH, 2.6), (LAKE_ROAD, 2.6), (WEST_GLADE, 1.8), (EAST_FALLS, 1.8)]
+         (STATION_NORTH, 2.6), (LAKE_ROAD, 2.6), (WEST_GLADE, 1.8), (EAST_FALLS, 1.8), (SHORTCUT_SOUTH, 2.0), (SHORTCUT_NORTH, 2.0)]
 WEST_LAIR = (92, 432)
 EAST_LAIR = (588, 432)
 
@@ -179,6 +190,10 @@ class Floor:
         self.exit_circle = None
         self.passphrase_area = None
         self.tree_count = 0
+        self.route = {}          # 11月30日：道中の置き場所（route_json へ）
+        self.chest_loot = {}     # 11月30日：宝箱の番号 → 中身の決まり（ないものは CHEST_LOOT）
+        self.chest_choice = {}   # 11月30日：宝箱の番号 → 選ぶ宝箱の組
+        self.prisms = []         # 11月30日：湖のプリズム（ボス戦。boss_marks.prisms）
 
     def idx(self, state):
         i = self.index.get(state)
@@ -230,6 +245,7 @@ def sign(f, x, y, z, rotation, lines):
 def chest(f, x, y, z, facing, guardian=""):
     f.put(x, y, z, block("amemaru:tower_chest", facing=facing), thing(len(f.chests), ""))
     f.chests.append(((x, y, z), guardian))
+    return len(f.chests) - 1
 
 
 def waypoint(f, wid, name, x, y, z, yaw):
@@ -358,7 +374,7 @@ def fill_ground(f):
 
 def barriers(f):
     """森を東西に横切る、登れない氷の崖（高さ14。上はぎざぎざ）。門と封印の所だけあける"""
-    openings = {BARRIERS[0]: [GATE1], BARRIERS[1]: [GATE2_W, GATE2_E], BARRIERS[2]: [SEAL]}
+    openings = {BARRIERS[0]: [GATE1], BARRIERS[1]: [GATE2_W, GATE2_M, GATE2_E], BARRIERS[2]: [SEAL]}
     for bz in BARRIERS:
         for x in range(0, SIZE):
             if any(a - 2 <= x <= b + 2 for a, b in openings[bz]):
@@ -399,6 +415,8 @@ def gate_box(name):
         a, b, bz = GATE1[0], GATE1[1], BARRIERS[0]
     elif name == "gate2w":
         a, b, bz = GATE2_W[0], GATE2_W[1], BARRIERS[1]
+    elif name == "gate2m":
+        a, b, bz = GATE2_M[0], GATE2_M[1], BARRIERS[1]
     else:
         a, b, bz = GATE2_E[0], GATE2_E[1], BARRIERS[1]
     return [a, GROUND + 1, bz - 1, b, GROUND + 9, bz + 1]
@@ -406,7 +424,7 @@ def gate_box(name):
 
 def gates(f):
     """光の迷路で開く氷の門（はじめは閉じている：青い氷）"""
-    for name in ("gate1", "gate2w", "gate2e"):
+    for name in ("gate1", "gate2w", "gate2m", "gate2e"):
         x0, y0, z0, x1, y1, z1 = gate_box(name)
         for x in range(x0, x1 + 1):
             for z in range(z0, z1 + 1):
@@ -529,8 +547,16 @@ def light_garden(f, gid):
         lamp(f, cx + lx, cz + lz, 2)
     sign(f, cx + 3, y, cz + 10, 0, [name, "", "鏡を回して", "光を受け石へ"])
     f.answers[gid] = [answer[c] for c in turns] + [start[c] for c in decoys]
-    f.mazes.append({"id": gid, "name": name, "source": [sx, y, sz], "direction": direction, "target": [txx, y, tzz],
-                    "mirrors": mirror_list, "door": {"box": gate_box(gate), "block": "minecraft:blue_ice"}})
+    maze = {"id": gid, "name": name, "source": [sx, y, sz], "direction": direction, "target": [txx, y, tzz],
+            "mirrors": mirror_list, "door": {"box": gate_box(gate), "block": "minecraft:blue_ice"}}
+    extra = OPTIONAL_MAZES.get(gid)
+    if extra is not None:
+        # 11月30日：封印の条件に数えない（近道）。解けると敵が出る。入口に、そのことを書いた立て札
+        maze["optional"] = True
+        maze["summon"] = {"enemy": extra["enemy"], "count": extra["count"],
+                          "spots": [[cx + dx, y, cz + dz] for (dx, dz) in extra["spots"]], "text": extra["text"]}
+        sign(f, cx - 3, y, cz + 10, 0, ["近道の庭", "光を通すと、崖の", "真ん中の門が開くが", "写し身が現れる"])
+    f.mazes.append(maze)
 
 
 # ================================================================ 入口・監視所・名のある魔物・合言葉の扉・鏡の湖
@@ -584,7 +610,7 @@ def station(f):
     chest(f, x1 - 2, GROUND + 1, z1 - 2, "north")
     f.put(cx - 4, GROUND + 1, cz - 4, lantern())
     f.put(cx + 4, GROUND + 1, cz - 4, lantern())
-    sign(f, cx + 3, GROUND + 1, z1 + 2, 14, ["森林監視所の跡", "", "古い記録が", "残っているらしい"])  # 11月29日：来る道の側へ（0 → 14。check_signs.py）
+    sign(f, cx + 3, GROUND + 1, z1 + 2, 2, ["森林監視所の跡", "", "古い記録が", "残っているらしい"])  # 11月29日：来る道の側へ（0 → 14。check_signs.py）。11月30日：南の近道ができたので 14 → 2
     f.story_zones.append({"id": "watch_station", "box": [x0, GROUND, z0, x1, GROUND + 6, z1]})
 
 
@@ -664,7 +690,7 @@ def passphrase_door(f):
             f.put(x, y, cz, block("calcite"))
         f.put(x, GROUND + 4, cz, block("sea_lantern"))
     sign(f, cx - 3, GROUND + 1, cz + 5, 2, ["合言葉の扉", "", "パーティの全員で", "同じ言葉をチャットへ"])  # 11月29日：来る道の側へ（8 → 2。check_signs.py）
-    sign(f, cx + 3, GROUND + 1, cz + 5, 14, ["", "侵食域では", "隣にいる者が", "誰か分からなくなる"])  # 11月29日：来る道の側へ（8 → 14。check_signs.py）
+    sign(f, cx + 3, GROUND + 1, cz + 5, 2, ["", "侵食域では", "隣にいる者が", "誰か分からなくなる"])  # 11月29日：来る道の側へ（8 → 14。check_signs.py）。11月30日：南の近道ができたので 14 → 2
     f.passphrase_area = [cx - 6, GROUND, bz + 2, cx + 6, GROUND + 6, cz + 6]
     f.story_zones.append({"id": "passphrase_door", "box": [cx - 6, GROUND, bz + 3, cx + 6, GROUND + 6, cz + 6]})
 
@@ -705,6 +731,21 @@ def lake(f):
     return_circle(f, ex, GROUND, ez)
     next_circle(f.put, ex + NEXT_DX, GROUND, ez)
     f.exit_circle = (ex, ez)
+    # 11月30日：湖のほとりのプリズム（台の上の紫水晶。戦いの間、向きの決まった光を出す。右クリックで向きを変える）
+    for k in range(4):
+        a = math.radians(PRISM_ANGLE + 90 * k)
+        x = int(round(cx + math.cos(a) * (LAKE_R + 1)))
+        z = int(round(cz + math.sin(a) * (LAKE_R + 1)))
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                f.put(x + dx, GROUND, z + dz, block("polished_diorite" if dx or dz else "chiseled_quartz_block"))
+                for y in range(GROUND + 1, GROUND + 5):
+                    f.put(x + dx, y, z + dz, None)
+                f.reserved[x + dx, z + dz] = True
+        f.put(x, GROUND + 1, z, block("calcite"))
+        f.put(x, GROUND + 2, z, block("amethyst_cluster", facing="up", waterlogged=False))
+        f.prisms.append((x, GROUND + 2, z))
+    sign(f, cx + 5, GROUND + 1, cz + LAKE_R + 3, 0, ["湖のプリズム", "右クリックで向きを", "変える（しゃがむと", "逆回り）"])
     # 湖のまわりの見えない灯
     for k in range(24):
         a = k / 24 * math.tau
@@ -819,21 +860,238 @@ def finalize(f):
         f.put(x, y, z, block(st[0], waterlogged=False, **sides))
 
 
+# ================================================================ 11月30日：道中（ゲーム体験改善の7階）【提案】
+
+REST_FIRE = (332, 247)                   # 監視所のたき火（森林監視所の跡の中、南西）
+KEEPER_TABLET = (330, 192)               # 鏡の番人の碑（合言葉の扉の手前、道の西）
+FALLS_ROOM = (601, 428, 605, 436)        # 滝守りの隠れ間（凍った滝の裏の岩の中。x0, z0, x1, z1）
+FALLS_CRACK = (596, 600, 432)            # 氷の滝の割れ目（x0, x1, z）
+FALLS_GOAL = (594, 432)                  # 割れ目の口の外（凍った滝の前の氷の上）
+STATION_LAMP = (346, 270)                # 監視所の灯（右クリックで防衛のできごと）
+LAMP_SPAWNS = [(318, 276), (372, 276), (346, 292)]
+BAT_DEN = (216, 426)                     # つらら蝙蝠の巣（西の鏡の庭の手前、道の南の氷の木の洞）
+BAT_SPOTS = [(296, 450), (280, 444), (266, 438)]   # 西の道の上
+DEEP_CHEST = (150, 18, 380)              # 西の林の奥の宝箱（奥の宝箱）
+DEEP_LOOT = "amemaru:chests/floor7_deep"
+CHOICE_LOOT = ("amemaru:chests/floor7_choice_medicine", "amemaru:chests/floor7_choice_tools")
+PRISM_ANGLE = 33.75                      # 湖のプリズムの1つ目の向き（度。岸の鏡の木の間）
+KEEPER_TEXT = ("湖の主は、戦う者の写し身を作る。写し身には影がなく、足音は氷のように澄んでいる。標の矢を受けると、写し身だけが光る\n"
+               "岸の四つのプリズムは、向きを変えられる。光を主に当て続ければ、鏡の鎧が割れる。名を忘れかけた友とは、結び直せ。"
+               "そのとき、そばの写し身の正体が見える")
+FALLS_TEXT = ("白角は、追いつめられると、自分と同じ姿の幻を呼ぶ。幻は叩けばすぐ砕けるが、本物と見分けがつかない。"
+              "幻には影がなく、足音が澄んでいる。影と足音を見よ\n"
+              "南の鏡の近道の庭は、光を通せば崖の真ん中の門が開く。だが、その光は森の氷に映り、写し身を呼ぶ。"
+              "急ぐ者は、戦う覚悟をしてから鏡を回せ")
+
+
+def pad(f, x, z, r=1):
+    """立つ所（まわり r ブロック）を、地面の高さにならす（雪の層も払う）"""
+    flatten(f, x - r, z - r, x + r, z + r, surface="snow_block", clear=4)
+
+
+def station_fire(f):
+    """監視所のたき火（休み処）：森林監視所の跡の中、南西"""
+    fx, fz = REST_FIRE
+    f.put(fx, GROUND + 1, fz, block("campfire", lit=True, signal_fire=False, waterlogged=False, facing="south"))
+    for (x, z, axis) in ((fx - 2, fz, "z"), (fx - 2, fz + 1, "z"), (fx, fz + 2, "x"), (fx + 1, fz + 2, "x")):
+        f.put(x, GROUND + 1, z, block("stripped_spruce_log", axis=axis))
+        f.put(x, GROUND + 2, z, None)
+    f.route["fire"] = (fx, GROUND + 1, fz)
+
+
+def keeper_tablet(f):
+    """鏡の番人の碑（本線。合言葉の扉の手前、道の西）：ボスの写し身の見分け方・プリズム・結び直しの手がかり"""
+    tx, tz = KEEPER_TABLET
+    flatten(f, tx - 2, tz - 2, tx + 2, tz + 2, surface="polished_diorite", clear=4)
+    f.put(tx, GROUND + 1, tz, block("chiseled_stone_bricks"))
+    f.put(tx, GROUND + 2, tz, block("chiseled_stone_bricks"))
+    f.put(tx, GROUND + 3, tz, block("amethyst_cluster", facing="up", waterlogged=False))
+    for dx in (-1, 1):
+        f.put(tx + dx, GROUND + 1, tz, block("calcite"))
+    f.route["tablet"] = (tx, GROUND + 2, tz)
+    sign(f, tx, GROUND + 1, tz + 1, 0, ["鏡の番人の碑", "", "近づくと読める", ""])
+
+
+def falls_room(f):
+    """滝守りの隠れ間（隠し部屋）：東の凍った滝の、氷の割れ目の奥の岩の部屋"""
+    x0, z0, x1, z1 = FALLS_ROOM
+    cx0, cx1, cz = FALLS_CRACK
+    # 割れ目（はば1・高さ2。滝の氷と岩を抜く）
+    for x in range(cx0, cx1 + 1):
+        for y in (GROUND + 1, GROUND + 2):
+            f.put(x, y, cz, None)
+        f.reserved[x, cz] = True
+    # 部屋（床は板。高さ4。天井と上の岩はそのまま）
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            f.put(x, GROUND, z, block("spruce_planks") if (x + z) % 4 else block("stripped_spruce_log", axis="z"))
+            for y in range(GROUND + 1, GROUND + 5):
+                f.put(x, y, z, None)
+            f.reserved[x, z] = True
+    for (lx, lz) in ((x0 + 1, z0 + 1), (x0 + 1, z1 - 1), (x1 - 1, z0 + 1), (x1 - 1, z1 - 1)):
+        f.put(lx, GROUND + 4, lz, lantern(hanging=True))
+    # 滝守りの棚（樽・青い氷のかけら・ろうそく）
+    f.put(x1, GROUND + 1, z0, block("barrel", facing="up", open=False))
+    f.put(x1, GROUND + 1, z1, block("barrel", facing="up", open=False))
+    f.put(x0, GROUND + 1, z1, block("blue_ice"))
+    # 覚え書きの石（東のまん中）
+    bx, bz = x1, (z0 + z1) // 2
+    f.put(bx, GROUND + 1, bz, block("chiseled_stone_bricks"))
+    f.put(bx, GROUND + 2, bz, block("chiseled_stone_bricks"))
+    f.put(bx, GROUND + 1, bz - 1, block("candle", candles=3, lit=True, waterlogged=False))
+    f.route["notes"] = (bx, GROUND + 2, bz)
+    # 選ぶ宝箱（どちらか1つだけ開く）：滝守りの薬箱と道具箱
+    for k, (z, facing) in enumerate(((z0, "south"), (z1, "north"))):
+        index = chest(f, x0 + 2, GROUND + 1, z, facing)
+        f.chest_loot[index] = CHOICE_LOOT[k]
+        f.chest_choice[index] = "falls_hidden"
+
+
+def station_lamp(f):
+    """監視所の灯（右クリックで防衛のできごと「監視所の灯の守り」）。敵の出る所は、ならしておく"""
+    lx, lz = STATION_LAMP
+    flatten(f, lx - 3, lz - 3, lx + 3, lz + 3, surface="snow_block", clear=5)
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            f.put(lx + dx, GROUND, lz + dz, block("polished_diorite" if dx or dz else "chiseled_quartz_block"))
+    f.put(lx, GROUND + 1, lz, block("calcite"))
+    f.put(lx, GROUND + 2, lz, block("polished_diorite_wall", up=True, north="none", south="none", east="none", west="none",
+                                    waterlogged=False))
+    f.put(lx, GROUND + 3, lz, lantern())
+    f.route["lamp"] = (lx, GROUND + 1, lz)
+    sign(f, lx, GROUND + 1, lz + 2, 0, ["監視所の灯", "", "右クリックで", "灯を守る"])
+    for (x, z) in LAMP_SPAWNS:
+        pad(f, x, z)
+
+
+def bat_den(f):
+    """つらら蝙蝠の巣：道の南の、氷の木の洞（青い氷と、鏡のかけらの山）。蝙蝠の出る所の雪は払う"""
+    dx, dz = BAT_DEN
+    pad(f, dx, dz, 2)
+    y = GROUND + 1
+    for (x, z, h) in ((dx - 2, dz - 1, 4), (dx - 2, dz, 5), (dx - 2, dz + 1, 4), (dx - 1, dz + 2, 4), (dx, dz + 2, 5),
+                      (dx + 1, dz + 2, 4), (dx + 2, dz + 1, 3)):
+        for k in range(h):
+            f.put(x, y + k, z, block("packed_ice" if k < h - 1 else "blue_ice"))
+    for (x, z) in ((dx - 1, dz + 1), (dx + 1, dz + 1)):
+        f.put(x, y, z, block("light_blue_stained_glass"))
+    f.put(dx, y + 4, dz + 1, block("light", level=9, waterlogged=False))
+    f.route["den"] = (dx, y, dz)
+    for (x, z) in BAT_SPOTS:
+        sy = f.top(x, z) + 1
+        if f.name_at(x, sy, z) == "snow":
+            f.put(x, sy, z, None)
+        f.reserved[x, z] = True
+
+
+def deep_chest(f):
+    """西の林の奥の宝箱を、奥の宝箱の中身に（撤退か前進か）。そばに灯（遠くから分かる）"""
+    for i, (p, g) in enumerate(f.chests):
+        if tuple(p) == DEEP_CHEST:
+            f.chest_loot[i] = DEEP_LOOT
+            x, y, z = p
+            for (lx, lz) in ((x - 2, z), (x + 2, z)):
+                ly = f.top(lx, lz) + 1
+                f.put(lx, ly, lz, block("calcite"))
+                f.put(lx, ly + 1, lz, lantern())
+                f.reserved[lx, lz] = True
+            return
+    raise SystemExit("西の林の奥の宝箱が見つかりません")
+
+
+def route_features(f):
+    """7階の道中（11月30日）：監視所のたき火・鏡の番人の碑・滝守りの隠れ間・監視所の灯・つらら蝙蝠の巣・奥の宝箱"""
+    station_fire(f)
+    keeper_tablet(f)
+    falls_room(f)
+    station_lamp(f)
+    bat_den(f)
+    deep_chest(f)
+
+
+def route_json(f):
+    """11月30日：道中の定義（floors/floor7.json の route。tower/FloorRoute.java）【提案】"""
+    fx, fy, fz = f.route["fire"]
+    dx, dy, dz = f.route["den"]
+    ax, ay, az = f.route["lamp"]
+    return {
+        "rest_spots": [{"id": "station_fire", "name": "監視所のたき火", "pos": [fx, fy, fz], "radius": 5.0}],
+        "tablets": [
+            {"pos": list(f.route["tablet"]), "title": "鏡の番人の碑", "text": KEEPER_TEXT},
+            {"pos": list(f.route["notes"]), "title": "滝守りの覚え書き", "text": FALLS_TEXT},
+        ],
+        "chases": [{
+            "id": "mirror_bat", "name": "鏡のかけらを抱えたつらら蝙蝠", "enemy": "amemaru:icicle_bat",
+            "variant": "amemaru:icicle_bat_carrier", "spots": [[x, f.top(x, z) + 1, z] for (x, z) in BAT_SPOTS],
+            "den": [dx, dy, dz], "activation": 44, "notice": 12, "respawn_seconds": 240, "exp": 140,
+            "items": [{"item": "amemaru:icicle_wing", "count": 2}, {"item": "amemaru:mirror_ice", "count": 2},
+                      {"item": "amemaru:prism_shard", "count": 1}],
+            "escaped": "%sは、氷の木の洞の巣へ逃げこんだ……",
+            "caught": "%sに追いついた！ 抱えていた鏡のかけらが、雪の上で虹色に光った",
+        }],
+        "defenses": [{
+            "id": "station_lamp", "name": "監視所の灯の守り", "altar": [ax, ay, az], "radius": 26, "reach": 7, "seconds": 60,
+            "hp": 100, "wear": 2.5, "cooldown_seconds": 30,
+            "waves": [{"at": 0, "enemy": "amemaru:ice_stag", "count": 2},
+                      {"at": 10, "enemy": "amemaru:icicle_bat", "count": 1},
+                      {"at": 20, "enemy": "amemaru:mimic", "count": 1},
+                      {"at": 30, "enemy": "amemaru:ice_stag", "count": 2},
+                      {"at": 40, "enemy": "amemaru:blizzard_spirit", "count": 1},
+                      {"at": 45, "enemy": "amemaru:icicle_bat", "count": 2}],
+            "spawns": [[x, f.top(x, z) + 1, z] for (x, z) in LAMP_SPAWNS],
+            "exp": 210,
+            "items": [{"item": "amemaru:ice_antler", "count": 2}, {"item": "amemaru:icicle_wing", "count": 2},
+                      {"item": "amemaru:mirror_ice", "count": 2}],
+            "offering": "amemaru:knot_cord",
+            "start": "灯を守れ！ %s秒、灯のそばに敵を寄せつけるな",
+            "done": "%sを守りきった！ 灯の光が、監視所の跡の雪を照らした",
+            "failed": "%sの灯が、吹雪に消されてしまった……",
+        }],
+    }
+
+
 # ================================================================ 階の定義
 
 def spawn_zones(f):
     def zone(id_, enemy, cx, cz, radius, max_, respawn, group, activation=44, air=0):
         y = f.top(cx, cz) + 1 + air
-        return {"id": id_, "enemy": "amemaru:" + enemy, "center": [cx, y, cz], "radius": radius, "max": max_,
-                "respawn_seconds": respawn, "group": list(group), "activation": activation}
+        z = {"id": id_, "enemy": "amemaru:" + enemy, "center": [cx, y, cz], "radius": radius, "max": max_,
+             "respawn_seconds": respawn, "group": list(group), "activation": activation}
+        daily = DAILY.get(id_)
+        if daily:
+            # 11月30日：日替わり（書いていない項目は、もとのまま。湧く数の上限は増やさない）
+            days = []
+            for d in daily:
+                e = {}
+                if "center" in d:
+                    e["center"] = [d["center"][0], f.top(*d["center"]) + 1 + air, d["center"][1]]
+                for k in ("group", "max", "radius", "respawn_seconds"):
+                    if k in d:
+                        e[k] = d[k]
+                days.append(e)
+            z["daily"] = days
+        return z
     return [zone(*z) for z in SPAWNS]
 
 
 def keep_spawns_clear(f):
-    """湧く所のまん中のまわり（7×7）には、木を植えない"""
-    for z in SPAWNS:
-        cx, cz = z[2], z[3]
+    """湧く所のまん中のまわり（7×7）には、木を植えない（11月30日：日替わりのまん中も）"""
+    centers = [(z[2], z[3]) for z in SPAWNS]
+    for days in DAILY.values():
+        centers += [d["center"] for d in days if "center" in d]
+    for (cx, cz) in centers:
         f.reserved[max(0, cx - 3):cx + 4, max(0, cz - 3):cz + 4] = True
+
+
+# 11月30日：日替わり（進行日ごとに、3通りから選ぶ。1つ目はもとのまま）【補完】
+DAILY = {
+    "grove_stags": [{}, {"center": (290, 584)}, {"center": (364, 622), "group": [3, 3]}],
+    "west_road_stags": [{}, {"center": (252, 458)}, {"center": (300, 432), "group": [2, 2]}],
+    "east_road_stags": [{}, {"center": (420, 458)}, {"center": (372, 432), "group": [3, 3]}],
+    "west_mimics": [{}, {"center": (214, 342)}, {"center": (186, 370), "group": [2, 2]}],
+    "station_mimics": [{}, {"center": (318, 226)}, {"center": (354, 226), "group": [2, 2]}],
+    "north_bats": [{}, {"center": (402, 252)}, {"center": (360, 212), "group": [3, 3]}],
+}
 
 
 SPAWNS = [
@@ -911,7 +1169,9 @@ def floor_json(f):
                            "合言葉は、互いにしか分からない言葉にすること。名前は、侵食に最初に奪われる。"},
         "spawns": spawn_zones(f),
         "guardians": f.guardians,
-        "chests": [dict({"pos": list(p), "loot": CHEST_LOOT}, **({"guardian": g} if g else {})) for p, g in f.chests],
+        "chests": [dict({"pos": list(p), "loot": f.chest_loot.get(i, CHEST_LOOT)}, **({"guardian": g} if g else {}),
+                        **({"choice": f.chest_choice[i]} if i in f.chest_choice else {}))
+                   for i, (p, g) in enumerate(f.chests)],
         # 氷の森（青白い霧）。空はオーロラ、雪が降る
         "environment": {"fog": [30, 170], "fog_color": "#BFD3EA", "sky": "aurora", "weather": "snow"},
         "waypoints": f.waypoints,
@@ -919,7 +1179,10 @@ def floor_json(f):
         "seal_requires": "lights+guardians+passphrase",
         "light_mazes": f.mazes,
         "passphrase": {"area": f.passphrase_area, "seconds": 20},
+        # 11月30日：湖のほとりのプリズム（ボス戦。enemy/boss/Reflecta.java）
+        "boss_marks": {"prisms": [list(p) for p in f.prisms]},
         "story_zones": f.story_zones,
+        "route": route_json(f),
     }
 
 
@@ -983,6 +1246,7 @@ def build():
     lake(f)
     scatter_chests(f)
     waypoints(f)
+    route_features(f)
     keep_spawns_clear(f)
     f.tree_count = trees(f)
     finalize(f)
