@@ -67,13 +67,13 @@ public final class GuildGameTests {
     /**
      * 定義：称号65（Phase 7 その3のカジノの景品の称号2つを含む）・古代記録47（塔の中43・記憶魚4。11月30日に1階の道標の石板・二と
      * 草原の祈り手の覚え書きで36、2階の森番の石板と森番の覚え書きで38、5階の守り手の石板と見張り番の覚え書きで45、6階の村長の掲示板と
-     * 猟師の覚え書きで47、7階の鏡の番人の碑と滝守りの覚え書きで49、8階の鳴り石の碑と舟守りの覚え書きで51）・クエスト28が、問題なく読める。ノアとエルネストがいて、親密度と現れる日がある。会話も読める。
+     * 猟師の覚え書きで47、7階の鏡の番人の碑と滝守りの覚え書きで49、8階の鳴り石の碑と舟守りの覚え書きで51、9階の近衛の碑と近衛長の覚え書きで53）・クエスト28が、問題なく読める。ノアとエルネストがいて、親密度と現れる日がある。会話も読める。
      */
     @GameTest(template = EMPTY)
     public static void guildDefinitionsLoad(GameTestHelper helper) {
         check(helper, TitleDefs.loader().errors().isEmpty() && TitleDefs.all().size() == 65,
                 "称号の定義が読めません（" + TitleDefs.all().size() + "）：" + TitleDefs.loader().errors());
-        check(helper, RecordDefs.loader().errors().isEmpty() && RecordDefs.all().size() == 51,
+        check(helper, RecordDefs.loader().errors().isEmpty() && RecordDefs.all().size() == 53,
                 "古代記録の定義が読めません（" + RecordDefs.all().size() + "）：" + RecordDefs.loader().errors());
         // 11月25日：6階の「記憶を取り戻す」クエスト3つ（バルド・ジゼル・ペトラ）で33
         check(helper, QuestDefs.loader().errors().isEmpty() && QuestDefs.all().size() == 34,
@@ -225,9 +225,10 @@ public final class GuildGameTests {
             int[] total = book.getIntArray("total");
             int[] found = book.getIntArray("found");
             // 塔の43の記録と、塔の外（階 0）の記憶魚の4つの記憶（Phase 7 その2）。11月30日：1階は3つ・2階は3つ・3階は3つ・4階は4つ・5階は3つ・
-            // 6階は3つ・7階は3つ・8階は3つ
-            check(helper, book.getList("entries", Tag.TAG_COMPOUND).size() == 51 && total[0] == 4 && total[1] == 3 && found[1] == 1
+            // 6階は3つ・7階は3つ・8階は3つ・9階は3つ
+            check(helper, book.getList("entries", Tag.TAG_COMPOUND).size() == 53 && total[0] == 4 && total[1] == 3 && found[1] == 1
                     && total[2] == 3 && total[3] == 3 && total[4] == 4 && total[5] == 3 && total[6] == 3 && total[7] == 3 && total[8] == 3
+                    && total[9] == 3
                     && total[15] == 8 && total[20] == 0,
                     "記録帳の中身（数）が違います");
             boolean read = false;

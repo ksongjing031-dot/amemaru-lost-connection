@@ -1,5 +1,5 @@
 {
-  "_comment": "綴じ手（9階の名のある魔物。王家の書庫の奥の書庫の宝箱の守り手）。書架霊の長。胸の前に開いた大きな本。頁の嵐に当たった人を、頁で綴じて bind_seconds 秒動けなくする。薄れが長い（fade_seconds）。数値は【補完】",
+  "_comment": "綴じ手（9階の名のある魔物。王家の書庫の奥の書庫の宝箱の守り手）。書架霊の長。胸の前に開いた大きな本。頁の嵐に当たった人を、頁で綴じて bind_seconds 秒動けなくする。薄れが長い（fade_seconds）。11月30日：戦いが始まると thread_count 枚の綴じられた頁（shelf_wraith_page）を呼び、綴じ糸でつなぐ。thread_range の中の頁は硬く（page_taken）、つながった頁がいる間は綴じ手も硬い（thread_ward）。綴じ糸がすべて切れると unbound_seconds 秒ほどけて、unbound_taken 倍受ける（ボスの盾の誓いの予習）。頁がみな倒れたら rebind_seconds 秒あとにまた呼ぶ。数値は【補完】",
   "name": "綴じ手",
   "model": "amemaru:shelf_wraith",
   "floor": 9,
@@ -36,7 +36,15 @@
     "pierce": 0.5,
     "fade_seconds": 12.0,
     "bind_seconds": 2.0,
-    "scale": 1.5
+    "scale": 1.5,
+    "thread_count": 2,
+    "thread_range": 14.0,
+    "thread_ward": 0.4,
+    "page_taken": 0.25,
+    "unbound_seconds": 6.0,
+    "unbound_taken": 1.5,
+    "rebind_seconds": 25.0,
+    "regroup_seconds": 5.0
   },
   "drops": {
     "loot_table": "amemaru:entities/shelf_wraith",

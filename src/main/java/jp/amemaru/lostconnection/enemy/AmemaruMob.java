@@ -1028,6 +1028,13 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
     public void onSkillHit(String skill, ServerPlayer player) {
     }
 
+    /**
+     * プレイヤーのスキルが当たった（効き目をかけたあと。11月30日：9階の近衛長の部下は、アーチャーの縫い止め・ローグの足払いで
+     * 誓いの鎖から外れる【提案】。ふつうは何もしない）。{@code skill} はスキルの名前（{@code amemaru:archer/pinning_arrow} など）。
+     */
+    public void onPlayerSkill(net.minecraft.resources.ResourceLocation skill, ServerPlayer caster) {
+    }
+
     /** 「攻撃」のほかに使う技のアニメーションの名前（{@code skill_charge} など）。 */
     protected String[] actionNames() {
         return new String[0];

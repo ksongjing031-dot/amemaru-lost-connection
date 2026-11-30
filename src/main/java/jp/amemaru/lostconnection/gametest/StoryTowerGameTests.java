@@ -87,7 +87,8 @@ public final class StoryTowerGameTests {
         // 11月25日：8階に入る・沈んだ峡谷・入江・湖底の祠・氷上の釣り人・石板・最後の歌い手・音が戻る・初撃破で42
         // 11月28日：9階に入る・城下町の跡・凍った兵士の隊列・大広間・王家の書庫・肖像の回廊・女王の書斎・近衛の回廊・女王の名・
         // 女王の書簡3通・王家の系譜・初撃破で56
-        check(helper, StoryEventManager.all().size() == 56, "ストーリーイベントの数が56ではありません：" + StoryEventManager.all().size());
+        // 11月30日（9階の道中）：女王の抜け道の、近衛長の控えの間で57
+        check(helper, StoryEventManager.all().size() == 57, "ストーリーイベントの数が57ではありません：" + StoryEventManager.all().size());
         for (DialogueDef dialogue : DialogueDefs.all().values()) {
             check(helper, NpcDefs.get(dialogue.npc()) != null, "会話 " + dialogue.id() + " のNPC " + dialogue.npc() + " の定義がありません");
         }

@@ -1,0 +1,37 @@
+{
+  "_comment": "11月30日：女王の抜け道の、近衛長の控えの間（隠し部屋。本人だけ。一人一度）【提案】",
+  "title": "近衛長の控えの間",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 9,
+    "zone": "passage"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/castle_passage_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "書棚の奥の、細い段の下。青い旗の下に、使いこまれた腰かけがひとつ残っている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "女王が庭へ出るとき、近衛長はここで戸の前に立っていたらしい。南の戸の内がわに、留め金がある。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/castle_passage_seen"
+      ]
+    }
+  ]
+}
