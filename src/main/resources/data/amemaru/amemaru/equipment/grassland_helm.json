@@ -1,0 +1,23 @@
+{
+  "slot": "head",
+  "generation": 1,
+  "series": "草原シリーズ（重鎧）",
+  "rarity": "common",
+  "required_level": 3,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 1,
+    "hp": 7
+  },
+  "durability": 190,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:moss_iron",
+      "count": 1
+    }
+  ],
+  "description": "苔鉄を打ち出した、つばの広い鍋のような兜。両わきに、ツノモフの柔らかな角を模した小さな飾りがつく。"
+}

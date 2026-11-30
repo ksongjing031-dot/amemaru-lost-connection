@@ -1,0 +1,27 @@
+{
+  "slot": "chest",
+  "generation": 1,
+  "series": "草原シリーズ（重鎧）",
+  "rarity": "common",
+  "required_level": 3,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 2,
+    "hp": 11
+  },
+  "durability": 220,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:tsunomofu_fluff",
+      "count": 1
+    },
+    {
+      "item": "amemaru:moss_iron",
+      "count": 1
+    }
+  ],
+  "description": "ツノモフの毛を詰めて菱目に縫った綿入れに、苔鉄の胸板を当てた鎧。腰に、草の色の垂れ布。"
+}

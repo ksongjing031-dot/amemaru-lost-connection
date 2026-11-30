@@ -3927,5 +3927,17 @@
   "item.amemaru.everlit_wick.effect": "寒さ（凍え・凍結）と、遅くなる効果の時間 −30%",
   "item.amemaru.glutton_stone": "大食らいの胃石",
   "item.amemaru.glutton_stone.desc": "大食らいの腹の底に沈んでいた、白く丸い石。食べた記憶を、少しずつ力に変えてきた。打つたびに、ほんの少し傷がふさがる。10階の名のある魔物が落とす。（10階の品）",
-  "item.amemaru.glutton_stone.effect": "攻撃が当たると15%の確率で、与えたダメージの5%だけHPが回復する"
+  "item.amemaru.glutton_stone.effect": "攻撃が当たると15%の確率で、与えたダメージの5%だけHPが回復する",
+  "item.amemaru.grassland_helm": "草原の鍋兜",
+  "item.amemaru.grassland_cuirass": "草原の綿入れ鎧",
+  "item.amemaru.grassland_greaves": "草原の脚当て",
+  "item.amemaru.grassland_sabatons": "草原の鉄靴",
+  "item.amemaru.grassland_hat": "草原の旅帽",
+  "item.amemaru.grassland_robe": "草原の旅衣",
+  "item.amemaru.grassland_skirt": "草原の長裾",
+  "item.amemaru.grassland_slippers": "草原の布靴",
+  "item.amemaru.grassland_cap": "草原の耳当て帽",
+  "item.amemaru.grassland_vest": "草原の革胴着",
+  "item.amemaru.grassland_leggings": "草原の革脚絆",
+  "item.amemaru.grassland_shoes": "草原の巻き革靴"
 }

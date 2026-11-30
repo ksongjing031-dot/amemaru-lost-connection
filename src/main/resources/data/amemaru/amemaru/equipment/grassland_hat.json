@@ -1,0 +1,25 @@
+{
+  "slot": "head",
+  "generation": 1,
+  "series": "草原シリーズ（法衣）",
+  "rarity": "common",
+  "required_level": 3,
+  "jobs": [
+    "amemaru:wizard",
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 1,
+    "mp": 9,
+    "magic": 1
+  },
+  "durability": 160,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:tsunomofu_fluff",
+      "count": 1
+    }
+  ],
+  "description": "草原の長い草を編んだ、つばの広い旅帽。草の色のリボンに、ツノモフの毛の玉がひとつ。"
+}
