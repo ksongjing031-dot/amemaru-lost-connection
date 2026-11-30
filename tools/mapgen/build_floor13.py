@@ -1011,7 +1011,7 @@ def route_json(f):
         ],
         "chases": [{
             "id": "copy_ghost", "name": "記録の写しを抱えたログゴースト", "enemy": "amemaru:log_ghost",
-            "variant": "amemaru:log_ghost_carrier", "spots": [[300, G + 1, 700], [250, G + 1, 650], [290, G + 1, 764]],
+            "variant": "amemaru:log_ghost_carrier", "spots": [[300, G + 1, 700], [262, G + 1, 646], [290, G + 1, 764]],
             "den": [236, G + 1, 764], "activation": 40, "notice": 12, "respawn_seconds": 240, "exp": 240,
             "items": [{"item": "amemaru:research_paper", "count": 3}, {"item": "amemaru:archive_core_shard", "count": 1}],
             "escaped": "%sは、控え室の暗がりへ溶けて消えた……",

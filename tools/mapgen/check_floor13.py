@@ -125,6 +125,12 @@ def main():
         if got != want:
             problems.append(("届かない" if want else "届いてしまう") + "：" + label + " " + str(pos))
 
+    def expect_exact(seen, label, pos):
+        """その場所そのものに立てて、入口から届く（できごとの出る所。自動テストの「できごとの所に立てる」と同じ）。"""
+        x, y, z = (int(math.floor(c)) for c in pos)
+        if not seen[x, y, z]:
+            problems.append("その場所に立てない：" + label + " " + str(pos))
+
     # 1. はじめ
     seen = reach(f, volume(f, data), start)
     for gid, pos in guardians.items():
@@ -146,8 +152,8 @@ def main():
     for sp in route["defenses"][0]["spawns"]:
         expect(seen, "防衛の敵の出る所", sp)
     for sp in route["chases"][0]["spots"]:
-        expect(seen, "追跡のログゴーストの出る所", sp)
-    expect(seen, "追跡の逃げこむ所", route["chases"][0]["den"])
+        expect_exact(seen, "追跡のログゴーストの出る所", sp)
+    expect_exact(seen, "追跡の逃げこむ所", route["chases"][0]["den"])
     for c in data["chests"]:
         expect(seen, "宝箱 " + c["loot"] + " " + c.get("guardian", ""), c["pos"], dy=4)
     expect(seen, "（まだ）大記録庫", arena, want=False)
