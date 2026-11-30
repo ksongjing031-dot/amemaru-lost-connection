@@ -232,6 +232,8 @@ public final class Floor3RouteGameTests {
         rat.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
         rat.setVariant(chase.variant());
         BlockPos den = BlockPos.containing(at.add(16.0, 0.0, 0.0));
+        // 11月30日：逃げる道の区画を読みこんだままにする（隣の区画へ入ると動かなくなり、テストの置き場所しだいで落ちていた）
+        java.util.List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(level, at, Vec3.atCenterOf(den));
         rat.setDen(den, chase.notice());
         level.addFreshEntity(rat);
         double[] start = new double[1];
@@ -243,6 +245,7 @@ public final class Floor3RouteGameTests {
             rat.setEnemyHp(rat.getEnemyMaxHp() * 0.9);
         });
         helper.runAfterDelay(40, () -> {
+            ChunkHold.release(level, held);
             double now = rat.position().distanceTo(Vec3.atCenterOf(den));
             check(helper, rat.isAlive() && now < start[0] - 2.0, "傷ついても、鍵をくわえた水門ネズミが巣穴へ逃げません：" + start[0] + " → " + now);
             rat.discard();

@@ -127,6 +127,12 @@ def main():
         if not near(seen, pos, radius=radius, dy=1 if name.startswith("屋根の道") else 4):
             problems.append("（閉じたまま）行けない：" + name + " " + str(pos))
     solid_v = solid_table(f)[f.v]
+    # 11月30日：2枚からの雪は、足がかかる（ゲームの当たり判定。FloorRealPlayGameTests の「できごとの所に立てません」）
+    foot = np.zeros(len(f.states), dtype=bool)
+    for i, st in enumerate(f.states):
+        if st is not None and st[0] == "snow" and int(dict(st[1]).get("layers", "1")) >= 2:
+            foot[i] = True
+    solid_v = solid_v | foot[f.v]
     stands = []
     for c in route["chases"]:
         stands += [("追跡の出る所 " + c["id"], sp) for sp in c["spots"]] + [("追跡の巣 " + c["id"], c["den"])]

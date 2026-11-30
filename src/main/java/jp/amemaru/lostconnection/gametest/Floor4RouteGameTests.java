@@ -242,6 +242,8 @@ public final class Floor4RouteGameTests {
         beetle.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
         beetle.setVariant(chase.variant());
         BlockPos den = BlockPos.containing(at.add(16.0, 0.0, 0.0));
+        // 11月30日：逃げる道の区画を読みこんだままにする（隣の区画へ入ると動かなくなり、テストの置き場所しだいで落ちていた）
+        java.util.List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(level, at, Vec3.atCenterOf(den));
         beetle.setDen(den, chase.notice());
         level.addFreshEntity(beetle);
         double[] start = new double[1];
@@ -253,6 +255,7 @@ public final class Floor4RouteGameTests {
             beetle.setEnemyHp(beetle.getEnemyMaxHp() * 0.9);
         });
         helper.runAfterDelay(40, () -> {
+            ChunkHold.release(level, held);
             double now = beetle.position().distanceTo(Vec3.atCenterOf(den));
             check(helper, beetle.isAlive() && now < start[0] - 1.5, "傷ついても、結晶甲虫が巣へ逃げません：" + start[0] + " → " + now);
             beetle.discard();

@@ -1559,6 +1559,11 @@ def bird_den(f):
     for (x, z) in ((dx - 2, dz + 1), (dx + 2, dz - 2)):
         f.put(x, f.top(x, z) + 1, z, block("white_wool"))
     f.route["den"] = (dx, y, dz)
+    # 凍て鳥がいる所の雪は1枚に（2枚から足がかかり、立てない。FloorRealPlayGameTests・check_floor6.py）
+    for (x, z) in BIRD_SPOTS + [BIRD_DEN]:
+        sy = f.top(x, z) + 1
+        if f.name_at(x, sy, z) == "snow":
+            f.put(x, sy, z, snow_layer(1))
 
 
 def deep_chest(f):
