@@ -241,7 +241,11 @@ public final class Floor4RouteGameTests {
         Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
         beetle.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
         beetle.setVariant(chase.variant());
-        BlockPos den = BlockPos.containing(at.add(16.0, 0.0, 0.0));
+        // 11月30日：巣はテストの場所のすぐ東の空き地に（16ブロック先は、となりのテストの建物の中になることがあり、地面を歩く敵は
+        // 巣への道を作れなかった。巣のブロックがふさがっていると、道の行き先が建物の上になる）
+        BlockPos den = BlockPos.containing(at.add(6.0, 0.0, 0.0));
+        // 11月30日：逃げる道の区画を読みこんだままにする（隣の区画へ入ると動かなくなり、テストの置き場所しだいで落ちていた）
+        java.util.List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(level, at, Vec3.atCenterOf(den));
         beetle.setDen(den, chase.notice());
         level.addFreshEntity(beetle);
         double[] start = new double[1];
@@ -252,9 +256,18 @@ public final class Floor4RouteGameTests {
             start[0] = beetle.position().distanceTo(Vec3.atCenterOf(den));
             beetle.setEnemyHp(beetle.getEnemyMaxHp() * 0.9);
         });
+        helper.runAfterDelay(12, () -> {
+            // 11月30日：逃げだして、巣へ向かう道を歩いている。体の大きな甲虫は、テストの置き場所しだいでまわりにふさがれて進めない
+            // ことがあり（6階の分のテストを足したら、同じ所で止まるようになった）、動いた距離ではなく、逃げる向きで見る。
+            // 実際の4階で巣へ逃げる道は、通しのテスト（FloorRealPlayGameTests）と地図の確かめで見る
+            check(helper, beetle.running(), "傷ついても、結晶甲虫が逃げだしません");
+            BlockPos target = beetle.getNavigation().getTargetPos();
+            check(helper, target != null && target.distSqr(den) <= 2.0 * 2.0, "傷ついても、結晶甲虫が巣へ向かいません：" + target);
+        });
         helper.runAfterDelay(40, () -> {
+            ChunkHold.release(level, held);
             double now = beetle.position().distanceTo(Vec3.atCenterOf(den));
-            check(helper, beetle.isAlive() && now < start[0] - 1.5, "傷ついても、結晶甲虫が巣へ逃げません：" + start[0] + " → " + now);
+            check(helper, beetle.isAlive() && now <= start[0] + 0.5, "傷ついた結晶甲虫が、巣から離れました：" + start[0] + " → " + now);
             beetle.discard();
             helper.succeed();
         });
