@@ -42,8 +42,9 @@ public class OldWardKnot extends AmemaruMob {
         return "old_ward_knot";
     }
 
-    public void setOwner(OldWard boss, int index) {
-        this.owner = boss.getUUID();
+    /** 持ち主（{@link KnotBearer}：古樹か、苔衣の樹皮兵長。11月30日）と、節の番号。 */
+    public void setOwner(Entity bearer, int index) {
+        this.owner = bearer.getUUID();
         this.index = index;
     }
 
@@ -83,6 +84,21 @@ public class OldWardKnot extends AmemaruMob {
     protected void registerGoals() {
     }
 
+    /** 11月30日：芽吹きの種を、森番の灯を手に右クリックすると焼ける（{@link OldWard#burnSeed}）。 */
+    @Override
+    public net.minecraft.world.InteractionResult mobInteract(net.minecraft.world.entity.player.Player player,
+                                                             net.minecraft.world.InteractionHand hand) {
+        boolean light = player.getItemInHand(hand).getItem() instanceof jp.amemaru.lostconnection.tower.forest.WardenLightItem;
+        if (!seed() || !light) {
+            return super.mobInteract(player, hand);
+        }
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer && level() instanceof ServerLevel level
+                && owner != null && level.getEntity(owner) instanceof OldWard ward) {
+            ward.burnSeed(this, serverPlayer);
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide());
+    }
+
     @Override
     protected boolean usesLeash() {
         return false;
@@ -103,9 +119,9 @@ public class OldWardKnot extends AmemaruMob {
         setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
         if (level() instanceof ServerLevel level) {
             Entity boss = owner == null ? null : level.getEntity(owner);
-            if (!(boss instanceof OldWard ward) || !ward.isAlive()) {
+            if (!(boss instanceof KnotBearer) || !boss.isAlive()) {
                 discard();
-            } else if (seed() && isAlive() && --grow <= 0) {
+            } else if (seed() && isAlive() && boss instanceof OldWard ward && --grow <= 0) {
                 ward.onSeedMatured(this);
                 discard();
             }
@@ -128,12 +144,12 @@ public class OldWardKnot extends AmemaruMob {
     @Override
     public void die(DamageSource source) {
         super.die(source);
-        if (level() instanceof ServerLevel level && owner != null && level.getEntity(owner) instanceof OldWard ward) {
+        if (level() instanceof ServerLevel level && owner != null && level.getEntity(owner) instanceof KnotBearer bearer) {
             level.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 0.4, getZ(), 16, 0.3, 0.3, 0.3, 0.08);
-            if (seed()) {
+            if (seed() && bearer instanceof OldWard ward) {
                 ward.onSeedDestroyed(this);
-            } else {
-                ward.onKnotBroken();
+            } else if (!seed()) {
+                bearer.onKnotBroken(this);
             }
         }
     }

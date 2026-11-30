@@ -34,7 +34,7 @@ import java.util.EnumSet;
  * （{@code notice}）より近づくと、巣へ走って逃げ、ときどき息を切らして止まる（追いつける）。巣に着くと消える
  * （{@link jp.amemaru.lostconnection.tower.RouteService}）。巣に着く前に倒すと、おまけ。</p>
  */
-public class KakekibaWolf extends AmemaruMob {
+public class KakekibaWolf extends AmemaruMob implements DenRunner {
     /** 走る時間（tick）と、息を切らして止まる時間。 */
     private static final int RUN_TICKS = 80;
     private static final int REST_TICKS = 30;
@@ -76,12 +76,14 @@ public class KakekibaWolf extends AmemaruMob {
     // ---------------------------------------------------------------- 11月30日：追跡のできごと
 
     /** 追跡のできごとの狼にする（{@code den}：逃げこむ巣。世界の位置）。 */
+    @Override
     public void setDen(@Nullable BlockPos den, double notice) {
         this.den = den;
         this.notice = notice;
         fleeClock = 0;
     }
 
+    @Override
     @Nullable
     public BlockPos den() {
         return den;
@@ -131,6 +133,7 @@ public class KakekibaWolf extends AmemaruMob {
     }
 
     /** 自動テスト：今、走って逃げているか（息を切らしていないか）。 */
+    @Override
     public boolean running() {
         return den != null && fleeClock > 0 && fleeClock <= RUN_TICKS;
     }

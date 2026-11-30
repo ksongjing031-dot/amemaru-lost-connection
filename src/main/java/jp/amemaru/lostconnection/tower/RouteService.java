@@ -3,6 +3,7 @@ package jp.amemaru.lostconnection.tower;
 import jp.amemaru.lostconnection.AmemaruMod;
 import jp.amemaru.lostconnection.enemy.AmemaruMob;
 import jp.amemaru.lostconnection.enemy.KakekibaWolf;
+import jp.amemaru.lostconnection.enemy.RescueKid;
 import jp.amemaru.lostconnection.enemy.Tsunomofu;
 import jp.amemaru.lostconnection.network.ModNetwork;
 import jp.amemaru.lostconnection.network.s2c.StoryTextS2C;
@@ -68,6 +69,8 @@ public final class RouteService {
     private static final Set<UUID> RESTING = new HashSet<>();
     /** 草むらに身をひそめている人と、その階の倍率。 */
     private static final Map<UUID, Double> HIDING = new HashMap<>();
+    /** 11月30日（2階「獣道」）：霧が特に濃い所にいる人（入ったときに一度だけ、灯のことを知らせる）。 */
+    private static final Set<UUID> IN_THICK_FOG = new HashSet<>();
     /** 2つ目からの石板を読んだ人（ログインの間だけ覚える。近づいたときに一度だけ出す）。 */
     private static final Map<UUID, Set<String>> TABLET_SEEN = new HashMap<>();
     /** できごとの様子（「階:名前」）。 */
@@ -92,6 +95,7 @@ public final class RouteService {
     public static void tick(ServerLevel tower, Map<Integer, List<ServerPlayer>> byFloor, long now) {
         Set<UUID> resting = new HashSet<>();
         Map<UUID, Double> hiding = new HashMap<>();
+        Set<UUID> fog = new HashSet<>();
         int day = ProgressionData.currentDay(tower.getServer());
         for (Map.Entry<Integer, List<ServerPlayer>> entry : byFloor.entrySet()) {
             FloorDef def = FloorDefs.byNumber(entry.getKey());
@@ -116,6 +120,15 @@ public final class RouteService {
                     }
                 }
                 readNearTablets(player, def, route);
+                if (inThickFog(def, player.position())) {
+                    fog.add(player.getUUID());
+                    if (!IN_THICK_FOG.contains(player.getUUID())) {
+                        player.displayClientMessage(Component.translatable(def.features().environment() != null
+                                && def.features().environment().lanternClears()
+                                ? "message.amemaru.route.thick_fog_lantern" : "message.amemaru.route.thick_fog")
+                                .withStyle(ChatFormatting.GRAY), true);
+                    }
+                }
             }
             for (FloorRoute.Rescue rescue : route.rescues()) {
                 tickRescue(tower, def, rescue, entry.getValue(), day, now);
@@ -128,6 +141,22 @@ public final class RouteService {
         RESTING.addAll(resting);
         HIDING.clear();
         HIDING.putAll(hiding);
+        IN_THICK_FOG.clear();
+        IN_THICK_FOG.addAll(fog);
+    }
+
+    /** 霧が特に濃い所（階の定義の {@code environment.thick_fog}）の中か。 */
+    public static boolean inThickFog(FloorDef def, Vec3 pos) {
+        if (def.features().environment() == null) {
+            return false;
+        }
+        Vec3 local = pos.subtract(def.originVec());
+        for (FloorFeatures.FogZone zone : def.features().environment().thickFog()) {
+            if (zone.box().contains(local)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // ================================================================ 休み処
@@ -255,6 +284,7 @@ public final class RouteService {
     public static void onServerStopped(ServerStoppedEvent event) {
         RESTING.clear();
         HIDING.clear();
+        IN_THICK_FOG.clear();
         TABLET_SEEN.clear();
         EVENTS.clear();
     }
@@ -269,7 +299,8 @@ public final class RouteService {
                                    long now) {
         EventState state = EVENTS.computeIfAbsent(key(def, rescue.id()), k -> new EventState());
         Entity entity = state.entity == null ? null : level.getEntity(state.entity);
-        Tsunomofu kid = entity instanceof Tsunomofu t && t.isAlive() ? t : null;
+        // 11月30日：救助の子（1階のツノモフの子・2階の子ギツネ。RescueKid）
+        AmemaruMob kid = entity instanceof AmemaruMob t && t instanceof RescueKid && t.isAlive() ? t : null;
         if (state.day != day) {
             // 日が変わった：今日の場所に出し直す
             if (kid != null && state.leader == null) {
@@ -289,7 +320,7 @@ public final class RouteService {
             if (!anyNear(players, Vec3.atBottomCenterOf(spot), rescue.activation()) || !level.hasChunkAt(spot)) {
                 return;
             }
-            Tsunomofu spawned = spawnKid(level, rescue, spot);
+            AmemaruMob spawned = spawnKid(level, rescue, spot);
             state.entity = spawned == null ? null : spawned.getUUID();
             return;
         }
@@ -297,7 +328,7 @@ public final class RouteService {
         if (state.leader != null && (leader == null || leader.level() != level || !leader.isAlive() || leader.isSpectator()
                 || leader.distanceTo(kid) > LOSE_DISTANCE)) {
             // はぐれた：その場で待つ（もう一度右クリックすれば、またついてくる）
-            kid.setLeader(null);
+            ((RescueKid) kid).setLeader(null);
             state.leader = null;
             if (leader != null) {
                 leader.displayClientMessage(Component.translatable("message.amemaru.route.kid_lost", rescue.name()).withStyle(ChatFormatting.GRAY),
@@ -319,10 +350,10 @@ public final class RouteService {
     }
 
     @Nullable
-    private static Tsunomofu spawnKid(ServerLevel level, FloorRoute.Rescue rescue, BlockPos spot) {
+    private static AmemaruMob spawnKid(ServerLevel level, FloorRoute.Rescue rescue, BlockPos spot) {
         EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(rescue.enemy());
         Entity entity = type == null ? null : type.create(level);
-        if (!(entity instanceof Tsunomofu kid)) {
+        if (!(entity instanceof AmemaruMob kid) || !(entity instanceof RescueKid)) {
             if (entity != null) {
                 entity.discard();
             }
@@ -337,8 +368,11 @@ public final class RouteService {
         return kid;
     }
 
-    /** 子を右クリックした：その人についていく（{@link Tsunomofu#mobInteract}）。 */
-    public static void onKidInteract(ServerPlayer player, Tsunomofu kid) {
+    /** 子を右クリックした：その人についていく（{@link Tsunomofu#mobInteract}・子ギツネ）。 */
+    public static void onKidInteract(ServerPlayer player, AmemaruMob kid) {
+        if (!(kid instanceof RescueKid rescueKid)) {
+            return;
+        }
         for (Map.Entry<String, EventState> entry : EVENTS.entrySet()) {
             EventState state = entry.getValue();
             if (!kid.getUUID().equals(state.entity)) {
@@ -346,14 +380,15 @@ public final class RouteService {
             }
             FloorRoute.Rescue rescue = rescueOf(entry.getKey());
             state.leader = player.getUUID();
-            kid.setLeader(player.getUUID());
+            rescueKid.setLeader(player.getUUID());
             kid.playAction("skill_alert");
-            player.level().playSound(null, kid.getX(), kid.getY(), kid.getZ(), SoundEvents.GOAT_AMBIENT, SoundSource.NEUTRAL, 1.0F, 1.8F);
+            player.level().playSound(null, kid.getX(), kid.getY(), kid.getZ(), kidSound(kid), SoundSource.NEUTRAL, 1.0F, 1.8F);
             if (player.level() instanceof ServerLevel level) {
                 level.sendParticles(ParticleTypes.HEART, kid.getX(), kid.getY() + kid.getBbHeight() + 0.3, kid.getZ(), 3, 0.3, 0.2, 0.3, 0.0);
             }
             String name = rescue == null ? "" : rescue.name();
-            player.displayClientMessage(Component.translatable("message.amemaru.route.kid_follow", name).withStyle(ChatFormatting.GOLD), true);
+            player.displayClientMessage(chaseText(rescue == null ? "" : rescue.follow(), "message.amemaru.route.kid_follow", name)
+                    .withStyle(ChatFormatting.GOLD), true);
             if (rescue != null && !rescue.hint().isEmpty()) {
                 player.sendSystemMessage(Component.translatable("message.amemaru.route.kid_hint", name, rescue.hint())
                         .withStyle(ChatFormatting.YELLOW));
@@ -361,7 +396,7 @@ public final class RouteService {
             return;
         }
         // 管理者が出した子など、できごとの子でなければ、その人についていくだけ
-        kid.setLeader(player.getUUID());
+        rescueKid.setLeader(player.getUUID());
     }
 
     @Nullable
@@ -381,7 +416,7 @@ public final class RouteService {
     }
 
     /** 柵に着いた：連れてきた人と、そばの仲間にごほうび（人ごとに1日1回）。子は群れに帰る。 */
-    public static int completeRescue(ServerLevel level, FloorDef def, FloorRoute.Rescue rescue, Tsunomofu kid, @Nullable ServerPlayer leader,
+    public static int completeRescue(ServerLevel level, FloorDef def, FloorRoute.Rescue rescue, AmemaruMob kid, @Nullable ServerPlayer leader,
                                      int day) {
         List<ServerPlayer> receivers = new ArrayList<>();
         if (leader != null) {
@@ -396,7 +431,7 @@ public final class RouteService {
         for (ServerPlayer player : receivers) {
             if (reward(player, def, rescue.id(), day, rescue.exp(), rescue.items())) {
                 rewarded++;
-                player.displayClientMessage(Component.translatable("message.amemaru.route.kid_home", rescue.name())
+                player.displayClientMessage(chaseText(rescue.home(), "message.amemaru.route.kid_home", rescue.name())
                         .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
                 if (!rescue.clue().isEmpty()) {
                     ModNetwork.sendTo(player, new StoryTextS2C(StoryTextS2C.Kind.TIP, "", rescue.clue(), 140));
@@ -407,10 +442,15 @@ public final class RouteService {
             }
         }
         level.sendParticles(ParticleTypes.HEART, kid.getX(), kid.getY() + kid.getBbHeight() + 0.3, kid.getZ(), 8, 0.6, 0.3, 0.6, 0.0);
-        level.playSound(null, kid.getX(), kid.getY(), kid.getZ(), SoundEvents.GOAT_AMBIENT, SoundSource.NEUTRAL, 1.2F, 1.6F);
+        level.playSound(null, kid.getX(), kid.getY(), kid.getZ(), kidSound(kid), SoundSource.NEUTRAL, 1.2F, 1.6F);
         kid.discard();
         AmemaruMod.LOGGER.info("[amemaru] Route event {} completed (rewarded {})", rescue.id(), rewarded);
         return rewarded;
+    }
+
+    /** 子の鳴き声（ツノモフの子・子ギツネ）。 */
+    private static net.minecraft.sounds.SoundEvent kidSound(AmemaruMob kid) {
+        return kid instanceof Tsunomofu ? SoundEvents.GOAT_AMBIENT : SoundEvents.FOX_AMBIENT;
     }
 
     // ================================================================ 追跡のできごと
@@ -418,7 +458,8 @@ public final class RouteService {
     private static void tickChase(ServerLevel level, FloorDef def, FloorRoute.Chase chase, List<ServerPlayer> players, int day, long now) {
         EventState state = EVENTS.computeIfAbsent(key(def, chase.id()), k -> new EventState());
         Entity entity = state.entity == null ? null : level.getEntity(state.entity);
-        KakekibaWolf wolf = entity instanceof KakekibaWolf w && w.isAlive() ? w : null;
+        // 11月30日：巣へ逃げる敵（1階の光を帯びた狼・2階の灯を運ぶ迷い灯。DenRunner）
+        AmemaruMob wolf = entity instanceof AmemaruMob w && w instanceof jp.amemaru.lostconnection.enemy.DenRunner && w.isAlive() ? w : null;
         if (state.day != day) {
             if (wolf != null) {
                 wolf.discard();
@@ -436,7 +477,7 @@ public final class RouteService {
             if (!anyNear(players, Vec3.atBottomCenterOf(spot), chase.activation()) || !level.hasChunkAt(spot)) {
                 return;
             }
-            KakekibaWolf spawned = spawnWolf(level, def, chase, spot);
+            AmemaruMob spawned = spawnWolf(level, def, chase, spot);
             state.entity = spawned == null ? null : spawned.getUUID();
             return;
         }
@@ -444,10 +485,11 @@ public final class RouteService {
         if (wolf.position().distanceToSqr(Vec3.atBottomCenterOf(den)) <= 2.5 * 2.5) {
             // 巣に逃げこんだ
             level.sendParticles(ParticleTypes.END_ROD, wolf.getX(), wolf.getY() + 0.6, wolf.getZ(), 20, 0.5, 0.5, 0.5, 0.05);
-            level.playSound(null, wolf.getX(), wolf.getY(), wolf.getZ(), SoundEvents.WOLF_HOWL, SoundSource.HOSTILE, 1.0F, 1.5F);
+            level.playSound(null, wolf.getX(), wolf.getY(), wolf.getZ(), wolf instanceof KakekibaWolf ? SoundEvents.WOLF_HOWL
+                    : SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 1.0F, 1.5F);
             for (ServerPlayer player : level.players()) {
                 if (player.distanceTo(wolf) <= 40.0) {
-                    player.displayClientMessage(Component.translatable("message.amemaru.route.wolf_escaped", chase.name())
+                    player.displayClientMessage(chaseText(chase.escaped(), "message.amemaru.route.wolf_escaped", chase.name())
                             .withStyle(ChatFormatting.GRAY), true);
                 }
             }
@@ -463,27 +505,29 @@ public final class RouteService {
     }
 
     @Nullable
-    private static KakekibaWolf spawnWolf(ServerLevel level, FloorDef def, FloorRoute.Chase chase, BlockPos spot) {
+    private static AmemaruMob spawnWolf(ServerLevel level, FloorDef def, FloorRoute.Chase chase, BlockPos spot) {
         EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(chase.enemy());
         Entity entity = type == null ? null : type.create(level);
-        if (!(entity instanceof KakekibaWolf wolf)) {
+        if (!(entity instanceof AmemaruMob wolf) || !(entity instanceof jp.amemaru.lostconnection.enemy.DenRunner runner)) {
             if (entity != null) {
                 entity.discard();
             }
             return null;
         }
-        wolf.moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, level.random.nextFloat() * 360.0F, 0.0F);
+        // 飛ぶもの（迷い灯）は、少し浮かせて出す
+        double lift = wolf.isNoGravity() ? 1.5 : 0.0;
+        wolf.moveTo(spot.getX() + 0.5, spot.getY() + lift, spot.getZ() + 0.5, level.random.nextFloat() * 360.0F, 0.0F);
         wolf.setHome(spot);
         wolf.setTransient(true);
         wolf.setVariant(chase.variant());
-        wolf.setDen(def.world(chase.den()), chase.notice());
+        runner.setDen(def.world(chase.den()), chase.notice());
         level.addFreshEntity(wolf);
         AmemaruMod.LOGGER.info("[amemaru] Route event {} appeared at {}", chase.id(), spot);
         return wolf;
     }
 
-    /** 光を帯びた狼が、巣に着く前に倒れた（{@link KakekibaWolf#die}）：倒した人と、そばの仲間におまけ。 */
-    public static void onChaseKilled(ServerLevel level, KakekibaWolf wolf, DamageSource source) {
+    /** 巣へ逃げる敵が、巣に着く前に倒れた（{@link KakekibaWolf#die}・迷い灯）：倒した人と、そばの仲間におまけ。 */
+    public static void onChaseKilled(ServerLevel level, AmemaruMob wolf, DamageSource source) {
         FloorDef def = FloorDefs.floorAt(level, wolf.position());
         if (def == null) {
             return;
@@ -501,6 +545,11 @@ public final class RouteService {
         }
     }
 
+    /** できごとのことば：階の定義にあればそれ（{@code %s} に名前）、なければ1階のことば（狼・ツノモフの子）。 */
+    private static net.minecraft.network.chat.MutableComponent chaseText(String text, String fallbackKey, String name) {
+        return text.isEmpty() ? Component.translatable(fallbackKey, name) : Component.literal(text.replace("%s", name));
+    }
+
     /** 追いついた：倒した人と、そばの仲間にごほうび（人ごとに1日1回）。 */
     public static int completeChase(ServerLevel level, FloorDef def, FloorRoute.Chase chase, Vec3 at, @Nullable ServerPlayer killer, int day) {
         List<ServerPlayer> receivers = new ArrayList<>();
@@ -516,7 +565,7 @@ public final class RouteService {
         for (ServerPlayer player : receivers) {
             if (reward(player, def, chase.id(), day, chase.exp(), chase.items())) {
                 rewarded++;
-                player.displayClientMessage(Component.translatable("message.amemaru.route.wolf_caught", chase.name())
+                player.displayClientMessage(chaseText(chase.caught(), "message.amemaru.route.wolf_caught", chase.name())
                         .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
             }
         }
@@ -593,7 +642,7 @@ public final class RouteService {
                 EventState state = EVENTS.computeIfAbsent(key(def, id), k -> new EventState());
                 discard(level, state);
                 state.day = day;
-                Tsunomofu kid = spawnKid(level, rescue, at != null ? at : def.world(FloorRoute.spotFor(rescue, day, def.number())));
+                AmemaruMob kid = spawnKid(level, rescue, at != null ? at : def.world(FloorRoute.spotFor(rescue, day, def.number())));
                 state.entity = kid == null ? null : kid.getUUID();
                 return kid;
             }
@@ -603,7 +652,7 @@ public final class RouteService {
                 EventState state = EVENTS.computeIfAbsent(key(def, id), k -> new EventState());
                 discard(level, state);
                 state.day = day;
-                KakekibaWolf wolf = spawnWolf(level, def, chase, at != null ? at : def.world(FloorRoute.spotFor(chase, day, def.number())));
+                AmemaruMob wolf = spawnWolf(level, def, chase, at != null ? at : def.world(FloorRoute.spotFor(chase, day, def.number())));
                 state.entity = wolf == null ? null : wolf.getUUID();
                 return wolf;
             }

@@ -664,7 +664,7 @@ public final class TowerService {
                 || !(player.level() instanceof ServerLevel level)) {
             return;
         }
-        int total = def.extras().chests().size();
+        int total = openableChests(def);
         FloorDef.ChestDef guarded = def.extras().chests().get(index);
         if (!guarded.guardian().isEmpty() && !data.getStory().has(guardianFlag(floor, guarded.guardian()))) {
             // Phase 8 その1：守り手（名のある魔物）を倒すまでは開かない（開けた印も付けない）
@@ -674,6 +674,13 @@ public final class TowerService {
             player.displayClientMessage(Component.translatable("message.amemaru.chest.guarded", ed == null ? guarded.guardian() : ed.name())
                     .withStyle(ChatFormatting.GRAY), true);
             level.playSound(null, pos, SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 0.8F, 1.0F);
+            return;
+        }
+        FloorDef.ChestDef chosen = chosenInstead(def, data, guarded);
+        if (chosen != null && !data.getStory().chestOpened(floor, index)) {
+            // 11月30日：選ぶ宝箱。同じ組の、ほかの宝箱をもう開けた
+            player.displayClientMessage(Component.translatable("message.amemaru.chest.chosen").withStyle(ChatFormatting.GRAY), true);
+            level.playSound(null, pos, SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 0.8F, 0.8F);
             return;
         }
         if (!data.getStory().openChest(floor, index)) {
@@ -703,6 +710,35 @@ public final class TowerService {
         level.sendParticles(ParticleTypes.WAX_OFF, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 30, 0.4, 0.4, 0.4, 0.05);
         AmemaruMod.LOGGER.info("[amemaru] {} opened ancient chest {} of floor {} ({} knots, {} item(s))", player.getGameProfile().getName(),
                 index, floor, knots, items);
+    }
+
+    /**
+     * 選ぶ宝箱（11月30日）：{@code chest} と同じ組（{@code choice}）の宝箱のうち、その人がもう開けたもの（なければ null）。
+     */
+    @Nullable
+    public static FloorDef.ChestDef chosenInstead(FloorDef def, PlayerData data, FloorDef.ChestDef chest) {
+        if (chest.choice().isEmpty()) {
+            return null;
+        }
+        for (FloorDef.ChestDef other : def.extras().chests()) {
+            if (other.index() != chest.index() && chest.choice().equals(other.choice())
+                    && data.getStory().chestOpened(def.number(), other.index())) {
+                return other;
+            }
+        }
+        return null;
+    }
+
+    /** その階で、ひとりが開けられる宝箱の数（選ぶ宝箱は、組ごとに1つ）。 */
+    public static int openableChests(FloorDef def) {
+        int total = 0;
+        java.util.Set<String> groups = new java.util.HashSet<>();
+        for (FloorDef.ChestDef chest : def.extras().chests()) {
+            if (chest.choice().isEmpty() || groups.add(chest.choice())) {
+                total++;
+            }
+        }
+        return total;
     }
 
     /** 名のある魔物（守り手）を倒した印の名前（Phase 8 その1）。 */

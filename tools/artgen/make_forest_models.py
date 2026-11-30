@@ -615,9 +615,10 @@ def hakage_kitsune_anims():
 
 # 光る節の受け口（Bedrockの座標。ゲームの中の場所は OldWard#knotPosition と同じ：x は同じ、z は向きが逆、y はそのまま）
 KNOT_SOCKETS = [
-    ("socket_front", (-9.0, 30.0, -19.0), "front"),    # 表（顔の下、少し右）
-    ("socket_back", (6.0, 54.0, 15.0), "back"),        # 裏の高い所
-    ("socket_side", (-20.0, 20.0, 4.0), "side"),       # 体の右の低い所
+    ("socket_front", (-9.0, 30.0, -19.0), "front"),    # 表（顔の下、少し右）＝根元の節
+    # 11月30日（2階の改善）：裏の高い所の受け口を、左の大枝の外側へ動かした＝高い枝の節（弓・魔法で遠くから）
+    ("socket_branch", (40.0, 70.0, 0.0), "branch"),
+    ("socket_side", (-20.0, 20.0, 4.0), "side"),       # 体の右の低い所＝根元の節
 ]
 
 
@@ -687,6 +688,9 @@ def build_old_ward():
     for name, (x, y, z), side in KNOT_SOCKETS:
         if side == "side":
             g.cube("trunk", name, (x - 1.5, y - 4, z - 4), (2, 8, 8), "hollow")
+        elif side == "branch":
+            # 左の大枝の外の面（+x）。大枝といっしょに動く
+            g.cube("branch_left", name, (x - 0.5, y - 4, z - 4), (2, 8, 8), "hollow")
         elif side == "back":
             g.cube("upper", name, (x - 4, y - 4, z - 0.5), (8, 8, 2), "hollow")
         else:

@@ -30,6 +30,14 @@ public final class ClientTowerEnv {
     private static long blizzardUntil;
     /** 11月25日：街にロストが及んでいる（6日目から。コネリアに白い雪が降る）。 */
     private static boolean townLost;
+    /** 11月30日（2階「獣道」）：霧が特に濃い所（世界の座標の箱・霧の始まりと終わり）と、灯を持つと霧の奥が見えるか。 */
+    private record Thick(double x0, double y0, double z0, double x1, double y1, double z1, float start, float end) {
+    }
+
+    private static final java.util.List<Thick> THICK = new java.util.ArrayList<>();
+    private static boolean lanternClears;
+    /** 灯を持つと、霧が遠くなる倍率。 */
+    public static final float LANTERN_FOG = 1.6F;
 
     private ClientTowerEnv() {
     }
@@ -44,6 +52,14 @@ public final class ClientTowerEnv {
                 weather = data.getString("weather");
                 silent = data.getBoolean("silent");
                 blizzard = 0.0F;
+                THICK.clear();
+                net.minecraft.nbt.ListTag zones = data.getList("thick", net.minecraft.nbt.Tag.TAG_COMPOUND);
+                for (int i = 0; i < zones.size(); i++) {
+                    CompoundTag z = zones.getCompound(i);
+                    THICK.add(new Thick(z.getDouble("x0"), z.getDouble("y0"), z.getDouble("z0"), z.getDouble("x1"), z.getDouble("y1"),
+                            z.getDouble("z1"), z.getFloat("start"), z.getFloat("end")));
+                }
+                lanternClears = data.getBoolean("lanternClears");
                 if (data.contains("fogEnd")) {
                     fogStart = data.getFloat("fogStart");
                     fogEnd = data.getFloat("fogEnd");
@@ -116,6 +132,25 @@ public final class ClientTowerEnv {
         }
         float near = fogStart;
         float far = fogEnd;
+        // 11月30日（2階）：霧が特に濃い所では、霧が近い（ふちの6ブロックで、なめらかに変わる）
+        net.minecraft.world.phys.Vec3 eye = minecraft.player.getEyePosition();
+        for (Thick zone : THICK) {
+            if (eye.y < zone.y0() || eye.y > zone.y1()) {
+                continue;
+            }
+            double inside = Math.min(Math.min(eye.x - zone.x0(), zone.x1() - eye.x), Math.min(eye.z - zone.z0(), zone.z1() - eye.z));
+            if (inside <= 0.0) {
+                continue;
+            }
+            float w = (float) Math.min(1.0, inside / 6.0);
+            near = near + (zone.start() - near) * w;
+            far = far + (zone.end() - far) * w;
+        }
+        // 灯（手提げランタン・森番の灯）を手に持つと、霧の奥が見える（道中で、ボスの暗い森の「灯」を先に学ぶ）
+        if (lanternClears && holdsLantern(minecraft)) {
+            near *= LANTERN_FOG;
+            far *= LANTERN_FOG;
+        }
         float storm = blizzard();
         if (storm > 0.0F) {
             // 吹雪：見えるのは近くだけ
@@ -133,6 +168,11 @@ public final class ClientTowerEnv {
         event.setNearPlaneDistance(Math.min(near, event.getNearPlaneDistance()));
         event.setFarPlaneDistance(Math.min(far, event.getFarPlaneDistance()));
         event.setCanceled(true);
+    }
+
+    private static boolean holdsLantern(Minecraft minecraft) {
+        return minecraft.player.getMainHandItem().getItem() instanceof jp.amemaru.lostconnection.item.HandLanternItem
+                || minecraft.player.getOffhandItem().getItem() instanceof jp.amemaru.lostconnection.item.HandLanternItem;
     }
 
     @SubscribeEvent

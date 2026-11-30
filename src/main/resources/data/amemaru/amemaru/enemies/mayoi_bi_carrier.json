@@ -1,0 +1,47 @@
+{
+  "_comment": "灯を運ぶ迷い灯（11月30日。ゲーム体験改善の2階「迷い灯を運び手に」【提案】）。迷い灯の見た目を借りる。倒すと森番の灯を落とす（behavior.carrier。持つと霧の奥が見える＝ボスの暗い森の灯の予習）。獣道に湧くほか、追跡のできごと「灯を盗んだ迷い灯」で灯だまりへ逃げる。数値は【補完】。",
+  "name": "灯を運ぶ迷い灯",
+  "model": "amemaru:mayoi_bi",
+  "floor": 2,
+  "level": 12,
+  "lost": false,
+  "bestiary": false,
+  "description": "森番の灯を抱えて霧の中を漂う迷い灯。倒すと、抱えていた灯を落とす。",
+  "stats": {
+    "hp": 630,
+    "attack": 56,
+    "defense": 3,
+    "move_speed": 0.28,
+    "follow_range": 24,
+    "aggro_range": 14
+  },
+  "exp": 28,
+  "skills": {
+    "spark": {
+      "power": 0.8,
+      "windup": 0.5,
+      "cooldown": 2.5,
+      "range": 2.4,
+      "angle": 360
+    }
+  },
+  "behavior": {
+    "lure_distance": 9,
+    "blink_cooldown": 6,
+    "carrier": 1,
+    "scale": 1.25
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/mayoi_bi",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 0.5
+      },
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.3
+      }
+    ]
+  }
+}

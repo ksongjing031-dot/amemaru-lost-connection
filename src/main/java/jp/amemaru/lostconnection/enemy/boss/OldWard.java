@@ -51,9 +51,19 @@ import java.util.UUID;
  * <p>11月25日のご指示「ボスそれぞれの固有のギミックを追加する」【提案】：<b>芽吹きの種</b>。ときどき空き地に光る種をまく
  * （緑の円のあとに根づく。2つ、3人以上なら3つ）。{@code skills.seeds.grow} 秒たつと若木に育ち、1本ごとに古樹の傷が
  * 最大HPの {@code heal}% ふさがり、迷い灯が1つ出る。育つ前に壊す（遠くから撃てる人の出番）。</p>
+ * <p>11月30日（ゲーム体験改善の2階。改善計画 Stage B-7【提案】）：</p>
+ * <ul>
+ *   <li>光る節を「根元」（表と右の低い所。近くで打てる）と「高い枝」（左の大枝の外。弓・魔法で遠くから）に分けた。根元の節を
+ *       2つとも折ると、高い枝の節が根もとへ落ちて {@code knot.drop_seconds} 秒は近くで打てる。砕けずに枝へ戻ったら、
+ *       {@code knot.regrow_roots} 秒で根元の節が生え直す（近くで戦う人も、もう一度ねらえる）</li>
+ *   <li>芽吹きの種は「壊すか、森番の灯で焼くか」：森番の灯を手に種を右クリックすると焼ける。灯は {@code seeds.burn_cost} 秒ぶん
+ *       弱まる（道中の迷い灯が落とす灯を、ここで使うか、暗い森のために残すか）。第2段階からは種が1つ増える</li>
+ *   <li>暗い森では、根の牢と根の割れ目が、灯を持つ人をねらう（灯を誰が持つかを選ぶ）</li>
+ *   <li>根の牢に捕まった人は、仲間がそばでしゃがむとほどける（1階の根の絡みと同じ。清め・時間でもほどける）</li>
+ * </ul>
  * 数値は敵の定義（{@code enemies/old_ward.json}）の技で変えられる。
  */
-public class OldWard extends AmemaruBoss {
+public class OldWard extends AmemaruBoss implements KnotBearer {
     public static final List<String> SKILLS = List.of("sweep", "crack", "cage", "call", "dark", "seeds");
 
     private enum Action { NONE, SWEEP, CRACK, CAGE, CALL, STUNNED, RECOVER, SEEDS }
@@ -78,6 +88,14 @@ public class OldWard extends AmemaruBoss {
     private int fightTicks;
     private final List<UUID> summoned = new ArrayList<>();
     private int regrow;
+    /** 11月30日：光る節の番号（0 根元・表／1 高い枝／2 根元・右） */
+    public static final int KNOT_ROOT_FRONT = 0;
+    public static final int KNOT_BRANCH = 1;
+    public static final int KNOT_ROOT_SIDE = 2;
+    /** 11月30日：高い枝の節が根もとに落ちている残り（tick）・落ちた所へ下りた割合（0〜1）・根元の節が生え直すまで（tick） */
+    private int knotFallen;
+    private float knotDrop;
+    private int rootRegrow;
     private boolean dark;
     private final Set<String> tips = new HashSet<>();
 
@@ -173,6 +191,9 @@ public class OldWard extends AmemaruBoss {
         timer = 0;
         cageSpots.clear();
         regrow = 0;
+        knotFallen = 0;
+        knotDrop = 0.0F;
+        rootRegrow = 0;
         fightTicks = 0;
         stopDark();
         discardKnots();
@@ -208,6 +229,7 @@ public class OldWard extends AmemaruBoss {
         if (regrow > 0 && --regrow == 0) {
             growKnots(level);
         }
+        tickFallenKnot(level);
         switch (action) {
             case NONE -> choose(level);
             case SWEEP -> tickSweep(level);
@@ -263,6 +285,16 @@ public class OldWard extends AmemaruBoss {
             }
             if (d > 6.0 && d <= crack.range() && (far == null || random.nextBoolean())) {
                 far = player;
+            }
+        }
+        // 11月30日：暗い森では、根の割れ目は灯を持つ人をねらう
+        if (dark) {
+            for (ServerPlayer player : players) {
+                double d = player.distanceTo(this);
+                if (LightService.holdsLantern(player) && d > 6.0 && d <= crack.range()) {
+                    far = player;
+                    break;
+                }
             }
         }
         // 芽吹きの種：戦いが始まって少したってから、間をあけて（11月25日）
@@ -444,6 +476,30 @@ public class OldWard extends AmemaruBoss {
                 continue;
             }
             entry.setValue(left);
+            // 11月30日：仲間がそばでしゃがむと、根がほどける（清め・時間でもほどける）
+            ServerPlayer helper = null;
+            for (ServerPlayer other : targets(level)) {
+                if (AmemaruBoss.allyFrees(player, other, skill("cage", 1.0, 1.4, 9.0, 24.0).param("free_range", 2.2))) {
+                    helper = other;
+                    break;
+                }
+            }
+            if (helper != null || !jp.amemaru.lostconnection.combat.AfflictionService.rooted(player)) {
+                if (helper != null) {
+                    player.removeEffect(jp.amemaru.lostconnection.core.registry.ModEffects.ROOTED.get());
+                    jp.amemaru.lostconnection.combat.StatusService.sync(player,
+                            jp.amemaru.lostconnection.network.s2c.StatusFxS2C.Event.CLEANSED);
+                    level.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0, player.getZ(), 10, 0.5, 0.5, 0.5, 0.0);
+                    level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ROOTED_DIRT_BREAK, SoundSource.PLAYERS,
+                            1.0F, 1.4F);
+                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable("boss.amemaru.veldhorn.freed",
+                            helper.getDisplayName()).withStyle(net.minecraft.ChatFormatting.GREEN), true);
+                    helper.displayClientMessage(net.minecraft.network.chat.Component.translatable("boss.amemaru.veldhorn.freed_other",
+                            player.getDisplayName()).withStyle(net.minecraft.ChatFormatting.GREEN), true);
+                }
+                it.remove();
+                continue;
+            }
             if (left % 3 == 0) {
                 for (int i = 0; i < 6; i++) {
                     double a = Math.PI * 2.0 * i / 6.0 + left * 0.1;
@@ -461,6 +517,10 @@ public class OldWard extends AmemaruBoss {
         float radius = (float) cage.param("radius", 2.4);
         List<ServerPlayer> players = new ArrayList<>(targets(level));
         java.util.Collections.shuffle(players, new java.util.Random(random.nextLong()));
+        if (dark) {
+            // 11月30日：暗い森では、灯を持つ人から先にねらう（灯の明かりを根がたどる）
+            players.sort((a, b) -> Boolean.compare(LightService.holdsLantern(b), LightService.holdsLantern(a)));
+        }
         int count = (int) Math.round(cage.param("count", 3.0)) + (phase() >= 3 ? 1 : 0);
         for (ServerPlayer player : players) {
             if (cageSpots.size() >= count || player.distanceTo(this) > cage.range()) {
@@ -501,7 +561,8 @@ public class OldWard extends AmemaruBoss {
                         && EnemyCombat.strike(this, player, cage.power(), null)) {
                     jp.amemaru.lostconnection.combat.AfflictionService.root(player, rootTicks, this);
                     caged.put(player.getUUID(), rootTicks);
-                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.amemaru.enemy.rooted")
+                    // 11月30日：仲間がそばでしゃがむとほどける（1階の根の絡みと同じ知らせ）
+                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable("boss.amemaru.veldhorn.bound")
                             .withStyle(net.minecraft.ChatFormatting.DARK_GREEN), true);
                 }
             }
@@ -567,7 +628,8 @@ public class OldWard extends AmemaruBoss {
         seedSpots.clear();
         BossRoom room = room();
         int participants = room == null ? 1 : room.participants().size();
-        int count = (int) seedSkill.param("count", 2.0) + (participants >= 3 ? 1 : 0);
+        // 11月30日：第2段階からは、種が1つ増える（焼くか壊すかの手が足りなくなる）
+        int count = (int) seedSkill.param("count", 2.0) + (participants >= 3 ? 1 : 0) + (phase() >= 2 ? 1 : 0);
         Vec3 base = room != null ? room.arenaCenter() : position();
         double start = random.nextDouble() * Math.PI * 2.0;
         for (int i = 0; i < count; i++) {
@@ -683,6 +745,43 @@ public class OldWard extends AmemaruBoss {
         }
     }
 
+    /** 森番の灯を手に持っているか（芽吹きの種を焼ける灯。店の手提げランタンでは焼けない）。持っている手の品（なければ空）。 */
+    public static ItemStack wardenLight(ServerPlayer player) {
+        for (ItemStack stack : new ItemStack[]{player.getMainHandItem(), player.getOffhandItem()}) {
+            if (stack.getItem() instanceof jp.amemaru.lostconnection.tower.forest.WardenLightItem) {
+                return stack;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /**
+     * 11月30日：芽吹きの種を、森番の灯で焼く（{@link OldWardKnot#mobInteract}）。灯は {@code seeds.burn_cost} 秒ぶん弱まる
+     * （残りが尽きれば消える）。焼けたら true。
+     */
+    public boolean burnSeed(OldWardKnot seed, ServerPlayer player) {
+        ItemStack light = wardenLight(player);
+        if (!(level() instanceof ServerLevel level) || !seed.isAlive() || !seed.seed() || light.isEmpty()
+                || player.distanceTo(seed) > 4.5) {
+            return false;
+        }
+        int cost = (int) Math.round(skill("seeds", 0.0, 1.5, 40.0, 14.0).param("burn_cost", 120.0) * 20);
+        int age = light.getOrCreateTag().getInt("age") + cost;
+        light.getOrCreateTag().putInt("age", age);
+        level.sendParticles(ParticleTypes.FLAME, seed.getX(), seed.getY() + 0.6, seed.getZ(), 30, 0.4, 0.5, 0.4, 0.04);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, seed.getX(), seed.getY() + 0.8, seed.getZ(), 10, 0.3, 0.4, 0.3, 0.02);
+        level.playSound(null, seed.getX(), seed.getY(), seed.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.2F, 1.0F);
+        level.playSound(null, seed.getX(), seed.getY(), seed.getZ(), SoundEvents.AZALEA_LEAVES_BREAK, SoundSource.HOSTILE, 1.4F, 0.8F);
+        seeds.remove(seed.getUUID());
+        seed.discard();
+        updateSeedStatus(level);
+        int left = Math.max(0, jp.amemaru.lostconnection.tower.forest.WardenLightItem.LIFETIME_TICKS - age) / 20;
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("boss.amemaru.old_ward.seed_burned", left / 60, left % 60)
+                .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+        tipOnce("burn");
+        return true;
+    }
+
     private void discardSeeds() {
         if (level() instanceof ServerLevel level) {
             for (UUID id : seeds) {
@@ -730,25 +829,90 @@ public class OldWard extends AmemaruBoss {
         return alive;
     }
 
-    /** 節を3つ生やす（幹の前・左うしろ・右うしろの高さ違い）。 */
+    /** 節を3つ生やす（根元・表／高い枝／根元・右）。 */
     private void growKnots(ServerLevel level) {
         discardKnots();
+        knotFallen = 0;
+        knotDrop = 0.0F;
+        rootRegrow = 0;
         for (int i = 0; i < 3; i++) {
-            OldWardKnot knot = ModEntities.OLD_WARD_KNOT.get().create(level);
-            if (knot == null) {
-                continue;
-            }
-            knot.setOwner(this, i);
-            Vec3 at = knotPosition(i);
-            knot.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
-            knot.setTransient(true);
-            // 節のHPも、ボスと同じく部屋の人数で増える
-            knot.setHpMultiplier(hpMultiplier());
-            level.addFreshEntity(knot);
-            knot.setEnemyHp(knot.getEnemyMaxHp());
-            knots.add(knot.getUUID());
+            spawnKnot(level, i);
         }
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 1.4F, 0.6F);
+    }
+
+    private void spawnKnot(ServerLevel level, int index) {
+        OldWardKnot knot = ModEntities.OLD_WARD_KNOT.get().create(level);
+        if (knot == null) {
+            return;
+        }
+        knot.setOwner(this, index);
+        Vec3 at = knotPosition(index);
+        knot.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
+        knot.setTransient(true);
+        // 節のHPも、ボスと同じく部屋の人数で増える
+        knot.setHpMultiplier(hpMultiplier());
+        level.addFreshEntity(knot);
+        knot.setEnemyHp(knot.getEnemyMaxHp());
+        knots.add(knot.getUUID());
+    }
+
+    /** その番号の節が残っているか。 */
+    public boolean knotAlive(int index) {
+        if (!(level() instanceof ServerLevel level)) {
+            return false;
+        }
+        for (UUID id : knots) {
+            if (level.getEntity(id) instanceof OldWardKnot knot && knot.isAlive() && knot.index() == index) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 高い枝の節が、根もとに落ちているか（自動テスト・様子）。 */
+    public boolean knotFallen() {
+        return knotFallen > 0;
+    }
+
+    /**
+     * 11月30日：高い枝の節が落ちている間の時計。落ちた節が砕けずに時間が来たら、枝へ戻り、少しして根元の節が生え直す
+     * （近くで戦う人も、もう一度ねらえる）。
+     */
+    private void tickFallenKnot(ServerLevel level) {
+        float target = knotFallen > 0 ? 1.0F : 0.0F;
+        if (knotDrop != target) {
+            knotDrop = knotDrop < target ? Math.min(target, knotDrop + 0.12F) : Math.max(target, knotDrop - 0.08F);
+        }
+        if (knotFallen > 0) {
+            if (knotFallen % 10 == 0) {
+                Vec3 at = knotPosition(KNOT_BRANCH);
+                level.sendParticles(ParticleTypes.GLOW, at.x, at.y + 0.5, at.z, 3, 0.3, 0.3, 0.3, 0.01);
+            }
+            if (--knotFallen == 0 && action != Action.STUNNED && knotAlive(KNOT_BRANCH)) {
+                level.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 1.6F, 0.8F);
+                tell(net.minecraft.network.chat.Component.translatable("boss.amemaru.old_ward.knot_back")
+                        .withStyle(net.minecraft.ChatFormatting.GRAY));
+                rootRegrow = (int) Math.round(skill("knot", 0.0, 0.0, 0.0, 0.0).param("regrow_roots", 10.0) * 20 * pace());
+            }
+        }
+        if (rootRegrow > 0 && --rootRegrow == 0 && action != Action.STUNNED) {
+            for (int index : new int[]{KNOT_ROOT_FRONT, KNOT_ROOT_SIDE}) {
+                if (!knotAlive(index)) {
+                    spawnKnot(level, index);
+                }
+            }
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 1.2F, 0.8F);
+        }
+    }
+
+    /** 戦っている人みなに、アクションバーで知らせる。 */
+    private void tell(net.minecraft.network.chat.Component message) {
+        if (level() instanceof ServerLevel level) {
+            for (ServerPlayer player : targets(level)) {
+                player.displayClientMessage(message, true);
+            }
+        }
     }
 
     /**
@@ -757,12 +921,24 @@ public class OldWard extends AmemaruBoss {
      * y は足もと（節の箱の下）。幹の面より少し外へ出す（中に埋まると、打ったときに幹のほうへ当たってしまう）。
      * 11月30日：ボスを大きく描くので（{@link #modelScale}）、受け口の位置も同じ倍率で外へ・上へ動かす。
      */
+    @Override
     public Vec3 knotPosition(int index) {
-        double[][] spots = {{-0.56, 1.5, 1.44}, {0.38, 3.0, -1.19}, {-1.5, 0.88, -0.25}};
-        double[] s = spots[Math.max(0, Math.min(2, index))];
+        // 11月30日（2階の改善）：1番（裏の高い所）を、左の大枝の外（モデルの socket_branch）へ動かした＝高い枝の節
+        double[][] spots = {{-0.56, 1.5, 1.44}, {2.75, 3.98, 0.0}, {-1.5, 0.88, -0.25}};
+        int i = Math.max(0, Math.min(2, index));
+        double x = spots[i][0];
+        double y = spots[i][1];
+        double z = spots[i][2];
+        if (i == KNOT_BRANCH && knotDrop > 0.0F) {
+            // 根元の節を2つとも折ると、高い枝の節が根もと（左前）へ落ちる
+            double[] fallen = {1.9, 0.05, 1.7};
+            x += (fallen[0] - x) * knotDrop;
+            y += (fallen[1] - y) * knotDrop;
+            z += (fallen[2] - z) * knotDrop;
+        }
         double scale = modelScale();
-        Vec3 local = new Vec3(s[0] * scale, 0.0, s[2] * scale).yRot((float) Math.toRadians(-yBodyRot));
-        return new Vec3(getX() + local.x, getY() + s[1] * scale, getZ() + local.z);
+        Vec3 local = new Vec3(x * scale, 0.0, z * scale).yRot((float) Math.toRadians(-yBodyRot));
+        return new Vec3(getX() + local.x, getY() + y * scale, getZ() + local.z);
     }
 
     private void placeKnots(ServerLevel level) {
@@ -775,15 +951,29 @@ public class OldWard extends AmemaruBoss {
         }
     }
 
-    /** 節が1つ壊れた。3つとも壊れたら、怯む。 */
-    public void onKnotBroken() {
+    /** 節が1つ壊れた。根元の節が2つとも折れたら、高い枝の節が落ちる。3つとも壊れたら、怯む。 */
+    @Override
+    public void onKnotBroken(OldWardKnot broken) {
         if (!(level() instanceof ServerLevel level) || action == Action.STUNNED) {
             return;
         }
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.WOOD_BREAK, SoundSource.HOSTILE, 1.6F, 0.5F);
+        if (broken.index() != KNOT_BRANCH && knotFallen <= 0 && knotAlive(KNOT_BRANCH) && !knotAlive(KNOT_ROOT_FRONT)
+                && !knotAlive(KNOT_ROOT_SIDE)) {
+            // 11月30日：根元の節を2つとも折った → 高い枝の節が根もとへ落ちる（近くで打てる）
+            knotFallen = (int) Math.round(skill("knot", 0.0, 0.0, 0.0, 0.0).param("drop_seconds", 8.0) * 20);
+            rootRegrow = 0;
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.WOOD_FALL, SoundSource.HOSTILE, 2.0F, 0.5F);
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_CLUSTER_FALL, SoundSource.HOSTILE, 1.6F, 0.8F);
+            tell(net.minecraft.network.chat.Component.translatable("boss.amemaru.old_ward.knot_fell")
+                    .withStyle(net.minecraft.ChatFormatting.GOLD, net.minecraft.ChatFormatting.BOLD));
+            tipOnce("knot_fell");
+        }
         if (aliveKnots() > 0) {
             return;
         }
+        knotFallen = 0;
+        rootRegrow = 0;
         EnemyDef.Skill knot = skill("knot", 0.0, 0.0, 0.0, 0.0);
         clearTelegraph();
         cageSpots.clear();

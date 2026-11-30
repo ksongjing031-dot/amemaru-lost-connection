@@ -22,11 +22,46 @@ final class CiPhase8 {
     private CiPhase8() {
     }
 
+    private static void routeAction(ServerPlayer player, String what) {
+        ServerLevel level = player.serverLevel();
+        net.minecraft.world.phys.AABB near = player.getBoundingBox().inflate(16.0);
+        if ("kit_follow".equals(what)) {
+            for (jp.amemaru.lostconnection.enemy.AmemaruMob mob : level.getEntitiesOfClass(jp.amemaru.lostconnection.enemy.AmemaruMob.class, near,
+                    m -> m instanceof jp.amemaru.lostconnection.enemy.RescueKid kid && kid.isKid())) {
+                jp.amemaru.lostconnection.tower.RouteService.onKidInteract(player, mob);
+                return;
+            }
+        } else if ("break_roots".equals(what)) {
+            // 古樹の根元の節を2つとも折る（高い枝の節が落ちる）
+            int broken = 0;
+            for (jp.amemaru.lostconnection.enemy.boss.OldWardKnot knot : level.getEntitiesOfClass(
+                    jp.amemaru.lostconnection.enemy.boss.OldWardKnot.class, near.inflate(24.0),
+                    k -> !k.seed() && k.index() != jp.amemaru.lostconnection.enemy.boss.OldWard.KNOT_BRANCH)) {
+                knot.kill();
+                broken++;
+            }
+            if (broken > 0) {
+                return;
+            }
+        } else if ("burn_seed".equals(what)) {
+            for (jp.amemaru.lostconnection.enemy.boss.OldWardKnot seed : level.getEntitiesOfClass(
+                    jp.amemaru.lostconnection.enemy.boss.OldWardKnot.class, near.inflate(16.0), jp.amemaru.lostconnection.enemy.boss.OldWardKnot::seed)) {
+                for (jp.amemaru.lostconnection.enemy.boss.OldWard ward : level.getEntitiesOfClass(jp.amemaru.lostconnection.enemy.boss.OldWard.class,
+                        near.inflate(40.0))) {
+                    player.teleportTo(level, seed.getX() + 2.5, seed.getY(), seed.getZ(), 90.0F, 30.0F);
+                    ward.burnSeed(seed, player);
+                    return;
+                }
+            }
+        }
+        jp.amemaru.lostconnection.AmemaruMod.LOGGER.info("[amemaru-ci] route action {}: nothing to do", what);
+    }
+
     /** その種類の行なら true（first のときだけ動かす）。 */
     static boolean action(Minecraft minecraft, String[] shot, boolean first) {
         String kind = shot[0];
         if (!List.of("p8_bell", "p8_listen", "p8_knot", "p8_hold", "p8_valve", "p8_bench", "p8_bench_open", "p8_charm", "p8_lock",
-                "p8_bossfx", "p8_tooltip", "p8_say", "p8_settings", "p8_tips", "p8_eat", "p8_tabs", "p8_song").contains(kind)) {
+                "p8_bossfx", "p8_tooltip", "p8_say", "p8_settings", "p8_tips", "p8_eat", "p8_tabs", "p8_song", "p8_route").contains(kind)) {
             return false;
         }
         if (!first) {
@@ -57,6 +92,9 @@ final class CiPhase8 {
                 LostWoodsService.placeKnot(player, def.number(), woods.id(), woods.exits().indexOf(exit), post);
             }));
             case "p8_hold" -> CiPhase3.onServer(minecraft, player -> CiGear.hold(player, "-".equals(shot[3]) ? null : shot[3], null));
+            // 11月30日（2階の道中・ボス）：いちばん近い子ギツネを右クリックしたことにする（kit_follow）・いちばん近い芽吹きの種を、
+            // 手に持った森番の灯で焼く（burn_seed）
+            case "p8_route" -> CiPhase3.onServer(minecraft, player -> routeAction(player, shot[3]));
             // 11月25日：ボス戦の曲の確かめ。11月26日から、CIの機械は鳴った音をファイルに録るので、音のエンジンが曲を鳴らしているか
             // （active）と、その時刻（clock。録った音の何秒めか）も書く。録った音に、そのボスの曲が入っているかは tools/ci/boss_audio.py が確かめる
             case "p8_bossfx" -> jp.amemaru.lostconnection.AmemaruMod.LOGGER.info(
