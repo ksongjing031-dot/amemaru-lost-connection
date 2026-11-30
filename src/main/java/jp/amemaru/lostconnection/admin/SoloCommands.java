@@ -44,7 +44,7 @@ public final class SoloCommands {
     private static final List<String> TOKENS = List.of(FloorFeatures.SEAL_PILLARS, FloorFeatures.SEAL_LOST_WOODS,
             FloorFeatures.SEAL_FLOODGATES, FloorFeatures.SEAL_MURALS, FloorFeatures.SEAL_STATUES, FloorFeatures.SEAL_LIGHTS,
             FloorFeatures.SEAL_PASSPHRASE, FloorFeatures.SEAL_BELLS, FloorFeatures.SEAL_LINEAGE, FloorFeatures.SEAL_LAMPS,
-            FloorFeatures.SEAL_GUARDIANS);
+            FloorFeatures.SEAL_TRACKS, FloorFeatures.SEAL_GUARDIANS);
 
     private SoloCommands() {
     }
@@ -117,6 +117,9 @@ public final class SoloCommands {
         if (features.requires(FloorFeatures.SEAL_LAMPS)) {
             run(source, "amemaru admin floor lamps " + floor + " solve", done, FloorFeatures.SEAL_LAMPS);
         }
+        if (features.requires(FloorFeatures.SEAL_TRACKS)) {
+            run(source, "amemaru admin floor tracks " + floor + " solve", done, FloorFeatures.SEAL_TRACKS);
+        }
         if (features.requires(FloorFeatures.SEAL_GUARDIANS)) {
             run(source, "amemaru admin floor guardians " + floor + " done @s", done, FloorFeatures.SEAL_GUARDIANS);
         }
@@ -167,6 +170,9 @@ public final class SoloCommands {
         }
         if (features.memoryLamps() != null) {
             run(source, "amemaru admin floor lamps " + floor + " reset", done, FloorFeatures.SEAL_LAMPS);
+        }
+        if (features.tracks() != null) {
+            run(source, "amemaru admin floor tracks " + floor + " reset", done, FloorFeatures.SEAL_TRACKS);
         }
         run(source, "amemaru admin floor guardians " + floor + " reset @s", done, FloorFeatures.SEAL_GUARDIANS);
         run(source, "amemaru admin floor alert " + floor + " clear", new ArrayList<>(), "");

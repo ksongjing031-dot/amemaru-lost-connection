@@ -65,20 +65,22 @@ public final class BossFx {
     private static final int BANNER_TICKS = 56;
     /** 時を刻む・赤いふちを出す、ボスの様子（ギミックの構え）。 */
     private static final Set<String> DANGER = Set.of("earth_roar", "flood", "echo", "sever", "gaze", "veil", "march",
-            "oblivion");
+            "oblivion", "meltdown");
     /** ボスごとの色（名前・光の波・段階の字）。 */
-    private static final Map<String, Integer> ACCENT = Map.of(
-            "veldhorn", 0xF2B25C,
-            "old_ward", 0x8EE07A,
-            "hydram", 0x6CCBFF,
-            "cantare", 0xC8A8FF,
-            "ancient_guardian", 0xF2D16B,
-            "ordo", 0x9FD8FF,
-            "reflecta", 0xC6BAF0,
-            "mune", 0xA8DCEC,
-            "valgrim", 0x9CC8FF,
+    private static final Map<String, Integer> ACCENT = Map.ofEntries(
+            Map.entry("veldhorn", 0xF2B25C),
+            Map.entry("old_ward", 0x8EE07A),
+            Map.entry("hydram", 0x6CCBFF),
+            Map.entry("cantare", 0xC8A8FF),
+            Map.entry("ancient_guardian", 0xF2D16B),
+            Map.entry("ordo", 0x9FD8FF),
+            Map.entry("reflecta", 0xC6BAF0),
+            Map.entry("mune", 0xA8DCEC),
+            Map.entry("valgrim", 0x9CC8FF),
             // 11月30日：10階の女王（オーロラの緑）
-            "forgotten_queen", 0x96F0CE);
+            Map.entry("forgotten_queen", 0x96F0CE),
+            // 11月30日：11階の掘削機兵（炉の赤橙）
+            Map.entry("grand_borer", 0xFF8A3A));
 
     // 今の戦い
     private static int bossEntity = -1;

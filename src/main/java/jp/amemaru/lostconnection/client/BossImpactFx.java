@@ -36,24 +36,26 @@ public final class BossImpactFx {
     }
 
     private static final Theme DEFAULT = new Theme(0xC9B79C, 0xF0D9A8, 0xFFF6E0, Material.STONE);
-    private static final Map<String, Theme> THEMES = Map.of(
-            "veldhorn", new Theme(0x8B6B3E, 0xE2B65A, 0xF6E3B0, Material.EARTH),
-            "old_ward", new Theme(0x5E7F3A, 0x8FE07A, 0xD8FFC8, Material.WOOD),
-            "hydram", new Theme(0x2E7FB8, 0x5FC6F2, 0xDFF6FF, Material.WATER),
-            "cantare", new Theme(0xB58CFF, 0xF2C94C, 0xFFF6D8, Material.SOUND),
-            "ancient_guardian", new Theme(0x8E8A80, 0x4FCC9E, 0xD3FFEE, Material.STONE),
-            "ordo", new Theme(0x7FC8F0, 0xBFEFFF, 0xFFFFFF, Material.ICE),
-            "reflecta", new Theme(0x9A7CF0, 0xC9A8FF, 0xF0F4FF, Material.PRISM),
-            "mune", new Theme(0x2E6E9E, 0x7FDDE8, 0xA8F7FF, Material.WATER),
+    private static final Map<String, Theme> THEMES = Map.ofEntries(
+            Map.entry("veldhorn", new Theme(0x8B6B3E, 0xE2B65A, 0xF6E3B0, Material.EARTH)),
+            Map.entry("old_ward", new Theme(0x5E7F3A, 0x8FE07A, 0xD8FFC8, Material.WOOD)),
+            Map.entry("hydram", new Theme(0x2E7FB8, 0x5FC6F2, 0xDFF6FF, Material.WATER)),
+            Map.entry("cantare", new Theme(0xB58CFF, 0xF2C94C, 0xFFF6D8, Material.SOUND)),
+            Map.entry("ancient_guardian", new Theme(0x8E8A80, 0x4FCC9E, 0xD3FFEE, Material.STONE)),
+            Map.entry("ordo", new Theme(0x7FC8F0, 0xBFEFFF, 0xFFFFFF, Material.ICE)),
+            Map.entry("reflecta", new Theme(0x9A7CF0, 0xC9A8FF, 0xF0F4FF, Material.PRISM)),
+            Map.entry("mune", new Theme(0x2E6E9E, 0x7FDDE8, 0xA8F7FF, Material.WATER)),
             // 11月28日：9階の近衛長（氷の槍と、近衛の青）
-            "valgrim", new Theme(0x3C5A9E, 0x9CC8FF, 0xEAF4FF, Material.ICE),
+            Map.entry("valgrim", new Theme(0x3C5A9E, 0x9CC8FF, 0xEAF4FF, Material.ICE)),
             // 11月30日：10階の女王（氷と、オーロラの紫）
-            "forgotten_queen", new Theme(0x6C8EB4, 0xC6B4EA, 0xF2F8FC, Material.ICE));
+            Map.entry("forgotten_queen", new Theme(0x6C8EB4, 0xC6B4EA, 0xF2F8FC, Material.ICE)),
+            // 11月30日：11階の掘削機兵（溶岩の赤橙と、真鍮の火花）
+            Map.entry("grand_borer", new Theme(0x8A3A14, 0xFF8A3A, 0xFFE2A0, Material.EARTH)));
 
     /** 固有のギミックをしくじったときの、大きな一撃（衝撃を大きく）。 */
     private static final java.util.Set<String> BIG = java.util.Set.of("veldhorn:earth_roar", "hydram:flood", "cantare:echo",
             "ancient_guardian:judge", "ancient_guardian:sever", "ordo:gaze", "mune:wave", "valgrim:march",
-            "forgotten_queen:oblivion");
+            "forgotten_queen:oblivion", "grand_borer:meltdown");
 
     private BossImpactFx() {
     }

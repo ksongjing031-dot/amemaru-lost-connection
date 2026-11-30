@@ -452,6 +452,17 @@ public final class ModNetwork {
                 .decoder(jp.amemaru.lostconnection.network.s2c.RaidS2C::decode)
                 .consumerMainThread(jp.amemaru.lostconnection.network.s2c.RaidS2C::handle)
                 .add();
+        // 11月30日（11階）：熱の帯と、線路の分かれ道
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.HeatS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.HeatS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.HeatS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.HeatS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.TracksS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.TracksS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.TracksS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.TracksS2C::handle)
+                .add();
     }
 
     /** 1人のプレイヤーに送る。 */

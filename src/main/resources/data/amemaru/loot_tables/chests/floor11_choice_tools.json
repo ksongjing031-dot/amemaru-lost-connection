@@ -1,0 +1,140 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:scorch_ore",
+          "weight": 20,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 5
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:drill_tip",
+          "weight": 16,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 5
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:lava_scale",
+          "weight": 14,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:ember_wing",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:echo_fragment",
+          "weight": 8
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:aurora_ice_battle_ring",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "amemaru:roll_accessory"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:aurora_ice_wisdom_ring",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "amemaru:roll_accessory"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:memory_vial_necklace",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "amemaru:roll_accessory"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:frost_bloom_bracelet",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "amemaru:roll_accessory"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:white_doll_charm",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "amemaru:roll_accessory"
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.4
+        }
+      ]
+    }
+  ]
+}

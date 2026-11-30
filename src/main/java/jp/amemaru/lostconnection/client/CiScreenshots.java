@@ -426,7 +426,7 @@ public final class CiScreenshots {
      * 遠くへ移ると、まわりの形を作り直すのに時間がかかる（上からと斜めは長めに待つ）。
      */
     private static final String[][] CITY_SHOTS = joinShots(cityShots1(), cityShots2(), cityShots3(), cityShots4(), cityShots5(),
-            cityShots6(), cityShots7(), cityShotsEnd());
+            cityShots6(), cityShots7(), cityShots8(), cityShotsEnd());
 
     /** 写真の台本を、いくつかに分けて作る（11月30日：ひとつの配列では、メソッドの大きさの上限（64KB）を超えたので）。 */
     private static String[][] joinShots(String[][]... parts) {
@@ -3628,6 +3628,164 @@ public final class CiScreenshots {
             {"cmd", null, "5", "time set noon"},
             {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
             {"screen", null, "10", "hold"},
+        };
+    }
+
+    private static String[][] cityShots8() {
+        return new String[][]{
+            // ---- 11月30日：11階「灼熱の坑道」。はじまりの場面（第3章の章題）・坑口・溶岩の川の大橋と熱の帯（火の粉）・第一坑道の練習の
+            // 線路（荷車と線路のようす）・選鉱場（分かれ道の台・切り替えたレール・奥の門が開く）・11階の敵と名のある魔物・坑夫の残響の
+            // つぶやき・エミルの刻印・掘削の大空洞と掘削機兵（掘削の刃・大掘進・落盤・鉄の爪・炉を開く・溶岩が満ちる・炉の暴走・装甲が
+            // はがれて炉心がむき出し・大技）・踏破
+            {"view", null, "5", "first"},
+            {"cmd", null, "10", "gamemode creative @p"},
+            {"p5_build_floor", null, "20", "11"},
+            {"await_floor", null, "0"},
+            {"cmd", null, "10", "gamemode adventure @p"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "10", "amemaru admin floor tracks 11 reset"},
+            {"cmd", null, "10", "amemaru admin floor tp 11 enter @p"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "100", "phase8_f11_title"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "20", "amemaru admin floor tp 11 entrance @p"},
+            {"snap", null, "60", "phase8_f11_entrance"},
+            // 溶岩の川の大橋（南の岸から北を見る）。熱がたまると、HPの帯の上に熱の帯（足が重い）。火の粉が舞う
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f11:408.5,41,552.5} 180 6"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:fire_bat,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:lava_lizard,distance=..48]"},
+            {"cmd", null, "5", "amemaru admin floor heat @p 85"},
+            {"snap", null, "30", "phase8_f11_river_heat"},
+            {"cmd", null, "5", "amemaru admin floor heat @p 0"},
+            // 第一坑道の練習の線路：分かれ道と切り替えの台・物置の鉄格子。そばにいると荷車が走る（線路のようすが右に出る）。
+            // 荷車をいったん片づけると、すぐ始まりから1台走り出す（110ブロックを毎秒4ブロック）。分かれ道に着くころに撮る
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f11:410.5,41,664.5} 150 12"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:miner_echo,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:drill_golem,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:fire_bat,distance=..48]"},
+            {"cmd", null, "5", "amemaru admin floor tracks 11 reset"},
+            {"cmd", null, "5", "amemaru admin floor tracks 11 switch practice_j"},
+            {"snap", null, "530", "phase8_f11_practice"},
+            // 選鉱場：分かれ道の台が3つ。切り替えると、レールの形と台が変わり、線路のようすの行き先が「砕石機」になる
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f11:418.5,41,386.5} 150 18"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:drill_golem,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:miner_echo,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:fire_bat,distance=..60]"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "60", "phase8_f11_yard"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "5", "amemaru admin floor tracks 11 switch yard_j1"},
+            {"cmd", null, "5", "amemaru admin floor tracks 11 switch yard_j2"},
+            {"cmd", null, "5", "amemaru admin floor tracks 11 switch yard_j3"},
+            {"snap", null, "30", "phase8_f11_yard_switched"},
+            // 奥の門（閉じている）と、荷車が砕石機に届いて開いた門
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f11:410.5,41,237.5} 180 4"},
+            {"snap", null, "30", "phase8_f11_gate_closed"},
+            {"cmd", null, "40", "amemaru admin floor tracks 11 solve"},
+            {"snap", null, "30", "phase8_f11_gate_open"},
+            // 11階の敵（選鉱場に並べ、南から見る）と、名のある魔物（錆鉄の掘削長・炎呑みの大コウモリ）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f11:440.5,41,396.5} 180 6"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:drill_golem {f11:432.5,41,384.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:lava_lizard {f11:437.5,41,384.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:fire_bat {f11:441.5,43,384.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:miner_echo {f11:445.5,41,384.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:burst_rock {f11:449.5,41,384.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f11:440.5,41,396.5} 180 6"},
+            {"snap", null, "30", "phase8_f11_enemies"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:drill_golem,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:lava_lizard,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:fire_bat,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:miner_echo,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:burst_rock,distance=..60]"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:drill_golem {f11:434.5,41,382.5} "
+                    + "{NoAI:1b,Rotation:[20f,0f],Amemaru:{variant:\"amemaru:drill_golem_foreman\"}}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:fire_bat {f11:446.5,44,382.5} "
+                    + "{NoAI:1b,Rotation:[-20f,0f],Amemaru:{variant:\"amemaru:fire_bat_elder\"}}"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f11:440.5,41,398.5} 180 4"},
+            {"snap", null, "30", "phase8_f11_named"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:drill_golem,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:fire_bat,distance=..60]"},
+            // 坑夫の残響：手を止めずに掘り、近づくと「ここで、なにを掘ってたんだっけ」
+            {"cmd", null, "20", "execute in amemaru:tower run summon amemaru:miner_echo {f11:440.5,41,390.5} {Rotation:[0f,0f]}"},
+            {"cmd", null, "18", "execute in amemaru:tower run tp @p {f11:440.5,41,394.5} 180 10"},
+            {"snap_keep", null, "2", "phase8_f11_miner_echo"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:miner_echo,distance=..60]"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            // エミルの刻印（古い竪坑の部屋の北の壁。物語の場面）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f11:760.5,41,636.5} 180 -4"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:miner_echo,distance=..48]"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "60", "phase8_f11_emil"},
+            {"await_idle", null, "0"},
+            // 掘削の大空洞：掘削機兵グランドボーラー（黒曜石の装甲板・掘削の刃・鉄の爪・背の炉。ボスは1.5倍の大きさ）
+            {"cmd", null, "5", "amemaru admin floor guardians 11 done @p"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f11:408.5,41,224.5} 180 4"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f11:408.5,33,126.5} 180 6"},
+            {"await_intro", null, "0", "phase8_f11_boss_intro"},
+            {"p8_bossfx", null, "0", "f11"},
+            {"cmd", null, "5", "amemaru admin boss party manual"},
+            {"cmd", null, "2", "effect give @p minecraft:slow_falling 300 0 true"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f11:408.5,45,104.5} 180 16"},
+            {"snap", null, "20", "phase8_f11_boss"},
+            // 掘削の刃（前の扇）
+            {"cmd", null, "2", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f11:408.5,31,80.5} 180 0"},
+            {"cmd", null, "0", "amemaru admin boss skill 11 drill"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:grand_borer,limit=1] run tp @p ~8 ~8 ~16 facing entity @e[type=amemaru:grand_borer,limit=1] feet"},
+            {"await_mark", null, "5", "phase8_f11_boss_drill"},
+            {"cmd", null, "40", "amemaru admin debug vitals @a 100 100"},
+            // 大掘進（長い帯）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f11:408.5,31,92.5} 180 10"},
+            {"cmd", null, "0", "amemaru admin boss skill 11 bore"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:grand_borer,limit=1] run tp @p ~10 ~10 ~10 facing entity @e[type=amemaru:grand_borer,limit=1] feet"},
+            {"await_mark", null, "2", "phase8_f11_boss_bore"},
+            {"cmd", null, "60", "amemaru admin debug vitals @a 100 100"},
+            // 落盤（みんなの足もと）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f11:408.5,31,96.5} 180 20"},
+            {"cmd", null, "0", "amemaru admin boss skill 11 rockfall"},
+            {"await_ground", null, "0", "phase8_f11_boss_rockfall"},
+            {"cmd", null, "60", "amemaru admin debug vitals @a 100 100"},
+            // 炉を開く（背の炉が赤く光る。うしろから見る）
+            {"cmd", null, "40", "amemaru admin boss skill 11 furnace"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:grand_borer,limit=1] run tp @p ^ ^6 ^-14 facing entity @e[type=amemaru:grand_borer,limit=1] feet"},
+            {"snap", null, "20", "phase8_f11_boss_furnace"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            // 装甲板がはがれ、炉心がむき出し（青い炉心が光る）
+            {"cmd", null, "5", "amemaru admin boss skill 11 expose"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:grand_borer,limit=1] run tp @p ^ ^6 ^14 facing entity @e[type=amemaru:grand_borer,limit=1] feet"},
+            {"snap", null, "20", "phase8_f11_boss_exposed"},
+            {"cmd", null, "300", "amemaru admin debug vitals @a 100 100"},
+            // 炉の暴走（冷たい風穴の金の円）。荷車をぶつけると止まる
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f11:370.5,33,126.5} -135 8"},
+            {"cmd", null, "0", "amemaru admin boss skill 11 meltdown"},
+            {"await_ground", null, "20", "phase8_f11_boss_meltdown"},
+            {"cmd", null, "10", "amemaru admin boss skill 11 impact"},
+            {"snap", null, "20", "phase8_f11_boss_meltdown_stopped"},
+            {"cmd", null, "60", "amemaru admin debug vitals @a 100 100"},
+            // 大技（炉の熱波 ― 離れろ）：掘削機兵を大空洞のまん中へ戻し、真上から（天井は y70 ほど）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @e[type=amemaru:grand_borer] {f11:408.5,31,88.5}"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f11:408.5,31,100.5} 180 12"},
+            {"cmd", null, "0", "amemaru admin boss skill 11 nova_out"},
+            {"cmd", null, "1", "execute in amemaru:tower run tp @p {f11:408.5,57,92.5} 180 90"},
+            {"await_ground", null, "30", "phase8_f11_boss_nova"},
+            {"cmd", null, "120", "amemaru admin debug vitals @a 100 100"},
+            // 溶岩が満ちる（大空洞の低い床が溶けた岩になる。島と土手は乾いている）：南の高い所から見下ろす
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f11:390.5,33,106.5} 180 10"},
+            {"cmd", null, "0", "amemaru admin boss skill 11 flood"},
+            {"cmd", null, "1", "execute in amemaru:tower run tp @p {f11:408.5,58,120.5} 180 35"},
+            {"snap", null, "90", "phase8_f11_boss_flood"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f11:408.5,33,126.5} 180 6"},
+            {"cmd", null, "2", "effect clear @p minecraft:slow_falling"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "5", "amemaru admin boss party auto"},
+            {"cmd", null, "5", "kill @e[type=amemaru:grand_borer]"},
+            {"snap_keep", null, "100", "phase8_f11_boss_defeated"},
+            {"snap_keep", null, "120", "phase8_f11_boss_title"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "5", "effect clear @p"},
+            {"cmd", null, "5", "amemaru admin floor heat @p 0"},
         };
     }
 

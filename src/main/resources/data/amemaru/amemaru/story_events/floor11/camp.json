@@ -1,0 +1,37 @@
+{
+  "_comment": "坑夫の休み処（本人だけ。一人一度）。冷たい湧き水の泉と、古いテント【補完】",
+  "title": "坑夫の休み処",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 11,
+    "zone": "camp"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/mine_camp_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "崩れかけたテントと、冷たい湧き水の泉。泉のそばにいると、体の熱がすうっと引いていく。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "テントの柱に、名前の書かれた札が何枚も下がっている。……どの名前も、白くかすれて読めない。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/mine_camp_seen"
+      ]
+    }
+  ]
+}

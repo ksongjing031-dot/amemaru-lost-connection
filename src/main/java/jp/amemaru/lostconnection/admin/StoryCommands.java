@@ -289,6 +289,39 @@ public final class StoryCommands {
                                             ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.floor.lamps_reset"), true);
                                             return 1;
                                         }))))
+                // 11月30日（11階）：線路の荷車を、目当てに届いたことにする・朝に戻す（確かめ用）。分かれ道を切り替える
+                .then(Commands.literal("tracks")
+                        .then(Commands.argument("floor", IntegerArgumentType.integer(1, 99)).suggests(FLOORS)
+                                .then(Commands.literal("solve")
+                                        .executes(ctx -> solveTracks(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"))))
+                                .then(Commands.literal("reset")
+                                        .executes(ctx -> {
+                                            jp.amemaru.lostconnection.tower.mine.TrackService.onDayChanged(ctx.getSource().getServer());
+                                            AdminCommands.log(ctx.getSource(), "floor tracks reset");
+                                            ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.floor.tracks_reset"), true);
+                                            return 1;
+                                        }))
+                                .then(Commands.literal("switch")
+                                        .then(Commands.argument("junction", StringArgumentType.word())
+                                                .executes(ctx -> switchJunction(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"),
+                                                        StringArgumentType.getString(ctx, "junction")))))))
+                // 11月30日（11階）：熱を決める（確かめ用）
+                .then(Commands.literal("heat")
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .then(Commands.argument("value", com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg(0.0, 1000.0))
+                                        .executes(ctx -> {
+                                            double value = com.mojang.brigadier.arguments.DoubleArgumentType.getDouble(ctx, "value");
+                                            int n = 0;
+                                            for (ServerPlayer player : EntityArgument.getPlayers(ctx, "targets")) {
+                                                jp.amemaru.lostconnection.tower.mine.HeatService.setHeat(player, value);
+                                                n++;
+                                            }
+                                            int count = n;
+                                            AdminCommands.log(ctx.getSource(), "floor heat " + value);
+                                            ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.floor.heat_set", count,
+                                                    String.format(java.util.Locale.ROOT, "%.0f", value)), true);
+                                            return count;
+                                        }))))
                 // 11月30日（10階）：温もりの灯を渡す（氷像を溶かす確かめ用）
                 .then(Commands.literal("lantern")
                         .then(Commands.argument("targets", EntityArgument.players())
@@ -348,6 +381,33 @@ public final class StoryCommands {
                                         .then(Commands.argument("targets", EntityArgument.players())
                                                 .executes(ctx -> setGuardians(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"),
                                                         EntityArgument.getPlayers(ctx, "targets"), false))))));
+    }
+
+    /** 11階の線路の荷車を、目当てに届いたことにする（門が開く）。 */
+    private static int solveTracks(CommandSourceStack source, int floor) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        if (def == null || def.features().tracks() == null) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_tracks", floor));
+            return 0;
+        }
+        jp.amemaru.lostconnection.tower.mine.TrackService.solve(source.getServer(), def);
+        int[] count = jp.amemaru.lostconnection.tower.mine.TrackService.count(source.getServer(), def);
+        AdminCommands.log(source, "floor tracks " + floor + " solve");
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.tracks_solved", floor, count[0], count[1]), true);
+        return 1;
+    }
+
+    /** 11階の分かれ道を切り替える（決まった秒だけ）。 */
+    private static int switchJunction(CommandSourceStack source, int floor, String junction) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        if (def == null || def.features().tracks() == null
+                || !jp.amemaru.lostconnection.tower.mine.TrackService.adminSwitch(source.getServer(), def, junction)) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_junction", junction));
+            return 0;
+        }
+        AdminCommands.log(source, "floor tracks " + floor + " switch " + junction);
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.junction_switched", junction), true);
+        return 1;
     }
 
     /** 10階の記憶の灯を、すべてともし、組を開いたことにする。 */

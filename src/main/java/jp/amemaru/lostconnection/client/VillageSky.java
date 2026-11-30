@@ -26,6 +26,7 @@ import org.joml.Matrix4f;
  *   <li>{@code aurora}：空を夜の藍色に沈め（塔の階はいつも昼なので、上から薄い幕をかける）、緑から紫へ移るオーロラの帯を
  *       3本、ゆっくり揺らして描く。小さな星も少し</li>
  *   <li>{@code snow}：まわりに雪をちらつかせる（粒）。吹雪のとき（凍て鳥）は、ClientTowerEnv の吹雪の強さで多くする</li>
+ *   <li>{@code embers}（11月30日・11階）：下から火の粉が舞い上がる。熱がたまっているほど多い</li>
  * </ul>
  */
 @Mod.EventBusSubscriber(modid = AmemaruMod.MOD_ID, value = Dist.CLIENT)
@@ -172,6 +173,19 @@ public final class VillageSky {
                         minecraft.player.getY() + 3.0 + random.nextDouble() * 10.0, minecraft.player.getZ() + (random.nextDouble() - 0.5) * 28.0,
                         0.0, -0.02, 0.0);
             }
+        }
+        if ("embers".equals(ClientTowerEnv.weather())) {
+            // 11月30日（11階）：坑道に、下から火の粉が舞い上がる（溶岩の熱。熱い所ほど多い）
+            var random = minecraft.level.random;
+            int count = 2 + Math.round(ClientMine.heatRatio() * 4);
+            for (int i = 0; i < count; i++) {
+                double x = minecraft.player.getX() + (random.nextDouble() - 0.5) * 24.0;
+                double y = minecraft.player.getY() - 2.0 + random.nextDouble() * 8.0;
+                double z = minecraft.player.getZ() + (random.nextDouble() - 0.5) * 24.0;
+                minecraft.level.addParticle(random.nextInt(4) == 0 ? ParticleTypes.LAVA : ParticleTypes.SMALL_FLAME, x, y, z,
+                        (random.nextDouble() - 0.5) * 0.01, 0.02 + random.nextDouble() * 0.04, (random.nextDouble() - 0.5) * 0.01);
+            }
+            return;
         }
         if (!"snow".equals(ClientTowerEnv.weather())) {
             return;

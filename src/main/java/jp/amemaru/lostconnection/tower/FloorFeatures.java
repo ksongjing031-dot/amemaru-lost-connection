@@ -72,12 +72,12 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                             List<Relic> relics, java.util.Map<String, List<BlockPos>> bossMarks, int abyssY,
                             List<Hearth> hearths, List<MemoryStatue> memoryStatues, List<LightMaze> lightMazes,
                             @Nullable Passphrase passphrase, List<BellGroup> bells, @Nullable Lake lake, @Nullable Lineage lineage,
-                            FloorRoute route, @Nullable MemoryLamps memoryLamps) {
+                            FloorRoute route, @Nullable MemoryLamps memoryLamps, @Nullable Heat heat, @Nullable Tracks tracks) {
     /** 奈落のない階の {@link #abyssY}。 */
     public static final int NO_ABYSS = Integer.MIN_VALUE;
     public static final FloorFeatures NONE = new FloorFeatures(null, List.of(), List.of(), null, "pillars", List.of(), List.of(),
             List.of(), List.of(), List.of(), List.of(), java.util.Map.<String, List<BlockPos>>of(), NO_ABYSS, List.of(), List.of(),
-            List.of(), null, List.of(), null, null, FloorRoute.NONE, null);
+            List.of(), null, List.of(), null, null, FloorRoute.NONE, null, null, null);
     /** 11月25日（6階）：記憶の氷像がすべて溶けた（みんなで同じ。その日のうち）。 */
     public static final String SEAL_STATUES = "statues";
     /** 11月25日（7階）：光の迷路をすべて解いた（みんなで同じ。その日のうち）。 */
@@ -108,6 +108,93 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
     public static final String SEAL_LINEAGE = "lineage";
     /** 11月30日（10階）：記憶の灯の組（忘却の大門）がすべて開いた（みんなで同じ。その日のうち）。 */
     public static final String SEAL_LAMPS = "lamps";
+    /** 11月30日（11階）：線路の行き先（{@code tracks} の {@code required} の線路の荷車が、すべて目当てに届いた。みんな。その日のうち）。 */
+    public static final String SEAL_TRACKS = "tracks";
+
+    /**
+     * 11階「灼熱の坑道」の熱（11月30日。Phase 0-A 9章の11階「熱ゲージ：熱い場所に長くいると動きが鈍るので、冷気の魔法や休憩所で
+     * 冷やし合う」）【補完】。熱い所 {@code zones} では毎秒 {@code rate}（重なれば大きい方）たまり、ほかでは毎秒 {@code fall} 冷める。
+     * 冷える所 {@code cool} では毎秒 {@code rate} 冷める。{@code slow}：熱がこれ以上で、足が遅くなる割合（[しきい, 割合] の並び）。
+     * {@code frostSkill}：冷気の魔法（{@code frost_skills} の技。ウィザードの氷結の流派の氷の技）を使うと、まわり {@code frostRadius}
+     * の人（自分も）が冷める量。{@code arena} の所は、ボス戦の間だけ使う（ボスが熱さを上げる）
+     */
+    public record Heat(double rise, double fall, double max, List<HeatZone> zones, List<CoolSpot> cool, List<double[]> slow,
+                       double frostSkill, double frostRadius, List<net.minecraft.resources.ResourceLocation> frostSkills) {
+    }
+
+    public record HeatZone(String id, String name, AABB box, double rate, boolean arena) {
+    }
+
+    public record CoolSpot(String id, String name, BlockPos pos, double radius, double rate, boolean arena) {
+    }
+
+    /**
+     * 11階の線路（11月30日。Phase 0-A 9章の11階「トロッコの線路の切り替え（分かれ道ごとに担当を決める）」・ボス「線路を切り替えて
+     * トロッコをぶつけると装甲が剥がれる」）【補完】。線路 {@code lines} ごとに、荷車が {@code start} の道すじから走り（毎秒
+     * {@code speed}）、道すじの終わりの {@code next} が分かれ道なら、切り替えの台が切り替わっていれば {@code switched}、でなければ
+     * {@code normal} へ進む。終わり {@code ends} に着くと止まる（{@code goal}：目当て。{@code need} 回届くと {@code opens} が開き、その日の
+     * うちは開いたまま。{@code impact}：ボスにぶつかる所。{@code radius} の中のボスの鎧がはがれる）。{@code boss} の線路は、ボス戦の
+     * 間だけ走る。{@code required} の線路は、封印の条件 {@code tracks} に数える
+     */
+    public record Tracks(List<TrackLine> lines) {
+        @Nullable
+        public TrackLine line(String id) {
+            for (TrackLine line : lines) {
+                if (line.id().equals(id)) {
+                    return line;
+                }
+            }
+            return null;
+        }
+
+        public List<TrackLine> required() {
+            return lines.stream().filter(TrackLine::required).toList();
+        }
+    }
+
+    public record TrackLine(String id, String name, int y, List<TrackSegment> segments, List<TrackJunction> junctions, List<TrackEnd> ends,
+                            String start, int interval, double speed, int need, int activation, @Nullable Door opens,
+                            boolean required, boolean boss, int maxJunctions) {
+        @Nullable
+        public TrackSegment segment(String id) {
+            for (TrackSegment seg : segments) {
+                if (seg.id().equals(id)) {
+                    return seg;
+                }
+            }
+            return null;
+        }
+
+        @Nullable
+        public TrackJunction junction(String id) {
+            for (TrackJunction j : junctions) {
+                if (j.id().equals(id)) {
+                    return j;
+                }
+            }
+            return null;
+        }
+
+        @Nullable
+        public TrackEnd end(String id) {
+            for (TrackEnd e : ends) {
+                if (e.id().equals(id)) {
+                    return e;
+                }
+            }
+            return null;
+        }
+    }
+
+    public record TrackSegment(String id, List<Vec3> points, String next) {
+    }
+
+    public record TrackJunction(String id, String name, BlockPos rail, BlockPos lever, String normal, String switched, String shapeNormal,
+                                String shapeSwitched, int seconds, int soloSeconds) {
+    }
+
+    public record TrackEnd(String id, String name, BlockPos pos, boolean goal, boolean impact, double radius) {
+    }
 
     /** 記憶の灯がともるまでの秒（違う組の人と一緒・同じ組だけ・ひとり）。 */
     public record LampHold(double mixed, double same, double solo) {
@@ -544,8 +631,8 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
             if (!sky.isEmpty() && !sky.equals("aurora")) {
                 throw new DefinitionException("「environment.sky」は aurora にしてください（今は " + sky + "）");
             }
-            if (!weather.isEmpty() && !weather.equals("snow")) {
-                throw new DefinitionException("「environment.weather」は snow にしてください（今は " + weather + "）");
+            if (!weather.isEmpty() && !weather.equals("snow") && !weather.equals("embers")) {
+                throw new DefinitionException("「environment.weather」は snow か embers にしてください（今は " + weather + "）");
             }
             // 11月30日（2階）：霧が特に濃い所（獣道）と、灯を持つと霧の奥が見えるか
             List<FogZone> thick = new ArrayList<>();
@@ -608,8 +695,8 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
             if (!token.equals(SEAL_PILLARS) && !token.equals(SEAL_LOST_WOODS) && !token.equals(SEAL_GUARDIANS)
                     && !token.equals(SEAL_FLOODGATES) && !token.equals(SEAL_MURALS) && !token.equals(SEAL_STATUES)
                     && !token.equals(SEAL_LIGHTS) && !token.equals(SEAL_PASSPHRASE) && !token.equals(SEAL_BELLS)
-                    && !token.equals(SEAL_LINEAGE) && !token.equals(SEAL_LAMPS)) {
-                throw new DefinitionException("「seal_requires」は pillars・lost_woods・guardians・floodgates・murals・statues・lights・passphrase・bells・lineage・lamps を"
+                    && !token.equals(SEAL_LINEAGE) && !token.equals(SEAL_LAMPS) && !token.equals(SEAL_TRACKS)) {
+                throw new DefinitionException("「seal_requires」は pillars・lost_woods・guardians・floodgates・murals・statues・lights・passphrase・bells・lineage・lamps・tracks を"
                         + " + でつないだものにしてください（今は "
                         + seal + "）");
             }
@@ -842,10 +929,116 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
         if (requires(seal, SEAL_LAMPS) && (lamps == null || lamps.groups().isEmpty())) {
             throw new DefinitionException("「seal_requires」が lamps なのに、「memory_lamps」の組がありません");
         }
+        Heat heat = heat(Json.optionalObject(json, "heat"));
+        Tracks tracks = tracks(Json.optionalObject(json, "tracks"));
+        if (requires(seal, SEAL_TRACKS) && (tracks == null || tracks.required().isEmpty())) {
+            throw new DefinitionException("「seal_requires」が tracks なのに、「tracks」に required の線路がありません");
+        }
         return new FloorFeatures(env, List.copyOf(woods), List.copyOf(waypoints), travel, seal, List.copyOf(zones), List.copyOf(gates),
                 List.copyOf(sections), List.copyOf(murals), List.copyOf(songs), List.copyOf(relics), java.util.Map.copyOf(marks), abyss,
                 List.copyOf(hearths), List.copyOf(statues), List.copyOf(mazes), passphrase, List.copyOf(bellGroups), lake, lineage,
-                FloorRoute.parse(json), lamps);
+                FloorRoute.parse(json), lamps, heat, tracks);
+    }
+
+    /** 11階の熱を読む（なければ null）。 */
+    @Nullable
+    private static Heat heat(@Nullable JsonObject h) {
+        if (h == null) {
+            return null;
+        }
+        // rise：熱い所の毎秒のたまり方（所ごとの rate がなければ、これ）
+        double rise = Json.optionalDouble(h, "rise", 2.0, 0.0, 100.0);
+        List<HeatZone> zones = new ArrayList<>();
+        for (JsonElement element : Json.optionalArray(h, "zones")) {
+            JsonObject z = Json.asObject(element, "heat.zones");
+            zones.add(new HeatZone(Json.string(z, "id"), Json.optionalString(z, "name", ""), box(Json.array(z, "box"), "heat.zones.box"),
+                    Json.optionalDouble(z, "rate", rise, 0.0, 100.0), Json.optionalBoolean(z, "arena", false)));
+        }
+        List<CoolSpot> cool = new ArrayList<>();
+        for (JsonElement element : Json.optionalArray(h, "cool")) {
+            JsonObject c = Json.asObject(element, "heat.cool");
+            cool.add(new CoolSpot(Json.string(c, "id"), Json.optionalString(c, "name", ""), FloorDef.blockPos(Json.array(c, "pos"), "heat.cool.pos"),
+                    Json.optionalDouble(c, "radius", 4.0, 0.5, 64.0), Json.optionalDouble(c, "rate", 10.0, 0.0, 100.0),
+                    Json.optionalBoolean(c, "arena", false)));
+        }
+        List<double[]> slow = new ArrayList<>();
+        for (JsonElement element : Json.optionalArray(h, "slow")) {
+            JsonArray pair = element.getAsJsonArray();
+            if (pair.size() != 2) {
+                throw new DefinitionException("「heat.slow」は [しきい, 割合] の並びにしてください");
+            }
+            slow.add(new double[]{pair.get(0).getAsDouble(), pair.get(1).getAsDouble()});
+        }
+        slow.sort(java.util.Comparator.comparingDouble(a -> a[0]));
+        return new Heat(rise, Json.optionalDouble(h, "fall", 2.0, 0.0, 100.0),
+                Json.optionalDouble(h, "max", 100.0, 1.0, 1000.0), List.copyOf(zones), List.copyOf(cool), List.copyOf(slow),
+                Json.optionalDouble(h, "frost_skill", 30.0, 0.0, 1000.0), Json.optionalDouble(h, "frost_radius", 8.0, 0.0, 64.0),
+                List.copyOf(Json.idList(h, "frost_skills")));
+    }
+
+    /** 11階の線路を読む（なければ null）。道すじのつぎ・分かれ道の行き先が、ほかにあるかを確かめる。 */
+    @Nullable
+    private static Tracks tracks(@Nullable JsonObject t) {
+        if (t == null) {
+            return null;
+        }
+        List<TrackLine> lines = new ArrayList<>();
+        for (JsonElement element : Json.array(t, "lines")) {
+            JsonObject l = Json.asObject(element, "tracks.lines");
+            String id = Json.string(l, "id");
+            List<TrackSegment> segments = new ArrayList<>();
+            int y = 0;
+            for (JsonElement se : Json.array(l, "segments")) {
+                JsonObject s = Json.asObject(se, "tracks.segments");
+                List<Vec3> points = new ArrayList<>();
+                for (JsonElement pe : Json.array(s, "points")) {
+                    Vec3 p = FloorDef.vec(pe.getAsJsonArray(), "tracks.segments.points");
+                    points.add(new Vec3(p.x + 0.5, p.y, p.z + 0.5));
+                    y = (int) Math.floor(p.y);
+                }
+                if (points.size() < 2) {
+                    throw new DefinitionException("線路「" + id + "」の道すじ「" + Json.string(s, "id") + "」には、角を2つ以上書いてください");
+                }
+                segments.add(new TrackSegment(Json.string(s, "id"), List.copyOf(points), Json.string(s, "next")));
+            }
+            List<TrackJunction> junctions = new ArrayList<>();
+            for (JsonElement je : Json.optionalArray(l, "junctions")) {
+                JsonObject j = Json.asObject(je, "tracks.junctions");
+                junctions.add(new TrackJunction(Json.string(j, "id"), Json.optionalString(j, "name", ""),
+                        FloorDef.blockPos(Json.array(j, "rail"), "tracks.junctions.rail"), FloorDef.blockPos(Json.array(j, "lever"), "tracks.junctions.lever"),
+                        Json.string(j, "normal"), Json.string(j, "switched"), Json.optionalString(j, "shape_normal", "north_south"),
+                        Json.optionalString(j, "shape_switched", "north_south"), Json.optionalInt(j, "seconds", 12, 1, 3600),
+                        Json.optionalInt(j, "solo_seconds", 120, 1, 3600)));
+            }
+            List<TrackEnd> ends = new ArrayList<>();
+            for (JsonElement ee : Json.array(l, "ends")) {
+                JsonObject e = Json.asObject(ee, "tracks.ends");
+                ends.add(new TrackEnd(Json.string(e, "id"), Json.optionalString(e, "name", ""), FloorDef.blockPos(Json.array(e, "pos"), "tracks.ends.pos"),
+                        Json.optionalBoolean(e, "goal", false), Json.optionalBoolean(e, "impact", false),
+                        Json.optionalDouble(e, "radius", 5.0, 0.5, 64.0)));
+            }
+            String start = Json.optionalString(l, "start", segments.isEmpty() ? "" : segments.get(0).id());
+            TrackLine line = new TrackLine(id, Json.optionalString(l, "name", ""), y, List.copyOf(segments), List.copyOf(junctions), List.copyOf(ends),
+                    start, Json.optionalInt(l, "interval", 15, 1, 3600), Json.optionalDouble(l, "speed", 4.0, 0.5, 40.0),
+                    Json.optionalInt(l, "need", 1, 1, 100), Json.optionalInt(l, "activation", 64, 8, 512),
+                    door(Json.optionalObject(l, "opens"), "tracks.opens"), Json.optionalBoolean(l, "required", false),
+                    Json.optionalBoolean(l, "boss", false), Json.optionalInt(l, "max_junctions", 0, 0, 1000));
+            if (line.segment(start) == null) {
+                throw new DefinitionException("線路「" + id + "」の始まり「" + start + "」の道すじがありません");
+            }
+            for (TrackSegment seg : segments) {
+                if (line.junction(seg.next()) == null && line.end(seg.next()) == null) {
+                    throw new DefinitionException("線路「" + id + "」の道すじ「" + seg.id() + "」のつぎ「" + seg.next() + "」がありません");
+                }
+            }
+            for (TrackJunction j : junctions) {
+                if (line.segment(j.normal()) == null || line.segment(j.switched()) == null) {
+                    throw new DefinitionException("線路「" + id + "」の分かれ道「" + j.id() + "」の行き先の道すじがありません");
+                }
+            }
+            lines.add(line);
+        }
+        return new Tracks(List.copyOf(lines));
     }
 
     /** 10階の記憶の灯を読む（なければ null）。 */

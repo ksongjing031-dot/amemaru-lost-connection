@@ -1,0 +1,37 @@
+{
+  "_comment": "選鉱場（本人だけ。一人一度）。分かれ道の多い線路と、砕石機。奥の門【補完】",
+  "title": "選鉱場",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 11,
+    "zone": "yard"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/mine_yard_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "線路がいくつにも分かれ、荷車が行き来していた選鉱場。奥に、大きな砕石機が口を開けている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "分かれ道ごとに、切り替えの台がある。……ひとりで全部を切り替えるのは、骨が折れそうだ。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/mine_yard_seen"
+      ]
+    }
+  ]
+}

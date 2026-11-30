@@ -1,0 +1,57 @@
+{
+  "_comment": "炎呑みの大コウモリ（11階の名のある魔物。火喰いの巣の宝箱の守り手）。大きな火喰いコウモリ。炎の息（breath：前の扇に長い予兆。熱が heat たまる）。倒すと、巣の火喰いコウモリが散る（階の定義の route.scatter）。数値は【補完】",
+  "name": "炎呑みの大コウモリ",
+  "model": "amemaru:fire_bat",
+  "floor": 11,
+  "level": 48,
+  "description": "火喰いの巣の主。溶岩の川の熱を何百年も呑みつづけ、翼を広げると坑道の幅ほどもある。胸の奥で、呑みこんだ炎がうなっている。",
+  "stats": {
+    "hp": 24000,
+    "attack": 300,
+    "defense": 22,
+    "move_speed": 0.3,
+    "follow_range": 28,
+    "aggro_range": 16
+  },
+  "exp": 680,
+  "skills": {
+    "needle": {
+      "power": 1.0,
+      "windup": 0.9,
+      "cooldown": 2.6,
+      "range": 14.0,
+      "speed": 1.0
+    },
+    "breath": {
+      "power": 1.4,
+      "windup": 1.6,
+      "cooldown": 12.0,
+      "range": 8.0,
+      "angle": 70,
+      "heat": 18.0
+    }
+  },
+  "behavior": {
+    "keep_distance": 7,
+    "hover_height": 4.5,
+    "heat": 8.0,
+    "scale": 1.8
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/fire_bat",
+    "rare": [
+      {
+        "item": "amemaru:magma_core",
+        "chance": 40.0
+      },
+      {
+        "item": "amemaru:ember_wing",
+        "chance": 60.0
+      },
+      {
+        "item": "amemaru:crystal_fruit_amber",
+        "chance": 6.0
+      }
+    ]
+  }
+}

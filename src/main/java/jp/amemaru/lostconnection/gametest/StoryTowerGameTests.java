@@ -81,7 +81,8 @@ public final class StoryTowerGameTests {
         // 11月28日：9日目、団員の名前を忘れたガルド（忘れた・もう一度・近衛長のあと）で60
         // 11月30日：10日目、女王のあと（名前を思い出したガルド・リリア・NULL の名を言うセレナ・魚の名前が戻ったポッカ爺）で64
         // 11月30日（9日目の夜の襲撃）：襲撃のあとのガルドで65
-        check(helper, DialogueDefs.all().size() == 65, "会話の数が65ではありません：" + DialogueDefs.all().size() + " " + DialogueDefs.all().keySet());
+        // 11月30日（11階）：11日目、坑道でエミルの刻印を見た人に動揺するドランで66
+        check(helper, DialogueDefs.all().size() == 66, "会話の数が66ではありません：" + DialogueDefs.all().size() + " " + DialogueDefs.all().keySet());
         // Phase 8 その1：2階に入る・2階の初撃破・霧の奥の少女（ノアの初目撃）。その2：3階に入る・3階の初撃破・白い流れ。
         // 11月24日：4階に入る・初撃破・騎士団の野営の跡・遺品・白い壁画、5階に入る・初撃破・奈落のふち・格子の空で19
         // 11月25日：6階に入る・村の入口・凍った市場・オーロラの見晴らし・記憶の氷像4つ・初撃破で28
@@ -93,7 +94,9 @@ public final class StoryTowerGameTests {
         // 11月30日（10階）：10階に入る・忘れられた街・王女の部屋・凍った庭園・侍従の回廊・記憶喰いの洞・三つの灯の広場・前庭・玉座の間・
         // 届いた書簡・NULL の通信記録・初撃破で69
         // 11月30日（9日目の夜の襲撃）：襲撃の始まり・守りきった・破られたで72
-        check(helper, StoryEventManager.all().size() == 72, "ストーリーイベントの数が72ではありません：" + StoryEventManager.all().size());
+        // 11月30日（11階）：11階に入る・坑夫の休み処・溶岩の川・結晶の回廊・採掘局の詰め所・掘削機の墓場・白い空洞・選鉱場・火喰いの巣・
+        // 掘削の大空洞・壁の刻印（エミル）・初撃破で84
+        check(helper, StoryEventManager.all().size() == 84, "ストーリーイベントの数が84ではありません：" + StoryEventManager.all().size());
         for (DialogueDef dialogue : DialogueDefs.all().values()) {
             check(helper, NpcDefs.get(dialogue.npc()) != null, "会話 " + dialogue.id() + " のNPC " + dialogue.npc() + " の定義がありません");
         }

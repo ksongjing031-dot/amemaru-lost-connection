@@ -1,0 +1,31 @@
+{
+  "_comment": "火喰いの巣（本人だけ。一人一度）。火喰いコウモリの巣と、溶岩のたまり【補完】",
+  "title": "火喰いの巣",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 11,
+    "zone": "roost"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/mine_roost_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "天井いっぱいに、赤い翼がぶら下がっている。羽ばたくたびに、火の粉が雪のように降ってくる。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/mine_roost_seen"
+      ]
+    }
+  ]
+}

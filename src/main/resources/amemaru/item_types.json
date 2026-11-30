@@ -1781,6 +1781,34 @@
     {
       "id": "wish_tag_throne",
       "rarity": "epic"
+    },
+    {
+      "id": "scorch_ore",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "drill_tip",
+      "rarity": "common"
+    },
+    {
+      "id": "lava_scale",
+      "rarity": "common"
+    },
+    {
+      "id": "ember_wing",
+      "rarity": "common"
+    },
+    {
+      "id": "faded_lamp",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "blast_stone",
+      "rarity": "common"
+    },
+    {
+      "id": "magma_core",
+      "rarity": "rare"
     }
   ],
   "fruits": [

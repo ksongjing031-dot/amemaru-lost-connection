@@ -25,6 +25,8 @@ public class CrystalNeedleRenderer extends EntityRenderer<CrystalNeedle> {
     private static final ResourceLocation PAGE = AmemaruMod.id("textures/entity/page_shard.png");
     /** 11月30日：街の襲撃の霧の射手の矢（{@code textures/entity/mist_arrow.png}、16×16。白い霧の尾を引く矢）。 */
     private static final ResourceLocation MIST = AmemaruMod.id("textures/entity/mist_arrow.png");
+    /** 11月30日（11階）：火喰いコウモリの火の粉の弾（{@code textures/entity/ember_bolt.png}、16×16。右が先）。 */
+    private static final ResourceLocation EMBER = AmemaruMod.id("textures/entity/ember_bolt.png");
 
     public CrystalNeedleRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -99,6 +101,11 @@ public class CrystalNeedleRenderer extends EntityRenderer<CrystalNeedle> {
 
     @Override
     public ResourceLocation getTextureLocation(CrystalNeedle entity) {
-        return entity.style() == CrystalNeedle.STYLE_PAGE ? PAGE : entity.style() == CrystalNeedle.STYLE_MIST ? MIST : TEXTURE;
+        return switch (entity.style()) {
+            case CrystalNeedle.STYLE_PAGE -> PAGE;
+            case CrystalNeedle.STYLE_MIST -> MIST;
+            case CrystalNeedle.STYLE_EMBER -> EMBER;
+            default -> TEXTURE;
+        };
     }
 }
