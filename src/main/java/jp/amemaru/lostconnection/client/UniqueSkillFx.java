@@ -24,7 +24,7 @@ import javax.annotation.Nullable;
  * <ul>
  *   <li>固有スキル：使った瞬間、武器が目を覚ます合図（足もとに武器の色の星の陣・手もとの光・星の輪）のあと、武器ごとの演出
  *       （大地の角・千年樹の根と花・水門の水柱・聖歌の波・翠の誓環・雪灯の拳・鏡の写し身・湖の波紋・近衛の氷槍（11月29日）・
- *       記憶の灯（11月30日）・炉心の火走り（12月1日））。</li>
+ *       記憶の灯（11月30日）・炉心の火走り・結びの双打（12月1日））。</li>
  *   <li>特殊効果（{@link GearFxS2C}）：追加ダメージの衝撃の輪・二重の当たりの写しの刃・吸収の光の流れ・処刑の環・
  *       認証の盾と足もとの環。</li>
  * </ul>
@@ -49,6 +49,8 @@ public final class UniqueSkillFx {
     private static final int MOLTEN = 0xFFE6B0;
     /** 煤の灰色（炉心の火走りの煙）。 */
     private static final int SOOT = 0x5A524A;
+    /** ふいごの炉の青白い火（12月1日：双炉の拳甲。もう片方の金床の炉の火は、武器の色の赤）。 */
+    private static final int BELLOWS_BLUE = 0x9ADFFF;
 
     private UniqueSkillFx() {
     }
@@ -301,6 +303,43 @@ public final class UniqueSkillFx {
                     });
                 }
                 FxWorld.shake(from, 6, 0.7F);
+            }
+            case "unique_twin_forge" -> {
+                // 双炉の拳甲（12月1日）：前へ踏みこむ道に、青と赤の二本の火の筋。打った所で、左右の拳の光（青白いふいごの炉と
+                // 赤い金床の炉）が同時に開き、衝撃の輪と火花。少し遅れて（2つ目の当たりと同じ 0.6 秒）、拳の跡から青と赤の
+                // 二本の火の柱が噴き上がり、煤の煙が残る
+                Vec3 dir = to.subtract(from);
+                double length = Math.max(1.0, dir.length());
+                Vec3 look = dir.scale(1.0 / length);
+                Vec3 side = new Vec3(-look.z, 0.0, look.x);
+                Vec3 hit = to;
+                if (targets.length > 0) {
+                    Entity target = level.getEntity(targets[0]);
+                    if (target != null) {
+                        hit = target.position();
+                    }
+                }
+                Vec3 at = hit;
+                FxWorld.add(new FxWorld.GroundCut(from.add(side.scale(0.35)), at.add(side.scale(0.35)), 0.5F, BELLOWS_BLUE, 24, 6));
+                FxWorld.add(new FxWorld.GroundCut(from.subtract(side.scale(0.35)), at.subtract(side.scale(0.35)), 0.5F, color, 24, 6));
+                FxWorld.later(3, () -> {
+                    Vec3 chest = at.add(0.0, 1.1, 0.0);
+                    FxWorld.add(new FxWorld.Flare(Anchor.at(chest.add(side.scale(0.45))), 2.2F, BELLOWS_BLUE, 7, FxTextures.STAR, 0.5F, 1));
+                    FxWorld.add(new FxWorld.Flare(Anchor.at(chest.subtract(side.scale(0.45))), 2.2F, color, 7, FxTextures.STAR, 0.5F, 1));
+                    FxWorld.add(new FxWorld.Shockwave(at, 0.3F, 2.6F, 12, color, 0.9F, 0.85F));
+                    Fx.burst(level, ModParticles.SPARK.get(), chest, 18, MOLTEN, 0.1F, 14, 0.55);
+                });
+                SkillFx.hitSparks(level, targets, color, 12);
+                FxWorld.later(12, () -> {
+                    for (int k = 0; k < 2; k++) {
+                        int tint = k == 0 ? BELLOWS_BLUE : color;
+                        Vec3 spot = at.add(side.scale(k == 0 ? 0.6 : -0.6));
+                        FxWorld.add(new FxWorld.Pillar(Anchor.at(spot), 0.55F, 2.6F, tint, 14));
+                        Fx.fountain(level, ModParticles.SPARK.get(), spot.add(0.0, 0.2, 0.0), 10, tint, 0.1F, 18, 0.45, 0.4);
+                        Fx.fountain(level, ModParticles.SMOKE.get(), spot.add(0.0, 0.5, 0.0), 3, SOOT, 0.3F, 30, 0.08, 0.05);
+                    }
+                    FxWorld.shake(at, 7, 0.8F);
+                });
             }
             default -> {
                 Fx.burst(level, ModParticles.STAR.get(), to, 16, color, 0.25F, 14, 0.25);

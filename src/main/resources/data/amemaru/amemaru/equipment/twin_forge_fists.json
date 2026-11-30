@@ -1,0 +1,37 @@
+{
+  "_comment": "双炉の拳甲（12階の祈願の★5。ガチャ限のユニーク武器。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "weapon",
+  "generation": 3,
+  "series": "12階の祈願",
+  "rarity": "unique",
+  "required_level": 54,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "attack": 48,
+    "hp": 80
+  },
+  "fixed": true,
+  "durability": 920,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "double_hit",
+      "chance": 30,
+      "percent": 70
+    },
+    {
+      "type": "link_finisher",
+      "percent": 10
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crystal_shard",
+      "count": 3
+    }
+  ],
+  "description": "炉心の巨人の両腕で燃えていた鎧を、二つの炉ごと打ち直した籠手。甲の上で、青白いふいごの炉と赤い金床の炉が肩を並べ、浮かぶ二つの小槌が、拍に合わせて拳を打つ。片方の拳が当たると、もう片方が続く。仲間の一打に合わせた拳は、なお重い。（12階の祈願の品）"
+}
