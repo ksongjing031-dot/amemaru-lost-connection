@@ -152,7 +152,8 @@ public final class EquipmentGameTests {
         // 11階の祈願の★4、ガチャ限のアクセサリー（掘削刃の指輪と転轍のお守り）の2で97
         // 12月1日：12階のアクセサリー（作る6つと、名のある魔物2体が落とすレアのお守り2つ）の8で105。
         // 12階の祈願の★4、ガチャ限のアクセサリー（相槌の指輪と水盤のお守り）の2で107
-        check(helper, AccessoryDefs.all().size() == 107, "アクセサリーの定義が107ではありません：" + AccessoryDefs.all().size());
+        // 12月1日：13階のアクセサリー（作る6つと、名のある魔物2体が落とすレアのお守り2つ）の8で115
+        check(helper, AccessoryDefs.all().size() == 115, "アクセサリーの定義が115ではありません：" + AccessoryDefs.all().size());
         for (RegistryObject<Item> item : ModItems.MANIFEST.category(ItemManifest.Category.ACCESSORY)) {
             check(helper, AccessoryDefs.get(item.get()) != null, "アクセサリーの定義がありません：" + item.getId());
         }
@@ -226,8 +227,8 @@ public final class EquipmentGameTests {
         // 11月28日：9階のアクセサリー（作る品）の5が増えた
         // 11月30日：10階のアクセサリー（作る品）の5が増えて137。1階の防具「草原シリーズ」の12が増えて149、4階の「祈り石シリーズ」の32で181、5階の「真鍮シリーズ」の32で213、7階の「氷角シリーズ」の32で245、8階の「静氷シリーズ」の32で277、9階の「近衛氷シリーズ」の32で309、10階の「オーロラ氷シリーズ」の32で341
         // 12月1日：11階の「灼鋼シリーズ」の32で373。11階のアクセサリー（作る6つ）で379。12階の「鍛鉄シリーズ」の32で411、
-        // 12階のアクセサリー（作る6つ）で417。13階の「白磁シリーズ」の32で449
-        check(helper, recipes.size() == 449, "工房のレシピが449ではありません：" + recipes.size());
+        // 12階のアクセサリー（作る6つ）で417。13階の「白磁シリーズ」の32で449。13階のアクセサリー（作る6つ）で455
+        check(helper, recipes.size() == 455, "工房のレシピが455ではありません：" + recipes.size());
         for (WorkshopRecipe recipe : recipes) {
             check(helper, recipe.workshop().makes(recipe.result()), recipe.getId() + " の品が、その工房で作る品ではありません");
             check(helper, !recipe.ingredients().isEmpty(), recipe.getId() + " に素材がありません");

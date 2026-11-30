@@ -1,0 +1,13 @@
+{
+  "_comment": "檻の番号札（13階。11月24日「階層ごとにアクセサリーも追加しましょう」【補完】。tools/datagen/build_floor_accessories.py）",
+  "slot": "charm",
+  "generation": 3,
+  "floor": 13,
+  "rarity": "rare",
+  "effects": [
+    {
+      "type": "lost_resist",
+      "percent": 25
+    }
+  ]
+}

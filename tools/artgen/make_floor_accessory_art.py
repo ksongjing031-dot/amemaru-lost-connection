@@ -25,6 +25,8 @@
                         Phase 0-A 21章の第3章の一覧（確定）の名前（12月1日）
   12階 溶岩の工房     ：鍛鉄（灰黒の鉄と槌目）・銅・冷却材の青いガラス・工房の革・鋳型の砂。二人打ちの交わる二本の小槌・
                         冷却材の小瓶・小さなふいご・鋳型の留め具。レアは鋳鉄の拍子木と、灼牙の番犬の首輪（12月1日【補完】）
+  13階 崩壊した研究都市：白磁（警備機兵の白い装甲）・黒い鋼・紺の紐・観測レンズ・信号の結晶・研究院の紙。観測レンズの首飾り・
+                        信号の腕輪・索引札のお守り・記録の留め具。レアは統括機の認証札と、檻の番号札（12月1日【補完】）
 """
 import os
 import sys
@@ -93,6 +95,14 @@ LOCAL = {
     "f12cool": ramp("#0C2634", "#123E56", "#1A5C7E", "#247EA6", "#3EA2CC", "#72C6E8", "#BEEAFA"),
     "f12leather": ramp("#24160C", "#341F12", "#472C1A", "#5C3B23", "#734D2F", "#8C623E", "#A87C52"),
     "f12mold": ramp("#3E382E", "#524A3E", "#686050", "#7E7462", "#948A76", "#ACA28C", "#C6BCA6"),
+    # 13階（12月1日。白磁シリーズと同じ色）
+    "f13porcelain": ramp("#5A626B", "#78818A", "#97A0A8", "#B6BEC5", "#D2D9DE", "#E8EDF0", "#FAFCFD"),
+    "f13joint": ramp("#0E1115", "#161A1F", "#1F242A", "#292F37", "#353C45", "#434B55", "#545E69"),
+    "f13navy": ramp("#0B1022", "#111830", "#18213F", "#202C50", "#2A3862", "#364676", "#46588E"),
+    "f13lens": ramp("#0B2236", "#113452", "#184A70", "#226692", "#3184B2", "#56A6D0", "#9AD2EE"),
+    "f13signal": ramp("#0E2442", "#15365F", "#1E4B80", "#2A64A4", "#3C82C4", "#5CA2DE", "#8EC4F0"),
+    "f13paper": ramp("#7A7260", "#958D78", "#AEA690", "#C5BEA8", "#D9D3BF", "#E9E5D5", "#F7F5EC"),
+    "f13brass": ramp("#3A2608", "#57390E", "#785016", "#996A22", "#B98834", "#D5A852", "#EDCB80"),
 }
 
 
@@ -394,6 +404,45 @@ class FloorAccessoryPainter(AccessoryPainter):
         if self.tex(c, 125) < 0.1:
             tone -= 0.8
         return pick(LOCAL["f12mold"], tone)
+
+    # ---- 13階（12月1日） ----
+    def paint_f13porcelain(self, c):
+        """白磁：なめらかな白（警備機兵の装甲）。tags stripe で、縦の面の下のふちに青い線（塗った色）"""
+        tone = 4.6 + self.bevel(c, up=1.0, down=1.2) + (self.tex(c, 131) - 0.5) * 0.15
+        if c.el.tags.get("stripe") and c.face.d not in ("up", "down") and c.edge_dist()["bottom"] == 0:
+            return pick(LOCAL["f13signal"], 4.2)
+        return pick(LOCAL["f13porcelain"], tone)
+
+    def paint_f13joint(self, c):
+        tone = 3.0 + self.bevel(c, up=1.2, down=0.8) + (self.tex(c, 132) - 0.5) * 0.3
+        return pick(LOCAL["f13joint"], tone)
+
+    def paint_f13navy(self, c):
+        tone = 3.2 + (self.tex(c, 133) - 0.5) * 0.4 + self.bevel(c, up=0.8, down=0.8)
+        return pick(LOCAL["f13navy"], tone)
+
+    def paint_f13lens(self, c):
+        """観測レンズ（光らない。塗った色）：ふちが暗く、まん中が明るい。左上につや"""
+        d = c.edge_dist()
+        inner = min(d["left"], d["right"], d["top"], d["bottom"])
+        tone = 3.0 + inner * 1.2 + self.bevel(c, up=0.8, down=0.6) + (1.4 if (c.i, c.j) == (0, 0) and c.W > 1 else 0.0)
+        return pick(LOCAL["f13lens"], tone)
+
+    def paint_f13signal(self, c):
+        """信号の結晶（光らない。塗った色）"""
+        tone = 4.2 + self.bevel(c, up=1.4, down=0.9) + (self.tex(c, 134) - 0.5) * 0.3
+        return pick(LOCAL["f13signal"], tone)
+
+    def paint_f13paper(self, c):
+        """研究院の紙：tags text で、表と裏に灰色の式の行"""
+        tone = 4.6 + (self.tex(c, 135) - 0.5) * 0.3 + self.bevel(c, up=0.6, down=0.6)
+        if c.el.tags.get("text") and abs(float(c.n[2])) > 0.6 and c.j % 2 == 1 and self.tex(c, 136) > 0.3:
+            tone -= 2.2
+        return pick(LOCAL["f13paper"], tone)
+
+    def paint_f13brass(self, c):
+        tone = 4.0 + self.bevel(c, up=1.4, down=1.0) + (self.tex(c, 137) - 0.5) * 0.25
+        return pick(LOCAL["f13brass"], tone)
 
     # ---- 11階（12月1日） ----
     def paint_scorch(self, c):
@@ -937,6 +986,66 @@ def build_mold_clasp():
     return g
 
 
+# ---------------------------------------------------------------- 13階（12月1日）
+
+def build_lens_necklace():
+    g = new_accessory("lens_necklace")
+    B = "armorBody"
+    neck_cord(g, "f13navy", inflate=-0.22)
+    gcube(g, B, "bail", (-0.5, 21.7, -2.8), (1, 1, 1), "f13brass", inflate=-0.1)
+    # 留め金から少し長く下げる紐（胸の右上の留め具と重ならない高さまで）
+    gcube(g, B, "drop", (-0.5, 18.9, -2.75), (1, 3, 1), "f13navy", inflate=-0.3)
+    # 白い磁器の輪（角を落とした四角の4つの辺）と、まん中の観測レンズ（光らない。塗った色）
+    cx, cy = 0.0, 17.0
+    gcube(g, B, "ring_top", (cx - 1.0, cy + 1.0, -3.0), (2, 1, 1), "f13porcelain", inflate=-0.12)
+    gcube(g, B, "ring_bottom", (cx - 1.0, cy - 2.0, -3.0), (2, 1, 1), "f13porcelain", inflate=-0.12)
+    gcube(g, B, "ring_left", (cx - 2.0, cy - 1.0, -3.0), (1, 2, 1), "f13porcelain", inflate=-0.12)
+    gcube(g, B, "ring_right", (cx + 1.0, cy - 1.0, -3.0), (1, 2, 1), "f13porcelain", inflate=-0.12)
+    gcube(g, B, "lens", (cx - 1.0, cy - 1.0, -3.0), (2, 2, 1), "f13lens", inflate=-0.1)
+    return g
+
+
+def build_signal_bracelet():
+    g = new_accessory("signal_bracelet")
+    A = wrist_band(g, "f13porcelain", inflate=0.12, tags={"stripe": True})
+    y0 = 14.5
+    # 外に、黒い鋼の受けと、45度に立てた青い信号の結晶（菱形。光らない）
+    gcube(g, A, "socket", (8.45, y0 + 0.0, -1.0), (1, 2, 2), "f13joint", inflate=-0.05)
+    gcube(g, A, "crystal", (8.75, y0 + 0.5, -0.5), (1, 1, 1), "f13signal", inflate=0.1, rot=(45, 0, 0),
+          pivot=(9.25, y0 + 1.0, 0.0))
+    return g
+
+
+def build_index_card_charm():
+    g = new_accessory("index_card_charm")
+    B = hip_cord(g, "f13navy", "f13brass")
+    x = -5.6
+    # 研究院の書きつけを小さく切った3枚の札（少しずつずらして束ねる。式の行）と、紺のくくり紐
+    gcube(g, B, "card_a", (x + 0.1, 6.6, -1.2), (2, 3, 1), "f13paper", inflate=-0.3, rot=(0, 0, 8), pivot=(x + 1.1, 8.1, -0.7),
+          tags={"text": True})
+    gcube(g, B, "card_b", (x + 0.1, 6.4, -0.6), (2, 3, 1), "f13paper", inflate=-0.3, rot=(0, 0, -6), pivot=(x + 1.1, 7.9, -0.1),
+          tags={"text": True})
+    gcube(g, B, "card_c", (x + 0.1, 6.5, 0.0), (2, 3, 1), "f13paper", inflate=-0.3, tags={"text": True})
+    gcube(g, B, "tie", (x + 0.1, 8.3, -1.4), (2, 1, 2), "f13navy", inflate=-0.1)
+    return g
+
+
+def build_record_clasp():
+    g = new_accessory("record_clasp")
+    B = "armorBody"
+    # 胸の右上の、黒い鋼の縁にはまった白い磁器の小さな板と、まん中の観測レンズ。肩の上を通って背中へ回る、紺の短い帯
+    # （歯車・鋳型の留め具と同じ場所。首飾りと同時に着けても重ならない大きさ）
+    x0, y0 = 1.65, 19.4
+    gcube(g, B, "frame", (x0 - 0.35, y0 - 0.35, -2.75), (3, 3, 1), "f13joint", inflate=-0.15)
+    gcube(g, B, "plate", (x0, y0, -2.95), (2, 2, 1), "f13porcelain")
+    gcube(g, B, "lens", (x0 + 0.5, y0 + 0.5, -3.15), (1, 1, 1), "f13lens", inflate=-0.2)
+    sx = x0 + 0.5
+    gcube(g, B, "strap_front", (sx, 21.2, -2.55), (1, 3, 1), "f13navy", inflate=-0.1)
+    gcube(g, B, "strap_top", (sx, 24.0, -2.4), (1, 1, 5), "f13navy", inflate=-0.1)
+    gcube(g, B, "strap_back", (sx, 21.0, 1.55), (1, 3, 1), "f13navy", inflate=-0.1)
+    return g
+
+
 BUILDERS = [build_glowcap_necklace, build_rootknot_bracelet, build_wisp_charm,
             build_clearwater_necklace, build_cogwheel_bracelet, build_whisker_charm,
             build_chime_necklace, build_mural_bracelet, build_mane_charm,
@@ -947,7 +1056,8 @@ BUILDERS = [build_glowcap_necklace, build_rootknot_bracelet, build_wisp_charm,
             build_portrait_necklace, build_horseshoe_bracelet, build_name_charm,
             build_memory_vial_necklace, build_frost_bloom_bracelet, build_white_doll_charm,
             build_magma_core_necklace, build_circuit_bracelet, build_furnace_fire_charm, build_gear_clasp,
-            build_twin_hammer_necklace, build_coolant_bracelet, build_bellows_charm, build_mold_clasp]
+            build_twin_hammer_necklace, build_coolant_bracelet, build_bellows_charm, build_mold_clasp,
+            build_lens_necklace, build_signal_bracelet, build_index_card_charm, build_record_clasp]
 
 
 # ---------------------------------------------------------------- 持ち物の絵（16×16。enhance_icons.py で 32×32 にする）
@@ -2691,6 +2801,127 @@ ICONS["searing_fang_collar"] = ([
     "................",
 ], {"k": "#232327", "K": "#525259", "F": "#EAE0C8", "Y": "#DEC06A", "y": "#A28232"})
 
+# 13階（12月1日）：白磁の輪（闘環は青い刻みの拳の飾り、智環は残響のインクの玉）・観測レンズの首飾り・信号の腕輪・
+# 索引札のお守り・記録の留め具・統括機の認証札・檻の番号札
+ring("porcelain_battle_ring", RING_KNUCKLE, {"B": "#E8EDF0", "b": "#B6BEC5", "d": "#5A626B", "S": "#353C45", "k": "#5CA2DE"})
+ring("porcelain_wisdom_ring", RING_GEM, {"B": "#E8EDF0", "b": "#B6BEC5", "d": "#5A626B", "S": "#353C45", "G": "#A8BCFA",
+                                         "g": "#3A54C0"})
+
+ICONS["lens_necklace"] = ([
+    "................",
+    "....nNnNnNnN....",
+    "...N........n...",
+    "..n..........N..",
+    "..N..........n..",
+    "...n........N...",
+    "....nN....Nn....",
+    "......nYYn......",
+    "......vWWv......",
+    ".....vWllWv.....",
+    ".....WlLLlW.....",
+    ".....WlLLlW.....",
+    ".....vWllWv.....",
+    "......vWWv......",
+    "................",
+    "................",
+], {"n": "#18213F", "N": "#364676", "Y": "#D5A852", "W": "#E8EDF0", "v": "#97A0A8", "l": "#226692", "L": "#9AD2EE"})
+
+ICONS["signal_bracelet"] = ([
+    "................",
+    "................",
+    "....vWWWWWWv....",
+    "...W........W...",
+    "..v..........v..",
+    "..W..........W..",
+    "..v..........v..",
+    "...W........W...",
+    "....vbbbbbbv....",
+    "......kKKk......",
+    ".......Bb.......",
+    "......BCcb......",
+    ".......cb.......",
+    "................",
+    "................",
+    "................",
+], {"v": "#97A0A8", "W": "#E8EDF0", "b": "#2A64A4", "k": "#1F242A", "K": "#434B55", "B": "#5CA2DE", "C": "#8EC4F0",
+    "c": "#1E4B80"})
+
+ICONS["index_card_charm"] = ([
+    "................",
+    ".......nn.......",
+    "......n..n......",
+    ".......nn.......",
+    ".......NN.......",
+    ".....pPPPPp.....",
+    "....pPPPPPPq....",
+    "....PqqPqqPq....",
+    "...nNNNNNNNNn...",
+    "....PPPPPPPq....",
+    "....PqqPqqPq....",
+    "....PPPPPPPq....",
+    "....PqPqqPPq....",
+    "....qqqqqqqq....",
+    "................",
+    "................",
+], {"n": "#18213F", "N": "#364676", "P": "#E9E5D5", "p": "#C5BEA8", "q": "#958D78"})
+
+ICONS["record_clasp"] = ([
+    "................",
+    "...........nn...",
+    "..........nNn...",
+    ".........nNn....",
+    "........nNn.....",
+    "...kkkkkkNk.....",
+    "...kWWWWWWk.....",
+    "...kWvvvvWk.....",
+    "...kWvlLvWk.....",
+    "...kWvLlvWk.....",
+    "...kWvvvvWk.....",
+    "...kWWWWWWk.....",
+    "...kkkkkkkk.....",
+    "................",
+    "................",
+    "................",
+], {"n": "#18213F", "N": "#364676", "k": "#1F242A", "W": "#E8EDF0", "v": "#B6BEC5", "l": "#226692", "L": "#9AD2EE"})
+
+ICONS["supervisor_pass"] = ([
+    "................",
+    ".......kk.......",
+    "......k..k......",
+    ".......kk.......",
+    ".......YY.......",
+    "....vWWWWWWv....",
+    "....WWWWWWWW....",
+    "....WkkkkkkW....",
+    "....WkbBBbkW....",
+    "....WkkkkkkW....",
+    "....WWWWWWWW....",
+    "....WvWvWvWW....",
+    "....WWWWWWWW....",
+    "....vvvvvvvv....",
+    "................",
+    "................",
+], {"k": "#1F242A", "Y": "#D5A852", "W": "#E8EDF0", "v": "#97A0A8", "b": "#2A64A4", "B": "#8EC4F0"})
+
+ICONS["cage_number_tag"] = ([
+    "................",
+    ".......hh.......",
+    "......h..h......",
+    ".......hh.......",
+    ".......kk.......",
+    "....qPPPPPPq....",
+    "....PkPkkPPq....",
+    "....PPkPPkPq....",
+    "....PkkPkPPq....",
+    "....PPPPPPPq....",
+    "....PkPPkkPq....",
+    "....PPkkPPPq....",
+    "....qqqqqqqq....",
+    "................",
+    "................",
+    "................",
+], {"h": "#67525C", "k": "#45363E", "P": "#D9D3BF", "q": "#958D78"})
+
 ICON_NAMES = list(ICONS.keys())
 
 
@@ -2741,6 +2972,10 @@ NOTES = {
     "coolant_bracelet": ("冷却の腕輪（12階）", "銅の輪の外に、冷却材の小瓶\n（青いガラスと銅のふた。光らない）"),
     "bellows_charm": ("ふいごのお守り（12階）", "革の紐に、小さなふいご\n（銅の板2枚と革のひだ・鍛鉄の口）"),
     "mold_clasp": ("鋳型の留め具（12階）", "胸の右上の、鋳型の砂の枠の鋳鉄の板\n（銅の鋲）と、肩の上を回る革の帯"),
+    "lens_necklace": ("観測レンズの首飾り（13階）", "紺の紐と真鍮の留め金に、白い磁器の輪\n（まん中に観測レンズ。光らない）"),
+    "signal_bracelet": ("信号の腕輪（13階）", "白い磁器の輪（すそに青い線）の外に\n黒い鋼の受けと、青い信号の結晶（光らない）"),
+    "index_card_charm": ("索引札のお守り（13階）", "紺の紐に、研究院の書きつけを切った\n3枚の札（式の行）を束ねてくくる"),
+    "record_clasp": ("記録の留め具（13階）", "胸の右上の、黒い鋼の縁の白い磁器の板\n（まん中にレンズ）と、肩の上を回る紺の帯"),
     "frost_bloom_bracelet": ("氷華の腕輪（10階）", "霜銀の細い輪の外に、氷華を一輪\n（青白い5枚の花びらと紫のしべ）"),
     "white_doll_charm": ("白布の人形（10階）", "侍従の銀紐に、白い布の顔のない人形\n（首に銀紐の一列。顔は持ち主が描く）"),
     "glowcap_necklace": ("光茸の首飾り（2階）", "葉影の尾の黒緑の紐に、光茸のかさを3つ\n（まん中が大きい。淡い青緑に白い斑）"),
@@ -2803,7 +3038,7 @@ def sheets(repo, out, accs):
     chest = AA.PIECE_BONES["chest"] + AA.PIECE_BONES["legs"]
     floors = [("2階", accs[0:3]), ("3階", accs[3:6]), ("4階", accs[6:9]), ("5階", accs[9:12]), ("6階", accs[12:15]),
               ("7階", accs[15:18]), ("8階", accs[18:21]), ("9階", accs[21:24]), ("10階", accs[24:27]), ("11階", accs[27:31]),
-              ("12階", accs[31:35])]
+              ("12階", accs[31:35]), ("13階", accs[35:39])]
     for label, group in floors:
         rows = []
         for g, frames in group:

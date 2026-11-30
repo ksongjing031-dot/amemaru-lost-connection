@@ -163,9 +163,15 @@ public final class Floor9RouteGameTests {
         check(helper, def != null, "ヴァルグリムの定義がありません");
         EnemyDef.Skill oath = def.skill("oath", 0, 0, 0, 12);
         double pinned = oath.param("pinned_range", 6.0);
-        FrozenGuard a = spawnGuard(helper, new Vec3(3.5, 1.0, 1.5));
-        FrozenGuard b = spawnGuard(helper, new Vec3(1.5, 1.0, 3.5));
-        FrozenGuard c = spawnGuard(helper, new Vec3(-0.5, 1.0, 1.5));
+        // 12月1日：自動テストの数が増えて並びが変わったとき、テストの場所の外（となりとのすき間）に置いた部下が、となりのテストに
+        // 巻きこまれて1人いなくなり、つながりが2になった。部下は、テストの場所の中の三つの角に置き、この確かめの間は傷つかないようにする
+        // （確かめるのは誓いの鎖と、縫い止め・足払い・呼び声。部下を倒すことはしない）
+        FrozenGuard a = spawnGuard(helper, new Vec3(2.6, 1.0, 0.4));
+        FrozenGuard b = spawnGuard(helper, new Vec3(0.4, 1.0, 2.6));
+        FrozenGuard c = spawnGuard(helper, new Vec3(0.4, 1.0, 0.4));
+        for (FrozenGuard g : List.of(a, b, c)) {
+            g.setInvulnerable(true);
+        }
         helper.runAfterDelay(2, () -> {
             for (FrozenGuard g : List.of(a, b, c)) {
                 boss.testAddGuard(g);
