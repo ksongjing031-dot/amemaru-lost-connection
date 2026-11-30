@@ -50,7 +50,9 @@ import java.util.UUID;
  * <ul>
  *   <li>薄氷の上で、{@link #CROWD_RANGE} ブロックのうちに {@link #CROWD} 人以上が乗っていると、足もとの薄氷にひびが入る
  *       （0.5秒ごとに1段。3段で、次にまだ集まっていれば割れる）。ひとりなら割れない。離れれば、ひびは少しずつ消える。
- *       ひとり確認モード（{@link jp.amemaru.lostconnection.tower.SoloTest}）では、練習用の人形も1人に数える</li>
+ *       ひとり確認モード（{@link jp.amemaru.lostconnection.tower.SoloTest}）では、練習用の人形も1人に数える。
+ *       11月30日（ゲーム体験改善の8階「固まって速く（割れる）か、散って慎重に（遅い）か」【提案】）：<b>しゃがんで歩く人（忍び足）は
+ *       数えない</b>。固まっていても、みんながしゃがめば割れない（そのかわり遅い）</li>
  *   <li>割れた所（と、無音の大魚・ボスが割った所）は、しばらく水の穴になる。穴は {@link #HOLE_SECONDS} 秒で凍り直す
  *       （穴の中に誰かがいる間は凍らない）。サーバーが止まっても、次に起きたときに戻す</li>
  *   <li>水に落ちた人は、{@code lake.rescue_seconds} 秒で、最後に立っていた所へ引き上げられる（凍えが2つ）。氷の下に閉じこめられない</li>
@@ -280,7 +282,8 @@ public final class ThinIceService {
     public static void tickCrowd(ServerLevel level, List<ServerPlayer> players, long now) {
         List<ServerPlayer> onThin = new ArrayList<>();
         for (ServerPlayer p : players) {
-            if (p.isAlive() && !p.isSpectator() && thinUnder(level, p) != null) {
+            // 11月30日：しゃがんで歩く人（忍び足）は、薄氷に重さをかけない（数えない）
+            if (p.isAlive() && !p.isSpectator() && !p.isShiftKeyDown() && thinUnder(level, p) != null) {
                 onThin.add(p);
             }
         }

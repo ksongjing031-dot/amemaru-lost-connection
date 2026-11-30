@@ -240,6 +240,8 @@ public final class HealService {
                     target.level().getGameTime(), caster);
         }
         StatusService.sync(target, StatusFxS2C.Event.CLEANSED);
+        // 11月30日：静寂の帳の間に回復役にほどかれた人は、帳が消えるまで静寂にならない（8階のムーネ）
+        jp.amemaru.lostconnection.enemy.boss.Mune.onCleansed(target, caster);
         return removed;
     }
 

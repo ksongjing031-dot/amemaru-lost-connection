@@ -56,6 +56,11 @@ import java.util.UUID;
  *   <li>断ち波（wave。第2段階から）：湖のまん中から、氷の下を波が広がる。波が通るときに足が氷についていると、ロスト状態「断線」
  *       （仲間のHPが見えない）。跳んでよける</li>
  *   <li>第3段階：静寂の帳の間が短くなり、突き上げが全員を狙う</li>
+ *   <li>11月30日（ゲーム体験改善の8階【提案】）：静寂の帳は {@code pulse} 秒ごとに、静寂がほどけた人をまた静寂にする（結び紐や
+ *       結び直しでほどいても、また消える）。<b>ヒーラーの静寂払い（回復役の浄化）でほどかれた人は、帳が消えるまで静寂にならない</b>
+ *       （{@link #onCleansed}。静寂払いを帳の答えの柱にする）</li>
+ *   <li>11月30日：帳の外で鳴り石を鳴らすと、氷の下の湖主を<b>呼び上げられる</b>（すぐに氷の上へ出て {@code call_surface} 秒叩ける）。
+ *       そのかわり、次の静寂の帳が {@code call_veil} 秒早く来る。呼び上げは {@code call_cooldown} 秒に1回（{@link #callUp}）</li>
  * </ul>
  */
 public class Mune extends AmemaruBoss {
@@ -78,6 +83,10 @@ public class Mune extends AmemaruBoss {
     /** 静寂の帳の終わり（この tick まで）。 */
     private int veilUntil;
     private final Map<BlockPos, Integer> bellRings = new LinkedHashMap<>();
+    /** 11月30日：帳の間に、静寂払いでほどかれた人（帳が消えるまで、静寂にならない）。 */
+    private final Set<UUID> hushWard = new HashSet<>();
+    /** 11月30日：次に鳴り石で呼び上げられる時（tick）。 */
+    private int callReady;
     @Nullable
     private Vec3 waveCenter;
     private double waveRadius;
@@ -251,6 +260,8 @@ public class Mune extends AmemaruBoss {
         startCooldown("veil", (int) Math.round(veilSkill().param("first", 25.0) * 20));
         startCooldown("wave", (int) Math.round(waveSkill().param("first", 10.0) * 20));
         startCooldown("rise", 40);
+        hushWard.clear();
+        callReady = 0;
         line("boss.amemaru.mune.line.start");
         tipOnce("start");
     }
@@ -277,6 +288,8 @@ public class Mune extends AmemaruBoss {
         veilUntil = 0;
         veilQueued = false;
         bellRings.clear();
+        hushWard.clear();
+        callReady = 0;
         waveCenter = null;
         waveHit.clear();
         setStatus("", 0);
@@ -688,6 +701,7 @@ public class Mune extends AmemaruBoss {
         }
         veilUntil = tickCount + ticks;
         bellRings.clear();
+        hushWard.clear();
         startCooldown("veil", (int) Math.round(veil.cooldownTicks() * (phase() >= 3 ? veil.param("late_scale", 0.7) : 1.0) * pace()));
         setStatus("veil", ticks / 20);
         tipOnce("veil");
@@ -700,6 +714,7 @@ public class Mune extends AmemaruBoss {
         if (veilUntil <= tickCount) {
             veilUntil = 0;
             bellRings.clear();
+            hushWard.clear();
             if (!dazed()) {
                 setStatus(submerged() ? "" : "surfaced", submerged() ? 0 : Math.max(0, (surfacedUntil - tickCount) / 20));
             }
@@ -707,6 +722,16 @@ public class Mune extends AmemaruBoss {
         }
         if (tickCount % 20 == 0) {
             setStatus("veil", (veilUntil - tickCount + 19) / 20);
+        }
+        // 11月30日：帳は、静寂がほどけた人を、また静寂にする（静寂払いでほどかれた人のほか）
+        int pulse = (int) Math.round(veilSkill().param("pulse", 5.0) * 20);
+        if (pulse > 0 && (veilUntil - tickCount) % pulse == 0) {
+            for (ServerPlayer player : targets(level)) {
+                if (!hushWard.contains(player.getUUID()) && !player.hasEffect(ModEffects.LOST_SILENCE.get())) {
+                    LostService.inflict(player, ModEffects.LOST_SILENCE.get(), veilUntil - tickCount, 1);
+                    player.displayClientMessage(Component.translatable("message.amemaru.mune.veil_again").withStyle(ChatFormatting.GRAY), true);
+                }
+            }
         }
     }
 
@@ -716,7 +741,8 @@ public class Mune extends AmemaruBoss {
             return false;
         }
         if (!veiled()) {
-            player.displayClientMessage(Component.translatable("message.amemaru.mune.bell_quiet").withStyle(ChatFormatting.GRAY), true);
+            // 11月30日：帳の外では、鳴り石で湖主を呼び上げられる（そのかわり、次の帳が早く来る）
+            callUp(level, player);
             return false;
         }
         EnemyDef.Skill veil = veilSkill();
@@ -741,6 +767,7 @@ public class Mune extends AmemaruBoss {
         EnemyDef.Skill veil = veilSkill();
         veilUntil = 0;
         bellRings.clear();
+        hushWard.clear();
         for (ServerPlayer player : targets(level)) {
             if (player.hasEffect(ModEffects.LOST_SILENCE.get())) {
                 player.removeEffect(ModEffects.LOST_SILENCE.get());
@@ -758,6 +785,84 @@ public class Mune extends AmemaruBoss {
         line("boss.amemaru.mune.line.broken");
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 2.0F, 0.8F);
         level.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 1.5, getZ(), 60, 2.0, 1.0, 2.0, 0.1);
+    }
+
+    /**
+     * 11月30日：帳の外で鳴り石が鳴った：氷の下の湖主を呼び上げる（すぐに氷の上へ出て、しばらく叩ける）。そのかわり、次の静寂の帳が早く
+     * 来る。呼び上げられたら true。
+     */
+    public boolean callUp(ServerLevel level, @Nullable ServerPlayer by) {
+        BossRoom room = room();
+        EnemyDef.Skill veil = veilSkill();
+        if (room == null || !room.fighting() || dazed() || veiled()) {
+            if (by != null) {
+                by.displayClientMessage(Component.translatable("message.amemaru.mune.bell_quiet").withStyle(ChatFormatting.GRAY), true);
+            }
+            return false;
+        }
+        if (!submerged() || action == Action.VEIL || action == Action.WAVE) {
+            if (by != null) {
+                by.displayClientMessage(Component.translatable("message.amemaru.mune.bell_busy").withStyle(ChatFormatting.GRAY), true);
+            }
+            return false;
+        }
+        if (tickCount < callReady) {
+            if (by != null) {
+                by.displayClientMessage(Component.translatable("message.amemaru.mune.bell_rest", (callReady - tickCount + 19) / 20)
+                        .withStyle(ChatFormatting.GRAY), true);
+            }
+            return false;
+        }
+        callReady = tickCount + (int) Math.round(veil.param("call_cooldown", 30.0) * 20);
+        clearTelegraph();
+        marks.clear();
+        action = Action.NONE;
+        clearBusy();
+        risesLeft = -1;
+        surface(level, true);
+        surfacedUntil = tickCount + (int) Math.round(veil.param("call_surface", 8.0) * 20);
+        setStatus("surfaced", (int) Math.round(veil.param("call_surface", 8.0)));
+        startCooldown("rise", 40);
+        // 次の静寂の帳が早く来る
+        int sooner = (int) Math.round(veil.param("call_veil", 15.0) * 20);
+        startCooldown("veil", Math.max(0, cooldownLeft("veil") - sooner));
+        line("boss.amemaru.mune.line.called");
+        tipOnce("call");
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 1.6F, 0.6F);
+        return true;
+    }
+
+    /** 自動テスト用：次の呼び上げまでの tick（0 なら呼べる）。 */
+    public int callWait() {
+        return Math.max(0, callReady - tickCount);
+    }
+
+    /** 静寂払いでほどかれ、帳が消えるまで静寂にならない人か（自動テストからも）。 */
+    public boolean hushWarded(ServerPlayer player) {
+        return hushWard.contains(player.getUUID());
+    }
+
+    /**
+     * 11月30日：回復役の浄化（ヒーラーの静寂払いなど。{@code HealService#cleanse}）でほどかれた。そばで静寂の帳を広げている湖主が
+     * いれば、その人は帳が消えるまで静寂にならない（静寂払いを、帳の答えの柱にする）。守られたら true。
+     */
+    public static boolean onCleansed(ServerPlayer target, @Nullable ServerPlayer caster) {
+        if (caster == null) {
+            return false;
+        }
+        for (Mune mune : target.serverLevel().getEntitiesOfClass(Mune.class, target.getBoundingBox().inflate(96.0))) {
+            if (!mune.isAlive() || !mune.veiled() || !(mune.level() instanceof ServerLevel level) || !mune.targets(level).contains(target)) {
+                continue;
+            }
+            if (mune.hushWard.add(target.getUUID())) {
+                target.displayClientMessage(Component.translatable("message.amemaru.mune.hush_warded", caster.getDisplayName())
+                        .withStyle(ChatFormatting.AQUA), true);
+                level.sendParticles(ParticleTypes.NOTE, target.getX(), target.getY() + 2.1, target.getZ(), 4, 0.4, 0.2, 0.4, 0.5);
+                mune.tipOnce("hush");
+            }
+            return true;
+        }
+        return false;
     }
 
     /** 鳴り石が鳴った（BellService から）：そばの湖主へ伝える。 */
@@ -873,7 +978,11 @@ public class Mune extends AmemaruBoss {
 
     @Override
     public List<String> skillNames() {
-        return SKILLS;
+        // 11月30日：管理者・CIの写真用に、鳴り石の呼び上げ（call）と、帳をすぐに消す（veil_end）
+        List<String> names = new ArrayList<>(SKILLS);
+        names.add("call");
+        names.add("veil_end");
+        return names;
     }
 
     @Override
@@ -912,6 +1021,25 @@ public class Mune extends AmemaruBoss {
             }
             case "veil" -> startVeil(level);
             case "wave" -> startWave(level);
+            case "call" -> {
+                if (!submerged()) {
+                    dive(level, false);
+                }
+                callReady = 0;
+                return callUp(level, null);
+            }
+            case "veil_end" -> {
+                // 帳をすぐに消す（破らずに。動けなくもならない）
+                veilUntil = 0;
+                bellRings.clear();
+                hushWard.clear();
+                for (ServerPlayer player : players) {
+                    if (player.hasEffect(ModEffects.LOST_SILENCE.get())) {
+                        player.removeEffect(ModEffects.LOST_SILENCE.get());
+                    }
+                }
+                setStatus("", 0);
+            }
             default -> {
                 return false;
             }

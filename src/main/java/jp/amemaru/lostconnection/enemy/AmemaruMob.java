@@ -692,6 +692,12 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         cooldowns.put(skill, level().getGameTime() + ticks);
     }
 
+    /** 技のクールダウンの残り（tick。明けていれば 0。11月30日）。 */
+    public int cooldownLeft(String skill) {
+        Long until = cooldowns.get(skill);
+        return until == null ? 0 : (int) Math.max(0L, until - level().getGameTime());
+    }
+
     /** 生まれた場所（追うのをやめて戻る場所）。 */
     public BlockPos home() {
         if (home == null) {
