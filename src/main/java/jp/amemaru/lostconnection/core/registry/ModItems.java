@@ -233,6 +233,22 @@ public final class ModItems {
             new ForgeSpawnEggItem(ModEntities.BURST_ROCK, 0x4A4644, 0xFFE070, new Item.Properties()));
     public static final RegistryObject<Item> GRAND_BORER_SPAWN_EGG = ITEMS.register("grand_borer_spawn_egg", () ->
             new ForgeSpawnEggItem(ModEntities.GRAND_BORER, 0x2A2626, 0xFF8A3A, new Item.Properties()));
+    // 12月1日：12階「溶岩の工房」
+    public static final RegistryObject<Item> AUTO_HAMMER_SPAWN_EGG = ITEMS.register("auto_hammer_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.AUTO_HAMMER, 0x2C2A2A, 0xC9A04A, new Item.Properties()));
+    public static final RegistryObject<Item> MOLTEN_SLIME_SPAWN_EGG = ITEMS.register("molten_slime_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.MOLTEN_SLIME, 0xE0601C, 0xFFD27A, new Item.Properties()));
+    public static final RegistryObject<Item> MOLD_KNIGHT_SPAWN_EGG = ITEMS.register("mold_knight_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.MOLD_KNIGHT, 0x25232A, 0xB08A4A, new Item.Properties()));
+    public static final RegistryObject<Item> SPARK_SPRITE_SPAWN_EGG = ITEMS.register("spark_sprite_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.SPARK_SPRITE, 0xFFC24A, 0xFF6A1A, new Item.Properties()));
+    public static final RegistryObject<Item> FORGE_HOUND_SPAWN_EGG = ITEMS.register("forge_hound_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.FORGE_HOUND, 0x332B28, 0xFF7A2A, new Item.Properties()));
+    public static final RegistryObject<Item> FORGEHEART_SPAWN_EGG = ITEMS.register("forgeheart_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.FORGEHEART, 0x1E1C1E, 0xFF5A1E, new Item.Properties()));
+    /** 冷却材の瓶（12階の冷却材のタンクで汲む。投げると割れて、まわりを冷やす）。 */
+    public static final RegistryObject<Item> COOLANT_FLASK = ITEMS.register("coolant_flask", () ->
+            new jp.amemaru.lostconnection.tower.forge.CoolantFlaskItem(new Item.Properties().stacksTo(4)));
     /** 補給の荷（街の襲撃。補給所で受け取り、前線の箱へ入れる。襲撃が終わると消える）。 */
     public static final RegistryObject<Item> SUPPLY_PACK = ITEMS.register("supply_pack", () ->
             new jp.amemaru.lostconnection.raid.SupplyPackItem(new Item.Properties().stacksTo(1)));
@@ -290,6 +306,17 @@ public final class ModItems {
     /** 11階の分かれ道の切り替えの台（11月30日）。 */
     public static final RegistryObject<Item> TRACK_LEVER = ITEMS.register("track_lever", () ->
             new BlockItem(ModBlocks.TRACK_LEVER.get(), new Item.Properties().rarity(Rarity.RARE)));
+    /** 12階の工房のブロック（12月1日）。 */
+    public static final RegistryObject<Item> CONVEYOR_BELT = ITEMS.register("conveyor_belt", () ->
+            new BlockItem(ModBlocks.CONVEYOR_BELT.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> COOLANT_TANK = ITEMS.register("coolant_tank", () ->
+            new BlockItem(ModBlocks.COOLANT_TANK.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> COOLANT_VALVE = ITEMS.register("coolant_valve", () ->
+            new BlockItem(ModBlocks.COOLANT_VALVE.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> FORGE_BELLOWS = ITEMS.register("forge_bellows", () ->
+            new BlockItem(ModBlocks.FORGE_BELLOWS.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> FORGE_ANVIL = ITEMS.register("forge_anvil", () ->
+            new BlockItem(ModBlocks.FORGE_ANVIL.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> MURAL_PANEL = ITEMS.register("mural_panel", () ->
             new BlockItem(ModBlocks.MURAL_PANEL.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> SOUND_PLATE = ITEMS.register("sound_plate", () ->

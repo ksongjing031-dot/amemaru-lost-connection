@@ -80,7 +80,9 @@ public final class BossFx {
             // 11月30日：10階の女王（オーロラの緑）
             Map.entry("forgotten_queen", 0x96F0CE),
             // 11月30日：11階の掘削機兵（炉の赤橙）
-            Map.entry("grand_borer", 0xFF8A3A));
+            Map.entry("grand_borer", 0xFF8A3A),
+            // 12月1日：12階の炉心の巨人（溶けた鉄の金）
+            Map.entry("forgeheart", 0xFFC24A));
 
     // 今の戦い
     private static int bossEntity = -1;

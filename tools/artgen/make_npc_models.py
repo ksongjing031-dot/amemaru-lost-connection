@@ -1530,6 +1530,123 @@ def ernesto():
 
 # ================================================================ 書き出し
 
+# ================================================================ エミルの残響（12階）
+
+ECHO_EMIL_PAL = {
+    "face": hexc("E8EEF2"), "face_d": hexc("C9D2DA"), "skin": hexc("C8CCD0"), "skin_d": hexc("A6ACB2"),
+    "hair": hexc("8E98A2"), "hair_d": hexc("6E7882"), "hair_l": hexc("B4BEC8"),
+    "shirt": hexc("7E8C9A"), "shirt_d": hexc("66727E"), "apron": hexc("8A7E70"), "apron_d": hexc("6E6458"),
+    "band": hexc("5E6A76"), "trousers": hexc("5E6670"), "boot": hexc("464A52"), "brass": hexc("B8A274"),
+    "brass_d": hexc("8E7C56"), "iron": hexc("8C949C"), "iron_l": hexc("B0B8C0"), "wood": hexc("9A8A72"),
+    "line": hexc("D8F0FF"),
+}
+
+
+def echo_emil():
+    """エミルの残響（12階の結びの炉のそば。Phase 0-A 8章のドランの過去の「彫金師エミル・カーヴァー」【補完】）。
+
+    ロストに侵された彫金師の残響：細身の職人。色はすべて白っぽくくすみ、顔は白く抜けて見えない（11階の坑夫の残響と同じ）。
+    右手に小さな彫金の槌、左手に彫刻刀。右目に真鍮のルーペ。前かがみで、金床に向かって同じ動き（打って、刻んで、また打つ）を
+    くり返す。頭の骨は人の方を向かないように head_e（NpcGeoModel は「head」だけを向ける）。
+    """
+    g = NpcModel("echo_emil", 128, 128)
+    g.face_center_y = 28
+    g.bone("root", (0, 0, 0))
+    g.bone("body", (0, 12, 0), "root")
+    g.bone("head_e", (0, 24, 0), "body")
+    g.bone("right_arm", (-5.5, 22.5, 0), "body")
+    g.bone("left_arm", (5.5, 22.5, 0), "body")
+    g.bone("tool_hammer", (-6, 12, -1), "right_arm")
+    g.bone("tool_chisel", (6, 12, -1), "left_arm")
+    g.bone("right_leg", (-2, 12, 0), "root")
+    g.bone("left_leg", (2, 12, 0), "root")
+    for side, x in (("right", -4), ("left", 0)):
+        g.part(side + "_leg", "leg_" + side, (x, 0, -2), (4, 12, 4), "trousers")
+        g.part(side + "_leg", "boot_" + side, (x, 0, -2), (4, 3, 4), "boot", inflate=0.3)
+    g.part("body", "torso", (-4, 12, -2), (8, 12, 4), "shirt")
+    g.part("body", "belt", (-4, 12.5, -2), (8, 1, 4), "band", inflate=0.3)
+    g.part("body", "apron", (-3.5, 6, -2.6), (7, 16, 1), "apron")
+    g.part("body", "pouch", (2.5, 11, -3.2), (2, 3, 1), "apron_d")
+    for side, x in (("right", -7.5), ("left", 3.5)):
+        g.part(side + "_arm", "arm_" + side, (x, 12, -2), (4, 12, 4), "sleeve")
+        g.part(side + "_arm", "cuff_" + side, (x, 17, -2), (4, 2, 4), "band", inflate=0.3)
+    g.part("tool_hammer", "hammer_handle", (-6.5, 6.5, -1.5), (1, 6, 1), "wood")
+    g.part("tool_hammer", "hammer_head", (-7.5, 5, -2.5), (3, 2, 2), "iron")
+    g.part("tool_chisel", "chisel_grip", (5.5, 8, -1.5), (1, 4, 1), "wood")
+    g.part("tool_chisel", "chisel_blade", (5.5, 5, -1.5), (1, 3, 1), "iron_l", inflate=-0.25)
+    g.part("head_e", "head", (-4, 24, -4), (8, 8, 8), "head")
+    g.part("head_e", "hair_cap", (-4, 29.5, -4), (8, 3, 8), "hair_cap", inflate=0.35)
+    g.part("head_e", "headband", (-4, 28.8, -4), (8, 1, 8), "headband", inflate=0.5)
+    g.part("head_e", "loupe", (-3.2, 26.6, -4.7), (2, 2, 1), "loupe")
+    # 前かがみで、金床に手をのばした形（アニメーションの最初の形）
+    g.pose = {"body": (8, 0, 0), "head_e": (22, 0, 0), "right_arm": (-55, 0, 6), "left_arm": (-60, 0, -10)}
+    g.pack()
+
+    P = ECHO_EMIL_PAL
+
+    def painter(expr):
+        def paint(ctx):
+            m = ctx.el.mat
+            d = ctx.face.d
+            y = ctx.p[1]
+            if m == "head":
+                if d == "front":
+                    if ctx.j <= 2:
+                        return rgba(hair_color(ctx, P, 71))
+                    # 顔は白く抜けている（目も口もない。ほんの少しだけ、白のむら）
+                    k = hash01(ctx.i, ctx.j, 73)
+                    return rgba(P["face"] if k > 0.15 else P["face_d"])
+                if d == "up" or (d == "back" and y > 25.0) or (d in ("left", "right") and y > 27.0 and ctx.p[2] > -1.5):
+                    return rgba(hair_color(ctx, P, 71))
+                return rgba(vshade(ctx, P["skin"], 0.0, 0.1))
+            if m == "hair_cap":
+                if (d == "front" and y < 31.4) or d == "down":
+                    return CLEAR
+                return rgba(hair_color(ctx, P, 75))
+            if m == "headband":
+                if d in ("up", "down"):
+                    return CLEAR
+                return rgba(cloth(ctx, P["band"], 0.05))
+            if m == "loupe":
+                e = ctx.edge_dist()
+                if d == "front" and min(e.values()) >= 1:
+                    return rgba(P["line"])                  # レンズ（白く光る）
+                return rgba(P["brass"] if (ctx.i + ctx.j) % 2 else P["brass_d"])
+            if m == "shirt":
+                return rgba(cloth(ctx, P["shirt"], 0.05))
+            if m == "band":
+                return rgba(cloth(ctx, P["band"], 0.05))
+            if m == "apron":
+                if d == "up":
+                    return rgba(P["apron_d"])
+                # 細い線の刻み（彫金師の前掛けの、すり切れた所）
+                if d == "front" and hash01(ctx.i // 2, ctx.j // 3, 77) < 0.08:
+                    return rgba(P["apron_d"])
+                return rgba(grain(ctx, vshade(ctx, P["apron"], 0.04, 0.12), 0.05))
+            if m == "apron_d":
+                return rgba(cloth(ctx, P["apron_d"], 0.05))
+            if m == "sleeve":
+                if y < 15.0:
+                    return rgba(vshade(ctx, P["skin"], 0.03, 0.08))
+                return rgba(cloth(ctx, P["shirt"], 0.05))
+            if m == "trousers":
+                return rgba(cloth(ctx, P["trousers"], 0.04))
+            if m == "boot":
+                if d == "up":
+                    return CLEAR
+                return rgba(cloth(ctx, P["boot"], 0.05))
+            if m == "wood":
+                return rgba(grain(ctx, vshade(ctx, P["wood"]), 0.08))
+            if m == "iron":
+                return rgba(grain(ctx, vshade(ctx, P["iron"], 0.12, 0.2), 0.06))
+            if m == "iron_l":
+                return rgba(P["iron_l"])
+            return rgba((255, 0, 255))
+        return paint
+
+    return g, painter, ["normal"]
+
+
 CHARACTERS = {
     "lilia": lilia,
     "serena": serena,
@@ -1538,6 +1655,7 @@ CHARACTERS = {
     "bard": bard,
     "noa": noa,
     "ernesto": ernesto,
+    "echo_emil": echo_emil,
 }
 
 

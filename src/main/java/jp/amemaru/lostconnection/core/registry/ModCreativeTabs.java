@@ -44,7 +44,7 @@ public final class ModCreativeTabs {
     }
 
     /** 素材の表（item_types.json の materials）にあるが、物語・仕掛けの品として「使用アイテム」に入れるもの。 */
-    private static final Set<String> KEY_ITEMS = Set.of("knight_helm_relic", "harold_tag", "lake_shrine_tablet");
+    private static final Set<String> KEY_ITEMS = Set.of("knight_helm_relic", "harold_tag", "lake_shrine_tablet", "emil_hammer");
     private static final String[] KEY_PREFIXES = {"name_plate_", "queen_letter_", "wish_tag_"};
 
     public static final RegistryObject<CreativeModeTab> WEAPONS = tab("weapons", Tab.WEAPONS,

@@ -1,0 +1,31 @@
+{
+  "_comment": "番犬の檻（本人だけ。一人一度）。炉の番犬の檻と、強敵の道【補完】",
+  "title": "番犬の檻",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 12,
+    "zone": "kennel"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/forge_kennel_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "鉄格子の檻が、いくつも並んでいる。奥から、炉の火のような低いうなり声が聞こえる。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/forge_kennel_seen"
+      ]
+    }
+  ]
+}

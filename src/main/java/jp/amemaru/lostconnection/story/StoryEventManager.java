@@ -152,6 +152,12 @@ public final class StoryEventManager {
                         GuideService.event(player, Json.optionalString(json, "event", ""));
                     }
                 }
+                case "amemaru:give_item", "amemaru:start_quest" -> {
+                    // 12月1日：品を渡す・クエストを始める（記憶の再生で見返すときは、行わない）
+                    if (!playing.replay()) {
+                        new StoryAction(step.type(), json).run(player, null);
+                    }
+                }
                 case "amemaru:open_dialogue" -> {
                     ResourceLocation npc = Json.optionalId(json, "npc");
                     if (npc != null) {

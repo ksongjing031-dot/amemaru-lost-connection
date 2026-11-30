@@ -1,0 +1,28 @@
+{
+  "_comment": "クエスト「二人打ち」で、地金と炉心のかけらを届けたあと（ch3/twin_strike_ready）、剣の仕上げ（14日目。14階と一緒に作る）までの間のドラン。台詞は【補完】",
+  "npc": "amemaru:doran",
+  "priority": 44,
+  "conditions": {
+    "opening": 2,
+    "flags_all": [
+      "amemaru:ch3/twin_strike_ready"
+    ],
+    "flags_none": [
+      "amemaru:ch3/twin_strike_done"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "地金と炉心のかけら、たしかに受け取った。……あとは、オレの腕だ",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "あいつの彫った線を、もう一度なぞれるようになるまで、少しだけ時間をくれ。剣の仕上げは、そのときだ",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "鉄は嘘をつかねぇ。……オレも、もう逃げねぇよ"
+    }
+  }
+}

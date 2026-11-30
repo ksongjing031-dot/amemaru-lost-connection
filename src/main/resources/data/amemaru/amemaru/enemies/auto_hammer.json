@@ -1,0 +1,49 @@
+{
+  "_comment": "自動槌（12階の雑魚。Phase 0-A 9章の12階「自動槌（固定された罠のような敵）」。enemy/forge/AutoHammer.java）。動かない・押されない。近づいた人の方へ腕を回し、前を打つ（slam。前の扇。熱が heat たまる）。打った直後の open_seconds 秒は腕が下りて継ぎ目が見え、受けるダメージ × open_taken。ふだんは × closed_taken。ロストの侵食「目的を忘れて動き続ける機械」。数値は【補完】",
+  "name": "自動槌",
+  "floor": 12,
+  "level": 48,
+  "description": "工房の柱に据えつけられた、黒い鉄の槌の腕。真鍮の歯車がきしむたび、決まった拍で振り下ろされる。打った直後は腕が下りきり、継ぎ目の奥の歯車がのぞく。……打つべき鉄は、もうどこにもないのに。",
+  "stats": {
+    "hp": 5200,
+    "attack": 312,
+    "defense": 44,
+    "move_speed": 0.0,
+    "follow_range": 12,
+    "aggro_range": 7
+  },
+  "exp": 100,
+  "skills": {
+    "slam": {
+      "power": 1.3,
+      "windup": 1.0,
+      "cooldown": 2.4,
+      "range": 3.4,
+      "angle": 110,
+      "heat": 8.0
+    }
+  },
+  "behavior": {
+    "open_seconds": 1.2,
+    "open_taken": 1.6,
+    "closed_taken": 0.6
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/auto_hammer",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_crimson",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_amber",
+        "chance": 0.3
+      },
+      {
+        "item": "amemaru:forge_heart_shard",
+        "chance": 0.8
+      }
+    ]
+  },
+  "lost": true
+}

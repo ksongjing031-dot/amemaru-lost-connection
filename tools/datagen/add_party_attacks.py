@@ -64,6 +64,12 @@ PARTY = {
         {"power": 1.25, "windup": 1.5, "cooldown": 24.0, "range": 2.8, "waves": 3, "gap": 0.9, "first": 18.0, "lift": 0.35},
         {"power": 2.2, "windup": 3.2, "cooldown": 48.0, "range": 15.0, "kinds": OUT | IN, "safe_radius": 7.0, "first": 36.0,
          "lift": 0.6}),
+    # 12月1日：12階の炉心の巨人（しくじったときの一撃は、炉心の暴走 meltdown 2.6）。大技は「炉の熱波（離れろ）」と
+    # 「冷却の霧（金の円へ）」
+    "forgeheart": (
+        {"power": 1.3, "windup": 1.5, "cooldown": 24.0, "range": 2.8, "waves": 3, "gap": 0.9, "first": 18.0, "lift": 0.35},
+        {"power": 2.25, "windup": 3.2, "cooldown": 48.0, "range": 15.0, "kinds": OUT | SAFE, "safe_count": 3, "safe_radius": 5.0,
+         "first": 38.0, "lift": 0.6}),
 }
 
 NOTE = ("11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を"

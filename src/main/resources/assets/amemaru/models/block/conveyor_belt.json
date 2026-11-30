@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "amemaru:block/conveyor_belt_side",
+    "up": "amemaru:block/conveyor_belt_top",
+    "down": "amemaru:block/conveyor_belt_bottom",
+    "north": "amemaru:block/conveyor_belt_side",
+    "south": "amemaru:block/conveyor_belt_side",
+    "east": "amemaru:block/conveyor_belt_side",
+    "west": "amemaru:block/conveyor_belt_side"
+  }
+}

@@ -72,12 +72,13 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                             List<Relic> relics, java.util.Map<String, List<BlockPos>> bossMarks, int abyssY,
                             List<Hearth> hearths, List<MemoryStatue> memoryStatues, List<LightMaze> lightMazes,
                             @Nullable Passphrase passphrase, List<BellGroup> bells, @Nullable Lake lake, @Nullable Lineage lineage,
-                            FloorRoute route, @Nullable MemoryLamps memoryLamps, @Nullable Heat heat, @Nullable Tracks tracks) {
+                            FloorRoute route, @Nullable MemoryLamps memoryLamps, @Nullable Heat heat, @Nullable Tracks tracks,
+                            @Nullable Forge forge) {
     /** 奈落のない階の {@link #abyssY}。 */
     public static final int NO_ABYSS = Integer.MIN_VALUE;
     public static final FloorFeatures NONE = new FloorFeatures(null, List.of(), List.of(), null, "pillars", List.of(), List.of(),
             List.of(), List.of(), List.of(), List.of(), java.util.Map.<String, List<BlockPos>>of(), NO_ABYSS, List.of(), List.of(),
-            List.of(), null, List.of(), null, null, FloorRoute.NONE, null, null, null);
+            List.of(), null, List.of(), null, null, FloorRoute.NONE, null, null, null, null);
     /** 11月25日（6階）：記憶の氷像がすべて溶けた（みんなで同じ。その日のうち）。 */
     public static final String SEAL_STATUES = "statues";
     /** 11月25日（7階）：光の迷路をすべて解いた（みんなで同じ。その日のうち）。 */
@@ -110,6 +111,55 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
     public static final String SEAL_LAMPS = "lamps";
     /** 11月30日（11階）：線路の行き先（{@code tracks} の {@code required} の線路の荷車が、すべて目当てに届いた。みんな。その日のうち）。 */
     public static final String SEAL_TRACKS = "tracks";
+    /** 12月1日（12階）：双つの炉の鍵がそろい、門（gates）がすべて開いた（みんなで同じ。その日のうち）。 */
+    public static final String SEAL_FORGE = "forge";
+
+    /**
+     * 12階「溶岩の工房」の双つの炉（12月1日。Phase 0-A 9章の12階「2人が息を合わせてふいごと槌を動かすリズムミニゲームで、扉の鍵を鍛える
+     * （生産職が活躍できる場面）」）【補完】。拍は {@code tempo} 秒ごと。ふいご（{@code bellows}）と金床（{@code anvil}）を、同じ拍の
+     * 幅の中（拍の前 {@code window} 秒・後 {@code window + late} 秒。生産職は {@code smithWindow}）で右クリックすると、その拍がそろう。
+     * {@code beats} の拍がそろうと鍵が鍛え上がり（その日のうち）、炉の {@code door} が開く。門 {@code gates} は、{@code needs} の炉が
+     * すべて鍛え上がると開く。{@code idleBeats} の拍のあいだ誰も打たないと、炉は冷める（そろった拍は消える）。ひとりのときは、
+     * ふいごがひとりでに動く（金床だけ打てばよい）。{@code required}：封印の条件 {@code forge} に入る炉。{@code story}：物語の印。
+     * 働きは {@code tower.forge.ForgeService}。
+     */
+    public record Forge(double tempo, double window, double smithWindow, double late, int beats, int idleBeats, List<Furnace> furnaces,
+                        List<ForgeGate> gates) {
+        @Nullable
+        public Furnace furnace(String id) {
+            for (Furnace f : furnaces) {
+                if (f.id().equals(id)) {
+                    return f;
+                }
+            }
+            return null;
+        }
+
+        /** 封印に入る炉。 */
+        public List<Furnace> required() {
+            List<Furnace> out = new ArrayList<>();
+            for (Furnace f : furnaces) {
+                if (f.required()) {
+                    out.add(f);
+                }
+            }
+            return out;
+        }
+    }
+
+    /**
+     * {@code echo}：炉のそばに立つ残響（NPCの定義 {@code npc}・立つ所 {@code pos}・向き {@code yaw}。12階の結びの炉のエミルの残響）。
+     * 誰かが近くにいる間、{@code tower.forge.ForgeService} が置く。炉を鍛え上げると、しばらく消える。
+     */
+    public record Furnace(String id, String name, BlockPos furnace, BlockPos bellows, BlockPos anvil, boolean required,
+                          @Nullable Door door, String story, @Nullable Echo echo) {
+    }
+
+    public record Echo(net.minecraft.resources.ResourceLocation npc, net.minecraft.world.phys.Vec3 pos, float yaw) {
+    }
+
+    public record ForgeGate(String id, String name, Door door, List<String> needs) {
+    }
 
     /**
      * 11階「灼熱の坑道」の熱（11月30日。Phase 0-A 9章の11階「熱ゲージ：熱い場所に長くいると動きが鈍るので、冷気の魔法や休憩所で
@@ -695,8 +745,8 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
             if (!token.equals(SEAL_PILLARS) && !token.equals(SEAL_LOST_WOODS) && !token.equals(SEAL_GUARDIANS)
                     && !token.equals(SEAL_FLOODGATES) && !token.equals(SEAL_MURALS) && !token.equals(SEAL_STATUES)
                     && !token.equals(SEAL_LIGHTS) && !token.equals(SEAL_PASSPHRASE) && !token.equals(SEAL_BELLS)
-                    && !token.equals(SEAL_LINEAGE) && !token.equals(SEAL_LAMPS) && !token.equals(SEAL_TRACKS)) {
-                throw new DefinitionException("「seal_requires」は pillars・lost_woods・guardians・floodgates・murals・statues・lights・passphrase・bells・lineage・lamps・tracks を"
+                    && !token.equals(SEAL_LINEAGE) && !token.equals(SEAL_LAMPS) && !token.equals(SEAL_TRACKS) && !token.equals(SEAL_FORGE)) {
+                throw new DefinitionException("「seal_requires」は pillars・lost_woods・guardians・floodgates・murals・statues・lights・passphrase・bells・lineage・lamps・tracks・forge を"
                         + " + でつないだものにしてください（今は "
                         + seal + "）");
             }
@@ -934,10 +984,72 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
         if (requires(seal, SEAL_TRACKS) && (tracks == null || tracks.required().isEmpty())) {
             throw new DefinitionException("「seal_requires」が tracks なのに、「tracks」に required の線路がありません");
         }
+        Forge forge = forge(Json.optionalObject(json, "forge"));
+        if (requires(seal, SEAL_FORGE) && (forge == null || forge.gates().isEmpty())) {
+            throw new DefinitionException("「seal_requires」が forge なのに、「forge」に門（gates）がありません");
+        }
         return new FloorFeatures(env, List.copyOf(woods), List.copyOf(waypoints), travel, seal, List.copyOf(zones), List.copyOf(gates),
                 List.copyOf(sections), List.copyOf(murals), List.copyOf(songs), List.copyOf(relics), java.util.Map.copyOf(marks), abyss,
                 List.copyOf(hearths), List.copyOf(statues), List.copyOf(mazes), passphrase, List.copyOf(bellGroups), lake, lineage,
-                FloorRoute.parse(json), lamps, heat, tracks);
+                FloorRoute.parse(json), lamps, heat, tracks, forge);
+    }
+
+    /** 12階の双つの炉を読む（なければ null）。 */
+    @Nullable
+    private static Forge forge(@Nullable JsonObject f) {
+        if (f == null) {
+            return null;
+        }
+        double tempo = Json.optionalDouble(f, "tempo", 0.8, 0.3, 3.0);
+        double window = Json.optionalDouble(f, "window", 0.15, 0.05, 1.0);
+        double smith = Json.optionalDouble(f, "smith_window", window, window, 1.0);
+        double late = Json.optionalDouble(f, "late", 0.15, 0.0, 1.0);
+        if (2 * Math.max(window, smith) + late >= tempo) {
+            throw new DefinitionException("「forge」の拍の幅（前と後ろの window・smith_window と late）が、拍の間（tempo）より広い");
+        }
+        int beats = (int) Json.optionalDouble(f, "beats", 8, 1, 64);
+        int idle = (int) Json.optionalDouble(f, "idle_beats", 8, 2, 64);
+        List<Furnace> furnaces = new ArrayList<>();
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (JsonElement element : Json.optionalArray(f, "furnaces")) {
+            JsonObject o = Json.asObject(element, "forge.furnaces");
+            String id = Json.string(o, "id");
+            if (!ids.add(id)) {
+                throw new DefinitionException("「forge.furnaces」の id「" + id + "」が重なっています");
+            }
+            furnaces.add(new Furnace(id, Json.optionalString(o, "name", id), FloorDef.blockPos(Json.array(o, "furnace"), "forge.furnace"),
+                    FloorDef.blockPos(Json.array(o, "bellows"), "forge.bellows"), FloorDef.blockPos(Json.array(o, "anvil"), "forge.anvil"),
+                    Json.optionalBoolean(o, "required", false), door(Json.optionalObject(o, "door"), "forge.furnaces.door"),
+                    Json.optionalString(o, "story", ""), echo(Json.optionalObject(o, "echo"))));
+        }
+        List<ForgeGate> gates = new ArrayList<>();
+        for (JsonElement element : Json.optionalArray(f, "gates")) {
+            JsonObject o = Json.asObject(element, "forge.gates");
+            List<String> needs = new ArrayList<>();
+            for (JsonElement n : Json.array(o, "needs")) {
+                String need = n.getAsString();
+                if (!ids.contains(need)) {
+                    throw new DefinitionException("「forge.gates.needs」の炉「" + need + "」がありません");
+                }
+                needs.add(need);
+            }
+            Door door = door(Json.object(o, "door"), "forge.gates.door");
+            gates.add(new ForgeGate(Json.string(o, "id"), Json.optionalString(o, "name", ""), door, List.copyOf(needs)));
+        }
+        return new Forge(tempo, window, smith, late, beats, idle, List.copyOf(furnaces), List.copyOf(gates));
+    }
+
+    @Nullable
+    private static Echo echo(@Nullable JsonObject o) {
+        if (o == null) {
+            return null;
+        }
+        JsonArray pos = Json.array(o, "pos");
+        if (pos.size() != 3) {
+            throw new DefinitionException("「forge.furnaces.echo.pos」は [x, y, z] です");
+        }
+        return new Echo(Json.id(o, "npc"), new net.minecraft.world.phys.Vec3(pos.get(0).getAsDouble(), pos.get(1).getAsDouble(),
+                pos.get(2).getAsDouble()), (float) Json.optionalDouble(o, "yaw", 0.0, -360.0, 360.0));
     }
 
     /** 11階の熱を読む（なければ null）。 */

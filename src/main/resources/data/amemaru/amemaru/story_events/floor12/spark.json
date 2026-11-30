@@ -1,0 +1,31 @@
+{
+  "_comment": "火花の炉室（本人だけ。一人一度）。宙に浮く火花の群れ【補完】",
+  "title": "火花の炉室",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 12,
+    "zone": "spark"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/forge_spark_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "炉から跳ねた火花が、宙に浮いたまま、蛍のように群れている。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/forge_spark_seen"
+      ]
+    }
+  ]
+}

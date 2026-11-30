@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "amemaru:block/forge_anvil"
+    },
+    "facing=west": {
+      "model": "amemaru:block/forge_anvil",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "amemaru:block/forge_anvil",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "amemaru:block/forge_anvil",
+      "y": 270
+    }
+  }
+}

@@ -14,6 +14,13 @@
   村長の残響オルド  暗い木の板に積もる雪と毛皮の縁、両はしの金の鎖の輪
   鏡像獣リフレクタ  面のある鏡の板と紫のふち、両はしのプリズムのかけら
   声なき湖主ムーネ  水の板と波紋、両はしの巻いた光るひげと真珠
+  近衛隊長ヴァルグリム  近衛の青い板と白銀の鎖、両はしの盾
+  忘却の女王（12月1日に足した）  霜の白銀の板と、うすいオーロラの帯（緑と紫）、両はしの記憶の結晶の冠
+  掘削機兵グランドボーラー（12月1日に足した）  黒曜石の板と真鍮の鋲・青い回路の線、両はしの掘削の刃
+  炉心の巨人フォージハート（12月1日に足した）  黒鉄の板に赤く焼けた継ぎ目と真鍮の鋲、両はしの金床と燃える火
+
+12月1日：10〜12階のボスの枠がなかった（黒と紫の「絵がない」模様になる）ので足した。枠のないボスは、ゲームが default の枠を使う
+（client/BossHpBar.java の frame）。
 """
 import math
 import os
@@ -272,6 +279,113 @@ def valgrim():
     return img
 
 
+def forgotten_queen():
+    """10階：霜の白銀の板に、うすいオーロラの帯（緑と紫）と霜の結晶。両はしは記憶の結晶の冠（中に小さな人影）"""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    plate(img, hexc("EEF4FA"), hexc("A8BCD4"), hexc("FFFFFF"), hexc("6C8EB4"))
+    d = ImageDraw.Draw(img)
+    # オーロラ：上の縁に緑、下の縁に紫の、ゆるい波
+    for x in range(16, 240):
+        y_top = 6 + int(round(math.sin(x / 9.0) * 0.8))
+        y_bot = 17 + int(round(math.sin(x / 11.0 + 1.3) * 0.8))
+        img.putpixel((x, y_top), hexc("96F0CE", 150))
+        img.putpixel((x, y_bot), hexc("C6B4EA", 170))
+    # 霜の結晶（小さな十字）
+    for x in range(22, 236, 18):
+        for (cx, cy) in ((x, 4),):
+            d.point((cx, cy), fill=hexc("FFFFFF"))
+            d.point((cx - 1, cy), fill=hexc("D8ECFF"))
+            d.point((cx + 1, cy), fill=hexc("D8ECFF"))
+    speckle(img, hexc("FFFFFF", 200), 40, 11, y0=5, y1=8)
+
+    def cap(c):
+        d = ImageDraw.Draw(c)
+        # 冠：三つの尖り（白銀）と、まん中の記憶の結晶（藤色。中に小さな人影）
+        d.polygon([(2, 18), (2, 8), (6, 12), (10, 3), (14, 12), (18, 8), (18, 18)], fill=hexc("DCE6F2"), outline=OUT)
+        d.line([(3, 17), (17, 17)], fill=hexc("8CAACC"))
+        d.polygon([(10, 7), (13, 11), (10, 16), (7, 11)], fill=hexc("C6B4EA"), outline=hexc("6C5A9E"))
+        d.line([(10, 10), (10, 13)], fill=hexc("4A3A7A"))
+        d.point((10, 9), fill=hexc("4A3A7A"))
+        d.point((2, 8), fill=hexc("96F0CE"))
+        d.point((18, 8), fill=hexc("96F0CE"))
+    both_ends(img, cap)
+    slot(img)
+    return img
+
+
+def grand_borer():
+    """11階：黒曜石の板に真鍮の鋲と青い回路の線。両はしは掘削の刃（らせんの溝）"""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    plate(img, hexc("3A2E3E"), hexc("1A141E"), hexc("6A5A72"), hexc("0E0A10"))
+    d = ImageDraw.Draw(img)
+    speckle(img, hexc("5A4A66"), 60, 12)
+    # 青い回路：上の縁と下の縁を、折れ曲がって走る線
+    pts_top = []
+    x = 18
+    y = 6
+    while x < 238:
+        pts_top.append((x, y))
+        x += 7
+        pts_top.append((x, y))
+        y = 7 if y == 6 else 6
+    d.line(pts_top, fill=hexc("4496D4"))
+    d.line([(18, 17), (238, 17)], fill=hexc("2C6A9E"))
+    for x in range(30, 230, 28):
+        d.point((x, 17), fill=hexc("9AD8FF"))
+    # 真鍮の鋲
+    for x in range(16, 242, 14):
+        d.point((x, 5), fill=hexc("CCA04C"))
+        d.point((x, 18), fill=hexc("8A6A44"))
+
+    def cap(c):
+        d = ImageDraw.Draw(c)
+        # 掘削の刃：左を向いた円すい（鋼）と、真鍮の根元、らせんの溝
+        d.polygon([(1, 12), (13, 5), (13, 19)], fill=hexc("9AA0A8"), outline=OUT)
+        for i, x in enumerate(range(4, 13, 3)):
+            d.line([(x, 12 - (x - 1) // 2 + 1), (x + 2, 12 + (x - 1) // 2 - 1)], fill=hexc("5A606A"))
+        d.rectangle([13, 6, 18, 18], fill=hexc("CCA04C"), outline=OUT)
+        d.line([(14, 7), (14, 17)], fill=hexc("F2D48A"))
+        d.point((16, 12), fill=hexc("E25A14"))
+    both_ends(img, cap)
+    slot(img)
+    return img
+
+
+def forgeheart():
+    """12階：黒鉄の板に、赤く焼けた継ぎ目と真鍮の鋲。両はしは金床と、その上で燃える火"""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    plate(img, hexc("5A524A"), hexc("2A2622"), hexc("8A8076"), hexc("16120E"))
+    d = ImageDraw.Draw(img)
+    speckle(img, hexc("3E3832"), 70, 13)
+    # 赤く焼けた継ぎ目（縦の割れ目。上から下へ、赤 → 金）
+    for x in range(26, 232, 22):
+        for y in range(5, 19):
+            if SLOT[1] <= y <= SLOT[3]:
+                continue
+            col = hexc("FFC24A") if y in (5, 18) else hexc("FF7A2A") if y in (6, 17) else hexc("D23A14")
+            img.putpixel((x, y), col)
+        img.putpixel((x + 1, 6), hexc("D23A14", 140))
+        img.putpixel((x - 1, 17), hexc("D23A14", 140))
+    # 真鍮の鋲（継ぎ目の間）
+    for x in range(37, 232, 22):
+        d.point((x, 6), fill=hexc("E0B060"))
+        d.point((x, 17), fill=hexc("A07A3A"))
+
+    def cap(c):
+        d = ImageDraw.Draw(c)
+        # 金床：上の平らな面と、左へのびる角、細い腰と台
+        d.polygon([(1, 9), (5, 7), (18, 7), (18, 11), (14, 11), (13, 14), (17, 18), (6, 18), (10, 14), (9, 11), (4, 11)],
+                  fill=hexc("4A4440"), outline=OUT)
+        d.line([(6, 8), (17, 8)], fill=hexc("8A8076"))
+        # 金床の上で燃える火（赤橙と金）
+        d.polygon([(11, 6), (12, 1), (14, 4), (15, 0), (17, 6)], fill=hexc("FF7A2A"), outline=hexc("D23A14"))
+        d.point((14, 4), fill=hexc("FFC24A"))
+        d.point((13, 5), fill=hexc("FFC24A"))
+    both_ends(img, cap)
+    slot(img)
+    return img
+
+
 def default():
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     plate(img, hexc("3A3D4A"), hexc("22242C"), hexc("5A5E70"), hexc("14151A"))
@@ -285,7 +399,8 @@ def default():
 
 
 BARS = {"veldhorn": veldhorn, "old_ward": old_ward, "hydram": hydram, "cantare": cantare,
-        "ancient_guardian": ancient_guardian, "ordo": ordo, "reflecta": reflecta, "mune": mune, "valgrim": valgrim, "default": default}
+        "ancient_guardian": ancient_guardian, "ordo": ordo, "reflecta": reflecta, "mune": mune, "valgrim": valgrim,
+        "forgotten_queen": forgotten_queen, "grand_borer": grand_borer, "forgeheart": forgeheart, "default": default}
 
 
 def sheet(images, out):
@@ -294,7 +409,8 @@ def sheet(images, out):
     rows = len(images)
     s = Image.new("RGBA", (W * scale + 40, rows * (H * scale + 18) + 10), (34, 36, 44, 255))
     colors = {"veldhorn": "E2B65A", "old_ward": "7ED957", "hydram": "4FB6F0", "cantare": "F2C94C", "ancient_guardian": "4FCC9E",
-              "ordo": "BFEFFF", "reflecta": "C9A8FF", "mune": "A8F7FF", "valgrim": "9CC8FF", "default": "E0C89A"}
+              "ordo": "BFEFFF", "reflecta": "C9A8FF", "mune": "A8F7FF", "valgrim": "9CC8FF", "forgotten_queen": "C6B4EA",
+              "grand_borer": "FFB458", "forgeheart": "FF7A2A", "default": "E0C89A"}
     for i, (name, img) in enumerate(images.items()):
         filled = img.copy()
         d = ImageDraw.Draw(filled)

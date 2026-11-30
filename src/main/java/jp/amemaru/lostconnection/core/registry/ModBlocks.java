@@ -264,6 +264,33 @@ public final class ModBlocks {
             new jp.amemaru.lostconnection.tower.mine.MineBlocks.TrackLever(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BLACK).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).lightLevel(state -> 4)
                     .noOcclusion().pushReaction(PushReaction.BLOCK)));
+    // ---------------------------------------------------------------- 12月1日：12階「溶岩の工房」（tower.forge.ForgeBlocks）
+    /** 運搬帯（上に乗ったものを、向きへ運ぶ）。 */
+    public static final RegistryObject<Block> CONVEYOR_BELT = BLOCKS.register("conveyor_belt", () ->
+            new jp.amemaru.lostconnection.tower.forge.ForgeBlocks.ConveyorBelt(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).pushReaction(PushReaction.BLOCK)
+                    .noLootTable()));
+    /** 冷却材のタンク（右クリックで、冷却材の瓶）。 */
+    public static final RegistryObject<Block> COOLANT_TANK = BLOCKS.register("coolant_tank", () ->
+            new jp.amemaru.lostconnection.tower.forge.ForgeBlocks.CoolantTank(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.METAL)
+                    .lightLevel(state -> 4 + state.getValue(jp.amemaru.lostconnection.tower.forge.ForgeBlocks.CHARGES) * 2)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 大金床の間の冷却の弁（押さえ続けると、ボスの戦いでタンクが満ちる）。 */
+    public static final RegistryObject<Block> COOLANT_VALVE = BLOCKS.register("coolant_valve", () ->
+            new jp.amemaru.lostconnection.tower.forge.ForgeBlocks.CoolantValve(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).lightLevel(state -> 5)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 双つの炉のふいご。 */
+    public static final RegistryObject<Block> FORGE_BELLOWS = BLOCKS.register("forge_bellows", () ->
+            new jp.amemaru.lostconnection.tower.forge.ForgeBlocks.Bellows(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BROWN).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).lightLevel(state -> 3)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 双つの炉の金床。 */
+    public static final RegistryObject<Block> FORGE_ANVIL = BLOCKS.register("forge_anvil", () ->
+            new jp.amemaru.lostconnection.tower.forge.ForgeBlocks.Anvil(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).sound(SoundType.ANVIL).lightLevel(state -> 5)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
     /** 凍った村人の氷像（人の形は、ブロックの実体が描く）。 */
     public static final RegistryObject<Block> VILLAGE_STATUE = BLOCKS.register("village_statue", () ->
             new jp.amemaru.lostconnection.tower.village.VillageBlocks.Statue(BlockBehaviour.Properties.of()

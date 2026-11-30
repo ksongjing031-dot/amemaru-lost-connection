@@ -179,7 +179,10 @@ public final class EquipmentGameTests {
         // 11月30日：街の襲撃のロストの軍勢（5）
         // 11月30日（11階）：雑魚5種（掘削ゴーレム・溶岩トカゲ・火喰いコウモリ・坑夫の残響・爆ぜ岩）と名のある魔物2体（錆鉄の掘削長・
         // 炎呑みの大コウモリ）、ボス「掘削機兵グランドボーラー」と、できごとの「灼鋼の原石をくわえた溶岩トカゲ」（図鑑には載せない）で104
-        check(helper, EnemyDefs.all().size() == 104, "敵の定義が104ではありません：" + EnemyDefs.all().keySet());
+        // 12月1日（12階）：雑魚5種（自動槌・溶鉄スライム・鋳型の騎士・火花の精・炉の番犬）と名のある魔物2体（鋳型の騎士長・灼牙の番犬）、
+        // ボス「炉心の巨人フォージハート」と、分かれた小さな溶鉄スライム・騎士長の鋳出した騎士・できごとの「鍛鉄の地金をくわえた炉の番犬」
+        // （どれも図鑑には載せない）で115
+        check(helper, EnemyDefs.all().size() == 115, "敵の定義が115ではありません：" + EnemyDefs.all().keySet());
         EnemyDef alpha = EnemyDefs.get(AmemaruMod.id("tsunomofu_alpha"));
         check(helper, alpha != null && AmemaruMod.id("tsunomofu").equals(alpha.entity()) && alpha.behavior().getOrDefault("scale", 1.0) > 1.0,
                 "群れの長が、ツノモフの見た目を借りる大きな個体になっていません");

@@ -1,0 +1,226 @@
+{
+  "_comment": "ドランがエミルの残響と再会し、過去を語る（12章のドラン「12日目 溶岩の工房でエミルの残響と再会し、過去を語る」・9章の12階「ドランが過去を語り、『二人打ち』のクエストが始まる」）。街でエミルの金槌を見せた人（ch3/doran_follows）が、結びの炉のそば（場所 bond_forge）に来ると流れる（本人だけ。一人一度）。ドランは役者（灯の転移で来た）。残響は ForgeService の置いたNPCのまま（ドランに気づかず、同じ動きをくり返す）。過去は 0-A 8章のドランの過去【補完】のとおりで、足さない。クエスト「二人打ち」（doran_twin_strike）を始める。物語フラグ ch3/doran_reunion。台詞は【補完】",
+  "title": "二人打ち",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 12,
+    "zone": "bond_forge"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "day_min": 12,
+    "flags_all": [
+      "amemaru:ch3/doran_follows"
+    ],
+    "flags_none": [
+      "amemaru:ch3/doran_reunion"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "black",
+      "ticks": 20
+    },
+    {
+      "type": "amemaru:actor",
+      "id": "doran",
+      "npc": "amemaru:doran",
+      "pos": {
+        "anchor": "floor",
+        "offset": [
+          418.5,
+          41,
+          309.5
+        ]
+      },
+      "yaw": 150.0
+    },
+    {
+      "type": "amemaru:camera",
+      "look_at": {
+        "anchor": "floor",
+        "offset": [
+          422.0,
+          42.2,
+          305.5
+        ]
+      },
+      "ticks": 20,
+      "wait": false
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "black",
+      "to": "none",
+      "ticks": 30
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドラン「……ここか。結びの炉」",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor_move",
+      "id": "doran",
+      "to": {
+        "anchor": "floor",
+        "offset": [
+          420.5,
+          41,
+          307.5
+        ]
+      },
+      "ticks": 40,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor_look",
+      "id": "doran",
+      "look_at": {
+        "anchor": "floor",
+        "offset": [
+          422.0,
+          42.5,
+          305.5
+        ]
+      }
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドラン「…………エミル」",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.anvil.place",
+      "volume": 0.5,
+      "pitch": 1.5
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "影は振り向かない。小さな槌を振り下ろし、刻み、また振り下ろす。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドラン「オレだ。ドランだ。……わかんねぇか。そうだろうな」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor_look",
+      "id": "doran"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドラン「……話しておく。20年前の話だ」",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドラン「オレとこいつは、ふたりで工房をやってた。オレが打って、こいつが魔力の回路を彫る。『二人打ち』だ」",
+      "ticks": 150,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドラン「古代の技――『結びの鍛造』を、ふたりで再現しようとしてた。剣を一本、作りかけてたんだ」",
+      "ticks": 150,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドラン「その途中で、こいつはロストに侵された。オレのことも、鍛冶のことも忘れて……塔へ消えた」",
+      "ticks": 150,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドラン「剣は、今もオレの工房の奥にある。仕上げのひと打ちを残したまま、20年だ」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドラン「……あと、ひと打ち、か。こいつは、まだ覚えてやがるんだな。打つ相手のことは、忘れちまったのに」",
+      "ticks": 150,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドラン「相棒なんか持たなきゃ、こんな思いはしなかった。……そう思った夜が、何度もある」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドラン「……だがな。鉄は嘘をつかねぇ。あいつと打った剣は、まだ半分、生きてる」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドラン「あいつの剣を、仕上げてぇ。オレと二人打ちができる武器職人がいる。……おまえか、おまえの仲間の誰かだ」",
+      "ticks": 150,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドラン「まずは、地金と炉心のかけらだ。この工房のものでなきゃ、あいつの回路は乗らねぇ」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:start_quest",
+      "quest": "amemaru:doran_twin_strike"
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:ch3/doran_reunion"
+      ]
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "black",
+      "ticks": 20
+    },
+    {
+      "type": "amemaru:actor_remove",
+      "id": "doran"
+    },
+    {
+      "type": "amemaru:camera",
+      "mode": "release"
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "black",
+      "to": "none",
+      "ticks": 30
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドランは、灯の転移で街へ戻っていった。……鍛鉄の地金と、炉心のかけらを集めて、ドランに届けよう。",
+      "ticks": 140,
+      "wait": false
+    }
+  ]
+}
