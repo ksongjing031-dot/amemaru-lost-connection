@@ -1,0 +1,23 @@
+{
+  "slot": "legs",
+  "generation": 3,
+  "series": "白磁シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 52,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 11,
+    "hp": 59
+  },
+  "durability": 470,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:chimera_hide",
+      "count": 1
+    }
+  ],
+  "description": "紺の袴。すそに白い帯。"
+}

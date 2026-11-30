@@ -111,6 +111,14 @@ MATERIALS = {
     "amemaru:hound_fang": 60,           # 炉の番犬から
     "amemaru:coolant_gel": 130,         # ボスから・宝箱・できごとのごほうび（アンコモン）
     "amemaru:forge_heart_shard": 1250,  # 名のある魔物と炉心の巨人から（レア）
+    # 13階の素材（12月1日。tools/datagen/build_floor13_data.py と同じ値。白磁シリーズの材料にもなった）【補完】
+    "amemaru:research_paper": 120,      # どの敵からも・宝箱・できごとのごほうび（アンコモン）
+    "amemaru:warden_plate": 65,         # 警備機兵から
+    "amemaru:chimera_hide": 65,         # 失敗作から
+    "amemaru:ghost_ink": 60,            # ログゴーストから
+    "amemaru:lens_shard": 60,           # 浮遊観測球から
+    "amemaru:signal_crystal": 140,      # 警備機兵・浮遊観測球から少し・記録管理機から（アンコモン）
+    "amemaru:archive_core_shard": 1350,  # 名のある魔物と記録管理機から（レア）
 }
 DROPS = {
     "amemaru:ancient_stone": 0.7 * 1.5,
@@ -164,6 +172,8 @@ FIXED = {
     # 12月1日：12階の名のある魔物のレアのお守り（5%）【補完】。拍子木は12階の仕掛けだけに効く新しい効き目
     "amemaru:cast_iron_clappers": 5200,
     "amemaru:searing_fang_collar": 5000,
+    # 12月1日：13階のボスのレア「記録者の眼鏡」（4%。1回15分 → 375分 × 33。どの職業もかけられる分、少し上げた）【補完】
+    "amemaru:recorder_glasses": 13000,
 }
 # 表にない物：レアリティごとの基準額（×（1＋0.035×装備レベル）はゲームの中で計算する。11月24日にレベルの上限を上げたため 0.08 から）【補完】
 RARITY_BASE = {"common": 30, "uncommon": 100, "rare": 400, "epic": 1600, "legendary": 6000, "unique": 20000}

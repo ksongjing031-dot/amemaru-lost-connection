@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 3,
+  "series": "白磁シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 52,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 31,
+    "crit": 3
+  },
+  "durability": 440,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:chimera_hide",
+      "count": 1
+    }
+  ],
+  "description": "観測塔の当番がかぶった革の帽子。額に、跳ね上げた観測の眼鏡。"
+}

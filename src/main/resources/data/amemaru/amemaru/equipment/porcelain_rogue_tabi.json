@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 3,
+  "series": "白磁シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 52,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 22,
+    "speed": 3
+  },
+  "durability": 440,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:chimera_hide",
+      "count": 1
+    }
+  ],
+  "description": "底に白い磁器を張った、紺の足袋。"
+}

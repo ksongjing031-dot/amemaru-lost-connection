@@ -1,0 +1,27 @@
+{
+  "slot": "offhand",
+  "generation": 3,
+  "series": "白磁シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 52,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 18,
+    "hp": 66
+  },
+  "durability": 910,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:warden_plate",
+      "count": 2
+    },
+    {
+      "item": "amemaru:signal_crystal",
+      "count": 1
+    }
+  ],
+  "description": "警備機兵の盾と同じ形の、白い磁器の盾。まん中を、上から下へ青い線が走る。"
+}

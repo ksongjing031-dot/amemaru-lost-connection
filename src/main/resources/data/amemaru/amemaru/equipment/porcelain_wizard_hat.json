@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 3,
+  "series": "白磁シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 52,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 66,
+    "magic": 7
+  },
+  "durability": 500,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:research_paper",
+      "count": 1
+    }
+  ],
+  "description": "研究院の講師がかぶった、つばの狭い高い帽子。帯に小さなレンズの徽章。"
+}

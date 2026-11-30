@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "白磁シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 52,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 13,
+    "hp": 81,
+    "speed": 1
+  },
+  "durability": 530,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:chimera_hide",
+      "count": 2
+    }
+  ],
+  "description": "白い道着。前腕に、白い磁器の当てと青い線。"
+}

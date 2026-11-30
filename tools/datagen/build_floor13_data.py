@@ -172,9 +172,10 @@ ENEMIES["observer_orb"] = enemy(
 
 
 def archivist_rare():
-    # ボスのレア（Phase 0-A 20章の13階のボスのレア「記録者の眼鏡（頭：古代記録の場所が光って見える）」4%）は、13階の装備と一緒に
-    # 足す（次のPR）。ここでは、記録核のかけら（かならず）と結晶果だけ
-    return [{"item": "amemaru:archive_core_shard", "chance": 100, "count": 2, "pity": False},
+    # ボスのレア「記録者の眼鏡」（Phase 0-A 20章の13階のボスのレア「記録者の眼鏡（頭：古代記録の場所が光って見える）」4%。出ないと
+    # 少しずつ出やすくなる）。品の定義は tools/datagen/build_gear_porcelain.py（13階の装備と一緒に。12月1日）
+    return [{"item": "amemaru:recorder_glasses", "chance": 4, "rarity": "epic"},
+            {"item": "amemaru:archive_core_shard", "chance": 100, "count": 2, "pity": False},
             {"item": "amemaru:crystal_fruit_azure", "chance": 20, "pity": False},
             {"item": "amemaru:crystal_fruit_violet", "chance": 20, "pity": False},
             {"item": "amemaru:crystal_fruit_gold", "chance": 15, "pity": False}]

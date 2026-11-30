@@ -497,6 +497,41 @@
       "id": "twin_forge_fists",
       "kind": "fist",
       "model": "geckolib"
+    },
+    {
+      "id": "porcelain_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "porcelain_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "porcelain_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "porcelain_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "porcelain_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "porcelain_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "porcelain_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -541,6 +576,9 @@
     },
     {
       "id": "forged_iron_shield"
+    },
+    {
+      "id": "porcelain_shield"
     }
   ],
   "armor": [
@@ -1253,6 +1291,66 @@
         "chest": "forged_iron_monk_gi",
         "legs": "forged_iron_monk_hakama",
         "feet": "forged_iron_monk_sandals"
+      }
+    },
+    {
+      "series": "porcelain_knight",
+      "pieces": {
+        "head": "porcelain_knight_helm",
+        "chest": "porcelain_knight_cuirass",
+        "legs": "porcelain_knight_greaves",
+        "feet": "porcelain_knight_sabatons"
+      }
+    },
+    {
+      "series": "porcelain_wizard",
+      "pieces": {
+        "head": "porcelain_wizard_hat",
+        "chest": "porcelain_wizard_robe",
+        "legs": "porcelain_wizard_legwear",
+        "feet": "porcelain_wizard_shoes"
+      }
+    },
+    {
+      "series": "porcelain_healer",
+      "pieces": {
+        "head": "porcelain_healer_hood",
+        "chest": "porcelain_healer_robe",
+        "legs": "porcelain_healer_legwear",
+        "feet": "porcelain_healer_shoes"
+      }
+    },
+    {
+      "series": "porcelain_archer",
+      "pieces": {
+        "head": "porcelain_archer_cap",
+        "chest": "porcelain_archer_jerkin",
+        "legs": "porcelain_archer_leggings",
+        "feet": "porcelain_archer_boots"
+      }
+    },
+    {
+      "series": "porcelain_rogue",
+      "pieces": {
+        "head": "porcelain_rogue_mask",
+        "chest": "porcelain_rogue_garb",
+        "legs": "porcelain_rogue_leggings",
+        "feet": "porcelain_rogue_tabi"
+      }
+    },
+    {
+      "series": "porcelain_monk",
+      "pieces": {
+        "head": "porcelain_monk_headband",
+        "chest": "porcelain_monk_gi",
+        "legs": "porcelain_monk_hakama",
+        "feet": "porcelain_monk_sandals"
+      }
+    },
+    {
+      "series": "recorder_glasses",
+      "pieces": {
+        "head": "recorder_glasses"
       }
     }
   ],

@@ -1,0 +1,26 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "白磁シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 52,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 52
+  },
+  "durability": 780,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:warden_plate",
+      "count": 1
+    },
+    {
+      "item": "amemaru:signal_crystal",
+      "count": 1
+    }
+  ],
+  "description": "陶器のように白い刃に、青い回路の線が走る剣。刃のまわりを、文字の流れる三枚の光の札がめぐり、ときどき裏返る。"
+}

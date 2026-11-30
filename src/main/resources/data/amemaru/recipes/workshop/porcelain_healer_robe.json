@@ -1,0 +1,31 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 6,
+  "mastery_exp": 40,
+  "ingredients": [
+    {
+      "item": "amemaru:research_paper",
+      "count": 5
+    },
+    {
+      "item": "amemaru:lens_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:signal_crystal",
+      "count": 1
+    },
+    {
+      "item": "amemaru:archive_core_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:porcelain_healer_robe"
+  }
+}
