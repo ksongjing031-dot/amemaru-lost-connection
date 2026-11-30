@@ -164,7 +164,8 @@ public final class EquipmentGameTests {
         // 11月30日（5階の道中）：できごとの「ぜんまいを抱えた修復ドローン」（図鑑には載せない）で76
         // 11月30日（6階の道中）：できごとの「記憶のかけらをくわえた凍て鳥」（図鑑には載せない）で77
         // 11月30日（7階の道中）：できごとの「鏡のかけらを抱えたつらら蝙蝠」と、白角の幻（どちらも図鑑には載せない）で79
-        check(helper, EnemyDefs.all().size() == 79, "敵の定義が79ではありません：" + EnemyDefs.all().keySet());
+        // 11月30日（8階の道中）：できごとの「声石を抱えた声喰い」（図鑑には載せない）で80
+        check(helper, EnemyDefs.all().size() == 80, "敵の定義が80ではありません：" + EnemyDefs.all().keySet());
         EnemyDef alpha = EnemyDefs.get(AmemaruMod.id("tsunomofu_alpha"));
         check(helper, alpha != null && AmemaruMod.id("tsunomofu").equals(alpha.entity()) && alpha.behavior().getOrDefault("scale", 1.0) > 1.0,
                 "群れの長が、ツノモフの見た目を借りる大きな個体になっていません");

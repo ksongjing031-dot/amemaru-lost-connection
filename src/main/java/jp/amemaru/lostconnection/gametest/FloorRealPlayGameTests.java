@@ -1226,6 +1226,9 @@ public final class FloorRealPlayGameTests {
             } else if (def.number() == 7) {
                 // 7階：滝守りの隠れ間から、氷の滝の割れ目を抜けて、凍った滝の前の氷の上へ歩いて出られる
                 hiddenRoomOpen(helper, tower, def, "滝守りの覚え書き", def.world(new BlockPos(594, 17, 432)));
+            } else if (def.number() == 8) {
+                // 8階：舟守りの床下の部屋から、段を上がって、入江の朽ちた舟小屋の戸口の外へ歩いて出られる
+                hiddenRoomOpen(helper, tower, def, "舟守りの覚え書き", def.world(new BlockPos(278, 25, 659)));
             }
             for (jp.amemaru.lostconnection.enemy.AmemaruMob mob : spawned) {
                 startY.add(mob.getY());
