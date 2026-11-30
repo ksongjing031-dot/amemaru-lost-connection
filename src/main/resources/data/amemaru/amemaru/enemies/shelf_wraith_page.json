@@ -1,0 +1,40 @@
+{
+  "_comment": "綴じられた頁（11月30日。9階の名のある魔物「綴じ手」が戦いの始まりに呼ぶ頁の霊【提案】。書架霊の見た目を借りる。enemy/castle/ShelfWraith.java）。綴じ手から thread_range の中にいる間は、綴じ糸でつながって硬い（綴じ手の page_taken）。頁の嵐は使わない（技は needle だけ）。ローグの足払いで cut_seconds 秒落ちて、綴じ糸が切れる。図鑑には出さず、落とし物もない。数値は【補完】",
+  "name": "綴じられた頁",
+  "model": "amemaru:shelf_wraith",
+  "floor": 9,
+  "level": 37,
+  "lost": false,
+  "bestiary": false,
+  "description": "綴じ手の本から抜き出された、名前の消えた頁の霊。白い綴じ糸で、綴じ手の本に縫いとめられている。",
+  "stats": {
+    "hp": 1800,
+    "attack": 190,
+    "defense": 8,
+    "move_speed": 0.22,
+    "follow_range": 24,
+    "aggro_range": 16
+  },
+  "exp": 0,
+  "skills": {
+    "needle": {
+      "power": 0.8,
+      "windup": 0.8,
+      "cooldown": 3.2,
+      "range": 14,
+      "speed": 0.7
+    }
+  },
+  "behavior": {
+    "keep_distance": 5,
+    "hover_height": 2.5,
+    "pierce": 0.5,
+    "fade_seconds": 6.0,
+    "cut_seconds": 3.0,
+    "scale": 0.8
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/valgrim_guard",
+    "rare": []
+  }
+}

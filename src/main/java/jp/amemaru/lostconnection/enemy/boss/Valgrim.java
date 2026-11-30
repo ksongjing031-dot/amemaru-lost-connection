@@ -54,10 +54,18 @@ import java.util.UUID;
  *   <li>第2段階（{@code 0.65}）：増援が来るようになる。第3段階（{@code 0.3}）「守れなかった隊長」：誓いを解き、残った部下は砕ける。
  *       近衛長ひとりで、速く・強く戦う（技の間 ×0.75。氷槍の列が近衛長のまわり全部へ）</li>
  *   <li>全員を狙う技（一斉の印・大技。{@link PartyAttacks}）は、崩れている間は出さない</li>
+ *   <li>11月30日（改善計画 B-7 の9階【提案】）：部下を引き離す手段を3つに。<b>ナイトの呼び声</b>に引かれた部下は、集えと行進の
+ *       隊列に応じない（引き連れて離す）。<b>アーチャーの縫い止め</b>で縫いとめた部下は、動けず、集えに応じず、誓いの鎖が細くなる
+ *       （近衛長から {@code oath.pinned_range} ブロックで切れる。近衛長を引きつけて離す）。<b>ローグの足払い</b>で膝をついた部下は、
+ *       その間、誓いの鎖が切れる。<b>近衛の行進</b>は「止めるか、やり過ごすか」：構えの間に、隊列の部下を半分
+ *       （{@code march.stop_ratio}）崩すと（呼び声・縫い止め・足払い・離す・倒す）、行進が止まり、近衛長が崩れる。止められなければ、
+ *       帯の外へ逃げてやり過ごす</li>
  * </ul>
  */
 public class Valgrim extends AmemaruBoss {
     public static final List<String> SKILLS = List.of("thrust", "bash", "spears", "guard", "rally", "march");
+    /** 11月30日：管理者・CI の写真用に、部下を引き離す手段をかける（行進の構えを止めずに）。 */
+    public static final List<String> HOLDS = List.of("pin", "trip", "call");
     public static final ResourceLocation GUARD_VARIANT = jp.amemaru.lostconnection.AmemaruMod.id("valgrim_guard");
     private static final DustParticleOptions OATH = new DustParticleOptions(new Vector3f(0.45F, 0.7F, 1.0F), 1.4F);
     private static final DustParticleOptions FROST = new DustParticleOptions(new Vector3f(0.85F, 0.95F, 1.0F), 1.6F);
@@ -86,6 +94,11 @@ public class Valgrim extends AmemaruBoss {
     /** 誓いを解いたか（第3段階）。 */
     private boolean released;
     private final Set<String> tips = new HashSet<>();
+    /** 11月30日：行進の隊列に並んだ部下（行進の構えの間に、崩れたかを見る）と、止めるのに崩す数。 */
+    private final List<UUID> marchers = new ArrayList<>();
+    private int marchNeed;
+    /** 11月30日：直前の行進を止めたか（自動テスト・CI の写真）。 */
+    private boolean marchStopped;
 
     public Valgrim(EntityType<? extends Valgrim> type, Level level) {
         super(type, level, BossEvent.BossBarColor.BLUE);
@@ -268,6 +281,8 @@ public class Valgrim extends AmemaruBoss {
         regroup = 0;
         guarding = 0;
         linked = 0;
+        marchers.clear();
+        marchStopped = false;
         setStatus("", 0);
     }
 
@@ -303,6 +318,20 @@ public class Valgrim extends AmemaruBoss {
         level.playSound(null, guard.getX(), guard.getY(), guard.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.HOSTILE, 0.9F, 1.4F);
         if (attacker instanceof ServerPlayer) {
             tipOnce("blocked");
+        }
+    }
+
+    /**
+     * 11月30日：部下が、呼び声（call）・縫い止め（pin）・足払い（trip）で、近衛長のもとへ戻れなくなった（{@link FrozenGuard} から）。
+     * 手がかりを1度ずつ出し、部下の上に光を出す。
+     */
+    public void onGuardHeld(FrozenGuard guard, String kind) {
+        if (!(level() instanceof ServerLevel level)) {
+            return;
+        }
+        level.sendParticles(ParticleTypes.CRIT, guard.getX(), guard.getY() + guard.getBbHeight() + 0.3, guard.getZ(), 8, 0.3, 0.2, 0.3, 0.05);
+        if (room() != null && room().fighting()) {
+            tipOnce("held_" + kind);
         }
     }
 
@@ -377,7 +406,9 @@ public class Valgrim extends AmemaruBoss {
                 continue;
             }
             alive++;
-            boolean link = !released && guard.distanceTo(this) <= range && Math.abs(guard.getY() - getY()) < 6.0;
+            // 11月30日：縫いとめた部下は鎖が細く（pinned_range で切れる）、膝をついた部下は鎖が切れる
+            double reach = guard.pinned() ? Math.min(range, oathSkill().param("pinned_range", 6.0)) : range;
+            boolean link = !released && !guard.tripped() && guard.distanceTo(this) <= reach && Math.abs(guard.getY() - getY()) < 6.0;
             guard.setOath(getUUID(), link);
             if (link) {
                 linked++;
@@ -828,7 +859,11 @@ public class Valgrim extends AmemaruBoss {
         for (UUID id : guards) {
             if (level.getEntity(id) instanceof FrozenGuard guard && guard.isAlive() && guard.distanceTo(this) <= rally.range()
                     && guard.distanceTo(this) > oathSkill().range() * 0.6) {
-                guard.rallyTo(position(), ticks);
+                // 11月30日：呼び声に引かれている・縫いとめられている・膝をついている部下は、応じない
+                if (!guard.rallyTo(position(), ticks)) {
+                    level.sendParticles(ParticleTypes.SMOKE, guard.getX(), guard.getY() + 2.2, guard.getZ(), 6, 0.2, 0.2, 0.2, 0.0);
+                    continue;
+                }
                 level.sendParticles(OATH, guard.getX(), guard.getY() + 2.2, guard.getZ(), 6, 0.2, 0.2, 0.2, 0.0);
                 called++;
             }
@@ -913,13 +948,44 @@ public class Valgrim extends AmemaruBoss {
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 2.4F, 0.6F);
         // 部下も隊列に並ぶ（近衛長のうしろ）
         int i = 0;
+        marchers.clear();
+        marchStopped = false;
         for (UUID id : guards) {
             if (level.getEntity(id) instanceof FrozenGuard guard && guard.oathLinked()) {
                 Vec3 side = new Vec3(-lineDir.z, 0.0, lineDir.x).scale((i % 2 == 0 ? 1 : -1) * (2.5 + i / 2 * 2.5));
                 guard.rallyTo(position().add(side).subtract(lineDir.scale(2.0)), timer);
+                marchers.add(id);
                 i++;
             }
         }
+        // 11月30日：構えの間に、隊列の部下をこの数だけ崩せば、行進が止まる（止めるか、やり過ごすか）
+        marchNeed = Math.max(1, (int) Math.ceil(marchers.size() * march.param("stop_ratio", 0.5) - 1.0E-6));
+        if (!marchers.isEmpty()) {
+            tipOnce("march_stop");
+        }
+    }
+
+    /** 11月30日：行進の隊列から崩れた部下の数（倒れた・鎖が切れた・呼び声・縫い止め・足払い）。 */
+    private int brokenMarchers(ServerLevel level) {
+        int broken = 0;
+        for (UUID id : marchers) {
+            if (!(level.getEntity(id) instanceof FrozenGuard guard) || !guard.isAlive() || !guard.oathLinked() || guard.held()) {
+                broken++;
+            }
+        }
+        return broken;
+    }
+
+    /** 11月30日：行進の構えの間に隊列が崩れた：行進が止まり、近衛長が崩れる（攻めどき）。 */
+    private void stopMarch(ServerLevel level) {
+        marchStopped = true;
+        marchers.clear();
+        lineDir = null;
+        clearTelegraph();
+        line("boss.amemaru.valgrim.line.march_stop");
+        tipOnce("march_stopped");
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.SHIELD_BREAK, SoundSource.HOSTILE, 2.0F, 0.6F);
+        startCrumble(level);
     }
 
     private void tickMarch(ServerLevel level) {
@@ -933,8 +999,13 @@ public class Valgrim extends AmemaruBoss {
             if (timer % 10 == 0) {
                 level.playSound(null, getX(), getY(), getZ(), SoundEvents.ARMOR_EQUIP_IRON, SoundSource.HOSTILE, 1.6F, 0.5F);
             }
+            // 11月30日：構えの間に隊列が崩れたら、止まる
+            if (!marchers.isEmpty() && brokenMarchers(level) >= marchNeed) {
+                stopMarch(level);
+            }
             return;
         }
+        marchers.clear();
         impactFx("march");
         clearTelegraph();
         EnemyDef.Skill march = marchSkill();
@@ -988,9 +1059,75 @@ public class Valgrim extends AmemaruBoss {
         guards.add(guard.getUUID());
     }
 
+    /** 自動テスト（11月30日）：部屋がなくても、近衛の行進の構えを始める（{@code players} へ）。 */
+    public boolean testStartMarch(ServerLevel level, List<ServerPlayer> players) {
+        if (players.isEmpty()) {
+            return false;
+        }
+        clearBusy();
+        startMarch(level, players);
+        return action == Action.MARCH;
+    }
+
+    /** 自動テスト（11月30日）：行進を1 tick 進める。 */
+    public void testTickMarch(ServerLevel level) {
+        if (action == Action.MARCH) {
+            tickMarch(level);
+        }
+    }
+
+    /** 行進の構えの間か（自動テスト）。 */
+    public boolean marching() {
+        return action == Action.MARCH;
+    }
+
+    /** 直前の行進を、隊列を崩して止めたか（自動テスト）。 */
+    public boolean marchStopped() {
+        return marchStopped;
+    }
+
+    /** 行進を止めるのに崩す数（自動テスト）。 */
+    public int marchNeed() {
+        return marchNeed;
+    }
+
+    /** 集えを、そのまま使う（自動テスト）。応じた部下の数。 */
+    public int testRally(ServerLevel level) {
+        return rally(level);
+    }
+
     @Override
     public List<String> skillNames() {
-        return SKILLS;
+        List<String> names = new ArrayList<>(SKILLS);
+        names.addAll(HOLDS);
+        return names;
+    }
+
+    /**
+     * 11月30日（管理者・CI の写真）：つながっている部下1人を縫いとめる（pin）・膝をつかせる（trip）、または、人のそば10ブロックの
+     * 部下を呼び声で引く（call）。行進の構えの間なら、隊列の部下から選ぶ。かけた数。
+     */
+    private int holdGuards(ServerLevel level, String kind, ServerPlayer player) {
+        List<FrozenGuard> pick = new ArrayList<>();
+        for (UUID id : action == Action.MARCH && !marchers.isEmpty() ? marchers : new ArrayList<>(guards)) {
+            if (level.getEntity(id) instanceof FrozenGuard guard && guard.isAlive() && guard.oathLinked() && !guard.held()) {
+                pick.add(guard);
+            }
+        }
+        int done = 0;
+        for (FrozenGuard guard : pick) {
+            if (kind.equals("call")) {
+                if (guard.distanceTo(player) <= 10.0) {
+                    jp.amemaru.lostconnection.combat.TauntService.taunt(guard, player, 120, level.getGameTime());
+                    done++;
+                }
+                continue;
+            }
+            guard.onPlayerSkill(jp.amemaru.lostconnection.AmemaruMod.id(kind.equals("pin") ? "archer/pinning_arrow" : "rogue/hamstring"),
+                    player);
+            return 1;
+        }
+        return done;
     }
 
     @Override
@@ -1002,6 +1139,9 @@ public class Valgrim extends AmemaruBoss {
         List<ServerPlayer> players = targets(level);
         if (players.isEmpty()) {
             return false;
+        }
+        if (HOLDS.contains(name)) {
+            return holdGuards(level, name, players.get(0)) > 0;
         }
         clearTelegraph();
         action = Action.NONE;

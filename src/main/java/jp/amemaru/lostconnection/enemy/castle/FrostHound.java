@@ -44,15 +44,153 @@ import java.util.UUID;
  *       （{@code behavior.pack_range}）の猟犬は、匂いのついた人を狙い、速く走り、強く噛む（{@code behavior.scent_multiplier} 倍）。
  *       仲間のそばでしゃがむ（結び直しと同じ）と匂いが消える【補完】</li>
  *   <li>噛むと凍える</li>
+ *   <li>11月30日（ゲーム体験改善の9階の追跡のできごと「封蝋をくわえた霜の猟犬」【提案】）：巣（{@link #den}）があるものは、
+ *       だれも襲わない。人が気づく距離に入るか傷つくと、外庭の古い犬小屋へ走って逃げ、ときどき止まって封蝋をくわえ直す。
+ *       巣に着くと消える（{@link jp.amemaru.lostconnection.enemy.DenRunner}）</li>
  * </ul>
  */
-public class FrostHound extends AmemaruMob {
+public class FrostHound extends AmemaruMob implements jp.amemaru.lostconnection.enemy.DenRunner {
     /** 霜の匂い（プレイヤー → 消える時刻）。 */
     private static final Map<UUID, Long> SCENT = new HashMap<>();
     private static final Set<UUID> TOLD = new HashSet<>();
+    /** 追跡のできごと：走る時間（tick）と、止まる時間。 */
+    private static final int RUN_TICKS = 50;
+    private static final int REST_TICKS = 30;
+    @javax.annotation.Nullable
+    private net.minecraft.core.BlockPos den;
+    private double notice;
+    private int fleeClock;
 
     public FrostHound(EntityType<? extends FrostHound> type, Level level) {
         super(type, level);
+    }
+
+    // ---------------------------------------------------------------- 11月30日：追跡のできごと
+
+    @Override
+    public void setDen(@javax.annotation.Nullable net.minecraft.core.BlockPos den, double notice) {
+        this.den = den;
+        this.notice = notice;
+        fleeClock = 0;
+    }
+
+    @Override
+    @javax.annotation.Nullable
+    public net.minecraft.core.BlockPos den() {
+        return den;
+    }
+
+    @Override
+    public boolean running() {
+        return den != null && fleeClock > 0 && fleeClock <= RUN_TICKS;
+    }
+
+    @Override
+    public void setTarget(@javax.annotation.Nullable LivingEntity target) {
+        // 逃げる猟犬は、だれも狙わない（叩かれても、巣へ逃げ続ける）
+        if (target != null && den != null) {
+            return;
+        }
+        super.setTarget(target);
+    }
+
+    @Override
+    protected boolean usesLeash() {
+        return den == null && super.usesLeash();
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (den != null && level() instanceof ServerLevel level) {
+            jp.amemaru.lostconnection.tower.RouteService.onChaseKilled(level, this, source);
+        }
+    }
+
+    @javax.annotation.Nullable
+    private ServerPlayer chaser() {
+        if (!(level() instanceof ServerLevel level)) {
+            return null;
+        }
+        ServerPlayer best = null;
+        double bestDistance = notice * notice;
+        for (ServerPlayer player : level.players()) {
+            if (!player.isAlive() || player.isSpectator() || player.isCreative()) {
+                continue;
+            }
+            double distance = player.distanceToSqr(this);
+            if (distance < bestDistance) {
+                best = player;
+                bestDistance = distance;
+            }
+        }
+        return best;
+    }
+
+    /** 巣へ逃げる（人が気づく距離にいる間・傷ついたあと。走って、ときどき止まって、封蝋をくわえ直す）。 */
+    private final class FleeToDenGoal extends Goal {
+        private int repath;
+
+        FleeToDenGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            return den != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return den != null && isAlive();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            if (den == null || !(level() instanceof ServerLevel level)) {
+                return;
+            }
+            boolean chased = fleeClock > 0 || chaser() != null || getEnemyHp() < getEnemyMaxHp();
+            if (!chased) {
+                getNavigation().stop();
+                return;
+            }
+            fleeClock++;
+            if (fleeClock == 1) {
+                level.playSound(null, getX(), getY(), getZ(), SoundEvents.WOLF_WHINE, SoundSource.HOSTILE, 1.4F, 1.3F);
+            }
+            if (fleeClock > RUN_TICKS) {
+                // くわえた封蝋をくわえ直して止まる（追いつける）
+                getNavigation().stop();
+                if (fleeClock % 10 == 0) {
+                    level.playSound(null, getX(), getY(), getZ(), SoundEvents.WOLF_PANT, SoundSource.HOSTILE, 1.0F, 1.2F);
+                    level.sendParticles(ParticleTypes.CRIT, getX(), getY() + getBbHeight(), getZ(), 3, 0.2, 0.1, 0.2, 0.01);
+                }
+                if (fleeClock >= RUN_TICKS + REST_TICKS) {
+                    fleeClock = chaser() != null ? 1 : 0;
+                    repath = 0;
+                }
+                return;
+            }
+            if (--repath <= 0) {
+                repath = 10;
+                getNavigation().moveTo(den.getX() + 0.5, den.getY(), den.getZ() + 0.5, 1.3);
+            }
+            if (fleeClock % 3 == 0) {
+                // くわえた封蝋が赤く光る（追いかける目印）
+                level.sendParticles(ParticleTypes.FLAME, getX(), getY() + getBbHeight() * 0.8, getZ(), 1, 0.1, 0.05, 0.1, 0.0);
+            }
+        }
     }
 
     @Override
@@ -68,6 +206,8 @@ public class FrostHound extends AmemaruMob {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        // 11月30日：追跡のできごとの猟犬は、巣へ逃げる（ほかの動きをしない）
+        goalSelector.addGoal(0, new FleeToDenGoal());
         goalSelector.addGoal(1, new PounceGoal());
         goalSelector.addGoal(2, new EnemyMeleeGoal(this, "bite", "attack", TELEGRAPH_WINDUP, 1.4, SoundEvents.WOLF_GROWL) {
             @Override

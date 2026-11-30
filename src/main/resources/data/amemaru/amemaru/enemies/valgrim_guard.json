@@ -1,5 +1,5 @@
 {
-  "_comment": "近衛長の近衛（9階のボス、氷の近衛長ヴァルグリムの部下。見た目は凍れる近衛兵。enemy/boss/Valgrim.java が出す）。近衛長からoath.range の中にいる間は、盾の誓いでつながって傷つかない。図鑑には出さず、落とし物もない。数値は【補完】",
+  "_comment": "近衛長の近衛（9階のボス、氷の近衛長ヴァルグリムの部下。見た目は凍れる近衛兵。enemy/boss/Valgrim.java が出す）。近衛長からoath.range の中にいる間は、盾の誓いでつながって傷つかない。11月30日：アーチャーの縫い止めで pin_seconds 秒縫いとめられ（誓いの鎖が細くなる）、ローグの足払いで trip_seconds 秒膝をつく（鎖が切れる）。図鑑には出さず、落とし物もない。数値は【補完】",
   "name": "近衛長の近衛",
   "model": "amemaru:frozen_guard",
   "floor": 9,
@@ -38,7 +38,9 @@
     "formation_range": 4.0,
     "shield_angle": 120.0,
     "chill_seconds": 4.0,
-    "bash_push": 0.9
+    "bash_push": 0.9,
+    "pin_seconds": 5.0,
+    "trip_seconds": 3.0
   },
   "drops": {
     "loot_table": "amemaru:entities/valgrim_guard",

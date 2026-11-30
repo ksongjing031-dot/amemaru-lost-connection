@@ -386,6 +386,17 @@ public final class FloorRealPlayGameTests {
                     out.add("女王の肖像の隠し扉が、はじめから開いている");
                 }
             }
+            // 11月30日：女王の抜け道の隠し戸（はじめは閉じている）と、内がわの留め金（組 passage・番号が戸）
+            if (lineage.passage() != null) {
+                for (int i = 0; i < lineage.passage().doors().size(); i++) {
+                    FloorFeatures.PassageDoor door = lineage.passage().doors().get(i);
+                    thing(out, tower, def, door.latch(), jp.amemaru.lostconnection.tower.castle.CastleBlocks.Latch.class, i,
+                            "passage", "抜け道の留め金#" + i);
+                    if (tower.getBlockState(def.world(door.door().min())).isAir()) {
+                        out.add("女王の抜け道の隠し戸#" + i + "が、はじめから開いている");
+                    }
+                }
+            }
         }
         // 8階：歌の碑と鐘（組・番号）。開く所は閉じていて、浮かぶ所はまだない。湖心の鳴り石（組 arena）
         for (FloorFeatures.BellGroup group : fx.bells()) {
@@ -1229,6 +1240,13 @@ public final class FloorRealPlayGameTests {
             } else if (def.number() == 8) {
                 // 8階：舟守りの床下の部屋から、段を上がって、入江の朽ちた舟小屋の戸口の外へ歩いて出られる
                 hiddenRoomOpen(helper, tower, def, "舟守りの覚え書き", def.world(new BlockPos(278, 25, 659)));
+            } else if (def.number() == 9) {
+                // 9階：女王の抜け道の隠し戸を開けると、近衛長の控えの間から、南の戸を出て、東の壁ぞいの地面へ歩いて出られる
+                check(helper, jp.amemaru.lostconnection.tower.castle.LineageService.openPassage(tower.getServer(), def, -1, null)
+                        || jp.amemaru.lostconnection.tower.castle.LineageService.passageOpen(tower.getServer(), def, 1),
+                        "女王の抜け道の隠し戸が開きません");
+                jp.amemaru.lostconnection.tower.castle.LineageService.reconcile(tower, def);
+                hiddenRoomOpen(helper, tower, def, "近衛長の覚え書き", def.world(new BlockPos(524, 31, 297)));
             }
             for (jp.amemaru.lostconnection.enemy.AmemaruMob mob : spawned) {
                 startY.add(mob.getY());

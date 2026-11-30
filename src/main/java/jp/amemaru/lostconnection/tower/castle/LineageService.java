@@ -63,6 +63,8 @@ import java.util.Set;
  *       {@code lineage}。戻った肖像画はみんなで同じ。進行日が変わると、また空白に戻る（扉は閉じる。中に人がいる間は待つ）</li>
  *   <li>女王の肖像：札はない。最後の家族がそろったあと、肖像のそばで女王の名をチャットで言うと、横の隠し扉が少しの間だけ開く
  *       （女王の書斎）。書斎の内がわの留め金でも開く</li>
+ *   <li>11月30日：女王の抜け道（書斎の先の近道【提案】）。隠し戸は、それぞれ内がわの留め金でだけ開き、進行日が変わるまで開いた
+ *       まま（書斎の書棚の戸と、東の壁の外の控えの間の戸）</li>
  * </ul>
  */
 @Mod.EventBusSubscriber(modid = AmemaruMod.MOD_ID)
@@ -84,6 +86,8 @@ public final class LineageService {
         private static final String NAME = "amemaru_lineage";
         private final Set<String> restored = new LinkedHashSet<>();
         private final Map<Integer, Long> queenOpen = new LinkedHashMap<>();
+        /** 11月30日：開けた抜け道の隠し戸（「階:番号」。進行日が変わるまで）。 */
+        private final Set<String> passages = new LinkedHashSet<>();
 
         public static Data load(CompoundTag tag) {
             Data data = new Data();
@@ -98,6 +102,9 @@ public final class LineageService {
                     // 読めない印は捨てる
                 }
             }
+            for (Tag t : tag.getList("passages", Tag.TAG_STRING)) {
+                data.passages.add(t.getAsString());
+            }
             return data;
         }
 
@@ -109,6 +116,9 @@ public final class LineageService {
             CompoundTag q = new CompoundTag();
             queenOpen.forEach((floor, until) -> q.putLong(String.valueOf(floor), until));
             tag.put("queen_open", q);
+            ListTag open = new ListTag();
+            passages.forEach(k -> open.add(StringTag.valueOf(k)));
+            tag.put("passages", open);
             return tag;
         }
 
@@ -141,10 +151,23 @@ public final class LineageService {
             setDirty();
         }
 
+        public boolean passageOpen(int floor, int door) {
+            return passages.contains(floor + ":" + door);
+        }
+
+        public boolean openPassage(int floor, int door) {
+            boolean added = passages.add(floor + ":" + door);
+            if (added) {
+                setDirty();
+            }
+            return added;
+        }
+
         public void clear() {
-            if (!restored.isEmpty() || !queenOpen.isEmpty()) {
+            if (!restored.isEmpty() || !queenOpen.isEmpty() || !passages.isEmpty()) {
                 restored.clear();
                 queenOpen.clear();
+                passages.clear();
                 setDirty();
             }
         }
@@ -575,6 +598,57 @@ public final class LineageService {
         return tower != null && Data.get(server).queenOpenUntil(def.number()) > tower.getGameTime();
     }
 
+    // ================================================================ 11月30日：女王の抜け道（近道）【提案】
+
+    /** 抜け道の留め金（隠し戸の内がわ）から、その隠し戸を開ける。進行日が変わるまで開いたまま。 */
+    public static void usePassageLatch(ServerPlayer player, int floor, int door, BlockPos pos) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        FloorFeatures.Lineage lineage = lineage(def);
+        if (lineage == null || lineage.passage() == null || door < 0 || door >= lineage.passage().doors().size()) {
+            return;
+        }
+        if (!openPassage(player.server, def, door, player)) {
+            player.displayClientMessage(Component.translatable("message.amemaru.lineage.passage_already").withStyle(ChatFormatting.GRAY), true);
+        }
+        player.serverLevel().playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.7F);
+    }
+
+    /** 抜け道の隠し戸を開ける（管理者・自動テストからも。{@code door} が -1 なら、すべて）。新しく開けたら true。 */
+    public static boolean openPassage(MinecraftServer server, FloorDef def, int door, @Nullable ServerPlayer by) {
+        FloorFeatures.Lineage lineage = lineage(def);
+        ServerLevel tower = FloorDefs.towerLevel(server);
+        if (lineage == null || lineage.passage() == null || tower == null) {
+            return false;
+        }
+        boolean opened = false;
+        List<FloorFeatures.PassageDoor> doors = lineage.passage().doors();
+        for (int i = 0; i < doors.size(); i++) {
+            if (door >= 0 && i != door) {
+                continue;
+            }
+            if (Data.get(server).openPassage(def.number(), i)) {
+                opened = true;
+                fill(tower, def, doors.get(i).door(), Blocks.AIR.defaultBlockState());
+                BlockPos at = def.world(doors.get(i).door().min());
+                tower.playSound(null, at, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 1.0F, 0.6F);
+            }
+        }
+        if (opened && by != null) {
+            by.displayClientMessage(Component.translatable("message.amemaru.lineage.passage_open", lineage.passage().name())
+                    .withStyle(ChatFormatting.LIGHT_PURPLE), false);
+        }
+        if (opened) {
+            AmemaruMod.LOGGER.info("[amemaru] Passage door {} on floor {} opened by {}", door, def.number(),
+                    by == null ? "admin" : by.getGameProfile().getName());
+        }
+        return opened;
+    }
+
+    /** 抜け道の隠し戸が開いているか。 */
+    public static boolean passageOpen(MinecraftServer server, FloorDef def, int door) {
+        return Data.get(server).passageOpen(def.number(), door);
+    }
+
     // ================================================================ 管理者
 
     /** 組の肖像画をすべて戻す（{@code group} が "" なら、すべての組）。 */
@@ -639,6 +713,17 @@ public final class LineageService {
                     if (p.blockPosition().distSqr(def.world(queen.pos())) < 24 * 24) {
                         p.displayClientMessage(Component.translatable("message.amemaru.lineage.queen_close").withStyle(ChatFormatting.GRAY), true);
                     }
+                }
+            }
+        }
+        // 11月30日：女王の抜け道の隠し戸（開けた日のうちは開いたまま。中に人がいれば、出るまで閉じない）
+        FloorFeatures.Passage passage = lineage.passage();
+        if (passage != null) {
+            for (int i = 0; i < passage.doors().size(); i++) {
+                FloorFeatures.Door door = passage.doors().get(i).door();
+                boolean open = data.passageOpen(def.number(), i);
+                if (open || !anyoneIn(level, def, door)) {
+                    fill(level, def, door, open ? Blocks.AIR.defaultBlockState() : stateOf(door, Blocks.STONE_BRICKS));
                 }
             }
         }
