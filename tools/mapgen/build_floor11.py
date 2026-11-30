@@ -666,7 +666,7 @@ def entrance(f):
     cx, cz = ENTRY
     return_circle(f, cx, G, cz)
     f.travel_stone = (cx - 8, G + 1, cz - 6)
-    f.put(cx - 8, G + 1, cz - 6, block("amemaru:travel_stone"))
+    f.put(cx - 8, G + 1, cz - 6, block("amemaru:travel_stone"), thing(0, "travel"))
     f.reserved[cx - 8, cz - 6] = True
     sign(f, cx + 6, G + 1, cz - 6, 8, ["11階", "灼熱の坑道", "", "熱に気をつけて"])
     # 坑口（北の大きな木組みの口）
