@@ -388,6 +388,13 @@ public final class TargetLock {
         }
         Font font = minecraft.font;
         String name = target.getDisplayName().getString();
+        // 11月30日：同じ見た目の別の個体（名のある魔物・できごとの子など）は、その個体の名前
+        if (target instanceof jp.amemaru.lostconnection.enemy.AmemaruMob mob && mob.variantId() != null) {
+            jp.amemaru.lostconnection.enemy.EnemyDef.Info info = jp.amemaru.lostconnection.enemy.EnemyDefs.clientInfo().get(mob.variantId());
+            if (info != null) {
+                name = info.name();
+            }
+        }
         int distance = (int) Math.round(Math.sqrt(target.distanceToSqr(minecraft.player)));
         String meters = Component.translatable("hud.amemaru.lock.distance", distance).getString();
         String mark = "◆ ";

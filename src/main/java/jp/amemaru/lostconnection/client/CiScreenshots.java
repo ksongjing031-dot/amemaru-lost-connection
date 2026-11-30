@@ -1289,7 +1289,8 @@ public final class CiScreenshots {
             {"cmd", null, "20", "execute as @p at @p run kill @e[type=amemaru:old_ward_knot,limit=1,sort=nearest]"},
             {"snap_keep", null, "10", "phase8_f2_captain_stagger"},
             {"cmd", null, "5", "execute as @p at @p run kill @e[type=amemaru:juhihei,distance=..20]"},
-            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f2:222.5,17,107.5} -135 12"},
+            // 11月30日：南の生け垣の中から撮っていて、葉しか写らなかったので、たき火の北西の空き地から撮る
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f2:220.5,18,101.5} -72 15"},
             {"snap_keep", null, "40", "phase8_f2_fire"},
             {"cmd", null, "60", "execute in amemaru:tower run tp @p {f2:213.5,17,103.5} 90 6"},
             {"snap_keep", null, "10", "phase8_f2_tablet2"},

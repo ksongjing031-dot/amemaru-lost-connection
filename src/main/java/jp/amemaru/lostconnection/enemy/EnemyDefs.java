@@ -52,16 +52,16 @@ public final class EnemyDefs {
         return LOADER.all();
     }
 
-    /** 図鑑に要る分（サーバーで作る）。 */
+    /**
+     * 図鑑と頭の上の名前に要る分（サーバーで作る）。11月30日：図鑑に載せない個体も送る（{@code bestiary} が false。図鑑の画面は
+     * 図鑑に載せる分だけを出す）。
+     */
     public static List<EnemyDef.Info> infos() {
         List<EnemyDef.Info> list = new ArrayList<>();
         for (EnemyDef def : LOADER.all().values()) {
-            if (!def.bestiary()) {
-                continue;
-            }
             List<ResourceLocation> drops = new ArrayList<>(LOADER.dropsOf(def.id()));
             list.add(new EnemyDef.Info(def.id(), def.name(), def.description(), def.floor(), def.level(), def.lost(),
-                    List.copyOf(drops), def.rare(), def.entity()));
+                    List.copyOf(drops), def.rare(), def.entity(), def.bestiary()));
         }
         return list;
     }

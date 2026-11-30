@@ -170,9 +170,12 @@ public record EnemyDef(ResourceLocation id, String name, String description, int
 
     // ---------------------------------------------------------------- 図鑑に要る分をクライアントへ
 
-    /** 図鑑の1行（名前・説明・階・レベル・ふつうのドロップの品・レアドロップの品と確率）。 */
+    /**
+     * 図鑑の1行（名前・説明・階・レベル・ふつうのドロップの品・レアドロップの品と確率）。11月30日：図鑑に載せない個体
+     * （できごとの救助の子・逃げる敵など。{@code bestiary} が false）も送る（頭の上の名前に、個体の名前を出すため。図鑑には出さない）。
+     */
     public record Info(ResourceLocation id, String name, String description, int floor, int level, boolean lost,
-                       List<ResourceLocation> drops, List<RareDrop> rare, ResourceLocation entity) {
+                       List<ResourceLocation> drops, List<RareDrop> rare, ResourceLocation entity, boolean bestiary) {
         public void write(FriendlyByteBuf buf) {
             buf.writeResourceLocation(id);
             buf.writeResourceLocation(entity);
@@ -192,6 +195,7 @@ public record EnemyDef(ResourceLocation id, String name, String description, int
                 buf.writeVarInt(drop.count());
                 buf.writeUtf(drop.rarity() == null ? "" : drop.rarity());
             }
+            buf.writeBoolean(bestiary);
         }
 
         public static Info read(FriendlyByteBuf buf) {
@@ -216,7 +220,8 @@ public record EnemyDef(ResourceLocation id, String name, String description, int
                 String rarity = buf.readUtf();
                 rare.add(new RareDrop(item, chance, count, rarity.isEmpty() ? null : rarity));
             }
-            return new Info(id, name, description, floor, level, lost, List.copyOf(drops), List.copyOf(rare), entity);
+            boolean bestiary = buf.readBoolean();
+            return new Info(id, name, description, floor, level, lost, List.copyOf(drops), List.copyOf(rare), entity, bestiary);
         }
     }
 }
