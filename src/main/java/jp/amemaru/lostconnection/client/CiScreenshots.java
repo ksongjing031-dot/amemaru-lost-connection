@@ -425,7 +425,19 @@ public final class CiScreenshots {
      * コマンドを送る（cmd。4つめがコマンド）・はじめの形を建て直す（rebuild）・育ったあとの形を建て直す（grown）。
      * 遠くへ移ると、まわりの形を作り直すのに時間がかかる（上からと斜めは長めに待つ）。
      */
-    private static final String[][] CITY_SHOTS = {
+    private static final String[][] CITY_SHOTS = joinShots(cityShots1(), cityShots2(), cityShots3(), cityShots4(), cityShots5());
+
+    /** 写真の台本を、いくつかに分けて作る（11月30日：ひとつの配列では、メソッドの大きさの上限（64KB）を超えたので）。 */
+    private static String[][] joinShots(String[][]... parts) {
+        java.util.List<String[]> all = new java.util.ArrayList<>();
+        for (String[][] part : parts) {
+            all.addAll(java.util.Arrays.asList(part));
+        }
+        return all.toArray(new String[0][]);
+    }
+
+    private static String[][] cityShots1() {
+        return new String[][]{
             {"city_top_n", "top_n", "200"}, {"city_top_s", "top_s", "200"},
             {"city_aerial_se", "aerial_se", "240"}, {"city_aerial_nw", "aerial_nw", "240"},
             {"city_plaza", "plaza", "100"}, {"city_guild", "guild", "100"}, {"city_storage", "storage", "100"},
@@ -1228,6 +1240,11 @@ public final class CiScreenshots {
             {"p7p_cook", null, "20", "1"},
             {"snap", null, "20", "phase7p_cooked"},
             {"screen", null, "10", "hold"},
+        };
+    }
+
+    private static String[][] cityShots2() {
+        return new String[][]{
             // ---- Phase 8 その1：2階「忘れられた森」。階を建て、霧の入口・森番の広場・迷いの森（鐘・こだま・結び目の灯）・
             // 2階の敵・胞子の窪地・白い木立（霧の奥の少女）・管の谷・封印の門・森番の古樹（節・技・怯み・暗い森）・古樹の枝杖
             {"cmd", null, "10", "gamemode creative @p"},
@@ -1725,6 +1742,11 @@ public final class CiScreenshots {
             {"snap", null, "30", "phase8_f4_bell"},
             {"p8_hold", null, "5", "-"},
             {"screen", null, "10", "hold"},
+        };
+    }
+
+    private static String[][] cityShots3() {
+        return new String[][]{
             // ---- 11月24日：5階「古代守護者の祭壇」。入口の岩棚・監視の回廊・分かれ道・防衛兵の砦・修復の工廠・5階の敵・
             // 祭壇の前庭（格子の空）・古代守護者（結界と結び台・接続判定）・守護者シリーズ
             {"cmd", null, "10", "gamemode creative @p"},
@@ -2100,6 +2122,11 @@ public final class CiScreenshots {
             {"p8_charm", null, "5", "-"},
             {"cmd", null, "10", "execute as @p at @p run tp @s ~ ~-40 ~"},
             {"screen", null, "10", "hold"},
+        };
+    }
+
+    private static String[][] cityShots4() {
+        return new String[][]{
             // ---- 11月25日：6階「凍結した村」（第2章のはじめ）。はじまりの場面（第2章の題）・村はずれの門・雪灯亭・凍った市場・
             // 教会の前・牧場・見張りの塔のオーロラ・6階の敵・熱の炉と結晶を運ぶ人・記憶の氷像が溶けて流れる「あの日」の場面・封印・
             // 雪の広場とオルド（氷柱・凝視・吹雪・呼び声・記憶の結晶を運んで渡す・3つ目で思い出す）・村長の毛皮・ロストが及んだ街
@@ -2525,6 +2552,11 @@ public final class CiScreenshots {
             {"snap", null, "30", "phase8_f8_bow"},
             {"p8_hold", null, "5", "-"},
             {"view", null, "5", "first"},
+        };
+    }
+
+    private static String[][] cityShots5() {
+        return new String[][]{
             // ---- 11月28日：9階「氷結した王城」。はじまりの場面（9階の題）・入口・外庭の凍った兵士の隊列（物語の場所）・大広間の
             // 顔のない肖像画と建国の碑・組を戻すと名前が戻る（金の名札）・9階の敵（像の近衛兵と目を覚ました近衛兵・氷の騎兵・霜蹄の旗手・
             // 書架霊・綴じ手・霜の猟犬・忘れられた侍女）・肖像の回廊と女王の肖像・隠し部屋「女王の書斎」と書簡・近衛の間と
@@ -2696,6 +2728,7 @@ public final class CiScreenshots {
             {"cmd", null, "5", "amemaru admin debug guard @p off"},
             {"cmd", null, "10", "gamemode spectator @p"},
             {"hud", null, "5", "off"}};
+    }
 
     private CiScreenshots() {
     }
