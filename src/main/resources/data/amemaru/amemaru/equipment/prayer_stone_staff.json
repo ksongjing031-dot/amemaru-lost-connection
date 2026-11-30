@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 1,
+  "series": "祈り石シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "magic": 28,
+    "mp": 63
+  },
+  "durability": 520,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:statue_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:song_crystal",
+      "count": 1
+    }
+  ],
+  "description": "金のアーチの中に、歌声の結晶をひとつ浮かせた杖。耳を近づけると、遠い祈りの歌が聞こえる。"
+}

@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 1,
+  "series": "祈り石シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 2,
+    "mp": 12,
+    "speed": 1
+  },
+  "durability": 320,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 1
+    }
+  ],
+  "description": "金の紐の、白い靴。"
+}

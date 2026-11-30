@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 1,
+  "series": "祈り石シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 2,
+    "hp": 12,
+    "crit": 2
+  },
+  "durability": 280,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 1
+    }
+  ],
+  "description": "葡萄色の頭巾と、口もとを隠す白い祈り石の面頬（金の細い線）。"
+}

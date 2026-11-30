@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 1,
+  "series": "祈り石シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 6,
+    "hp": 29,
+    "crit": 1
+  },
+  "durability": 320,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 2
+    }
+  ],
+  "description": "革の胴着に、甲虫の結晶殻の胸当て。弓を持つ左の肩に、祈り石の肩当て。背に藤色の矢じりの矢筒。"
+}

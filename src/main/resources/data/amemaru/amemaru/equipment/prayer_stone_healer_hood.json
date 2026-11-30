@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 1,
+  "series": "祈り石シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 23,
+    "heal_power": 1
+  },
+  "durability": 320,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 1
+    }
+  ],
+  "description": "白いヴェールに、金の輪と藤色の小さな鈴。"
+}

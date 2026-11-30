@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 1,
+  "series": "祈り石シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 5,
+    "hp": 21,
+    "speed": 1
+  },
+  "durability": 280,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 1
+    }
+  ],
+  "description": "膝に祈り石の当てをつけた革の脚絆。"
+}

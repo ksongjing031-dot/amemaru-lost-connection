@@ -1,0 +1,26 @@
+{
+  "slot": "weapon",
+  "generation": 1,
+  "series": "祈り石シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 36
+  },
+  "durability": 560,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:statue_shard",
+      "count": 2
+    },
+    {
+      "item": "amemaru:song_crystal",
+      "count": 1
+    }
+  ],
+  "description": "神殿の柱を一本、そのまま刃にしたような両手剣。根もとに、歌声の結晶をはめたアーチの窓。"
+}

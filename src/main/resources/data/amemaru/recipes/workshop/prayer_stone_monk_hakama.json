@@ -1,0 +1,23 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 2,
+  "mastery_exp": 20,
+  "ingredients": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 4
+    },
+    {
+      "item": "amemaru:beetle_shell",
+      "count": 1
+    },
+    {
+      "item": "amemaru:statue_shard",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:prayer_stone_monk_hakama"
+  }
+}
