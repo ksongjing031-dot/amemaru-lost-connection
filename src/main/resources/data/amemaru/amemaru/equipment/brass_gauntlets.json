@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 1,
+  "series": "真鍮シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 21,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "attack": 23,
+    "hp": 39
+  },
+  "durability": 550,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sentinel_plate",
+      "count": 1
+    },
+    {
+      "item": "amemaru:drone_spring",
+      "count": 1
+    }
+  ],
+  "description": "鋼の拳に真鍮の板を重ね、手首にぜんまいを巻いた籠手。甲に、小さなレンズ。"
+}

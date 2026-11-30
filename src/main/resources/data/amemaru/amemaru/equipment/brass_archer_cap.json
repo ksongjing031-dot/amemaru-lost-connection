@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 1,
+  "series": "真鍮シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 21,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 2,
+    "hp": 15,
+    "crit": 2
+  },
+  "durability": 300,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 1
+    }
+  ],
+  "description": "革の帽子に、レンズを二つはめた真鍮のゴーグル。"
+}

@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 1,
+  "series": "真鍮シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 21,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 2,
+    "hp": 19,
+    "crit": 1
+  },
+  "durability": 320,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 1
+    }
+  ],
+  "description": "額に真鍮の鉢金と翠の核片。炭色の布の端が、うしろに垂れる。"
+}

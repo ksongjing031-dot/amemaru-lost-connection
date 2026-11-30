@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 1,
+  "series": "真鍮シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 21,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 2,
+    "hp": 10,
+    "speed": 2
+  },
+  "durability": 300,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 1
+    }
+  ],
+  "description": "真鍮の留め金を三つ並べた、ひざ下までの革の長靴。"
+}

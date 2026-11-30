@@ -263,6 +263,34 @@
     {
       "id": "prayer_stone_gauntlets",
       "kind": "fist"
+    },
+    {
+      "id": "brass_sword",
+      "kind": "sword"
+    },
+    {
+      "id": "brass_greatsword",
+      "kind": "greatsword"
+    },
+    {
+      "id": "brass_staff",
+      "kind": "staff"
+    },
+    {
+      "id": "brass_bell_staff",
+      "kind": "bell_staff"
+    },
+    {
+      "id": "brass_bow",
+      "kind": "bow"
+    },
+    {
+      "id": "brass_daggers",
+      "kind": "daggers"
+    },
+    {
+      "id": "brass_gauntlets",
+      "kind": "fist"
     }
   ],
   "shields": [
@@ -286,6 +314,9 @@
     },
     {
       "id": "prayer_stone_shield"
+    },
+    {
+      "id": "brass_shield"
     }
   ],
   "armor": [
@@ -620,6 +651,60 @@
         "chest": "prayer_stone_monk_gi",
         "legs": "prayer_stone_monk_hakama",
         "feet": "prayer_stone_monk_sandals"
+      }
+    },
+    {
+      "series": "brass_knight",
+      "pieces": {
+        "head": "brass_knight_helm",
+        "chest": "brass_knight_cuirass",
+        "legs": "brass_knight_greaves",
+        "feet": "brass_knight_sabatons"
+      }
+    },
+    {
+      "series": "brass_wizard",
+      "pieces": {
+        "head": "brass_wizard_hat",
+        "chest": "brass_wizard_robe",
+        "legs": "brass_wizard_legwear",
+        "feet": "brass_wizard_shoes"
+      }
+    },
+    {
+      "series": "brass_healer",
+      "pieces": {
+        "head": "brass_healer_hood",
+        "chest": "brass_healer_robe",
+        "legs": "brass_healer_legwear",
+        "feet": "brass_healer_shoes"
+      }
+    },
+    {
+      "series": "brass_archer",
+      "pieces": {
+        "head": "brass_archer_cap",
+        "chest": "brass_archer_jerkin",
+        "legs": "brass_archer_leggings",
+        "feet": "brass_archer_boots"
+      }
+    },
+    {
+      "series": "brass_rogue",
+      "pieces": {
+        "head": "brass_rogue_mask",
+        "chest": "brass_rogue_garb",
+        "legs": "brass_rogue_leggings",
+        "feet": "brass_rogue_tabi"
+      }
+    },
+    {
+      "series": "brass_monk",
+      "pieces": {
+        "head": "brass_monk_headband",
+        "chest": "brass_monk_gi",
+        "legs": "brass_monk_hakama",
+        "feet": "brass_monk_sandals"
       }
     }
   ],
