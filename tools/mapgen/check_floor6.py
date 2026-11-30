@@ -6,6 +6,8 @@
   1. 封印を閉じたまま：入口から、中継の灯・宝箱・守り手・記憶の氷像・熱の炉・日記・道しるべの石・封印の前・見張りの塔の上へ
      歩いて行ける。雪の広場（ボスの部屋）へは入れない
   2. 封印を通れば、広場のまん中・記憶の結晶の台（3つ）・出口の円・次の階への円へ行ける
+  3. 11月30日：道中（番小屋のたき火・村長の掲示板・猟師の雪室の覚え書きと選ぶ宝箱・凍て鳥の出る所と巣・市場の大灯籠と敵の出る所・
+     屋根の道（はしごで上がって、両はしとまん中））へも行ける。できごとの所に立てる。凍った大通りの氷がある。日替わりのまん中
 """
 import math
 import os
@@ -107,9 +109,34 @@ def main():
     targets.append(("道しるべの石", data["travel_stone"]))
     seal = data["boss_room"]["seal"]
     targets.append(("封印の前", [(seal[0][0] + seal[1][0]) // 2, seal[0][1], seal[1][2] + 2]))
+    # 11月30日：道中
+    route = data["route"]
+    for r in route["rest_spots"]:
+        targets.append(("休み処 " + r["name"], r["pos"]))
+    for t in route["tablets"]:
+        targets.append(("石板 " + t["title"], t["pos"]))
+    for c in route["chases"]:
+        targets += [("追跡の出る所 %s#%d" % (c["id"], i), sp) for i, sp in enumerate(c["spots"])] + [("追跡の巣 " + c["id"], c["den"])]
+    for d in route["defenses"]:
+        targets += [("防衛の灯籠 " + d["id"], d["altar"])] + [("防衛の敵の出る所 %s#%d" % (d["id"], i), sp) for i, sp in enumerate(d["spawns"])]
+    roof = f.route["roof"]
+    for (x, z) in (roof[0], roof[len(roof) // 2], roof[-1]):
+        targets.append(("屋根の道 " + str((x, z)), [x, B.ROOF_Y + 1, z]))
     for name, pos in targets:
-        if not near(seen, pos, radius=3.5, dy=4):
+        radius = 1.5 if name.startswith("屋根の道") else 3.5
+        if not near(seen, pos, radius=radius, dy=1 if name.startswith("屋根の道") else 4):
             problems.append("（閉じたまま）行けない：" + name + " " + str(pos))
+    solid_v = solid_table(f)[f.v]
+    stands = []
+    for c in route["chases"]:
+        stands += [("追跡の出る所 " + c["id"], sp) for sp in c["spots"]] + [("追跡の巣 " + c["id"], c["den"])]
+    for d in route["defenses"]:
+        stands += [("防衛の敵の出る所 " + d["id"], sp) for sp in d["spawns"]]
+    for name, (x, y, z) in stands:
+        if solid_v[x, y, z] or solid_v[x, y + 1, z] or not solid_v[x, y - 1, z]:
+            problems.append("立てない：" + name + " " + str([x, y, z]))
+    if f.route.get("ice", 0) < 1000:
+        problems.append("凍った大通りの氷が少ない：" + str(f.route.get("ice")))
     if near(seen, (cx, B.GROUND + 1, cz), radius=20):
         problems.append("封印を通らずに広場へ入れる")
     seen = reach(f, volume(f, True), start)
@@ -121,9 +148,18 @@ def main():
             problems.append("（封印を通ったとき）行けない：" + name + " " + str(pos))
     solid = solid_table(f)[f.v]
     for zone in data["spawns"]:
-        x, y, z = (int(math.floor(c)) for c in zone["center"])
-        if solid[x, y, z]:
-            problems.append("湧く所のまん中がブロックの中：" + zone["id"])
+        centers = [(zone["id"], zone["center"])] + [(zone["id"] + " の日替わり %d" % k, d["center"])
+                                                     for k, d in enumerate(zone.get("daily", [])) if "center" in d]
+        for name, center in centers:
+            x, y, z = (int(math.floor(c)) for c in center)
+            if solid[x, y, z]:
+                problems.append("湧く所のまん中がブロックの中：" + name)
+        for d in zone.get("daily", []):
+            if d.get("max", zone["max"]) > zone["max"]:
+                problems.append("日替わりの日に、湧く数の上限が増える：" + zone["id"])
+        for k, p in enumerate(zone.get("route", [])):
+            if solid[p[0], p[1], p[2]]:
+                problems.append("巡回の道がブロックの中：%s#%d %s" % (zone["id"], k, p))
     print("宝箱:", len(data["chests"]), "中継の灯:", len(data["waypoints"]), "守り手:", [g["id"] for g in data["guardians"]],
           "湧く所:", len(data["spawns"]), "記憶の氷像:", len(data["memory_statues"]), "熱の炉:", len(data["hearths"]))
     if problems:

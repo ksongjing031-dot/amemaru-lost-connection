@@ -31,10 +31,15 @@ import java.util.Map;
  * （1階の結晶蜂と同じ動き。技 needle）。ときどき羽を大きく広げ（予兆）、狙った人のまわりに吹雪を起こす（技 blizzard）：
  * 地面の円の予兆のあと、seconds 秒のあいだ、円の中の人は1秒ごとに power の傷と凍えを受け、近くが見えにくくなる【補完】。
  */
-public class FrostBird extends CrystalBee {
+public class FrostBird extends CrystalBee implements jp.amemaru.lostconnection.enemy.DenRunner {
     @Nullable
     private Vec3 storm;
     private int stormTicks;
+    /**
+     * 11月30日（6階の追跡のできごと「記憶のかけらをくわえた凍て鳥」）：巣へ飛んで逃げる動き。3秒飛んで、1.25秒止まる。
+     * 動きの登録（{@link #registerGoals}）は親の作り始めに呼ばれるので、初めて使うときに作る（初めの値を書かない）。
+     */
+    private jp.amemaru.lostconnection.enemy.ai.DenFlight flight;
 
     public FrostBird(EntityType<? extends FrostBird> type, Level level) {
         super(type, level);
@@ -48,7 +53,56 @@ public class FrostBird extends CrystalBee {
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        goalSelector.addGoal(0, flight().goal());
         goalSelector.addGoal(1, new BlizzardGoal());
+    }
+
+    // ---------------------------------------------------------------- 11月30日：追跡のできごと
+
+    private jp.amemaru.lostconnection.enemy.ai.DenFlight flight() {
+        if (flight == null) {
+            flight = new jp.amemaru.lostconnection.enemy.ai.DenFlight(this, 60, 25, net.minecraft.core.particles.ParticleTypes.SNOWFLAKE,
+                    net.minecraft.sounds.SoundEvents.PARROT_FLY);
+        }
+        return flight;
+    }
+
+    @Override
+    public void setDen(@Nullable net.minecraft.core.BlockPos den, double notice) {
+        flight().setDen(den, notice);
+    }
+
+    @Override
+    @Nullable
+    public net.minecraft.core.BlockPos den() {
+        return flight().den();
+    }
+
+    @Override
+    public boolean running() {
+        return flight().running();
+    }
+
+    @Override
+    public void setTarget(@Nullable net.minecraft.world.entity.LivingEntity target) {
+        // 逃げる鳥は、だれも狙わない
+        if (target != null && flight().blocksTarget()) {
+            return;
+        }
+        super.setTarget(target);
+    }
+
+    @Override
+    protected boolean usesLeash() {
+        return flight().den() == null && super.usesLeash();
+    }
+
+    @Override
+    public void die(net.minecraft.world.damagesource.DamageSource source) {
+        super.die(source);
+        if (flight().den() != null && level() instanceof net.minecraft.server.level.ServerLevel level) {
+            jp.amemaru.lostconnection.tower.RouteService.onChaseKilled(level, this, source);
+        }
     }
 
     @Override

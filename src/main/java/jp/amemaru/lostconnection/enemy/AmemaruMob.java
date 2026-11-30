@@ -306,6 +306,10 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         super.die(source);
         if (!level().isClientSide() && guardianId != null) {
             jp.amemaru.lostconnection.tower.TowerService.onGuardianDied(this);
+            // 11月30日：群れ長が倒れると、群れが散る（6階の道中）
+            if (level() instanceof ServerLevel server) {
+                jp.amemaru.lostconnection.tower.RouteService.onGuardianDied(server, this, guardianId);
+            }
         }
     }
 

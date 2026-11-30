@@ -121,7 +121,28 @@
         2,
         3
       ],
-      "activation": 44
+      "activation": 44,
+      "daily": [
+        {},
+        {
+          "center": [
+            290,
+            16,
+            566
+          ]
+        },
+        {
+          "center": [
+            336,
+            16,
+            572
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
     },
     {
       "id": "street_statues_s",
@@ -172,7 +193,28 @@
         2,
         3
       ],
-      "activation": 44
+      "activation": 44,
+      "daily": [
+        {},
+        {
+          "center": [
+            276,
+            17,
+            520
+          ]
+        },
+        {
+          "center": [
+            348,
+            17,
+            470
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
     },
     {
       "id": "street_birds",
@@ -206,7 +248,28 @@
         1,
         2
       ],
-      "activation": 30
+      "activation": 30,
+      "daily": [
+        {},
+        {
+          "center": [
+            300,
+            17,
+            404
+          ]
+        },
+        {
+          "center": [
+            318,
+            17,
+            378
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
     },
     {
       "id": "market_statues_e",
@@ -257,7 +320,28 @@
         2,
         3
       ],
-      "activation": 44
+      "activation": 44,
+      "daily": [
+        {},
+        {
+          "center": [
+            244,
+            17,
+            404
+          ]
+        },
+        {
+          "center": [
+            196,
+            17,
+            372
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
     },
     {
       "id": "river_wolves",
@@ -444,7 +528,28 @@
         2,
         3
       ],
-      "activation": 44
+      "activation": 44,
+      "daily": [
+        {},
+        {
+          "center": [
+            370,
+            18,
+            366
+          ]
+        },
+        {
+          "center": [
+            414,
+            17,
+            350
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
     },
     {
       "id": "pasture_bears",
@@ -620,18 +725,45 @@
       "id": "north_wolves",
       "enemy": "amemaru:frost_wolf",
       "center": [
-        340,
-        16,
-        260
+        312,
+        17,
+        262
       ],
-      "radius": 10,
+      "radius": 6,
       "max": 3,
       "respawn_seconds": 70,
       "group": [
         2,
         3
       ],
-      "activation": 44
+      "activation": 44,
+      "route": [
+        [
+          312,
+          17,
+          340
+        ],
+        [
+          312,
+          17,
+          300
+        ],
+        [
+          312,
+          17,
+          262
+        ],
+        [
+          312,
+          17,
+          222
+        ],
+        [
+          312,
+          17,
+          186
+        ]
+      ]
     },
     {
       "id": "north_birds",
@@ -648,7 +780,28 @@
         1,
         2
       ],
-      "activation": 44
+      "activation": 44,
+      "daily": [
+        {},
+        {
+          "center": [
+            296,
+            25,
+            260
+          ]
+        },
+        {
+          "center": [
+            330,
+            25,
+            230
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
     },
     {
       "id": "seal_statues",
@@ -969,7 +1122,25 @@
         31,
         117
       ],
-      "loot": "amemaru:chests/floor6_village"
+      "loot": "amemaru:chests/floor6_deep"
+    },
+    {
+      "pos": [
+        25,
+        17,
+        151
+      ],
+      "loot": "amemaru:chests/floor6_choice_medicine",
+      "choice": "hunter_hidden"
+    },
+    {
+      "pos": [
+        25,
+        17,
+        159
+      ],
+      "loot": "amemaru:chests/floor6_choice_tools",
+      "choice": "hunter_hidden"
     }
   ],
   "environment": {
@@ -1188,5 +1359,185 @@
         121
       ]
     }
-  ]
+  ],
+  "route": {
+    "rest_spots": [
+      {
+        "id": "gate_fire",
+        "name": "番小屋のたき火",
+        "pos": [
+          306,
+          17,
+          170
+        ],
+        "radius": 5.0
+      }
+    ],
+    "tablets": [
+      {
+        "pos": [
+          318,
+          18,
+          172
+        ],
+        "title": "村長の掲示板",
+        "text": "村長からのお知らせ：疑いの眼差しは、いちばん手前で見られた者が引き受ける。その後ろにいる者は、凍らずにすむ。運ぶ者の前に立て\n記憶の結晶は重い。運ぶ者が狙われたら、身をかがめて仲間へ投げ渡せ。受け取った者が、また運べばよい"
+      },
+      {
+        "pos": [
+          24,
+          18,
+          155
+        ],
+        "title": "猟師の覚え書き",
+        "text": "霜狼は、群れ長が倒れると散ってしまう。しばらくは、北の大通りも静かになるだろう\n欠け熊の主は、にらみつけてから飛びかかる。にらまれた者の後ろにいれば、すくまずにすむ。凍った大通りは近いが、よく滑る。重い荷を運ぶなら、屋根の道を使え"
+      }
+    ],
+    "chases": [
+      {
+        "id": "memory_bird",
+        "name": "記憶のかけらをくわえた凍て鳥",
+        "enemy": "amemaru:frost_bird",
+        "variant": "amemaru:frost_bird_carrier",
+        "spots": [
+          [
+            400,
+            17,
+            280
+          ],
+          [
+            418,
+            17,
+            262
+          ],
+          [
+            436,
+            17,
+            240
+          ]
+        ],
+        "den": [
+          490,
+          16,
+          196
+        ],
+        "activation": 44,
+        "notice": 12,
+        "respawn_seconds": 240,
+        "exp": 130,
+        "items": [
+          {
+            "item": "amemaru:ice_feather",
+            "count": 2
+          },
+          {
+            "item": "amemaru:ice_crystal",
+            "count": 2
+          },
+          {
+            "item": "amemaru:echo_fragment",
+            "count": 1
+          }
+        ],
+        "escaped": "%sは、凍った池の上の巣へ逃げこんだ……",
+        "caught": "%sに追いついた！ くわえていた記憶のかけらが、雪の上で淡く光った"
+      }
+    ],
+    "defenses": [
+      {
+        "id": "market_lamp",
+        "name": "市場の大灯籠の守り",
+        "altar": [
+          330,
+          17,
+          392
+        ],
+        "radius": 26,
+        "reach": 7,
+        "seconds": 60,
+        "hp": 100,
+        "wear": 2.5,
+        "cooldown_seconds": 30,
+        "waves": [
+          {
+            "at": 0,
+            "enemy": "amemaru:frost_wolf",
+            "count": 2
+          },
+          {
+            "at": 10,
+            "enemy": "amemaru:frost_bird",
+            "count": 1
+          },
+          {
+            "at": 20,
+            "enemy": "amemaru:statue_echo",
+            "count": 2
+          },
+          {
+            "at": 30,
+            "enemy": "amemaru:frost_wolf",
+            "count": 2
+          },
+          {
+            "at": 40,
+            "enemy": "amemaru:frost_bird",
+            "count": 1
+          },
+          {
+            "at": 45,
+            "enemy": "amemaru:frost_wolf",
+            "count": 2
+          }
+        ],
+        "spawns": [
+          [
+            297,
+            17,
+            375
+          ],
+          [
+            327,
+            17,
+            375
+          ],
+          [
+            297,
+            17,
+            409
+          ],
+          [
+            327,
+            17,
+            409
+          ]
+        ],
+        "exp": 190,
+        "items": [
+          {
+            "item": "amemaru:frost_silver",
+            "count": 2
+          },
+          {
+            "item": "amemaru:frozen_fur",
+            "count": 2
+          },
+          {
+            "item": "amemaru:ice_crystal",
+            "count": 2
+          }
+        ],
+        "offering": "amemaru:heat_crystal",
+        "start": "灯籠を守れ！ %s秒、灯籠のそばに敵を寄せつけるな",
+        "done": "%sを守りきった！ 灯籠の火が、市場の雪を橙に照らした",
+        "failed": "%sの火が、吹き消されてしまった……"
+      }
+    ],
+    "scatter": {
+      "guardian": "pack_leader",
+      "enemy": "amemaru:frost_wolf",
+      "seconds": 300,
+      "text": "群れ長が倒れ、霜狼の群れが散っていった……（5分の間、霜狼が出ない）"
+    }
+  }
 }
