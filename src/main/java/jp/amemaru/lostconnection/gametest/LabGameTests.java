@@ -430,7 +430,11 @@ public final class LabGameTests {
         FakePlayer b = fake(helper, "chorus_b");
         FakePlayer healer = fake(helper, "chorus_h");
         Vec3[] home = new Vec3[1];
-        helper.runAfterDelay(2, () -> {
+        // 12月1日：分かれた体とボスが動く所の区画を読みこんだままにする（テストの置き場所しだいで、隣の区画が読みこまれておらず、
+        // 分かれた体やボスが見つからずに落ちることがあった）。読みこみを待ってから分ける
+        List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(level, boss.position().add(-8.0, 0.0, -8.0),
+                boss.position().add(8.0, 0.0, 8.0));
+        helper.runAfterDelay(6, () -> {
             // 分かれるとき、ボスは輪の上へ動く（部屋のない自動テストでは、自分のまわり）。確かめのたびに、試しの場所へ戻す
             home[0] = boss.position();
             check(helper, !boss.boneToggles().getOrDefault("halo_rite", true) && !boss.boneToggles().getOrDefault("halo_split", true),
@@ -480,16 +484,17 @@ public final class LabGameTests {
             check(helper, !boss.riteActive() && boss.ritesFailed() == 1 && boss.synced(), "儀に間に合わなくても、全員同期になりません");
             boss.setEnemyHp(boss.getEnemyMaxHp() * 0.69);
         });
-        helper.runAfterDelay(5, () -> {
+        helper.runAfterDelay(9, () -> {
             check(helper, boss.phase() == 2 && boss.splitting() && !boss.partsAlive(level).isEmpty(),
                     "HP69%で、第2段階の分裂が始まりません：" + boss.phase());
             boss.moveTo(home[0].x, home[0].y, home[0].z, 0.0F, 0.0F);
             boss.setEnemyHp(boss.getEnemyMaxHp() * 0.39);
         });
-        helper.runAfterDelay(8, () -> {
+        helper.runAfterDelay(12, () -> {
             check(helper, boss.phase() == 3 && !boss.splitting() && boss.partsAlive(level).isEmpty(),
                     "HP39%で、第3段階にならないか、分かれた体が残っています：" + boss.phase());
             boss.discard();
+            ChunkHold.release(level, held);
             helper.succeed();
         });
     }
