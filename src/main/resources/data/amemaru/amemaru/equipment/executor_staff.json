@@ -1,0 +1,35 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "執行者シリーズ（ウィザード）",
+  "rarity": "epic",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "magic": 82,
+    "mp": 186
+  },
+  "durability": 880,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "retie_edge",
+      "threshold": 10,
+      "percent": 15
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:severed_thread",
+      "count": 2
+    }
+  ],
+  "description": "白い表紙を、黒い切れ目が横切る魔導書。切り離された頁は宙に浮き、唱えるたびに、光る糸で綴じ直される。"
+}

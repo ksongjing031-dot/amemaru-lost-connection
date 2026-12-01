@@ -1,0 +1,35 @@
+{
+  "slot": "legs",
+  "generation": 3,
+  "series": "執行者シリーズ（アーチャー）",
+  "rarity": "epic",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 14,
+    "hp": 61,
+    "speed": 2
+  },
+  "durability": 500,
+  "binding": "on_equip",
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:severed_thread",
+      "count": 1
+    }
+  ],
+  "set_effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ],
+  "description": "すねに白い板を当てた、軽い灰色の脚絆。"
+}

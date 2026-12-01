@@ -1,0 +1,34 @@
+{
+  "slot": "legs",
+  "generation": 3,
+  "series": "執行者シリーズ（ナイト）",
+  "rarity": "epic",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 16,
+    "hp": 82
+  },
+  "durability": 900,
+  "binding": "on_equip",
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:severed_thread",
+      "count": 1
+    }
+  ],
+  "set_effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ],
+  "description": "膝に、黒い切れ目の走る白い板を当てた脚甲。"
+}

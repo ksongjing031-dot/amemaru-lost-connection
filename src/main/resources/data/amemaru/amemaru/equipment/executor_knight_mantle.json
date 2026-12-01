@@ -1,0 +1,41 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "執行者シリーズ（ナイト）",
+  "rarity": "epic",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 21,
+    "hp": 103
+  },
+  "durability": 960,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "lone_guard",
+      "threshold": 6,
+      "percent": 10
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:severed_thread",
+      "count": 2
+    }
+  ],
+  "set_effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ],
+  "description": "黒い切れ目の走る白い板の鎧に、切れた糸の束の外套を結び直して重ねたもの。ひとりで立つとき、糸が固く締まる。"
+}

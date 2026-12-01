@@ -164,9 +164,11 @@ ENEMIES["prime_observer"] = enemy(
 def executor_rare():
     # ボスのレア（Phase 0-A 20章の15階「断ち鋏の双剣（短剣：ロスト状態の敵に大ダメージ）／結び直しの外套（防具：結び直しの時間が
     # 半分）」各3%。出ないと少しずつ出やすくなる）。品の定義は tools/datagen/build_gear_stargazer.py（15階の装備と一緒に。12月1日）。
-    # 執行者シリーズ（21章。15階のレア）は、別の組で足す
+    # 12月1日：執行者シリーズ（21章。15階のレア。職業ごと。武器4%・防具は各3%。自分の今の戦闘職の品だけ。
+    # tools/datagen/build_gear_executor.py）
+    import build_gear_executor
     return [{"item": "amemaru:severing_shears", "chance": 3, "rarity": "epic"},
-            {"item": "amemaru:retie_mantle", "chance": 3, "rarity": "epic"},
+            {"item": "amemaru:retie_mantle", "chance": 3, "rarity": "epic"}] + build_gear_executor.rare_drops() + [
             {"item": "amemaru:executor_shard", "chance": 100, "count": 2, "pity": False},
             {"item": "amemaru:crystal_fruit_white", "chance": 20, "pity": False},
             {"item": "amemaru:crystal_fruit_azure", "chance": 20, "pity": False},

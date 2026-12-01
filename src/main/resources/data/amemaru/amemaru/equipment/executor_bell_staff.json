@@ -1,0 +1,36 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "執行者シリーズ（ヒーラー）",
+  "rarity": "epic",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "magic": 75,
+    "mp": 186,
+    "heal_power": 16
+  },
+  "durability": 880,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "retie_edge",
+      "threshold": 10,
+      "percent": 15
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:severed_thread",
+      "count": 2
+    }
+  ],
+  "description": "杖の先の、白い糸を編んだ小さな檻。扉はひらいていて、中の鈴は自由に鳴る。閉じこめるための檻が、癒しの鈴の籠になった。"
+}
