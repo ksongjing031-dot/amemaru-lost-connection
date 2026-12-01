@@ -275,9 +275,18 @@ public final class BossMeleeGameTests {
         List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(level, lo, hi);
         double[] before = new double[1];
         int[] grown = new int[1];
+        // 12月1日：決まった遅れ（43 tick）で数えると、種がまだ見えない（区画の読みこみ・古樹の動きの遅れ）ことがあった（「根づきません：0」）。
+        // 種の予兆（1.5秒）のあと、2つ根づくまで待つ（テストの時間の中で）
+        long[] sown = new long[1];
         helper.startSequence().thenIdle(2).thenWaitUntil(() -> check(helper, ChunkHold.ready(level, lo, hi), "種の落ちる所の区画が、読みこまれません"))
-                .thenExecute(() -> check(helper, boss.forceSkill("seeds"), "芽吹きの種をまけません"))
-                .thenIdle(43).thenExecute(() -> {
+                .thenExecute(() -> {
+                    check(helper, boss.forceSkill("seeds"), "芽吹きの種をまけません");
+                    sown[0] = level.getGameTime();
+                })
+                .thenWaitUntil(() -> check(helper, boss.seedEntities().size() >= 2,
+                        "芽吹きの種が根づきません：" + boss.seedEntities().size() + "（まいてから " + (level.getGameTime() - sown[0]) + " tick・古樹 "
+                                + boss.blockPosition() + "）"))
+                .thenExecute(() -> {
             List<jp.amemaru.lostconnection.enemy.boss.OldWardKnot> seeds = boss.seedEntities();
             check(helper, seeds.size() >= 2 && seeds.stream().allMatch(jp.amemaru.lostconnection.enemy.boss.OldWardKnot::seed),
                     "芽吹きの種が根づきません：" + seeds.size());
