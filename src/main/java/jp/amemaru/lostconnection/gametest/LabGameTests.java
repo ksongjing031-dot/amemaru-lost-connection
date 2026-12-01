@@ -414,7 +414,7 @@ public final class LabGameTests {
      * 体ごとに数える。歌い終えると回復）。全員同期の儀（封印盤がそろうと止まって多く受ける・間に合わないと全員同期）。
      * 段階は70%（分裂）・40%（儀）。
      */
-    @GameTest(template = EMPTY, batch = "lab_boss", timeoutTicks = 100)
+    @GameTest(template = EMPTY, batch = "lab_boss", timeoutTicks = 160)
     public static void chorusThreadSplitRite(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         EnemyDef def = EnemyDefs.forType(ModEntities.CHORUS.get());
@@ -431,10 +431,12 @@ public final class LabGameTests {
         FakePlayer healer = fake(helper, "chorus_h");
         Vec3[] home = new Vec3[1];
         // 12月1日：分かれた体とボスが動く所の区画を読みこんだままにする（テストの置き場所しだいで、隣の区画が読みこまれておらず、
-        // 分かれた体やボスが見つからずに落ちることがあった）。読みこみを待ってから分ける
-        List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(level, boss.position().add(-8.0, 0.0, -8.0),
-                boss.position().add(8.0, 0.0, 8.0));
-        helper.runAfterDelay(6, () -> {
+        // 分かれた体やボスが見つからずに落ちることがあった）。魔物の動く区画になるまで待ってから分ける
+        Vec3 lo = boss.position().add(-8.0, 0.0, -8.0);
+        Vec3 hi = boss.position().add(8.0, 0.0, 8.0);
+        List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(level, lo, hi);
+        helper.startSequence().thenWaitUntil(() -> check(helper, ChunkHold.ready(level, lo, hi), "分かれた体の動く所の区画が、読みこまれません"))
+                .thenExecute(() -> {
             // 分かれるとき、ボスは輪の上へ動く（部屋のない自動テストでは、自分のまわり）。確かめのたびに、試しの場所へ戻す
             home[0] = boss.position();
             check(helper, !boss.boneToggles().getOrDefault("halo_rite", true) && !boss.boneToggles().getOrDefault("halo_split", true),
@@ -483,20 +485,17 @@ public final class LabGameTests {
             boss.testFailRite(level);
             check(helper, !boss.riteActive() && boss.ritesFailed() == 1 && boss.synced(), "儀に間に合わなくても、全員同期になりません");
             boss.setEnemyHp(boss.getEnemyMaxHp() * 0.69);
-        });
-        helper.runAfterDelay(9, () -> {
+        }).thenIdle(3).thenExecute(() -> {
             check(helper, boss.phase() == 2 && boss.splitting() && !boss.partsAlive(level).isEmpty(),
                     "HP69%で、第2段階の分裂が始まりません：" + boss.phase());
             boss.moveTo(home[0].x, home[0].y, home[0].z, 0.0F, 0.0F);
             boss.setEnemyHp(boss.getEnemyMaxHp() * 0.39);
-        });
-        helper.runAfterDelay(12, () -> {
+        }).thenIdle(3).thenExecute(() -> {
             check(helper, boss.phase() == 3 && !boss.splitting() && boss.partsAlive(level).isEmpty(),
                     "HP39%で、第3段階にならないか、分かれた体が残っています：" + boss.phase());
             boss.discard();
             ChunkHold.release(level, held);
-            helper.succeed();
-        });
+        }).thenSucceed();
     }
 
     /**
