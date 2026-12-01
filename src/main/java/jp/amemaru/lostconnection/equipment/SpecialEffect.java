@@ -61,7 +61,7 @@ import java.util.Locale;
  *       {@link GearEffects#outgoingMultiplier}）</li>
  *   <li>{@code quick_retie}：結び直しにかかる時間 −{@code percent}%（ロスト状態の結び直しと、15階の断ち切りの結び直し。ふたりのどちらかが
  *       持っていれば効く。いくつあっても 50% まで。15階のボスのレア「結び直しの外套」。Phase 0-A 20章「防具：結び直しの時間が半分」。
- *       12月1日。働きは {@code combat.CutService#retieTicks}・{@code combat.LostService#retieTicks}）</li>
+ *       12月1日。働きは {@code combat.CutService#retieTicks}・{@code combat.LostService#retieNeedTicks}）</li>
  * </ul>
  *
  * <p>{@code source} は効く攻撃の種類（{@code any}：すべて、{@code melee}：近接攻撃だけ、{@code skill}：スキルだけ）。</p>

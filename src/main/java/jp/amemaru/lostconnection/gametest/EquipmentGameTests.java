@@ -689,14 +689,14 @@ public final class EquipmentGameTests {
         check(helper, quick.describe().getString().contains("結び直しにかかる時間 −50%"), "説明文がありません：" + quick.describe().getString());
         check(helper, CutService.retieTicks(player, partner, false) == CutService.RETIE_TICKS
                 && CutService.retieTicks(player, null, true) == CutService.SOLO_RETIE_TICKS
-                && LostService.retieTicks(player, partner) == LostService.RETIE_TICKS, "何も着ていないのに、結び直しが早くなっています");
+                && LostService.retieNeedTicks(player, partner) == LostService.RETIE_TICKS, "何も着ていないのに、結び直しが早くなっています");
         ItemStack mantle = rolled("retie_mantle", Rarity.EPIC, 1.0, 0);
         player.setItemSlot(EquipmentSlot.CHEST, mantle);
         LevelService.recompute(player, data);
         check(helper, CutService.retieTicks(player, partner, false) == 30, "ふたりの断ち切りの結び直しが1.5秒になりません：" + CutService.retieTicks(player, partner, false));
         check(helper, CutService.retieTicks(player, null, true) == 60, "ひとりの断ち切りの結び直しが3秒になりません：" + CutService.retieTicks(player, null, true));
-        check(helper, LostService.retieTicks(player, partner) == 30, "ロスト状態の結び直しが1.5秒になりません：" + LostService.retieTicks(player, partner));
-        check(helper, CutService.retieTicks(partner, player, false) == 30 && LostService.retieTicks(partner, player) == 30,
+        check(helper, LostService.retieNeedTicks(player, partner) == 30, "ロスト状態の結び直しが1.5秒になりません：" + LostService.retieNeedTicks(player, partner));
+        check(helper, CutService.retieTicks(partner, player, false) == 30 && LostService.retieNeedTicks(partner, player) == 30,
                 "相手が着ているのに、結び直しが早くなりません");
         check(helper, CutService.retieTicks(partner, null, true) == CutService.SOLO_RETIE_TICKS, "着ていない人のひとりの結び直しが早くなっています");
         ItemStack second = rolled("retie_mantle", Rarity.EPIC, 1.0, 0);

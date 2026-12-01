@@ -242,7 +242,7 @@ public final class LostService {
                 level.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0.02, 0.02, 0.02, 0.0);
             }
         }
-        int need = retieTicks(player, partner);
+        int need = retieNeedTicks(player, partner);
         if (ticks % 10 == 0 && ticks < need) {
             int percent = ticks * 100 / need;
             player.displayClientMessage(Component.translatable("message.amemaru.lost.retying", partner.getDisplayName(), percent)
@@ -273,7 +273,7 @@ public final class LostService {
      * 結び直しにかかる tick（3秒）。15階のボスのレア「結び直しの外套」（{@code quick_retie}）を、ふたりのどちらかが着ていれば短くなる
      * （半分まで。12月1日）。
      */
-    public static int retieTicks(ServerPlayer player, @Nullable ServerPlayer partner) {
+    public static int retieNeedTicks(ServerPlayer player, @Nullable ServerPlayer partner) {
         double quick = jp.amemaru.lostconnection.equipment.GearEffects.quickRetie(player, partner);
         return Math.max(1, (int) Math.round(RETIE_TICKS * (1.0 - quick)));
     }
