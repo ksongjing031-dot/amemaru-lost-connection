@@ -119,6 +119,14 @@ MATERIALS = {
     "amemaru:lens_shard": 60,           # 浮遊観測球から
     "amemaru:signal_crystal": 140,      # 警備機兵・浮遊観測球から少し・記録管理機から（アンコモン）
     "amemaru:archive_core_shard": 1350,  # 名のある魔物と記録管理機から（レア）
+    # 14階の素材（12月1日。tools/datagen/build_floor14_data.py と同じ値。蒼環シリーズの材料にもなった）【補完】
+    "amemaru:subject_tag": 125,         # どの敵からも・宝箱・できごとのごほうび（アンコモン）
+    "amemaru:bulkhead_plate": 70,       # 隔離兵器から
+    "amemaru:sync_thread": 70,          # 同期体ユニゾンから
+    "amemaru:alarm_lens": 65,           # 警報ドローンから
+    "amemaru:lacuna_dust": 65,          # 欠落の塊から
+    "amemaru:sync_coil": 150,           # 隔離兵器・警報ドローンから少し・コーラスから（アンコモン）
+    "amemaru:chorus_core_shard": 1450,  # 名のある魔物と同期体の集合コーラスから（レア）
 }
 DROPS = {
     "amemaru:ancient_stone": 0.7 * 1.5,
@@ -177,6 +185,8 @@ FIXED = {
     "amemaru:cage_number_tag": 5000,
     # 12月1日：13階のボスのレア「記録者の眼鏡」（4%。1回15分 → 375分 × 33。どの職業もかけられる分、少し上げた）【補完】
     "amemaru:recorder_glasses": 13000,
+    # 12月1日：14階のボスのレア「同期の弓」（3%。1回16分 → 533分 × 33）【補完】
+    "amemaru:sync_bow": 17600,
 }
 # 表にない物：レアリティごとの基準額（×（1＋0.035×装備レベル）はゲームの中で計算する。11月24日にレベルの上限を上げたため 0.08 から）【補完】
 RARITY_BASE = {"common": 30, "uncommon": 100, "rare": 400, "epic": 1600, "legendary": 6000, "unique": 20000}

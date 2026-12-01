@@ -178,9 +178,10 @@ ENEMIES["lacuna_mother"] = enemy(
 
 
 def chorus_rare():
-    # ボスのレア「同期の弓」（Phase 0-A 20章の14階のボスのレア「同期の弓（弓：同じ敵を狙う味方がいると攻撃+）」3%）は、14階の装備と
-    # 一緒に作る（次の組）。ここでは素材と結晶果だけ
-    return [{"item": "amemaru:chorus_core_shard", "chance": 100, "count": 2, "pity": False},
+    # ボスのレア「同期の弓」（Phase 0-A 20章の14階のボスのレア「同期の弓（弓：同じ敵を狙う味方がいると攻撃+）」3%。出ないと
+    # 少しずつ出やすくなる）。品の定義は tools/datagen/build_gear_halo.py（14階の装備と一緒に。12月1日）
+    return [{"item": "amemaru:sync_bow", "chance": 3, "rarity": "epic"},
+            {"item": "amemaru:chorus_core_shard", "chance": 100, "count": 2, "pity": False},
             {"item": "amemaru:crystal_fruit_azure", "chance": 20, "pity": False},
             {"item": "amemaru:crystal_fruit_white", "chance": 20, "pity": False},
             {"item": "amemaru:crystal_fruit_gold", "chance": 15, "pity": False}]

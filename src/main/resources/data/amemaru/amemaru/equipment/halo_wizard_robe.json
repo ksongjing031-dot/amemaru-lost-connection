@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "蒼環シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 56,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 12,
+    "mp": 114,
+    "magic": 12
+  },
+  "durability": 580,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sync_thread",
+      "count": 2
+    }
+  ],
+  "description": "深い青緑の、襟の高い研究衣。胸に被験者を見守った当番の札、すそに同期の糸の線。"
+}

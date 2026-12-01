@@ -50,6 +50,9 @@ import java.util.Locale;
  *   <li>{@code twin_resonance}：固有スキル「双打」。持ち主と別の味方が {@code threshold} 秒のうちに同じ敵を攻撃すると、共鳴の追撃
  *       （持ち主のその一撃の {@code percent}%）が起きる（23章のユニーク「結び打ちの剣『ふたつ名』」。12月1日。働きは
  *       {@link GearEffects#afterHit}）</li>
+ *   <li>{@code shared_aim}：同じ敵を {@code threshold} 秒のうちに攻撃した、ほかの味方1人ごとに、その敵に与えるダメージ +{@code percent}%
+ *       （3人まで。秒は5秒まで。14階のボスのレア「同期の弓」。Phase 0-A 20章「弓：同じ敵を狙う味方がいると攻撃+」。12月1日。
+ *       働きは {@link GearEffects#outgoingMultiplier}）</li>
  * </ul>
  *
  * <p>{@code source} は効く攻撃の種類（{@code any}：すべて、{@code melee}：近接攻撃だけ、{@code skill}：スキルだけ）。</p>
@@ -81,7 +84,9 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         RECORD_SIGHT("record_sight"),
         KEY_CARRY("key_carry"),
         // 12月1日：固有スキル「双打」（23章のユニーク「結び打ちの剣『ふたつ名』」。threshold は秒）
-        TWIN_RESONANCE("twin_resonance");
+        TWIN_RESONANCE("twin_resonance"),
+        // 12月1日：同じ敵を狙う味方1人ごとに与えるダメージ +%（14階のボスのレア「同期の弓」。threshold は秒）
+        SHARED_AIM("shared_aim");
 
         private final String id;
 
@@ -102,7 +107,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
             throw new DefinitionException("特殊効果の種類「" + id + "」はありません（extra_damage・execute・heal_on_hit・"
                     + "damage_reduction・regen・move_speed・heal_ward・ally_power・party_ward・cold_resist・double_hit・lost_resist・"
                     + "warning_ear・oath_guard・kindred_power・armor_pierce・heat_resist・link_finisher・forge_rhythm・record_sight・key_carry・"
-                    + "twin_resonance のどれかにしてください）");
+                    + "twin_resonance・shared_aim のどれかにしてください）");
         }
     }
 
@@ -154,6 +159,9 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         if (type == Type.TWIN_RESONANCE && threshold <= 0) {
             throw new DefinitionException(where + "：twin_resonance には「threshold」（味方の一撃と合わせる秒）が要ります");
         }
+        if (type == Type.SHARED_AIM && (threshold <= 0 || threshold > 5)) {
+            throw new DefinitionException(where + "：shared_aim には「threshold」（味方が同じ敵を攻撃した秒。5秒まで）が要ります");
+        }
         return new SpecialEffect(type, chance, percent, threshold, source);
     }
 
@@ -164,7 +172,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
             return Component.translatable(key + (source == Source.ANY ? "" : "." + source.id), number(chance), number(percent));
         }
         if (type == Type.EXECUTE || type == Type.ALLY_POWER || type == Type.PARTY_WARD || type == Type.OATH_GUARD
-                || type == Type.KINDRED_POWER || type == Type.RECORD_SIGHT || type == Type.TWIN_RESONANCE) {
+                || type == Type.KINDRED_POWER || type == Type.RECORD_SIGHT || type == Type.TWIN_RESONANCE || type == Type.SHARED_AIM) {
             return Component.translatable(key, number(threshold), number(percent));
         }
         return Component.translatable(key, number(percent));

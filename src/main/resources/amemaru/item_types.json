@@ -567,6 +567,46 @@
       "id": "futatsuna_gauntlets",
       "kind": "fist",
       "model": "geckolib"
+    },
+    {
+      "id": "halo_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "halo_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "halo_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "halo_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "halo_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "halo_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "halo_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
+    },
+    {
+      "id": "sync_bow",
+      "kind": "bow",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -614,6 +654,9 @@
     },
     {
       "id": "porcelain_shield"
+    },
+    {
+      "id": "halo_shield"
     }
   ],
   "armor": [
@@ -1386,6 +1429,60 @@
       "series": "recorder_glasses",
       "pieces": {
         "head": "recorder_glasses"
+      }
+    },
+    {
+      "series": "halo_knight",
+      "pieces": {
+        "head": "halo_knight_helm",
+        "chest": "halo_knight_cuirass",
+        "legs": "halo_knight_greaves",
+        "feet": "halo_knight_sabatons"
+      }
+    },
+    {
+      "series": "halo_wizard",
+      "pieces": {
+        "head": "halo_wizard_hat",
+        "chest": "halo_wizard_robe",
+        "legs": "halo_wizard_legwear",
+        "feet": "halo_wizard_shoes"
+      }
+    },
+    {
+      "series": "halo_healer",
+      "pieces": {
+        "head": "halo_healer_hood",
+        "chest": "halo_healer_robe",
+        "legs": "halo_healer_legwear",
+        "feet": "halo_healer_shoes"
+      }
+    },
+    {
+      "series": "halo_archer",
+      "pieces": {
+        "head": "halo_archer_cap",
+        "chest": "halo_archer_jerkin",
+        "legs": "halo_archer_leggings",
+        "feet": "halo_archer_boots"
+      }
+    },
+    {
+      "series": "halo_rogue",
+      "pieces": {
+        "head": "halo_rogue_mask",
+        "chest": "halo_rogue_garb",
+        "legs": "halo_rogue_leggings",
+        "feet": "halo_rogue_tabi"
+      }
+    },
+    {
+      "series": "halo_monk",
+      "pieces": {
+        "head": "halo_monk_headband",
+        "chest": "halo_monk_gi",
+        "legs": "halo_monk_hakama",
+        "feet": "halo_monk_sandals"
       }
     }
   ],

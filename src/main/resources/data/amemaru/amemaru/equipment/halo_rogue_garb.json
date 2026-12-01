@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "蒼環シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 56,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 12,
+    "hp": 63,
+    "speed": 1,
+    "crit": 2
+  },
+  "durability": 520,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sync_thread",
+      "count": 2
+    }
+  ],
+  "description": "暗がりに溶ける黒灰の装束。胸を交差する帯に、同期の糸を巻いた小さな糸巻き。"
+}
