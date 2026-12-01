@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "amemaru:item/executor_archer_mantle"
+  }
+}
