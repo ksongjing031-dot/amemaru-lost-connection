@@ -1,0 +1,13 @@
+{
+  "_comment": "結び手の指輪（15階の祈願の★4。ガチャ限のアクセサリー。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "ring",
+  "generation": 3,
+  "floor": 15,
+  "rarity": "legendary",
+  "effects": [
+    {
+      "type": "quick_retie",
+      "percent": 25
+    }
+  ]
+}

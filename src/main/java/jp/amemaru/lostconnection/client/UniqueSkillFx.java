@@ -57,6 +57,14 @@ public final class UniqueSkillFx {
     private static final int SYNC_WHITE = 0xE6FFFB;
     /** 同心の環の、輪が脈を打つ間（tick。陣の効く間の1秒と同じ）。 */
     private static final int CONCENTRIC_BEAT = 20;
+    /** 星の金（12月1日：星結びの弓。矢と星の光は武器の色の白。星はこの金）。 */
+    private static final int STAR_GOLD = 0xFFE9A0;
+    /** 結び直しの青緑（星結びの弓の、星と星を結ぶ糸。装備の特殊効果「結び手の刃」の光と同じ色）。 */
+    private static final int RETIE_TEAL = 0x5FE8D0;
+    /** 七星結びの矢が、次の敵へ跳ぶ間（tick。跳ね矢と同じ）。 */
+    private static final int STAR_TIE_STEP = 2;
+    /** 七星結びの、最後の星がともってから、糸と星が消えるまで（tick）。 */
+    private static final int STAR_TIE_HOLD = 24;
 
     private UniqueSkillFx() {
     }
@@ -394,6 +402,42 @@ public final class UniqueSkillFx {
                             0.0F, 4));
                 }
                 FxWorld.shake(from, 6, 0.6F);
+            }
+            case "unique_star_tie" -> {
+                // 星結びの弓（12月1日）：弓の前で白い星が光り、光の矢が敵から敵へ跳ぶ（跳ね矢と同じ 2 tick ずつ。targets は跳んだ順）。
+                // 跳んだ先の敵の上に金の星がともり、前の星とのあいだに、青緑の細い光の糸が残る。最後の星がともると、結ばれた星が
+                // いっせいに白く強く光って弾け、少しして糸と星が消える
+                FxWorld.add(new FxWorld.Flare(Anchor.at(from), 1.8F, color, 8, FxTextures.STAR, 0.6F, 1));
+                Fx.burst(level, ModParticles.STAR.get(), from, 10, STAR_GOLD, 0.14F, 14, 0.25);
+                int last = Math.max(0, targets.length - 1);
+                int hold = 1 + last * STAR_TIE_STEP + STAR_TIE_HOLD;
+                Anchor prev = Anchor.at(from);
+                for (int i = 0; i < targets.length; i++) {
+                    int target = targets[i];
+                    int at = 1 + i * STAR_TIE_STEP;
+                    Anchor start = prev;
+                    Anchor star = Anchor.center(target, new Vec3(0.0, 0.4, 0.0));
+                    boolean tie = i > 0;
+                    FxWorld.later(at, () -> {
+                        FxWorld.add(new FxWorld.Beam(start, star, 0.14F, FxTextures.BEAM, color, 5, 1.0F, 0.6F).extend(2));
+                        if (tie) {
+                            FxWorld.add(new FxWorld.Beam(start, star, 0.05F, FxTextures.BEAM, RETIE_TEAL, hold - at, 1.0F, 0.4F));
+                        }
+                        FxWorld.add(new FxWorld.Flare(star, 1.3F, STAR_GOLD, hold - at, FxTextures.STAR, 0.15F, 3));
+                        SkillFx.hitSparks(level, new int[]{target}, color, 8);
+                    });
+                    prev = star;
+                }
+                FxWorld.later(1 + last * STAR_TIE_STEP + 2, () -> {
+                    for (int target : targets) {
+                        Entity enemy = level.getEntity(target);
+                        if (enemy != null) {
+                            Vec3 p = enemy.position().add(0.0, enemy.getBbHeight() * 0.5 + 0.4, 0.0);
+                            FxWorld.add(new FxWorld.Flare(Anchor.at(p), 2.6F, 0xFFFFFF, 8, FxTextures.STAR, 0.5F, 1));
+                            Fx.burst(level, ModParticles.STAR.get(), p, 8, STAR_GOLD, 0.14F, 16, 0.3);
+                        }
+                    }
+                });
             }
             default -> {
                 Fx.burst(level, ModParticles.STAR.get(), to, 16, color, 0.25F, 14, 0.25);

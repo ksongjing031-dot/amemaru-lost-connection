@@ -5222,5 +5222,14 @@
   "item.amemaru.prime_lens_charm": "主観測機の瞳",
   "item.amemaru.prime_lens_charm.desc": "主観測機の中心にひとつだけあった、曇りのないレンズ。のぞきこむと、白い影になった仲間の顔が、少しだけ見える。持つ者を、名を奪う白さに呑ませない。15階の名のある魔物が落とす。（15階の品）",
   "item.amemaru.prime_lens_charm.effect": "ロスト耐性 +30%（ロスト状態の時間が短くなる）",
-  "effect.amemaru.bond_keep": "断絶の執行者の全断絶のあと、結び直してできた絆が続く時間 +%s%%"
+  "effect.amemaru.bond_keep": "断絶の執行者の全断絶のあと、結び直してできた絆が続く時間 +%s%%",
+  "item.amemaru.wish_tag_nexus": "中枢の祈願札",
+  "item.amemaru.wish_tag_nexus.desc": "断絶の執行者の記憶が、黒い切れ目のふちの札になったもの。15階のボス（断絶の執行者）を2回目から倒すと手に入る。塔の入口の祈願所で「中枢の祈願」を1回引ける。",
+  "item.amemaru.star_tie_bow": "星結びの弓",
+  "item.amemaru.retie_ring": "結び手の指輪",
+  "item.amemaru.retie_ring.desc": "結び直した白い糸を、ひと巻きだけ指に結んだ指輪。結び目は、ほどけてもすぐに、もとの形を思い出す。（15階の祈願の品）",
+  "item.amemaru.retie_ring.effect": "結び直しにかかる時間 −25%（ロスト状態の結び直しと、断ち切りの結び直し。ふたりのどちらかが着けていれば。合わせて −50%まで）",
+  "item.amemaru.lone_star_charm": "ひとつ星のお守り",
+  "item.amemaru.lone_star_charm.desc": "観測所の星空の窓に、ひとつだけ離れて光っていた星を写したお守り。ひとりのときほど、強く光る気がする。（15階の祈願の品）",
+  "item.amemaru.lone_star_charm.effect": "まわり6ブロックに味方がいないとき、受けるダメージ −5%（同じ効果は重ならず、いちばん大きいものが効く）"
 }

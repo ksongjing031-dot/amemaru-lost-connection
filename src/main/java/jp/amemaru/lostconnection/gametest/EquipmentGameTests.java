@@ -136,8 +136,8 @@ public final class EquipmentGameTests {
         // 12月1日：14日目の二人打ちで打ち上がる23章のユニーク「結び打ちの剣『ふたつ名』」（6つの形）で487
         // 12月1日：14階の「蒼環シリーズ」（32）で519、14階のボスのレア「同期の弓」で520、14階の祈願の★5「同心の大剣」で521
         // 12月1日：15階の「星見シリーズ」（32）で553、15階のボスのレア「断ち鋏の双剣」「結び直しの外套」で555
-        // 12月1日：15階のボスのレアのシリーズ「執行者シリーズ」（職業ごとの武器6と防具一式24）で585
-        check(helper, gear.equipment().size() == 585, "装備の定義が585ではありません：" + gear.equipment().size());
+        // 12月1日：15階のボスのレアのシリーズ「執行者シリーズ」（職業ごとの武器6と防具一式24）で585、15階の祈願の★5「星結びの弓」で586
+        check(helper, gear.equipment().size() == 586, "装備の定義が586ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
@@ -162,8 +162,9 @@ public final class EquipmentGameTests {
         // 13階の祈願の★4、ガチャ限のアクセサリー（目録の指輪と保全の札）の2で117
         // 12月1日：14階のアクセサリー（作る6つと、名のある魔物2体が落とすレアのお守り2つ）の8で125。
         // 14階の祈願の★4、ガチャ限のアクセサリー（斉唱の指輪と名書きの白札）の2で127
-        // 12月1日：15階のアクセサリー（作る6つと、名のある魔物2体が落とすレアのお守り2つ）の8で135
-        check(helper, AccessoryDefs.all().size() == 135, "アクセサリーの定義が135ではありません：" + AccessoryDefs.all().size());
+        // 12月1日：15階のアクセサリー（作る6つと、名のある魔物2体が落とすレアのお守り2つ）の8で135。
+        // 15階の祈願の★4、ガチャ限のアクセサリー（結び手の指輪とひとつ星のお守り）の2で137
+        check(helper, AccessoryDefs.all().size() == 137, "アクセサリーの定義が137ではありません：" + AccessoryDefs.all().size());
         for (RegistryObject<Item> item : ModItems.MANIFEST.category(ItemManifest.Category.ACCESSORY)) {
             check(helper, AccessoryDefs.get(item.get()) != null, "アクセサリーの定義がありません：" + item.getId());
         }

@@ -60,6 +60,10 @@ BANNERS = [
     # 見分けがつくよう、蒼環シリーズの光る青緑に寄せた）
     (14, "lab", "実験区画の祈願", "#6EDCCB", "wish_tag_lab", "実験区画の祈願札", "同期体の集合の記憶が、隔壁の鋼のふちの札になったもの",
      "同期体の集合コーラス"),
+    # 12月1日：15階（第3章の締め。装備・アクセサリーのあとで足す祈願）。色は断絶の執行者の白（ほんの少し青。ほかの階の祈願の色と
+    # 見分けがつく、ただひとつの白）。祈願札は、執行者の白い体に走る黒い切れ目のふちと、結ばれた二つの輪の紋（make_gacha_art.py）
+    (15, "nexus", "中枢の祈願", "#E8EEF8", "wish_tag_nexus", "中枢の祈願札", "断絶の執行者の記憶が、黒い切れ目のふちの札になったもの",
+     "断絶の執行者"),
 ]
 
 # ★5：ガチャ限のユニーク武器
@@ -145,10 +149,21 @@ UNIQUES = [
      [{"type": "oath_guard", "threshold": 8, "percent": 8}, {"type": "party_ward", "threshold": 8, "percent": 4}],
      "同期体の集合の胸で、三つの輪が重なって回っていた同期の核を、鍔に抱いた大剣。三つの輪はばらばらに回り、ときどき、ひとつの輪の"
      "ように重なる。持ち主は、そばの仲間の痛みを少し代わりに受け、仲間の輪を守る。……痛みを分け合うのは、ひとりで抱えるためではない。"),
+    # 12月1日【補完】：15階はアーチャー（3巡目は13階のウィザード・14階のナイトのあと、いちばん長く出ていないのは9階のアーチャー。
+    # 15階のボスのレアは、断ち鋏の双剣〈ローグ〉と、結び直しの外套・執行者シリーズ〈どの職業にも〉）。主観測機のレンズの奥で、順にまたたいていた七つの光と、観測所の
+    # 星空の窓・観測記録7枚にちなむ。15日目から街の人に「結び手」と呼ばれることを、敵から敵へ星を結ぶ矢に写した。特殊効果は、
+    # パーティの外の人とも結ぶほど強く（kindred_power。10階の女王シリーズと同じ働き。9階の銀冠の王弓・13階の索環の大魔導書の
+    # ally_power とは別のものに）、白い影に呑まれたもの（ロストの魔物）をよく射抜く（lost_bane）。11月30日のご指示で GeckoLib の豪華な形
+    # （腕の先の観測レンズと、握りのまわりで順に灯る七つの星・光の糸で結ばれる星図。tools/artgen/make_gacha_startie.py）。数は、
+    # ほかの階と同じく「その階の工房の品（星見の照準弓・攻撃54・会心8）の約1.06倍」
+    (15, "star_tie_bow", "星結びの弓", "bow", "archer", 66, {"attack": 57, "crit": 8}, 1040,
+     [{"type": "kindred_power", "threshold": 10, "percent": 4}, {"type": "lost_bane", "percent": 15}],
+     "主観測機のレンズの奥で、順にまたたいていた七つの光を、握りのまわりに宿した弓。弦は、結び直した白い糸。放った矢は、星と星を"
+     "結ぶように、光の糸を引く。……結び手の弓は、断つためではなく、結ぶために鳴る。"),
 ]
 KIND_TO_ITEM = {"gauntlets": "fist"}   # item_types.json の kind（籠手は fist）
 # GeckoLib で描くユニーク武器（12月1日：11階から。item_types.json に "model": "geckolib" を書く）
-GEO_UNIQUES = {"core_fire_daggers", "twin_forge_fists", "index_ring_tome", "concentric_greatsword"}
+GEO_UNIQUES = {"core_fire_daggers", "twin_forge_fists", "index_ring_tome", "concentric_greatsword", "star_tie_bow"}
 
 # ★4：ガチャ限のアクセサリー（指輪とお守り。体には出さない）
 # (階, ID, 名前, 枠, 特殊効果, 説明)
@@ -219,12 +234,18 @@ ACCESSORIES = [
      "同期体の頭の上の蒼い輪を、小さく写した指輪。仲間と同じ敵を狙うと、輪がかすかに鳴り、ひとつの声のように重なる。"),
     (14, "named_blank_charm", "名書きの白札", "charm", {"type": "lost_resist", "percent": 20},
      "欠落の白に、自分の名前を書きこんだ札。書いた名前だけは、白い空白にも消せない。"),
+    # 12月1日【補完】：15階。結び直し（ボスのレア「結び直しの外套」と同じ働きを、指輪の小ささで。半分の −25%）と、ひとりの守り
+    # （執行者シリーズの糸衣「孤の守り」と同じ働きを、お守りの小ささで。半分の −5%）
+    (15, "retie_ring", "結び手の指輪", "ring", {"type": "quick_retie", "percent": 25},
+     "結び直した白い糸を、ひと巻きだけ指に結んだ指輪。結び目は、ほどけてもすぐに、もとの形を思い出す。"),
+    (15, "lone_star_charm", "ひとつ星のお守り", "charm", {"type": "lone_guard", "threshold": 6, "percent": 5},
+     "観測所の星空の窓に、ひとつだけ離れて光っていた星を写したお守り。ひとりのときほど、強く光る気がする。"),
 ]
 
 # ★4の結晶果（階ごとに2つ）と、★3（その階の素材・結晶の欠片・薬）
 FRUITS = {1: ("crimson", "jade"), 2: ("azure", "jade"), 3: ("amber", "azure"), 4: ("white", "azure"), 5: ("gold", "violet"),
           6: ("crimson", "white"), 7: ("violet", "gold"), 8: ("azure", "amber"), 9: ("gold", "white"), 10: ("violet", "jade"),
-          11: ("crimson", "amber"), 12: ("gold", "azure"), 13: ("azure", "violet"), 14: ("azure", "white")}
+          11: ("crimson", "amber"), 12: ("gold", "azure"), 13: ("azure", "violet"), 14: ("azure", "white"), 15: ("white", "gold")}
 MATERIALS = {
     1: ["ancient_stone", "moss_iron", "tsunomofu_fluff", "bee_stinger", "chipped_fang"],
     2: ["old_bark", "glowcap", "wisp_wick", "shade_tail", "moss_iron"],
@@ -240,6 +261,7 @@ MATERIALS = {
     12: ["forged_ingot", "hammer_pin", "molten_drop", "mold_shard"],
     13: ["research_paper", "warden_plate", "chimera_hide", "ghost_ink"],
     14: ["subject_tag", "bulkhead_plate", "sync_thread", "alarm_lens"],
+    15: ["severed_thread", "sentry_prism", "observer_lens", "circuit_stone"],
 }
 
 
@@ -284,6 +306,13 @@ def effect_text(effect):
         return "まだ読んでいない古代記録のある所が、光って見える（%sブロックのうち）" % fmt(effect["threshold"])
     if kind == "shared_aim":
         return "同じ敵を%s秒のうちに攻撃した味方1人ごとに、その敵に与えるダメージ +%s%%（3人まで）" % (fmt(effect["threshold"]), p)
+    if kind == "lost_bane":
+        return "ロストの魔物に与えるダメージ +%s%%" % p
+    if kind == "quick_retie":
+        return "結び直しにかかる時間 −%s%%（ロスト状態の結び直しと、断ち切りの結び直し。ふたりのどちらかが着けていれば。合わせて −50%%まで）" % p
+    if kind == "lone_guard":
+        return "まわり%sブロックに味方がいないとき、受けるダメージ −%s%%（同じ効果は重ならず、いちばん大きいものが効く）" % (
+            fmt(effect["threshold"]), p)
     raise ValueError(kind)
 
 
