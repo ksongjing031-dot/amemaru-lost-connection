@@ -275,7 +275,7 @@ public final class BossMeleeGameTests {
         List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(level, lo, hi);
         double[] before = new double[1];
         int[] grown = new int[1];
-        helper.startSequence().thenWaitUntil(() -> check(helper, ChunkHold.ready(level, lo, hi), "種の落ちる所の区画が、読みこまれません"))
+        helper.startSequence().thenIdle(2).thenWaitUntil(() -> check(helper, ChunkHold.ready(level, lo, hi), "種の落ちる所の区画が、読みこまれません"))
                 .thenExecute(() -> check(helper, boss.forceSkill("seeds"), "芽吹きの種をまけません"))
                 .thenIdle(43).thenExecute(() -> {
             List<jp.amemaru.lostconnection.enemy.boss.OldWardKnot> seeds = boss.seedEntities();
