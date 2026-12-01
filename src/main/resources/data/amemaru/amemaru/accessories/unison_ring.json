@@ -1,0 +1,14 @@
+{
+  "_comment": "斉唱の指輪（14階の祈願の★4。ガチャ限のアクセサリー。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "ring",
+  "generation": 3,
+  "floor": 14,
+  "rarity": "legendary",
+  "effects": [
+    {
+      "type": "shared_aim",
+      "percent": 4,
+      "threshold": 5
+    }
+  ]
+}

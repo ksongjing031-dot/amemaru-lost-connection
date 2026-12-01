@@ -1439,6 +1439,114 @@
           }
         ]
       }
+    },
+    {
+      "id": "lab",
+      "floor": 14,
+      "name": "実験区画の祈願",
+      "text": "同期体の集合コーラスの記憶を引く。★5は「同心の大剣」（ナイト）。",
+      "token": "amemaru:wish_tag_lab",
+      "color": "#6EDCCB",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:concentric_greatsword"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:unison_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:named_blank_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_azure",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_white",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:subject_tag",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:bulkhead_plate",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:sync_thread",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:alarm_lens",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
     }
   ]
 }

@@ -8,7 +8,8 @@ Phase 0-A 9章の14階を、確定の設定のとおりに作りました。数�
 「結び打ちの剣『ふたつ名』」と鍛冶の金槌「エミルの一打」もいっしょに。[`docs/phase8_sword.md`](phase8_sword.md)）。そのあとの組で、14階の装備
 「蒼環シリーズ」（Lv56。[`docs/gear/halo.md`](gear/halo.md)）とボスのレア「同期の弓」（3%。同じ敵を狙う味方1人ごとに攻撃 +8%。
 [`docs/gear/rare_f14.md`](gear/rare_f14.md)）と、14階のアクセサリー（作る6つと、レアのお守り「同じ日付の名札」〈封印盤の構えが続く時間
-+30%〉・「欠落の芯」〈ロスト耐性 +30%〉。[`docs/gear/floor_accessories.md`](gear/floor_accessories.md)）を作りました。14階の祈願は、このあとの組で作ります。
++30%〉・「欠落の芯」〈ロスト耐性 +30%〉。[`docs/gear/floor_accessories.md`](gear/floor_accessories.md)）を作りました。14階の祈願「実験区画の祈願」（★5 同心の大剣〈ナイトの大剣・
+固有スキル「同心の環」〉・★4 斉唱の指輪と名書きの白札。[`docs/gear/gacha_f14.md`](gear/gacha_f14.md)）も、続けて作りました（12月1日）。
 
 ## 0-A の14階（確定）
 

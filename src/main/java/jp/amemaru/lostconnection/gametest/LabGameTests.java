@@ -502,7 +502,7 @@ public final class LabGameTests {
     /**
      * 12月1日：14階のアクセサリー。作る6つ（蒼環の闘環・智環・名札の首飾り・同期の糸の腕輪・警報灯のお守り・封印盤の留め具。
      * 第3世代・アンコモン）と、名のある魔物2体が5%で落とすレアのお守り（同じ日付の名札：封印盤の構えが続く時間 +30%・
-     * 欠落の芯：ロスト耐性 +30%）。選ぶ宝箱（道具箱）と奥の宝箱に入る。
+     * 欠落の芯：ロスト耐性 +30%）。選ぶ宝箱（道具箱）と奥の宝箱に入る。14階の祈願の★4（斉唱の指輪・名書きの白札）も14階の品。
      */
     @GameTest(template = EMPTY)
     public static void floor14Accessories(GameTestHelper helper) {
@@ -513,7 +513,7 @@ public final class LabGameTests {
                 floor14++;
             }
         }
-        check(helper, floor14 == 8, "14階のアクセサリーが8（作る6つ・レアのお守り2つ）ではありません：" + floor14);
+        check(helper, floor14 == 10, "14階のアクセサリーが10（作る6つ・レアのお守り2つ・祈願の★4の2つ）ではありません：" + floor14);
         jp.amemaru.lostconnection.accessory.AccessoryDef tag = accessory("same_date_tag");
         check(helper, tag != null && tag.rarity() == jp.amemaru.lostconnection.equipment.Rarity.RARE && tag.effects().stream()
                         .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.SEAL_HOLD
@@ -609,6 +609,134 @@ public final class LabGameTests {
             charm.getStacks().setStackInSlot(0, net.minecraft.world.item.ItemStack.EMPTY);
             BulkheadService.onDayChanged(server);
             boss.discard();
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 12月1日：14階の祈願「実験区画の祈願」と祈願札。★5は同心の大剣（Lv62・ナイト・いつも上限・本人専用。11階からの豪華な形の
+     * GeckoLib）：そばの仲間の痛みを少し代わりに受け（8ブロック・8%）、仲間の輪を守る（8ブロック・−4%）。固有スキル
+     * 「同心の環」は、まわりの仲間（自分も）に障壁・悪い状態をひとつほどく・盾結び（25%）と、ついてまわる輪の陣（近くの敵を
+     * 打って、攻撃を弱める）。★4はガチャ限のアクセサリー2つ（斉唱の指輪：同じ敵を狙う味方1人ごとに +4%・名書きの白札：
+     * ロスト耐性 +20%）、★3に14階の素材。
+     */
+    @GameTest(template = EMPTY)
+    public static void floor14Wish(GameTestHelper helper) {
+        jp.amemaru.lostconnection.gacha.GachaRules.Banner banner = jp.amemaru.lostconnection.gacha.GachaRules.current().bannerOfFloor(14);
+        check(helper, banner != null && "lab".equals(banner.id()) && banner.token().equals(AmemaruMod.id("wish_tag_lab"))
+                && ForgeRegistries.ITEMS.containsKey(banner.token()), "14階の祈願（実験区画の祈願と祈願札）がありません");
+        check(helper, banner.pool(5).size() == 1 && banner.pool(5).get(0).item().equals(AmemaruMod.id("concentric_greatsword")),
+                "14階の祈願の★5が、同心の大剣ではありません");
+        jp.amemaru.lostconnection.equipment.EquipmentDef weapon =
+                jp.amemaru.lostconnection.equipment.EquipmentDefs.server().get(AmemaruMod.id("concentric_greatsword"));
+        check(helper, weapon != null && weapon.rarity() == jp.amemaru.lostconnection.equipment.Rarity.UNIQUE && weapon.fixed()
+                        && weapon.binding() == jp.amemaru.lostconnection.equipment.EquipmentDef.Binding.BOUND
+                        && weapon.requiredLevel() == 62 && weapon.jobs().contains(AmemaruMod.id("knight")),
+                "同心の大剣が、Lv62・ナイトの、いつも上限・本人専用のユニーク武器ではありません");
+        check(helper, weapon.effects().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.OATH_GUARD
+                        && Math.abs(e.percent() - 8.0) < EPSILON && Math.abs(e.threshold() - 8.0) < EPSILON)
+                        && weapon.effects().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.PARTY_WARD
+                        && Math.abs(e.percent() - 4.0) < EPSILON),
+                "同心の大剣の特殊効果が、仲間の痛みを代わりに受ける（8%）と仲間の輪を守る（−4%）ではありません");
+        check(helper, ForgeRegistries.ITEMS.getValue(AmemaruMod.id("concentric_greatsword")) instanceof jp.amemaru.lostconnection.item.GeoWeaponItem,
+                "同心の大剣が、GeckoLib で描く武器になっていません（11階からの豪華な形）");
+        jp.amemaru.lostconnection.equipment.UniqueSkillDef skill =
+                jp.amemaru.lostconnection.equipment.UniqueSkills.forItem(AmemaruMod.id("concentric_greatsword"));
+        check(helper, skill != null && "unique_concentric".equals(skill.skill().fx())
+                        && skill.skill().delivery().type() == jp.amemaru.lostconnection.job.def.DeliveryDef.Type.AROUND
+                        && skill.skill().delivery().affects() == jp.amemaru.lostconnection.job.def.Affects.ALLIES
+                        && skill.skill().delivery().includeSelf(),
+                "同心の大剣の固有スキル「同心の環」（まわりの仲間と自分）がありません");
+        List<jp.amemaru.lostconnection.job.def.EffectDef> effects = skill.skill().effects();
+        for (jp.amemaru.lostconnection.job.def.EffectDef.Type type : List.of(jp.amemaru.lostconnection.job.def.EffectDef.Type.BARRIER,
+                jp.amemaru.lostconnection.job.def.EffectDef.Type.CLEANSE, jp.amemaru.lostconnection.job.def.EffectDef.Type.SHIELD_BOND)) {
+            check(helper, effects.stream().anyMatch(e -> e.type() == type), "同心の環に、" + type + " がありません");
+        }
+        jp.amemaru.lostconnection.job.def.EffectDef zone = effects.stream()
+                .filter(e -> e.type() == jp.amemaru.lostconnection.job.def.EffectDef.Type.ZONE).findFirst().orElse(null);
+        check(helper, zone != null && zone.follow()
+                        && zone.nested().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.job.def.EffectDef.Type.DAMAGE)
+                        && zone.nested().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.job.def.EffectDef.Type.WEAKEN),
+                "同心の環の、ついてまわる輪の陣（近くの敵を打って弱める）がありません");
+        check(helper, skill.skill().cooldown(1) == 50 && skill.skill().mpCost(1) == 36, "同心の環が、MP36・50秒ではありません");
+        int accessories = 0;
+        for (jp.amemaru.lostconnection.gacha.GachaRules.Entry entry : banner.pool(4)) {
+            jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory(entry.item().getPath());
+            if (def != null) {
+                accessories++;
+                check(helper, def.floor() == 14 && def.rarity() == jp.amemaru.lostconnection.equipment.Rarity.LEGENDARY,
+                        entry.item() + " が、14階のレジェンダリーではありません");
+            }
+        }
+        check(helper, accessories == 2, "14階の祈願の★4のアクセサリーが2つ（斉唱の指輪と名書きの白札）ではありません：" + accessories);
+        jp.amemaru.lostconnection.accessory.AccessoryDef ring = accessory("unison_ring");
+        check(helper, ring != null && ring.slot() == jp.amemaru.lostconnection.accessory.AccessorySlot.RING && ring.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.SHARED_AIM
+                                && Math.abs(e.percent() - 4.0) < EPSILON && Math.abs(e.threshold() - 5.0) < EPSILON),
+                "斉唱の指輪の効き目が「同じ敵を5秒のうちに攻撃した味方1人ごとに +4%」ではありません");
+        jp.amemaru.lostconnection.accessory.AccessoryDef charm = accessory("named_blank_charm");
+        check(helper, charm != null && charm.slot() == jp.amemaru.lostconnection.accessory.AccessorySlot.CHARM && charm.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.LOST_RESIST
+                                && Math.abs(e.percent() - 20.0) < EPSILON),
+                "名書きの白札の効き目が「ロスト耐性 +20%」ではありません");
+        check(helper, banner.pool(3).stream().anyMatch(e -> e.item().equals(AmemaruMod.id("subject_tag"))),
+                "14階の祈願の★3に、14階の素材（被験者の名札）がありません");
+        helper.succeed();
+    }
+
+    /**
+     * 12月1日：斉唱の指輪（指輪の枠）。付けた人が攻撃すると、同じ敵を5秒のうちに攻撃した味方1人ごとに、その敵へのダメージ +4%
+     * （3人まで。14階のボスのレア「同期の弓」の半分）。自分の一撃・ほかの敵を攻撃した味方は数えない。外すと戻る。
+     */
+    @GameTest(template = EMPTY)
+    public static void unisonRingSharedAim(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "unison_ring");
+        check(helper, jp.amemaru.lostconnection.player.PlayerDataCapability.get(player).isPresent(), "プレイヤーのデータがありません");
+        top.theillusivec4.curios.api.type.capability.ICuriosItemHandler handler =
+                top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).resolve().orElse(null);
+        check(helper, handler != null, "Curios の持ち物がありません");
+        top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler rings =
+                handler.getCurios().get(jp.amemaru.lostconnection.accessory.AccessorySlot.RING.curiosId());
+        check(helper, rings != null, "指輪の枠がありません");
+        jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory("unison_ring");
+        check(helper, def != null, "斉唱の指輪の定義がありません");
+        check(helper, def.effects().get(0).describe().getString().contains("同じ敵を5秒のうちに攻撃した味方1人ごとに、その敵に与えるダメージ +4%（3人まで）"),
+                "斉唱の指輪の説明文がありません：" + def.effects().get(0).describe().getString());
+        FakePlayer[] allies = {fake(helper, "unison_ring_a"), fake(helper, "unison_ring_b"), fake(helper, "unison_ring_c"),
+                fake(helper, "unison_ring_d")};
+        AmemaruMob mob = helper.spawnWithNoFreeWill(ModEntities.TSUNOMOFU.get(), new BlockPos(1, 1, 1));
+        AmemaruMob other = helper.spawnWithNoFreeWill(ModEntities.TSUNOMOFU.get(), new BlockPos(1, 1, 0));
+        try {
+            for (int i = 0; i < rings.getStacks().getSlots(); i++) {
+                rings.getStacks().setStackInSlot(i, net.minecraft.world.item.ItemStack.EMPTY);
+            }
+            long now = helper.getLevel().getGameTime();
+            jp.amemaru.lostconnection.equipment.GearEffects.rememberHit(allies[0], mob, 10.0, now);
+            check(helper, Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(player, mob, false) - 1.0) < EPSILON,
+                    "指輪を付けていないのに、同じ敵を狙う味方でダメージが上がります");
+            net.minecraft.world.item.ItemStack stack =
+                    new net.minecraft.world.item.ItemStack(jp.amemaru.lostconnection.core.registry.ModItems.MANIFEST.get("unison_ring").get());
+            jp.amemaru.lostconnection.accessory.AccessoryRoller.roll(stack, def, jp.amemaru.lostconnection.accessory.AccessoryRules.current(),
+                    net.minecraft.util.RandomSource.create(14L), false, null, 1);
+            rings.getStacks().setStackInSlot(0, stack);
+            double one = jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(player, mob, false);
+            check(helper, Math.abs(one - 1.04) < EPSILON, "同じ敵を攻撃した味方1人で、+4% になりません：" + one);
+            jp.amemaru.lostconnection.equipment.GearEffects.rememberHit(player, mob, 10.0, now);
+            jp.amemaru.lostconnection.equipment.GearEffects.rememberHit(allies[1], other, 10.0, now);
+            check(helper, Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(player, mob, false) - 1.04) < EPSILON,
+                    "自分の一撃か、ほかの敵を攻撃した味方を数えています");
+            for (FakePlayer ally : allies) {
+                jp.amemaru.lostconnection.equipment.GearEffects.rememberHit(ally, mob, 10.0, now);
+            }
+            double many = jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(player, mob, true);
+            check(helper, Math.abs(many - 1.12) < EPSILON, "同じ敵を攻撃した味方4人で、3人分の +12% にならないか、スキルの攻撃に効きません：" + many);
+            rings.getStacks().setStackInSlot(0, net.minecraft.world.item.ItemStack.EMPTY);
+            check(helper, Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(player, mob, false) - 1.0) < EPSILON,
+                    "斉唱の指輪を外しても、ダメージが上がったままです");
+        } finally {
+            rings.getStacks().setStackInSlot(0, net.minecraft.world.item.ItemStack.EMPTY);
+            mob.discard();
+            other.discard();
         }
         helper.succeed();
     }
