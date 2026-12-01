@@ -113,6 +113,11 @@
     "pity": true,
     "rare": [
       {
+        "item": "amemaru:sync_bow",
+        "chance": 3,
+        "rarity": "epic"
+      },
+      {
         "item": "amemaru:chorus_core_shard",
         "chance": 100,
         "count": 2,

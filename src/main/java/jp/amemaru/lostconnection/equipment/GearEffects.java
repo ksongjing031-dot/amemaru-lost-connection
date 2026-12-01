@@ -112,6 +112,18 @@ public final class GearEffects {
                 // 11月30日：違うパーティの味方が近いほど強い（10階のレア「女王シリーズ」の武器「記憶の絆」。5人まで）
                 multiplier *= 1.0 + effect.percent() / 100.0 * Math.min(5, kindredNear(attacker, effect.threshold(), null));
             }
+            if (effect.type() == SpecialEffect.Type.SHARED_AIM && effect.source().matches(skill)) {
+                // 12月1日：同じ敵を狙う味方が多いほど強い（14階のボスのレア「同期の弓」。3人まで）
+                long now = attacker.serverLevel().getGameTime();
+                List<ServerPlayer> allies = aimingAllies(attacker, target, effect.threshold(), now);
+                int count = Math.min(SHARED_AIM_MAX, allies.size());
+                if (count > 0) {
+                    multiplier *= 1.0 + effect.percent() / 100.0 * count;
+                    if (shouldShow(AIM_SHOWN, target, now)) {
+                        showSharedAim(attacker, target, allies);
+                    }
+                }
+            }
             if (effect.type() == SpecialEffect.Type.EXECUTE && effect.source().matches(skill)) {
                 double maxHp = TargetVitals.maxHp(target);
                 if (maxHp > 0 && TargetVitals.hp(target) / maxHp * 100.0 <= effect.threshold()) {
@@ -258,8 +270,8 @@ public final class GearEffects {
     private static final java.util.Map<UUID, Long> TWIN_READY = new java.util.HashMap<>();
     /** 双打のあと、同じ持ち主の双打が起きない tick。 */
     public static final int TWIN_COOLDOWN = 20;
-    /** 一撃を覚えておく tick。 */
-    private static final int TWIN_MEMORY = 60;
+    /** 一撃を覚えておく tick（双打は1秒、同期の照準は5秒まで見る）。 */
+    private static final int HIT_MEMORY = 100;
 
     /** その人の装備の双打（なければ null。いくつあっても、いちばん長い秒・大きい%）。 */
     @javax.annotation.Nullable
@@ -287,7 +299,7 @@ public final class GearEffects {
                                               java.util.function.Function<ServerPlayer, TwinParams> params) {
         List<TwinTrigger> out = new ArrayList<>();
         java.util.Map<UUID, RecentHit> hits = RECENT_HITS.computeIfAbsent(target.getUUID(), k -> new java.util.HashMap<>());
-        hits.values().removeIf(h -> now - h.tick() > TWIN_MEMORY || h.player().isRemoved());
+        hits.values().removeIf(h -> now - h.tick() > HIT_MEMORY || h.player().isRemoved());
         TwinParams own = params.apply(attacker);
         if (own != null) {
             for (RecentHit hit : hits.values()) {
@@ -306,7 +318,7 @@ public final class GearEffects {
                 out.add(new TwinTrigger(hit.player(), attacker, hit.dealt() * theirs.percent() / 100.0));
             }
         }
-        hits.put(attacker.getUUID(), new RecentHit(attacker, now, dealt));
+        rememberHit(attacker, target, dealt, now);
         return out;
     }
 
@@ -316,6 +328,63 @@ public final class GearEffects {
         }
         TWIN_READY.put(holder.getUUID(), now + TWIN_COOLDOWN);
         return true;
+    }
+
+    // ---------------------------------------------------------------- 同期の照準（12月1日。14階のボスのレア「同期の弓」）
+
+    /** 同期の照準で数える味方の上限。 */
+    public static final int SHARED_AIM_MAX = 3;
+    /** 同期の照準の糸を、同じ相手に続けて出しすぎないための、最後に出した時（エンティティの番号 → tick）。 */
+    private static final java.util.Map<Integer, Long> AIM_SHOWN = new java.util.HashMap<>();
+
+    /**
+     * {@code target} を、{@code seconds} 秒（5秒まで）のうちに攻撃した、ほかの味方（同期の弓の「同じ敵を狙う味方」）。倒れた人・
+     * 観戦の人・決闘の相手・ほかのワールドの人は数えない。一撃は {@link #afterHit} が覚える（自動テストは {@link #rememberHit}）。
+     */
+    public static List<ServerPlayer> aimingAllies(ServerPlayer attacker, LivingEntity target, double seconds, long now) {
+        List<ServerPlayer> out = new ArrayList<>();
+        java.util.Map<UUID, RecentHit> hits = RECENT_HITS.get(target.getUUID());
+        if (hits == null) {
+            return out;
+        }
+        long window = Math.min(HIT_MEMORY, Math.round(seconds * 20.0));
+        for (RecentHit hit : hits.values()) {
+            ServerPlayer other = hit.player();
+            if (other != attacker && now >= hit.tick() && now - hit.tick() <= window && other.isAlive() && !other.isRemoved()
+                    && !other.isSpectator() && other.level() == attacker.level()
+                    && !jp.amemaru.lostconnection.player.DownHandler.isDown(other)
+                    && !jp.amemaru.lostconnection.social.DuelService.areOpponents(attacker, other)) {
+                out.add(other);
+            }
+        }
+        return out;
+    }
+
+    /** 一撃を覚える（双打・同期の照準のため。自動テストからも）。 */
+    public static void rememberHit(ServerPlayer attacker, LivingEntity target, double dealt, long now) {
+        RECENT_HITS.computeIfAbsent(target.getUUID(), k -> new java.util.HashMap<>()).put(attacker.getUUID(), new RecentHit(attacker, now, dealt));
+    }
+
+    /** 同期の照準が働いた：持ち主と、同じ敵を狙う味方から、敵へ蒼い光の糸。弦の鳴るような高い音。 */
+    private static void showSharedAim(ServerPlayer attacker, LivingEntity target, List<ServerPlayer> allies) {
+        net.minecraft.server.level.ServerLevel level = attacker.serverLevel();
+        net.minecraft.core.particles.DustParticleOptions thread =
+                new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.36F, 0.92F, 0.86F), 0.8F);
+        net.minecraft.world.phys.Vec3 b = target.position().add(0.0, target.getBbHeight() * 0.6, 0.0);
+        List<ServerPlayer> from = new ArrayList<>(allies);
+        from.add(attacker);
+        for (ServerPlayer p : from) {
+            if (p.level() != level || p.distanceToSqr(target) > 48.0 * 48.0) {
+                continue;
+            }
+            net.minecraft.world.phys.Vec3 a = p.position().add(0.0, 1.2, 0.0);
+            for (int i = 1; i <= 10; i++) {
+                net.minecraft.world.phys.Vec3 q = a.lerp(b, i / 10.0);
+                level.sendParticles(thread, q.x, q.y, q.z, 1, 0.02, 0.02, 0.02, 0.0);
+            }
+        }
+        level.playSound(null, target.getX(), target.getY(), target.getZ(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 1.6F);
     }
 
     /** 自動テスト：双打の覚えを消す。 */
@@ -397,7 +466,7 @@ public final class GearEffects {
         if (event.phase == TickEvent.Phase.END && !RECENT_HITS.isEmpty() && event.getServer().getTickCount() % 100 == 0) {
             // 双打の古い覚えを捨てる
             long now = event.getServer().overworld().getGameTime();
-            RECENT_HITS.values().removeIf(hits -> hits.values().stream().allMatch(h -> now - h.tick() > TWIN_MEMORY));
+            RECENT_HITS.values().removeIf(hits -> hits.values().stream().allMatch(h -> now - h.tick() > HIT_MEMORY));
             TWIN_READY.values().removeIf(t -> t < now);
         }
         if (event.phase != TickEvent.Phase.END || PENDING.isEmpty()) {

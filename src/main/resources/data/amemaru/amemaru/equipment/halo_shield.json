@@ -1,0 +1,27 @@
+{
+  "slot": "offhand",
+  "generation": 3,
+  "series": "蒼環シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 56,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 20,
+    "hp": 71
+  },
+  "durability": 950,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:bulkhead_plate",
+      "count": 2
+    },
+    {
+      "item": "amemaru:sync_coil",
+      "count": 1
+    }
+  ],
+  "description": "非常隔壁の扉を切り出した、四角い鋼の盾。下のふちに黄と黒の縞、上に赤い警報灯、まん中に丸い封印盤。"
+}

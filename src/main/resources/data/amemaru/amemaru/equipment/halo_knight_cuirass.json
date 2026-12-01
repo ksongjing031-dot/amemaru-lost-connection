@@ -1,0 +1,23 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "蒼環シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 56,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 18,
+    "hp": 86
+  },
+  "durability": 890,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:bulkhead_plate",
+      "count": 2
+    }
+  ],
+  "description": "隔壁の鋼板を重ねた胴鎧。胸に丸い封印盤、肩当てに黄と黒の縞。"
+}
