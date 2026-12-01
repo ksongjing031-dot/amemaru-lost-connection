@@ -1,0 +1,37 @@
+{
+  "_comment": "動力棟（本人だけ。一人一度）。変圧器と回路の管・動力炉（防衛のできごと）【補完】",
+  "title": "動力棟",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 14,
+    "zone": "power"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/lab_power_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "低くうなる変圧器が並んでいる。回路の管の中を、青い光がゆっくり流れていく。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "まん中の動力炉の光が、ところどころ白く欠けている。……塊が、炉の光を食べているのだろうか。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/lab_power_seen"
+      ]
+    }
+  ]
+}

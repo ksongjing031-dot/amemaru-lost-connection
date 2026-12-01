@@ -445,6 +445,34 @@ public final class ModEntities {
             ENTITIES.register("archivist", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.Archivist>of(jp.amemaru.lostconnection.enemy.boss.Archivist::new, MobCategory.MONSTER)
                     .sized(3.0F, 4.2F).fireImmune().clientTrackingRange(20).updateInterval(2).build(AmemaruMod.id("archivist").toString()));
+    // ---------------------------------------------------------------- 12月1日：14階「封印された実験区画」
+    /** 隔離兵器（人と人のまん中に、少しの間だけ白い壁を立てる。孤立した人に強い）。応援の隔離兵器も同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.lab.Isolator>> ISOLATOR = ENTITIES.register("isolator", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.lab.Isolator>of(jp.amemaru.lostconnection.enemy.lab.Isolator::new, MobCategory.MONSTER)
+                    .sized(1.3F, 2.0F).clientTrackingRange(10).build(AmemaruMod.id("isolator").toString()));
+    /** 同期体ユニゾン（3体の隊。同じ動き・ダメージの共有）。同期体の二重唱デュエットも同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.lab.Unison>> UNISON = ENTITIES.register("unison", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.lab.Unison>of(jp.amemaru.lostconnection.enemy.lab.Unison::new, MobCategory.MONSTER)
+                    .sized(0.7F, 1.95F).clientTrackingRange(10).build(AmemaruMod.id("unison").toString()));
+    /** 警報ドローン（浮かぶ。見続けると警報が鳴り、敵が駆けつける）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.lab.AlarmDrone>> ALARM_DRONE = ENTITIES.register("alarm_drone", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.lab.AlarmDrone>of(jp.amemaru.lostconnection.enemy.lab.AlarmDrone::new, MobCategory.MONSTER)
+                    .sized(0.9F, 0.7F).clientTrackingRange(10).build(AmemaruMod.id("alarm_drone").toString()));
+    /** 欠落の塊（触れるとロスト状態「乱れ」）。欠落の母塊も同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.lab.LacunaMass>> LACUNA_MASS = ENTITIES.register("lacuna_mass", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.lab.LacunaMass>of(jp.amemaru.lostconnection.enemy.lab.LacunaMass::new, MobCategory.MONSTER)
+                    .sized(1.1F, 1.1F).clientTrackingRange(10).build(AmemaruMod.id("lacuna_mass").toString()));
+    /** 14階のボス、同期体の集合コーラス（とても大きい）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.Chorus>> CHORUS =
+            ENTITIES.register("chorus", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.Chorus>of(jp.amemaru.lostconnection.enemy.boss.Chorus::new, MobCategory.MONSTER)
+                    .sized(2.6F, 4.4F).fireImmune().clientTrackingRange(20).updateInterval(2).build(AmemaruMod.id("chorus").toString()));
+    /** コーラスの分かれた体（第2段階。HPはボスとひとつ。保存しない）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.ChorusPart>> CHORUS_PART =
+            ENTITIES.register("chorus_part", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.ChorusPart>of(jp.amemaru.lostconnection.enemy.boss.ChorusPart::new, MobCategory.MONSTER)
+                    .sized(2.0F, 3.4F).fireImmune().noSave().clientTrackingRange(20).updateInterval(2)
+                    .build(AmemaruMod.id("chorus_part").toString()));
 
     // ---------------------------------------------------------------- 11月30日：街の襲撃（ロストの軍勢）
     /** 白抜けの兵（柱か大結晶へ歩き、叩く。近くの人を斬る）。 */
@@ -619,5 +647,16 @@ public final class ModEntities {
         event.put(LOG_GHOST.get(), CrystalBee.createBeeAttributes().build());
         event.put(OBSERVER_ORB.get(), CrystalBee.createBeeAttributes().build());
         event.put(ARCHIVIST.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
+        // 12月1日：14階
+        event.put(ISOLATOR.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.8).build());
+        event.put(UNISON.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.4).build());
+        event.put(ALARM_DRONE.get(), CrystalBee.createBeeAttributes().build());
+        event.put(LACUNA_MASS.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.5).build());
+        event.put(CHORUS.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
+        event.put(CHORUS_PART.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 1.0).build());
     }
 }

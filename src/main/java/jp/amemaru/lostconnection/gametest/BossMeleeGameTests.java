@@ -258,7 +258,7 @@ public final class BossMeleeGameTests {
     }
 
     /** 2階：芽吹きの種。根づいた種は、壊せば消え、育つと古樹の傷が最大HPの4%ふさがる。 */
-    @GameTest(template = EMPTY, timeoutTicks = 200)
+    @GameTest(template = EMPTY, timeoutTicks = 260)
     public static void oldWardSeedsSproutAndHeal(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         FakePlayer player = fake(helper, "seeds");
@@ -268,10 +268,25 @@ public final class BossMeleeGameTests {
         Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
         boss.moveTo(at.x + 6.0, at.y, at.z + 6.0, 0.0F, 0.0F);
         level.addFreshEntity(boss);
+        // 12月1日：種は古樹から7〜14ブロックに落ちる。その区画を読みこんだままにする（テストの置き場所しだいで、種が読みこまれて
+        // いない区画に落ち、見つからずに「根づきません：0」と落ちることがあった）。魔物の動く区画になるまで待ってから種をまく
+        Vec3 lo = boss.position().add(-16.0, 0.0, -16.0);
+        Vec3 hi = boss.position().add(16.0, 0.0, 16.0);
+        List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(level, lo, hi);
         double[] before = new double[1];
         int[] grown = new int[1];
-        helper.runAfterDelay(2, () -> check(helper, boss.forceSkill("seeds"), "芽吹きの種をまけません"));
-        helper.runAfterDelay(45, () -> {
+        // 12月1日：決まった遅れ（43 tick）で数えると、種がまだ見えない（区画の読みこみ・古樹の動きの遅れ）ことがあった（「根づきません：0」）。
+        // 種の予兆（1.5秒）のあと、2つ根づくまで待つ（テストの時間の中で）
+        long[] sown = new long[1];
+        helper.startSequence().thenIdle(2).thenWaitUntil(() -> check(helper, ChunkHold.ready(level, lo, hi), "種の落ちる所の区画が、読みこまれません"))
+                .thenExecute(() -> {
+                    check(helper, boss.forceSkill("seeds"), "芽吹きの種をまけません");
+                    sown[0] = level.getGameTime();
+                })
+                .thenWaitUntil(() -> check(helper, boss.seedEntities().size() >= 2,
+                        "芽吹きの種が根づきません：" + boss.seedEntities().size() + "（まいてから " + (level.getGameTime() - sown[0]) + " tick・古樹 "
+                                + boss.blockPosition() + "）"))
+                .thenExecute(() -> {
             List<jp.amemaru.lostconnection.enemy.boss.OldWardKnot> seeds = boss.seedEntities();
             check(helper, seeds.size() >= 2 && seeds.stream().allMatch(jp.amemaru.lostconnection.enemy.boss.OldWardKnot::seed),
                     "芽吹きの種が根づきません：" + seeds.size());
@@ -283,14 +298,13 @@ public final class BossMeleeGameTests {
                 seeds.get(i).setGrowTicks(1);
             }
             grown[0] = seeds.size() - 1;
-        });
-        helper.runAfterDelay(50, () -> {
+        }).thenIdle(5).thenExecute(() -> {
             check(helper, boss.seedCount() == 0, "壊した種・育った種が残っています：" + boss.seedCount());
             double expected = before[0] + boss.getEnemyMaxHp() * 0.04 * grown[0];
             check(helper, boss.getEnemyHp() >= expected - 1.0, "種が育っても、古樹の傷がふさがりません：" + boss.getEnemyHp() + " / " + expected);
             boss.discard();
-            helper.succeed();
-        });
+            ChunkHold.release(level, held);
+        }).thenSucceed();
     }
 
     /** 3階：大放水。番人との間にブロックがあれば（堤のかげ）無事、なければ当たる。仮のブロックは、空気と水の所にだけ置き、元に戻る。 */
@@ -383,13 +397,14 @@ public final class BossMeleeGameTests {
     // ---------------------------------------------------------------- ボス戦の曲と演出（11月25日）
 
     /**
-     * 1〜13階のボスに、それぞれの曲（sounds.json の {@code music.boss.<ボス>} と、Mod に入った Ogg のファイル）があり、HPの帯に
+     * 1〜14階のボスに、それぞれの曲（sounds.json の {@code music.boss.<ボス>} と、Mod に入った Ogg のファイル）があり、HPの帯に
      * 「曲を流す」印が立っている。戦いの様子と段階は、クライアントへ送る値に写る（部屋のないボスは「戦っていない」）。
      */
     @GameTest(template = EMPTY, timeoutTicks = 100)
     public static void bossMusicAndFightSync(GameTestHelper helper) {
-        // 11月30日：11階の掘削機兵（灼熱の掘削）。12月1日：12階の炉心の巨人（双つの炉）・13階の記録管理機（記録を読む目）
-        for (int floor = 1; floor <= 13; floor++) {
+        // 11月30日：11階の掘削機兵（灼熱の掘削）。12月1日：12階の炉心の巨人（双つの炉）・13階の記録管理機（記録を読む目）・
+        // 14階の同期体の集合（ひとつの声）
+        for (int floor = 1; floor <= 14; floor++) {
             jp.amemaru.lostconnection.tower.FloorDef def = jp.amemaru.lostconnection.tower.FloorDefs.byNumber(floor);
             check(helper, def != null && def.bossRoom() != null, floor + "階のボスの部屋がありません");
             String id = def.bossRoom().boss().getPath();

@@ -475,6 +475,12 @@ public final class ModNetwork {
                 .decoder(jp.amemaru.lostconnection.network.s2c.ArchiveS2C::decode)
                 .consumerMainThread(jp.amemaru.lostconnection.network.s2c.ArchiveS2C::handle)
                 .add();
+        // 12月1日（14階）：4つの封印（封印盤ごとの構えの残り）
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.LabS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.LabS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.LabS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.LabS2C::handle)
+                .add();
     }
 
     /** 1人のプレイヤーに送る。 */

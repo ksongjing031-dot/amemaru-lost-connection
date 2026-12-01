@@ -423,6 +423,35 @@ def archivist():
     return img
 
 
+def chorus():
+    """14階：実験棟の白い板。上の縁に椅子の背もたれの並び、下の縁に黄と黒の縞と、青い同期の線。両はしは、顔のない白い頭（口だけ黒い）"""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    plate(img, hexc("D4D9DE"), hexc("7E858C"), hexc("F6F8FA"), hexc("3E444A"))
+    d = ImageDraw.Draw(img)
+    speckle(img, hexc("B4BAC0"), 64, 23)
+    # 上の縁：椅子の背もたれ（白樺の木）が、すき間をあけて並ぶ
+    for x in range(18, 238, 6):
+        d.rectangle([x, 4, x + 2, 7], fill=hexc("C0B28B"))
+        d.point((x, 4), fill=hexc("E8DFC0"))
+    # 下の縁：黄と黒の縞と、青い同期の線
+    for x in range(16, 240):
+        d.point((x, 18), fill=hexc("E0B826") if (x // 2) % 2 else hexc("24242C"))
+    d.line([(16, 17), (240, 17)], fill=hexc("3A80C2"))
+    for x in range(26, 236, 20):
+        d.point((x, 17), fill=hexc("DDF0FF"))
+
+    def cap(c):
+        d = ImageDraw.Draw(c)
+        # 顔のない白い頭：青い目の線と、黒く開いた口
+        d.ellipse([3, 3, 17, 19], fill=hexc("E9EEF2"), outline=OUT)
+        d.line([(6, 9), (14, 9)], fill=hexc("7CBCEE"))
+        d.rectangle([8, 13, 11, 15], fill=hexc("05070F"))
+        d.point((7, 6), fill=hexc("FFFFFF"))
+    both_ends(img, cap)
+    slot(img)
+    return img
+
+
 def default():
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     plate(img, hexc("3A3D4A"), hexc("22242C"), hexc("5A5E70"), hexc("14151A"))
@@ -438,7 +467,7 @@ def default():
 BARS = {"veldhorn": veldhorn, "old_ward": old_ward, "hydram": hydram, "cantare": cantare,
         "ancient_guardian": ancient_guardian, "ordo": ordo, "reflecta": reflecta, "mune": mune, "valgrim": valgrim,
         "forgotten_queen": forgotten_queen, "grand_borer": grand_borer, "forgeheart": forgeheart, "archivist": archivist,
-        "default": default}
+        "chorus": chorus, "default": default}
 
 
 def sheet(images, out):
@@ -448,7 +477,7 @@ def sheet(images, out):
     s = Image.new("RGBA", (W * scale + 40, rows * (H * scale + 18) + 10), (34, 36, 44, 255))
     colors = {"veldhorn": "E2B65A", "old_ward": "7ED957", "hydram": "4FB6F0", "cantare": "F2C94C", "ancient_guardian": "4FCC9E",
               "ordo": "BFEFFF", "reflecta": "C9A8FF", "mune": "A8F7FF", "valgrim": "9CC8FF", "forgotten_queen": "C6B4EA",
-              "grand_borer": "FFB458", "forgeheart": "FF7A2A", "archivist": "7EC8FF", "default": "E0C89A"}
+              "grand_borer": "FFB458", "forgeheart": "FF7A2A", "archivist": "7EC8FF", "chorus": "9AD8FF", "default": "E0C89A"}
     for i, (name, img) in enumerate(images.items()):
         filled = img.copy()
         d = ImageDraw.Draw(filled)

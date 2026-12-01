@@ -257,6 +257,17 @@ public final class ModItems {
             new ForgeSpawnEggItem(ModEntities.OBSERVER_ORB, 0xDDE2EA, 0x3E9CE0, new Item.Properties()));
     public static final RegistryObject<Item> ARCHIVIST_SPAWN_EGG = ITEMS.register("archivist_spawn_egg", () ->
             new ForgeSpawnEggItem(ModEntities.ARCHIVIST, 0x2A2E3A, 0x7EC8FF, new Item.Properties()));
+    // 12月1日：14階「封印された実験区画」
+    public static final RegistryObject<Item> ISOLATOR_SPAWN_EGG = ITEMS.register("isolator_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.ISOLATOR, 0xE8ECF0, 0xFF5A4A, new Item.Properties()));
+    public static final RegistryObject<Item> UNISON_SPAWN_EGG = ITEMS.register("unison_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.UNISON, 0xF4F6FA, 0x7EC8FF, new Item.Properties()));
+    public static final RegistryObject<Item> ALARM_DRONE_SPAWN_EGG = ITEMS.register("alarm_drone_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.ALARM_DRONE, 0x3A3E48, 0xFF3A2A, new Item.Properties()));
+    public static final RegistryObject<Item> LACUNA_MASS_SPAWN_EGG = ITEMS.register("lacuna_mass_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.LACUNA_MASS, 0xFFFFFF, 0xC8D0DC, new Item.Properties()));
+    public static final RegistryObject<Item> CHORUS_SPAWN_EGG = ITEMS.register("chorus_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.CHORUS, 0xE6ECF4, 0x9AD8FF, new Item.Properties()));
     /** 冷却材の瓶（12階の冷却材のタンクで汲む。投げると割れて、まわりを冷やす）。 */
     public static final RegistryObject<Item> COOLANT_FLASK = ITEMS.register("coolant_flask", () ->
             new jp.amemaru.lostconnection.tower.forge.CoolantFlaskItem(new Item.Properties().stacksTo(4)));
@@ -333,6 +344,13 @@ public final class ModItems {
             new BlockItem(ModBlocks.RECORD_FRAGMENT.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> RECONSTRUCTION_TERMINAL = ITEMS.register("reconstruction_terminal", () ->
             new BlockItem(ModBlocks.RECONSTRUCTION_TERMINAL.get(), new Item.Properties().rarity(Rarity.RARE)));
+    /** 14階の実験区画のブロック（12月1日）。 */
+    public static final RegistryObject<Item> SEAL_CONSOLE = ITEMS.register("seal_console", () ->
+            new BlockItem(ModBlocks.SEAL_CONSOLE.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> RECORD_CONSOLE = ITEMS.register("record_console", () ->
+            new BlockItem(ModBlocks.RECORD_CONSOLE.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> LACUNA_VENT = ITEMS.register("lacuna_vent", () ->
+            new BlockItem(ModBlocks.LACUNA_VENT.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> MURAL_PANEL = ITEMS.register("mural_panel", () ->
             new BlockItem(ModBlocks.MURAL_PANEL.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> SOUND_PLATE = ITEMS.register("sound_plate", () ->

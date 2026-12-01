@@ -1,0 +1,31 @@
+{
+  "_comment": "点検路（本人だけ。一人一度）。大廊下の西と東の、細く暗い管の道（分かれ道）【補完】",
+  "title": "点検路",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 14,
+    "zone": "ducts"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/lab_ducts_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "天井の低い、細い点検路。警報ドローンの目は届かないが、白い塊が、管のすき間を這っている。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/lab_ducts_seen"
+      ]
+    }
+  ]
+}

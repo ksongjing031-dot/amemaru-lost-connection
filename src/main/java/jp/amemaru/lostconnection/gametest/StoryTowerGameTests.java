@@ -85,7 +85,8 @@ public final class StoryTowerGameTests {
         // 11月30日（11階）：11日目、坑道でエミルの刻印を見た人に動揺するドランで66
         // 12月1日（12階）：12日目、エミルの金槌を見たドラン・「二人打ち」の地金を届けたあとのドラン・エミルの残響のつぶやきで69
         // 12月1日（13階）：13日目、研究都市の3つの記録を読んで青ざめるエルネストで70
-        check(helper, DialogueDefs.all().size() == 70, "会話の数が70ではありません：" + DialogueDefs.all().size() + " " + DialogueDefs.all().keySet());
+        // 12月1日（14階）：14日目、「最後の日」の記録を見たあと、断絶の真相を語るエルネストで71
+        check(helper, DialogueDefs.all().size() == 71, "会話の数が71ではありません：" + DialogueDefs.all().size() + " " + DialogueDefs.all().keySet());
         // Phase 8 その1：2階に入る・2階の初撃破・霧の奥の少女（ノアの初目撃）。その2：3階に入る・3階の初撃破・白い流れ。
         // 11月24日：4階に入る・初撃破・騎士団の野営の跡・遺品・白い壁画、5階に入る・初撃破・奈落のふち・格子の空で19
         // 11月25日：6階に入る・村の入口・凍った市場・オーロラの見晴らし・記憶の氷像4つ・初撃破で28
@@ -103,7 +104,8 @@ public final class StoryTowerGameTests {
         // 火花の炉室・結びの炉の間・西の炉・東の炉・大金床の間・エミルの残響との出会い・あと、ひと打ち・二人打ち（ドランの再会）・初撃破で102
         // 12月1日（13階）：13階に入る・研究院の大通り・講義棟・研究員の寮・中央広場・折れた空中回廊・記録保管庫・観測塔・警備詰所・
         // 飼育区画・白く欠けた区画・管理棟・記録庫の前室・大記録庫・3つの記録の再構成（全域同期計画・管理者の誕生・観測環）・初撃破で120
-        check(helper, StoryEventManager.all().size() == 120, "ストーリーイベントの数が120ではありません：" + StoryEventManager.all().size());
+        // 12月1日（14階）：14階に入る・区画14か所・4つの封印盤・第一隔壁が開く・「同期実験・最終日の記録」・初撃破で142
+        check(helper, StoryEventManager.all().size() == 142, "ストーリーイベントの数が142ではありません：" + StoryEventManager.all().size());
         for (DialogueDef dialogue : DialogueDefs.all().values()) {
             check(helper, NpcDefs.get(dialogue.npc()) != null, "会話 " + dialogue.id() + " のNPC " + dialogue.npc() + " の定義がありません");
         }
