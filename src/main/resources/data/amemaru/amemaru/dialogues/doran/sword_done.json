@@ -1,0 +1,44 @@
+{
+  "_comment": "14日目から、剣がもう打ち上がったあと（ch3/futatsuna_forged。サーバー全体）に、「二人打ち」を終えた人が話しかけると、打ち上がった剣の話を聞いて、物語が進む（ch3/twin_strike_done）。{futatsuna_smith} は打った武器職人の名前。台詞は【補完】",
+  "npc": "amemaru:doran",
+  "priority": 49,
+  "conditions": {
+    "opening": 2,
+    "day_min": 14,
+    "flags_all": [
+      "amemaru:ch3/twin_strike_ready",
+      "amemaru:ch3/futatsuna_forged"
+    ],
+    "flags_none": [
+      "amemaru:ch3/twin_strike_done"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "grin",
+      "text": "おう、{player}。……剣は、打ち上がったぜ",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "{futatsuna_smith}と、二人打ちでな。あいつの線を、もう一度なぞれた",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "黒鉄と銀、二色の鋼を編んで、オレとエミルの名前を刻んだ。……二人打ちの剣は、誰かに贈るもんだ。贈られたやつの手に合わせて、形を変える",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "相棒なんか持たなきゃ、と思った夜もあった。……だが、また誰かと打てた。鉄は嘘をつかねぇ"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:ch3/twin_strike_done",
+        "amemaru:story/doran_sword_seen"
+      ]
+    }
+  ]
+}

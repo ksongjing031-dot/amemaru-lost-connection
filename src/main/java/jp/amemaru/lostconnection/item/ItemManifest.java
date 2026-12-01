@@ -137,6 +137,9 @@ public final class ItemManifest {
                 case "memory" -> () -> new jp.amemaru.lostconnection.tower.village.HeatCrystalItem(true, new Item.Properties().stacksTo(size));
                 // 11月30日：10階の温もりの灯（運ぶと足が遅い。凍った仲間を溶かす）
                 case "warmth" -> () -> new jp.amemaru.lostconnection.tower.throne.WarmthLanternItem(new Item.Properties().stacksTo(size));
+                // 12月1日：14日目の二人打ちの剣（贈る前）と、エミルの金槌（23章のユニーク）
+                case "futatsuna_blade" -> () -> new jp.amemaru.lostconnection.town.FutatsunaBladeItem(new Item.Properties());
+                case "emil_hammer" -> () -> new jp.amemaru.lostconnection.town.EmilHammerItem(new Item.Properties());
                 default -> throw new IllegalStateException(PATH + "：道具 " + id + " の kind が分かりません（" + kind + "）");
             };
             manifest.add(register, Category.CONSUMABLE, id, factory);

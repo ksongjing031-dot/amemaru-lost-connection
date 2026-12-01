@@ -1,0 +1,33 @@
+{
+  "_comment": "結び打ちの剣「ふたつ名」（ウィザードの魔導書。Phase 0-A 23章のユニーク。14日目の二人打ちで打ち上がり、贈られた人の職業の形になる。固有スキル「双打」は特殊効果 twin_resonance。12月1日【補完】。tools/datagen/build_futatsuna.py）",
+  "slot": "weapon",
+  "generation": 3,
+  "series": "結び打ちの剣（ウィザードの魔導書の形）",
+  "rarity": "unique",
+  "required_level": 56,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "magic": 72,
+    "mp": 165
+  },
+  "fixed": true,
+  "durability": 1000,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "twin_resonance",
+      "threshold": 1,
+      "percent": 60
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crystal_shard",
+      "count": 3
+    }
+  ],
+  "description": "黒鉄の表紙に、銀の糸を編みこんだ魔導書。結びの鍛造の剣が、受け取る人の手に合わせて、頁をもつ形に打ち上がったもの。表紙のまん中に、二つの名前が刻まれている。開くと、黒と銀の二本の糸が頁から立ちのぼり、仲間の一撃に合わせて結び目をつくる。（23章のユニーク。サーバーに一本だけ）"
+}

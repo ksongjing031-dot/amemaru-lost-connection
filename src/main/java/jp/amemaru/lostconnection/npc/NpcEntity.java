@@ -131,6 +131,16 @@ public class NpcEntity extends PathfinderMob implements GeoEntity {
         homeYaw = yaw;
     }
 
+    /** 立つ所（なければ null。12月1日：14日目の二人打ちで、ドランが炉の間へ移って戻るときに使う）。 */
+    @javax.annotation.Nullable
+    public Vec3 home() {
+        return home;
+    }
+
+    public float homeYaw() {
+        return homeYaw;
+    }
+
     // ---------------------------------------------------------------- 話す
 
     @Override

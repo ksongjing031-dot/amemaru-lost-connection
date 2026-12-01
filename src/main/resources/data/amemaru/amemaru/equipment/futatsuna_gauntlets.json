@@ -1,0 +1,33 @@
+{
+  "_comment": "結び打ちの剣「ふたつ名」（モンクの籠手。Phase 0-A 23章のユニーク。14日目の二人打ちで打ち上がり、贈られた人の職業の形になる。固有スキル「双打」は特殊効果 twin_resonance。12月1日【補完】。tools/datagen/build_futatsuna.py）",
+  "slot": "weapon",
+  "generation": 3,
+  "series": "結び打ちの剣（モンクの籠手の形）",
+  "rarity": "unique",
+  "required_level": 56,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "attack": 54,
+    "hp": 91
+  },
+  "fixed": true,
+  "durability": 1000,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "twin_resonance",
+      "threshold": 1,
+      "percent": 60
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crystal_shard",
+      "count": 3
+    }
+  ],
+  "description": "黒鉄の板と銀の板を、編むように重ねた籠手。結びの鍛造の剣が、拳士の手に合わせて打ち上がったもの。手の甲に二つの名前が刻まれ、まわりを黒と銀の小さな玉がめぐる。仲間の一撃に合わせた拳は、もう一度響く。（23章のユニーク。サーバーに一本だけ）"
+}

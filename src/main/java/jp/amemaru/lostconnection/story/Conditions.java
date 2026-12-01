@@ -23,13 +23,15 @@ import java.util.List;
  *       クエストのNPCについて見る。NPCの分からない所では「足りている」とみなす）</li>
  *   <li>{@code remembered}：NPCがその人を覚えているか（11月25日。{@link jp.amemaru.lostconnection.npc.NpcMemoryService}。
  *       NPCの分からない所では「覚えている」とみなす）</li>
+ *   <li>{@code production_job}：その生産職か（12月1日：14日目の剣の仕上げは、武器職人だけ）</li>
  * </ul>
  */
 public record Conditions(List<ResourceLocation> flagsAll, List<ResourceLocation> flagsAny, List<ResourceLocation> flagsNone,
                          int dayMin, int dayMax, int chapter, @Nullable Boolean hasJob, @Nullable ResourceLocation job,
-                         int opening, int openingMax, int affinityMin, @Nullable ResourceLocation title, @Nullable Boolean remembered) {
+                         int opening, int openingMax, int affinityMin, @Nullable ResourceLocation title, @Nullable Boolean remembered,
+                         @Nullable ResourceLocation productionJob) {
     public static final Conditions NONE = new Conditions(List.of(), List.of(), List.of(), 0, Integer.MAX_VALUE, 0, null, null, -1, -1, 0,
-            null, null);
+            null, null, null);
 
     public static Conditions parse(@Nullable JsonObject json) {
         if (json == null) {
@@ -43,7 +45,8 @@ public record Conditions(List<ResourceLocation> flagsAll, List<ResourceLocation>
                 Json.optionalInt(json, "chapter", 0, 0, 9), hasJob, Json.optionalId(json, "job"),
                 Json.optionalInt(json, "opening", -1, -1, PlayerStory.OPENING_DONE),
                 Json.optionalInt(json, "opening_max", -1, -1, PlayerStory.OPENING_DONE),
-                Json.optionalInt(json, "affinity_min", 0, 0, 5), Json.optionalId(json, "title"), remembered);
+                Json.optionalInt(json, "affinity_min", 0, 0, 5), Json.optionalId(json, "title"), remembered,
+                Json.optionalId(json, "production_job"));
     }
 
     /** その人について、条件がすべて合っているか（親密度は見ない）。 */
@@ -130,6 +133,9 @@ public record Conditions(List<ResourceLocation> flagsAll, List<ResourceLocation>
             return false;
         }
         if (title != null && (data == null || !data.getGuild().hasTitle(title))) {
+            return false;
+        }
+        if (productionJob != null && (data == null || !productionJob.equals(data.getAdventure().productionJob()))) {
             return false;
         }
         // NPCの記憶（11月25日：6日目から、街の人の一部がプレイヤーを忘れる）
