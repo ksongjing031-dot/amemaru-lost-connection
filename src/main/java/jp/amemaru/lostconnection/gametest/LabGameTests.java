@@ -494,6 +494,150 @@ public final class LabGameTests {
         });
     }
 
+    /**
+     * 12月1日：14階のアクセサリー。作る6つ（蒼環の闘環・智環・名札の首飾り・同期の糸の腕輪・警報灯のお守り・封印盤の留め具。
+     * 第3世代・アンコモン）と、名のある魔物2体が5%で落とすレアのお守り（同じ日付の名札：封印盤の構えが続く時間 +30%・
+     * 欠落の芯：ロスト耐性 +30%）。選ぶ宝箱（道具箱）と奥の宝箱に入る。
+     */
+    @GameTest(template = EMPTY)
+    public static void floor14Accessories(GameTestHelper helper) {
+        int floor14 = 0;
+        for (net.minecraft.world.item.Item item : ForgeRegistries.ITEMS.getValues()) {
+            jp.amemaru.lostconnection.accessory.AccessoryDef def = jp.amemaru.lostconnection.accessory.AccessoryDefs.get(item);
+            if (def != null && def.floor() == 14) {
+                floor14++;
+            }
+        }
+        check(helper, floor14 == 8, "14階のアクセサリーが8（作る6つ・レアのお守り2つ）ではありません：" + floor14);
+        jp.amemaru.lostconnection.accessory.AccessoryDef tag = accessory("same_date_tag");
+        check(helper, tag != null && tag.rarity() == jp.amemaru.lostconnection.equipment.Rarity.RARE && tag.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.SEAL_HOLD
+                                && Math.abs(e.percent() - 30.0) < EPSILON),
+                "同じ日付の名札の効き目が「封印盤の構えが続く時間 +30%」ではありません");
+        check(helper, tag.effects().get(0).describe().getString().contains("14階の封印盤の構えが続く時間 +30%"),
+                "同じ日付の名札の説明文がありません：" + tag.effects().get(0).describe().getString());
+        jp.amemaru.lostconnection.accessory.AccessoryDef core = accessory("lacuna_core_charm");
+        check(helper, core != null && core.rarity() == jp.amemaru.lostconnection.equipment.Rarity.RARE && core.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.LOST_RESIST
+                                && Math.abs(e.percent() - 30.0) < EPSILON),
+                "欠落の芯の効き目が「ロスト耐性 +30%」ではありません");
+        String[][] named = {{"synced_duet", "same_date_tag"}, {"lacuna_mother", "lacuna_core_charm"}};
+        for (String[] pair : named) {
+            EnemyDef def = EnemyDefs.get(AmemaruMod.id(pair[0]));
+            check(helper, def != null && def.rare().stream()
+                            .anyMatch(r -> r.item().getPath().equals(pair[1]) && Math.abs(r.chance() - 5.0) < EPSILON),
+                    pair[0] + "（名のある魔物）が、レアのお守り " + pair[1] + " を5%で落としません");
+        }
+        List<jp.amemaru.lostconnection.workshop.WorkshopRecipe> recipes = helper.getLevel().getServer().getRecipeManager()
+                .getAllRecipesFor(jp.amemaru.lostconnection.workshop.ModRecipes.WORKSHOP_TYPE.get());
+        String[] crafted = {"halo_battle_ring", "halo_wisdom_ring", "subject_tag_necklace", "sync_thread_bracelet", "alarm_lamp_charm",
+                "seal_dial_clasp"};
+        for (String name : crafted) {
+            check(helper, recipes.stream().anyMatch(r -> r.getId().getPath().endsWith(name)), name + " のレシピがありません");
+            jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory(name);
+            check(helper, def != null && def.floor() == 14 && def.generation() == 3
+                            && def.rarity() == jp.amemaru.lostconnection.equipment.Rarity.UNCOMMON,
+                    name + " が、14階（第3世代）のアンコモンのアクセサリーではありません");
+        }
+        jp.amemaru.lostconnection.accessory.AccessoryDef clasp = accessory("seal_dial_clasp");
+        check(helper, clasp != null && clasp.slot() == jp.amemaru.lostconnection.accessory.AccessorySlot.CLASP,
+                "封印盤の留め具が、留め具の枠のアクセサリーではありません");
+        for (String table : new String[]{"chests/floor14_choice_tools", "chests/floor14_deep"}) {
+            String text = resourceText(helper, AmemaruMod.id("loot_tables/" + table + ".json"));
+            check(helper, text.contains("amemaru:subject_tag_necklace") && text.contains("amemaru:seal_dial_clasp")
+                    && !text.contains("amemaru:lens_necklace"), table + " に14階のアクセサリーが入っていません（13階の品のまま）");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 12月1日：同じ日付の名札（封印盤の構えが続く時間 +30%）。お守りの枠に付けた人が4つの封印の封印盤を構えると、構えが 1.3 倍
+     * 続く。ボスの全員同期の儀の封印盤も同じ（ひとりの構え 25 秒が 32.5 秒）。外すと、もとの長さに戻る。
+     */
+    @GameTest(template = EMPTY, batch = "lab_charm", timeoutTicks = 60)
+    public static void sealHoldCharm(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        FloorDef def = FloorDefs.byNumber(14);
+        check(helper, def != null && def.features().bulkhead() != null, "14階の4つの封印がありません");
+        int hold = def.features().bulkhead().holdSeconds(1);
+        FakePlayer player = fake(helper, "seal_charm");
+        top.theillusivec4.curios.api.type.capability.ICuriosItemHandler handler =
+                top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).resolve().orElse(null);
+        check(helper, handler != null, "Curios の持ち物がありません");
+        top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler charm =
+                handler.getCurios().get(jp.amemaru.lostconnection.accessory.AccessorySlot.CHARM.curiosId());
+        check(helper, charm != null, "お守りの枠がありません");
+        jp.amemaru.lostconnection.accessory.AccessoryDef tag = accessory("same_date_tag");
+        check(helper, tag != null, "同じ日付の名札の定義がありません");
+        Chorus boss = spawn(helper, ModEntities.CHORUS.get().create(level), new Vec3(1.5, 1.0, 1.5));
+        BulkheadService.onDayChanged(server);
+        try {
+            charm.getStacks().setStackInSlot(0, net.minecraft.world.item.ItemStack.EMPTY);
+            check(helper, jp.amemaru.lostconnection.equipment.GearEffects.sealHold(player) < EPSILON, "何も付けていないのに、構えが長くなっています");
+            check(helper, BulkheadService.arm(player, 14, "power"), "封印盤を構えられません");
+            int plain = consoleLeft(server, def, "power");
+            check(helper, Math.abs(plain - hold * 20) <= 1, "ふだんの構えが、" + hold + "秒ではありません：" + plain);
+            boss.startRite(level);
+            check(helper, boss.armConsole(level, player, 0) && Math.abs(boss.testArmedLeft(level, 0) - 500) <= 1,
+                    "ふだん、ひとりで儀の封印盤を構えると、25秒続きません：" + boss.testArmedLeft(level, 0));
+            BulkheadService.clearArmed(server, def);
+            net.minecraft.world.item.ItemStack stack =
+                    new net.minecraft.world.item.ItemStack(jp.amemaru.lostconnection.core.registry.ModItems.MANIFEST.get("same_date_tag").get());
+            jp.amemaru.lostconnection.accessory.AccessoryRoller.roll(stack, tag, jp.amemaru.lostconnection.accessory.AccessoryRules.current(),
+                    net.minecraft.util.RandomSource.create(14L), false, null, 1);
+            charm.getStacks().setStackInSlot(0, stack);
+            check(helper, Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.sealHold(player) - 30.0) < EPSILON,
+                    "同じ日付の名札で、構えが +30% になりません：" + jp.amemaru.lostconnection.equipment.GearEffects.sealHold(player));
+            check(helper, BulkheadService.arm(player, 14, "power"), "名札を付けて、封印盤を構えられません");
+            int longer = consoleLeft(server, def, "power");
+            int expected = (int) Math.round(hold * 1.3) * 20;
+            check(helper, Math.abs(longer - expected) <= 1, "名札を付けた構えが、" + expected / 20 + "秒続きません：" + longer);
+            boss.startRite(level);
+            check(helper, boss.armConsole(level, player, 0) && Math.abs(boss.testArmedLeft(level, 0) - 650) <= 1,
+                    "名札を付けて儀の封印盤を構えても、32.5秒続きません：" + boss.testArmedLeft(level, 0));
+            BulkheadService.clearArmed(server, def);
+            charm.getStacks().setStackInSlot(0, net.minecraft.world.item.ItemStack.EMPTY);
+            check(helper, BulkheadService.arm(player, 14, "power") && Math.abs(consoleLeft(server, def, "power") - hold * 20) <= 1,
+                    "名札を外しても、構えが長いままです");
+        } finally {
+            charm.getStacks().setStackInSlot(0, net.minecraft.world.item.ItemStack.EMPTY);
+            BulkheadService.onDayChanged(server);
+            boss.discard();
+        }
+        helper.succeed();
+    }
+
+    private static int consoleLeft(MinecraftServer server, FloorDef def, String id) {
+        for (Tag t : BulkheadService.state(server, def).getList("consoles", Tag.TAG_COMPOUND)) {
+            CompoundTag one = (CompoundTag) t;
+            if (one.getString("id").equals(id)) {
+                return one.getInt("left");
+            }
+        }
+        return -1;
+    }
+
+    private static jp.amemaru.lostconnection.accessory.AccessoryDef accessory(String name) {
+        net.minecraft.world.item.Item item = ForgeRegistries.ITEMS.getValue(AmemaruMod.id(name));
+        return item == null ? null : jp.amemaru.lostconnection.accessory.AccessoryDefs.get(item);
+    }
+
+    private static String resourceText(GameTestHelper helper, net.minecraft.resources.ResourceLocation id) {
+        try {
+            java.util.Optional<net.minecraft.server.packs.resources.Resource> resource =
+                    helper.getLevel().getServer().getResourceManager().getResource(id);
+            if (resource.isEmpty()) {
+                return "";
+            }
+            try (java.io.InputStream in = resource.get().open()) {
+                return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            }
+        } catch (java.io.IOException e) {
+            return "";
+        }
+    }
+
     /** 物語・会話・クエスト・記録・素材・ブロック・曲。 */
     @GameTest(template = EMPTY)
     public static void floor14StoryAndItems(GameTestHelper helper) {

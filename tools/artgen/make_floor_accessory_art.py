@@ -27,6 +27,9 @@
                         冷却材の小瓶・小さなふいご・鋳型の留め具。レアは鋳鉄の拍子木と、灼牙の番犬の首輪（12月1日【補完】）
   13階 崩壊した研究都市：白磁（警備機兵の白い装甲）・黒い鋼・紺の紐・観測レンズ・信号の結晶・研究院の紙。観測レンズの首飾り・
                         信号の腕輪・索引札のお守り・記録の留め具。レアは統括機の認証札と、檻の番号札（12月1日【補完】）
+  14階 封印された実験区画：隔壁の鋼（黒灰）と黄と黒の縞・同期の糸の蒼・赤い警報灯のレンズ・被験者の名札（白い札と黒い番号）・
+                        封印盤。名札の首飾り・同期の糸の腕輪・警報灯のお守り・封印盤の留め具。レアは同じ日付の名札と、欠落の芯
+                        （12月1日【補完】）
 """
 import os
 import sys
@@ -103,6 +106,13 @@ LOCAL = {
     "f13signal": ramp("#0E2442", "#15365F", "#1E4B80", "#2A64A4", "#3C82C4", "#5CA2DE", "#8EC4F0"),
     "f13paper": ramp("#7A7260", "#958D78", "#AEA690", "#C5BEA8", "#D9D3BF", "#E9E5D5", "#F7F5EC"),
     "f13brass": ramp("#3A2608", "#57390E", "#785016", "#996A22", "#B98834", "#D5A852", "#EDCB80"),
+    # 14階（12月1日。蒼環シリーズと同じ色）
+    "f14steel": ramp("#1B1F24", "#262B31", "#333940", "#424951", "#545C65", "#6B747D", "#89929B"),
+    "f14hazard": ramp("#5A3D08", "#7D560C", "#A27314", "#C69222", "#E0AE36", "#F0C858", "#FAE08A"),
+    "f14ink": ramp("#0B0C0E", "#111316", "#171A1E", "#1F2227", "#282C32", "#33383F", "#40464E"),
+    "f14alarm": ramp("#3A0A0A", "#5A1010", "#7E1818", "#A42424", "#C83A32", "#E2604E", "#F49A84"),
+    "f14thread": ramp("#0E3B3A", "#145250", "#1B6B67", "#248680", "#31A29A", "#4CBDB3", "#7DD8CE"),
+    "f14tag": ramp("#8C8A80", "#A6A398", "#BDBAAF", "#D0CDC2", "#E0DDD3", "#ECEAE2", "#F7F6F1"),
 }
 
 
@@ -443,6 +453,47 @@ class FloorAccessoryPainter(AccessoryPainter):
     def paint_f13brass(self, c):
         tone = 4.0 + self.bevel(c, up=1.4, down=1.0) + (self.tex(c, 137) - 0.5) * 0.25
         return pick(LOCAL["f13brass"], tone)
+
+    # ---- 14階（12月1日） ----
+    def paint_f14steel(self, c):
+        """隔壁の鋼：黒灰の鋼。tags hazard で、縦の面にななめの黄と黒の縞"""
+        tone = 3.6 + self.bevel(c, up=1.2, down=1.0) + (self.tex(c, 141) - 0.5) * 0.2
+        if c.el.tags.get("hazard") and c.face.d not in ("up", "down"):
+            u = c.i + c.j
+            return pick(LOCAL["f14hazard"], 4.2) if (u // 1) % 2 == 0 else pick(LOCAL["f14ink"], 2.4)
+        return pick(LOCAL["f14steel"], tone)
+
+    def paint_f14hazard(self, c):
+        """黄と黒の縞（1ピクセルごと。小さな品なので細かく）"""
+        if c.face.d in ("up", "down"):
+            return pick(LOCAL["f14hazard"], 3.6)
+        return pick(LOCAL["f14hazard"], 4.3 + self.bevel(c, up=0.5, down=0.5)) if (c.i + c.j) % 2 == 0 \
+            else pick(LOCAL["f14ink"], 2.4)
+
+    def paint_f14ink(self, c):
+        tone = 3.0 + self.bevel(c, up=1.2, down=0.8) + (self.tex(c, 142) - 0.5) * 0.3
+        return pick(LOCAL["f14ink"], tone)
+
+    def paint_f14alarm(self, c):
+        """赤い警報灯のレンズ（光らない。塗った色）：ふちが暗く、まん中が明るい。左上につや"""
+        d = c.edge_dist()
+        inner = min(d["left"], d["right"], d["top"], d["bottom"])
+        tone = 3.0 + inner * 1.2 + self.bevel(c, up=0.8, down=0.6) + (1.4 if (c.i, c.j) == (0, 0) and c.W > 1 else 0.0)
+        return pick(LOCAL["f14alarm"], tone)
+
+    def paint_f14thread(self, c):
+        """同期の糸の蒼（光らない。塗った色）：tags braid で、ななめのより目"""
+        tone = 4.2 + self.bevel(c, up=1.0, down=0.8) + (self.tex(c, 143) - 0.5) * 0.3
+        if c.el.tags.get("braid") and c.face.d not in ("up", "down") and (c.i + c.j) % 2 == 0:
+            tone -= 1.0
+        return pick(LOCAL["f14thread"], tone)
+
+    def paint_f14tag(self, c):
+        """被験者の名札：白っぽい札。tags number で、表のまん中の行に黒い番号の点（小さな品なので1つ）"""
+        tone = 4.6 + self.bevel(c, up=0.8, down=0.8) + (self.tex(c, 144) - 0.5) * 0.2
+        if c.el.tags.get("number") and abs(float(c.n[2])) > 0.6 and c.W >= 2 and c.H >= 2 and c.j == c.H // 2 and c.i == 0:
+            return pick(LOCAL["f14ink"], 2.6)
+        return pick(LOCAL["f14tag"], tone)
 
     # ---- 11階（12月1日） ----
     def paint_scorch(self, c):
@@ -1046,6 +1097,62 @@ def build_record_clasp():
     return g
 
 
+# ---------------------------------------------------------------- 14階（12月1日）
+
+def build_subject_tag_necklace():
+    g = new_accessory("subject_tag_necklace")
+    B = "armorBody"
+    # 細い鋼の鎖（首の後ろを回り、胸の前でV字に下りる）と、鋼の小さな輪
+    neck_cord(g, "f14steel", inflate=-0.3)
+    gcube(g, B, "bail", (-0.5, 21.7, -2.8), (1, 1, 1), "f14steel", inflate=-0.15)
+    # 被験者の名札（白い札・黒い番号・上の穴の鋼の縁）。胸の右上の留め具と重ならない高さ
+    gcube(g, B, "tag", (-1.0, 18.4, -2.95), (2, 3, 1), "f14tag", inflate=-0.12, tags={"number": True})
+    gcube(g, B, "eyelet", (-0.5, 21.0, -3.0), (1, 1, 1), "f14steel", inflate=-0.28)
+    return g
+
+
+def build_sync_thread_bracelet():
+    g = new_accessory("sync_thread_bracelet")
+    A = wrist_band(g, "f14thread", inflate=0.12, tags={"braid": True})
+    y0 = 14.5
+    # 外に、鋼の小さな結び目の留め具と、より合わせた三本の糸の端
+    gcube(g, A, "knot", (8.45, y0 + 0.2, -0.75), (1, 2, 2), "f14steel", inflate=-0.15)
+    for k, z in enumerate((-0.6, 0.0, 0.6)):
+        gcube(g, A, f"end_{k}", (8.55, y0 - 1.0 + 0.2 * k, z - 0.5), (1, 2, 1), "f14thread", inflate=-0.35)
+    return g
+
+
+def build_alarm_lamp_charm():
+    g = new_accessory("alarm_lamp_charm")
+    B = hip_cord(g, "f14ink", "f14steel")
+    x = -5.6
+    # 鋼の小さな枠（上と下の板・4本の柱）にはめた、赤い警報灯のレンズ。下に黄と黒の縞の台
+    gcube(g, B, "cap", (x + 0.1, 9.0, -1.0), (2, 1, 2), "f14steel", inflate=-0.1)
+    gcube(g, B, "lens", (x + 0.1, 7.4, -1.0), (2, 2, 2), "f14alarm", inflate=-0.12)
+    for k, (dx, dz) in enumerate(((0.0, -1.0), (1.4, -1.0), (0.0, 0.4), (1.4, 0.4))):
+        gcube(g, B, f"bar_{k}", (x + dx - 0.2, 7.4, dz - 0.2), (1, 2, 1), "f14steel", inflate=-0.38)
+    gcube(g, B, "base", (x + 0.1, 6.6, -1.0), (2, 1, 2), "f14hazard", inflate=-0.08)
+    return g
+
+
+def build_seal_dial_clasp():
+    g = new_accessory("seal_dial_clasp")
+    B = "armorBody"
+    # 胸の右上の、黄と黒の縞の縁にはまった丸い鋼の封印盤（四つの蒼い印とまん中の蒼い点）。肩の上を通って背中へ回る、黒い短い帯
+    # （歯車・鋳型・記録の留め具と同じ場所。首飾りと同時に着けても重ならない大きさ）
+    x0, y0 = 1.65, 19.4
+    gcube(g, B, "rim", (x0 - 0.35, y0 - 0.35, -2.75), (3, 3, 1), "f14hazard", inflate=-0.15)
+    gcube(g, B, "dial", (x0, y0, -2.95), (2, 2, 1), "f14steel")
+    gcube(g, B, "core", (x0 + 0.5, y0 + 0.5, -3.35), (1, 1, 1), "f14thread", inflate=-0.22)
+    for k, (dx, dy) in enumerate(((0.5, 1.35), (1.35, 0.5), (0.5, -0.35), (-0.35, 0.5))):
+        gcube(g, B, f"mark_{k}", (x0 + dx, y0 + dy, -3.4), (1, 1, 1), "f14thread", inflate=-0.36)
+    sx = x0 + 0.5
+    gcube(g, B, "strap_front", (sx, 21.2, -2.55), (1, 3, 1), "f14ink", inflate=-0.1)
+    gcube(g, B, "strap_top", (sx, 24.0, -2.4), (1, 1, 5), "f14ink", inflate=-0.1)
+    gcube(g, B, "strap_back", (sx, 21.0, 1.55), (1, 3, 1), "f14ink", inflate=-0.1)
+    return g
+
+
 BUILDERS = [build_glowcap_necklace, build_rootknot_bracelet, build_wisp_charm,
             build_clearwater_necklace, build_cogwheel_bracelet, build_whisker_charm,
             build_chime_necklace, build_mural_bracelet, build_mane_charm,
@@ -1057,7 +1164,8 @@ BUILDERS = [build_glowcap_necklace, build_rootknot_bracelet, build_wisp_charm,
             build_memory_vial_necklace, build_frost_bloom_bracelet, build_white_doll_charm,
             build_magma_core_necklace, build_circuit_bracelet, build_furnace_fire_charm, build_gear_clasp,
             build_twin_hammer_necklace, build_coolant_bracelet, build_bellows_charm, build_mold_clasp,
-            build_lens_necklace, build_signal_bracelet, build_index_card_charm, build_record_clasp]
+            build_lens_necklace, build_signal_bracelet, build_index_card_charm, build_record_clasp,
+            build_subject_tag_necklace, build_sync_thread_bracelet, build_alarm_lamp_charm, build_seal_dial_clasp]
 
 
 # ---------------------------------------------------------------- 持ち物の絵（16×16。enhance_icons.py で 32×32 にする）
@@ -2922,6 +3030,126 @@ ICONS["cage_number_tag"] = ([
     "................",
 ], {"h": "#67525C", "k": "#45363E", "P": "#D9D3BF", "q": "#958D78"})
 
+# 14階（12月1日）：隔壁の鋼の輪（闘環は黄と黒の縞の刻み、智環は蒼い同期の糸の玉）・名札の首飾り・同期の糸の腕輪・
+# 警報灯のお守り・封印盤の留め具・同じ日付の名札・欠落の芯
+ring("halo_battle_ring", RING_KNUCKLE, {"B": "#6B747D", "b": "#424951", "d": "#1B1F24", "S": "#E0AE36", "k": "#171A1E"})
+ring("halo_wisdom_ring", RING_GEM, {"B": "#6B747D", "b": "#424951", "d": "#1B1F24", "S": "#248680", "G": "#7DD8CE",
+                                    "g": "#1B6B67"})
+
+ICONS["subject_tag_necklace"] = ([
+    "................",
+    "....sSsSsSsS....",
+    "...S........s...",
+    "..s..........S..",
+    "..S..........s..",
+    "...s........S...",
+    "....sS....Ss....",
+    "......sSSs......",
+    "......SooS......",
+    ".....pPPPPp.....",
+    ".....PkPkPP.....",
+    ".....PPPPPP.....",
+    ".....PkkPkP.....",
+    ".....PPPPPP.....",
+    ".....pppppp.....",
+    "................",
+], {"s": "#424951", "S": "#89929B", "o": "#1B1F24", "P": "#ECEAE2", "p": "#A6A398", "k": "#1F2227"})
+
+ICONS["sync_thread_bracelet"] = ([
+    "................",
+    "................",
+    "....tTtTtTtT....",
+    "...T........t...",
+    "..t..........T..",
+    "..T..........t..",
+    "..t..........T..",
+    "...T........t...",
+    "....tTtTtTtT....",
+    "......sSSs......",
+    "......SggS......",
+    ".......TT.......",
+    "......t.T.t.....",
+    "......T.t.T.....",
+    "................",
+    "................",
+], {"t": "#1B6B67", "T": "#4CBDB3", "s": "#333940", "S": "#6B747D", "g": "#1B1F24"})
+
+ICONS["alarm_lamp_charm"] = ([
+    "................",
+    ".......kk.......",
+    "......k..k......",
+    ".......kk.......",
+    ".......SS.......",
+    ".....sSSSSs.....",
+    ".....SrRRrS.....",
+    ".....sRWRRs.....",
+    ".....SRRRrS.....",
+    ".....srrrrs.....",
+    ".....SsSSsS.....",
+    ".....YkYkYk.....",
+    ".....kYkYkY.....",
+    "................",
+    "................",
+    "................",
+], {"k": "#171A1E", "s": "#333940", "S": "#6B747D", "r": "#A42424", "R": "#E2604E", "W": "#F49A84", "Y": "#E0AE36"})
+
+ICONS["seal_dial_clasp"] = ([
+    "................",
+    "...........kk...",
+    "..........kKk...",
+    ".........kKk....",
+    "........kKk.....",
+    "...YkYkYkKk.....",
+    "...k.sSSs.Y.....",
+    "...Y.STSS.k.....",
+    "...kSTgTSkY.....",
+    "...Y.SSTS.k.....",
+    "...k.sSSs.Y.....",
+    "...YkYkYkYk.....",
+    "................",
+    "................",
+    "................",
+    "................",
+], {"k": "#171A1E", "K": "#33383F", "Y": "#E0AE36", "s": "#333940", "S": "#6B747D", "T": "#4CBDB3", "g": "#1B1F24"})
+
+ICONS["same_date_tag"] = ([
+    "................",
+    "......kk.kk.....",
+    ".....k..k..k....",
+    "......kk.kk.....",
+    "......s...s.....",
+    "...pPPPPp.......",
+    "...PkPkPP.......",
+    "...PPPPP.pPPPPp.",
+    "...PkkPk.PkPkPP.",
+    "...PPPPP.PPPPPP.",
+    "...ppppp.PkkPkP.",
+    ".........PPPPPP.",
+    ".........pppppp.",
+    "................",
+    "................",
+    "................",
+], {"k": "#1F2227", "s": "#6B747D", "P": "#ECEAE2", "p": "#A6A398"})
+
+ICONS["lacuna_core_charm"] = ([
+    "................",
+    ".......kk.......",
+    "......k..k......",
+    ".......kk.......",
+    ".......ss.......",
+    "......vWWv......",
+    ".....vWOOWv.....",
+    "....vWOOOOWv....",
+    "....WOOOOOOW....",
+    "....vWOOOOWv....",
+    ".....vWOOWv.....",
+    "......vWWv......",
+    "................",
+    "................",
+    "................",
+    "................",
+], {"k": "#171A1E", "s": "#6B747D", "v": "#9AA0B4", "W": "#CDD1DE", "O": "#F6F8FA"})
+
 ICON_NAMES = list(ICONS.keys())
 
 
@@ -2976,6 +3204,10 @@ NOTES = {
     "signal_bracelet": ("信号の腕輪（13階）", "白い磁器の輪（すそに青い線）の外に\n黒い鋼の受けと、青い信号の結晶（光らない）"),
     "index_card_charm": ("索引札のお守り（13階）", "紺の紐に、研究院の書きつけを切った\n3枚の札（式の行）を束ねてくくる"),
     "record_clasp": ("記録の留め具（13階）", "胸の右上の、黒い鋼の縁の白い磁器の板\n（まん中にレンズ）と、肩の上を回る紺の帯"),
+    "subject_tag_necklace": ("名札の首飾り（14階）", "細い鋼の鎖と鋼の留め輪に、被験者の名札\n（白い札と黒い番号。光らない）"),
+    "sync_thread_bracelet": ("同期の糸の腕輪（14階）", "同期の糸をより合わせた蒼い輪\n外に鋼の結び目と、三本の糸の端"),
+    "alarm_lamp_charm": ("警報灯のお守り（14階）", "黒い紐に、鋼の小さな枠の赤い警報灯\n（光らない）と、黄と黒の縞の台"),
+    "seal_dial_clasp": ("封印盤の留め具（14階）", "胸の右上の、黄と黒の縞の縁の封印盤\n（蒼い印）と、肩の上を回る黒い帯"),
     "frost_bloom_bracelet": ("氷華の腕輪（10階）", "霜銀の細い輪の外に、氷華を一輪\n（青白い5枚の花びらと紫のしべ）"),
     "white_doll_charm": ("白布の人形（10階）", "侍従の銀紐に、白い布の顔のない人形\n（首に銀紐の一列。顔は持ち主が描く）"),
     "glowcap_necklace": ("光茸の首飾り（2階）", "葉影の尾の黒緑の紐に、光茸のかさを3つ\n（まん中が大きい。淡い青緑に白い斑）"),
@@ -3038,7 +3270,7 @@ def sheets(repo, out, accs):
     chest = AA.PIECE_BONES["chest"] + AA.PIECE_BONES["legs"]
     floors = [("2階", accs[0:3]), ("3階", accs[3:6]), ("4階", accs[6:9]), ("5階", accs[9:12]), ("6階", accs[12:15]),
               ("7階", accs[15:18]), ("8階", accs[18:21]), ("9階", accs[21:24]), ("10階", accs[24:27]), ("11階", accs[27:31]),
-              ("12階", accs[31:35]), ("13階", accs[35:39])]
+              ("12階", accs[31:35]), ("13階", accs[35:39]), ("14階", accs[39:43])]
     for label, group in floors:
         rows = []
         for g, frames in group:

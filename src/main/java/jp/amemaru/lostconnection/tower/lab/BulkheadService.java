@@ -149,7 +149,9 @@ public final class BulkheadService {
             return false;
         }
         Map<String, Long> armed = ARMED.computeIfAbsent(floor, k -> new LinkedHashMap<>());
-        int hold = bulkhead.holdSeconds(Math.max(1, onFloor(server, def).size()));
+        // 12月1日：14階のレアのお守り「同じ日付の名札」を持つ人が構えると、構えが長く続く
+        int hold = (int) Math.round(bulkhead.holdSeconds(Math.max(1, onFloor(server, def).size()))
+                * (1.0 + jp.amemaru.lostconnection.equipment.GearEffects.sealHold(player) / 100.0));
         boolean was = armed.containsKey(consoleId) && armed.get(consoleId) > now;
         armed.put(consoleId, now + hold * 20L);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.6F);
