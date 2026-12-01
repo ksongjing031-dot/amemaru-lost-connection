@@ -123,8 +123,13 @@ public final class WorkshopService {
         consumeAll(player, recipe.ingredients(), 1.0);
 
         ItemStack result = recipe.result();
-        double chance = ProductionRules.current().greatChance(mastery, recipe.mastery());
+        // 12月1日：鍛冶の金槌「エミルの一打」（23章のユニーク）の「名工の一打」：武器の「大成功」の確率が上がる
+        double hammer = jp.amemaru.lostconnection.town.TwinForgeService.greatBonus(player, type);
+        double chance = ProductionRules.current().greatChance(mastery, recipe.mastery()) + hammer;
         boolean great = player.getRandom().nextDouble() * 100.0 < chance;
+        if (hammer > 0.0) {
+            jp.amemaru.lostconnection.town.TwinForgeService.hammerSparks(player);
+        }
         boolean rolled = false;
         if (result.getItem() instanceof GearItem) {
             EquipmentDefs.Snapshot snapshot = EquipmentDefs.server();

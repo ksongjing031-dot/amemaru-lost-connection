@@ -353,6 +353,38 @@ public final class StoryCommands {
                                         .then(Commands.argument("console", StringArgumentType.word())
                                                 .executes(ctx -> armSeal(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"),
                                                         StringArgumentType.getString(ctx, "console")))))))
+                // 12月1日：14日目の剣の仕上げ（ドランとの二人打ち）。reset：台帳を空に・status：ようす・forge：打ったことにする・
+                // start：二人打ちを始める（条件を見る）・auto：拍に合わせてひとりでに刻む（CI の写真）
+                .then(Commands.literal("sword")
+                        .then(Commands.literal("reset").executes(ctx -> {
+                            jp.amemaru.lostconnection.town.TwinForgeService.reset(ctx.getSource().getServer());
+                            AdminCommands.log(ctx.getSource(), "floor sword reset");
+                            ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.sword.reset"), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("status").executes(ctx -> {
+                            for (String line : jp.amemaru.lostconnection.town.TwinForgeService.describe(ctx.getSource().getServer())) {
+                                ctx.getSource().sendSuccess(() -> Component.literal(line), false);
+                            }
+                            return 1;
+                        }))
+                        .then(Commands.literal("forge")
+                                .then(Commands.argument("target", EntityArgument.player()).executes(ctx -> {
+                                    ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
+                                    boolean done = jp.amemaru.lostconnection.town.TwinForgeService.forge(target);
+                                    AdminCommands.log(ctx.getSource(), "floor sword forge " + target.getGameProfile().getName());
+                                    ctx.getSource().sendSuccess(() -> done ? Component.translatable("commands.amemaru.sword.forged", target.getDisplayName())
+                                            : Component.translatable("commands.amemaru.sword.not_forged"), true);
+                                    return done ? 1 : 0;
+                                })))
+                        .then(Commands.literal("start")
+                                .then(Commands.argument("target", EntityArgument.player()).executes(ctx ->
+                                        jp.amemaru.lostconnection.town.TwinForgeService.start(EntityArgument.getPlayer(ctx, "target")) ? 1 : 0)))
+                        .then(Commands.literal("auto")
+                                .then(Commands.argument("target", EntityArgument.player()).executes(ctx -> {
+                                    jp.amemaru.lostconnection.town.TwinForgeService.ciAuto(EntityArgument.getPlayer(ctx, "target"));
+                                    return 1;
+                                }))))
                 // 11月30日（11階）：熱を決める（確かめ用）
                 .then(Commands.literal("heat")
                         .then(Commands.argument("targets", EntityArgument.players())

@@ -131,7 +131,8 @@ public final class EquipmentGameTests {
         // 12月1日：11階の「灼鋼シリーズ」（32）で411、11階のボスのレア「掘削の拳」で412、11階の祈願の★5「炉心の双刃」で413
         // 12月1日：12階の「鍛鉄シリーズ」（32）で445、12階のボスのレア「炉心の槌剣」で446、12階の祈願の★5「双炉の拳甲」で447
         // 12月1日：13階の「白磁シリーズ」（32）で479、13階のボスのレア「記録者の眼鏡」で480、13階の祈願の★5「索環の大魔導書」で481
-        check(helper, gear.equipment().size() == 481, "装備の定義が481ではありません：" + gear.equipment().size());
+        // 12月1日：14日目の二人打ちで打ち上がる23章のユニーク「結び打ちの剣『ふたつ名』」（6つの形）で487
+        check(helper, gear.equipment().size() == 487, "装備の定義が487ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
