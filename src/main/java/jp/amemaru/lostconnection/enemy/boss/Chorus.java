@@ -574,7 +574,8 @@ public class Chorus extends AmemaruBoss {
         EnemyDef.Skill s = splitSkill();
         int n = bodies();
         Vec3 c = center();
-        double r = s.range();
+        // 部屋のないとき（自動テスト）は、読みこまれている近くに分かれる（22ブロック先は、読みこまれていないことがある）
+        double r = room() == null ? Math.min(s.range(), 4.0) : s.range();
         double base = random.nextDouble() * Math.PI * 2.0;
         split = true;
         splitTicks = ticks(s.param("seconds", 50.0) * (alone() ? 1.3 : 1.0));
