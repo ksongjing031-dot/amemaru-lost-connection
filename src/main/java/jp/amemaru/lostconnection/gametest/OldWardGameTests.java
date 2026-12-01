@@ -45,7 +45,11 @@ public final class OldWardGameTests {
     @GameTest(template = EMPTY, timeoutTicks = 120)
     public static void oldWardHighAndRootKnots(GameTestHelper helper) {
         OldWard boss = spawn(helper);
-        helper.startSequence().thenIdle(3).thenExecute(() -> {
+        // 12月1日：節の生える所の区画を読みこんだままにする（テストの置き場所しだいで、節が読みこまれていない区画に生え、
+        // 「3つ生えません：2」と落ちることがあった）。読みこみを待ってから生やす
+        List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(helper.getLevel(), boss.position().add(-8.0, 0.0, -8.0),
+                boss.position().add(8.0, 0.0, 8.0));
+        helper.startSequence().thenIdle(8).thenExecute(() -> {
             boss.onFightStarted(helper.getLevel(), List.of());
         }).thenIdle(2).thenExecute(() -> {
             double y = boss.getY();
@@ -67,6 +71,7 @@ public final class OldWardGameTests {
         }).thenIdle(2).thenExecute(() -> {
             check(helper, boss.stunned(), "3つとも壊したのに、古樹が怯みません");
             boss.discard();
+            ChunkHold.release(helper.getLevel(), held);
         }).thenSucceed();
     }
 

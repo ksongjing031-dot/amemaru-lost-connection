@@ -268,6 +268,10 @@ public final class BossMeleeGameTests {
         Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
         boss.moveTo(at.x + 6.0, at.y, at.z + 6.0, 0.0F, 0.0F);
         level.addFreshEntity(boss);
+        // 12月1日：種は古樹から7〜14ブロックに落ちる。その区画を読みこんだままにする（テストの置き場所しだいで、種が読みこまれて
+        // いない区画に落ち、見つからずに「根づきません：0」と落ちることがあった）
+        List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(level, boss.position().add(-16.0, 0.0, -16.0),
+                boss.position().add(16.0, 0.0, 16.0));
         double[] before = new double[1];
         int[] grown = new int[1];
         helper.runAfterDelay(2, () -> check(helper, boss.forceSkill("seeds"), "芽吹きの種をまけません"));
@@ -289,6 +293,7 @@ public final class BossMeleeGameTests {
             double expected = before[0] + boss.getEnemyMaxHp() * 0.04 * grown[0];
             check(helper, boss.getEnemyHp() >= expected - 1.0, "種が育っても、古樹の傷がふさがりません：" + boss.getEnemyHp() + " / " + expected);
             boss.discard();
+            ChunkHold.release(level, held);
             helper.succeed();
         });
     }
