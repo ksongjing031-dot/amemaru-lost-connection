@@ -709,7 +709,7 @@ def moat_and_bridge(f):
         for z in range(MOAT[0], MOAT[1] + 1):
             if R.at(x, z, 610) < 0.01:
                 f.put(x, MOAT_FLOOR + 1, z, block("end_rod", facing="up"))
-    sign(f, x1 + 2, G + 1, MOAT[1] + 3, 8, ["跳ね橋", "", "落ちると、入口か", "ともした灯へ戻される"])
+    sign(f, x1 + 2, G + 1, MOAT[1] + 3, 2, ["跳ね橋", "", "落ちると、入口か", "ともした灯へ戻される"])  # 11月29日：来る道の側へ（8 → 2。check_signs.py）
 
 
 def gatehouse(f):
@@ -828,8 +828,8 @@ def bailey(f):
         for z in (498, 508):
             inner = gx0 - 1 if gx0 > 300 else gx1 + 1
             f.put(inner, G + 6, z, block("soul_wall_torch", facing="west" if gx0 > 300 else "east"))
-    sign(f, 175, G + 1, 509, 4, ["西の練兵場", "", "近衛の騎兵が", "まだ走っている"])
-    sign(f, 593, G + 1, 509, 12, ["東の王家の庭園", "", "姫たちの", "凍った庭"])
+    sign(f, 175, G + 1, 509, 14, ["西の練兵場", "", "近衛の騎兵が", "まだ走っている"])  # 11月29日：来る道の側へ（4 → 14。check_signs.py）
+    sign(f, 593, G + 1, 509, 2, ["東の王家の庭園", "", "姫たちの", "凍った庭"])  # 11月29日：来る道の側へ（12 → 2。check_signs.py）
     # 凍った噴水（まん中の像の顔も空白）
     fx, fz = 384, 508
     for x in range(fx - 7, fx + 8):
@@ -901,7 +901,7 @@ def stables(f, x0, z0, x1, z1):
         for y in range(G + 1, roof):
             f.put(x1, y, z, block("stripped_spruce_log", axis="y"))
     plate_stand(f, "tobias", x0 + 3, G + 1, z0 + 30, "east")
-    sign(f, x0 + 4, G + 1, z0 + 28, 4, ["厩舎", "", "氷の馬は", "主を待っている"])
+    sign(f, x0 + 4, G + 1, z0 + 28, 13, ["厩舎", "", "氷の馬は", "主を待っている"])  # 11月29日：来る道の側へ（4 → 13。check_signs.py）
     for z in range(z0 + 4, z1, 12):
         f.put(x0 + 6, roof - 1, z, lantern(hanging=True))
 
@@ -925,7 +925,7 @@ def kennels(f, x0, z0, x1, z1):
         f.put(hx, G + 1, hz, block("white_carpet"))
     for k in range(6):
         f.put(x0 + 10 + k * 8, G + 1, z0 + 40, block("bone_block", axis="y"))
-    sign(f, x0 - 1, G + 1, z0 + 34, 12, ["犬舎", "", "霜の猟犬に", "気をつけて"])
+    sign(f, x0 - 1, G + 1, z0 + 34, 2, ["犬舎", "", "霜の猟犬に", "気をつけて"])  # 11月29日：来る道の側へ（12 → 2。check_signs.py）
 
 
 def training_ground(f):
@@ -999,7 +999,7 @@ def training_ground(f):
     chest(f, lx - 6, G + 1, lz - 8, "south", guardian="hoof_bearer")
     f.guardians.append({"id": "hoof_bearer", "enemy": "amemaru:ice_cavalry", "variant": "amemaru:ice_cavalry_bearer",
                         "pos": [lx + 0.5, G + 1, lz + 3.5], "respawn_seconds": 300, "activation": 30, "pillar": -1})
-    sign(f, lx + 6, G + 1, lz + 12, 8, ["練兵場", "", "霜蹄の旗手が", "今も号令を待つ"])
+    sign(f, lx + 6, G + 1, lz + 12, 14, ["練兵場", "", "霜蹄の旗手が", "今も号令を待つ"])  # 11月29日：来る道の側へ（8 → 14。check_signs.py）
     f.story_zones.append({"id": "training", "box": [x0, G, z0, x1, G + 8, z1]})
     # 兵舎の通用口からの小道
     for x in range(150, 249):
@@ -1301,7 +1301,7 @@ def mess_hall(f, x0, x1, z0, z1):
     f.put(x0 + 1, G + 2, z0 + 14, block("ice"))
     # 兵舎の通用口（西の外の壁。練兵場への小道）
     arch_z(f, 353, 357, KEEP[0], KEEP[0] + 1, G + 1, 5)
-    sign(f, x0 + 3, G + 1, 351, 4, ["兵舎の通用口", "", "練兵場へ"])
+    sign(f, x0 + 3, G + 1, 351, 14, ["兵舎の通用口", "", "練兵場へ"])  # 11月29日：来る道の側へ（4 → 14。check_signs.py）
     light_grid(f, x0, z0, x1, z1, G + 5, 8, 11)
     frost(f, x0, z0, x1, z1, G + 1, 0.06, 11)
 
@@ -1371,7 +1371,7 @@ def pantry(f, x0, x1, z0, z1):
     plate_stand(f, "edmund", x0 + 4, G + 1, z1 - 2, "north")
     # 使用人の通用口（東の外の壁。庭園への小道）
     arch_z(f, 353, 357, KEEP[2] - 1, KEEP[2], G + 1, 5)
-    sign(f, x1 - 3, G + 1, 351, 12, ["使用人の通用口", "", "王家の庭園へ"])
+    sign(f, x1 - 3, G + 1, 351, 2, ["使用人の通用口", "", "王家の庭園へ"])  # 11月29日：来る道の側へ（12 → 2。check_signs.py）
     light_grid(f, x0, z0, x1, z1, G + 5, 8, 11)
     frost(f, x0, z0, x1, z1, G + 1, 0.06, 15)
 

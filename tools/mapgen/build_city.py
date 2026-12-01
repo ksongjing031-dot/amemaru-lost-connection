@@ -1124,8 +1124,11 @@ def emit(st):
 
 
 # ================================================================ 案内板（中央広場の入口・交差点・門の内側）
-def signpost(t, x, z, lines_by_face):
-    """柱（皮をはいだトウヒの丸太3段）に、行き先の向きのトウヒの看板"""
+def signpost(t, x, z, lines_by_face, used_at=None):
+    """柱（皮をはいだトウヒの丸太3段）に、行き先の向きのトウヒの看板。
+
+    used_at：「使った所」として覚える所（11月29日に柱を動かしたもの。前の所を覚えたままにして、あとで植える木や花の並び
+    （空いた所を並べて、決まった種で混ぜる）が前と同じになるようにする。新しい所は、前の形で木も花もない所）"""
     for y in (1, 2, 3):
         t.put(x, y, z, log("spruce", "y", stripped=True))
     t.put(x, 4, z, slab("dark_oak", "bottom"))
@@ -1133,7 +1136,7 @@ def signpost(t, x, z, lines_by_face):
         dx, dz = FACE[face]
         t.put(x + dx, 2 if face in ("north", "south") else 3, z + dz, block("spruce_wall_sign", facing=face, waterlogged=False),
               sign_nbt(lines))
-    t.used.add((x, z))
+    t.used.add(used_at or (x, z))
 
 
 def signposts(t):
@@ -1141,13 +1144,15 @@ def signposts(t):
     east = ["→ 工房通り", "→ 武器・防具工房", "→ 東門", ""]
     south = ["↓ 商店街", "↓ フリーマーケット", "↓ カジノ・南門", ""]
     west = ["← 結びの教会", "← 釣り堀", "← 記憶の庭", ""]
-    # 中央広場の4つの入口（道の右手）
-    signpost(t, 7, -21, {"south": north, "west": ["中央広場", "大結晶", "", ""]})
-    signpost(t, 21, 7, {"west": east, "north": ["中央広場", "大結晶", "", ""]})
-    signpost(t, -7, 21, {"north": south, "east": ["中央広場", "大結晶", "", ""]})
-    signpost(t, -21, -7, {"east": west, "south": ["中央広場", "大結晶", "", ""]})
-    # 門の内側
-    signpost(t, -8, -104, {"south": ["↓ 中央広場", "↓ 冒険者ギルド", "", ""], "east": ["↑ 北門", "塔前広場・塔の門", "", ""]})
+    # 中央広場の4つの入口（道の右手）。11月29日のご指示「壁のブロックに埋まっているもの」：前は入口の石英の柱（入口の角）の
+    # すぐうしろに立っていて、広場へ向けた看板が柱との間にはさまり、字が見えなかった。柱から2マス、道から離して立てる
+    signpost(t, 9, -21, {"south": north, "west": ["中央広場", "大結晶", "", ""]}, used_at=(7, -21))
+    signpost(t, 21, 9, {"west": east, "north": ["中央広場", "大結晶", "", ""]}, used_at=(21, 7))
+    signpost(t, -9, 21, {"north": south, "east": ["中央広場", "大結晶", "", ""]}, used_at=(-7, 21))
+    signpost(t, -21, -9, {"east": west, "south": ["中央広場", "大結晶", "", ""]}, used_at=(-21, -7))
+    # 門の内側。11月29日：北門の内側の「↓ 中央広場」は、南の家の壁を向いて（1マス先が壁）、門から来る人には裏しか見えなかった。
+    # 門の側（北）へ向ける（矢印は地図の向き：↓ が南）
+    signpost(t, -8, -104, {"north": ["↓ 中央広場", "↓ 冒険者ギルド", "", ""], "east": ["↑ 北門", "塔前広場・塔の門", "", ""]})
     signpost(t, 104, -7, {"west": ["← 中央広場", "← 工房通り", "", ""], "north": ["東門", "街の外へ", "", ""]})
     signpost(t, -7, 104, {"north": ["↑ 中央広場", "↑ 商店街", "", ""], "east": ["南門", "街の外へ", "", ""]})
 

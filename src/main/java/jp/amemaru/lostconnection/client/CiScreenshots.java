@@ -1513,6 +1513,19 @@ public final class CiScreenshots {
             {"snap", null, "30", "phase8_f4_boss_echo"},
             {"p8_bossfx", null, "0", "f4"},
             {"cmd", null, "130", "amemaru admin debug vitals @a 100 100"},
+            // 11月29日のご指示「音の順番がやっぱりできない」：選律の歌を、遊ぶ人と同じに体を動かして踏む。光った床を見て覚え、
+            // eager は光ったらすぐ向かう（歌の途中から踏み始める）、after は聞き終えてから。どちらも無防備になる（ログ：song walk）
+            {"cmd", null, "5", "amemaru admin debug guard @p on"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f4:264.5,25,80.5} 180 10"},
+            {"cmd", null, "0", "amemaru admin boss skill 4 song"},
+            {"p8_song", null, "0", "eager"},
+            {"await_song", null, "0", "p8r_song_eager"},
+            {"cmd", null, "20", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f4:264.5,25,80.5} 180 10"},
+            {"cmd", null, "0", "amemaru admin boss skill 4 song"},
+            {"p8_song", null, "0", "after"},
+            {"await_song", null, "0", "p8r_song_after"},
+            {"cmd", null, "5", "amemaru admin debug guard @p off"},
             {"cmd", null, "40", "kill @e[type=amemaru:cantare]"},
             {"snap_keep", null, "30", "phase8_f4_boss_defeated"},
             {"snap_keep", null, "120", "phase8_f4_boss_title"},
@@ -3665,7 +3678,7 @@ public final class CiScreenshots {
             // 待つ：まだなら同じ行をもう一度（5 tick ごと。長く待っても来なければ、あきらめて次へ）。
             // await_mark は、予兆の形（行の3つ目の数）が出たらすぐ撮る（毎 tick 見る。短い予兆を逃さない。11月22日）
             boolean mark = "await_mark".equals(shot[0]) || "await_ground".equals(shot[0]) || "await_intro".equals(shot[0])
-                    || "await_banner".equals(shot[0]);
+                    || "await_banner".equals(shot[0]) || "await_song".equals(shot[0]);
             if (first) {
                 if (!awaitReady(minecraft, shot) && awaitTicks < awaitLimit(shot[0])) {
                     int step = mark ? 1 : 5;
@@ -3738,6 +3751,8 @@ public final class CiScreenshots {
             case "await_dialogue" -> 20 * 40;
             case "await_telegraph" -> 20 * 25;
             case "await_idle" -> 20 * 40;
+            // 11月29日：歩いて音の床を踏む（歌を聞いて、4つの床を歩いて回る）
+            case "await_song" -> 20 * 60;
             default -> 20 * 20;
         };
     }
@@ -3756,6 +3771,8 @@ public final class CiScreenshots {
             // 11月25日：ボス戦のはじまりの名前・段階の字が、すっかり出ている
             case "await_intro" -> BossFx.introShowing();
             case "await_banner" -> BossFx.bannerShowing();
+            // 11月29日：歩いて音の床を踏み終えた（毎 tick 歩かせる）
+            case "await_song" -> CiPhase8.songWalkTick(minecraft);
             // オープニングの準備待ち（場面が始まる前の真っ暗な間）
             case "await_pending" -> ClientStory.openingPending() && !ScenePlayer.isActive();
             // 場面の字幕が出ている

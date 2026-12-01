@@ -29,6 +29,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -66,10 +67,11 @@ public final class TempleService {
     public static final int ANSWER_TICKS = 20 * 20;
     /**
      * 床に乗ってから、踏んだと数えるまで（tick）。11月25日のご指示「音の通りに床を踏んでも失敗になる」：祈りの間の床は一列に
-     * 並んでいて、離れた床へ歩くと間の床を通り、そこで「違う床」になっていた。歩いて通り過ぎる間（1マスでおよそ5 tick）は
-     * 数えず、乗って止まったら数える（音が鳴ったら数えた合図）。
+     * 並んでいて、離れた床へ歩くと間の床を通り、そこで「違う床」になっていた。歩いて通り過ぎる間は数えず、乗って止まったら数える
+     * （音が鳴ったら数えた合図）。11月29日：足の真ん中でなく、体が乗っている床を見るようにしたので（{@link #plateUnder}）、歩いて
+     * まっすぐ通り過ぎる間（体の幅を足して1.6マス。歩いておよそ7 tick）より長くした。
      */
-    public static final int DWELL_TICKS = 6;
+    public static final int DWELL_TICKS = 8;
 
     /** 鳴らしている・答えを待っている順番（「階:組」）。 */
     private static final Map<String, Performance> SONGS = new HashMap<>();
@@ -87,8 +89,13 @@ public final class TempleService {
     private static final class Performance {
         final int[] notes;
         long startedAt;
+        /** そろった音の数（{@link SongAnswer}）。 */
         int answered;
         long deadline;
+        /** 鳴らし始めてから踏んだ床（番号。歌の長さの分だけ）。11月29日 */
+        final List<Integer> steps = new ArrayList<>();
+        /** 時間切れを知らせた。 */
+        boolean timeoutTold;
 
         Performance(int[] notes, long now) {
             this.notes = notes;
@@ -146,6 +153,15 @@ public final class TempleService {
 
         public boolean sung(int floor, String song) {
             return songs.contains(floor + ":" + song);
+        }
+
+        /** 歌がそろったことを忘れる（自動テスト用。11月29日）。 */
+        public boolean unsing(int floor, String song) {
+            boolean removed = songs.remove(floor + ":" + song);
+            if (removed) {
+                setDirty();
+            }
+            return removed;
         }
 
         public boolean sing(int floor, String song) {
@@ -407,6 +423,8 @@ public final class TempleService {
             perf.startedAt = now;
         }
         perf.answered = 0;
+        perf.steps.clear();
+        perf.timeoutTold = false;
         perf.deadline = now + (long) song.length() * NOTE_TICKS + ANSWER_TICKS;
         level.playSound(null, pos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 1.2F, 1.6F);
         player.displayClientMessage(Component.translatable("message.amemaru.song.listen", song.length()).withStyle(ChatFormatting.AQUA), true);
@@ -433,9 +451,12 @@ public final class TempleService {
                 ? standing.plate() : null;
     }
 
-    /** 答えを受け付けはじめる時（最後の音が鳴り始めた時。11月25日：前は鳴り終えて少したってからで、すぐ踏むと数えなかった）。 */
-    private static long answerFrom(Performance perf) {
-        return perf.startedAt + (long) Math.max(0, perf.notes.length - 1) * NOTE_TICKS;
+    /** 自動テスト用：歌がそろったことを忘れて、扉を閉じる（鳴らしている歌も止める。11月29日）。 */
+    public static void forgetSong(ServerLevel level, FloorDef def, FloorFeatures.Song song) {
+        if (Data.get(level.getServer()).unsing(def.number(), song.id()) && song.door() != null) {
+            door(level, def, song.door(), false);
+        }
+        SONGS.remove(def.number() + ":" + song.id());
     }
 
     /** 自動テスト用：今の答えの進み（いくつ正しく踏んだか。鳴らしていなければ -1）。 */
@@ -450,9 +471,48 @@ public final class TempleService {
         return perf == null ? new int[0] : perf.notes.clone();
     }
 
-    /** その人が、その音の床の上に立っているか（足の真ん中のマスがその床で、足が床の上から半ブロックまで。観戦中の人は数えない）。 */
+    /** その人が、その音の床の上に立っているか（{@link #plateUnder}）。 */
     public static boolean standingOn(ServerPlayer player, BlockPos plate) {
-        return !player.isSpectator() && player.blockPosition().equals(plate) && player.getY() <= plate.getY() + 0.5;
+        return plate.equals(plateUnder(player));
+    }
+
+    /**
+     * その人が乗っている音の床（なければ null。観戦中の人は数えない）。11月29日のご指示「音の順番がやっぱりできない」：前は足の
+     * 真ん中のマスだけを見ていたので、床のはしに乗って止まると（体は床の上に乗って、2ピクセル高くなっているのに）踏んだことに
+     * ならなかった。今は、足が床の高さ（床の上から半ブロックまで）にあって、体の幅（0.6）が重なっている床のうち、いちばん広く
+     * 重なっている床（同じなら足の真ん中の床）を見る。床がとなり合っていても、どちらか1枚だけ。
+     */
+    @Nullable
+    public static BlockPos plateUnder(ServerPlayer player) {
+        if (player.isSpectator()) {
+            return null;
+        }
+        double feet = player.getY();
+        int y = net.minecraft.util.Mth.floor(feet + 1.0E-4);
+        if (feet - y > 0.5) {
+            return null;
+        }
+        AABB box = player.getBoundingBox();
+        Level level = player.level();
+        BlockPos center = player.blockPosition();
+        BlockPos best = null;
+        double bestArea = 0.0;
+        for (int x = net.minecraft.util.Mth.floor(box.minX); x <= net.minecraft.util.Mth.floor(box.maxX - 1.0E-7); x++) {
+            for (int z = net.minecraft.util.Mth.floor(box.minZ); z <= net.minecraft.util.Mth.floor(box.maxZ - 1.0E-7); z++) {
+                BlockPos pos = new BlockPos(x, y, z);
+                if (!(level.getBlockState(pos).getBlock() instanceof TempleBlocks.SoundPlate)) {
+                    continue;
+                }
+                double area = (Math.min(box.maxX, x + 1.0) - Math.max(box.minX, x)) * (Math.min(box.maxZ, z + 1.0) - Math.max(box.minZ, z));
+                boolean better = area > bestArea + 1.0E-6 || (Math.abs(area - bestArea) <= 1.0E-6 && pos.getX() == center.getX()
+                        && pos.getZ() == center.getZ());
+                if (area > 1.0E-6 && better) {
+                    best = pos;
+                    bestArea = area;
+                }
+            }
+        }
+        return best;
     }
 
     /** 自動テスト用：その人が今乗っている音の床（なければ null）。 */
@@ -511,48 +571,56 @@ public final class TempleService {
     }
 
     /**
-     * 踏んだ床で答える。{@code lenient} は、鳴り終える前から乗っていた人を、鳴り終えたときに数えるとき
-     * （次の音の床なら数え、違えば外れにしない）。
+     * 踏んだ床で答える（{@link SongAnswer}。11月29日：鳴らし始めてから時間切れまで、いつ踏んでも数える）。{@code credit} は、
+     * 1音目が鳴ったときにもうその床に乗っていた人を数えるとき（床の音は歌が鳴らしたので、もう鳴らさない）。
      */
-    private static void answer(ServerPlayer player, ServerLevel level, FloorDef def, FloorFeatures.Song song, int index, boolean lenient) {
+    private static void answer(ServerPlayer player, ServerLevel level, FloorDef def, FloorFeatures.Song song, int index, boolean credit) {
         BlockPos plate = def.world(song.plates().get(index));
-        playNote(level, plate, index);
+        if (!credit) {
+            playNote(level, plate, index);
+        }
         if (Data.get(player.server).sung(def.number(), song.id())) {
             return;
         }
         String key = def.number() + ":" + song.id();
         Performance perf = SONGS.get(key);
         long now = level.getGameTime();
-        if (perf == null || now > perf.deadline || now < answerFrom(perf)) {
-            return; // まだ鳴らしていない・鳴らしている途中・時間切れ：ただ鳴るだけ
+        if (perf == null || now < perf.startedAt) {
+            return; // 鈴を鳴らしていない：ただ鳴るだけ
         }
-        if (perf.notes[perf.answered] == index) {
-            perf.answered++;
-            if (perf.answered >= perf.notes.length) {
-                SONGS.remove(key);
-                Data.get(player.server).sing(def.number(), song.id());
-                if (song.door() != null) {
-                    door(level, def, song.door(), true);
-                }
-                level.playSound(null, plate, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 1.0F, 1.2F);
-                for (ServerPlayer p : playersOn(level, def)) {
-                    if (p.blockPosition().distSqr(plate) < 40 * 40) {
-                        p.displayClientMessage(Component.translatable("message.amemaru.song.done", song.name())
-                                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
-                    }
-                }
-            } else {
-                player.displayClientMessage(Component.translatable("message.amemaru.song.progress", perf.answered, perf.notes.length)
-                        .withStyle(ChatFormatting.AQUA), true);
+        if (now > perf.deadline) {
+            if (!perf.timeoutTold) {
+                perf.timeoutTold = true;
+                player.displayClientMessage(Component.translatable("message.amemaru.song.timeout").withStyle(ChatFormatting.GRAY), true);
             }
             return;
         }
-        if (lenient) {
-            return; // 鳴り終える前から乗っていた床が、次の音でなかった：数えないだけ（外れにしない）
+        perf.answered = SongAnswer.push(perf.notes, perf.steps, index);
+        if (perf.answered >= perf.notes.length) {
+            SONGS.remove(key);
+            Data.get(player.server).sing(def.number(), song.id());
+            if (song.door() != null) {
+                door(level, def, song.door(), true);
+            }
+            level.playSound(null, plate, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 1.0F, 1.2F);
+            for (ServerPlayer p : playersOn(level, def)) {
+                if (p.blockPosition().distSqr(plate) < 40 * 40) {
+                    p.displayClientMessage(Component.translatable("message.amemaru.song.done", song.name())
+                            .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
+                }
+            }
+            return;
         }
-        // 外れ：はじめから（もう一度鈴を鳴らす）
-        perf.answered = 0;
-        perf.deadline = now;
+        if (perf.answered > 0) {
+            player.displayClientMessage(Component.translatable("message.amemaru.song.progress", perf.answered, perf.notes.length)
+                    .withStyle(ChatFormatting.AQUA), true);
+            return;
+        }
+        // そろった音がない（違う床）。鳴っている間は何も言わない（歌に合わせて歩いている途中かもしれない）。鳴り終えたあとは、
+        // 外れの音を鳴らして、1音目から踏み直すように知らせる（11月29日：前は、鈴をもう一度鳴らすまで答えられなかった）
+        if (credit || now < perf.startedAt + (long) perf.notes.length * NOTE_TICKS) {
+            return;
+        }
         level.playSound(null, plate, SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), SoundSource.BLOCKS, 1.6F, 0.6F);
         level.sendParticles(ParticleTypes.SMOKE, plate.getX() + 0.5, plate.getY() + 0.5, plate.getZ() + 0.5, 12, 0.4, 0.2, 0.4, 0.02);
         for (ServerPlayer p : playersOn(level, def)) {
@@ -647,6 +715,7 @@ public final class TempleService {
 
     /** 鳴らしている順番：1音ずつ床を光らせて鳴らす。 */
     private static void tickSongs(ServerLevel level, long now) {
+        List<Runnable> credits = new ArrayList<>();
         SONGS.entrySet().removeIf(entry -> {
             String[] parts = entry.getKey().split(":");
             FloorDef def = FloorDefs.byNumber(Integer.parseInt(parts[0]));
@@ -658,17 +727,22 @@ public final class TempleService {
             long t = now - perf.startedAt;
             if (t >= 0 && t % NOTE_TICKS == 0 && t / NOTE_TICKS < perf.notes.length) {
                 int note = perf.notes[(int) (t / NOTE_TICKS)];
-                playNote(level, def.world(song.plates().get(note)), note);
-            }
-            if (t == (long) perf.notes.length * NOTE_TICKS && perf.answered == 0) {
-                // 鳴り終えた：鳴っている間から床に乗って待っていた人を、乗っている床で数える（11月25日）
-                for (Standing standing : new ArrayList<>(LAST_STEP.values())) {
-                    if (!standing.counted() || standing.player().level() != level || !standingOn(standing.player(), standing.plate())) {
-                        continue;
+                BlockPos plate = def.world(song.plates().get(note));
+                playNote(level, plate, note);
+                if (t == 0) {
+                    // 1音目が鳴ったとき、もうその床に乗っていた人は、1音目を踏んだことにする（降りて乗り直さなくてよい。11月29日。
+                    // ほかの床は、鳴り始めてから乗ったときに、いつでも数える：SongAnswer）。階にいる人のほか、床に乗った印のある人も
+                    // 見る（仮の人（自動テストの FakePlayer）は level.players() にいない）
+                    List<ServerPlayer> here = new ArrayList<>(playersOn(level, def));
+                    for (Standing standing : LAST_STEP.values()) {
+                        if (standing.player().level() == level && !here.contains(standing.player())) {
+                            here.add(standing.player());
+                        }
                     }
-                    for (int i = 0; i < song.plates().size(); i++) {
-                        if (def.world(song.plates().get(i)).equals(standing.plate())) {
-                            answer(standing.player(), level, def, song, i, true);
+                    for (ServerPlayer player : here) {
+                        if (standingOn(player, plate)) {
+                            credits.add(() -> answer(player, level, def, song, note, true));
+                            break;
                         }
                     }
                 }
@@ -680,6 +754,7 @@ public final class TempleService {
             }
             return false;
         });
+        credits.forEach(Runnable::run);
     }
 
     /**

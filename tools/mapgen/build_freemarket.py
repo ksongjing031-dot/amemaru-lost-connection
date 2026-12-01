@@ -136,9 +136,11 @@ def hanging_sign(p, u, v, y, rotation, front, back=None, wood="spruce"):
 
 
 def pole_sign(p, u, v, rotation, lines, wood="spruce"):
-    """柵の柱（1段）の上に立てた看板（屋根のない露店の札）"""
+    """柵の柱（1段）の上に立てた看板（屋根のない露店の札）。表は客の立つ側（通路）へ向け、裏にも同じ字を書く
+    （11月29日のご指示「看板が建物側を向いていて見づらいもの…来る道の方向に文字を見せる」：露店は背中合わせに並び、
+    北の塀の外の道や、うしろの通路から来ると札の裏しか見えなかった。両面にして、どちらから来ても読めるようにした）"""
     p.put(u, v, 1, fence(wood))
-    p.put(u, v, 2, block(wood + "_sign", rotation=rotation, waterlogged=False), sign_nbt(lines))
+    p.put(u, v, 2, block(wood + "_sign", rotation=rotation, waterlogged=False), sign_nbt(lines, lines))
 
 
 ROT = {"south": 0, "west": 4, "north": 8, "east": 12}    # 立てた看板・吊り看板の rotation（表が向く方）

@@ -72,7 +72,7 @@ import java.util.UUID;
  *       中継の灯5つ・名のある魔物3体・白い流れ（物語の場所）・水路管理局の掲示（古代記録と同じ名前）・ボスの部屋</li>
  *   <li>水門：ハンドルを1つ回しただけでは開かない。2つを決まった秒数のうちに回すと開く。3組とも開き、名のある魔物を3体とも
  *       倒すと封印が開く。日が変わると閉じる。保存して読み直しても同じ</li>
- *   <li>敵の守り：掃除機兵は前から半分・ナマズは水の中で半分・番人は水の鎧で1/5、炉心がむき出しで2倍</li>
+ *   <li>敵の守り：掃除機兵は前から半分・ナマズは水の中で半分・番人は水の鎧で0.5倍、炉心がむき出しで1倍（11月29日：前は 1/5 と 2倍）</li>
  *   <li>澱みスライムは倒すと2匹に分かれる。ネズミの親分はHPが減ると子分を呼ぶ</li>
  *   <li>エルネスト：3階の記録を持って街へ戻ると来る</li>
  * </ul>
@@ -211,14 +211,14 @@ public final class WaterwayGameTests {
         check(helper, Math.abs(bot.damageTakenMultiplier(front) - 0.5) < 1.0E-6, "掃除機兵の正面の装甲が効いていません：" + bot.damageTakenMultiplier(front));
         check(helper, Math.abs(bot.damageTakenMultiplier(back) - 1.0) < 1.0E-6, "掃除機兵の背中まで硬くなっています");
         bot.discard();
-        // 番人：水の鎧（1/5）・むき出しの炉心（2倍）。水の外套は、水が引くと隠れる
+        // 番人：水の鎧（0.5倍）・むき出しの炉心（1倍。11月29日のご指示「0.5倍から1倍に」）。水の外套は、水が引くと隠れる
         Hydram hydram = ModEntities.HYDRAM.get().create(level);
         check(helper, hydram != null, "大水門の番人を作れません");
-        check(helper, Math.abs(hydram.damageTakenMultiplier(null) - 0.2) < 1.0E-6 && Boolean.TRUE.equals(hydram.boneToggles().get("mantle")),
-                "水が満ちている番人の守りが 1/5 ではないか、水の外套が見えていません");
+        check(helper, Math.abs(hydram.damageTakenMultiplier(null) - 0.5) < 1.0E-6 && Boolean.TRUE.equals(hydram.boneToggles().get("mantle")),
+                "水が満ちている番人の守りが 0.5倍ではないか、水の外套が見えていません：" + hydram.damageTakenMultiplier(null));
         hydram.testDrained(true);
-        check(helper, Math.abs(hydram.damageTakenMultiplier(null) - 2.0) < 1.0E-6 && Boolean.FALSE.equals(hydram.boneToggles().get("mantle")),
-                "炉心がむき出しなのに、2倍にならないか、水の外套が残っています");
+        check(helper, Math.abs(hydram.damageTakenMultiplier(null) - 1.0) < 1.0E-6 && Boolean.FALSE.equals(hydram.boneToggles().get("mantle")),
+                "炉心がむき出しなのに、1倍にならないか、水の外套が残っています：" + hydram.damageTakenMultiplier(null));
         hydram.discard();
         // ナマズ：水の中では半分。陸ではそのまま
         helper.setBlock(new BlockPos(1, 1, 1), Blocks.WATER.defaultBlockState());
