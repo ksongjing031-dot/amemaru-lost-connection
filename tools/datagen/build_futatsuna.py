@@ -164,8 +164,9 @@ def dialogues():
         ("nodes", OrderedDict([
             ("s1", OrderedDict([("expression", "grin"), ("text", "おう、{player}。……剣は、打ち上がったぜ"), ("next", "s2")])),
             ("s2", OrderedDict([("text", "{futatsuna_smith}と、二人打ちでな。あいつの線を、もう一度なぞれた"), ("next", "s3")])),
-            ("s3", OrderedDict([("text", "黒鉄と銀、二色の鋼を編んで、オレとエミルの名前を刻んだ。……二人打ちの剣は、誰かに贈るもんだ。"
-                                         "贈られたやつの手に合わせて、形を変える"), ("next", "s4")])),
+            # 12月1日：1吹き出しは60字まで（CI で、66字が長すぎると言われた）。2つに分けた
+            ("s3", OrderedDict([("text", "黒鉄と銀、二色の鋼を編んで、オレとエミルの名前を刻んだ"), ("next", "s3b")])),
+            ("s3b", OrderedDict([("text", "……二人打ちの剣は、誰かに贈るもんだ。贈られたやつの手に合わせて、形を変える"), ("next", "s4")])),
             ("s4", OrderedDict([("text", "相棒なんか持たなきゃ、と思った夜もあった。……だが、また誰かと打てた。鉄は嘘をつかねぇ")])),
         ])),
         ("end_actions", [flags(DONE, SWORD_SEEN)]),
