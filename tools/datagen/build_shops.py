@@ -187,6 +187,9 @@ FIXED = {
     "amemaru:recorder_glasses": 13000,
     # 12月1日：14階のボスのレア「同期の弓」（3%。1回16分 → 533分 × 33）【補完】
     "amemaru:sync_bow": 17600,
+    # 12月1日：14階の名のある魔物のレアのお守り（5%）【補完】。名札は14階の封印盤だけに効く新しい効き目
+    "amemaru:same_date_tag": 5400,
+    "amemaru:lacuna_core_charm": 5200,
 }
 # 表にない物：レアリティごとの基準額（×（1＋0.035×装備レベル）はゲームの中で計算する。11月24日にレベルの上限を上げたため 0.08 から）【補完】
 RARITY_BASE = {"common": 30, "uncommon": 100, "rare": 400, "epic": 1600, "legendary": 6000, "unique": 20000}

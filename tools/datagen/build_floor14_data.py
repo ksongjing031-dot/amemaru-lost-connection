@@ -125,6 +125,8 @@ ENEMIES["synced_duet"] = enemy(
     OrderedDict([("squad", 2), ("pair_spawn", 1), ("even_window", 6.0), ("even_ratio", 0.35), ("even_heal", 0.06), ("even_min", 0.015),
                  ("sing_seconds", 3.0), ("sing_break", 0.02), ("scale", 1.5)]),
     "unison", [{"item": "amemaru:chorus_core_shard", "chance": 35.0}, {"item": "amemaru:sync_thread", "chance": 60.0},
+               # 12月1日：14階のレアのお守り「同じ日付の名札」（5%。tools/datagen/build_floor_accessories.py）
+               {"item": "amemaru:same_date_tag", "chance": 5.0},
                {"item": "amemaru:crystal_fruit_azure", "chance": 6.0}], model="amemaru:unison")
 ENEMIES["alarm_drone"] = enemy(
     "警報ドローン（14階の雑魚。Phase 0-A 9章の14階「警報ドローン（鳴ると敵が増える）」。enemy/lab/AlarmDrone.java）。宙に浮いて光の針"
@@ -174,6 +176,8 @@ ENEMIES["lacuna_mother"] = enemy(
     OrderedDict([("contact", 1.8), ("disorder_seconds", 10.0), ("sever_chance", 0.4), ("sever_seconds", 5.0), ("birth_cap", 6),
                  ("scale", 2.2)]),
     "lacuna_mass", [{"item": "amemaru:chorus_core_shard", "chance": 40.0}, {"item": "amemaru:lacuna_dust", "chance": 60.0},
+                    # 12月1日：14階のレアのお守り「欠落の芯」（5%。tools/datagen/build_floor_accessories.py）
+                    {"item": "amemaru:lacuna_core_charm", "chance": 5.0},
                     {"item": "amemaru:crystal_fruit_white", "chance": 6.0}], model="amemaru:lacuna_mass", lost=True)
 
 
@@ -253,9 +257,10 @@ def e(item, weight, lo=1, hi=1, roll=False):
     return x
 
 
-# 14階のアクセサリーは、14階の装備のあとの組で作る（11〜13階と同じ順）。それまでは、13階のアクセサリーを奥の宝箱と道具箱に入れる
-F13_ACCESSORIES = ["amemaru:porcelain_battle_ring", "amemaru:porcelain_wisdom_ring", "amemaru:lens_necklace",
-                   "amemaru:signal_bracelet", "amemaru:index_card_charm", "amemaru:record_clasp"]
+# 14階のアクセサリー（12月1日。tools/datagen/build_floor_accessories.py）。選ぶ宝箱（道具箱）・奥の宝箱に入る（11〜13階と同じ。
+# できるまでは、13階のアクセサリーを入れていた）
+F14_ACCESSORIES = ["amemaru:halo_battle_ring", "amemaru:halo_wisdom_ring", "amemaru:subject_tag_necklace",
+                   "amemaru:sync_thread_bracelet", "amemaru:alarm_lamp_charm", "amemaru:seal_dial_clasp"]
 
 
 def chest_table():
@@ -285,7 +290,7 @@ def deep_table():
              "entries": [e("amemaru:subject_tag", 18, 2, 4), e("amemaru:bulkhead_plate", 14, 2, 4), e("amemaru:alarm_lens", 14, 2, 4),
                          e("amemaru:sync_coil", 12, 1, 3), e("amemaru:polishing_powder", 8, 1, 3), e("amemaru:echo_fragment", 6)]},
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "amemaru:chorus_core_shard"}]},
-            {"rolls": 1, "entries": [e(a, 3 if "ring" in a else 2, roll=True) for a in F13_ACCESSORIES],
+            {"rolls": 1, "entries": [e(a, 3 if "ring" in a else 2, roll=True) for a in F14_ACCESSORIES],
              "conditions": [{"condition": "minecraft:random_chance", "chance": 0.5}]},
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "amemaru:clear_echo"}],
              "conditions": [{"condition": "minecraft:random_chance", "chance": 0.35}]},
@@ -314,7 +319,7 @@ def choice_tools():
             {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 5},
              "entries": [e("amemaru:subject_tag", 20, 3, 5), e("amemaru:bulkhead_plate", 16, 3, 5), e("amemaru:alarm_lens", 14, 2, 4),
                          e("amemaru:sync_coil", 10, 1, 2), e("amemaru:echo_fragment", 8)]},
-            {"rolls": 1, "entries": [e(a, 3 if "ring" in a else 2, roll=True) for a in F13_ACCESSORIES],
+            {"rolls": 1, "entries": [e(a, 3 if "ring" in a else 2, roll=True) for a in F14_ACCESSORIES],
              "conditions": [{"condition": "minecraft:random_chance", "chance": 0.4}]},
         ],
     }
