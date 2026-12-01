@@ -197,7 +197,9 @@ public final class EquipmentGameTests {
         // （どちらも図鑑には載せない）で124
         // 12月1日（14階）：雑魚4種（隔離兵器・同期体ユニゾン・警報ドローン・欠落の塊）と名のある魔物2体（同期体の二重唱・欠落の母塊）、
         // ボス「同期体の集合コーラス」と、応援の隔離兵器・レンズを抱えた警報ドローン・コーラスの分かれた体（どれも図鑑には載せない）で134
-        check(helper, EnemyDefs.all().size() == 134, "敵の定義が134ではありません：" + EnemyDefs.all().keySet());
+        // 12月1日（15階）：雑魚3種（断絶の刃・無垢の歩哨・観測装置の暴走体）と名のある魔物2体（白鋏の処刑人形・主観測機）、ボス
+        // 「断絶の執行者」と、孤立の檻・星図を抱えた観測装置（どちらも図鑑には載せない）で142
+        check(helper, EnemyDefs.all().size() == 142, "敵の定義が142ではありません：" + EnemyDefs.all().keySet());
         EnemyDef alpha = EnemyDefs.get(AmemaruMod.id("tsunomofu_alpha"));
         check(helper, alpha != null && AmemaruMod.id("tsunomofu").equals(alpha.entity()) && alpha.behavior().getOrDefault("scale", 1.0) > 1.0,
                 "群れの長が、ツノモフの見た目を借りる大きな個体になっていません");

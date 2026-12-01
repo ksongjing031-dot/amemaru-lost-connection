@@ -169,6 +169,12 @@ public final class FloorRealPlayGameTests {
         run(helper, 14);
     }
 
+    // 12月1日：15階「召喚装置の中枢」（結び門：帳をくぐって断ち切られ、門の結びの台のそばで結び直すと、結び目がともって門が開く）
+    @GameTest(template = EMPTY, batch = "floor_real_15", timeoutTicks = REAL_TICKS_LARGE)
+    public static void floor15RealPlay(GameTestHelper helper) {
+        run(helper, 15);
+    }
+
     /**
      * 11階から先の広い階を通しで遊ぶテストの時間（tick）。12月1日：14階が 6000 tick で時間切れ（防衛のできごとを始めたところで
      * 「Waiting」）になったので、11階から先は倍にした（時間内に終われば、長くはかからない）。
@@ -240,6 +246,8 @@ public final class FloorRealPlayGameTests {
                         jp.amemaru.lostconnection.tower.archive.ArchiveService.reconcile(tower, def);
                     } else if (floor == 14) {
                         jp.amemaru.lostconnection.tower.lab.BulkheadService.reconcile(tower, def);
+                    } else if (floor == 15) {
+                        jp.amemaru.lostconnection.tower.nexus.NexusService.reconcile(tower, def);
                     }
                     List<String> problems = structure(tower, def);
                     check(helper, problems.isEmpty(), floor + "階の仕掛けのブロックがおかしい（" + problems.size() + "）："
@@ -284,6 +292,7 @@ public final class FloorRealPlayGameTests {
             case 12 -> forge(helper, seq, tower, def, player);
             case 13 -> archive(helper, seq, tower, def, player);
             case 14 -> lab(helper, seq, tower, def, player);
+            case 15 -> nexus(helper, seq, tower, def, player);
             default -> {
             }
         }
@@ -360,7 +369,11 @@ public final class FloorRealPlayGameTests {
                     : relicBlock instanceof jp.amemaru.lostconnection.tower.throne.ThroneBlocks.NullRelay
                     ? jp.amemaru.lostconnection.tower.throne.ThroneBlocks.NullRelay.class
                     : relicBlock instanceof jp.amemaru.lostconnection.tower.lab.LabBlocks.RecordConsole
-                    ? jp.amemaru.lostconnection.tower.lab.LabBlocks.RecordConsole.class : TempleBlocks.KnightRelic.class;
+                    ? jp.amemaru.lostconnection.tower.lab.LabBlocks.RecordConsole.class
+                    : relicBlock instanceof jp.amemaru.lostconnection.tower.nexus.NexusBlocks.SummonPedestal
+                    ? jp.amemaru.lostconnection.tower.nexus.NexusBlocks.SummonPedestal.class
+                    : relicBlock instanceof jp.amemaru.lostconnection.tower.nexus.NexusBlocks.ObservationPlate
+                    ? jp.amemaru.lostconnection.tower.nexus.NexusBlocks.ObservationPlate.class : TempleBlocks.KnightRelic.class;
             thing(out, tower, def, relic.pos(), type, -1, relic.id(), "遺品 " + relic.id());
         }
         // 6階：熱の炉（右クリックで結晶をもらう）・記憶の氷像（どの記憶か）・オルドの結晶の台（乗れる）
@@ -583,6 +596,33 @@ public final class FloorRealPlayGameTests {
             List<BlockPos> rite = fx.bossMarks("consoles");
             for (int i = 0; i < rite.size(); i++) {
                 thing(out, tower, def, rite.get(i), jp.amemaru.lostconnection.tower.lab.LabBlocks.Console.class, i, "rite", "実験場の封印盤#" + i);
+            }
+        }
+        // 15階：結びの台（組は門のID・番号は台の順）。門と、観測所の白い岩壁と扉は閉じている。石板のくぼみ（組 recess）は暗い
+        if (fx.nexus() != null) {
+            for (FloorFeatures.KnotGate gate : fx.nexus().gates()) {
+                for (int i = 0; i < gate.pedestals().size(); i++) {
+                    thing(out, tower, def, gate.pedestals().get(i), jp.amemaru.lostconnection.tower.nexus.NexusBlocks.KnotPedestal.class, i,
+                            gate.id(), gate.name() + "の結びの台#" + i);
+                }
+                if (tower.getBlockState(def.world(gate.door().min())).isAir()) {
+                    out.add(gate.name() + "が、はじめから開いている " + local(gate.door().min()));
+                }
+            }
+            FloorFeatures.Observatory obs = fx.nexus().observatory();
+            if (obs != null) {
+                if (tower.getBlockState(def.world(obs.reveal().min())).isAir()) {
+                    out.add("観測所の白い岩壁が、はじめから崩れている " + local(obs.reveal().min()));
+                }
+                if (tower.getBlockState(def.world(obs.door().min())).isAir()) {
+                    out.add("観測所の扉が、はじめから開いている " + local(obs.door().min()));
+                }
+                thing(out, tower, def, obs.recess(), jp.amemaru.lostconnection.tower.nexus.NexusBlocks.Recess.class, 0, "recess", "石板のくぼみ");
+                BlockState recess = tower.getBlockState(def.world(obs.recess()));
+                if (recess.hasProperty(jp.amemaru.lostconnection.tower.nexus.NexusBlocks.MODE)
+                        && recess.getValue(jp.amemaru.lostconnection.tower.nexus.NexusBlocks.MODE) != jp.amemaru.lostconnection.tower.nexus.NexusBlocks.SEALED) {
+                    out.add("石板のくぼみが、はじめから光っている " + local(obs.recess()));
+                }
             }
         }
         // 8階：歌の碑と鐘（組・番号）。開く所は閉じていて、浮かぶ所はまだない。湖心の鳴り石（組 arena）
@@ -1471,6 +1511,87 @@ public final class FloorRealPlayGameTests {
         });
     }
 
+    /**
+     * 15階：結び門。結びの台を右クリックすると、門のようすが出る。帳をくぐると断ち切られる（仮の人は階の人の一覧にいないので、帳の処理を
+     * 呼ぶ）。断ち切られたまま、門の結びの台のそばでしゃがみ続けると（ひとりの結び直し）、結び目がともって門が開く。3つの門が開くと、封印の
+     * 条件（knots）がそろう。異界観測所：執行者を倒すまでは、白い岩壁の奥。倒すと岩壁が崩れ、くぼみが光る。石板がはまるまで、召喚記録は
+     * 読めない。はまると扉が開き、召喚記録の台座で記録を受け取ると、サーバー全体の物語フラグ（召喚の真相）が立つ。
+     */
+    private static void nexus(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def, FakePlayer player) {
+        int n = def.number();
+        MinecraftServer server = tower.getServer();
+        FloorFeatures.Nexus nexus = def.features().nexus();
+        PlayerData data = PlayerDataCapability.get(player).orElseThrow(() -> new GameTestAssertException("プレイヤーデータが付いていません"));
+        seq.thenExecute(() -> {
+            check(helper, nexus != null && nexus.gates().size() == 3 && nexus.observatory() != null, n + "階の結び門・観測所がありません");
+            check(helper, !jp.amemaru.lostconnection.tower.nexus.NexusService.allOpen(server, def), n + "階：何もしていないのに、結び門が開いています");
+            for (FloorFeatures.KnotGate gate : nexus.gates()) {
+                BlockPos pedestal = def.world(gate.pedestals().get(0));
+                tower.getChunk(pedestal.getX() >> 4, pedestal.getZ() >> 4);
+                use(helper, tower, player, pedestal, gate.name() + "の結びの台");
+                // 帳をくぐる → ひとりの断ち切り
+                Vec3 veil = def.originVec().add(gate.veil().getCenter());
+                player.setPos(veil.x, def.originVec().y + gate.veil().minY + 1.0, veil.z);
+                jp.amemaru.lostconnection.tower.nexus.NexusService.passVeil(server, def, nexus, gate, player, List.of(player), tower.getGameTime());
+                check(helper, jp.amemaru.lostconnection.combat.CutService.isCut(player), gate.name() + "：帳をくぐっても、断ち切られません");
+                // 結びの台のそばで、しゃがんで結び直す
+                player.setPos(pedestal.getX() + 0.5, pedestal.getY(), pedestal.getZ() + 1.5);
+                player.setShiftKeyDown(true);
+                long now = tower.getGameTime();
+                for (int t = 0; t <= jp.amemaru.lostconnection.combat.CutService.SOLO_RETIE_TICKS + 2
+                        && jp.amemaru.lostconnection.combat.CutService.isCut(player); t++) {
+                    jp.amemaru.lostconnection.combat.CutService.tickRetie(player, List.of(player), now + t);
+                }
+                player.setShiftKeyDown(false);
+                check(helper, !jp.amemaru.lostconnection.combat.CutService.isCut(player), gate.name() + "：しゃがみ続けても、結び直せません");
+                check(helper, jp.amemaru.lostconnection.tower.nexus.NexusService.Data.get(server).isOpen(n, gate.id()),
+                        gate.name() + "：結びの台のそばで結び直しても、門が開きません");
+                BlockPos door = def.world(gate.door().min());
+                tower.getChunk(door.getX() >> 4, door.getZ() >> 4);
+                check(helper, tower.getBlockState(door).isAir(), gate.name() + "：門が開いたのに、扉が消えません");
+                BlockPos knot = def.world(gate.knots().get(0));
+                check(helper, tower.getBlockState(knot).is(net.minecraft.world.level.block.Blocks.SEA_LANTERN), gate.name() + "：門が開いても、結び目が光りません");
+            }
+            check(helper, jp.amemaru.lostconnection.tower.nexus.NexusService.allOpen(server, def), n + "階：3つの門を開けても、そろいません");
+        });
+        seq.thenExecute(() -> {
+            FloorFeatures.Observatory obs = nexus.observatory();
+            jp.amemaru.lostconnection.story.StoryState story = jp.amemaru.lostconnection.story.StoryState.get(server);
+            BlockPos recess = def.world(obs.recess());
+            BlockPos reveal = def.world(obs.reveal().min());
+            BlockPos door = def.world(obs.door().min());
+            tower.getChunk(recess.getX() >> 4, recess.getZ() >> 4);
+            FloorFeatures.Relic summoning = def.features().relic("summoning");
+            check(helper, summoning != null, n + "階：召喚記録の台座がありません");
+            // 扉が開く前は、召喚記録を読めない
+            use(helper, tower, player, def.world(summoning.pos()), "召喚記録の台座（扉の前）");
+            check(helper, !data.getStory().has(summoning.flag()), "召喚記録の台座：扉が開く前なのに、記録を受け取れました");
+            // 執行者を倒した：白い岩壁が崩れ、くぼみが光る
+            story.add(jp.amemaru.lostconnection.tower.nexus.NexusService.EXECUTOR_DOWN);
+            jp.amemaru.lostconnection.tower.nexus.NexusService.reconcile(tower, def);
+            check(helper, tower.getBlockState(reveal).isAir() && !tower.getBlockState(door).isAir(), n + "階：執行者を倒しても、白い岩壁が崩れないか、扉が開いています");
+            check(helper, tower.getBlockState(recess).getValue(jp.amemaru.lostconnection.tower.nexus.NexusBlocks.MODE)
+                    == jp.amemaru.lostconnection.tower.nexus.NexusBlocks.REVEALED, n + "階：執行者を倒しても、石板のくぼみが光りません");
+            use(helper, tower, player, recess, "石板のくぼみ");
+            check(helper, jp.amemaru.lostconnection.story.StoryEventManager.isPlaying(player), "石板のくぼみ：触れても、エルネストが駆けつける場面が始まりません");
+            // 石板がはまった（場面の終わりで立つ物語フラグ）：扉が開き、召喚記録を読める
+            story.add(jp.amemaru.lostconnection.tower.nexus.NexusService.OBSERVATORY_OPEN);
+            jp.amemaru.lostconnection.tower.nexus.NexusService.reconcile(tower, def);
+            check(helper, tower.getBlockState(door).isAir() && tower.getBlockState(recess).getValue(jp.amemaru.lostconnection.tower.nexus.NexusBlocks.MODE)
+                    == jp.amemaru.lostconnection.tower.nexus.NexusBlocks.FILLED, n + "階：石板がはまっても、扉が開かないか、くぼみに石板が見えません");
+            use(helper, tower, player, def.world(summoning.pos()), "召喚記録の台座");
+            check(helper, data.getStory().has(summoning.flag()) && story.has(jp.amemaru.lostconnection.tower.nexus.NexusService.SUMMON_TRUTH),
+                    "召喚記録の台座：記録を受け取れないか、召喚の真相の物語フラグが立ちません");
+            for (FloorFeatures.Relic relic : def.features().relics()) {
+                if (relic.id().startsWith("observation_")) {
+                    use(helper, tower, player, def.world(relic.pos()), "観測記録の板 " + relic.id());
+                    check(helper, data.getStory().has(relic.flag()), "観測記録の板 " + relic.id() + "：記録を受け取れません");
+                }
+            }
+            player.getInventory().clearContent();
+        });
+    }
+
     private static void throne(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def, FakePlayer player,
                                PlayerData data) {
         int n = def.number();
@@ -2207,6 +2328,22 @@ public final class FloorRealPlayGameTests {
             }
             case 13 -> jp.amemaru.lostconnection.tower.archive.ArchiveService.onDayChanged(server);
             case 14 -> jp.amemaru.lostconnection.tower.lab.BulkheadService.onDayChanged(server);
+            case 15 -> {
+                jp.amemaru.lostconnection.tower.nexus.NexusService.onDayChanged(server);
+                jp.amemaru.lostconnection.tower.nexus.NexusService.clearVeiled();
+                jp.amemaru.lostconnection.combat.CutService.uncut(player);
+                jp.amemaru.lostconnection.story.StoryState story = jp.amemaru.lostconnection.story.StoryState.get(server);
+                story.remove(jp.amemaru.lostconnection.tower.nexus.NexusService.EXECUTOR_DOWN);
+                story.remove(jp.amemaru.lostconnection.tower.nexus.NexusService.OBSERVATORY_OPEN);
+                story.remove(jp.amemaru.lostconnection.tower.nexus.NexusService.SUMMON_TRUTH);
+                for (FloorFeatures.Relic relic : def.features().relics()) {
+                    data.getStory().remove(relic.flag());
+                }
+                ServerLevel tower = FloorDefs.towerLevel(server);
+                if (tower != null) {
+                    jp.amemaru.lostconnection.tower.nexus.NexusService.reconcile(tower, def);
+                }
+            }
             default -> {
             }
         }

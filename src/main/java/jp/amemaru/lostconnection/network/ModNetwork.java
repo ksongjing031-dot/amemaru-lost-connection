@@ -481,6 +481,17 @@ public final class ModNetwork {
                 .decoder(jp.amemaru.lostconnection.network.s2c.LabS2C::decode)
                 .consumerMainThread(jp.amemaru.lostconnection.network.s2c.LabS2C::handle)
                 .add();
+        // 12月1日（15階）：断ち切られている人（パーティの欄から消す）と、結び門のようす
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.CutS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.CutS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.CutS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.CutS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.NexusS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.NexusS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.NexusS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.NexusS2C::handle)
+                .add();
     }
 
     /** 1人のプレイヤーに送る。 */

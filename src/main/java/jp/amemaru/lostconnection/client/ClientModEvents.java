@@ -128,6 +128,7 @@ public final class ClientModEvents {
         event.registerAboveAll("archive_records", ClientArchive.HUD);
         // 12月1日（14階）：4つの封印（封印盤ごとの構えの残り）
         event.registerAboveAll("lab_seals", ClientLab.HUD);
+        event.registerAboveAll("nexus_knots", ClientNexus.HUD);
     }
 
     @SubscribeEvent
@@ -245,6 +246,12 @@ public final class ClientModEvents {
         event.registerEntityRenderer(ModEntities.LACUNA_MASS.get(), context -> new AmemaruMobRenderer<>(context, "lacuna_mass", 0.6F, true));
         event.registerEntityRenderer(ModEntities.CHORUS.get(), context -> new AmemaruMobRenderer<>(context, "chorus", 2.2F, true));
         event.registerEntityRenderer(ModEntities.CHORUS_PART.get(), context -> new AmemaruMobRenderer<>(context, "chorus", 1.6F, true));
+        // 12月1日：15階「召喚装置の中枢」の敵とボス（孤立の檻も）
+        event.registerEntityRenderer(ModEntities.SEVERING_BLADE.get(), context -> new AmemaruMobRenderer<>(context, "severing_blade", 0.4F, true));
+        event.registerEntityRenderer(ModEntities.INNOCENT_SENTRY.get(), context -> new AmemaruMobRenderer<>(context, "innocent_sentry", 0.5F, true));
+        event.registerEntityRenderer(ModEntities.RUNAWAY_OBSERVER.get(), context -> new AmemaruMobRenderer<>(context, "runaway_observer", 0.4F, true));
+        event.registerEntityRenderer(ModEntities.EXECUTOR.get(), context -> new AmemaruMobRenderer<>(context, "executor", 2.2F, true));
+        event.registerEntityRenderer(ModEntities.EXECUTOR_CAGE.get(), context -> new AmemaruMobRenderer<>(context, "executor_cage", 0.8F, true));
         event.registerEntityRenderer(ModEntities.YODOMI_SLIME.get(), context -> new AmemaruMobRenderer<>(context, "yodomi_slime", 0.6F));
         event.registerEntityRenderer(ModEntities.SOUJIKIHEI.get(), context -> new AmemaruMobRenderer<>(context, "soujikihei", 0.7F));
         event.registerEntityRenderer(ModEntities.KIBA_NAMAZU.get(), context -> new AmemaruMobRenderer<>(context, "kiba_namazu", 0.6F));

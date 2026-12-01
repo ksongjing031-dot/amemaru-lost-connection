@@ -1,0 +1,26 @@
+{
+  "_comment": "西の結び門が開いたとき（階にいる人みな。tower/nexus/NexusService が物語の場所 gate_west として流す。その日に一度）【補完】",
+  "title": "西の結び門",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 15,
+    "zone": "gate_west"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.activate",
+      "volume": 1.0,
+      "pitch": 0.8
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "結び目が、すべてともった。門の結び目が、青緑に光った。中枢への橋の、西の錠が外れた。",
+      "ticks": 120,
+      "wait": false
+    }
+  ]
+}

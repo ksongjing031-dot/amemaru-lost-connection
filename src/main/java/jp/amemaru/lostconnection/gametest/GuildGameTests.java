@@ -79,7 +79,8 @@ public final class GuildGameTests {
         // 12月1日（12階）：「エミルの金槌」と「二人打ち」（ドラン）で36
         // 12月1日（13階）：「研究都市の記録」（エルネスト）で37
         // 12月1日（14階）：「最終日の記録」（エルネスト）で38
-        check(helper, QuestDefs.loader().errors().isEmpty() && QuestDefs.all().size() == 38,
+        // 12月1日（15階）：「召喚記録」（エルネスト）で39
+        check(helper, QuestDefs.loader().errors().isEmpty() && QuestDefs.all().size() == 39,
                 "クエストの定義が読めません（" + QuestDefs.all().size() + "）：" + QuestDefs.loader().errors());
         check(helper, DialogueDefs.loader().errors().isEmpty(), "会話の定義に問題があります：" + DialogueDefs.loader().errors());
         for (String name : new String[]{"lilia", "gard", "doran", "serena", "ernesto", "noa"}) {

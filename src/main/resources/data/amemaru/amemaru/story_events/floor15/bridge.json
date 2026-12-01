@@ -1,0 +1,37 @@
+{
+  "_comment": "中枢への橋（本人だけ。一人一度）。北の中枢へ渡る、長い光の橋【補完】",
+  "title": "中枢への橋",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 15,
+    "zone": "bridge"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/nexus_bridge_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "光の橋が、まっすぐ北へ伸びている。その先の大きな円い台の上に、巨大な環が浮かんでいる。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "環の下で、白い外套の影が、こちらを見ている。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/nexus_bridge_seen"
+      ]
+    }
+  ]
+}

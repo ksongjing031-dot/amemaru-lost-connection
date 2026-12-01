@@ -268,6 +268,15 @@ public final class ModItems {
             new ForgeSpawnEggItem(ModEntities.LACUNA_MASS, 0xFFFFFF, 0xC8D0DC, new Item.Properties()));
     public static final RegistryObject<Item> CHORUS_SPAWN_EGG = ITEMS.register("chorus_spawn_egg", () ->
             new ForgeSpawnEggItem(ModEntities.CHORUS, 0xE6ECF4, 0x9AD8FF, new Item.Properties()));
+    // 12月1日：15階「召喚装置の中枢」
+    public static final RegistryObject<Item> SEVERING_BLADE_SPAWN_EGG = ITEMS.register("severing_blade_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.SEVERING_BLADE, 0xF4F6FA, 0x1A1A20, new Item.Properties()));
+    public static final RegistryObject<Item> INNOCENT_SENTRY_SPAWN_EGG = ITEMS.register("innocent_sentry_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.INNOCENT_SENTRY, 0xFFFFFF, 0xC8D0DC, new Item.Properties()));
+    public static final RegistryObject<Item> RUNAWAY_OBSERVER_SPAWN_EGG = ITEMS.register("runaway_observer_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.RUNAWAY_OBSERVER, 0x2A3A44, 0x6EDCCB, new Item.Properties()));
+    public static final RegistryObject<Item> EXECUTOR_SPAWN_EGG = ITEMS.register("executor_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.EXECUTOR, 0xF4F6FA, 0x2A2A30, new Item.Properties()));
     /** 冷却材の瓶（12階の冷却材のタンクで汲む。投げると割れて、まわりを冷やす）。 */
     public static final RegistryObject<Item> COOLANT_FLASK = ITEMS.register("coolant_flask", () ->
             new jp.amemaru.lostconnection.tower.forge.CoolantFlaskItem(new Item.Properties().stacksTo(4)));
@@ -351,6 +360,15 @@ public final class ModItems {
             new BlockItem(ModBlocks.RECORD_CONSOLE.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> LACUNA_VENT = ITEMS.register("lacuna_vent", () ->
             new BlockItem(ModBlocks.LACUNA_VENT.get(), new Item.Properties().rarity(Rarity.RARE)));
+    /** 15階の召喚装置の中枢のブロック（12月1日）。 */
+    public static final RegistryObject<Item> KNOT_PEDESTAL = ITEMS.register("knot_pedestal", () ->
+            new BlockItem(ModBlocks.KNOT_PEDESTAL.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> TABLET_RECESS = ITEMS.register("tablet_recess", () ->
+            new BlockItem(ModBlocks.TABLET_RECESS.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> SUMMON_PEDESTAL = ITEMS.register("summon_pedestal", () ->
+            new BlockItem(ModBlocks.SUMMON_PEDESTAL.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> OBSERVATION_PLATE = ITEMS.register("observation_plate", () ->
+            new BlockItem(ModBlocks.OBSERVATION_PLATE.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> MURAL_PANEL = ITEMS.register("mural_panel", () ->
             new BlockItem(ModBlocks.MURAL_PANEL.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> SOUND_PLATE = ITEMS.register("sound_plate", () ->

@@ -1,0 +1,37 @@
+{
+  "_comment": "環の基部（本人だけ。一人一度）。巨大な環を支える柱・中継の灯【補完】",
+  "title": "環の基部",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 15,
+    "zone": "base"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/nexus_base_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "見上げるほどの柱が、北の空の環へ、太い管を伸ばしている。管の中を、青緑の光が上へ流れていく。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "柱の根もとに、中継の灯がある。灯せば、次からここへ来られる。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/nexus_base_seen"
+      ]
+    }
+  ]
+}

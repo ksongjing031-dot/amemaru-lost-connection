@@ -56,7 +56,8 @@ public final class BossImpactFx {
             // 12月1日：13階の記録管理機（光の板と、レンズの青）
             Map.entry("archivist", new Theme(0x1E4C80, 0x7EC8FF, 0xE6F4FF, Material.PRISM)),
             // 12月1日：14階の同期体の集合（残響の白と、同期の青）
-            Map.entry("chorus", new Theme(0x2A3A5A, 0x9AD8FF, 0xF6FAFF, Material.PRISM)));
+            Map.entry("chorus", new Theme(0x2A3A5A, 0x9AD8FF, 0xF6FAFF, Material.PRISM)),
+            Map.entry("executor", new Theme(0x1A1A20, 0xF4F6FA, 0x8EEADF, Material.PRISM)));
 
     /** 固有のギミックをしくじったときの、大きな一撃（衝撃を大きく）。 */
     private static final java.util.Set<String> BIG = java.util.Set.of("veldhorn:earth_roar", "hydram:flood", "cantare:echo",

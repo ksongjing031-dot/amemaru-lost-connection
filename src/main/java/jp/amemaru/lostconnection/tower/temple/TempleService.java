@@ -673,6 +673,8 @@ public final class TempleService {
         }
         if (!relic.event().isEmpty()) {
             StoryEventManager.play(player, ResourceLocation.tryParse(relic.event()), false);
+            // 12月1日（15階）：召喚記録は、サーバー全体に流す（Phase 0-A 4章）
+            jp.amemaru.lostconnection.tower.nexus.NexusService.onRelicTaken(player, floor, relic);
         }
         if (relic.quest() != null) {
             // 遺品をガルドに見せるクエスト（ストーリーイベントからはクエストを始められないので、ここで始める）

@@ -1,0 +1,37 @@
+{
+  "_comment": "断ち糸の回廊（本人だけ。一人一度）。吊られた白い刃の人形と、垂れた切れた糸【補完】",
+  "title": "断ち糸の回廊",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 15,
+    "zone": "west"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/nexus_west_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "天井から、無数の白い糸が垂れている。どれも、途中でぷつりと切れている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "切れた糸の先に、白い刃の人形が吊られている。……人と人のあいだの線を、探している。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/nexus_west_seen"
+      ]
+    }
+  ]
+}

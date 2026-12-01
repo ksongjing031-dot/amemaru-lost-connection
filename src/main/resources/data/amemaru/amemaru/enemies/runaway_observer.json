@@ -1,0 +1,52 @@
+{
+  "_comment": "観測装置の暴走体（15階の雑魚。Phase 0-A 9章の15階「観測装置の暴走体」。enemy/nexus/RunawayObserver.java）。宙に浮いて光の針を撃つ（needle）。観測の光（observe：そばの人のうち、まわり alone_range にほかの人がいちばん少ない人 observe_count 人へ光を当て、予兆のあとでロスト状態「孤立」isolate_seconds 秒と「届かぬ手」unreached_seconds 秒）。数値は【補完】",
+  "name": "観測装置の暴走体",
+  "floor": 15,
+  "level": 62,
+  "description": "異界観測環のまわりで、空の外を見ていた観測の機械。止める者がいなくなっても、ずっと何かを探している。離れて立つ者を、見つけたがる。",
+  "stats": {
+    "hp": 4600,
+    "attack": 360,
+    "defense": 22,
+    "move_speed": 0.3,
+    "follow_range": 26,
+    "aggro_range": 16
+  },
+  "exp": 120,
+  "skills": {
+    "needle": {
+      "power": 0.95,
+      "windup": 0.8,
+      "cooldown": 2.6,
+      "range": 13.0,
+      "speed": 1.1
+    },
+    "observe": {
+      "power": 0.5,
+      "windup": 1.4,
+      "cooldown": 16.0,
+      "range": 16.0
+    }
+  },
+  "behavior": {
+    "keep_distance": 7,
+    "hover_height": 3.0,
+    "alone_range": 6.0,
+    "observe_count": 1,
+    "isolate_seconds": 8.0,
+    "unreached_seconds": 4.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/runaway_observer",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 0.3
+      }
+    ]
+  }
+}

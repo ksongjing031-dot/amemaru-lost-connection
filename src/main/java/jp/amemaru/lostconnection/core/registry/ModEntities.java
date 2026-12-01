@@ -473,6 +473,33 @@ public final class ModEntities {
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.ChorusPart>of(jp.amemaru.lostconnection.enemy.boss.ChorusPart::new, MobCategory.MONSTER)
                     .sized(2.0F, 3.4F).fireImmune().noSave().clientTrackingRange(20).updateInterval(2)
                     .build(AmemaruMod.id("chorus_part").toString()));
+    // ---------------------------------------------------------------- 12月1日：15階「召喚装置の中枢」
+    /** 断絶の刃（仲間をつなぐ線を切る、白い刃の人形）。白鋏の処刑人形も同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.nexus.SeveringBlade>> SEVERING_BLADE =
+            ENTITIES.register("severing_blade", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.nexus.SeveringBlade>of(jp.amemaru.lostconnection.enemy.nexus.SeveringBlade::new, MobCategory.MONSTER)
+                    .sized(0.7F, 2.1F).clientTrackingRange(10).build(AmemaruMod.id("severing_blade").toString()));
+    /** 無垢の歩哨（白い幾何学の兵。白の閃きで名前を奪う。隊列を組むと硬い）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.nexus.InnocentSentry>> INNOCENT_SENTRY =
+            ENTITIES.register("innocent_sentry", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.nexus.InnocentSentry>of(jp.amemaru.lostconnection.enemy.nexus.InnocentSentry::new, MobCategory.MONSTER)
+                    .sized(0.9F, 2.2F).clientTrackingRange(10).build(AmemaruMod.id("innocent_sentry").toString()));
+    /** 観測装置の暴走体（浮かぶレンズ。離れた人を孤立させる）。主観測機も同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.nexus.RunawayObserver>> RUNAWAY_OBSERVER =
+            ENTITIES.register("runaway_observer", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.nexus.RunawayObserver>of(jp.amemaru.lostconnection.enemy.nexus.RunawayObserver::new, MobCategory.MONSTER)
+                    .sized(1.0F, 1.0F).clientTrackingRange(10).build(AmemaruMod.id("runaway_observer").toString()));
+    /** 15階の章ボス、断絶の執行者（レイド。とても大きい）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.Executor>> EXECUTOR =
+            ENTITIES.register("executor", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.Executor>of(jp.amemaru.lostconnection.enemy.boss.Executor::new, MobCategory.MONSTER)
+                    .sized(1.2F, 3.6F).fireImmune().clientTrackingRange(20).updateInterval(2).build(AmemaruMod.id("executor").toString()));
+    /** 孤立の檻（執行者の第2段階。1人を閉じこめる。保存しない）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.ExecutorCage>> EXECUTOR_CAGE =
+            ENTITIES.register("executor_cage", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.ExecutorCage>of(jp.amemaru.lostconnection.enemy.boss.ExecutorCage::new, MobCategory.MONSTER)
+                    .sized(2.2F, 3.0F).fireImmune().noSave().clientTrackingRange(20).updateInterval(2)
+                    .build(AmemaruMod.id("executor_cage").toString()));
 
     // ---------------------------------------------------------------- 11月30日：街の襲撃（ロストの軍勢）
     /** 白抜けの兵（柱か大結晶へ歩き、叩く。近くの人を斬る）。 */
@@ -657,6 +684,15 @@ public final class ModEntities {
                 net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.5).build());
         event.put(CHORUS.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
         event.put(CHORUS_PART.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 1.0).build());
+        // 12月1日：15階
+        event.put(SEVERING_BLADE.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.3).build());
+        event.put(INNOCENT_SENTRY.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.7).build());
+        event.put(RUNAWAY_OBSERVER.get(), CrystalBee.createBeeAttributes().build());
+        event.put(EXECUTOR.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
+        event.put(EXECUTOR_CAGE.get(), AmemaruMob.createAttributes().add(
                 net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 1.0).build());
     }
 }

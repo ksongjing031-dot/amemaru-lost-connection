@@ -426,7 +426,7 @@ public final class CiScreenshots {
      * 遠くへ移ると、まわりの形を作り直すのに時間がかかる（上からと斜めは長めに待つ）。
      */
     private static final String[][] CITY_SHOTS = joinShots(cityShots1(), cityShots2(), cityShots3(), cityShots4(), cityShots5(),
-            cityShots6(), cityShots7(), cityShots8(), cityShots9(), cityShots10(), cityShots11(), cityShotsEnd());
+            cityShots6(), cityShots7(), cityShots8(), cityShots9(), cityShots10(), cityShots11(), cityShots12(), cityShotsEnd());
 
     /** 写真の台本を、いくつかに分けて作る（11月30日：ひとつの配列では、メソッドの大きさの上限（64KB）を超えたので）。 */
     private static String[][] joinShots(String[][]... parts) {
@@ -4861,6 +4861,218 @@ public final class CiScreenshots {
             {"cmd", null, "3", "item replace entity @a weapon.mainhand with minecraft:air"},
             {"cmd", null, "5", "amemaru admin floor sword reset"},
             {"cmd", null, "5", "amemaru admin production clear @a"},
+        };
+    }
+
+    private static String[][] cityShots12() {
+        return new String[][]{
+            // ---- 12月1日：15階「召喚装置の中枢」。はじまりの場面・降り口・回路の大空洞（浮かぶ島と光の橋・北の空の異界観測環）・
+            // 第一の結び門と断ち糸の帳・帳をくぐって断ち切られる（右上の結び門の欄・パーティの欄が消える）・ロスト状態（名奪い・
+            // 孤立・届かぬ手）・環の基部・断ち糸の回廊・観測装置の区画・白の縁・中枢への橋・15階の敵と名のある魔物・異界観測環の下と
+            // 断絶の執行者（白い刃の連撃・外套の糸の薙ぎ・大鋏投げ・断ち切り・名を奪う・孤立の檻・全断絶と鎧が崩れる・大技）・踏破・
+            // 異界観測所の扉（白い岩壁が崩れる）・石板がはまる場面・観測所の中の星空・召喚記録（リンク・コアの声・確定文・大結晶の
+            // 前の人たち・星空を見上げるノア）
+            {"view", null, "5", "first"},
+            {"cmd", null, "10", "gamemode creative @p"},
+            {"p5_build_floor", null, "20", "15"},
+            {"await_floor", null, "0"},
+            {"cmd", null, "10", "gamemode adventure @p"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "10", "amemaru admin floor knots 15 reset"},
+            {"cmd", null, "10", "amemaru admin floor tp 15 enter @p"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "100", "phase8_f15_title"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "20", "amemaru admin floor tp 15 entrance @p"},
+            {"snap", null, "60", "phase8_f15_entrance"},
+            // 回路の大空洞（降り口の岩棚のはしから、浮かぶ島と光の橋と、北の空の環を見わたす）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f15:336.5,41,600.5} 180 4"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:severing_blade,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:innocent_sentry,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:runaway_observer,distance=..64]"},
+            {"snap", null, "30", "phase8_f15_cavern"},
+            // 第一の結び門（広場の結びの台・断ち糸の帳・門の上の三つの結び目）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f15:336.5,41,462.5} 180 6"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:severing_blade,distance=..40]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:innocent_sentry,distance=..40]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:runaway_observer,distance=..40]"},
+            {"snap", null, "30", "phase8_f15_gate"},
+            // 帳をくぐると、断ち切られる（右上の結び門の欄に「断ち切られている」。パーティの欄から、自分も消える）
+            {"party_preview", null, "10"},
+            {"cmd", null, "10", "execute in amemaru:tower run tp @p {f15:336.5,41,452.5} 180 6"},
+            {"snap", null, "40", "phase8_f15_cut"},
+            {"party_clear", null, "5"},
+            {"cmd", null, "10", "amemaru admin floor knots 15 reset"},
+            // ロスト状態：名奪い（仲間の名前が白い影に）・孤立・届かぬ手（状態のアイコン）
+            {"party_preview", null, "10"},
+            {"cmd", null, "5", "effect give @p amemaru:lost_nameless 30 0"},
+            {"cmd", null, "5", "effect give @p amemaru:lost_isolation 30 0"},
+            {"cmd", null, "5", "effect give @p amemaru:lost_unreached 30 0"},
+            {"snap", null, "40", "phase8_f15_lost_states"},
+            {"cmd", null, "5", "effect clear @p amemaru:lost_nameless"},
+            {"cmd", null, "5", "effect clear @p amemaru:lost_isolation"},
+            {"cmd", null, "5", "effect clear @p amemaru:lost_unreached"},
+            {"party_clear", null, "5"},
+            // 第一の結び門が開く
+            {"cmd", null, "5", "amemaru admin floor knots 15 solve first"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f15:336.5,41,452.5} 180 6"},
+            {"snap", null, "30", "phase8_f15_gate_open"},
+            // 環の基部（巨大な環を支える柱と、回路の結び目の台）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f15:336.5,41,400.5} 180 -8"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:severing_blade,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:innocent_sentry,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:runaway_observer,distance=..48]"},
+            {"snap", null, "30", "phase8_f15_base"},
+            // 断ち糸の回廊（垂れた切れた糸）と、西の結び門
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f15:170.5,41,380.5} 90 2"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:severing_blade,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:innocent_sentry,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:runaway_observer,distance=..64]"},
+            {"snap", null, "30", "phase8_f15_west"},
+            // 観測装置の区画（空の外へ向いたレンズ）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f15:470.5,41,392.5} -90 2"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:severing_blade,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:innocent_sentry,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:runaway_observer,distance=..64]"},
+            {"snap", null, "30", "phase8_f15_east"},
+            // 白の縁（NULLの力が直接及ぶ。白く欠け、音がない）
+            {"cmd", null, "5", "amemaru admin floor knots 15 solve"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f15:98.5,41,214.5} 180 4"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:severing_blade,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:innocent_sentry,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:runaway_observer,distance=..64]"},
+            {"snap", null, "40", "phase8_f15_rim"},
+            // 中枢への橋（たもとの休み処と、北の中枢の上に浮かぶ環）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f15:336.5,41,316.5} 180 -6"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:severing_blade,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:innocent_sentry,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:runaway_observer,distance=..64]"},
+            {"snap", null, "30", "phase8_f15_bridge"},
+            // 15階の敵と、名のある魔物（白鋏の処刑人形・主観測機）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f15:336.5,41,394.5} 180 10"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:severing_blade,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:innocent_sentry,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:runaway_observer,distance=..48]"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:severing_blade {f15:330.5,41,386.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:innocent_sentry {f15:336.5,41,386.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:runaway_observer {f15:342.5,43,386.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"snap", null, "40", "phase8_f15_enemies"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:severing_blade,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:innocent_sentry,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:runaway_observer,distance=..48]"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:severing_blade {f15:331.5,41,382.5} {NoAI:1b,Rotation:[0f,0f],Amemaru:{variant:\"amemaru:shear_puppet\"}}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:runaway_observer {f15:341.5,44,382.5} {NoAI:1b,Rotation:[0f,0f],Amemaru:{variant:\"amemaru:prime_observer\"}}"},
+            {"snap", null, "40", "phase8_f15_named"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:severing_blade,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:innocent_sentry,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:runaway_observer,distance=..48]"},
+            // 異界観測環の下：断絶の執行者（白い仮面・糸の外套・両手の大鋏。ボスは1.5倍の大きさ）
+            {"cmd", null, "5", "amemaru admin floor guardians 15 done @p"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f15:336.5,41,196.5} 180 4"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f15:336.5,41,170.5} 180 6"},
+            {"await_intro", null, "0", "phase8_f15_boss_intro"},
+            {"p8_bossfx", null, "0", "f15"},
+            {"cmd", null, "5", "amemaru admin boss party manual"},
+            {"cmd", null, "2", "effect give @p minecraft:slow_falling 300 0 true"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f15:336.5,45,146.5} 180 10"},
+            {"snap", null, "20", "phase8_f15_boss"},
+            // 白い刃の連撃（前の扇を二度）
+            {"cmd", null, "2", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f15:336.5,41,126.5} 180 0"},
+            {"cmd", null, "0", "amemaru admin boss skill 15 shears"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:executor,limit=1] run tp @p ~8 ~8 ~16 facing entity @e[type=amemaru:executor,limit=1] feet"},
+            {"await_mark", null, "5", "phase8_f15_boss_shears"},
+            {"cmd", null, "40", "amemaru admin debug vitals @a 100 100"},
+            // 外套の糸の薙ぎ（まわりの円）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f15:336.5,41,124.5} 180 0"},
+            {"cmd", null, "0", "amemaru admin boss skill 15 sweep"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:executor,limit=1] run tp @p ~10 ~10 ~12 facing entity @e[type=amemaru:executor,limit=1] feet"},
+            {"await_mark", null, "3", "phase8_f15_boss_sweep"},
+            {"cmd", null, "40", "amemaru admin debug vitals @a 100 100"},
+            // 大鋏投げ（遠くの人への線）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f15:336.5,41,150.5} 180 15"},
+            {"cmd", null, "0", "amemaru admin boss skill 15 throw"},
+            {"await_ground", null, "0", "phase8_f15_boss_throw"},
+            {"cmd", null, "60", "amemaru admin debug vitals @a 100 100"},
+            // 断ち切り（ひとりのときは、その人だけ。右上に「断ち切られている」）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f15:336.5,41,140.5} 180 10"},
+            {"cmd", null, "0", "amemaru admin boss skill 15 sever"},
+            {"snap", null, "20", "phase8_f15_boss_sever_mark"},
+            {"snap", null, "40", "phase8_f15_boss_severed"},
+            {"cmd", null, "5", "amemaru admin floor knots 15 reset"},
+            {"cmd", null, "5", "amemaru admin floor knots 15 solve"},
+            {"cmd", null, "40", "amemaru admin debug vitals @a 100 100"},
+            // 第2段階：名を奪う（名前と姿が白い影に）・孤立の檻（外から叩くと開く）
+            {"cmd", null, "5", "amemaru admin boss hp 15 69"},
+            {"cmd", null, "20", "amemaru admin boss skill 15 nameless"},
+            {"party_preview", null, "10"},
+            {"snap", null, "20", "phase8_f15_boss_nameless"},
+            {"party_clear", null, "5"},
+            {"cmd", null, "5", "effect clear @p amemaru:lost_nameless"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f15:336.5,41,136.5} 180 10"},
+            {"cmd", null, "0", "amemaru admin boss skill 15 cage"},
+            {"view", null, "5", "third"},
+            {"snap", null, "30", "phase8_f15_boss_cage"},
+            {"view", null, "5", "first"},
+            {"cmd", null, "5", "amemaru admin boss skill 15 open_cage"},
+            {"cmd", null, "40", "amemaru admin debug vitals @a 100 100"},
+            // 第3段階：全断絶（すべてのつながりが切れる。絆がそろうと、白い鎧が崩れる）
+            {"cmd", null, "5", "amemaru admin boss hp 15 39"},
+            {"cmd", null, "20", "amemaru admin boss skill 15 all_sever"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f15:336.5,44,140.5} 180 14"},
+            {"snap", null, "20", "phase8_f15_boss_all_sever"},
+            {"cmd", null, "5", "amemaru admin boss skill 15 bonds"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:executor,limit=1] run tp @p ^ ^5 ^13 facing entity @e[type=amemaru:executor,limit=1] feet"},
+            {"snap", null, "30", "phase8_f15_boss_broken"},
+            {"cmd", null, "5", "amemaru admin floor knots 15 reset"},
+            {"cmd", null, "5", "amemaru admin floor knots 15 solve"},
+            {"cmd", null, "200", "amemaru admin debug vitals @a 100 100"},
+            // 大技（金の円へ）：執行者を中枢のまん中へ戻し、真上から
+            {"cmd", null, "2", "execute in amemaru:tower run tp @e[type=amemaru:executor] {f15:336.5,41,128.5}"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f15:336.5,41,140.5} 180 12"},
+            {"cmd", null, "0", "amemaru admin boss skill 15 nova_safe"},
+            {"cmd", null, "1", "execute in amemaru:tower run tp @p {f15:336.5,70,132.5} 180 90"},
+            {"await_ground", null, "30", "phase8_f15_boss_nova"},
+            {"cmd", null, "120", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f15:336.5,41,160.5} 180 6"},
+            {"cmd", null, "2", "effect clear @p minecraft:slow_falling"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "5", "amemaru admin boss party auto"},
+            {"cmd", null, "5", "kill @e[type=amemaru:executor_cage]"},
+            {"cmd", null, "5", "kill @e[type=amemaru:executor]"},
+            {"snap_keep", null, "100", "phase8_f15_boss_defeated"},
+            {"snap_keep", null, "120", "phase8_f15_boss_title"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "5", "effect clear @p"},
+            // 白い岩壁が崩れ、異界観測所の扉が現れる（扉のすぐ上に、石板のくぼみ）
+            {"cmd", null, "5", "amemaru admin flag add amemaru:ch3/executor_down"},
+            {"cmd", null, "120", "execute in amemaru:tower run tp @p {f15:336.5,41,79.5} 180 -12"},
+            {"snap", null, "40", "phase8_f15_observatory_door"},
+            // エルネストが駆けつけ、四十年持っていた石板が、くぼみにはまる
+            {"cmd", null, "5", "amemaru admin story replay amemaru:floor15/tablet @p"},
+            {"snap", null, "220", "phase8_f15_tablet_ernesto"},
+            {"snap", null, "300", "phase8_f15_tablet_fit"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "5", "amemaru admin flag add amemaru:ch3/observatory_open"},
+            // 観測所の中（北の大きな窓の外に、光の球が浮かぶ星空。七つの大きな灯のうち、ひとつだけ色が違う）
+            {"cmd", null, "120", "execute in amemaru:tower run tp @p {f15:336.5,41,62.5} 180 -8"},
+            {"snap", null, "40", "phase8_f15_observatory"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f15:336.5,41,40.5} 180 -2"},
+            {"snap", null, "30", "phase8_f15_observatory_pedestal"},
+            // 召喚記録（リンク・コアの声・画面中央の確定文・大結晶の前の人たち・星空を見上げるノア）
+            {"cmd", null, "5", "amemaru admin story replay amemaru:floor15/summon_record @p"},
+            {"snap", null, "350", "phase8_f15_summon_core"},
+            {"snap", null, "760", "phase8_f15_summon_truth_1"},
+            {"snap", null, "160", "phase8_f15_summon_truth_2"},
+            {"snap", null, "360", "phase8_f15_summon_lilia"},
+            {"snap", null, "560", "phase8_f15_summon_noah"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "5", "amemaru admin flag remove amemaru:ch3/observatory_open"},
+            {"cmd", null, "5", "amemaru admin flag remove amemaru:ch3/executor_down"},
+            {"cmd", null, "5", "amemaru admin flag remove amemaru:ch3/summon_truth"},
+            {"cmd", null, "5", "amemaru admin floor knots 15 reset"},
+            {"cmd", null, "5", "amemaru admin floor guardians 15 reset @p"},
         };
     }
 
