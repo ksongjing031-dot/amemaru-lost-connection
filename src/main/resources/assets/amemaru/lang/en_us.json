@@ -4937,5 +4937,14 @@
   "item.amemaru.lacuna_core_charm": "欠落の芯",
   "item.amemaru.lacuna_core_charm.desc": "欠落の母塊のまん中に沈んでいた、白く透けた小さな芯。握ると、手のひらの輪郭が、かえってくっきり見える。持つ者を、白い空白に呑ませない。14階の名のある魔物が落とす。（14階の品）",
   "item.amemaru.lacuna_core_charm.effect": "ロスト耐性 +30%（ロスト状態の時間が短くなる）",
-  "effect.amemaru.seal_hold": "14階の封印盤の構えが続く時間 +%s%%"
+  "effect.amemaru.seal_hold": "14階の封印盤の構えが続く時間 +%s%%",
+  "item.amemaru.wish_tag_lab": "実験区画の祈願札",
+  "item.amemaru.wish_tag_lab.desc": "同期体の集合の記憶が、隔壁の鋼のふちの札になったもの。14階のボス（同期体の集合コーラス）を2回目から倒すと手に入る。塔の入口の祈願所で「実験区画の祈願」を1回引ける。",
+  "item.amemaru.concentric_greatsword": "同心の大剣",
+  "item.amemaru.unison_ring": "斉唱の指輪",
+  "item.amemaru.unison_ring.desc": "同期体の頭の上の蒼い輪を、小さく写した指輪。仲間と同じ敵を狙うと、輪がかすかに鳴り、ひとつの声のように重なる。（14階の祈願の品）",
+  "item.amemaru.unison_ring.effect": "同じ敵を5秒のうちに攻撃した味方1人ごとに、その敵に与えるダメージ +4%（3人まで）",
+  "item.amemaru.named_blank_charm": "名書きの白札",
+  "item.amemaru.named_blank_charm.desc": "欠落の白に、自分の名前を書きこんだ札。書いた名前だけは、白い空白にも消せない。（14階の祈願の品）",
+  "item.amemaru.named_blank_charm.effect": "ロスト耐性 +20%（ロスト状態の時間が短くなる）"
 }

@@ -277,6 +277,34 @@ SKILLS = [
         "impact_sound": "amemaru:skill.wizard.meteor_impact",
         "fx": "unique_index_rain",
     },
+    {
+        # 12月1日【補完】：14階の祈願の★5。同期体の集合の胸で回っていた、三つの重なる輪（同期の核）にちなむ。14階の実験は
+        # 「全員が全員の痛みを感じる」ことだったが、ここでは持ち主が選んで、そばの仲間の痛みを少し引き受ける（盾結びと同じ
+        # 働き）。仲間を障壁で包み、悪い状態をひとつほどく。三つの輪は持ち主についてまわり、近くの敵を打って、その攻撃を弱める。
+        # 5階の翠晶の誓剣の「翠環の誓い」（環の中の敵をこちらへ向かせる・守り）、鉄の誓約（まわりの仲間との盾結び）とは、ついてまわる輪で敵を
+        # 打ち、弱めるところが違う
+        "item": "amemaru:concentric_greatsword",
+        "name": "同心の環",
+        "description": "大剣を地に突き立てると、鍔の三つの輪が広がり、まわりの仲間（自分も）と心をそろえる。仲間を障壁で包み、悪い状態を"
+                       "ひとつほどき、しばらく仲間の受けるダメージの一部を代わりに受ける。輪は自分についてまわり、近くの敵を打って、"
+                       "その攻撃を弱める。",
+        "color": "#6EDCCB",
+        "cost": {"mp": 36},
+        "cooldown": 50,
+        "delivery": {"type": "around", "radius": 8, "affects": "allies", "include_self": True},
+        "effects": [
+            {"type": "barrier", "stat": "defense", "coefficient": 3.0, "duration": 8},
+            {"type": "cleanse", "count": 1},
+            {"type": "shield_bond", "duration": 8, "share": 25},
+            {"type": "zone", "radius": 6, "duration": 8, "interval": 1.0, "follow": True, "effects": [
+                {"type": "damage", "stat": "attack", "coefficient": 0.45},
+                {"type": "weaken", "value": 15, "duration": 1.5},
+            ]},
+        ],
+        "animation": "knight_unfallen_castle",
+        "sound": "amemaru:skill.knight.unfallen_castle",
+        "fx": "unique_concentric",
+    },
 ]
 
 

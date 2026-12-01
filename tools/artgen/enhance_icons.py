@@ -36,7 +36,9 @@ THICK = set()
 FORCE_THIN = {"apprentice_bell_staff", "ancient_stone_bell_staff", "apprentice_staff", "ancient_stone_staff",
               "bee_crystal_staff_icon", "waystone_charm", "grassland_necklace", "keepsake_doran", "keepsake_ernesto",
               "elder_branch_staff_icon", "knot_lantern",
-              "ryumon_staff", "ryumon_bell_staff"}
+              "ryumon_staff", "ryumon_bell_staff",
+              # 12月1日：14階の祈願の★5「同心の大剣」（鍔をかこむ細い輪が、Scale2x で太い円盤に見えるので、そのまま2倍に）
+              "concentric_greatsword_icon"}
 # 茶色の所を「木」として描く絵（ほかの茶色は革）
 WOODEN = {"training_dummy", "apprentice_staff", "apprentice_bell_staff", "apprentice_bow", "ancient_stone_bow",
           "elder_branch_staff_icon",
