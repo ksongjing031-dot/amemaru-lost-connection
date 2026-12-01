@@ -107,9 +107,9 @@ def merge_item_types():
     for fid, _job, kind, *_ in FORMS:
         weapons.append(OrderedDict([("id", fid), ("kind", kind), ("model", "geckolib")]))
     d["weapons"] = weapons
-    tools = [t for t in d["tools"] if t["id"] not in ("futatsuna_blade", "emil_hammer")]
+    tools = [t for t in d["tools"] if t["id"] not in ("futatsuna_blade", "emil_strike_hammer")]
     tools.append(OrderedDict([("id", "futatsuna_blade"), ("kind", "futatsuna_blade"), ("stack", 1)]))
-    tools.append(OrderedDict([("id", "emil_hammer"), ("kind", "emil_hammer"), ("stack", 1)]))
+    tools.append(OrderedDict([("id", "emil_strike_hammer"), ("kind", "emil_strike_hammer"), ("stack", 1)]))
     d["tools"] = tools
     with open(path, "w", encoding="utf-8") as fp:
         fp.write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
@@ -216,8 +216,8 @@ LANG_AFTER["item.amemaru.warmth_lantern.desc"] = OrderedDict([
     ("item.amemaru.futatsuna_blade", "結び打ちの剣「ふたつ名」（贈る前）"),
     ("item.amemaru.futatsuna_blade.desc", "ドランとの二人打ちで打ち上がった、黒鉄と銀の二色の鋼を編んだ剣。まだ持ち主がいない。"
                                           "二人打ちの剣は、自分ではなく、誰かに贈るもの。"),
-    ("item.amemaru.emil_hammer", "鍛冶の金槌「エミルの一打」"),
-    ("item.amemaru.emil_hammer.desc", "二つの名前が刻まれた、小ぶりの金槌。エミルが最後まで握っていた。打つたびに、青い火花が散る。"),
+    ("item.amemaru.emil_strike_hammer", "鍛冶の金槌「エミルの一打」"),
+    ("item.amemaru.emil_strike_hammer.desc", "二つの名前が刻まれた、小ぶりの金槌。エミルが最後まで握っていた。打つたびに、青い火花が散る。"),
     ("tooltip.amemaru.futatsuna.unique", "ユニーク（サーバーに一本だけ）"),
     ("tooltip.amemaru.futatsuna.names", "刻まれた名：ドラン・エミル"),
     ("tooltip.amemaru.futatsuna.smith", "打った人：%s（%s日目）"),
@@ -227,10 +227,10 @@ LANG_AFTER["item.amemaru.warmth_lantern.desc"] = OrderedDict([
     ("tooltip.amemaru.futatsuna.forms", "形：ナイト＝剣・ウィザード＝魔導書・ヒーラー＝鈴杖・アーチャー＝弓・ローグ＝双刃・モンク＝籠手"),
     ("tooltip.amemaru.futatsuna.bound", "取引できない（贈ることだけできる。最初の一回だけ）"),
     ("tooltip.amemaru.futatsuna.no_trade", "取引できない"),
-    ("tooltip.amemaru.emil_hammer.unique", "ユニーク（武器職人の道具）"),
-    ("tooltip.amemaru.emil_hammer.names", "刻まれた名：ドラン・エミル"),
-    ("tooltip.amemaru.emil_hammer.holder", "受け継いだ人：%s"),
-    ("tooltip.amemaru.emil_hammer.skill", "固有スキル「名工の一打」：持ち物にあると、武器を作るときの「大成功」の確率 +%s%%"),
+    ("tooltip.amemaru.emil_strike_hammer.unique", "ユニーク（武器職人の道具）"),
+    ("tooltip.amemaru.emil_strike_hammer.names", "刻まれた名：ドラン・エミル"),
+    ("tooltip.amemaru.emil_strike_hammer.holder", "受け継いだ人：%s"),
+    ("tooltip.amemaru.emil_strike_hammer.skill", "固有スキル「名工の一打」：持ち物にあると、武器を作るときの「大成功」の確率 +%s%%"),
 ])
 LANG_AFTER["effect.amemaru.key_carry"] = OrderedDict([
     ("effect.amemaru.twin_resonance", "固有スキル「双打」：持ち主と別の味方が%s秒のうちに同じ敵を攻撃すると、共鳴の追撃（その一撃の%s%%）"),

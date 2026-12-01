@@ -72,7 +72,7 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = AmemaruMod.MOD_ID)
 public final class TwinForgeService {
     public static final ResourceLocation BLADE = AmemaruMod.id("futatsuna_blade");
-    public static final ResourceLocation HAMMER = AmemaruMod.id("emil_hammer");
+    public static final ResourceLocation HAMMER = AmemaruMod.id("emil_strike_hammer");
     public static final ResourceLocation DORAN = AmemaruMod.id("doran");
     public static final ResourceLocation WEAPONSMITH = AmemaruMod.id("weaponsmith");
     public static final ResourceLocation READY = AmemaruMod.id("ch3/twin_strike_ready");

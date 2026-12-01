@@ -51,14 +51,14 @@ public class EmilHammerItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flag) {
-        lines.add(Component.translatable("tooltip.amemaru.emil_hammer.unique").withStyle(ChatFormatting.LIGHT_PURPLE));
-        lines.add(Component.translatable("item.amemaru.emil_hammer.desc").withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("tooltip.amemaru.emil_hammer.names").withStyle(ChatFormatting.WHITE));
+        lines.add(Component.translatable("tooltip.amemaru.emil_strike_hammer.unique").withStyle(ChatFormatting.LIGHT_PURPLE));
+        lines.add(Component.translatable("item.amemaru.emil_strike_hammer.desc").withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("tooltip.amemaru.emil_strike_hammer.names").withStyle(ChatFormatting.WHITE));
         CompoundTag own = stack.getTag() == null ? null : stack.getTag().getCompound("Futatsuna");
         if (own != null && !own.getString("smith").isEmpty()) {
-            lines.add(Component.translatable("tooltip.amemaru.emil_hammer.holder", own.getString("smith")).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("tooltip.amemaru.emil_strike_hammer.holder", own.getString("smith")).withStyle(ChatFormatting.GRAY));
         }
-        lines.add(Component.translatable("tooltip.amemaru.emil_hammer.skill", (int) TwinForgeService.HAMMER_GREAT_BONUS)
+        lines.add(Component.translatable("tooltip.amemaru.emil_strike_hammer.skill", (int) TwinForgeService.HAMMER_GREAT_BONUS)
                 .withStyle(ChatFormatting.AQUA));
         lines.add(Component.translatable("tooltip.amemaru.futatsuna.no_trade").withStyle(ChatFormatting.RED));
     }

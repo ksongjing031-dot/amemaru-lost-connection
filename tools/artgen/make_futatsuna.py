@@ -379,7 +379,7 @@ add("futatsuna_gauntlets", E, E, "....aSSSSSSa....", "...sSSSSSSSSs...", "...kKS
 add("futatsuna_blade", "..........S.....", ".........sSa....", "........sKSk....", ".......sKSKa....", "......sSKSk.....",
     ".....sKSKa......", "....sSNSk.......", "....aNSKa.......", ".kSkkNKa........", "..kSKKa.........", "..gk..k.........",
     ".gG.............", "gG..............", "Sg..............", E, E)
-add("emil_hammer", E, "...b.......B....", "....kKKKKKk.....", ".b.kKSNNSKKk.B..", "...kKKKKKKKk....", "....kkkwkkk.....",
+add("emil_strike_hammer", E, "...b.......B....", "....kKKKKKk.....", ".b.kKSNNSKKk.B..", "...kKKKKKKKk....", "....kkkwkkk.....",
     ".......W........", ".......w........", ".......W........", ".......w........", ".......W........", ".......w........",
     ".......W........", "......sws.......", E, E)
 
@@ -413,7 +413,7 @@ def main():
         tp, fp = hold_views(w.g, tex, disp())
         hold.append((label, tp, fp))
     weapons_hold_sheet(os.path.join(out, "futatsuna_hold_sheet.png"), hold)
-    for name in ("futatsuna_blade", "emil_hammer"):
+    for name in ("futatsuna_blade", "emil_strike_hammer"):
         write_flat(repo, name)
     from setsheet import make_set_sheet
     make_set_sheet(os.path.join(out, "futatsuna_sheet.png"), "結び打ちの剣「ふたつ名」（6つの形）",

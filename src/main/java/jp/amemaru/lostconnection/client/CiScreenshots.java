@@ -4744,7 +4744,7 @@ public final class CiScreenshots {
             {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:futatsuna_gauntlets"},
             {"p6_front", null, "10"},
             {"snap", null, "20", "phase8_sword_form_monk"},
-            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:emil_hammer"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:emil_strike_hammer"},
             {"p6_front", null, "10"},
             {"snap", null, "20", "phase8_sword_emil_hammer"},
             {"cmd", null, "3", "item replace entity @a weapon.mainhand with minecraft:air"},
