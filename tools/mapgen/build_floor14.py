@@ -994,7 +994,7 @@ def route_json(f):
         ],
         "chases": [{
             "id": "lens_drone", "name": "レンズを抱えた警報ドローン", "enemy": "amemaru:alarm_drone",
-            "variant": "amemaru:alarm_drone_carrier", "spots": [[200, G + 3, 620], [120, G + 3, 690], [250, G + 3, 720]],
+            "variant": "amemaru:alarm_drone_carrier", "spots": [[200, G + 1, 620], [120, G + 1, 690], [250, G + 1, 720]],
             "den": [74, G + 2, 612], "activation": 40, "notice": 12, "respawn_seconds": 240, "exp": 260,
             "items": [{"item": "amemaru:alarm_lens", "count": 3}, {"item": "amemaru:bulkhead_plate", "count": 1}],
             "escaped": "%sは、充電台の中へ逃げこんだ……",
