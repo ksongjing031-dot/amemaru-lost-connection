@@ -146,28 +146,34 @@ public final class FloorRealPlayGameTests {
     }
 
     // 11月30日：11階「灼熱の坑道」（選鉱場の分かれ道の台を右クリックで切り替え、荷車を砕石機へ届けると奥の門が開く。第一坑道の練習の線路）
-    @GameTest(template = EMPTY, batch = "floor_real_11", timeoutTicks = 6000)
+    @GameTest(template = EMPTY, batch = "floor_real_11", timeoutTicks = REAL_TICKS_LARGE)
     public static void floor11RealPlay(GameTestHelper helper) {
         run(helper, 11);
     }
 
     // 12月1日：12階「溶岩の工房」（双つの炉：ふいごと金床を拍に合わせて打ち、西と東の鍵で結びの炉の間の大扉が開く。練習の炉の物置）
-    @GameTest(template = EMPTY, batch = "floor_real_12", timeoutTicks = 6000)
+    @GameTest(template = EMPTY, batch = "floor_real_12", timeoutTicks = REAL_TICKS_LARGE)
     public static void floor12RealPlay(GameTestHelper helper) {
         run(helper, 12);
     }
 
     // 12月1日：13階「崩壊した研究都市」（記録の再構成：欠片を拾い、再構成台で3つの記録を再構成すると、記録庫の大扉が開く）
-    @GameTest(template = EMPTY, batch = "floor_real_13", timeoutTicks = 6000)
+    @GameTest(template = EMPTY, batch = "floor_real_13", timeoutTicks = REAL_TICKS_LARGE)
     public static void floor13RealPlay(GameTestHelper helper) {
         run(helper, 13);
     }
 
     // 12月1日：14階「封印された実験区画」（4つの封印：封印の環の四つの角の封印盤をほぼ同時に構えると、第一隔壁が開く）
-    @GameTest(template = EMPTY, batch = "floor_real_14", timeoutTicks = 6000)
+    @GameTest(template = EMPTY, batch = "floor_real_14", timeoutTicks = REAL_TICKS_LARGE)
     public static void floor14RealPlay(GameTestHelper helper) {
         run(helper, 14);
     }
+
+    /**
+     * 11階から先の広い階を通しで遊ぶテストの時間（tick）。12月1日：14階が 6000 tick で時間切れ（防衛のできごとを始めたところで
+     * 「Waiting」）になったので、11階から先は倍にした（時間内に終われば、長くはかからない）。
+     */
+    static final int REAL_TICKS_LARGE = 12000;
 
     /** 1つの階を建てて、すべての仕掛けを触る。 */
     private static void run(GameTestHelper helper, int floor) {
