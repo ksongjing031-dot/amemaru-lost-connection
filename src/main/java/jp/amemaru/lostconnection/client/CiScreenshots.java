@@ -2044,6 +2044,12 @@ public final class CiScreenshots {
             {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:concentric_greatsword"},
             {"p6_front", null, "10"},
             {"snap", null, "20", "p8g_unique_concentric_greatsword"},
+            // 12月1日：15階の祈願の★5「星結びの弓」（アーチャー。GeckoLib：握りの前の七星の環と主観測機のレンズ・順に灯る七つの星・
+            // 七つそろうと広がる七芒星・腕の外の観測環の細い弧）
+            {"cmd", null, "3", "amemaru admin job set @p amemaru:archer"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:star_tie_bow"},
+            {"p6_front", null, "10"},
+            {"snap", null, "20", "p8g_unique_star_tie_bow"},
             // 11月28日「ユニーク武器には特殊スキルを」：固有スキル（Y）。60ブロック上の空に床を作り、訓練人形を前に置いて、
             // 8本（11月29日から9本）それぞれの技を後ろから撮る（武器の色の星の陣・技の演出・右下のスキル枠のとなりの固有スキルの枠）
             {"view", null, "3", "third"},
@@ -2142,6 +2148,28 @@ public final class CiScreenshots {
             {"p8u_use", null, "6"},
             {"snap", null, "5", "p8u_concentric"},
             {"snap", null, "22", "p8u_concentric_pulse"},
+            // 12月1日：星結びの弓の「七星結び」（光の矢が敵から敵へ跳び、跳んだ先の敵の上に金の星。星と星のあいだに青緑の光の糸。
+            // 七つそろうと、星がいっせいに白く光って弾ける）。敵から敵へ跳ぶので、訓練人形を7体に（目の前の1体と、前にジグザグに6体。
+            // 前の技で前へ進んでいるので、足もとの床を前へ広げ、向きをそろえてから置く）。弓は Lv66 から。撮ったら、人形を1体に戻す
+            {"cmd", null, "5", "amemaru admin level set @p 66"},
+            {"cmd", null, "3", "amemaru admin job set @p amemaru:archer"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:star_tie_bow"},
+            {"cmd", null, "5", "execute as @p at @p run fill ~-10 ~-1 ~-16 ~10 ~-1 ~4 minecraft:smooth_stone"},
+            {"cmd", null, "5", "execute as @p at @p run tp @s ~ ~ ~ 180 14"},
+            {"cmd", null, "5", "kill @e[type=amemaru:training_dummy]"},
+            {"cmd", null, "5", "execute as @p at @p run amemaru admin dummy 20"},
+            {"cmd", null, "3", "execute as @p at @p run summon amemaru:training_dummy ~-3 ~ ~-6"},
+            {"cmd", null, "3", "execute as @p at @p run summon amemaru:training_dummy ~3 ~ ~-7"},
+            {"cmd", null, "3", "execute as @p at @p run summon amemaru:training_dummy ~-2 ~ ~-10"},
+            {"cmd", null, "3", "execute as @p at @p run summon amemaru:training_dummy ~4 ~ ~-11"},
+            {"cmd", null, "3", "execute as @p at @p run summon amemaru:training_dummy ~-4 ~ ~-13"},
+            {"cmd", null, "3", "execute as @p at @p run summon amemaru:training_dummy ~1 ~ ~-14"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"p8u_use", null, "3"},
+            {"snap", null, "5", "p8u_star_tie"},
+            {"snap", null, "6", "p8u_star_tie_burst"},
+            {"cmd", null, "5", "kill @e[type=amemaru:training_dummy]"},
+            {"cmd", null, "5", "execute as @p at @p run amemaru admin dummy 20"},
             {"cmd", null, "5", "amemaru admin level set @p 40"},
             // 一人称：右下の固有スキルの枠（クールダウンの影と秒・Yのキー）と、手に持った大剣の説明文（固有スキルの段）
             {"cmd", null, "3", "amemaru admin job set @p amemaru:knight"},
@@ -2199,6 +2227,11 @@ public final class CiScreenshots {
             {"cmd", null, "5", "amemaru admin gacha tokens @p lab 10"},
             {"cmd", null, "20", "amemaru admin gacha open @p lab"},
             {"snap", null, "30", "p8g_banner_lab"},
+            // 12月1日：15階の祈願（左の祈願の札が15になっても枠に収まるか・★5の星結びの弓・★4の結び手の指輪とひとつ星のお守り）
+            {"screen", null, "10", "hold"},
+            {"cmd", null, "5", "amemaru admin gacha tokens @p nexus 10"},
+            {"cmd", null, "20", "amemaru admin gacha open @p nexus"},
+            {"snap", null, "30", "p8g_banner_nexus"},
             {"screen", null, "10", "hold"},
             {"cmd", null, "40", "amemaru admin city tp plaza @p"},
             // 第七の門鍵（お守りの枠）：左の腰に下がる翠の立方体と、まわりを回る細い環。広場の台に腰が隠れないよう、

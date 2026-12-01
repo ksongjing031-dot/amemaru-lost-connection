@@ -382,7 +382,8 @@ public final class NexusGameTests {
     }
 
     /**
-     * 15階のアクセサリー（12月1日）：作る6つ（第3世代・アンコモン・熟練度5・台座布）と、名のある魔物のレアのお守り2つ（5%）。
+     * 15階のアクセサリー（12月1日）：作る6つ（第3世代・アンコモン・熟練度5・台座布）と、名のある魔物のレアのお守り2つ（5%）と、
+     * 祈願の★4の2つ（floor15Wish）。
      * 白鋏の糸留めは、執行者の全断絶のあとの絆を長く続かせる。選ぶ宝箱（道具箱）と奥の宝箱に、15階の品が入る（14階の品ではなく）。
      */
     @GameTest(template = EMPTY, batch = "nexus_gates")
@@ -394,7 +395,8 @@ public final class NexusGameTests {
                 floor15++;
             }
         }
-        check(helper, floor15 == 8, "15階のアクセサリーが8（作る6つ・レアのお守り2つ）ではありません：" + floor15);
+        // 15階の祈願の★4（結び手の指輪・ひとつ星のお守り）の2で10
+        check(helper, floor15 == 10, "15階のアクセサリーが10（作る6つ・レアのお守り2つ・祈願の★4の2つ）ではありません：" + floor15);
         jp.amemaru.lostconnection.accessory.AccessoryDef knot = accessory("shear_knot_charm");
         check(helper, knot != null && knot.rarity() == jp.amemaru.lostconnection.equipment.Rarity.RARE && knot.effects().stream()
                         .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.BOND_KEEP
@@ -467,6 +469,184 @@ public final class NexusGameTests {
             check(helper, Executor.bondTicks(600, player) == 600, "糸留めを外しても、絆が長いままです");
         } finally {
             charm.getStacks().setStackInSlot(0, net.minecraft.world.item.ItemStack.EMPTY);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 15階の祈願（12月1日）：中枢の祈願と祈願札。★5は星結びの弓（アーチャー・Lv66・いつも上限・本人専用のユニーク・GeckoLib）で、
+     * 10ブロック以内の違うパーティ（またはパーティなし）の味方1人ごとに与えるダメージ +4%・ロストの魔物に +15%。固有スキル「七星結び」は、敵から敵へ6回跳ぶ矢
+     * （つなぎ）で、足止めと星の印。★4は結び手の指輪（結び直し −25%）とひとつ星のお守り（ひとりのとき −5%）。★3に15階の素材。
+     */
+    @GameTest(template = EMPTY, batch = "nexus_gates")
+    public static void floor15Wish(GameTestHelper helper) {
+        jp.amemaru.lostconnection.gacha.GachaRules.Banner banner = jp.amemaru.lostconnection.gacha.GachaRules.current().bannerOfFloor(15);
+        check(helper, banner != null && "nexus".equals(banner.id()) && banner.token().equals(AmemaruMod.id("wish_tag_nexus"))
+                && ForgeRegistries.ITEMS.containsKey(banner.token()), "15階の祈願（中枢の祈願と祈願札）がありません");
+        check(helper, banner.pool(5).size() == 1 && banner.pool(5).get(0).item().equals(AmemaruMod.id("star_tie_bow")),
+                "15階の祈願の★5が、星結びの弓ではありません");
+        jp.amemaru.lostconnection.equipment.EquipmentDef weapon =
+                jp.amemaru.lostconnection.equipment.EquipmentDefs.server().get(AmemaruMod.id("star_tie_bow"));
+        check(helper, weapon != null && weapon.rarity() == jp.amemaru.lostconnection.equipment.Rarity.UNIQUE && weapon.fixed()
+                        && weapon.binding() == jp.amemaru.lostconnection.equipment.EquipmentDef.Binding.BOUND
+                        && weapon.requiredLevel() == 66 && weapon.jobs().contains(AmemaruMod.id("archer")),
+                "星結びの弓が、Lv66・アーチャーの、いつも上限・本人専用のユニーク武器ではありません");
+        check(helper, weapon.effects().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.KINDRED_POWER
+                        && Math.abs(e.percent() - 4.0) < EPSILON && Math.abs(e.threshold() - 10.0) < EPSILON)
+                        && weapon.effects().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.LOST_BANE
+                        && Math.abs(e.percent() - 15.0) < EPSILON),
+                "星結びの弓の特殊効果が、10ブロック以内の違うパーティの味方1人ごとに +4% と、ロストの魔物に +15% ではありません");
+        check(helper, ForgeRegistries.ITEMS.getValue(AmemaruMod.id("star_tie_bow")) instanceof jp.amemaru.lostconnection.item.GeoWeaponItem,
+                "星結びの弓が、GeckoLib で描く武器になっていません（11階からの豪華な形）");
+        jp.amemaru.lostconnection.equipment.UniqueSkillDef skill =
+                jp.amemaru.lostconnection.equipment.UniqueSkills.forItem(AmemaruMod.id("star_tie_bow"));
+        check(helper, skill != null && "unique_star_tie".equals(skill.skill().fx())
+                        && skill.skill().delivery().type() == jp.amemaru.lostconnection.job.def.DeliveryDef.Type.CHAIN
+                        && skill.skill().delivery().jumps(1) == 6,
+                "星結びの弓の固有スキル「七星結び」（敵から敵へ6回跳ぶ矢）がありません");
+        List<jp.amemaru.lostconnection.job.def.EffectDef> effects = skill.skill().effects();
+        for (jp.amemaru.lostconnection.job.def.EffectDef.Type type : List.of(jp.amemaru.lostconnection.job.def.EffectDef.Type.DAMAGE,
+                jp.amemaru.lostconnection.job.def.EffectDef.Type.ROOT, jp.amemaru.lostconnection.job.def.EffectDef.Type.MARK)) {
+            check(helper, effects.stream().anyMatch(e -> e.type() == type), "七星結びに、" + type + " がありません");
+        }
+        check(helper, skill.skill().cooldown(1) == 40 && skill.skill().mpCost(1) == 32, "七星結びが、MP32・40秒ではありません");
+        int accessories = 0;
+        for (jp.amemaru.lostconnection.gacha.GachaRules.Entry entry : banner.pool(4)) {
+            jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory(entry.item().getPath());
+            if (def != null) {
+                accessories++;
+                check(helper, def.floor() == 15 && def.rarity() == jp.amemaru.lostconnection.equipment.Rarity.LEGENDARY,
+                        entry.item() + " が、15階のレジェンダリーではありません");
+            }
+        }
+        check(helper, accessories == 2, "15階の祈願の★4のアクセサリーが2つ（結び手の指輪とひとつ星のお守り）ではありません：" + accessories);
+        jp.amemaru.lostconnection.accessory.AccessoryDef ring = accessory("retie_ring");
+        check(helper, ring != null && ring.slot() == jp.amemaru.lostconnection.accessory.AccessorySlot.RING && ring.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.QUICK_RETIE
+                                && Math.abs(e.percent() - 25.0) < EPSILON),
+                "結び手の指輪の効き目が「結び直しにかかる時間 −25%」ではありません");
+        jp.amemaru.lostconnection.accessory.AccessoryDef charm = accessory("lone_star_charm");
+        check(helper, charm != null && charm.slot() == jp.amemaru.lostconnection.accessory.AccessorySlot.CHARM && charm.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.LONE_GUARD
+                                && Math.abs(e.percent() - 5.0) < EPSILON && Math.abs(e.threshold() - 6.0) < EPSILON),
+                "ひとつ星のお守りの効き目が「まわり6ブロックに味方がいないとき −5%」ではありません");
+        String ringText = net.minecraft.network.chat.Component.translatable("item.amemaru.retie_ring.effect").getString();
+        String charmText = net.minecraft.network.chat.Component.translatable("item.amemaru.lone_star_charm.effect").getString();
+        check(helper, ringText.contains("結び直しにかかる時間 −25%") && ringText.contains("合わせて −50%まで"),
+                "結び手の指輪の説明文がありません：" + ringText);
+        check(helper, charmText.contains("受けるダメージ −5%") && charmText.contains("いちばん大きいものが効く"),
+                "ひとつ星のお守りの説明文がありません：" + charmText);
+        check(helper, banner.pool(3).stream().anyMatch(e -> e.item().equals(AmemaruMod.id("severed_thread"))),
+                "15階の祈願の★3に、15階の素材（断たれた糸）がありません");
+        helper.succeed();
+    }
+
+    /**
+     * 結び手の指輪（12月1日。15階の祈願の★4）：指輪の枠に付けると、結び直し（断ち切りとロスト状態）が 25% 早くなる（3秒が2.25秒・
+     * ひとりの断ち切りの6秒が4.5秒）。相手が付けていても早くなる。外すと、もとの早さに戻る。
+     */
+    @GameTest(template = EMPTY, batch = "nexus_boss")
+    public static void retieRingQuickRetie(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "retie_ring");
+        FakePlayer partner = fake(helper, "retie_ring_b");
+        top.theillusivec4.curios.api.type.capability.ICuriosItemHandler handler =
+                top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).resolve().orElse(null);
+        check(helper, handler != null, "Curios の持ち物がありません");
+        top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler rings =
+                handler.getCurios().get(jp.amemaru.lostconnection.accessory.AccessorySlot.RING.curiosId());
+        check(helper, rings != null, "指輪の枠がありません");
+        jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory("retie_ring");
+        check(helper, def != null, "結び手の指輪の定義がありません");
+        try {
+            for (int i = 0; i < rings.getStacks().getSlots(); i++) {
+                rings.getStacks().setStackInSlot(i, net.minecraft.world.item.ItemStack.EMPTY);
+            }
+            check(helper, CutService.retieTicks(player, partner, false) == CutService.RETIE_TICKS
+                    && LostService.retieNeedTicks(player, partner) == LostService.RETIE_TICKS, "何も付けていないのに、結び直しが早くなっています");
+            net.minecraft.world.item.ItemStack stack =
+                    new net.minecraft.world.item.ItemStack(jp.amemaru.lostconnection.core.registry.ModItems.MANIFEST.get("retie_ring").get());
+            jp.amemaru.lostconnection.accessory.AccessoryRoller.roll(stack, def, jp.amemaru.lostconnection.accessory.AccessoryRules.current(),
+                    net.minecraft.util.RandomSource.create(15L), false, null, 1);
+            rings.getStacks().setStackInSlot(0, stack);
+            double quick = jp.amemaru.lostconnection.equipment.GearEffects.quickRetie(player, null);
+            check(helper, Math.abs(quick - 0.25) < EPSILON, "結び手の指輪で、結び直しが −25% になりません：" + quick);
+            check(helper, CutService.retieTicks(player, partner, false) == 45 && LostService.retieNeedTicks(player, partner) == 45,
+                    "結び手の指輪を付けた結び直しが、2.25秒になりません：" + CutService.retieTicks(player, partner, false) + "・"
+                            + LostService.retieNeedTicks(player, partner));
+            check(helper, CutService.retieTicks(partner, player, false) == 45, "相手が付けているのに、結び直しが早くなりません");
+            check(helper, CutService.retieTicks(player, null, true) == 90,
+                    "ひとりの断ち切りの結び直しが、4.5秒になりません：" + CutService.retieTicks(player, null, true));
+            rings.getStacks().setStackInSlot(0, net.minecraft.world.item.ItemStack.EMPTY);
+            check(helper, CutService.retieTicks(player, partner, false) == CutService.RETIE_TICKS, "指輪を外しても、結び直しが早いままです");
+        } finally {
+            rings.getStacks().setStackInSlot(0, net.minecraft.world.item.ItemStack.EMPTY);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * ひとつ星のお守り（12月1日。15階の祈願の★4）：お守りの枠に付けると、まわり6ブロックに味方がいないとき、受けるダメージ −5%。
+     * 執行者の糸衣の「孤の守り」（−10%）とは重ならず、大きいほう（−10%）だけが効く。外すと効かない。
+     */
+    @GameTest(template = EMPTY, batch = "nexus_boss")
+    public static void loneStarCharmGuard(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "lone_star");
+        FakePlayer ally = fake(helper, "lone_star_b");
+        PlayerData data = setup(player);
+        top.theillusivec4.curios.api.type.capability.ICuriosItemHandler handler =
+                top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).resolve().orElse(null);
+        check(helper, handler != null, "Curios の持ち物がありません");
+        top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler charms =
+                handler.getCurios().get(jp.amemaru.lostconnection.accessory.AccessorySlot.CHARM.curiosId());
+        check(helper, charms != null, "お守りの枠がありません");
+        jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory("lone_star_charm");
+        check(helper, def != null, "ひとつ星のお守りの定義がありません");
+        try {
+            for (int i = 0; i < charms.getStacks().getSlots(); i++) {
+                charms.getStacks().setStackInSlot(i, net.minecraft.world.item.ItemStack.EMPTY);
+            }
+            double base = jp.amemaru.lostconnection.equipment.GearEffects.incomingMultiplier(player, data);
+            check(helper, jp.amemaru.lostconnection.equipment.GearEffects.loneGuard(player, data, List.of(player)) < EPSILON,
+                    "何も付けていないのに、ひとりの守りが効いています");
+            net.minecraft.world.item.ItemStack stack =
+                    new net.minecraft.world.item.ItemStack(jp.amemaru.lostconnection.core.registry.ModItems.MANIFEST.get("lone_star_charm").get());
+            jp.amemaru.lostconnection.accessory.AccessoryRoller.roll(stack, def, jp.amemaru.lostconnection.accessory.AccessoryRules.current(),
+                    net.minecraft.util.RandomSource.create(15L), false, null, 1);
+            charms.getStacks().setStackInSlot(0, stack);
+            double alone = jp.amemaru.lostconnection.equipment.GearEffects.loneGuard(player, data, List.of(player));
+            check(helper, Math.abs(alone - 5.0) < EPSILON, "ひとりなのに、−5% になりません：" + alone);
+            ally.setPos(player.getX() + 3.0, player.getY(), player.getZ());
+            check(helper, jp.amemaru.lostconnection.equipment.GearEffects.loneGuard(player, data, List.of(player, ally)) < EPSILON,
+                    "そばに味方がいるのに、ひとりの守りが効いています");
+            ally.setPos(player.getX() + 9.0, player.getY(), player.getZ());
+            check(helper, Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.loneGuard(player, data, List.of(player, ally)) - 5.0) < EPSILON,
+                    "遠い味方を数えています");
+            // 自動テストの人は世界の人の一覧にいないので、受けるダメージの倍率は「ひとり」のときになる
+            double guarded = jp.amemaru.lostconnection.equipment.GearEffects.incomingMultiplier(player, data);
+            check(helper, Math.abs(guarded - base * 0.95) < 1.0e-4, "ひとりのとき、受けるダメージが −5% になりません：" + base + " → " + guarded);
+            // 執行者の糸衣（孤の守り −10%）と重ねても、大きいほうの −10% だけ
+            jp.amemaru.lostconnection.equipment.EquipmentDef mantleDef =
+                    jp.amemaru.lostconnection.equipment.EquipmentDefs.server().get(AmemaruMod.id("executor_knight_mantle"));
+            check(helper, mantleDef != null, "執行者の糸衣（重鎧）の定義がありません");
+            net.minecraft.world.item.ItemStack mantle = new net.minecraft.world.item.ItemStack(
+                    jp.amemaru.lostconnection.core.registry.ModItems.MANIFEST.get("executor_knight_mantle").get());
+            jp.amemaru.lostconnection.equipment.GearData.roll(mantle, mantleDef, jp.amemaru.lostconnection.equipment.EquipmentDefs.server().rules(),
+                    net.minecraft.util.RandomSource.create(1L), jp.amemaru.lostconnection.equipment.Rarity.EPIC, false, null);
+            LevelService.setLevel(player, data, 64);
+            jp.amemaru.lostconnection.job.JobService.setJobForced(player, data,
+                    jp.amemaru.lostconnection.job.def.SkillRegistry.get().job(AmemaruMod.id("knight")));
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, mantle);
+            LevelService.recompute(player, data);
+            double both = jp.amemaru.lostconnection.equipment.GearEffects.loneGuard(player, data, List.of(player));
+            check(helper, Math.abs(both - 10.0) < EPSILON, "糸衣とお守りの守りが、大きいほうの −10% になりません：" + both);
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.item.ItemStack.EMPTY);
+            LevelService.recompute(player, data);
+            charms.getStacks().setStackInSlot(0, net.minecraft.world.item.ItemStack.EMPTY);
+            check(helper, jp.amemaru.lostconnection.equipment.GearEffects.loneGuard(player, data, List.of(player)) < EPSILON,
+                    "お守りを外しても、ひとりの守りが効いています");
+        } finally {
+            charms.getStacks().setStackInSlot(0, net.minecraft.world.item.ItemStack.EMPTY);
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.item.ItemStack.EMPTY);
         }
         helper.succeed();
     }

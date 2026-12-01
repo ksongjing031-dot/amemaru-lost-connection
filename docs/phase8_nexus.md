@@ -7,8 +7,9 @@ Phase 0-A 9章の15階・10章の断絶の執行者・4章の召喚の真相を�
 15階の装備「星見シリーズ」（Lv60。[`docs/gear/stargazer.md`](gear/stargazer.md)）とボスのレア（断ち鋏の双剣・結び直しの外套 各3%。
 [`docs/gear/rare_f15.md`](gear/rare_f15.md)）と、15階のレアのシリーズ「執行者シリーズ」（0-A 21章。職業ごと。
 [`docs/gear/executor.md`](gear/executor.md)）は、そのあとの組で作りました。15階のアクセサリー（作る6つと、名のある魔物のレアのお守り2つ。
-[`docs/gear/floor_accessories.md`](gear/floor_accessories.md)）も、そのあとの組で作りました。15階の祈願は、このあとの組で作ります
-（階ごとの順：階 → 装備 → アクセサリー → 祈願）。
+[`docs/gear/floor_accessories.md`](gear/floor_accessories.md)）も、そのあとの組で作りました。15階の祈願「中枢の祈願」（★5 星結びの弓〈アーチャーの弓・
+固有スキル「七星結び」〉・★4 結び手の指輪とひとつ星のお守り。[`docs/gear/gacha_f15.md`](gear/gacha_f15.md)）も、続けて作りました（12月1日。
+階ごとの順：階 → 装備 → アクセサリー → 祈願）。
 
 ## 0-A の15階（確定）
 

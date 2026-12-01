@@ -682,6 +682,11 @@
       "id": "executor_gauntlets",
       "kind": "fist",
       "model": "geckolib"
+    },
+    {
+      "id": "star_tie_bow",
+      "kind": "bow",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -2271,6 +2276,14 @@
     {
       "id": "prime_lens_charm",
       "slot": "charm"
+    },
+    {
+      "id": "retie_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "lone_star_charm",
+      "slot": "charm"
     }
   ],
   "materials": [
@@ -2775,6 +2788,10 @@
     {
       "id": "executor_shard",
       "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_nexus",
+      "rarity": "epic"
     }
   ],
   "fruits": [

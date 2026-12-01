@@ -305,6 +305,29 @@ SKILLS = [
         "sound": "amemaru:skill.knight.unfallen_castle",
         "fx": "unique_concentric",
     },
+    {
+        # 12月1日【補完】：15階の祈願の★5。主観測機のレンズの奥で順にまたたいていた七つの光と、観測所の星空の窓（観測記録7枚）にちなむ。
+        # 15日目から「結び手」と呼ばれるように、矢が敵から敵へ跳んで、七つの星を光の糸で結ぶ（跳ね矢と同じ「つなぎ」の届け方）。
+        # 結ばれた敵には星の印（しばらく、みんなの攻撃で受けるダメージが上がる）と、短い足止め。3階の潮鳴りの弓・9階の銀冠の王弓
+        # （狙った先へ一直線）とは、敵から敵へ跳んで結ぶところが違う
+        "item": "amemaru:star_tie_bow",
+        "name": "七星結び",
+        "description": "弦を鳴らして光の矢を放つと、矢は敵から敵へ跳び、七つの星を光の糸で結ぶ。結ばれた敵はしばらく足が止まり、"
+                       "プレイヤーから受けるダメージが上がる。",
+        "color": "#E8EEF8",
+        "cost": {"mp": 32},
+        "cooldown": 40,
+        "delivery": {"type": "chain", "range": 28, "jumps": 6, "jump_range": 9, "falloff": 0.95},
+        "effects": [
+            {"type": "damage", "stat": "attack", "coefficient": 1.8},
+            {"type": "root", "duration": 1.5},
+            {"type": "mark", "value": 10, "duration": 8},
+        ],
+        "tags": ["arrow"],
+        "animation": "archer_star_release",
+        "sound": "amemaru:skill.archer.sky_piercer",
+        "fx": "unique_star_tie",
+    },
 ]
 
 

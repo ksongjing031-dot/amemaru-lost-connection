@@ -1547,6 +1547,114 @@
           }
         ]
       }
+    },
+    {
+      "id": "nexus",
+      "floor": 15,
+      "name": "中枢の祈願",
+      "text": "断絶の執行者の記憶を引く。★5は「星結びの弓」（アーチャー）。",
+      "token": "amemaru:wish_tag_nexus",
+      "color": "#E8EEF8",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:star_tie_bow"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:retie_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:lone_star_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_white",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_gold",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:severed_thread",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:sentry_prism",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:observer_lens",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:circuit_stone",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
     }
   ]
 }
