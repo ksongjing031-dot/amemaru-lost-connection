@@ -1,0 +1,21 @@
+{
+  "_comment": "孤立の檻（15階のボスの第2段階。図鑑には出さない。enemy/boss/ExecutorCage.java）。攻撃はしない（attack 0）。倒れない（HPは減らない）。落とし物はない。数値は【補完】",
+  "name": "孤立の檻",
+  "floor": 15,
+  "level": 67,
+  "description": "白い糸を編んだ、鳥かごのような檻。中の者を、外のつながりから切り離す。",
+  "stats": {
+    "hp": 9999999,
+    "attack": 0,
+    "defense": 0,
+    "move_speed": 0.0,
+    "follow_range": 0,
+    "aggro_range": 0
+  },
+  "exp": 0,
+  "skills": {},
+  "behavior": {
+    "scale": 1.0
+  },
+  "bestiary": false
+}

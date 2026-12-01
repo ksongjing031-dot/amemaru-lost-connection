@@ -141,6 +141,7 @@ public final class ProgressionService {
         jp.amemaru.lostconnection.tower.forge.ForgeService.onDayChanged(server);
         jp.amemaru.lostconnection.tower.archive.ArchiveService.onDayChanged(server);
         jp.amemaru.lostconnection.tower.lab.BulkheadService.onDayChanged(server);
+        jp.amemaru.lostconnection.tower.nexus.NexusService.onDayChanged(server);
         broadcastWorldState(server);
         TowerHall.update(server);
         return now;

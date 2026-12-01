@@ -60,8 +60,11 @@ public final class PartyHud {
         bottom = 0;
         if (state.inParty()) {
             java.util.List<PartyStateS2C.Member> rows = new java.util.ArrayList<>();
+            // 12月1日（15階）：断ち切られた人は、パーティから一時的に外れる（欄から消える。自分が断ち切られていれば、仲間はひとりも
+            // 見えない。Phase 0-A 10章の断絶の執行者「断ち切り」）
+            boolean selfCut = ClientNexus.selfCut();
             for (PartyStateS2C.Member member : state.members()) {
-                if (!member.id().equals(self)) {
+                if (!member.id().equals(self) && !selfCut && !ClientNexus.isCut(member.id())) {
                     rows.add(member);
                 }
             }

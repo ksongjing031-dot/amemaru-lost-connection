@@ -1,0 +1,29 @@
+{
+  "_comment": "15日目（15階）：異界観測所の奥の台座で「召喚記録」を読み、エルネストと話す（記録を読むと始まる。エルネストの会話 ernesto/summon_truth で報告）【補完】",
+  "name": "召喚記録",
+  "kind": "story",
+  "giver": "amemaru:ernesto",
+  "report": "amemaru:ernesto",
+  "board": false,
+  "description": "15階の召喚装置の中枢で、断絶の執行者を倒し、観測環の奥の異界観測所で「召喚記録」を読もう。読んだら、街のギルドの資料室にいるエルネストと話そう。",
+  "requires": {},
+  "objectives": [
+    {
+      "type": "record",
+      "count": 1,
+      "floor": 15,
+      "label": "15階の古代記録を読む"
+    }
+  ],
+  "rewards": {
+    "knots": 1300,
+    "exp": 2000,
+    "affinity": {
+      "amemaru:ernesto": 40
+    },
+    "flags": [
+      "amemaru:story/summon_record_reported"
+    ]
+  },
+  "order": 162
+}

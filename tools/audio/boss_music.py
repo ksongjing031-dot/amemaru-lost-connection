@@ -31,6 +31,10 @@
 - 11階 掘削機兵グランドボーラー「灼熱の掘削」：ハ短調（和声的短音階）・4拍子・144。金床の打撃（16分の機械の刻み）と、低く唸る掘削の
   ベース。はじめは金管の太い動機（掘れ・掘れ）を、金床がこだまのように追う。なかほどは溶岩が満ちるように、低いパッドと合唱が
   ゆっくり上がり、蒸気の噴き出す音。終わりは太鼓と金管と弦の刻みで、動機をはっきりと（11月30日）
+- 15階 断絶の執行者「断ち切りの刻」：ニ短調・4拍子・132。白い大鋏の「ちょきん」（金属の短い打撃と、はじく弦）が拍の頭を断ち、
+  低い弦の刻みと、平らな合唱の一音（接続を確認・切断する）。なかほどは名を奪う：旋律の音が一つずつ白く抜けていき、残った音だけが
+  鐘でこだまする。終わりは全断絶と絆：一拍ごとにすべての音が断ち切られて途切れ、そのすき間から、二つの声が同じ旋律を少しずつ
+  寄せて結び直し、金管とティンパニで重なる（12月1日）
 - 13階 記録管理機アーキビスト「記録を読む目」：嬰ヘ短調・4拍子・128。16分の分散和音（記録を一枚ずつ読む機械）と、時計の刻み
   （拍子木と金属の針）。なかほどは全削除の秒読み：鐘が4小節ごとに3・2・1と数を落とし、合唱と走る弦がせり上がる。終わりは金管の
   「索引の動機」を合唱が受け、分散和音が戻る（12月1日）
@@ -67,6 +71,7 @@ TITLES = {
     "forgeheart": "双つの炉",
     "archivist": "記録を読む目",
     "chorus": "ひとつの声",
+    "executor": "断ち切りの刻",
 }
 
 
@@ -1418,6 +1423,122 @@ def chorus():
     return song, S.reverb_ir(3.0, 0.03, 6000.0, seed=59)
 
 
+def executor():
+    """15階の断絶の執行者（12月1日）：異界観測環の下。白い大鋏の「ちょきん」（金属の短い打撃と、はじく弦）が拍の頭を断ち、低い弦の刻みと、
+    平らな合唱の一音。ニ短調・4拍子・132。Aは執行（鋏の刻みと、旋律）。Bは名を奪う：旋律の音が、ひとつずつ白く抜けていき（鳴らない）、
+    残った音だけを鐘がこだまで返す。Cは全断絶と絆：一拍ごとにすべての音が断ち切られて途切れ（各小節の4拍めは無音）、二つの声が
+    同じ旋律を半拍のずれから少しずつ寄せて、最後の4小節でぴたりと重なる（結び直し）。金管とティンパニ"""
+    song = S.Song(132, 48, seed=151)
+    rng = song.rng
+    song.bus("kick", -14.5, 0.06)
+    song.bus("snip", -19.0, 0.3)                                   # 大鋏の「ちょきん」
+    song.bus("snare", -20.0, 0.25)
+    song.bus("hats", -28.5, 0.12)
+    song.bus("bass", -18.5, 0.03)
+    song.bus("ostinato", -23.0, 0.35)                              # 低い弦の刻み
+    song.bus("pad", -25.0, 0.55)
+    song.bus("choir", -20.5, 0.65)
+    song.bus("choir2", -22.0, 0.65)                                # 結び直すもうひとつの声
+    song.bus("bell", -22.5, 0.55, echo_beats=0.75, echo_fb=0.4)   # 抜けた音のこだま
+    song.bus("strings", -22.5, 0.45)
+    song.bus("brass", -20.0, 0.35)
+    song.bus("timp", -19.0, 0.4)
+    song.bus("riser", -27.0, 0.4)
+
+    names_a = ["Dm", "Dm", "Bb", "A", "Dm", "Dm", "Gm", "A", "Dm", "F", "Bb", "A", "Gm", "Bb", "A", "A"]
+    names_b = ["Bb", "Bb", "Gm", "Gm", "Dm", "Dm", "Eb", "A", "Bb", "C", "Dm", "Bb", "Gm", "Eb", "A", "A"]
+    names = names_a + names_b + names_a
+    root = {"Dm": "D2", "Bb": "Bb1", "A": "A1", "Gm": "G1", "F": "F1", "C": "C2", "Eb": "Eb2"}
+    voice = {"Dm": "D3 A3 D4 F4", "Bb": "Bb2 F3 Bb3 D4", "A": "A2 E3 A3 C#4", "Gm": "G2 D3 G3 Bb3", "F": "F2 C3 F3 A3",
+             "C": "C3 G3 C4 E4", "Eb": "Eb3 Bb3 Eb4 G4"}
+    kick = [S.kick(rng, 1.2, 0.45, 46.0) for _ in range(3)]
+    snare = [S.snare(rng, 230.0, 0.28, 1.2) for _ in range(3)]
+    hats = [S.hat(rng) for _ in range(4)]
+    snips = [S.metal_hit(rng, 1400.0 + 120.0 * k, 0.22, 9.0) for k in range(3)]
+    pick = lambda xs: (lambda: xs[int(rng.integers(len(xs)))])  # noqa: E731
+
+    for bar in range(48):
+        sec = bar // 16
+        name = names[bar]
+        chord = triad(voice[name])
+        cut = sec == 2 and bar < 44          # 全断絶：4拍めは、すべて断ち切られて無音
+        # 鋏の「ちょきん」（拍の頭）。Cは裏拍にも
+        snip_pat = "x...x...x...x..." if sec != 2 else "x.x.x.x.x.x....."
+        song.pattern("snip", pick(snips), snip_pat, [bar], gain=0.9)
+        song.pattern("kick", pick(kick), "x.....x...x....." if sec == 0 else "x.....x.x.x....." if sec == 1 else "x..x..x.x.x.....", [bar])
+        if sec != 0 or bar % 2 == 1:
+            song.pattern("snare", pick(snare), "....x.......x..." if not cut else "....x...........", [bar], gain=0.8)
+        if sec != 0:
+            song.pattern("hats", pick(hats), "x.x.x.x.x.x.x.x." if not cut else "x.x.x.x.x.x.....", [bar], humanize=0.003, accent=2)
+        # 低い弦の刻み（8分。Cは4拍めで断ち切られる）
+        r = S.freq(root[name])
+        for k in range(8):
+            if cut and k >= 6:
+                continue
+            song.put("ostinato", song.beat(bar, k * 0.5), S.staccato_strings(r * (4.0 if k % 2 else 2.0), song.dur(0.42), bright=2600.0),
+                     pan=-0.2 if k % 2 else 0.2, gain=0.9 if k % 4 == 0 else 0.7)
+        for step in range(4):
+            if cut and step == 3:
+                continue
+            song.put("bass", song.beat(bar, step), S.bass(r * (1.5 if step == 2 else 1.0), song.dur(0.85), kind="saw", bright=560.0, sub=0.85),
+                     gain=1.0 if step == 0 else 0.8)
+        # 和音と、平らな合唱の一音（「う」。2小節ごと）
+        song.put("pad", song.beat(bar), S.pad(chord, song.dur(3.0 if cut else 4.0) * 0.98, bright=1200.0 + (400.0 if sec == 2 else 0.0)))
+        if bar % 2 == 0 and sec != 2:
+            song.put("choir", song.beat(bar), S.choir(chord[1:3], song.dur(7.6), vowel="u", a=0.4, r=0.8), pan=0.0,
+                     gain=0.55 if sec == 0 else 0.45)
+        if sec == 2:
+            song.put("strings", song.beat(bar), S.strings(chord, song.dur(3.0 if cut else 4.0) * 0.98, a=0.08, bright=3200.0), gain=0.8)
+            if bar % 2 == 0:
+                song.put("timp", song.beat(bar), S.timpani(rng, r * 2, 1.4))
+        if bar % 8 == 7:
+            song.put("riser", song.beat(bar), S.riser(rng, song.dur(4), 6500.0))
+        if bar in (46, 47):
+            for k in range(16):
+                song.put("timp", song.beat(bar, k * 0.25), S.timpani(rng, S.freq("A1") * 2, 0.5), gain=0.25 + 0.03 * k)
+
+    # 執行の旋律（同じ音を三度断ち、上へ跳んで、半音で下りる）
+    motif = ("D4:1 D4:.5 D4:.5 A4:2 | Bb4:1 A4:1 G4:1 F4:1 | E4:1 F4:1 G4:1 A4:1 | A4:3 r:1 |"
+             " D5:1 C5:1 Bb4:1 A4:1 | G4:1.5 F4:.5 E4:2 | F4:1 G4:1 A4:1 C#5:1 | D5:3 r:1 |"
+             " F5:1 E5:1 D5:1.5 C5:.5 | Bb4:1.5 A4:.5 G4:2 | A4:1 Bb4:1 C#5:1 E5:1 | D5:4 |"
+             " Bb4:1 A4:1 G4:1 F4:1 | E4:1 F4:1 G4:1 E4:1 | C#4:1 E4:1 G4:1 Bb4:1 | A4:4")
+    notes = line(motif)
+    # A：合唱と金管で、はっきりと
+    play(song, "choir", 0, motif, lambda f, on: S.choir([f, f * 2], on, vowel="a", a=0.12, r=0.45), pan=0.0, gain=0.95, octave=-1)
+    # B：名を奪う。旋律の音が、ひとつずつ抜けていく（抜けた音は鳴らさず、残った音を鐘がこだまで返す）
+    t = song.beat(16)
+    for k, (n, beats) in enumerate(notes):
+        if n is not None:
+            f = S.freq(S.midi(n) - 12)
+            lost = hsh_drop(k, 16)
+            if not lost:
+                song.put("choir", t, S.choir([f], song.dur(beats) * 0.9, vowel="o", a=0.15, r=0.5), pan=-0.1, gain=0.9)
+                song.put("bell", t, S.bell(f * 2, 1.6), gain=0.45, pan=0.25)
+        t += song.dur(beats)
+    # C：全断絶と絆。もうひとつの声が、半拍おくれから少しずつ寄せて、最後の4小節で重なる
+    play(song, "choir", 32, motif, lambda f, on: S.choir([f, f * 2], on, vowel="a", a=0.1, r=0.45), pan=-0.3, gain=1.0, octave=-1)
+    t = song.beat(32)
+    total = sum(b for _, b in notes)
+    acc = 0.0
+    for n, beats in notes:
+        lag = max(0.0, 0.5 * (1.0 - acc / (total - 16.0))) if acc < total - 16.0 else 0.0
+        if n is not None:
+            f = S.freq(S.midi(n) - 12)
+            song.put("choir2", t + song.dur(lag), S.choir([f], song.dur(beats) * 0.9, vowel="o", a=0.1, r=0.45), pan=0.3, gain=0.9)
+        t += song.dur(beats)
+        acc += beats
+    play(song, "brass", 40, " ".join(motif.split("|")[8:]), lambda f, on: S.brass([f, f * 1.5], on, bright=2500.0), pan=0.0, gain=0.75,
+         octave=-1)
+    return song, S.reverb_ir(2.6, 0.03, 6500.0, seed=61)
+
+
+def hsh_drop(k, bars):
+    """名を奪う：旋律の k 番めの音が抜けるか（前の半分は少しずつ、後ろの半分はほとんど抜ける。決まった並び）"""
+    pattern = [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1,
+               0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1]
+    return bool(pattern[k % len(pattern)])
+
+
 SONGS = {
     "veldhorn": veldhorn,
     "old_ward": old_ward,
@@ -1433,6 +1554,7 @@ SONGS = {
     "forgeheart": forgeheart,
     "archivist": archivist,
     "chorus": chorus,
+    "executor": executor,
 }
 
 

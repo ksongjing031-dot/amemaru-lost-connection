@@ -1641,5 +1641,13 @@
         "stream": true
       }
     ]
+  },
+  "music.boss.executor": {
+    "sounds": [
+      {
+        "name": "amemaru:music/boss_executor",
+        "stream": true
+      }
+    ]
   }
 }

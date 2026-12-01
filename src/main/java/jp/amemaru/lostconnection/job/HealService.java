@@ -64,6 +64,10 @@ public final class HealService {
         if (data == null || !data.isStatsReady() || amount <= 0 || !target.isAlive() || DownHandler.isDown(target)) {
             return 0.0;
         }
+        // 12月1日（15階）：断ち切られた人・ロスト状態「孤立」の人には、ほかの人の回復が届かない（Phase 0-A 10章・13章）
+        if (caster != null && caster != target && jp.amemaru.lostconnection.combat.CutService.blocksSupport(target)) {
+            return 0.0;
+        }
         double healed = heal(target, data, amount);
         double overheal = Math.max(0.0, amount - healed);
         if (caster != null && casterData != null) {
@@ -134,6 +138,10 @@ public final class HealService {
     /** 回復そのもの（ボーナスなし）。戻った量を返す。 */
     public static double heal(ServerPlayer target, PlayerData data, double amount) {
         if (!data.isStatsReady() || amount <= 0 || target.isDeadOrDying() || DownHandler.isDown(target)) {
+            return 0.0;
+        }
+        // 12月1日（15階）：ロスト状態「届かぬ手」の間は、どの回復も届かない（Phase 0-A 13章「受ける回復が0になる」）
+        if (target.hasEffect(jp.amemaru.lostconnection.core.registry.ModEffects.LOST_UNREACHED.get())) {
             return 0.0;
         }
         double before = data.getHp();

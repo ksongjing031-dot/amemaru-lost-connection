@@ -86,7 +86,8 @@ public final class BossFx {
             // 12月1日：13階の記録管理機（レンズの青）
             Map.entry("archivist", 0x7EC8FF),
             // 12月1日：14階の同期体の集合（同期の青と、残響の白）
-            Map.entry("chorus", 0x9AD8FF));
+            Map.entry("chorus", 0x9AD8FF),
+            Map.entry("executor", 0xF4F6FA));
 
     // 今の戦い
     private static int bossEntity = -1;

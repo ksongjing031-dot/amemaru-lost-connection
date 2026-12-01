@@ -111,6 +111,11 @@ public record SyncStoryS2C(int opening, boolean openingPending, Map<Integer, Int
                     bits |= jp.amemaru.lostconnection.tower.lab.BulkheadService.releasedBits(player.server, def) << total;
                     total += features.bulkhead().consoles().size();
                 }
+                if (features.requires(jp.amemaru.lostconnection.tower.FloorFeatures.SEAL_KNOTS) && features.nexus() != null) {
+                    // 12月1日（15階）：開いた結び門（みんなで同じ。その日のうち）
+                    bits |= jp.amemaru.lostconnection.tower.nexus.NexusService.openBits(player.server, def) << total;
+                    total += features.nexus().gates().size();
+                }
                 if (features.requires(jp.amemaru.lostconnection.tower.FloorFeatures.SEAL_PASSPHRASE)) {
                     // 11月25日（7階）：合言葉がそろった印（人ごと）
                     if (data.getStory().has(jp.amemaru.lostconnection.tower.iceforest.PassphraseService.flag(def.number()))) {

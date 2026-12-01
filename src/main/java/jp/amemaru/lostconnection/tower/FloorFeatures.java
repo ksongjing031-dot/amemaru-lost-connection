@@ -73,12 +73,12 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                             List<Hearth> hearths, List<MemoryStatue> memoryStatues, List<LightMaze> lightMazes,
                             @Nullable Passphrase passphrase, List<BellGroup> bells, @Nullable Lake lake, @Nullable Lineage lineage,
                             FloorRoute route, @Nullable MemoryLamps memoryLamps, @Nullable Heat heat, @Nullable Tracks tracks,
-                            @Nullable Forge forge, @Nullable Archive archive, @Nullable Bulkhead bulkhead) {
+                            @Nullable Forge forge, @Nullable Archive archive, @Nullable Bulkhead bulkhead, @Nullable Nexus nexus) {
     /** 奈落のない階の {@link #abyssY}。 */
     public static final int NO_ABYSS = Integer.MIN_VALUE;
     public static final FloorFeatures NONE = new FloorFeatures(null, List.of(), List.of(), null, "pillars", List.of(), List.of(),
             List.of(), List.of(), List.of(), List.of(), java.util.Map.<String, List<BlockPos>>of(), NO_ABYSS, List.of(), List.of(),
-            List.of(), null, List.of(), null, null, FloorRoute.NONE, null, null, null, null, null, null);
+            List.of(), null, List.of(), null, null, FloorRoute.NONE, null, null, null, null, null, null, null);
     /** 11月25日（6階）：記憶の氷像がすべて溶けた（みんなで同じ。その日のうち）。 */
     public static final String SEAL_STATUES = "statues";
     /** 11月25日（7階）：光の迷路をすべて解いた（みんなで同じ。その日のうち）。 */
@@ -117,6 +117,51 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
     public static final String SEAL_ARCHIVE = "archive";
     /** 12月1日（14階）：4つの封印盤をほぼ同時に解き、第一隔壁が開いた（みんなで同じ。その日のうち）。 */
     public static final String SEAL_BULKHEAD = "bulkhead";
+    /** 12月1日（15階）：結び門がすべて開いた（みんなで同じ。その日のうち）。 */
+    public static final String SEAL_KNOTS = "knots";
+
+    /**
+     * 15階「召喚装置の中枢」の結び門（12月1日。Phase 0-A 9章の15階のギミック「切られた仲間と『結び直す』」）【補完】。
+     * 門 {@code gates} の前には「断ち糸の帳」{@code veil}（箱）があり、くぐった人は、いちばん近い仲間（{@code pairRange} ブロックの
+     * うち。いなければひとり）とのつながりを断ち切られる（{@code cutSeconds} 秒。同じ人は {@code veilCooldown} 秒のうちは、もう一度は
+     * 切られない）。断ち切られたふたりが、門の結びの台 {@code pedestals}（{@code pedestalRange} ブロックのうち）のそばで結び直すと、
+     * 門の結び目がひとつともる（同じふたりは、同じ門で1回まで。ひとりの結び直しも1つ）。ともった結び目が要る数（{@link #need}：階に
+     * いる人の数で決まる）になると、門 {@code door} が開く（みんなで同じ。その日のうち）。{@code knots}：門の枠の結び目の灯
+     * （ともると光る）。{@code rims}：白の縁（NULLの力が直接及ぶ所。中にいる人は、{@code rimSeconds} 秒ごとにロスト状態「静寂」）。
+     * {@code observatory}：異界観測所（執行者を初めて倒すと、白い壁 {@code reveal} が消えて扉 {@code door} が現れ、くぼみ
+     * {@code recess} に石板がはまると扉が開く）。働きは {@code tower.nexus.NexusService}。
+     */
+    public record Nexus(List<KnotGate> gates, List<int[]> need, int cutSeconds, int veilCooldown, double pairRange, double pedestalRange,
+                        List<AABB> rims, int rimSeconds, @Nullable Observatory observatory) {
+        @Nullable
+        public KnotGate gate(String id) {
+            for (KnotGate g : gates) {
+                if (g.id().equals(id)) {
+                    return g;
+                }
+            }
+            return null;
+        }
+
+        /** 階にいる人の数で決まる、要る結び目の数（{@code need} の [人数, 数] のうち、人数が届いたいちばん後のもの）。 */
+        public int need(int players) {
+            int result = 1;
+            for (int[] step : need) {
+                if (players >= step[0]) {
+                    result = step[1];
+                }
+            }
+            return Math.max(1, result);
+        }
+    }
+
+    /** 結び門（{@code where}：どの区画か。知らせに出す）。 */
+    public record KnotGate(String id, String name, String where, AABB veil, List<BlockPos> pedestals, Door door, List<BlockPos> knots) {
+    }
+
+    /** 異界観測所の扉（{@code noah}：真相のあと、星空を見上げるノアの所と向き）。 */
+    public record Observatory(Door reveal, Door door, BlockPos recess, @Nullable net.minecraft.world.phys.Vec3 noah, float noahYaw) {
+    }
 
     /**
      * 14階「封印された実験区画」の4つの封印（12月1日。Phase 0-A 9章の14階「4か所の封印を、制限時間内にほぼ同時に解除する」）【補完】。
@@ -812,8 +857,8 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                     && !token.equals(SEAL_FLOODGATES) && !token.equals(SEAL_MURALS) && !token.equals(SEAL_STATUES)
                     && !token.equals(SEAL_LIGHTS) && !token.equals(SEAL_PASSPHRASE) && !token.equals(SEAL_BELLS)
                     && !token.equals(SEAL_LINEAGE) && !token.equals(SEAL_LAMPS) && !token.equals(SEAL_TRACKS) && !token.equals(SEAL_FORGE)
-                    && !token.equals(SEAL_ARCHIVE) && !token.equals(SEAL_BULKHEAD)) {
-                throw new DefinitionException("「seal_requires」は pillars・lost_woods・guardians・floodgates・murals・statues・lights・passphrase・bells・lineage・lamps・tracks・forge・archive・bulkhead を"
+                    && !token.equals(SEAL_ARCHIVE) && !token.equals(SEAL_BULKHEAD) && !token.equals(SEAL_KNOTS)) {
+                throw new DefinitionException("「seal_requires」は pillars・lost_woods・guardians・floodgates・murals・statues・lights・passphrase・bells・lineage・lamps・tracks・forge・archive・bulkhead・knots を"
                         + " + でつないだものにしてください（今は "
                         + seal + "）");
             }
@@ -1063,10 +1108,75 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
         if (requires(seal, SEAL_BULKHEAD) && (bulkhead == null || bulkhead.consoles().isEmpty())) {
             throw new DefinitionException("「seal_requires」が bulkhead なのに、「bulkhead」に封印盤（consoles）がありません");
         }
+        Nexus nexus = nexus(Json.optionalObject(json, "nexus"));
+        if (requires(seal, SEAL_KNOTS) && (nexus == null || nexus.gates().isEmpty())) {
+            throw new DefinitionException("「seal_requires」が knots なのに、「nexus」に結び門（gates）がありません");
+        }
         return new FloorFeatures(env, List.copyOf(woods), List.copyOf(waypoints), travel, seal, List.copyOf(zones), List.copyOf(gates),
                 List.copyOf(sections), List.copyOf(murals), List.copyOf(songs), List.copyOf(relics), java.util.Map.copyOf(marks), abyss,
                 List.copyOf(hearths), List.copyOf(statues), List.copyOf(mazes), passphrase, List.copyOf(bellGroups), lake, lineage,
-                FloorRoute.parse(json), lamps, heat, tracks, forge, archive, bulkhead);
+                FloorRoute.parse(json), lamps, heat, tracks, forge, archive, bulkhead, nexus);
+    }
+
+    /** 15階の結び門を読む（なければ null）。 */
+    @Nullable
+    private static Nexus nexus(@Nullable JsonObject n) {
+        if (n == null) {
+            return null;
+        }
+        List<KnotGate> gates = new ArrayList<>();
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (JsonElement element : Json.optionalArray(n, "gates")) {
+            JsonObject o = Json.asObject(element, "nexus.gates");
+            String id = Json.string(o, "id");
+            if (!ids.add(id)) {
+                throw new DefinitionException("「nexus.gates」の id「" + id + "」が重なっています");
+            }
+            List<BlockPos> pedestals = new ArrayList<>();
+            for (JsonElement e : Json.optionalArray(o, "pedestals")) {
+                pedestals.add(FloorDef.blockPos(e.getAsJsonArray(), "nexus.gates.pedestals"));
+            }
+            if (pedestals.isEmpty()) {
+                throw new DefinitionException("「nexus.gates」の「" + id + "」に結びの台（pedestals）がありません");
+            }
+            List<BlockPos> knots = new ArrayList<>();
+            for (JsonElement e : Json.optionalArray(o, "knots")) {
+                knots.add(FloorDef.blockPos(e.getAsJsonArray(), "nexus.gates.knots"));
+            }
+            gates.add(new KnotGate(id, Json.optionalString(o, "name", id), Json.optionalString(o, "where", ""),
+                    box(Json.array(o, "veil"), "nexus.gates.veil"), List.copyOf(pedestals), door(Json.object(o, "door"), "nexus.gates.door"),
+                    List.copyOf(knots)));
+        }
+        List<int[]> need = new ArrayList<>();
+        for (JsonElement e : Json.optionalArray(n, "need")) {
+            JsonArray pair = e.getAsJsonArray();
+            if (pair.size() != 2) {
+                throw new DefinitionException("「nexus.need」は [人数, 結び目の数] の組にしてください");
+            }
+            need.add(new int[]{pair.get(0).getAsInt(), Math.max(1, Math.min(8, pair.get(1).getAsInt()))});
+        }
+        if (need.isEmpty()) {
+            need.add(new int[]{1, 1});
+        }
+        List<AABB> rims = new ArrayList<>();
+        for (JsonElement e : Json.optionalArray(n, "rims")) {
+            rims.add(box(e.getAsJsonArray(), "nexus.rims"));
+        }
+        Observatory observatory = null;
+        JsonObject o = Json.optionalObject(n, "observatory");
+        if (o != null) {
+            JsonArray noah = Json.optionalArray(o, "noah");
+            net.minecraft.world.phys.Vec3 noahPos = noah.size() >= 3
+                    ? new net.minecraft.world.phys.Vec3(noah.get(0).getAsDouble(), noah.get(1).getAsDouble(), noah.get(2).getAsDouble()) : null;
+            float yaw = noah.size() >= 4 ? noah.get(3).getAsFloat() : 0.0F;
+            observatory = new Observatory(door(Json.object(o, "reveal"), "nexus.observatory.reveal"),
+                    door(Json.object(o, "door"), "nexus.observatory.door"),
+                    FloorDef.blockPos(Json.array(o, "recess"), "nexus.observatory.recess"), noahPos, yaw);
+        }
+        return new Nexus(List.copyOf(gates), List.copyOf(need), Json.optionalInt(n, "cut_seconds", 60, 5, 600),
+                Json.optionalInt(n, "veil_cooldown", 30, 0, 600), Json.optionalDouble(n, "pair_range", 12.0, 1.0, 64.0),
+                Json.optionalDouble(n, "pedestal_range", 3.5, 1.0, 16.0), List.copyOf(rims), Json.optionalInt(n, "rim_seconds", 4, 1, 60),
+                observatory);
     }
 
     /** 14階の4つの封印を読む（なければ null）。 */

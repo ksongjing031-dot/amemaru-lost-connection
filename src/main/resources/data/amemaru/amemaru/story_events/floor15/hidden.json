@@ -1,0 +1,37 @@
+{
+  "_comment": "隠れた岩棚（本人だけ。一人一度）。白い糸の陰の細い道の先【補完】",
+  "title": "隠れた岩棚",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 15,
+    "zone": "hidden"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/nexus_hidden_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い糸の陰に、細い岩の道が続いていた。その先の小さな岩棚に、古い書きつけが残っている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ここまで来た冒険者が、ほかにもいたらしい。……糸を結び直しながら。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/nexus_hidden_seen"
+      ]
+    }
+  ]
+}

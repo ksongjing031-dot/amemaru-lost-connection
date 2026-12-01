@@ -1,0 +1,87 @@
+{
+  "_comment": "15日目（day_min 15）に、召喚記録を見届けた人（story/f15_summoning_read）がエルネストと話す。召喚の真相（○15日目：召喚されたこと・呼んだのがリンク・コアであること・選ばれた理由は関係性）。石板の話（0-A 8章のエルネスト「15日目『わしの四十年は、この一頁のためにあった』」）。なぜ接続できたのかは、分からないまま（△）。NULLの過去・目的は言わない。クエスト summon_record の報告。物語フラグ ch3/ernesto_summon。台詞は【補完】",
+  "npc": "amemaru:ernesto",
+  "priority": 48,
+  "conditions": {
+    "opening": 2,
+    "day_min": 15,
+    "flags_all": [
+      "amemaru:story/f15_summoning_read"
+    ],
+    "flags_none": [
+      "amemaru:story/ernesto_summon_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "happy",
+      "text": "{player}か！　……座ってくれ。今日は、話したいことが山ほどあるんじゃ",
+      "choices": [
+        {
+          "text": "召喚記録を、一緒に見た",
+          "actions": [
+            {
+              "type": "amemaru:decipher_records"
+            }
+          ],
+          "next": "s2"
+        }
+      ]
+    },
+    "s2": {
+      "expression": "happy",
+      "text": "あの石板はのう、わしがこの街に来た年に、塔の根もとで拾ったものじゃ。読めぬ文字の、最初の一頁だけ",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "happy",
+      "text": "学院を追われ、笑われ、それでも手放せなんだ。……四十年じゃ。四十年、この一頁の続きを探しておった",
+      "next": "s4"
+    },
+    "s4": {
+      "expression": "happy",
+      "text": "そして、続きは、お前さんたちのことじゃった。リンク・コアが、お前さんたちを呼んだのじゃな",
+      "next": "s5"
+    },
+    "s5": {
+      "text": "強い者でも、選ばれた勇者でもない。途切れずに、つながりつづけてきた者たちを。……実に、実に興味深い！",
+      "choices": [
+        {
+          "text": "どうして、わたしたちの世界とつながったの？",
+          "next": "a1"
+        },
+        {
+          "text": "エルネストさんの四十年は、無駄じゃなかった",
+          "next": "s6"
+        }
+      ]
+    },
+    "a1": {
+      "expression": "worried",
+      "text": "……そればかりは、記録にも書いておらなんだ。観測環は、こちらの呼びかけだけでは開かぬ、とだけ",
+      "next": "s6"
+    },
+    "s6": {
+      "expression": "happy",
+      "text": "わしの四十年は、この一頁のためにあった。……そう思えることが、うれしいのじゃよ",
+      "next": "s7"
+    },
+    "s7": {
+      "text": "さて、結び手どの。石板の最後の一行は、まだ読めんのじゃ。読めたら、いちばんに知らせるからのう"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:report_quest",
+      "quest": "amemaru:summon_record"
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/ernesto_summon_seen",
+        "amemaru:ch3/ernesto_summon"
+      ]
+    }
+  ]
+}

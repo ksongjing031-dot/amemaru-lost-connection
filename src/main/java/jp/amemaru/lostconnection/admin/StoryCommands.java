@@ -353,6 +353,26 @@ public final class StoryCommands {
                                         .then(Commands.argument("console", StringArgumentType.word())
                                                 .executes(ctx -> armSeal(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"),
                                                         StringArgumentType.getString(ctx, "console")))))))
+                // 12月1日（15階）：結び門を開けたことにする（門を選べる）・朝に戻す・結び目をひとつともす・断ち切りをすべて消す（確かめ用）
+                .then(Commands.literal("knots")
+                        .then(Commands.argument("floor", IntegerArgumentType.integer(1, 99)).suggests(FLOORS)
+                                .then(Commands.literal("solve")
+                                        .executes(ctx -> solveKnots(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"), null))
+                                        .then(Commands.argument("gate", StringArgumentType.word())
+                                                .executes(ctx -> solveKnots(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"),
+                                                        StringArgumentType.getString(ctx, "gate")))))
+                                .then(Commands.literal("reset")
+                                        .executes(ctx -> {
+                                            jp.amemaru.lostconnection.tower.nexus.NexusService.onDayChanged(ctx.getSource().getServer());
+                                            jp.amemaru.lostconnection.combat.CutService.clearAll(ctx.getSource().getServer());
+                                            AdminCommands.log(ctx.getSource(), "floor knots reset");
+                                            ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.floor.knots_reset"), true);
+                                            return 1;
+                                        }))
+                                .then(Commands.literal("tie")
+                                        .then(Commands.argument("gate", StringArgumentType.word())
+                                                .executes(ctx -> tieKnot(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"),
+                                                        StringArgumentType.getString(ctx, "gate")))))))
                 // 12月1日：14日目の剣の仕上げ（ドランとの二人打ち）。reset：台帳を空に・status：ようす・forge：打ったことにする・
                 // start：二人打ちを始める（条件を見る）・auto：拍に合わせてひとりでに刻む（CI の写真）
                 .then(Commands.literal("sword")
@@ -515,6 +535,33 @@ public final class StoryCommands {
         jp.amemaru.lostconnection.tower.lab.BulkheadService.solve(source.getServer(), def);
         AdminCommands.log(source, "floor seals " + floor + " solve");
         source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.seals_solved", floor), true);
+        return 1;
+    }
+
+    /** 15階の結び門を開けたことにする（{@code gate} があれば、その門だけ）。 */
+    private static int solveKnots(CommandSourceStack source, int floor, @javax.annotation.Nullable String gate) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        if (def == null || def.features().nexus() == null || gate != null && def.features().nexus().gate(gate) == null) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_knots", floor));
+            return 0;
+        }
+        jp.amemaru.lostconnection.tower.nexus.NexusService.solve(source.getServer(), def, gate);
+        AdminCommands.log(source, "floor knots " + floor + " solve" + (gate == null ? "" : " " + gate));
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.knots_solved", floor), true);
+        return 1;
+    }
+
+    /** 15階の結び門の結び目を、ひとつともしたことにする（要る数がそろえば開く）。 */
+    private static int tieKnot(CommandSourceStack source, int floor, String gate) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        String pair = "admin:" + source.getServer().overworld().getGameTime();
+        if (def == null || def.features().nexus() == null
+                || !jp.amemaru.lostconnection.tower.nexus.NexusService.tieAdmin(source.getServer(), def, gate, pair)) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_knots", floor));
+            return 0;
+        }
+        AdminCommands.log(source, "floor knots " + floor + " tie " + gate);
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.knot_tied", gate), true);
         return 1;
     }
 

@@ -97,6 +97,47 @@ public final class ModEffects {
     public static final RegistryObject<MobEffect> LOST_DISORDER = EFFECTS.register("lost_disorder", () ->
             new AmemaruEffect(MobEffectCategory.HARMFUL, 0xDCE2EA, false));
 
+    /**
+     * ロスト状態「届かぬ手」（Phase 0-A 13章の表「受ける回復が0になる。主な原因は10階、15階」。15階から。12月1日）。
+     * 回復は、だれからのものも（自分の薬も）届かない（{@link jp.amemaru.lostconnection.job.HealService#heal}）。解き方は「薄れ」と同じ。
+     */
+    public static final RegistryObject<MobEffect> LOST_UNREACHED = EFFECTS.register("lost_unreached", () ->
+            new AmemaruEffect(MobEffectCategory.HARMFUL, 0xE4E0EC, false));
+
+    /**
+     * ロスト状態「孤立」（同じ表「味方からの強化が届かず、近くに味方がいないと被ダメージが増える。主な原因は5階、15階」。15階から。
+     * 12月1日）。ほかの人からの回復・強化・障壁が届かず（{@link jp.amemaru.lostconnection.combat.CutService#blocksSupport}）、
+     * {@link jp.amemaru.lostconnection.combat.CutService#ISOLATION_RANGE} ブロックのうちにほかの人がいないと、魔物から受けるダメージが
+     * {@link jp.amemaru.lostconnection.combat.CutService#ISOLATION_TAKEN} 倍（{@link jp.amemaru.lostconnection.combat.CombatBonuses#incoming}）。
+     */
+    public static final RegistryObject<MobEffect> LOST_ISOLATION = EFFECTS.register("lost_isolation", () ->
+            new AmemaruEffect(MobEffectCategory.HARMFUL, 0xD2D8E2, false));
+
+    /**
+     * ロスト状態「名奪い」（同じ表「全員の名前と見た目が白い影になる。15階」。15階の新しい状態。12月1日）。この状態の人には、
+     * ほかの人の名前（頭の上とパーティの欄）が「？？？」に、姿が白い影に見える（武器の形と、声かけだけが頼り。
+     * {@link jp.amemaru.lostconnection.client.LostClientEvents}）。解き方は「薄れ」と同じ。
+     */
+    public static final RegistryObject<MobEffect> LOST_NAMELESS = EFFECTS.register("lost_nameless", () ->
+            new AmemaruEffect(MobEffectCategory.HARMFUL, 0xF8F9FC, false));
+
+    /**
+     * 断ち切られた（12月1日。15階。Phase 0-A 10章の断絶の執行者「断ち切り」と、9章の15階のギミック「切られた仲間と結び直す」）。
+     * パーティから一時的に外れる（パーティの欄から消え、ほかの人からの回復・強化が届かず、強化は切れる）。相手とふたりでしゃがんで
+     * 3秒触れ合う「結び直し」で戻る（{@link jp.amemaru.lostconnection.combat.CutService}）。ロスト状態ではない（ロスト耐性・
+     * ほどく技では解けない）。
+     */
+    public static final RegistryObject<MobEffect> CUT = EFFECTS.register("cut", () ->
+            new AmemaruEffect(MobEffectCategory.HARMFUL, 0x2A2A30, false));
+
+    /**
+     * 絆（12月1日。15階のボスの第3段階「全断絶」のあと、近くのだれかと結び直してできた、新しい2人組の絆。Phase 0-A 10章
+     * 「近くの誰とでも結び直すと、新しい2人組の絆（臨時の強化）ができる」）。与えるダメージ +{@link jp.amemaru.lostconnection.combat.CutService#BOND_POWER}%・
+     * 受けるダメージ −{@link jp.amemaru.lostconnection.combat.CutService#BOND_GUARD}%。
+     */
+    public static final RegistryObject<MobEffect> PAIR_BOND = EFFECTS.register("pair_bond", () ->
+            new AmemaruEffect(MobEffectCategory.BENEFICIAL, 0x8EEADF, false));
+
     /** 凍結：凍えが5つ重なると、しばらく動けず、攻撃もできない。 */
     public static final RegistryObject<MobEffect> FROZEN = EFFECTS.register("frozen", () ->
             new AmemaruEffect(MobEffectCategory.HARMFUL, 0xBFF2FF, true).freezing()

@@ -452,6 +452,36 @@ def chorus():
     return img
 
 
+def executor():
+    """15階：白い磁器の板（外套の白）。上の縁に、まん中で切れた白い糸の房が垂れる。下の縁に、青緑の回路の線が、ところどころ断たれて
+    途切れる（切れ目は黒）。両はしは「∅」の紋（黒い円に、白い輪と斜めの線）"""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    plate(img, hexc("E6EAEE"), hexc("848C96"), hexc("FAFBFC"), hexc("3A3A44"))
+    d = ImageDraw.Draw(img)
+    speckle(img, hexc("C8D0D8"), 64, 29)
+    # 上の縁：切れた白い糸（長さがまちまち。先がちぎれる）
+    for k, x in enumerate(range(18, 238, 5)):
+        length = 2 + (k * 5) % 3
+        d.line([(x, 4), (x, 4 + length)], fill=hexc("F4F7FA"))
+        d.point((x, 5 + length), fill=hexc("A3ACB7"))
+    # 下の縁：青緑の回路の線（12ごとに、断たれた黒い切れ目）
+    for x in range(16, 240):
+        cut = (x // 12) % 3 == 1 and x % 12 in (5, 6)
+        d.point((x, 17), fill=hexc("1A1A20") if cut else hexc("38B9A6"))
+    for x in range(22, 236, 24):
+        d.point((x, 17), fill=hexc("EFFFFC"))
+
+    def cap(c):
+        d = ImageDraw.Draw(c)
+        # 「∅」：黒い円に、白い輪と、右上から左下への斜めの線
+        d.ellipse([3, 3, 17, 19], fill=hexc("06070C"), outline=OUT)
+        d.ellipse([5, 5, 15, 17], outline=hexc("F4F6FA"))
+        d.line([(14, 5), (6, 17)], fill=hexc("F4F6FA"))
+    both_ends(img, cap)
+    slot(img)
+    return img
+
+
 def default():
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     plate(img, hexc("3A3D4A"), hexc("22242C"), hexc("5A5E70"), hexc("14151A"))
@@ -467,7 +497,7 @@ def default():
 BARS = {"veldhorn": veldhorn, "old_ward": old_ward, "hydram": hydram, "cantare": cantare,
         "ancient_guardian": ancient_guardian, "ordo": ordo, "reflecta": reflecta, "mune": mune, "valgrim": valgrim,
         "forgotten_queen": forgotten_queen, "grand_borer": grand_borer, "forgeheart": forgeheart, "archivist": archivist,
-        "chorus": chorus, "default": default}
+        "chorus": chorus, "executor": executor, "default": default}
 
 
 def sheet(images, out):
@@ -477,7 +507,8 @@ def sheet(images, out):
     s = Image.new("RGBA", (W * scale + 40, rows * (H * scale + 18) + 10), (34, 36, 44, 255))
     colors = {"veldhorn": "E2B65A", "old_ward": "7ED957", "hydram": "4FB6F0", "cantare": "F2C94C", "ancient_guardian": "4FCC9E",
               "ordo": "BFEFFF", "reflecta": "C9A8FF", "mune": "A8F7FF", "valgrim": "9CC8FF", "forgotten_queen": "C6B4EA",
-              "grand_borer": "FFB458", "forgeheart": "FF7A2A", "archivist": "7EC8FF", "chorus": "9AD8FF", "default": "E0C89A"}
+              "grand_borer": "FFB458", "forgeheart": "FF7A2A", "archivist": "7EC8FF", "chorus": "9AD8FF", "executor": "F4F6FA",
+              "default": "E0C89A"}
     for i, (name, img) in enumerate(images.items()):
         filled = img.copy()
         d = ImageDraw.Draw(filled)

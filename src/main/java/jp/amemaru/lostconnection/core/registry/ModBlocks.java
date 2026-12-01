@@ -320,6 +320,28 @@ public final class ModBlocks {
             new jp.amemaru.lostconnection.tower.lab.LabBlocks.Vent(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.SNOW).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE).lightLevel(state -> 9)
                     .pushReaction(PushReaction.BLOCK).noLootTable()));
+    // ---------------------------------------------------------------- 12月1日：15階「召喚装置の中枢」（tower.nexus.NexusBlocks）
+    /** 結び門の前の結びの台（断ち切られたふたりが、このそばで結び直すと、門の結び目がひとつともる）。 */
+    public static final RegistryObject<Block> KNOT_PEDESTAL = BLOCKS.register("knot_pedestal", () ->
+            new jp.amemaru.lostconnection.tower.nexus.NexusBlocks.KnotPedestal(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.AMETHYST).lightLevel(state -> 9)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 異界観測所の扉の、石板のくぼみ（白い壁の奥・現れた・石板がはまった）。 */
+    public static final RegistryObject<Block> TABLET_RECESS = BLOCKS.register("tablet_recess", () ->
+            new jp.amemaru.lostconnection.tower.nexus.NexusBlocks.Recess(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)
+                    .lightLevel(state -> state.getValue(jp.amemaru.lostconnection.tower.nexus.NexusBlocks.MODE) * 6)
+                    .pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 観測所の奥の、召喚記録の台座（古代記録「召喚記録」）。 */
+    public static final RegistryObject<Block> SUMMON_PEDESTAL = BLOCKS.register("summon_pedestal", () ->
+            new jp.amemaru.lostconnection.tower.nexus.NexusBlocks.SummonPedestal(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).lightLevel(state -> 12)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 観測所に散った、観測記録の板（古代記録「観測記録・一〜七」）。 */
+    public static final RegistryObject<Block> OBSERVATION_PLATE = BLOCKS.register("observation_plate", () ->
+            new jp.amemaru.lostconnection.tower.nexus.NexusBlocks.ObservationPlate(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).lightLevel(state -> 7)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
     /** 凍った村人の氷像（人の形は、ブロックの実体が描く）。 */
     public static final RegistryObject<Block> VILLAGE_STATUE = BLOCKS.register("village_statue", () ->
             new jp.amemaru.lostconnection.tower.village.VillageBlocks.Statue(BlockBehaviour.Properties.of()

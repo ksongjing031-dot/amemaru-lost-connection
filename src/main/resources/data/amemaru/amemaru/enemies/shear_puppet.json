@@ -1,0 +1,55 @@
+{
+  "_comment": "白鋏の処刑人形（15階の名のある魔物。西の断ち糸の回廊の奥、西の結び門の守り手。断絶の刃の体を借りる）。糸断ちが速く、遠くまで届く（ボスの「断ち切り」の答え〈ふたりで近づいてしゃがむ〉を先に学ぶ中ボス。改善計画 B-8）。数値は【補完】",
+  "name": "白鋏の処刑人形",
+  "model": "amemaru:severing_blade",
+  "floor": 15,
+  "level": 64,
+  "description": "大きな白い鋏を両腕に縫いつけた、ひときわ大きな人形。吊り糸はすべて断たれているのに、まだ立っている。……誰かの代わりに、断ちつづけるために。",
+  "stats": {
+    "hp": 50000,
+    "attack": 410,
+    "defense": 40,
+    "move_speed": 0.3,
+    "follow_range": 30,
+    "aggro_range": 18
+  },
+  "exp": 950,
+  "skills": {
+    "slash": {
+      "power": 1.4,
+      "windup": 0.8,
+      "cooldown": 2.2,
+      "range": 4.2,
+      "angle": 120
+    },
+    "sever": {
+      "power": 0.0,
+      "windup": 1.0,
+      "cooldown": 9.0,
+      "range": 14.0
+    }
+  },
+  "behavior": {
+    "sever_range": 14.0,
+    "sever_apart": 20.0,
+    "sever_seconds": 50.0,
+    "scale": 1.8
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/severing_blade",
+    "rare": [
+      {
+        "item": "amemaru:executor_shard",
+        "chance": 35.0
+      },
+      {
+        "item": "amemaru:severed_thread",
+        "chance": 60.0
+      },
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 6.0
+      }
+    ]
+  }
+}

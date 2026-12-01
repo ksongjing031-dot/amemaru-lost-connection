@@ -157,6 +157,13 @@ public final class CombatBonuses {
         if (taken > 0) {
             result *= 1.0 - Math.min(95.0, taken) / 100.0;
         }
+        // 12月1日（15階）：ロスト状態「孤立」で、近くにだれもいないと多く受ける。全断絶のあとの絆は、少し守る
+        if (CutService.isolatedAlone(player)) {
+            result *= CutService.ISOLATION_TAKEN;
+        }
+        if (player.hasEffect(jp.amemaru.lostconnection.core.registry.ModEffects.PAIR_BOND.get())) {
+            result *= 1.0 - CutService.BOND_GUARD / 100.0;
+        }
         return result;
     }
 
