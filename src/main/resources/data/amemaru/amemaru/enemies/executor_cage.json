@@ -9,7 +9,7 @@
     "attack": 0,
     "defense": 0,
     "move_speed": 0.0,
-    "follow_range": 0,
+    "follow_range": 1,
     "aggro_range": 0
   },
   "exp": 0,

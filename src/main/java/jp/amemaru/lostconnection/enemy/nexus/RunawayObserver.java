@@ -6,7 +6,9 @@ import jp.amemaru.lostconnection.enemy.CrystalBee;
 import jp.amemaru.lostconnection.entity.CrystalNeedle;
 import jp.amemaru.lostconnection.enemy.EnemyCombat;
 import jp.amemaru.lostconnection.enemy.EnemyDef;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -14,11 +16,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -34,11 +38,22 @@ import java.util.List;
  *       （{@code observe_count} 人）へ、レンズの光を当てつづけ、予兆のあとで、ロスト状態「孤立」{@code isolate_seconds} 秒と
  *       「届かぬ手」{@code unreached_seconds} 秒（離れた人ほど狙われる。孤立した人に、ほかの人の回復・強化は届かない）</li>
  * </ul>
+ *
+ * <p>12月1日：追跡のできごと「星図を抱えた観測装置」（{@code chart_observer}）の観測装置は、巣（休み台）へ逃げる {@link
+ * jp.amemaru.lostconnection.enemy.DenRunner}。14階のレンズを抱えた警報ドローンと同じく、人に気づくか傷つくと巣へ飛んで逃げ、ときどき
+ * 抱えた星図が重くて止まる（追いつける）。だれも狙わず、観測の光も使わない。巣に着く前に倒すと、ごほうび。</p>
  */
-public class RunawayObserver extends CrystalBee {
+public class RunawayObserver extends CrystalBee implements jp.amemaru.lostconnection.enemy.DenRunner {
     private static final DustParticleOptions BEAM = new DustParticleOptions(new Vector3f(0.55F, 0.95F, 0.9F), 0.9F);
+    /** 追跡のできごと：飛ぶ時間と、星図が重くて止まる時間（14階の警報ドローンと同じ）。 */
+    private static final int RUN_TICKS = 60;
+    private static final int REST_TICKS = 25;
     private int observeTimer = -1;
     private final List<ServerPlayer> watched = new ArrayList<>();
+    @Nullable
+    private BlockPos den;
+    private double notice = 12.0;
+    private int fleeClock;
 
     public RunawayObserver(EntityType<? extends RunawayObserver> type, Level level) {
         super(type, level);
@@ -62,7 +77,135 @@ public class RunawayObserver extends CrystalBee {
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        goalSelector.addGoal(0, new FleeToDenGoal());
         goalSelector.addGoal(1, new ObserveGoal());
+    }
+
+    // ---------------------------------------------------------------- 追跡のできごと（星図を抱えた観測装置。DenRunner）
+
+    @Override
+    public void setDen(@Nullable BlockPos den, double notice) {
+        this.den = den;
+        this.notice = notice;
+        fleeClock = 0;
+    }
+
+    @Override
+    @Nullable
+    public BlockPos den() {
+        return den;
+    }
+
+    @Override
+    public boolean running() {
+        return den != null && fleeClock > 0 && fleeClock <= RUN_TICKS;
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        // 逃げる観測装置は、だれも狙わない
+        if (target != null && den != null) {
+            return;
+        }
+        super.setTarget(target);
+    }
+
+    @Override
+    protected boolean usesLeash() {
+        return den == null && super.usesLeash();
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (den != null && level() instanceof ServerLevel level) {
+            jp.amemaru.lostconnection.tower.RouteService.onChaseKilled(level, this, source);
+        }
+    }
+
+    @Nullable
+    private ServerPlayer chaser() {
+        if (!(level() instanceof ServerLevel level)) {
+            return null;
+        }
+        ServerPlayer best = null;
+        double bestDistance = notice * notice;
+        for (ServerPlayer player : level.players()) {
+            if (!player.isAlive() || player.isSpectator() || player.isCreative()) {
+                continue;
+            }
+            double distance = player.distanceToSqr(this);
+            if (distance < bestDistance) {
+                best = player;
+                bestDistance = distance;
+            }
+        }
+        return best;
+    }
+
+    /** 巣（休み台）へ飛んで逃げる（人が気づく距離にいる間・傷ついたあと。ときどき、抱えた星図が重くて止まる）。 */
+    private final class FleeToDenGoal extends Goal {
+        private int repath;
+
+        FleeToDenGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            return den != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return den != null && isAlive();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            if (den == null || !(level() instanceof ServerLevel level)) {
+                return;
+            }
+            boolean chased = fleeClock > 0 || chaser() != null || getEnemyHp() < getEnemyMaxHp();
+            if (!chased) {
+                getNavigation().stop();
+                return;
+            }
+            fleeClock++;
+            if (fleeClock == 1) {
+                level.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 1.0F, 1.9F);
+            }
+            if (fleeClock > RUN_TICKS) {
+                // 星図が重くて、ひと休み（追いつける）
+                getNavigation().stop();
+                setDeltaMovement(getDeltaMovement().scale(0.5));
+                if (fleeClock % 10 == 0) {
+                    level.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 0.4, getZ(), 2, 0.2, 0.1, 0.2, 0.01);
+                }
+                if (fleeClock >= RUN_TICKS + REST_TICKS) {
+                    fleeClock = chaser() != null ? 1 : 0;
+                    repath = 0;
+                }
+                return;
+            }
+            if (--repath <= 0) {
+                repath = 10;
+                getNavigation().moveTo(den.getX() + 0.5, den.getY() + 1.5, den.getZ() + 0.5, 1.2);
+            }
+            if (fleeClock % 3 == 0) {
+                level.sendParticles(BEAM, getX(), getY() + 0.3, getZ(), 2, 0.15, 0.1, 0.15, 0.0);
+            }
+        }
     }
 
     private double behavior(String key, double fallback) {
