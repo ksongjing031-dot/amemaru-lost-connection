@@ -1,0 +1,35 @@
+{
+  "slot": "feet",
+  "generation": 3,
+  "series": "執行者シリーズ（ウィザード）",
+  "rarity": "epic",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 4,
+    "mp": 51,
+    "speed": 2
+  },
+  "durability": 560,
+  "binding": "on_equip",
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:severed_thread",
+      "count": 1
+    }
+  ],
+  "set_effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ],
+  "description": "白い布の靴。つま先に、黒い切れ目の飾り。"
+}

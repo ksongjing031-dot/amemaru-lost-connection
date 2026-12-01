@@ -136,7 +136,8 @@ public final class EquipmentGameTests {
         // 12月1日：14日目の二人打ちで打ち上がる23章のユニーク「結び打ちの剣『ふたつ名』」（6つの形）で487
         // 12月1日：14階の「蒼環シリーズ」（32）で519、14階のボスのレア「同期の弓」で520、14階の祈願の★5「同心の大剣」で521
         // 12月1日：15階の「星見シリーズ」（32）で553、15階のボスのレア「断ち鋏の双剣」「結び直しの外套」で555
-        check(helper, gear.equipment().size() == 555, "装備の定義が555ではありません：" + gear.equipment().size());
+        // 12月1日：15階のボスのレアのシリーズ「執行者シリーズ」（職業ごとの武器6と防具一式24）で585
+        check(helper, gear.equipment().size() == 585, "装備の定義が585ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
@@ -713,6 +714,115 @@ public final class EquipmentGameTests {
         GearData.setDurability(mantle, def, 0);
         check(helper, CutService.retieTicks(player, partner, false) == CutService.RETIE_TICKS, "壊れた結び直しの外套で、早結びが効いています");
         player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+        LevelService.recompute(player, data);
+        helper.succeed();
+    }
+
+    /**
+     * 12月1日：特殊効果「結び手の刃」（執行者シリーズの武器。retie_edge）：結び直してから10秒のあいだ、与えるダメージ +15%（近接も
+     * スキルも）。10秒より前の結び直しは数えない。ロスト状態の結び直しで、ふたりとも結び直したことになる。レベルが足りない・壊れると効かない。
+     */
+    @GameTest(template = EMPTY)
+    public static void gearRetieEdgeEffect(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "retieedge");
+        FakePlayer partner = fake(helper, "retieedge_b");
+        PlayerData data = knight(player, 64);
+        knight(partner, 64);
+        EquipmentDef def = gearDef("executor_greatsword");
+        check(helper, def.rare() && def.rarity() == Rarity.EPIC && def.generation() == 3 && def.requiredLevel() == 64
+                && def.jobs().equals(List.of(id("knight"))) && def.slot() == GearSlot.WEAPON,
+                "執行者の断ち大剣が、エピック・第3世代・Lv64・ナイトの武器ではありません");
+        SpecialEffect edge = def.effects().stream().filter(e -> e.type() == SpecialEffect.Type.RETIE_EDGE).findFirst().orElse(null);
+        check(helper, edge != null && edge.percent() == 15.0 && Math.abs(edge.threshold() - 10.0) < EPSILON,
+                "執行者の断ち大剣の「結び手の刃」が、10秒・+15% ではありません");
+        check(helper, edge.describe().getString().contains("結び直してから10秒のあいだ、与えるダメージ +15%"),
+                "説明文がありません：" + edge.describe().getString());
+        ItemStack sword = rolled("executor_greatsword", Rarity.EPIC, 1.0, 0);
+        equip(player, data, sword, ItemStack.EMPTY);
+        AmemaruMob mob = helper.spawnWithNoFreeWill(ModEntities.TSUNOMOFU.get(), new BlockPos(1, 1, 1));
+        GearEffects.resetRetied();
+        try {
+            long now = helper.getLevel().getGameTime();
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.0) < EPSILON, "結び直していないのに、結び手の刃が効いています");
+            GearEffects.testRetied(player, now - 199);
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.15) < EPSILON, "結び直して10秒のうちなのに、+15% になりません");
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, true) - 1.15) < EPSILON, "スキルの攻撃に、結び手の刃が効いていません");
+            GearEffects.testRetied(player, now - 201);
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.0) < EPSILON, "10秒より前の結び直しで、結び手の刃が効いています");
+            // ロスト状態の結び直し：そばでしゃがみ続けて3秒。ふたりとも、結び直したことになる
+            GearEffects.resetRetied();
+            partner.setPos(player.getX() + 1.0, player.getY(), player.getZ());
+            List<ServerPlayer> around = List.of(player, partner);
+            jp.amemaru.lostconnection.combat.LostService.inflict(player,
+                    jp.amemaru.lostconnection.core.registry.ModEffects.LOST_FADE.get(), 200);
+            player.setShiftKeyDown(true);
+            boolean done = false;
+            for (int i = 0; i < LostService.RETIE_TICKS + 2 && !done; i++) {
+                done = LostService.tickRetie(player, around);
+            }
+            player.setShiftKeyDown(false);
+            check(helper, done, "ロスト状態の結び直しが終わりません");
+            check(helper, GearEffects.retiedWithin(player, 1.0) && GearEffects.retiedWithin(partner, 1.0),
+                    "ロスト状態の結び直しのあと、ふたりとも結び直したことになっていません");
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.15) < EPSILON, "結び直したあと、結び手の刃が効きません");
+            LevelService.setLevel(player, data, 63);
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.0) < EPSILON, "レベルが足りないのに、結び手の刃が効いています");
+            LevelService.setLevel(player, data, 64);
+            GearData.setDurability(sword, def, 0);
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.0) < EPSILON, "壊れた断ち大剣で、結び手の刃が効いています");
+        } finally {
+            mob.discard();
+            GearEffects.resetRetied();
+        }
+        equip(player, data, ItemStack.EMPTY, ItemStack.EMPTY);
+        helper.succeed();
+    }
+
+    /**
+     * 12月1日：特殊効果「孤の守り」（執行者シリーズの糸衣。lone_guard）：まわり6ブロックに味方（ほかのプレイヤー）がいないとき、受ける
+     * ダメージ −10%。6ブロックのうちに味方がいると効かない（遠い人は数えない）。一式の効果（4つとも着ると −5%）と重なる。
+     * レベルが足りない・壊れると効かない。
+     */
+    @GameTest(template = EMPTY)
+    public static void gearLoneGuardEffect(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "loneguard");
+        FakePlayer ally = fake(helper, "loneguard_b");
+        PlayerData data = knight(player, 64);
+        EquipmentDef def = gearDef("executor_knight_mantle");
+        check(helper, def.rare() && def.rarity() == Rarity.EPIC && def.generation() == 3 && def.requiredLevel() == 64
+                && def.jobs().equals(List.of(id("knight"))) && def.slot() == GearSlot.CHEST, "執行者の糸衣（重鎧）が、エピック・Lv64・ナイトの胴ではありません");
+        SpecialEffect guard = def.effects().stream().filter(e -> e.type() == SpecialEffect.Type.LONE_GUARD).findFirst().orElse(null);
+        check(helper, guard != null && guard.percent() == 10.0 && Math.abs(guard.threshold() - 6.0) < EPSILON,
+                "執行者の糸衣の「孤の守り」が、6ブロック・−10% ではありません");
+        check(helper, guard.describe().getString().contains("まわり6ブロックに味方がいないとき、受けるダメージ −10%"),
+                "説明文がありません：" + guard.describe().getString());
+        check(helper, Math.abs(GearEffects.loneGuard(player, data, List.of(player)) - 0.0) < EPSILON, "何も着ていないのに、孤の守りが効いています");
+        ItemStack mantle = rolled("executor_knight_mantle", Rarity.EPIC, 1.0, 0);
+        player.setItemSlot(EquipmentSlot.CHEST, mantle);
+        LevelService.recompute(player, data);
+        ally.setPos(player.getX() + 3.0, player.getY(), player.getZ());
+        check(helper, Math.abs(GearEffects.loneGuard(player, data, List.of(player)) - 10.0) < EPSILON, "ひとりなのに、−10% になりません");
+        check(helper, Math.abs(GearEffects.loneGuard(player, data, List.of(player, ally)) - 0.0) < EPSILON, "そばに味方がいるのに、孤の守りが効いています");
+        ally.setPos(player.getX() + 9.0, player.getY(), player.getZ());
+        check(helper, Math.abs(GearEffects.loneGuard(player, data, List.of(player, ally)) - 10.0) < EPSILON, "遠い味方を数えています");
+        // 自動テストの人は世界の人の一覧にいないので、受けるダメージの倍率は「ひとり」のときになる
+        check(helper, Math.abs(GearEffects.incomingMultiplier(player, data) - 0.9) < EPSILON,
+                "ひとりのとき、受けるダメージが −10% になりません：" + GearEffects.incomingMultiplier(player, data));
+        // 一式の効果（4つとも）：−5% と重なる
+        player.setItemSlot(EquipmentSlot.HEAD, rolled("executor_knight_helm", Rarity.EPIC, 1.0, 0));
+        player.setItemSlot(EquipmentSlot.LEGS, rolled("executor_knight_greaves", Rarity.EPIC, 1.0, 0));
+        player.setItemSlot(EquipmentSlot.FEET, rolled("executor_knight_sabatons", Rarity.EPIC, 1.0, 0));
+        LevelService.recompute(player, data);
+        check(helper, Math.abs(GearEffects.incomingMultiplier(player, data) - 0.9 * 0.95) < RATIO_EPSILON,
+                "執行者の一式（4つ）で、一式の効果の −5% が重なりません：" + GearEffects.incomingMultiplier(player, data));
+        LevelService.setLevel(player, data, 63);
+        check(helper, Math.abs(GearEffects.loneGuard(player, data, List.of(player)) - 0.0) < EPSILON, "レベルが足りないのに、孤の守りが効いています");
+        LevelService.setLevel(player, data, 64);
+        GearData.setDurability(mantle, def, 0);
+        check(helper, Math.abs(GearEffects.loneGuard(player, data, List.of(player)) - 0.0) < EPSILON, "壊れた糸衣で、孤の守りが効いています");
+        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            player.setItemSlot(slot, ItemStack.EMPTY);
+        }
         LevelService.recompute(player, data);
         helper.succeed();
     }

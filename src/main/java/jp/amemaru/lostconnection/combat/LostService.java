@@ -266,6 +266,9 @@ public final class LostService {
                 partner.getGameProfile().getName(), n);
         // 11月30日：鏡像獣リフレクタとの戦いの間なら、そばの写し身の正体が見える（7階）
         jp.amemaru.lostconnection.enemy.boss.Reflecta.onRetied(level, player, partner);
+        // 12月1日：結び直した覚え（執行者シリーズの武器「結び手の刃」。ふたりとも）
+        jp.amemaru.lostconnection.equipment.GearEffects.onRetied(player);
+        jp.amemaru.lostconnection.equipment.GearEffects.onRetied(partner);
         return true;
     }
 

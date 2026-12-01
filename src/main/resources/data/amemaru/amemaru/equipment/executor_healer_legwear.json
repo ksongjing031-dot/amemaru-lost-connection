@@ -1,0 +1,35 @@
+{
+  "slot": "legs",
+  "generation": 3,
+  "series": "執行者シリーズ（ヒーラー）",
+  "rarity": "epic",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 5,
+    "mp": 68,
+    "hp": 35
+  },
+  "durability": 560,
+  "binding": "on_equip",
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:severed_thread",
+      "count": 1
+    }
+  ],
+  "set_effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ],
+  "description": "すそに小さな結び目を並べた、白い下衣。"
+}

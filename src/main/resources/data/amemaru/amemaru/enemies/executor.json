@@ -117,6 +117,186 @@
         "rarity": "epic"
       },
       {
+        "item": "amemaru:executor_greatsword",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_staff",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_bell_staff",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_bow",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_daggers",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_gauntlets",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_knight_helm",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_knight_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_knight_greaves",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_knight_sabatons",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_wizard_hat",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_wizard_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_wizard_legwear",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_wizard_shoes",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_healer_hood",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_healer_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_healer_legwear",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_healer_shoes",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_archer_cap",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_archer_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_archer_leggings",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_archer_boots",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_rogue_mask",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_rogue_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_rogue_leggings",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_rogue_tabi",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_monk_headband",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_monk_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_monk_hakama",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_monk_sandals",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
         "item": "amemaru:executor_shard",
         "chance": 100,
         "count": 2,

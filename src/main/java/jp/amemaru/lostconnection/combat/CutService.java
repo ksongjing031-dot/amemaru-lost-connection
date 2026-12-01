@@ -387,6 +387,11 @@ public final class CutService {
         } else {
             a.displayClientMessage(Component.translatable("message.amemaru.cut.retied_alone").withStyle(ChatFormatting.GOLD), true);
         }
+        // 12月1日：結び直した覚え（執行者シリーズの武器「結び手の刃」）
+        jp.amemaru.lostconnection.equipment.GearEffects.onRetied(a);
+        if (b != null) {
+            jp.amemaru.lostconnection.equipment.GearEffects.onRetied(b);
+        }
         for (Listener listener : List.copyOf(LISTENERS)) {
             try {
                 listener.onRetied(a, b, cut);

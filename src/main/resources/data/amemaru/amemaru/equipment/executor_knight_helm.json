@@ -1,0 +1,34 @@
+{
+  "slot": "head",
+  "generation": 3,
+  "series": "執行者シリーズ（ナイト）",
+  "rarity": "epic",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 14,
+    "hp": 61
+  },
+  "durability": 900,
+  "binding": "on_equip",
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:severed_thread",
+      "count": 1
+    }
+  ],
+  "set_effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ],
+  "description": "目の切れ目が一つだけの、のっぺりとした白い仮面の兜。切れ目の奥が、かすかに白く光る。"
+}

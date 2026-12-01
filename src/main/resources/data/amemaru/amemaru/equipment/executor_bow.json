@@ -1,0 +1,35 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "執行者シリーズ（アーチャー）",
+  "rarity": "epic",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "attack": 61,
+    "crit": 5
+  },
+  "durability": 880,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "retie_edge",
+      "threshold": 10,
+      "percent": 15
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:severed_thread",
+      "count": 2
+    }
+  ],
+  "description": "二枚の白い鋏の刃を、腕にした弓。弦は、ほどけた外套の糸を一本により合わせたもの。"
+}

@@ -1,0 +1,35 @@
+{
+  "slot": "head",
+  "generation": 3,
+  "series": "執行者シリーズ（ローグ）",
+  "rarity": "epic",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 4,
+    "hp": 35,
+    "crit": 4
+  },
+  "durability": 500,
+  "binding": "on_equip",
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:severed_thread",
+      "count": 1
+    }
+  ],
+  "set_effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ],
+  "description": "顔ぜんぶをおおう白い仮面。目の切れ目のほかは、何もない。"
+}

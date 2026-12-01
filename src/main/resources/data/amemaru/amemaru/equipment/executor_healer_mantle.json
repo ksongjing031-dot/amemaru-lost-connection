@@ -1,0 +1,43 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "執行者シリーズ（ヒーラー）",
+  "rarity": "epic",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 14,
+    "mp": 103,
+    "hp": 51,
+    "heal_power": 4
+  },
+  "durability": 620,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "lone_guard",
+      "threshold": 6,
+      "percent": 10
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:severed_thread",
+      "count": 2
+    }
+  ],
+  "set_effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ],
+  "description": "切れた糸を結び直して織った、白い法衣。肩から背へ、結び目が星のように並ぶ。"
+}

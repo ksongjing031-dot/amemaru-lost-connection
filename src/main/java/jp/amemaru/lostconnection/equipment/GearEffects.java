@@ -128,6 +128,13 @@ public final class GearEffects {
                     }
                 }
             }
+            if (effect.type() == SpecialEffect.Type.RETIE_EDGE && effect.source().matches(skill) && retiedWithin(attacker, effect.threshold())) {
+                // 12月1日：結び直したばかり（執行者シリーズの武器「結び手の刃」）。刃に青緑の光
+                multiplier *= 1.0 + effect.percent() / 100.0;
+                if (shouldShow(RETIE_SHOWN, target, attacker.level().getGameTime())) {
+                    fx(attacker, GearFxS2C.Kind.EXTRA, attacker, target, RETIE_COLOR);
+                }
+            }
             if (effect.type() == SpecialEffect.Type.LOST_BANE && effect.source().matches(skill) && isLost(target)) {
                 // 12月1日：ロストの魔物に大ダメージ（15階のボスのレア「断ち鋏の双剣」）
                 multiplier *= 1.0 + effect.percent() / 100.0;
@@ -455,6 +462,59 @@ public final class GearEffects {
     /** 結び直しの時間を減らす割合の上限（%）。 */
     public static final double QUICK_RETIE_CAP = 50.0;
 
+    // ---------------------------------------------------------------- 12月1日：執行者シリーズ（15階のボスのレアのシリーズ）
+
+    /** 結び手の刃の光の色（結び直しの青緑）。 */
+    public static final int RETIE_COLOR = 0x5FE8D0;
+    private static final java.util.Map<Integer, Long> RETIE_SHOWN = new java.util.HashMap<>();
+    /** 人 → いちばん新しく結び直した tick（ロスト状態の結び直し・15階の断ち切りの結び直し）。 */
+    private static final java.util.Map<UUID, Long> RETIED_AT = new java.util.HashMap<>();
+
+    /** 結び直した（{@code combat.CutService}・{@code combat.LostService} から。ふたりの結び直しは、ふたりとも）。 */
+    public static void onRetied(ServerPlayer player) {
+        RETIED_AT.put(player.getUUID(), player.serverLevel().getGameTime());
+    }
+
+    /** {@code seconds} 秒のうちに結び直したか。 */
+    public static boolean retiedWithin(ServerPlayer player, double seconds) {
+        Long at = RETIED_AT.get(player.getUUID());
+        return at != null && player.serverLevel().getGameTime() - at <= Math.round(seconds * 20.0);
+    }
+
+    /** 自動テスト：結び直した tick を決める（{@code tick} が負なら消す）。 */
+    public static void testRetied(ServerPlayer player, long tick) {
+        if (tick < 0) {
+            RETIED_AT.remove(player.getUUID());
+        } else {
+            RETIED_AT.put(player.getUUID(), tick);
+        }
+    }
+
+    /** 自動テスト：結び直した覚えを消す。 */
+    public static void resetRetied() {
+        RETIED_AT.clear();
+        RETIE_SHOWN.clear();
+    }
+
+    /**
+     * 「孤の守り」（執行者シリーズの糸衣）：まわりに味方がいないときに、受けるダメージの減る割合（%。味方がいれば 0。
+     * いくつあっても1つ分）。{@code among} は数える人（null ならワールドの人。自動テストからも渡す）。
+     */
+    public static double loneGuard(ServerPlayer player, PlayerData data, @javax.annotation.Nullable java.util.List<ServerPlayer> among) {
+        double best = 0.0;
+        double radius = 0.0;
+        for (SpecialEffect effect : active(player, data)) {
+            if (effect.type() == SpecialEffect.Type.LONE_GUARD && effect.percent() > best) {
+                best = effect.percent();
+                radius = effect.threshold();
+            }
+        }
+        if (best <= 0 || alliesNear(player, radius, among) > 0) {
+            return 0.0;
+        }
+        return Math.min(100.0, best);
+    }
+
     /** 自動テスト：双打の覚えを消す。 */
     public static void resetTwin() {
         RECENT_HITS.clear();
@@ -575,6 +635,11 @@ public final class GearEffects {
                 multiplier *= Math.max(0.0, 1.0 - effect.percent() / 100.0);
             }
         }
+        // 12月1日：まわりに味方がいないとき（執行者シリーズの糸衣「孤の守り」）
+        double lone = loneGuard(player, data, null);
+        if (lone > 0) {
+            multiplier *= Math.max(0.0, 1.0 - lone / 100.0);
+        }
         double ward = partyWard(player);
         if (ward > 0) {
             multiplier *= Math.max(0.0, 1.0 - ward / 100.0);
@@ -588,8 +653,14 @@ public final class GearEffects {
 
     /** 自分のまわり（{@code radius} ブロック）の、ほかのプレイヤー（味方）の数。決闘の相手は数えない。 */
     public static int alliesNear(ServerPlayer player, double radius) {
+        return alliesNear(player, radius, null);
+    }
+
+    /** {@link #alliesNear(ServerPlayer, double)}。{@code among} は数える人（null ならワールドの人。自動テストからも渡す）。 */
+    public static int alliesNear(ServerPlayer player, double radius, @javax.annotation.Nullable java.util.List<ServerPlayer> among) {
         int count = 0;
-        for (ServerPlayer other : player.serverLevel().players()) {
+        Iterable<ServerPlayer> pool = among != null ? among : player.serverLevel().players();
+        for (ServerPlayer other : pool) {
             if (other != player && other.isAlive() && !other.isSpectator() && other.distanceToSqr(player) <= radius * radius
                     && !jp.amemaru.lostconnection.player.DownHandler.isDown(other)
                     && !jp.amemaru.lostconnection.social.DuelService.areOpponents(player, other)) {
