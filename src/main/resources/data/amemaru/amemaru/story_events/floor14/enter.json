@@ -1,0 +1,46 @@
+{
+  "_comment": "初めて14階に入ったとき（本人だけ）。封鎖された実験棟。警報灯と非常隔壁（Phase 0-A 9章の14階）。4つの封印の手引き。台詞は【補完】",
+  "title": "封印された実験区画",
+  "trigger": {
+    "type": "amemaru:floor_enter",
+    "floor": 14
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:event.raid.horn",
+      "volume": 0.4,
+      "pitch": 1.4
+    },
+    {
+      "type": "amemaru:title",
+      "title": "第3章　灼熱の深層",
+      "subtitle": "14階　封印された実験区画",
+      "ticks": 110
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い壁の廊下に、赤い警報灯が回りつづけている。音は、もう何年も鳴りやんでいないようだ。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "あちこちの非常隔壁が、半ば閉じたまま止まっている。奥の第一隔壁は、四つの棟の封印で固く閉ざされていた。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "封印の環の四つの角に、封印盤がある。四つを、ほぼ同時に構えよう。……手分けが要りそうだ。",
+      "ticks": 130,
+      "wait": false
+    }
+  ]
+}

@@ -303,6 +303,23 @@ public final class ModBlocks {
             new jp.amemaru.lostconnection.tower.archive.ArchiveBlocks.Terminal(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).lightLevel(state -> 8)
                     .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
+    // ---------------------------------------------------------------- 12月1日：14階「封印された実験区画」（tower.lab.LabBlocks）
+    /** 封印盤（右クリックで構える。静か・構え・解けた）。 */
+    public static final RegistryObject<Block> SEAL_CONSOLE = BLOCKS.register("seal_console", () ->
+            new jp.amemaru.lostconnection.tower.lab.LabBlocks.Console(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(jp.amemaru.lostconnection.tower.lab.LabBlocks.MODE) == 0 ? 5 : 11)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 制御室の記録の端末（古代記録「同期実験・最終日の記録」）。 */
+    public static final RegistryObject<Block> RECORD_CONSOLE = BLOCKS.register("record_console", () ->
+            new jp.amemaru.lostconnection.tower.lab.LabBlocks.RecordConsole(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).lightLevel(state -> 7)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** ロストの発生地点の噴き出し口（白いノイズを噴く。見た目だけ）。 */
+    public static final RegistryObject<Block> LACUNA_VENT = BLOCKS.register("lacuna_vent", () ->
+            new jp.amemaru.lostconnection.tower.lab.LabBlocks.Vent(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SNOW).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE).lightLevel(state -> 9)
+                    .pushReaction(PushReaction.BLOCK).noLootTable()));
     /** 凍った村人の氷像（人の形は、ブロックの実体が描く）。 */
     public static final RegistryObject<Block> VILLAGE_STATUE = BLOCKS.register("village_statue", () ->
             new jp.amemaru.lostconnection.tower.village.VillageBlocks.Statue(BlockBehaviour.Properties.of()

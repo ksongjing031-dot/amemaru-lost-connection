@@ -1,0 +1,41 @@
+{
+  "_comment": "同期体ユニゾン（14階の雑魚。Phase 0-A 9章の14階「同期体ユニゾン（3体がまったく同じ動きをし、ダメージも共有する）」。enemy/lab/Unison.java）。湧く所の群れ（3体）で1つの隊。頭の体が動き、ほかの体は隊の並びのまま、同じ向き・同じ時に掌打（palm。前の扇）。どれかの体が受けたダメージは、ほかの体も同じだけ受ける（範囲の技は、当たった体の数だけ効く）。HPと経験は1体ぶん（3体で隊）。数値は【補完】",
+  "name": "同期体ユニゾン",
+  "floor": 14,
+  "level": 57,
+  "description": "実験で同期された被験者の残響。白い同期服に、頭の上の青い輪。三人一組で、まったく同じ動きをする。ひとりが傷つけば、三人が傷つく。……三人は、最後まで同じ顔をしていた。",
+  "stats": {
+    "hp": 4200,
+    "attack": 330,
+    "defense": 30,
+    "move_speed": 0.28,
+    "follow_range": 24,
+    "aggro_range": 14
+  },
+  "exp": 52,
+  "skills": {
+    "palm": {
+      "power": 1.1,
+      "windup": 0.9,
+      "cooldown": 2.4,
+      "range": 2.6,
+      "angle": 100
+    }
+  },
+  "behavior": {
+    "squad": 3
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/unison",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.3
+      }
+    ]
+  }
+}

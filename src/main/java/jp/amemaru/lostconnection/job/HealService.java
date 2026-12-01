@@ -242,6 +242,8 @@ public final class HealService {
         StatusService.sync(target, StatusFxS2C.Event.CLEANSED);
         // 11月30日：静寂の帳の間に回復役にほどかれた人は、帳が消えるまで静寂にならない（8階のムーネ）
         jp.amemaru.lostconnection.enemy.boss.Mune.onCleansed(target, caster);
+        // 12月1日：回復役にほどかれた人の「同期の糸」は切れる（14階のコーラス）
+        jp.amemaru.lostconnection.enemy.boss.Chorus.onCleansed(target, caster);
         return removed;
     }
 

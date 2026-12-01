@@ -583,6 +583,11 @@ public final class TowerService {
                 && !jp.amemaru.lostconnection.tower.archive.ArchiveService.allOpen(player.server, def)) {
             return false;
         }
+        // 12月1日（14階）：4つの封印をほぼ同時に解き、第一隔壁が開いたら（みんな。その日のうち）
+        if (features.requires(FloorFeatures.SEAL_BULKHEAD)
+                && !jp.amemaru.lostconnection.tower.lab.BulkheadService.allOpen(player.server, def)) {
+            return false;
+        }
         if (!features.requires(FloorFeatures.SEAL_PILLARS) || def.pillars().isEmpty()) {
             return true;
         }
@@ -882,6 +887,11 @@ public final class TowerService {
                 && !jp.amemaru.lostconnection.tower.archive.ArchiveService.allOpen(player.server, def)) {
             int[] rebuilt = jp.amemaru.lostconnection.tower.archive.ArchiveService.count(player.server, def);
             return Component.translatable("message.amemaru.seal.archive", rebuilt[0], rebuilt[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_BULKHEAD)
+                && !jp.amemaru.lostconnection.tower.lab.BulkheadService.allOpen(player.server, def)) {
+            int[] seals = jp.amemaru.lostconnection.tower.lab.BulkheadService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.bulkhead", seals[1]);
         }
         if (features.requires(FloorFeatures.SEAL_GUARDIANS)) {
             int done = guardiansDefeated(player, def);

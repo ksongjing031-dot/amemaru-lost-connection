@@ -2324,6 +2324,34 @@
     {
       "id": "wish_tag_archive",
       "rarity": "epic"
+    },
+    {
+      "id": "subject_tag",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "bulkhead_plate",
+      "rarity": "common"
+    },
+    {
+      "id": "sync_thread",
+      "rarity": "common"
+    },
+    {
+      "id": "alarm_lens",
+      "rarity": "common"
+    },
+    {
+      "id": "lacuna_dust",
+      "rarity": "common"
+    },
+    {
+      "id": "sync_coil",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "chorus_core_shard",
+      "rarity": "rare"
     }
   ],
   "fruits": [

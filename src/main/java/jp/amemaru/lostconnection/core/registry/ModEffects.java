@@ -89,6 +89,14 @@ public final class ModEffects {
     public static final RegistryObject<MobEffect> LOST_OBLIVION = EFFECTS.register("lost_oblivion", () ->
             new AmemaruEffect(MobEffectCategory.HARMFUL, 0xF4F6FA, false));
 
+    /**
+     * ロスト状態「乱れ」（Phase 0-A 13章の表「パーティHUDの並びが入れ替わり、ノイズが走る。主な原因は14階」。14階から。12月1日）。
+     * 解き方は「薄れ」と同じ（結び直し＝仲間のそばでしゃがんで3秒・ヒーラーのほどく技・結び紐・時間。
+     * {@link jp.amemaru.lostconnection.combat.LostService}）。見え方は {@link jp.amemaru.lostconnection.client.PartyHud}。
+     */
+    public static final RegistryObject<MobEffect> LOST_DISORDER = EFFECTS.register("lost_disorder", () ->
+            new AmemaruEffect(MobEffectCategory.HARMFUL, 0xDCE2EA, false));
+
     /** 凍結：凍えが5つ重なると、しばらく動けず、攻撃もできない。 */
     public static final RegistryObject<MobEffect> FROZEN = EFFECTS.register("frozen", () ->
             new AmemaruEffect(MobEffectCategory.HARMFUL, 0xBFF2FF, true).freezing()

@@ -1,0 +1,44 @@
+{
+  "_comment": "欠落の塊（14階の雑魚。Phase 0-A 9章の14階「欠落の塊（触れるとロスト状態）」。enemy/lab/LacunaMass.java）。ゆっくり近づき、触れた人（contact）を1秒ごとに少し打ち（touch）、ロスト状態「乱れ」disorder_seconds 秒（sever_chance で「断線」sever_seconds 秒も）。数値は【補完】",
+  "name": "欠落の塊",
+  "floor": 14,
+  "level": 56,
+  "description": "ロストの発生地点から湧く、白い空白のかたまり。輪郭だけが、かすかに揺れている。触れると、仲間の並びが乱れて見える。",
+  "stats": {
+    "hp": 4800,
+    "attack": 300,
+    "defense": 28,
+    "move_speed": 0.2,
+    "follow_range": 22,
+    "aggro_range": 12
+  },
+  "exp": 100,
+  "skills": {
+    "touch": {
+      "power": 0.55,
+      "windup": 0.0,
+      "cooldown": 1.0,
+      "range": 1.4
+    }
+  },
+  "behavior": {
+    "contact": 1.3,
+    "disorder_seconds": 8.0,
+    "sever_chance": 0.3,
+    "sever_seconds": 4.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/lacuna_mass",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.3
+      }
+    ]
+  },
+  "lost": true
+}
