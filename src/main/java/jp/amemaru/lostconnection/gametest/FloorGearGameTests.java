@@ -58,6 +58,7 @@ public final class FloorGearGameTests {
         map.put(12, List.of("forged_iron_"));
         map.put(13, List.of("porcelain_"));
         map.put(14, List.of("halo_"));
+        map.put(15, List.of("stargazer_"));
         return map;
     }
 
@@ -244,6 +245,38 @@ public final class FloorGearGameTests {
         TagKey<Item> archer = TagKey.create(Registries.ITEM, AmemaruMod.id("weapons/archer"));
         check(helper, bow != null && bow.builtInRegistryHolder().is(archer), "同期の弓が、アーチャーの武器のタグに入っていません");
         check(helper, floors().keySet().containsAll(List.of(11, 12, 13, 14)), "11〜14階が、階ごとの装備の表にありません：" + floors().keySet());
+        helper.succeed();
+    }
+
+    /**
+     * 12月1日：15階の星見シリーズ（Lv60・第3世代）。武器は職業ごとに一段豪華な形（GeckoLib）。15階のボスのレア「断ち鋏の双剣」
+     * （ローグの双剣。GeckoLib で描く）と「結び直しの外套」（どの職業も着られる胴の防具。見た目は geo/armor/retie_mantle）は、
+     * 工房では作れず、断絶の執行者が3%ずつで落とす（Phase 0-A 20章）。
+     */
+    @GameTest(template = EMPTY)
+    public static void stargazerSeriesIsComplete(GameTestHelper helper) {
+        checkSeries(helper, "stargazer", 60, 3);
+        for (String w : List.of("sword", "greatsword", "staff", "bell_staff", "bow", "daggers", "gauntlets", "severing_shears")) {
+            String name = w.equals("severing_shears") ? w : "stargazer_" + w;
+            Item item = ForgeRegistries.ITEMS.getValue(AmemaruMod.id(name));
+            check(helper, item instanceof jp.amemaru.lostconnection.item.GeoWeaponItem,
+                    name + " が、GeckoLib で描く武器（回る・浮かぶ部品のある形）になっていません");
+        }
+        List<WorkshopRecipe> recipes = helper.getLevel().getServer().getRecipeManager().getAllRecipesFor(ModRecipes.WORKSHOP_TYPE.get());
+        jp.amemaru.lostconnection.enemy.EnemyDef boss = jp.amemaru.lostconnection.enemy.EnemyDefs.get(AmemaruMod.id("executor"));
+        for (String rare : List.of("severing_shears", "retie_mantle")) {
+            check(helper, recipes.stream().noneMatch(r -> r.getId().getPath().endsWith(rare)), rare + " を工房で作れます（ボスのレア）");
+            check(helper, boss != null && boss.rare().stream().anyMatch(r -> r.item().equals(AmemaruMod.id(rare))
+                    && Math.abs(r.chance() - 3.0) < 1.0e-6), "断絶の執行者が、" + rare + " を3%で落としません");
+        }
+        Item shears = ForgeRegistries.ITEMS.getValue(AmemaruMod.id("severing_shears"));
+        TagKey<Item> rogue = TagKey.create(Registries.ITEM, AmemaruMod.id("weapons/rogue"));
+        check(helper, shears != null && shears.builtInRegistryHolder().is(rogue), "断ち鋏の双剣が、ローグの武器のタグに入っていません");
+        Item mantle = ForgeRegistries.ITEMS.getValue(AmemaruMod.id("retie_mantle"));
+        check(helper, mantle instanceof jp.amemaru.lostconnection.item.AmemaruArmorItem armor && "retie_mantle".equals(armor.series())
+                && armor.getEquipmentSlot() == net.minecraft.world.entity.EquipmentSlot.CHEST,
+                "結び直しの外套が、胴に着る防具（見た目は retie_mantle）になっていません");
+        check(helper, floors().keySet().containsAll(List.of(11, 12, 13, 14, 15)), "11〜15階が、階ごとの装備の表にありません：" + floors().keySet());
         helper.succeed();
     }
 
