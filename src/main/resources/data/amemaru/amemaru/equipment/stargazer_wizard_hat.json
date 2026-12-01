@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 3,
+  "series": "星見シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 75,
+    "magic": 8
+  },
+  "durability": 540,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:severed_thread",
+      "count": 1
+    }
+  ],
+  "description": "観測所の研究員がかぶった、つばの広い黒い帽子。片目の前に、小さな観測レンズを下ろしている。"
+}

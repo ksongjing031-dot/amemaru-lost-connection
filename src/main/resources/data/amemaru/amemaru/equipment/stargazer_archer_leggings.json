@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 3,
+  "series": "星見シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 12,
+    "hp": 54,
+    "speed": 1
+  },
+  "durability": 480,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:severed_thread",
+      "count": 1
+    }
+  ],
+  "description": "膝に白い板の当ての、灰色の脚絆。"
+}

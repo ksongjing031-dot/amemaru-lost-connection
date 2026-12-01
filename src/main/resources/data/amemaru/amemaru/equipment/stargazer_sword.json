@@ -1,0 +1,26 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "星見シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 58
+  },
+  "durability": 850,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sentry_prism",
+      "count": 1
+    },
+    {
+      "item": "amemaru:circuit_stone",
+      "count": 1
+    }
+  ],
+  "description": "黒い回路石の刃に、青緑の回路の線。鍔は小さな観測の環で、二つの白い輪が交わって回る。刃にそって、七つの星がひとつずつ灯る。"
+}

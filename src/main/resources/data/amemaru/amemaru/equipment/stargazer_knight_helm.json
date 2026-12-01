@@ -1,0 +1,23 @@
+{
+  "slot": "head",
+  "generation": 3,
+  "series": "星見シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 12,
+    "hp": 54
+  },
+  "durability": 860,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sentry_prism",
+      "count": 1
+    }
+  ],
+  "description": "白い多面体の板の兜。目のすき間の奥に、青緑のレンズ。"
+}

@@ -1,0 +1,31 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 6,
+  "mastery_exp": 42,
+  "ingredients": [
+    {
+      "item": "amemaru:severed_thread",
+      "count": 5
+    },
+    {
+      "item": "amemaru:observer_lens",
+      "count": 1
+    },
+    {
+      "item": "amemaru:sentry_prism",
+      "count": 1
+    },
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:stargazer_monk_gi"
+  }
+}

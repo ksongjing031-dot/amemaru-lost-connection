@@ -1,0 +1,33 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "15階のレア装備",
+  "rarity": "epic",
+  "required_level": 64,
+  "jobs": [],
+  "stats": {
+    "defense": 16,
+    "hp": 84,
+    "crit": 2
+  },
+  "durability": 560,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "quick_retie",
+      "percent": 50
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:severed_thread",
+      "count": 3
+    },
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    }
+  ],
+  "description": "断絶の執行者の外套から、千年分の切れた糸を一本ずつ結び直して仕立てた外套。着ていると、仲間と結び直すのが早い（ふたりのどちらかが着ていれば）。結び目のひとつひとつが、かすかに青緑に光る。"
+}

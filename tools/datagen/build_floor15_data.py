@@ -77,6 +77,8 @@ FRUITS = [{"item": "amemaru:crystal_fruit_white", "chance": 0.6}, {"item": "amem
 SHARD = [{"item": "amemaru:executor_shard", "chance": 0.6}]
 
 ENEMIES = OrderedDict()
+# 12月1日（15階の装備の組）：断絶の刃・無垢の歩哨・白鋏の処刑人形は、NULLの力が切れた糸から作った白の眷属（Phase 0-A 5章）なので、
+# ロストの魔物（lost。図鑑で白く光る。15階のボスのレア「断ち鋏の双剣」のロスト狩りが効く）【補完】
 ENEMIES["severing_blade"] = enemy(
     "断絶の刃（15階の雑魚。Phase 0-A 9章の15階「断絶の刃（白い刃の人形。仲間をつなぐ線を切る）」。enemy/nexus/SeveringBlade.java）。"
     "刃の薙ぎ（slash。前の扇）。糸断ち（sever：そば sever_range にいる、まだ断ち切られていない2人〈あいだが sever_apart まで〉の"
@@ -90,7 +92,7 @@ ENEMIES["severing_blade"] = enemy(
         ("sever", {"power": 0.0, "windup": 1.2, "cooldown": 16.0, "range": 10.0}),
     ]),
     OrderedDict([("sever_range", 10.0), ("sever_apart", 16.0), ("sever_seconds", 40.0)]),
-    "severing_blade", FRUITS + SHARD)
+    "severing_blade", FRUITS + SHARD, lost=True)
 ENEMIES["innocent_sentry"] = enemy(
     "無垢の歩哨（15階の雑魚。Phase 0-A 9章の15階「無垢の歩哨（白い幾何学の兵）」。0-A 5章の NULL の力「白の眷属：切れた糸から白い兵を"
     "作る」。enemy/nexus/InnocentSentry.java）。槍の突き（thrust。前の扇）。白の閃き（flash：前の扇の人を少し打ち、ロスト状態「名奪い」"
@@ -104,7 +106,7 @@ ENEMIES["innocent_sentry"] = enemy(
         ("flash", {"power": 0.6, "windup": 1.0, "cooldown": 12.0, "range": 7.0, "angle": 70}),
     ]),
     OrderedDict([("flash_seconds", 6.0), ("formation_range", 5.0), ("formation_taken", 0.7)]),
-    "innocent_sentry", FRUITS)
+    "innocent_sentry", FRUITS, lost=True)
 ENEMIES["runaway_observer"] = enemy(
     "観測装置の暴走体（15階の雑魚。Phase 0-A 9章の15階「観測装置の暴走体」。enemy/nexus/RunawayObserver.java）。宙に浮いて光の針を"
     "撃つ（needle）。観測の光（observe：そばの人のうち、まわり alone_range にほかの人がいちばん少ない人 observe_count 人へ光を当て、"
@@ -142,7 +144,7 @@ ENEMIES["shear_puppet"] = enemy(
     ]),
     OrderedDict([("sever_range", 14.0), ("sever_apart", 20.0), ("sever_seconds", 50.0), ("scale", 1.8)]),
     "severing_blade", [{"item": "amemaru:executor_shard", "chance": 35.0}, {"item": "amemaru:severed_thread", "chance": 60.0},
-                       {"item": "amemaru:crystal_fruit_white", "chance": 6.0}], model="amemaru:severing_blade")
+                       {"item": "amemaru:crystal_fruit_white", "chance": 6.0}], model="amemaru:severing_blade", lost=True)
 ENEMIES["prime_observer"] = enemy(
     "主観測機（15階の名のある魔物。東の観測装置の区画の奥、東の結び門の守り手。観測装置の暴走体の体を借りる）。観測の光が二人に"
     "届き、長く続く（離れた人ほど狙われる。仲間のそばで戦う答えを先に学ぶ中ボス）。数値は【補完】",
@@ -161,8 +163,11 @@ ENEMIES["prime_observer"] = enemy(
 
 def executor_rare():
     # ボスのレア（Phase 0-A 20章の15階「断ち鋏の双剣（短剣：ロスト状態の敵に大ダメージ）／結び直しの外套（防具：結び直しの時間が
-    # 半分）」各3%）と執行者シリーズ（21章）は、15階の装備と一緒に足す（tools/datagen/build_gear_*.py。12月1日の次の組）
-    return [{"item": "amemaru:executor_shard", "chance": 100, "count": 2, "pity": False},
+    # 半分）」各3%。出ないと少しずつ出やすくなる）。品の定義は tools/datagen/build_gear_stargazer.py（15階の装備と一緒に。12月1日）。
+    # 執行者シリーズ（21章。15階のレア）は、別の組で足す
+    return [{"item": "amemaru:severing_shears", "chance": 3, "rarity": "epic"},
+            {"item": "amemaru:retie_mantle", "chance": 3, "rarity": "epic"},
+            {"item": "amemaru:executor_shard", "chance": 100, "count": 2, "pity": False},
             {"item": "amemaru:crystal_fruit_white", "chance": 20, "pity": False},
             {"item": "amemaru:crystal_fruit_azure", "chance": 20, "pity": False},
             {"item": "amemaru:crystal_fruit_gold", "chance": 15, "pity": False}]

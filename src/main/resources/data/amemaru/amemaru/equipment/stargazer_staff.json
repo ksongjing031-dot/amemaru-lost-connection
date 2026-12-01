@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "星見シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "magic": 73,
+    "mp": 166
+  },
+  "durability": 850,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sentry_prism",
+      "count": 1
+    },
+    {
+      "item": "amemaru:circuit_stone",
+      "count": 1
+    }
+  ],
+  "description": "黒い回路石の表紙の書。上に、七つの点を結んだ光の星図が浮かび、ゆっくり回る。頁をめくると、星図の線がつなぎかわる。"
+}

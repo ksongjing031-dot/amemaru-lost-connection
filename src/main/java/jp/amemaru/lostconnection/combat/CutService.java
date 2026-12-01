@@ -336,9 +336,14 @@ public final class CutService {
         return p.isShiftKeyDown() && p.isAlive() && !p.isSpectator() && !DownHandler.isDown(p);
     }
 
-    /** 結び直しにかかる tick（ひとりなら長い）。 */
+    /**
+     * 結び直しにかかる tick（ひとりなら長い）。15階のボスのレア「結び直しの外套」（{@code quick_retie}）を、ふたりのどちらかが着ていれば
+     * 短くなる（半分まで）。
+     */
     public static int retieTicks(ServerPlayer p, @Nullable ServerPlayer partner, boolean alone) {
-        return alone ? SOLO_RETIE_TICKS : RETIE_TICKS;
+        int base = alone ? SOLO_RETIE_TICKS : RETIE_TICKS;
+        double quick = jp.amemaru.lostconnection.equipment.GearEffects.quickRetie(p, partner);
+        return Math.max(1, (int) Math.round(base * (1.0 - quick)));
     }
 
     private static void progress(ServerPlayer p, @Nullable ServerPlayer partner, int ticks, int need) {

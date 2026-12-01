@@ -1,0 +1,26 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "星見シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 94
+  },
+  "durability": 920,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sentry_prism",
+      "count": 2
+    },
+    {
+      "item": "amemaru:circuit_stone",
+      "count": 1
+    }
+  ],
+  "description": "無垢の多面体を磨いた白い板を、回路石の芯に重ねた両手剣。鍔に大きな観測レンズ。レンズのまわりを、細い白い輪がめぐる。"
+}
