@@ -63,8 +63,9 @@ jobs:
           retention-days: 7
 
       # 自動テスト（GameTest）を専用のサーバーで動かす。1つでも失敗したら、このステップを失敗にする。
+      # 12月1日：階が増えて、テストが8〜10分かかるようになった（14階のとき10分をこえて止まった）ので、16分にした
       - name: 自動テスト（GameTest）を動かす
-        timeout-minutes: 10
+        timeout-minutes: 16
         run: |
           ./gradlew runGameTestServer > gametest.log 2>&1 || true
           echo "----- テストの結果 -----"
