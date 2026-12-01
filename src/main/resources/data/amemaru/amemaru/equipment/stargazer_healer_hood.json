@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 3,
+  "series": "星見シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 8,
+    "mp": 60,
+    "heal_power": 1
+  },
+  "durability": 540,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:severed_thread",
+      "count": 1
+    }
+  ],
+  "description": "結び直した白い糸の布の頭巾。額に、青緑の小さな結び目。"
+}

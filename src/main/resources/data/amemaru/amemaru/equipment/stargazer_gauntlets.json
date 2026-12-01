@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "星見シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "attack": 54,
+    "hp": 92
+  },
+  "durability": 850,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sentry_prism",
+      "count": 1
+    },
+    {
+      "item": "amemaru:circuit_stone",
+      "count": 1
+    }
+  ],
+  "description": "黒い回路石の籠手。手の甲に観測レンズ、指まで青緑の回路の線が走る。手首を、白い輪がめぐる。"
+}

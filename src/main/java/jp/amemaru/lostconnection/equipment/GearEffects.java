@@ -128,6 +128,13 @@ public final class GearEffects {
                     }
                 }
             }
+            if (effect.type() == SpecialEffect.Type.LOST_BANE && effect.source().matches(skill) && isLost(target)) {
+                // 12月1日：ロストの魔物に大ダメージ（15階のボスのレア「断ち鋏の双剣」）
+                multiplier *= 1.0 + effect.percent() / 100.0;
+                if (shouldShow(EXECUTE_SHOWN, target, attacker.level().getGameTime())) {
+                    fx(attacker, GearFxS2C.Kind.EXECUTE, attacker, target, procColor(attacker, effect.type()));
+                }
+            }
             if (effect.type() == SpecialEffect.Type.EXECUTE && effect.source().matches(skill)) {
                 double maxHp = TargetVitals.maxHp(target);
                 if (maxHp > 0 && TargetVitals.hp(target) / maxHp * 100.0 <= effect.threshold()) {
@@ -409,6 +416,44 @@ public final class GearEffects {
         }
         return Math.min(100.0, sum);
     }
+
+    /** ロストの魔物か（敵の定義の {@code lost}。図鑑で白く光る敵）。 */
+    public static boolean isLost(LivingEntity target) {
+        if (!(target instanceof jp.amemaru.lostconnection.enemy.AmemaruMob mob)) {
+            return false;
+        }
+        jp.amemaru.lostconnection.enemy.EnemyDef def = mob.def();
+        return def != null && def.lost();
+    }
+
+    /**
+     * 12月1日：結び直しにかかる時間の減る割合（0〜0.5。15階のボスのレア「結び直しの外套」）。ふたりの結び直しは、どちらかが持っていれば
+     * 効く（大きいほう）。いくつあっても 50% まで。
+     */
+    public static double quickRetie(ServerPlayer player, @javax.annotation.Nullable ServerPlayer partner) {
+        double best = quickRetieOf(player);
+        if (partner != null) {
+            best = Math.max(best, quickRetieOf(partner));
+        }
+        return best;
+    }
+
+    private static double quickRetieOf(ServerPlayer player) {
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (data == null) {
+            return 0.0;
+        }
+        double sum = 0.0;
+        for (SpecialEffect effect : active(player, data)) {
+            if (effect.type() == SpecialEffect.Type.QUICK_RETIE) {
+                sum += effect.percent();
+            }
+        }
+        return Math.min(QUICK_RETIE_CAP, sum) / 100.0;
+    }
+
+    /** 結び直しの時間を減らす割合の上限（%）。 */
+    public static final double QUICK_RETIE_CAP = 50.0;
 
     /** 自動テスト：双打の覚えを消す。 */
     public static void resetTwin() {
@@ -695,6 +740,8 @@ public final class GearEffects {
             case DOUBLE_HIT -> 0xD8F0FF;
             case HEAL_ON_HIT -> 0x8CFF9E;
             case EXECUTE -> 0x5FE0A8;
+            // 12月1日：ロスト狩り（断ち鋏の双剣）は、断ち切った糸の青緑がかった白
+            case LOST_BANE -> 0xC8F7EE;
             default -> 0xFFE08A;
         };
     }

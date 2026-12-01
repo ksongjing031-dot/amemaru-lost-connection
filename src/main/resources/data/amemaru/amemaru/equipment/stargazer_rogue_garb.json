@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "星見シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 12,
+    "hp": 67,
+    "speed": 1,
+    "crit": 2
+  },
+  "durability": 540,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:severed_thread",
+      "count": 2
+    }
+  ],
+  "description": "暗がりに溶ける黒い装束。胸を交差する帯に、白い糸を巻いた小さな糸巻き。"
+}

@@ -127,6 +127,12 @@ MATERIALS = {
     "amemaru:lacuna_dust": 65,          # 欠落の塊から
     "amemaru:sync_coil": 150,           # 隔離兵器・警報ドローンから少し・コーラスから（アンコモン）
     "amemaru:chorus_core_shard": 1450,  # 名のある魔物と同期体の集合コーラスから（レア）
+    # 15階の素材（12月1日。tools/datagen/build_floor15_data.py と同じ値。星見シリーズの材料にもなった）【補完】
+    "amemaru:severed_thread": 75,       # 断絶の刃・白鋏の処刑人形・防衛のごほうびから
+    "amemaru:sentry_prism": 75,         # 無垢の歩哨から
+    "amemaru:observer_lens": 70,        # 観測装置の暴走体・主観測機・追跡のごほうびから
+    "amemaru:circuit_stone": 160,       # どの敵からも少し・追跡と防衛のごほうび・断絶の執行者から（アンコモン）
+    "amemaru:executor_shard": 1600,     # 名のある魔物と断絶の執行者から（レア）
 }
 DROPS = {
     "amemaru:ancient_stone": 0.7 * 1.5,
@@ -187,6 +193,9 @@ FIXED = {
     "amemaru:recorder_glasses": 13000,
     # 12月1日：14階のボスのレア「同期の弓」（3%。1回16分 → 533分 × 33）【補完】
     "amemaru:sync_bow": 17600,
+    # 12月1日：15階のボスのレア「断ち鋏の双剣」「結び直しの外套」（各3%。レイド1回18分 → 600分 × 33）【補完】
+    "amemaru:severing_shears": 19800,
+    "amemaru:retie_mantle": 19800,
     # 12月1日：14階の名のある魔物のレアのお守り（5%）【補完】。名札は14階の封印盤だけに効く新しい効き目
     "amemaru:same_date_tag": 5400,
     "amemaru:lacuna_core_charm": 5200,

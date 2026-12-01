@@ -1,0 +1,28 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "星見シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "magic": 67,
+    "mp": 166,
+    "heal_power": 15
+  },
+  "durability": 850,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sentry_prism",
+      "count": 1
+    },
+    {
+      "item": "amemaru:circuit_stone",
+      "count": 1
+    }
+  ],
+  "description": "杖の先に、三つの輪を組んだ天球の籠。籠の中で白い鈴が浮かび、輪が回るたびに、澄んだ音が鳴る。"
+}

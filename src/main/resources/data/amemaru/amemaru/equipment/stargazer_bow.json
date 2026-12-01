@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "星見シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "attack": 54,
+    "crit": 8
+  },
+  "durability": 850,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sentry_prism",
+      "count": 1
+    },
+    {
+      "item": "amemaru:circuit_stone",
+      "count": 1
+    }
+  ],
+  "description": "黒い回路石の腕の先に、二つの観測レンズ。握りの前に照準の輪が浮かぶ。弦は、断たれた糸を結び直した白い糸。"
+}

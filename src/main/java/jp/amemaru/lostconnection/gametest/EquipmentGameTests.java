@@ -9,6 +9,8 @@ import jp.amemaru.lostconnection.accessory.AccessoryRoller;
 import jp.amemaru.lostconnection.accessory.AccessoryRules;
 import jp.amemaru.lostconnection.accessory.AccessoryService;
 import jp.amemaru.lostconnection.accessory.AccessorySlot;
+import jp.amemaru.lostconnection.combat.CutService;
+import jp.amemaru.lostconnection.combat.LostService;
 import jp.amemaru.lostconnection.core.config.ServerConfig;
 import jp.amemaru.lostconnection.core.registry.ModEntities;
 import jp.amemaru.lostconnection.core.registry.ModItems;
@@ -133,7 +135,8 @@ public final class EquipmentGameTests {
         // 12月1日：13階の「白磁シリーズ」（32）で479、13階のボスのレア「記録者の眼鏡」で480、13階の祈願の★5「索環の大魔導書」で481
         // 12月1日：14日目の二人打ちで打ち上がる23章のユニーク「結び打ちの剣『ふたつ名』」（6つの形）で487
         // 12月1日：14階の「蒼環シリーズ」（32）で519、14階のボスのレア「同期の弓」で520、14階の祈願の★5「同心の大剣」で521
-        check(helper, gear.equipment().size() == 521, "装備の定義が521ではありません：" + gear.equipment().size());
+        // 12月1日：15階の「星見シリーズ」（32）で553、15階のボスのレア「断ち鋏の双剣」「結び直しの外套」で555
+        check(helper, gear.equipment().size() == 555, "装備の定義が555ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
@@ -237,8 +240,8 @@ public final class EquipmentGameTests {
         // 11月30日：10階のアクセサリー（作る品）の5が増えて137。1階の防具「草原シリーズ」の12が増えて149、4階の「祈り石シリーズ」の32で181、5階の「真鍮シリーズ」の32で213、7階の「氷角シリーズ」の32で245、8階の「静氷シリーズ」の32で277、9階の「近衛氷シリーズ」の32で309、10階の「オーロラ氷シリーズ」の32で341
         // 12月1日：11階の「灼鋼シリーズ」の32で373。11階のアクセサリー（作る6つ）で379。12階の「鍛鉄シリーズ」の32で411、
         // 12階のアクセサリー（作る6つ）で417。13階の「白磁シリーズ」の32で449。13階のアクセサリー（作る6つ）で455。
-        // 14階の「蒼環シリーズ」の32で487。14階のアクセサリー（作る6つ）で493
-        check(helper, recipes.size() == 493, "工房のレシピが493ではありません：" + recipes.size());
+        // 14階の「蒼環シリーズ」の32で487。14階のアクセサリー（作る6つ）で493。15階の「星見シリーズ」の32で525
+        check(helper, recipes.size() == 525, "工房のレシピが525ではありません：" + recipes.size());
         for (WorkshopRecipe recipe : recipes) {
             check(helper, recipe.workshop().makes(recipe.result()), recipe.getId() + " の品が、その工房で作る品ではありません");
             check(helper, !recipe.ingredients().isEmpty(), recipe.getId() + " に素材がありません");
@@ -619,6 +622,98 @@ public final class EquipmentGameTests {
             other.discard();
         }
         equip(player, data, ItemStack.EMPTY, ItemStack.EMPTY);
+        helper.succeed();
+    }
+
+    /**
+     * 12月1日：特殊効果「ロスト狩り」（15階のボスのレア「断ち鋏の双剣」。Phase 0-A 20章「短剣：ロスト状態の敵に大ダメージ」）：
+     * ロストの魔物（敵の定義の lost。図鑑で白く光る敵。15階の白の眷属＝断絶の刃・無垢の歩哨・白鋏の処刑人形など）に与える
+     * ダメージ +50%（近接もスキルも）。ロストでない魔物には効かない。レベルが足りない・壊れると効かない。
+     */
+    @GameTest(template = EMPTY)
+    public static void gearLostBaneEffect(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "lostbane");
+        PlayerData data = knight(player, 64);
+        JobService.setJobForced(player, data, job("rogue"));
+        EquipmentDef def = gearDef("severing_shears");
+        check(helper, def.rare() && def.rarity() == Rarity.EPIC && def.generation() == 3 && def.requiredLevel() == 64
+                && def.jobs().equals(List.of(id("rogue"))) && def.slot() == GearSlot.WEAPON,
+                "断ち鋏の双剣が、エピック・第3世代・Lv64・ローグの武器ではありません");
+        SpecialEffect bane = def.effects().stream().filter(e -> e.type() == SpecialEffect.Type.LOST_BANE).findFirst().orElse(null);
+        check(helper, bane != null && bane.percent() == 50.0, "断ち鋏の双剣の「ロスト狩り」が +50% ではありません");
+        check(helper, bane.describe().getString().contains("ロストの魔物に与えるダメージ +50%"), "説明文がありません：" + bane.describe().getString());
+        for (String name : List.of("severing_blade", "innocent_sentry", "shear_puppet")) {
+            EnemyDef enemy = EnemyDefs.get(id(name));
+            check(helper, enemy != null && enemy.lost(), name + " が、ロストの魔物（15階の白の眷属）になっていません");
+        }
+        ItemStack shears = rolled("severing_shears", Rarity.EPIC, 1.0, 0);
+        equip(player, data, shears, ItemStack.EMPTY);
+        AmemaruMob lost = helper.spawnWithNoFreeWill(ModEntities.KAKEKIBA_WOLF.get(), new BlockPos(1, 1, 1));
+        AmemaruMob plain = helper.spawnWithNoFreeWill(ModEntities.TSUNOMOFU.get(), new BlockPos(3, 1, 3));
+        try {
+            check(helper, GearEffects.isLost(lost) && !GearEffects.isLost(plain), "ロストの魔物の見分けが違います");
+            double hit = GearEffects.outgoingMultiplier(player, lost, false);
+            check(helper, Math.abs(hit - 1.5) < EPSILON, "ロストの魔物への一撃が +50% になりません：" + hit);
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, lost, true) - 1.5) < EPSILON, "スキルの攻撃に、ロスト狩りが効いていません");
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, plain, false) - 1.0) < EPSILON, "ロストでない魔物に、ロスト狩りが効いています");
+            LevelService.setLevel(player, data, 63);
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, lost, false) - 1.0) < EPSILON, "レベルが足りないのに、ロスト狩りが効いています");
+            LevelService.setLevel(player, data, 64);
+            GearData.setDurability(shears, def, 0);
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, lost, false) - 1.0) < EPSILON, "壊れた断ち鋏の双剣で、ロスト狩りが効いています");
+        } finally {
+            lost.discard();
+            plain.discard();
+        }
+        equip(player, data, ItemStack.EMPTY, ItemStack.EMPTY);
+        helper.succeed();
+    }
+
+    /**
+     * 12月1日：特殊効果「早結び」（15階のボスのレア「結び直しの外套」。Phase 0-A 20章「防具：結び直しの時間が半分」）：
+     * 結び直しにかかる時間 −50%（ロスト状態の結び直しは3秒 → 1.5秒。15階の断ち切りの結び直しは、ふたりで3秒 → 1.5秒、ひとりで
+     * 6秒 → 3秒）。ふたりの結び直しは、どちらかが着ていれば効く（ふたりとも着ていても半分まで）。どの職業も着られる胴の防具。
+     * レベルが足りない・壊れると効かない。
+     */
+    @GameTest(template = EMPTY)
+    public static void gearQuickRetieEffect(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "quickretie");
+        FakePlayer partner = fake(helper, "quickretie_b");
+        PlayerData data = knight(player, 64);
+        PlayerData partnerData = knight(partner, 64);
+        EquipmentDef def = gearDef("retie_mantle");
+        check(helper, def.rare() && def.rarity() == Rarity.EPIC && def.generation() == 3 && def.requiredLevel() == 64
+                && def.jobs().isEmpty() && def.slot() == GearSlot.CHEST, "結び直しの外套が、エピック・第3世代・Lv64・どの職業でも着られる胴の防具ではありません");
+        SpecialEffect quick = def.effects().stream().filter(e -> e.type() == SpecialEffect.Type.QUICK_RETIE).findFirst().orElse(null);
+        check(helper, quick != null && quick.percent() == 50.0, "結び直しの外套の「早結び」が −50% ではありません");
+        check(helper, quick.describe().getString().contains("結び直しにかかる時間 −50%"), "説明文がありません：" + quick.describe().getString());
+        check(helper, CutService.retieTicks(player, partner, false) == CutService.RETIE_TICKS
+                && CutService.retieTicks(player, null, true) == CutService.SOLO_RETIE_TICKS
+                && LostService.retieNeedTicks(player, partner) == LostService.RETIE_TICKS, "何も着ていないのに、結び直しが早くなっています");
+        ItemStack mantle = rolled("retie_mantle", Rarity.EPIC, 1.0, 0);
+        player.setItemSlot(EquipmentSlot.CHEST, mantle);
+        LevelService.recompute(player, data);
+        check(helper, CutService.retieTicks(player, partner, false) == 30, "ふたりの断ち切りの結び直しが1.5秒になりません：" + CutService.retieTicks(player, partner, false));
+        check(helper, CutService.retieTicks(player, null, true) == 60, "ひとりの断ち切りの結び直しが3秒になりません：" + CutService.retieTicks(player, null, true));
+        check(helper, LostService.retieNeedTicks(player, partner) == 30, "ロスト状態の結び直しが1.5秒になりません：" + LostService.retieNeedTicks(player, partner));
+        check(helper, CutService.retieTicks(partner, player, false) == 30 && LostService.retieNeedTicks(partner, player) == 30,
+                "相手が着ているのに、結び直しが早くなりません");
+        check(helper, CutService.retieTicks(partner, null, true) == CutService.SOLO_RETIE_TICKS, "着ていない人のひとりの結び直しが早くなっています");
+        ItemStack second = rolled("retie_mantle", Rarity.EPIC, 1.0, 0);
+        partner.setItemSlot(EquipmentSlot.CHEST, second);
+        LevelService.recompute(partner, partnerData);
+        check(helper, CutService.retieTicks(player, partner, false) == 30, "ふたりとも着ると、半分より短くなっています：" + CutService.retieTicks(player, partner, false));
+        partner.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+        LevelService.recompute(partner, partnerData);
+        JobService.setJobForced(player, data, job("monk"));
+        check(helper, CutService.retieTicks(player, partner, false) == 30, "モンクが着ると、早結びが効きません");
+        LevelService.setLevel(player, data, 63);
+        check(helper, CutService.retieTicks(player, partner, false) == CutService.RETIE_TICKS, "レベルが足りないのに、早結びが効いています");
+        LevelService.setLevel(player, data, 64);
+        GearData.setDurability(mantle, def, 0);
+        check(helper, CutService.retieTicks(player, partner, false) == CutService.RETIE_TICKS, "壊れた結び直しの外套で、早結びが効いています");
+        player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+        LevelService.recompute(player, data);
         helper.succeed();
     }
 

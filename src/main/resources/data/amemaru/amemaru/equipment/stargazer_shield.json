@@ -1,0 +1,27 @@
+{
+  "slot": "offhand",
+  "generation": 3,
+  "series": "星見シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 21,
+    "hp": 75
+  },
+  "durability": 990,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sentry_prism",
+      "count": 2
+    },
+    {
+      "item": "amemaru:circuit_stone",
+      "count": 1
+    }
+  ],
+  "description": "丸い観測環を切り出した盾。黒い回路石の縁に、白い多面体の板。まん中に大きな観測レンズ。"
+}
