@@ -39,13 +39,20 @@ import java.util.UUID;
  *       （遠くから射る・物陰に入る・潜伏で見えない）</li>
  * </ul>
  */
-public class AlarmDrone extends CrystalBee {
+public class AlarmDrone extends CrystalBee implements jp.amemaru.lostconnection.enemy.DenRunner {
     /** 区画の外で鳴ったときに駆けつける応援の定義。 */
     public static final ResourceLocation CAST = AmemaruMod.id("isolator_cast");
     private static final DustParticleOptions RED = new DustParticleOptions(new Vector3f(1.0F, 0.12F, 0.1F), 1.5F);
     private static final DustParticleOptions BEAM = new DustParticleOptions(new Vector3f(1.0F, 0.85F, 0.6F), 0.9F);
     private final Map<UUID, Integer> watched = new HashMap<>();
     private int alarms;
+    /** 追跡のできごと「レンズを抱えた警報ドローン」：逃げこむ充電台と、人に気づく距離。飛ぶ時間と、レンズが重くて止まる時間。 */
+    private static final int RUN_TICKS = 60;
+    private static final int REST_TICKS = 25;
+    @Nullable
+    private BlockPos den;
+    private double notice = 12.0;
+    private int fleeClock;
 
     public AlarmDrone(EntityType<? extends AlarmDrone> type, Level level) {
         super(type, level);
@@ -69,6 +76,139 @@ public class AlarmDrone extends CrystalBee {
     private double behavior(String key, double fallback) {
         EnemyDef def = def();
         return def == null ? fallback : def.behavior(key, fallback);
+    }
+
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        goalSelector.addGoal(0, new FleeToDenGoal());
+    }
+
+    // ---------------------------------------------------------------- 追跡のできごと（レンズを抱えた警報ドローン。DenRunner）
+
+    @Override
+    public void setDen(@Nullable BlockPos den, double notice) {
+        this.den = den;
+        this.notice = notice;
+        fleeClock = 0;
+    }
+
+    @Override
+    @Nullable
+    public BlockPos den() {
+        return den;
+    }
+
+    @Override
+    public boolean running() {
+        return den != null && fleeClock > 0 && fleeClock <= RUN_TICKS;
+    }
+
+    @Override
+    public void setTarget(@Nullable net.minecraft.world.entity.LivingEntity target) {
+        // 逃げるドローンは、だれも狙わない
+        if (target != null && den != null) {
+            return;
+        }
+        super.setTarget(target);
+    }
+
+    @Override
+    protected boolean usesLeash() {
+        return den == null && super.usesLeash();
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (den != null && level() instanceof ServerLevel level) {
+            jp.amemaru.lostconnection.tower.RouteService.onChaseKilled(level, this, source);
+        }
+    }
+
+    @Nullable
+    private ServerPlayer chaser() {
+        if (!(level() instanceof ServerLevel level)) {
+            return null;
+        }
+        ServerPlayer best = null;
+        double bestDistance = notice * notice;
+        for (ServerPlayer player : level.players()) {
+            if (!player.isAlive() || player.isSpectator() || player.isCreative()) {
+                continue;
+            }
+            double distance = player.distanceToSqr(this);
+            if (distance < bestDistance) {
+                best = player;
+                bestDistance = distance;
+            }
+        }
+        return best;
+    }
+
+    /** 充電台へ飛んで逃げる（人が気づく距離にいる間・傷ついたあと。ときどき、抱えたレンズが重くて止まる）。 */
+    private final class FleeToDenGoal extends net.minecraft.world.entity.ai.goal.Goal {
+        private int repath;
+
+        FleeToDenGoal() {
+            setFlags(java.util.EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            return den != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return den != null && isAlive();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            if (den == null || !(level() instanceof ServerLevel level)) {
+                return;
+            }
+            boolean chased = fleeClock > 0 || chaser() != null || getEnemyHp() < getEnemyMaxHp();
+            if (!chased) {
+                getNavigation().stop();
+                return;
+            }
+            fleeClock++;
+            if (fleeClock == 1) {
+                level.playSound(null, getX(), getY(), getZ(), SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.HOSTILE, 1.0F, 1.9F);
+            }
+            if (fleeClock > RUN_TICKS) {
+                // レンズが重くて、ひと休み（追いつける）
+                getNavigation().stop();
+                setDeltaMovement(getDeltaMovement().scale(0.5));
+                if (fleeClock % 10 == 0) {
+                    level.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 0.4, getZ(), 3, 0.2, 0.1, 0.2, 0.01);
+                }
+                if (fleeClock >= RUN_TICKS + REST_TICKS) {
+                    fleeClock = chaser() != null ? 1 : 0;
+                    repath = 0;
+                }
+                return;
+            }
+            if (--repath <= 0) {
+                repath = 10;
+                getNavigation().moveTo(den.getX() + 0.5, den.getY() + 1.5, den.getZ() + 0.5, 1.2);
+            }
+            if (fleeClock % 3 == 0) {
+                level.sendParticles(RED, getX(), getY() + 0.3, getZ(), 2, 0.15, 0.1, 0.15, 0.0);
+            }
+        }
     }
 
     /** 見張り：前の扇の中で見えている人か。 */
@@ -95,7 +235,8 @@ public class AlarmDrone extends CrystalBee {
                 level.sendParticles(BEAM, p.x, p.y + 0.2, p.z, 1, 0.2, 0.1, 0.2, 0.0);
             }
         }
-        if (tickCount % 5 != 0) {
+        if (tickCount % 5 != 0 || den != null) {
+            // 追跡のできごとのドローン（レンズを抱えている）は、見張らない
             return;
         }
         int need = (int) Math.round(behavior("spot_seconds", 1.5) * 20.0);

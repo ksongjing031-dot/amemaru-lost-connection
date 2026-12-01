@@ -457,7 +457,12 @@ public final class BulkheadService {
     public static long lockedTicks(MinecraftServer server, int floor) {
         ServerLevel tower = FloorDefs.towerLevel(server);
         long now = tower == null ? server.overworld().getGameTime() : tower.getGameTime();
-        return Math.max(0L, LOCKED.getOrDefault(floor, Long.MIN_VALUE) - now);
+        return left(LOCKED.get(floor), now);
+    }
+
+    /** 残りの tick（{@code until} がなければ0。12月1日：Long.MIN_VALUE から引くとあふれて大きな数になっていたのを直した）。 */
+    private static long left(@Nullable Long until, long now) {
+        return until == null ? 0L : Math.max(0L, until - now);
     }
 
     /** 自動テスト：構えの切れる時を早める（ticks 後に切れる）。 */
@@ -605,13 +610,13 @@ public final class BulkheadService {
             CompoundTag one = new CompoundTag();
             one.putString("id", console.id());
             one.putString("name", console.where().isEmpty() ? console.name() : console.where());
-            one.putInt("left", (int) Math.max(0L, armed.getOrDefault(console.id(), Long.MIN_VALUE) - now));
+            one.putInt("left", (int) Math.min(Integer.MAX_VALUE, left(armed.get(console.id()), now)));
             list.add(one);
         }
         tag.put("consoles", list);
         tag.putString("name", bulkhead.name());
         tag.putBoolean("open", released);
-        tag.putInt("locked", (int) Math.max(0L, LOCKED.getOrDefault(def.number(), Long.MIN_VALUE) - now));
+        tag.putInt("locked", (int) Math.min(Integer.MAX_VALUE, left(LOCKED.get(def.number()), now)));
         tag.putInt("hold", bulkhead.holdSeconds(Math.max(1, onFloor(server, def).size())));
         return tag;
     }
