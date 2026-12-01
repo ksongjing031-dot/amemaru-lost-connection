@@ -50,7 +50,7 @@ public final class OldWardGameTests {
         net.minecraft.world.phys.Vec3 lo = boss.position().add(-8.0, 0.0, -8.0);
         net.minecraft.world.phys.Vec3 hi = boss.position().add(8.0, 0.0, 8.0);
         List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(helper.getLevel(), lo, hi);
-        helper.startSequence().thenWaitUntil(() -> check(helper, ChunkHold.ready(helper.getLevel(), lo, hi),
+        helper.startSequence().thenIdle(8).thenWaitUntil(() -> check(helper, ChunkHold.ready(helper.getLevel(), lo, hi),
                 "節の生える所の区画が、読みこまれません")).thenExecute(() -> {
             boss.onFightStarted(helper.getLevel(), List.of());
         }).thenIdle(2).thenExecute(() -> {

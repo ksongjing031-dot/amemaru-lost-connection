@@ -431,11 +431,13 @@ public final class LabGameTests {
         FakePlayer healer = fake(helper, "chorus_h");
         Vec3[] home = new Vec3[1];
         // 12月1日：分かれた体とボスが動く所の区画を読みこんだままにする（テストの置き場所しだいで、隣の区画が読みこまれておらず、
-        // 分かれた体やボスが見つからずに落ちることがあった）。魔物の動く区画になるまで待ってから分ける
+        // 分かれた体やボスが見つからずに落ちることがあった）。魔物の動く区画になるまで待ってから分ける。
+        // 区画がもう読みこまれていると、待つ手順はテストを始めた tick のうちに通り、ボスが一度も動かないうちに（HPが定義の値に
+        // なる前に）分けてしまう。もとの遅れ（6 tick）は残してから待つ
         Vec3 lo = boss.position().add(-8.0, 0.0, -8.0);
         Vec3 hi = boss.position().add(8.0, 0.0, 8.0);
         List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(level, lo, hi);
-        helper.startSequence().thenWaitUntil(() -> check(helper, ChunkHold.ready(level, lo, hi), "分かれた体の動く所の区画が、読みこまれません"))
+        helper.startSequence().thenIdle(6).thenWaitUntil(() -> check(helper, ChunkHold.ready(level, lo, hi), "分かれた体の動く所の区画が、読みこまれません"))
                 .thenExecute(() -> {
             // 分かれるとき、ボスは輪の上へ動く（部屋のない自動テストでは、自分のまわり）。確かめのたびに、試しの場所へ戻す
             home[0] = boss.position();
