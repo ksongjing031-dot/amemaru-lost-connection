@@ -204,7 +204,7 @@ ENEMIES["executor_cage"] = enemy(
     "落とし物はない。数値は【補完】",
     "孤立の檻", 67,
     "白い糸を編んだ、鳥かごのような檻。中の者を、外のつながりから切り離す。",
-    st(9999999, 0, 0, 0.0, 0, 0), 0, OrderedDict(), OrderedDict([("scale", 1.0)]),
+    st(9999999, 0, 0, 0.0, 1, 0), 0, OrderedDict(), OrderedDict([("scale", 1.0)]),
     None, None, bestiary=False)
 
 LOOT = {

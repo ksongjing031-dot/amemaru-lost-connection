@@ -382,6 +382,45 @@ public final class NexusGameTests {
     }
 
     /**
+     * 追跡のできごと「星図を抱えた観測装置」（12月1日）：観測装置の暴走体は、巣へ逃げる敵（DenRunner）。だれも狙わず、だれもいないと
+     * 逃げださない。傷つくと、巣（休み台）へ飛んで逃げる（14階のレンズを抱えた警報ドローンと同じ）。
+     */
+    @GameTest(template = EMPTY, batch = "nexus_enemies", timeoutTicks = 120)
+    public static void chartObserverFleesToDen(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        FloorDef def = FloorDefs.byNumber(15);
+        check(helper, def != null, "15階の定義がありません");
+        jp.amemaru.lostconnection.tower.FloorRoute.Chase chase = def.features().route().chases().stream()
+                .filter(c -> c.id().equals("chart_observer")).findFirst().orElse(null);
+        check(helper, chase != null, "追跡のできごと「星図を抱えた観測装置」がありません");
+        FakePlayer player = fake(helper, "chart");
+        RunawayObserver observer = ModEntities.RUNAWAY_OBSERVER.get().create(level);
+        check(helper, observer != null, "観測装置の暴走体を作れません");
+        Vec3 at = helper.absoluteVec(new Vec3(1.5, 2.0, 1.5));
+        observer.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
+        observer.setVariant(chase.variant());
+        net.minecraft.core.BlockPos den = net.minecraft.core.BlockPos.containing(at.add(16.0, 0.0, 0.0));
+        List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(level, at, Vec3.atCenterOf(den));
+        observer.setDen(den, chase.notice());
+        level.addFreshEntity(observer);
+        double[] start = new double[1];
+        helper.runAfterDelay(2, () -> {
+            observer.setTarget(player);
+            check(helper, observer.getTarget() == null, "星図を抱えた観測装置が、人を狙いました");
+            check(helper, !observer.running(), "だれもいないのに、観測装置が逃げだしました");
+            start[0] = observer.position().distanceTo(Vec3.atCenterOf(den));
+            observer.setEnemyHp(observer.getEnemyMaxHp() * 0.9);
+        });
+        helper.runAfterDelay(40, () -> {
+            ChunkHold.release(level, held);
+            double now = observer.position().distanceTo(Vec3.atCenterOf(den));
+            check(helper, observer.isAlive() && now < start[0] - 1.5, "傷ついても、観測装置が巣へ逃げません：" + start[0] + " → " + now);
+            observer.discard();
+            helper.succeed();
+        });
+    }
+
+    /**
      * 断絶の執行者：断ち切り（ふたり）・名を奪う（みなに「名奪い」）・孤立の檻（ひとりのときは中から叩いて開く。3人なら外から2人で
      * 開く）・全断絶（みな断ち切られ、結び直すと絆。そろうと鎧が崩れ、多く受け、全断絶の断ち切りはほどける）。檻のしくじりの一撃は、
      * 大技より強い。段階は70%と40%。
