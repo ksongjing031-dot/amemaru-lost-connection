@@ -613,6 +613,11 @@ public class Executor extends AmemaruBoss {
         }
     }
 
+    /** 絆が続く tick（12月1日：15階のレアのお守り「白鋏の糸留め」〈bond_keep〉を付けた人は長い）。 */
+    public static int bondTicks(int base, ServerPlayer player) {
+        return (int) Math.round(base * (1.0 + jp.amemaru.lostconnection.equipment.GearEffects.bondKeep(player) / 100.0));
+    }
+
     /** 結び直した：全断絶の間なら絆（自動テストからも）。 */
     public void onRetied(ServerLevel level, ServerPlayer a, @Nullable ServerPlayer b) {
         if (allSeverTicks <= 0) {
@@ -628,9 +633,9 @@ public class Executor extends AmemaruBoss {
             return;
         }
         int bondTicks = ticks(allSeverSkill().param("bond_seconds", 30.0));
-        a.addEffect(new MobEffectInstance(ModEffects.PAIR_BOND.get(), bondTicks, 0, false, true, true));
+        a.addEffect(new MobEffectInstance(ModEffects.PAIR_BOND.get(), bondTicks(bondTicks, a), 0, false, true, true));
         if (b != null) {
-            b.addEffect(new MobEffectInstance(ModEffects.PAIR_BOND.get(), bondTicks, 0, false, true, true));
+            b.addEffect(new MobEffectInstance(ModEffects.PAIR_BOND.get(), bondTicks(bondTicks, b), 0, false, true, true));
         }
         level.sendParticles(ParticleTypes.END_ROD, a.getX(), a.getY() + 1.0, a.getZ(), 20, 0.5, 0.6, 0.5, 0.04);
         announce("boss.amemaru.executor.bond", ChatFormatting.AQUA, bonds.size(), bondsNeeded);

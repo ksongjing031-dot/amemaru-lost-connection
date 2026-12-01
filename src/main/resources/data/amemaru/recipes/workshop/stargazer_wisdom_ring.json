@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "accessory",
+  "mastery": 5,
+  "mastery_exp": 36,
+  "ingredients": [
+    {
+      "item": "amemaru:observer_lens",
+      "count": 2
+    },
+    {
+      "item": "amemaru:circuit_stone",
+      "count": 2
+    },
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:pedestal_cloth",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:stargazer_wisdom_ring"
+  }
+}

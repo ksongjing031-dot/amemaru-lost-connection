@@ -424,6 +424,24 @@ public final class GearEffects {
         return Math.min(100.0, sum);
     }
 
+    /**
+     * 12月1日：15階の断絶の執行者の全断絶のあとに結び直してできた絆が、続く時間の上がる割合（%。0〜100。いくつあっても 100% まで。
+     * 15階のレアのお守り「白鋏の糸留め」）。
+     */
+    public static double bondKeep(ServerPlayer player) {
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (data == null) {
+            return 0.0;
+        }
+        double sum = 0.0;
+        for (SpecialEffect effect : active(player, data)) {
+            if (effect.type() == SpecialEffect.Type.BOND_KEEP) {
+                sum += effect.percent();
+            }
+        }
+        return Math.min(100.0, sum);
+    }
+
     /** ロストの魔物か（敵の定義の {@code lost}。図鑑で白く光る敵）。 */
     public static boolean isLost(LivingEntity target) {
         if (!(target instanceof jp.amemaru.lostconnection.enemy.AmemaruMob mob)) {
