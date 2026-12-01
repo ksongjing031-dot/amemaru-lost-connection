@@ -144,6 +144,8 @@ ENEMIES["shear_puppet"] = enemy(
     ]),
     OrderedDict([("sever_range", 14.0), ("sever_apart", 20.0), ("sever_seconds", 50.0), ("scale", 1.8)]),
     "severing_blade", [{"item": "amemaru:executor_shard", "chance": 35.0}, {"item": "amemaru:severed_thread", "chance": 60.0},
+                       # 12月1日：15階のレアのお守り「白鋏の糸留め」（5%。tools/datagen/build_floor_accessories.py）
+                       {"item": "amemaru:shear_knot_charm", "chance": 5.0},
                        {"item": "amemaru:crystal_fruit_white", "chance": 6.0}], model="amemaru:severing_blade", lost=True)
 ENEMIES["prime_observer"] = enemy(
     "主観測機（15階の名のある魔物。東の観測装置の区画の奥、東の結び門の守り手。観測装置の暴走体の体を借りる）。観測の光が二人に"
@@ -158,6 +160,8 @@ ENEMIES["prime_observer"] = enemy(
     OrderedDict([("keep_distance", 8), ("hover_height", 3.5), ("alone_range", 7.0), ("observe_count", 2), ("isolate_seconds", 10.0),
                  ("unreached_seconds", 5.0), ("scale", 2.0)]),
     "runaway_observer", [{"item": "amemaru:executor_shard", "chance": 35.0}, {"item": "amemaru:observer_lens", "chance": 60.0},
+                         # 12月1日：15階のレアのお守り「主観測機の瞳」（5%。tools/datagen/build_floor_accessories.py）
+                         {"item": "amemaru:prime_lens_charm", "chance": 5.0},
                          {"item": "amemaru:crystal_fruit_azure", "chance": 6.0}], model="amemaru:runaway_observer")
 
 
@@ -231,9 +235,10 @@ def e(item, weight, lo=1, hi=1, roll=False):
     return x
 
 
-# 15階のアクセサリーは、このあとの組で作る（それまでは14階のアクセサリーを入れる。11〜14階と同じ）
-F15_ACCESSORIES = ["amemaru:halo_battle_ring", "amemaru:halo_wisdom_ring", "amemaru:subject_tag_necklace",
-                   "amemaru:sync_thread_bracelet", "amemaru:alarm_lamp_charm", "amemaru:seal_dial_clasp"]
+# 15階のアクセサリー（12月1日。tools/datagen/build_floor_accessories.py）。選ぶ宝箱（道具箱）・奥の宝箱に入る（11〜14階と同じ。
+# できるまでは、14階のアクセサリーを入れていた）
+F15_ACCESSORIES = ["amemaru:stargazer_battle_ring", "amemaru:stargazer_wisdom_ring", "amemaru:prism_necklace",
+                   "amemaru:retied_thread_bracelet", "amemaru:orrery_charm", "amemaru:seven_star_clasp"]
 
 
 def chest_table():

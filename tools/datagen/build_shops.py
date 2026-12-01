@@ -199,6 +199,9 @@ FIXED = {
     # 12月1日：14階の名のある魔物のレアのお守り（5%）【補完】。名札は14階の封印盤だけに効く新しい効き目
     "amemaru:same_date_tag": 5400,
     "amemaru:lacuna_core_charm": 5200,
+    # 12月1日：15階の名のある魔物のレアのお守り（5%）【補完】。糸留めは15階のボスの絆だけに効く新しい効き目
+    "amemaru:shear_knot_charm": 5600,
+    "amemaru:prime_lens_charm": 5400,
 }
 # 表にない物：レアリティごとの基準額（×（1＋0.035×装備レベル）はゲームの中で計算する。11月24日にレベルの上限を上げたため 0.08 から）【補完】
 RARITY_BASE = {"common": 30, "uncommon": 100, "rare": 400, "epic": 1600, "legendary": 6000, "unique": 20000}

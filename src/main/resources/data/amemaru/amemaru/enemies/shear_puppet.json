@@ -47,6 +47,10 @@
         "chance": 60.0
       },
       {
+        "item": "amemaru:shear_knot_charm",
+        "chance": 5.0
+      },
+      {
         "item": "amemaru:crystal_fruit_white",
         "chance": 6.0
       }

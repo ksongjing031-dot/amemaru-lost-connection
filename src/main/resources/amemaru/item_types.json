@@ -2235,6 +2235,42 @@
     {
       "id": "named_blank_charm",
       "slot": "charm"
+    },
+    {
+      "id": "stargazer_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "stargazer_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "prism_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "retied_thread_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "orrery_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "seven_star_clasp",
+      "slot": "clasp",
+      "model": "geckolib"
+    },
+    {
+      "id": "shear_knot_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "prime_lens_charm",
+      "slot": "charm"
     }
   ],
   "materials": [
