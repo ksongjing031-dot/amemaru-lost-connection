@@ -1497,6 +1497,8 @@
   "message.amemaru.market.unwished": "%s を、ほしい物からはずしました",
   "message.amemaru.market.collected_items": "交換の品を受け取りました：%s",
   "message.amemaru.market.collected_rest": "持ち物と受け取り箱がいっぱいで、受け取りきれない品が残りました（次に受け取れます）",
+  "message.amemaru.rare_enemy.near": "近くに、めずらしい魔物「%s」の気配がする……",
+  "message.amemaru.rare_enemy.defeated": "めずらしい魔物「%s」を倒した！（経験値 +%s）",
   "screen.amemaru.market.title_notebook": "取引所",
   "screen.amemaru.market.title_booth": "市場監督の小屋",
   "screen.amemaru.market.title_stall": "区画 %s　%s",

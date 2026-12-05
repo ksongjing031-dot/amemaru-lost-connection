@@ -48,6 +48,25 @@ public final class EnemyDefs {
         return get(ForgeRegistries.ENTITY_TYPES.getKey(type));
     }
 
+    /**
+     * 12月5日のご要望「何個かの層にレアモンスター（ドロップなし・倒した時の経験値を高く）」【補完】：その階で、その見た目（エンティティ）の
+     * 敵が湧くときに、まれに代わりに出る個体（{@code behavior.rare_chance} が0より大きい定義。{@code model} が見た目、{@code floor} が階）。
+     */
+    public static java.util.List<EnemyDef> rareFor(ResourceLocation entity, int floor) {
+        java.util.List<EnemyDef> out = new java.util.ArrayList<>();
+        for (EnemyDef def : all().values()) {
+            if (def.floor() == floor && def.entity().equals(entity) && isRare(def)) {
+                out.add(def);
+            }
+        }
+        return out;
+    }
+
+    /** レアモンスターの定義か（12月5日）。 */
+    public static boolean isRare(@Nullable EnemyDef def) {
+        return def != null && def.behavior("rare_chance", 0.0) > 0.0;
+    }
+
     public static Map<ResourceLocation, EnemyDef> all() {
         return LOADER.all();
     }

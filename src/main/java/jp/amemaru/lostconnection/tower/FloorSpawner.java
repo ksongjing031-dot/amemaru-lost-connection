@@ -193,9 +193,17 @@ public final class FloorSpawner {
         mob.moveTo(at.x, at.y, at.z, random.nextFloat() * 360.0F, 0.0F);
         mob.setHome(BlockPos.containing(at));
         mob.setTransient(true);
+        jp.amemaru.lostconnection.enemy.EnemyDef rare = null;
         if (zone.variant() != null) {
             // 11月30日：湧く所の個体（2階の灯を運ぶ迷い灯など）
             mob.setVariant(zone.variant());
+        } else {
+            // 12月5日：レアモンスター（まれに、同じ見た目の「きらめく」個体になる。ドロップなし・倒した時の経験値が高い）【補完】
+            rare = rollRare(zone.enemy(), floor.number(), random);
+            if (rare != null) {
+                mob.setVariant(rare.id());
+                mob.setGlowingTag(true);
+            }
         }
         if (mob instanceof jp.amemaru.lostconnection.enemy.Patroller soldier && !zone.route().isEmpty()) {
             List<BlockPos> route = new ArrayList<>();
@@ -205,7 +213,34 @@ public final class FloorSpawner {
             soldier.setPatrol(route);
         }
         level.addFreshEntity(mob);
+        if (rare != null) {
+            announceRare(level, mob, rare);
+        }
         return mob;
+    }
+
+    /** 12月5日：その階でその敵が湧くとき、代わりに出るレアモンスター（出なければ null。定義ごとに behavior.rare_chance の確率）。 */
+    @javax.annotation.Nullable
+    public static jp.amemaru.lostconnection.enemy.EnemyDef rollRare(net.minecraft.resources.ResourceLocation entity, int floorNumber,
+                                                                   RandomSource random) {
+        for (jp.amemaru.lostconnection.enemy.EnemyDef def : jp.amemaru.lostconnection.enemy.EnemyDefs.rareFor(entity, floorNumber)) {
+            if (random.nextDouble() < def.behavior("rare_chance", 0.0)) {
+                return def;
+            }
+        }
+        return null;
+    }
+
+    /** 12月5日：レアモンスターが湧いたら、近く（48ブロック）の人の画面に知らせる（澄んだ音と、名前）。 */
+    private static void announceRare(ServerLevel level, AmemaruMob mob, jp.amemaru.lostconnection.enemy.EnemyDef def) {
+        for (ServerPlayer player : level.players()) {
+            if (player.distanceToSqr(mob) <= 48.0 * 48.0) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.amemaru.rare_enemy.near", def.name())
+                        .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+                player.playNotifySound(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.HOSTILE, 1.0F, 1.4F);
+            }
+        }
+        jp.amemaru.lostconnection.AmemaruMod.LOGGER.info("[amemaru] rare enemy {} appeared on floor {}", def.id(), def.floor());
     }
 
     /** 湧いた敵をすべて消す（階を建て直したとき）。 */
