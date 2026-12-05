@@ -418,6 +418,11 @@ public final class CombatService {
         long now = attacker.level().getGameTime();
         double power = data.getStats().get(StatType.ATTACK) * ServerConfig.BASIC_ATTACK_COEFFICIENT.get()
                 * (0.2 + 0.8 * strength * strength);
+        // 12月6日：職業ごとの通常の攻撃1発の重さ（モンクの拳。ほかは100%）
+        jp.amemaru.lostconnection.job.def.JobDef job = jp.amemaru.lostconnection.job.def.SkillRegistry.get().job(data.getCombatJob());
+        if (job != null) {
+            power *= job.basicAttackPercent() / 100.0;
+        }
         power *= PassiveService.meleeMultiplier(data, target);
         power *= GearEffects.outgoingMultiplier(attacker, target, false);
         // 職業の強化とパッシブ（Phase 6 その2）

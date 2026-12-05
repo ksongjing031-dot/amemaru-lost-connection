@@ -28,8 +28,8 @@
     {
       "type": "damage",
       "stat": "attack",
-      "coefficient": 1.1,
-      "coefficient_per_rank": 0.1
+      "coefficient": 1.25,
+      "coefficient_per_rank": 0.125
     },
     {
       "type": "knockback",

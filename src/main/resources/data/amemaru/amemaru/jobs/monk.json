@@ -3,7 +3,7 @@
   "order": 60,
   "name": "モンク",
   "role": "格闘・連撃",
-  "description": "拳ひとつで道を開く格闘家。技と技をつないで「連撃」を重ね、締めの一撃で一気に打ち抜く。続けて当てるほど「気」が満ちる。",
+  "description": "拳ひとつで道を開く格闘家。一撃一撃が重い（拳のダメージ+25%）。技と技をつないで「連撃」を重ね、締めの一撃で一気に打ち抜く。続けて当てるほど「気」が満ちる。",
   "color": "#FF9A5C",
   "icon": "amemaru:textures/gui/job/monk.png",
   "weapons": "amemaru:weapons/monk",
@@ -24,6 +24,7 @@
       "speed": 2
     }
   },
+  "basic_attack": 125,
   "skill_mp_per_level": 0.05,
   "gauge": {
     "type": "ki",
