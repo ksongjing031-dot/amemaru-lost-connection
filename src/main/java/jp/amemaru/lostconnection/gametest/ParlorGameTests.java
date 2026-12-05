@@ -32,7 +32,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.SplittableRandom;
 import java.util.UUID;
@@ -173,7 +175,7 @@ public final class ParlorGameTests {
                     st.carried = role.bonus();
                     st.game = new SlotEngine.Game();
                     for (int r = 0; r < 3; r++) {
-                        SlotEngine.stop(spec, st, r, aimPress(spec, st, r, role.pattern().charAt(r), rnd));
+                        SlotEngine.stop(spec, st, r, aimPress(spec, st, r, role.pattern(), rnd));
                     }
                     SlotEngine.Result result = SlotEngine.finish(spec, st);
                     check(helper, role.bonus().equals(result.bonusStarted()), id + "：" + role.bonus() + " をねらって押してもそろいません");
@@ -184,41 +186,54 @@ public final class ParlorGameTests {
     }
 
     /**
-     * 12月5日のご要望：スロットは中段と斜め2本で揃う（3つの機種）。斜め（左上から右下・左下から右上）にだけ揃った役も、
-     * 揃ったことになり、払い出し（リプレイ）がある。
+     * 12月5日・6日のご要望：スロットは中段・上段・下段と斜め2本（左上から右下・左下から右上）の5本で揃う（3つの機種）。
+     * 中段でないラインにだけ揃った役も、揃ったことになり、払い出し（リプレイ）がある。
      */
     @GameTest(template = EMPTY, timeoutTicks = 200)
-    public static void slotPaysOnDiagonals(GameTestHelper helper) {
+    public static void slotPaysOnEveryLine(GameTestHelper helper) {
+        Map<String, int[]> others = new LinkedHashMap<>();
+        others.put("上段", new int[]{0, 0, 0});
+        others.put("下段", new int[]{2, 2, 2});
+        others.put("斜め（左上から右下）", new int[]{0, 1, 2});
+        others.put("斜め（左下から右上）", new int[]{2, 1, 0});
         for (String id : List.of("s_knot", "s_star", "s_moon")) {
             SlotSpec spec = ParlorModels.get(id).slot();
             Set<String> lines = new HashSet<>();
             for (int[] l : spec.lines()) {
                 lines.add(Arrays.toString(l));
             }
-            check(helper, lines.containsAll(List.of("[1, 1, 1]", "[0, 1, 2]", "[2, 1, 0]")), id + "：有効ラインに中段と斜め2本がありません " + lines);
+            check(helper, lines.size() == 5 && lines.containsAll(List.of("[1, 1, 1]", "[0, 0, 0]", "[2, 2, 2]", "[0, 1, 2]", "[2, 1, 0]")),
+                    id + "：有効ラインが、中段・上段・下段・斜め2本の5本になっていません " + lines);
             SlotSpec.Role replay = spec.role("replay");
             check(helper, replay != null && replay.pattern().length() == 3, id + "：リプレイがありません");
             char[] p = replay.pattern().toCharArray();
             int group = spec.groupOf(replay);
             int n = spec.reelLength();
-            for (int[] diag : List.of(new int[]{0, 1, 2}, new int[]{2, 1, 0})) {
+            for (Map.Entry<String, int[]> e : others.entrySet()) {
+                int[] want = e.getValue();
                 int[] found = null;
                 for (int a = 0; a < n && found == null; a++) {
                     for (int b = 0; b < n && found == null; b++) {
                         for (int c = 0; c < n && found == null; c++) {
-                            boolean onDiag = ReelControl.symbolAt(spec, 0, a, diag[0]) == p[0] && ReelControl.symbolAt(spec, 1, b, diag[1]) == p[1]
-                                    && ReelControl.symbolAt(spec, 2, c, diag[2]) == p[2];
-                            boolean onMiddle = ReelControl.symbolAt(spec, 0, a, 1) == p[0] && ReelControl.symbolAt(spec, 1, b, 1) == p[1]
-                                    && ReelControl.symbolAt(spec, 2, c, 1) == p[2];
-                            if (onDiag && !onMiddle) {
-                                found = new int[]{a, b, c};
+                            int[] pos = {a, b, c};
+                            if (!alignedOn(spec, pos, want, p)) {
+                                continue;
+                            }
+                            boolean alone = true;
+                            for (int[] l : spec.lines()) {
+                                if (!Arrays.equals(l, want) && alignedOn(spec, pos, l, p)) {
+                                    alone = false;
+                                }
+                            }
+                            if (alone) {
+                                found = pos;
                             }
                         }
                     }
                 }
-                check(helper, found != null, id + "：リプレイが斜め " + Arrays.toString(diag) + " にだけ揃う止まり方がありません");
+                check(helper, found != null, id + "：リプレイが" + e.getKey() + "にだけ揃う止まり方がありません");
                 check(helper, (ReelControl.completed(spec, found) & (1 << group)) != 0,
-                        id + "：斜め " + Arrays.toString(diag) + " に揃ったリプレイが、揃ったことになりません " + Arrays.toString(found));
+                        id + "：" + e.getKey() + "に揃ったリプレイが、揃ったことになりません " + Arrays.toString(found));
                 SlotEngine.State st = new SlotEngine.State();
                 SlotEngine.Game g = new SlotEngine.Game();
                 g.role = replay.id();
@@ -228,10 +243,20 @@ public final class ParlorGameTests {
                 st.game = g;
                 SlotEngine.Result r = SlotEngine.finish(spec, st);
                 check(helper, replay.id().equals(r.aligned()) && r.replay(),
-                        id + "：斜めに揃ったリプレイで、次のゲームがリプレイになりません（" + r.aligned() + "）");
+                        id + "：" + e.getKey() + "に揃ったリプレイで、次のゲームがリプレイになりません（" + r.aligned() + "）");
             }
         }
         helper.succeed();
+    }
+
+    /** 止まった位置 pos で、ライン line に形 p が揃っているか。 */
+    private static boolean alignedOn(SlotSpec spec, int[] pos, int[] line, char[] p) {
+        for (int r = 0; r < 3; r++) {
+            if (ReelControl.symbolAt(spec, r, pos[r], line[r]) != p[r]) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Aタイプ（ノットランプ）：持ち越した BIG を7でそろえると始まり、ボーナス中の掛け枚数で遊び、払い出しが上限に来ると終わる。 */
@@ -252,7 +277,7 @@ public final class ParlorGameTests {
         }
         check(helper, bigRole != null, "BIG の役がありません");
         for (int r = 0; r < 3; r++) {
-            SlotEngine.stop(spec, st, r, aimPress(spec, st, r, bigRole.pattern().charAt(r), rnd));
+            SlotEngine.stop(spec, st, r, aimPress(spec, st, r, bigRole.pattern(), rnd));
         }
         SlotEngine.Result first = SlotEngine.finish(spec, st);
         check(helper, "big".equals(first.bonusStarted()) && "big".equals(st.bonus) && st.carried.isEmpty() && !st.lamp,
@@ -578,8 +603,12 @@ public final class ParlorGameTests {
 
     // ---------------------------------------------------------------- 道具
 
-    /** 目押し：その図柄が中段に止まる押し所（図柄の2コマ手前）のうち、本当に中段に止まる所を選ぶ。 */
-    private static int aimPress(SlotSpec spec, SlotEngine.State st, int reel, char want, SplittableRandom rnd) {
+    /**
+     * 目押し：その図柄の2コマ手前を押す所のうち、図柄が、もう止まったリールの図柄と同じ有効ラインにかかって枠の中に止まる所を選ぶ
+     * （12月6日：有効ラインが5本になったので、中段だけでなく枠の中）。
+     */
+    private static int aimPress(SlotSpec spec, SlotEngine.State st, int reel, String pattern, SplittableRandom rnd) {
+        char want = pattern.charAt(reel);
         String strip = spec.reel(reel);
         List<Integer> good = new ArrayList<>();
         for (int i = 0; i < strip.length(); i++) {
@@ -599,11 +628,27 @@ public final class ParlorGameTests {
             g.stops = st.game.stops;
             copy.game = g;
             int at = SlotEngine.stop(spec, copy, reel, press);
-            if (ReelControl.symbolAt(spec, reel, at, 1) == want) {
+            int[] pos = st.game.pos.clone();
+            pos[reel] = at;
+            if (onLine(spec, pos, pattern)) {
                 good.add(press);
             }
         }
         return good.isEmpty() ? rnd.nextInt(strip.length()) : good.get(rnd.nextInt(good.size()));
+    }
+
+    /** 止まったリールの図柄が、どれかの有効ラインで、その形（の止まった所の分）になっているか。 */
+    private static boolean onLine(SlotSpec spec, int[] pos, String pattern) {
+        for (int[] line : spec.lines()) {
+            boolean ok = true;
+            for (int r = 0; r < 3 && ok; r++) {
+                ok = pos[r] < 0 || ReelControl.symbolAt(spec, r, pos[r], line[r]) == pattern.charAt(r);
+            }
+            if (ok) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** その機種の index 番目の台の番号（地下の台。なければ 0）。 */

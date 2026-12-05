@@ -84,6 +84,9 @@ public final class SlotSpec {
     private final char[][] groupPattern;
     private final boolean[] groupCherry;
     private final int[][] groupRows;
+    /** リール制御の下ごしらえ（そろった形の表）と、1つ目の止め方の覚え。ReelControl だけが使う。 */
+    private volatile ReelControl.Masks controlMasks;
+    private final java.util.concurrent.ConcurrentHashMap<Long, Integer> firstStops = new java.util.concurrent.ConcurrentHashMap<>();
 
     private SlotSpec(String id, String name, Type type, int bet, int waitMs, int rpm, List<Symbol> symbols, String[] reels,
                      int[][] lines, List<Role> roles, Map<String, Bonus> bonuses, Lamp lamp, At at, double[] targetPayout) {
@@ -126,6 +129,18 @@ public final class SlotSpec {
             groupCherry[g] = r.kind() == RoleKind.CHERRY;
             groupRows[g] = r.rows();
         }
+    }
+
+    ReelControl.Masks controlMasks() {
+        return controlMasks;
+    }
+
+    void controlMasks(ReelControl.Masks masks) {
+        this.controlMasks = masks;
+    }
+
+    Map<Long, Integer> firstStops() {
+        return firstStops;
     }
 
     /** 形の組の数。 */

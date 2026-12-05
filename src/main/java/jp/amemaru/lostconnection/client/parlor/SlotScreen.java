@@ -25,7 +25,7 @@ import java.util.Map;
  *
  * <ul>
  *   <li>リールは押した所から最大4コマすべって止まる（サーバーの制御。すべる様子も見せる）。有効ラインは台の定義の lines
- *       （12月5日のご要望で、中段と斜め2本）。揃ったラインの3つの図柄が光り、ラインの線が走る</li>
+ *       （12月5日のご要望で中段と斜め2本、12月6日のご要望で上段と下段も足して5本）。揃ったラインの3つの図柄が光り、ラインの線が走る</li>
  *   <li>Aタイプ：左下の告知ランプ（ノットランプ）。レバーで光る「先ペカ」、3つ目を止めたあとの「後ペカ」、まれに虹色・フリーズ・
  *       遅れ。光ったら7をねらって押す（目押し）</li>
  *   <li>AT：上の液晶に、通常・チャンスゾーン・AT の残りのゲーム数と獲得枚数、上乗せ。AT の間は押し順のナビ（①②③）</li>
@@ -156,7 +156,7 @@ public class SlotScreen extends MachineScreen {
     }
 
     /**
-     * 12月5日：揃った役（サーバーの「aligned」）の形が、どの有効ラインに揃ったか（中段・斜め）。チェリーは左のリールの段。
+     * 12月5日：揃った役（サーバーの「aligned」）の形が、どの有効ラインに揃ったか（12月6日から中段・上段・下段・斜め）。チェリーは左のリールの段。
      * 見せ方だけ（払い出しはサーバーのとおり）。
      */
     private void findWinLines(String aligned) {
@@ -630,7 +630,7 @@ public class SlotScreen extends MachineScreen {
         for (int i = 0; i < 3; i++) {
             renderReel(g, i, now, bonus, freeze);
         }
-        // 11月28日：揃った図柄が光って脈を打つ（12月5日：揃ったライン（中段・斜め）の3つ。チェリーは左の1つ。
+        // 11月28日：揃った図柄が光って脈を打つ（12月5日：揃ったライン（12月6日から中段・上段・下段・斜め）の3つ。チェリーは左の1つ。
         // 見つからないときは前と同じ中段）。ラインの線も走る
         if (winAt > 0 && now - winAt < 1400 && !gameActive) {
             float pulse = 0.25F + 0.2F * (float) Math.sin((now - winAt) / 80.0);
@@ -659,19 +659,24 @@ public class SlotScreen extends MachineScreen {
                 }
             }
         }
-        // 有効ライン（12月5日：中段と斜め2本。左のふちの印は左のリールの段、右のふちの印は右のリールの段）。揃ったラインは虹色
+        // 有効ライン（12月6日：中段・上段・下段と斜め2本の5本。左のふちの印は左のリールの段、右のふちの印は右のリールの段。
+        // 横のラインはまっすぐの印、斜めのラインは、その段の印の少し内がわ（上段なら下・下段なら上）から傾けた印で、重ならない）。
+        // 揃ったラインは虹色
         for (int[] line : lines) {
             boolean won = lastPay > 0 && !gameActive && (winLines.isEmpty() ? line[0] == 1 && line[2] == 1 : winLines.contains(line));
-            int lc = won ? ParlorDraw.rainbow(now, 900, 0) : 0x80FF3050;
+            int lc = (won ? ParlorDraw.rainbow(now, 900, 0) : 0x80FF3050) | 0xFF000000;
             int ly0 = reelY() + line[0] * ROW_H + ROW_H / 2;
             int ly2 = reelY() + line[2] * ROW_H + ROW_H / 2;
-            g.fill(rx - 4, ly0 - 1, rx, ly0 + 1, lc | 0xFF000000);
-            g.fill(rx + rw, ly2 - 1, rx + rw + 4, ly2 + 1, lc | 0xFF000000);
-            if (line[0] != line[2]) {
-                // 斜めのラインの印は、内がわへ1つ傾ける
+            if (line[0] == line[2]) {
+                g.fill(rx - 8, ly0 - 1, rx - 1, ly0 + 1, lc);
+                g.fill(rx + rw + 1, ly2 - 1, rx + rw + 8, ly2 + 1, lc);
+            } else {
+                // 左から見て、下がる（1）か上がる（−1）か
                 int dir = line[2] > line[0] ? 1 : -1;
-                g.fill(rx - 2, ly0 - 1 + dir * 2, rx, ly0 + 1 + dir * 2, lc | 0xFF000000);
-                g.fill(rx + rw, ly2 - 1 - dir * 2, rx + rw + 2, ly2 + 1 - dir * 2, lc | 0xFF000000);
+                for (int d = 0; d < 2; d++) {
+                    ParlorDraw.line(g, rx - 8, ly0 + dir * 4 + d, rx - 2, ly0 + dir * 8 + d, lc);
+                    ParlorDraw.line(g, rx + rw + 1, ly2 - dir * 8 + d, rx + rw + 7, ly2 - dir * 4 + d, lc);
+                }
             }
         }
         // 押し順ナビ（AT）
