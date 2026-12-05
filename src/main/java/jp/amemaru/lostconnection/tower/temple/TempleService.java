@@ -89,6 +89,14 @@ public final class TempleService {
     private static final class Performance {
         final int[] notes;
         long startedAt;
+        /**
+         * もう鳴らした音の数（12月5日）。前は「鳴らし始めてからの tick がちょうど {@link #NOTE_TICKS} の倍数のとき」に鳴らしていたが、
+         * 鈴の石の右クリックは tick と tick の間に届くので、最初の見回りでは 1 tick 進んでいて、1音目が鳴らず・光らなかった。
+         * いま何音目まで来ているかを数え、まだ鳴らしていない音を 1 tick に1つずつ鳴らす。
+         */
+        int played;
+        /** いま光っている音の床を光らせた時刻（光っていなければ -1）。光は鳴らしてから {@code NOTE_TICKS - 2} tick で消す。 */
+        long litAt = -1L;
         /** そろった音の数（{@link SongAnswer}）。 */
         int answered;
         long deadline;
@@ -422,12 +430,31 @@ public final class TempleService {
         } else {
             perf.startedAt = now;
         }
+        perf.played = 0;
+        perf.litAt = -1L;
         perf.answered = 0;
         perf.steps.clear();
         perf.timeoutTold = false;
         perf.deadline = now + (long) song.length() * NOTE_TICKS + ANSWER_TICKS;
         level.playSound(null, pos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 1.2F, 1.6F);
         player.displayClientMessage(Component.translatable("message.amemaru.song.listen", song.length()).withStyle(ChatFormatting.AQUA), true);
+    }
+
+    /** 自動テスト用：鳴らした音の数（鈴を鳴らしていなければ -1）。 */
+    public static int songPlayed(int floor, String songId) {
+        Performance perf = SONGS.get(floor + ":" + songId);
+        return perf == null ? -1 : perf.played;
+    }
+
+    /** 自動テスト用：鈴を鳴らした時刻（鳴らしていなければ -1）。 */
+    public static long songStartedAt(int floor, String songId) {
+        Performance perf = SONGS.get(floor + ":" + songId);
+        return perf == null ? -1L : perf.startedAt;
+    }
+
+    /** 自動テスト用：ある時刻の見回りを1回だけ行う（右クリックが tick と tick の間に届いたときと同じずれを試す）。 */
+    public static void tickSongsAt(ServerLevel level, long now) {
+        tickSongs(level, now);
     }
 
     /** 自動テスト用：床に乗った回数（同じ床に乗り続けている間は数えない）。 */
@@ -735,11 +762,17 @@ public final class TempleService {
                 return true;
             }
             long t = now - perf.startedAt;
-            if (t >= 0 && t % NOTE_TICKS == 0 && t / NOTE_TICKS < perf.notes.length) {
-                int note = perf.notes[(int) (t / NOTE_TICKS)];
+            int due = t < 0 ? -1 : (int) Math.min(perf.notes.length - 1L, t / NOTE_TICKS);
+            if (perf.played <= due && perf.played < perf.notes.length) {
+                int index = perf.played++;
+                int note = perf.notes[index];
                 BlockPos plate = def.world(song.plates().get(note));
+                for (BlockPos p : song.plates()) {
+                    setLit(level, def.world(p), false);
+                }
                 playNote(level, plate, note);
-                if (t == 0) {
+                perf.litAt = now;
+                if (index == 0) {
                     // 1音目が鳴ったとき、もうその床に乗っていた人は、1音目を踏んだことにする（降りて乗り直さなくてよい。11月29日。
                     // ほかの床は、鳴り始めてから乗ったときに、いつでも数える：SongAnswer）。階にいる人のほか、床に乗った印のある人も
                     // 見る（仮の人（自動テストの FakePlayer）は level.players() にいない）
@@ -757,7 +790,8 @@ public final class TempleService {
                     }
                 }
             }
-            if (t >= 0 && t % NOTE_TICKS == NOTE_TICKS - 2) {
+            if (perf.litAt >= 0 && now - perf.litAt >= NOTE_TICKS - 2) {
+                perf.litAt = -1L;
                 for (BlockPos p : song.plates()) {
                     setLit(level, def.world(p), false);
                 }
