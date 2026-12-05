@@ -471,6 +471,97 @@ public final class GearEffects {
         return best;
     }
 
+    // ---------------------------------------------------------------- 12月6日：16階の祈願（風見の鈴杖・比翼の指輪・綿雲のお守り）
+
+    /** 起こす時間の短くなる割合の上限（%）。 */
+    public static final double QUICK_REVIVE_CAP = 60.0;
+    /** 起こした仲間の HP の上乗せの上限（最大HPの%）。 */
+    public static final double REVIVE_BONUS_CAP = 50.0;
+    /** スキルの回復でかかる足の速さの上限（%）と、続く時間（tick）。 */
+    public static final double HEAL_HASTE_CAP = 30.0;
+    public static final int HEAL_HASTE_TICKS = 80;
+
+    /**
+     * 倒れた仲間を起こすのにかかる時間の、短くなる割合（%。{@code quick_revive} の {@code percent} の合計。60% まで。
+     * 16階の祈願の★5「風見の鈴杖」）。{@code reviver} がいなければ 0。
+     */
+    public static double quickRevive(@javax.annotation.Nullable ServerPlayer reviver) {
+        PlayerData data = reviver == null ? null : PlayerDataCapability.get(reviver).orElse(null);
+        if (data == null) {
+            return 0.0;
+        }
+        double sum = 0.0;
+        for (SpecialEffect effect : active(reviver, data)) {
+            if (effect.type() == SpecialEffect.Type.QUICK_REVIVE) {
+                sum += effect.percent();
+            }
+        }
+        return Math.min(QUICK_REVIVE_CAP, sum);
+    }
+
+    /**
+     * 起こした仲間が、上乗せで戻る HP（最大HPの%。{@code quick_revive} の {@code threshold} の合計。50% まで。16階の祈願の★5
+     * 「風見の鈴杖」）。{@code reviver} がいなければ（管理者のコマンド）0。
+     */
+    public static double reviveBonus(@javax.annotation.Nullable ServerPlayer reviver) {
+        PlayerData data = reviver == null ? null : PlayerDataCapability.get(reviver).orElse(null);
+        if (data == null) {
+            return 0.0;
+        }
+        double sum = 0.0;
+        for (SpecialEffect effect : active(reviver, data)) {
+            if (effect.type() == SpecialEffect.Type.QUICK_REVIVE) {
+                sum += effect.threshold();
+            }
+        }
+        return Math.min(REVIVE_BONUS_CAP, sum);
+    }
+
+    /** 送り風（{@code heal_haste}）：スキルで回復した味方にかける足の速さ（%。いちばん大きいもの。30% まで。なければ 0）。 */
+    public static double healHaste(ServerPlayer caster, PlayerData data) {
+        double best = 0.0;
+        for (SpecialEffect effect : active(caster, data)) {
+            if (effect.type() == SpecialEffect.Type.HEAL_HASTE) {
+                best = Math.max(best, effect.percent());
+            }
+        }
+        return Math.min(HEAL_HASTE_CAP, best);
+    }
+
+    /**
+     * 「比翼の守り」（{@code pair_guard}）：まわりに味方がいるときに、受けるダメージの減る割合（%。味方がいなければ 0。
+     * いくつあっても1つ分）。{@code among} は数える人（null ならワールドの人。自動テストからも渡す）。
+     */
+    public static double pairGuard(ServerPlayer player, PlayerData data, @javax.annotation.Nullable java.util.List<ServerPlayer> among) {
+        double best = 0.0;
+        double radius = 0.0;
+        for (SpecialEffect effect : active(player, data)) {
+            if (effect.type() == SpecialEffect.Type.PAIR_GUARD && effect.percent() > best) {
+                best = effect.percent();
+                radius = effect.threshold();
+            }
+        }
+        if (best <= 0 || alliesNear(player, radius, among) <= 0) {
+            return 0.0;
+        }
+        return Math.min(100.0, best);
+    }
+
+    /** 落ちたときのダメージの減る割合（%。{@code fall_guard} の合計。100% まで。16階の祈願の★4「綿雲のお守り」）。 */
+    public static double fallGuard(ServerPlayer player) {
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (data == null) {
+            return 0.0;
+        }
+        double sum = 0.0;
+        for (SpecialEffect effect : active(player, data)) {
+            if (effect.type() == SpecialEffect.Type.FALL_GUARD) {
+                sum += effect.percent();
+            }
+        }
+        return Math.min(100.0, sum);
+    }
+
     // ---------------------------------------------------------------- 12月6日：双翼の外套（落下がゆっくりになる）
 
     /** 落ちているかを見る間（tick）。落ちはじめてすぐ（着地する前）にかけたいので、短い間で見る（落ちていなければ、すぐ返る）。 */
@@ -725,6 +816,11 @@ public final class GearEffects {
         double lone = loneGuard(player, data, null);
         if (lone > 0) {
             multiplier *= Math.max(0.0, 1.0 - lone / 100.0);
+        }
+        // 12月6日：まわりに味方がいるとき（16階の祈願の★4「比翼の指輪」）
+        double pair = pairGuard(player, data, null);
+        if (pair > 0) {
+            multiplier *= Math.max(0.0, 1.0 - pair / 100.0);
         }
         double ward = partyWard(player);
         if (ward > 0) {

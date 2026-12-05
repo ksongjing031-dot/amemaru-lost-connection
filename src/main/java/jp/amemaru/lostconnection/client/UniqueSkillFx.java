@@ -24,7 +24,7 @@ import javax.annotation.Nullable;
  * <ul>
  *   <li>固有スキル：使った瞬間、武器が目を覚ます合図（足もとに武器の色の星の陣・手もとの光・星の輪）のあと、武器ごとの演出
  *       （大地の角・千年樹の根と花・水門の水柱・聖歌の波・翠の誓環・雪灯の拳・鏡の写し身・湖の波紋・近衛の氷槍（11月29日）・
- *       記憶の灯（11月30日）・炉心の火走り・結びの双打・全頁照合・同心の環（12月1日））。</li>
+ *       記憶の灯（11月30日）・炉心の火走り・結びの双打・全頁照合・同心の環・七星結び（12月1日）・見送りの風（12月6日））。</li>
  *   <li>特殊効果（{@link GearFxS2C}）：追加ダメージの衝撃の輪・二重の当たりの写しの刃・吸収の光の流れ・処刑の環・
  *       認証の盾と足もとの環。</li>
  * </ul>
@@ -65,6 +65,10 @@ public final class UniqueSkillFx {
     private static final int STAR_TIE_STEP = 2;
     /** 七星結びの、最後の星がともってから、糸と星が消えるまで（tick）。 */
     private static final int STAR_TIE_HOLD = 24;
+    /** 追い風の淡い青緑（12月6日：風見の鈴杖。上昇気流と追い風の粒。武器の風の輪と同じ色）。 */
+    private static final int WIND_TEAL = 0xA2E0EA;
+    /** 見送りの風の、風の筋がらせんにのぼる間（tick）。 */
+    private static final int WEATHERVANE_SWIRL = 18;
 
     private UniqueSkillFx() {
     }
@@ -438,6 +442,42 @@ public final class UniqueSkillFx {
                         }
                     }
                 });
+            }
+            case "unique_weathervane" -> {
+                // 風見の鈴杖（12月6日）：鈴杖を高く掲げると、頭の上で日の玉が光り、足もとから淡い青緑の追い風の輪と、武器の色
+                // （光の橋の淡い金）の輪が広がる。持ち主のまわりを、二本の風の筋がらせんにのぼり（上昇気流）、白い羽根が舞う。
+                // 届いた仲間（自分も）へ淡い金の風の帯が流れ、仲間の背から前へ追い風の粒が吹きぬけ、胸に受け止める風の光がともる
+                FxWorld.add(new FxWorld.Flare(Anchor.center(id, new Vec3(0.0, 1.6, 0.0)), 2.6F, color, 12, FxTextures.STAR, 0.6F, 2));
+                for (int k = 0; k < 2; k++) {
+                    int tint = k == 0 ? WIND_TEAL : color;
+                    FxWorld.later(1 + k * 5, () -> FxWorld.add(new FxWorld.Shockwave(from, 0.5F, Math.max(2.5F, radius), 18, tint, 1.4F,
+                            0.8F)));
+                }
+                int[] swirl = {0};
+                FxWorld.add(new FxWorld.Emitter(Anchor.entity(id, Vec3.ZERO), WEATHERVANE_SWIRL, p -> {
+                    int t = swirl[0]++;
+                    for (int arm = 0; arm < 2; arm++) {
+                        double a = t * 0.55 + arm * Math.PI;
+                        double r = 1.3 - t * 0.02;
+                        Vec3 at = p.add(Math.cos(a) * r, 0.15 + t * 0.11, Math.sin(a) * r);
+                        Fx.add(level, Fx.glow(arm == 0 ? WIND_TEAL : color, 0.16F, 14), at,
+                                new Vec3(-Math.sin(a) * 0.05, 0.03, Math.cos(a) * 0.05));
+                    }
+                }));
+                Fx.fountain(level, ModParticles.FEATHER.get(), from.add(0.0, 0.3, 0.0), 12, WHITE, 0.22F, 40, 0.3, 0.5);
+                for (int target : targets) {
+                    if (target != id) {
+                        FxWorld.add(new FxWorld.Beam(Anchor.center(id, new Vec3(0.0, 0.6, 0.0)), Anchor.center(target, new Vec3(0.0, 0.2, 0.0)),
+                                0.07F, FxTextures.BEAM, color, 12, 1.0F, 0.5F));
+                    }
+                    FxWorld.add(new FxWorld.Flare(Anchor.center(target, new Vec3(0.0, 0.5, 0.0)), 1.5F, color, 24, FxTextures.GLOW, 0.0F, 4));
+                    Entity ally = level.getEntity(target);
+                    if (ally != null) {
+                        Vec3 look = Vec3.directionFromRotation(0.0F, ally.getYRot());
+                        Vec3 back = ally.position().add(0.0, ally.getBbHeight() * 0.55, 0.0).subtract(look.scale(0.9));
+                        Fx.scatter(level, ModParticles.GLOW.get(), back, 0.35, 10, WIND_TEAL, 0.14F, 12, 0.6, look.scale(0.3));
+                    }
+                }
             }
             default -> {
                 Fx.burst(level, ModParticles.STAR.get(), to, 16, color, 0.25F, 14, 0.25);

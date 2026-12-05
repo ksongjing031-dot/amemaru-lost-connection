@@ -1655,6 +1655,122 @@
           }
         ]
       }
+    },
+    {
+      "id": "sky",
+      "floor": 16,
+      "name": "天空の祈願",
+      "text": "天門の双翼アルエとルエの記憶を引く。★5は「風見の鈴杖」（ヒーラー）。",
+      "token": "amemaru:wish_tag_sky",
+      "color": "#F5E3A3",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:weathervane_bell"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:paired_wing_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:cotton_cloud_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_white",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_amber",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:silver_feather",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:cloud_pearl",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:gale_core",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:light_thread",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:skyglow_stone",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
     }
   ]
 }

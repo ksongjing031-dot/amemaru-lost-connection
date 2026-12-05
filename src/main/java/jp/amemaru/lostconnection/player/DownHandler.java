@@ -209,12 +209,16 @@ public final class DownHandler {
         return other.level() == downed.level() && other.position().distanceToSqr(downed.position()) <= range * range;
     }
 
-    /** 起こすのにかかる tick（ヒーラーは早い）。 */
+    /**
+     * 起こすのにかかる tick（ヒーラーは早い）。12月6日：起こす人の装備の {@code quick_revive}（16階の祈願の★5「風見の鈴杖」）で
+     * 短くなる。
+     */
     public static int reviveTicks(ServerPlayer reviver) {
         boolean healer = PlayerDataCapability.get(reviver)
                 .map(data -> data.getCombatJob() != null && HEALER_JOB.equals(data.getCombatJob().getPath()))
                 .orElse(false);
         double seconds = healer ? ServerConfig.HEALER_REVIVE_SECONDS.get() : ServerConfig.REVIVE_SECONDS.get();
+        seconds *= 1.0 - jp.amemaru.lostconnection.equipment.GearEffects.quickRevive(reviver) / 100.0;
         return Math.max(1, (int) Math.round(seconds * 20.0));
     }
 
@@ -230,7 +234,10 @@ public final class DownHandler {
             LevelService.recompute(player, data);
         }
         double maxHp = data.getStats().maxHp();
-        data.setHp(Math.max(1.0, Math.floor(maxHp * ServerConfig.REVIVE_HP_PERCENT.get() / 100.0)));
+        // 12月6日：起こした人の装備の quick_revive（16階の祈願の★5「風見の鈴杖」）で、戻る HP が多くなる
+        double percent = Math.min(100.0, ServerConfig.REVIVE_HP_PERCENT.get()
+                + jp.amemaru.lostconnection.equipment.GearEffects.reviveBonus(reviver));
+        data.setHp(Math.max(1.0, Math.floor(maxHp * percent / 100.0)));
         data.markCombat(now);
         VitalsService.pushVanillaHealth(player, data);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2F, 1.1F);

@@ -85,6 +85,20 @@ public final class HealService {
                     jp.amemaru.lostconnection.player.LevelService.recompute(target, data);
                 }
             }
+            // 12月6日：16階の祈願の★5「風見の鈴杖」の送り風：回復した味方の足が、少しのあいだ速くなる（もっと強い足の速さの
+            // 強化が長くかかっていれば、そのまま）
+            double haste = jp.amemaru.lostconnection.equipment.GearEffects.healHaste(caster, casterData);
+            if (haste > 0 && (healed > 0 || overheal > 0)) {
+                long now = target.level().getGameTime();
+                jp.amemaru.lostconnection.player.BuffState buffs = data.getBuffs();
+                int ticks = jp.amemaru.lostconnection.equipment.GearEffects.HEAL_HASTE_TICKS;
+                double current = buffs.haste(now);
+                boolean stronger = current > haste;
+                boolean longer = current >= haste && buffs.hasteUntil >= now + ticks;
+                if (!stronger && !longer) {
+                    SkillExecutor.applyBuff(target, jp.amemaru.lostconnection.job.def.BuffKind.HASTE, ticks, haste, now, caster);
+                }
+            }
         }
         if (casterData != null) {
             double aftercare = PassiveService.value(casterData, PassiveDef.Type.AFTERCARE);
@@ -264,7 +278,9 @@ public final class HealService {
         DownHandler.revive(downed, data, reviver);
         if (data.isStatsReady()) {
             double maxHp = data.getStats().maxHp();
-            double wanted = Math.max(1.0, Math.floor(maxHp * hpPercent / 100.0));
+            // 12月6日：呼び戻した人の装備の quick_revive（16階の祈願の★5「風見の鈴杖」）で、戻る HP が多くなる
+            double percent = Math.min(100.0, hpPercent + jp.amemaru.lostconnection.equipment.GearEffects.reviveBonus(reviver));
+            double wanted = Math.max(1.0, Math.floor(maxHp * percent / 100.0));
             if (wanted > data.getHp()) {
                 data.setHp(wanted);
                 VitalsService.pushVanillaHealth(downed, data);
