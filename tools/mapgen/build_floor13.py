@@ -618,6 +618,14 @@ def observatory(f):
         f.put(tx, y, tz, block("waxed_copper_block") if y < OBS_DECK + 3 else block("lightning_rod", facing="up", powered=False,
                                                                                            waterlogged=False))
     f.put(tx, OBS_DECK + 6, tz, block("amethyst_cluster", facing="up", waterlogged=False))
+    # 12月5日：塔の、下の広間の屋根より上には壁がなく、らせん階段から広間の屋根へ出て、屋根のふちから奈落へ落ちた。
+    # 広間の天井より上から塔の天井まで、塔のまわりを壁で囲む（広間の中から塔へ入る所はそのまま）
+    for x in range(tx - TOWER_R - 2, tx + TOWER_R + 3):
+        for z in range(tz - TOWER_R - 2, tz + TOWER_R + 3):
+            if TOWER_R <= math.hypot(x - tx, z - tz) < TOWER_R + 1.5:
+                for y in range(G + 13, G + 41):
+                    if f.v[x, y, z] == 0:
+                        f.put(x, y, z, block("smooth_quartz"))
     f.reserved[tx, tz] = True
     fragment(f, "ring", 0, tx, OBS_DECK + 1, tz - 9)
     f.route["obs_deck"] = (tx, OBS_DECK + 1, tz - 9)
@@ -1135,6 +1143,9 @@ def build():
     avenue(f)
     entrance(f)
     finalize(f)
+    # 12月5日：歩ける所の直し（落ちると出られない穴・意図しない奈落の縁・階の外へ出られる所。fixes/floor13.json）
+    from mapgen import fixes  # noqa: PLC0415
+    fixes.apply(f, 13)
     return f
 
 

@@ -290,7 +290,8 @@ def cavern(f):
     for k in range(70):
         bx = 20 + int(R.at(k, 1, 15) * (SIZE - 40))
         bz = 20 + int(R.at(k, 2, 15) * (SIZE - 40))
-        by = 6 + int(R.at(k, 3, 15) * 26)
+        # 12月5日：前は高さ31まであり、奈落（24）より上の岩に落ちると、戻されずに出られなかった。岩の上は高さ18まで
+        by = 6 + int(R.at(k, 3, 15) * 12)
         size = 2 + int(R.at(k, 4, 15) * 4)
         for x in range(bx - size, bx + size + 1):
             for z in range(bz - size, bz + size + 1):
@@ -1161,6 +1162,9 @@ def build():
     arena(f)
     route_features(f)
     ambient_lights(f)
+    # 12月5日：歩ける所の直し（落ちると出られない穴・意図しない奈落の縁・階の外へ出られる所。fixes/floor5.json）
+    from mapgen import fixes  # noqa: PLC0415
+    fixes.apply(f, 5)
     return f
 
 

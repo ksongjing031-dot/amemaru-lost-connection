@@ -1402,6 +1402,9 @@ def build():
     garden(f)
     entrance(f)
     finalize(f)
+    # 12月5日：歩ける所の直し（落ちると出られない穴・意図しない奈落の縁・階の外へ出られる所。fixes/floor10.json）
+    from mapgen import fixes  # noqa: PLC0415
+    fixes.apply(f, 10)
     return f
 
 

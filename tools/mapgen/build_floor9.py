@@ -2527,6 +2527,9 @@ def build():
     arena(f)
     route_features(f)
     finalize(f)
+    # 12月5日：歩ける所の直し（落ちると出られない穴・意図しない奈落の縁・階の外へ出られる所。fixes/floor9.json）
+    from mapgen import fixes  # noqa: PLC0415
+    fixes.apply(f, 9)
     return f
 
 
