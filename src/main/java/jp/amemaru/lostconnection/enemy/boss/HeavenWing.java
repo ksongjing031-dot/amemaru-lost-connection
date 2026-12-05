@@ -400,6 +400,13 @@ public class HeavenWing extends AmemaruBoss {
         }
     }
 
+    /** 自動テスト：墜ちている残りの tick を縮める（墜ちていなければ何もしない）。 */
+    public void testFallenTicks(int ticks) {
+        if (fallenTicks > 0) {
+            fallenTicks = Math.max(1, ticks);
+        }
+    }
+
     /** 2体を合わせたHPの割合。 */
     public double pairRatio() {
         HeavenWing other = partner();

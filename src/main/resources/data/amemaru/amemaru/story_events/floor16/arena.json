@@ -1,0 +1,43 @@
+{
+  "_comment": "双翼の止まり木（本人だけ。一人一度）。ボスの前の物語。台詞は【補完】",
+  "title": "双翼の止まり木",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 16,
+    "zone": "arena"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sky_arena_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "円い台の東と西に、高い柱がふたつ。柱の上に、翼を畳んだ騎士が、一人ずつ。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "白の翼が槍を、灰の翼が弓を、ゆっくりと構えた。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ふたりの声が、ひとつに重なった。……片翼では、門は守れない。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sky_arena_seen"
+      ]
+    }
+  ]
+}

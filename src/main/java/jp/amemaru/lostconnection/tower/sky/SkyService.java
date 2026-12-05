@@ -869,6 +869,48 @@ public final class SkyService {
         }
     }
 
+    /**
+     * 自動テスト：決まった人の一覧で、橋をひとつ進める（毎 tick の処理と同じ。{@code now} は2ずつ進める）。自動テストの人
+     * （FakePlayer）は、サーバーの人の一覧にいないので、階の人の一覧のかわりに渡す。変わったら true。
+     */
+    public static boolean testTickBridge(MinecraftServer server, FloorDef def, String id, List<ServerPlayer> players, long now) {
+        FloorFeatures.Sky sky = def.features().sky();
+        FloorFeatures.LightBridge bridge = sky == null ? null : sky.bridge(id);
+        ServerLevel tower = FloorDefs.towerLevel(server);
+        if (bridge == null || tower == null) {
+            return false;
+        }
+        return tickBridge(server, tower, def, sky, bridge, players, now);
+    }
+
+    /** 自動テスト：伸びた橋の床の数（伸ばす順の数のうち）。 */
+    public static int testPlaced(FloorDef def, String id) {
+        Live live = LIVE.get(def.number() + ":" + id);
+        return live == null ? 0 : live.placed;
+    }
+
+    /** 自動テスト：先駆けの風を、決まった人の一覧で進める。変わったら true。 */
+    public static boolean testTickScouts(FloorDef def, List<ServerPlayer> players, long now) {
+        FloorFeatures.Sky sky = def.features().sky();
+        return sky != null && tickScouts(def, sky, players, now);
+    }
+
+    /** 自動テスト：白い空を、決まった人の一覧で1秒ぶん進める。 */
+    public static void testTickWhite(FloorDef def, List<ServerPlayer> players) {
+        FloorFeatures.Sky sky = def.features().sky();
+        if (sky != null) {
+            tickWhite(def, sky, players);
+        }
+    }
+
+    /** 自動テスト：風に乗っている人の、落ちた高さを数えない処理（決まった人の一覧で）。 */
+    public static void testCalmFalls(FloorDef def, List<ServerPlayer> players) {
+        FloorFeatures.Sky sky = def.features().sky();
+        if (sky != null) {
+            calmFalls(def, sky, players);
+        }
+    }
+
     /** 自動テスト：橋の状態をすべて消す（ブロックも）。 */
     public static void clearLive(MinecraftServer server) {
         ServerLevel tower = FloorDefs.towerLevel(server);

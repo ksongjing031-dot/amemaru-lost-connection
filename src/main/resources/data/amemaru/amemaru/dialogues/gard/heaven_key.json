@@ -1,0 +1,59 @@
+{
+  "_comment": "16日目（day_min 16）から、ガルドが「ギルドの鍵」を渡す（Phase 0-A 9章の16階「天門はギルドの鍵に応えず」の鍵）。結晶騎士団のころから団長が預かってきた鍵。古い記録には「天門はこの鍵で開く」とある。クエスト heaven_gate を始める。鍵をなくした人は、もう一度もらえる（heaven_key_again）。台詞は【補完】",
+  "npc": "amemaru:gard",
+  "priority": 46,
+  "conditions": {
+    "opening": 2,
+    "day_min": 16,
+    "flags_none": [
+      "amemaru:story/guild_key_given"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "stern",
+      "text": "{player}。……来い。渡すものがある",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "ギルドの鍵だ。結晶騎士団のころから、団長が代々預かってきた",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "古い記録には、こうある。「天空の回廊の果て、天門は、この鍵で開く」",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "15年前の俺たちは、5階で止まった。……この鍵を使う日は、来なかった",
+      "next": "s5"
+    },
+    "s5": {
+      "expression": "stern",
+      "text": "お前たちが持っていけ。……そして、生きて戻れ。それが命令だ",
+      "choices": [
+        {
+          "text": "鍵を受け取る",
+          "actions": [
+            {
+              "type": "amemaru:give_item",
+              "item": "amemaru:guild_key",
+              "count": 1
+            },
+            {
+              "type": "amemaru:set_flags",
+              "add": [
+                "amemaru:story/guild_key_given"
+              ]
+            },
+            {
+              "type": "amemaru:start_quest",
+              "quest": "amemaru:heaven_gate"
+            }
+          ],
+          "next": "end"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "_comment": "天門が開いた少しあと（サーバーにいる人みなの画面。tower/sky/SkyService.startVoice が流す。全体チャットにも同じ言葉）。NULLが初めて全員に語りかける（0-A 9章の16階・5章「16日目以降、全体チャットと字幕でNULLが語りかける」）。名乗り・塔の管理者であること（○13日目）・名前を覚えていること（優しかった頃 ○16日目）・繰り返し語る言葉（0-A 5章の4行のうち2行）。目的（最終断絶 ○18日目）には触れない。です・ます。「！」を使わない。台詞は【補完】",
+  "title": "NULLの声",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.deactivate",
+      "volume": 1.0,
+      "pitch": 0.5
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "white",
+      "ticks": 30
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "white",
+      "to": "none",
+      "ticks": 50
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "どこからともなく、声が響いた。塔の上からも、街の空からも、同じ声が。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……聞こえますか。",
+      "ticks": 90,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "わたしは、NULL。この塔を預かる、零位の管理者です。",
+      "ticks": 110,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "天門が開くのを、千年、見ていませんでした。",
+      "ticks": 110,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "あなたたちの名前を、わたしは覚えています。この塔に入った人の名前は、ひとり残らず。",
+      "ticks": 110,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "信頼があるから、裏切りが生まれます。愛情があるから、別れが悲しいのです。",
+      "ticks": 110,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……それでも、登ってくるのですね。",
+      "ticks": 90,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "では、待っています。この塔の、いちばん上で。",
+      "ticks": 110,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.deactivate",
+      "volume": 0.8,
+      "pitch": 0.4
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "声は、それきり聞こえなくなった。……あれが、NULL。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/null_voice_heard"
+      ]
+    }
+  ]
+}

@@ -57,7 +57,9 @@ public final class BossImpactFx {
             Map.entry("archivist", new Theme(0x1E4C80, 0x7EC8FF, 0xE6F4FF, Material.PRISM)),
             // 12月1日：14階の同期体の集合（残響の白と、同期の青）
             Map.entry("chorus", new Theme(0x2A3A5A, 0x9AD8FF, 0xF6FAFF, Material.PRISM)),
-            Map.entry("executor", new Theme(0x1A1A20, 0xF4F6FA, 0x8EEADF, Material.PRISM)));
+            Map.entry("executor", new Theme(0x1A1A20, 0xF4F6FA, 0x8EEADF, Material.PRISM)),
+            // 12月6日：16階の天門の双翼（白金の羽根と、空の青）
+            Map.entry("heaven_wing", new Theme(0x8A6A2A, 0xFFE6A8, 0xEAF6FF, Material.PRISM)));
 
     /** 固有のギミックをしくじったときの、大きな一撃（衝撃を大きく）。 */
     private static final java.util.Set<String> BIG = java.util.Set.of("veldhorn:earth_roar", "hydram:flood", "cantare:echo",

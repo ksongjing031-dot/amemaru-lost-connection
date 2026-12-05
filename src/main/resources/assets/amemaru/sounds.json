@@ -1649,5 +1649,13 @@
         "stream": true
       }
     ]
+  },
+  "music.boss.heaven_wing": {
+    "sounds": [
+      {
+        "name": "amemaru:music/boss_heaven_wing",
+        "stream": true
+      }
+    ]
   }
 }

@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=south,mode=0": {
+      "model": "amemaru:block/heaven_keyhole_0"
+    },
+    "facing=south,mode=1": {
+      "model": "amemaru:block/heaven_keyhole_1"
+    },
+    "facing=south,mode=2": {
+      "model": "amemaru:block/heaven_keyhole_2"
+    },
+    "facing=west,mode=0": {
+      "model": "amemaru:block/heaven_keyhole_0",
+      "y": 90
+    },
+    "facing=west,mode=1": {
+      "model": "amemaru:block/heaven_keyhole_1",
+      "y": 90
+    },
+    "facing=west,mode=2": {
+      "model": "amemaru:block/heaven_keyhole_2",
+      "y": 90
+    },
+    "facing=north,mode=0": {
+      "model": "amemaru:block/heaven_keyhole_0",
+      "y": 180
+    },
+    "facing=north,mode=1": {
+      "model": "amemaru:block/heaven_keyhole_1",
+      "y": 180
+    },
+    "facing=north,mode=2": {
+      "model": "amemaru:block/heaven_keyhole_2",
+      "y": 180
+    },
+    "facing=east,mode=0": {
+      "model": "amemaru:block/heaven_keyhole_0",
+      "y": 270
+    },
+    "facing=east,mode=1": {
+      "model": "amemaru:block/heaven_keyhole_1",
+      "y": 270
+    },
+    "facing=east,mode=2": {
+      "model": "amemaru:block/heaven_keyhole_2",
+      "y": 270
+    }
+  }
+}

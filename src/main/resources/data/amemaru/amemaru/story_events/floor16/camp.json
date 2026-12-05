@@ -1,0 +1,37 @@
+{
+  "_comment": "天翼兵の宿営（本人だけ。一人一度）。天幕・中継の灯・双翼の天翼長【補完】",
+  "title": "天翼兵の宿営",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 16,
+    "zone": "camp"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sky_camp_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い天幕が並ぶ、古い宿営。矛を掛けた台が、主を待っている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "天幕のあいだに、ふたりの長が背中合わせに立っている。……どちらも、相方から目を離さない。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sky_camp_seen"
+      ]
+    }
+  ]
+}

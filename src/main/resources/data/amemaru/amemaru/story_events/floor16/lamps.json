@@ -1,0 +1,26 @@
+{
+  "_comment": "天門の四つの灯がすべてともったとき（階にいる人みな。tower/sky/SkyService が物語の場所 lamps として流す。その日に一度）【補完】",
+  "title": "天門の灯",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 16,
+    "zone": "lamps"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.activate",
+      "volume": 1.0,
+      "pitch": 1.2
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "天門の四つの灯が、すべてともった。……鍵穴が、金にまたたいている。",
+      "ticks": 120,
+      "wait": false
+    }
+  ]
+}

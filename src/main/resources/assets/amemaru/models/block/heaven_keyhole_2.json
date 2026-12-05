@@ -1,0 +1,142 @@
+{
+  "credit": "AMEMARU: 16階の仕掛け（tools/artgen/make_sky_things.py で生成）",
+  "texture_size": [
+    64,
+    64
+  ],
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "0": "amemaru:block/heaven_keyhole_2",
+    "particle": "amemaru:block/heaven_keyhole_2"
+  },
+  "elements": [
+    {
+      "name": "body",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            4,
+            0,
+            8,
+            4
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            12,
+            0,
+            16,
+            4
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            0,
+            4,
+            4,
+            8
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            4,
+            4,
+            8,
+            8
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "plate",
+      "from": [
+        2,
+        1,
+        16.01
+      ],
+      "to": [
+        14,
+        15,
+        16.01
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            8,
+            4,
+            11,
+            7.5
+          ],
+          "texture": "#0"
+        }
+      },
+      "forge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      },
+      "shade": false
+    },
+    {
+      "name": "hole",
+      "from": [
+        2,
+        1,
+        16.02
+      ],
+      "to": [
+        14,
+        15,
+        16.02
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            11,
+            4,
+            14,
+            7.5
+          ],
+          "texture": "#0"
+        }
+      },
+      "forge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      },
+      "shade": false
+    }
+  ]
+}

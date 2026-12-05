@@ -1,0 +1,37 @@
+{
+  "_comment": "風の谷（本人だけ。一人一度）。風に削られた白い岩の柱・上昇気流【補完】",
+  "title": "風の谷",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 16,
+    "zone": "valley"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sky_valley_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "風に削られた白い岩の柱が、林のように立っている。柱のあいだを、風が鳴きながら抜けていく。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "青い陶の床の上で、髪がふわりと持ち上がった。……上へ吹く風がある。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sky_valley_seen"
+      ]
+    }
+  ]
+}

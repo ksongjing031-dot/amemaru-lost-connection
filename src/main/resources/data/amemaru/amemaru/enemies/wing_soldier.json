@@ -1,0 +1,50 @@
+{
+  "_comment": "天翼兵（16階の雑魚。Phase 0-A 9章の16階「天翼兵」。enemy/sky/WingSoldier.java）。天門を守っていた古い兵。矛の薙ぎ（halberd。前の扇）。急降下（dive：少し離れた人の足もとに円の印を置き、舞い上がってから突き下ろす。radius）。数値は【補完】",
+  "name": "天翼兵",
+  "floor": 16,
+  "level": 65,
+  "description": "白金の鎧に、背中の一対の白い翼。長柄の矛を携えた、天門の古い兵。主のいない門を、千年守りつづけている。",
+  "stats": {
+    "hp": 6400,
+    "attack": 392,
+    "defense": 30,
+    "move_speed": 0.3,
+    "follow_range": 26,
+    "aggro_range": 16
+  },
+  "exp": 145,
+  "skills": {
+    "halberd": {
+      "power": 1.2,
+      "windup": 0.85,
+      "cooldown": 2.6,
+      "range": 3.6,
+      "angle": 110
+    },
+    "dive": {
+      "power": 1.4,
+      "windup": 1.2,
+      "cooldown": 9.0,
+      "range": 14.0,
+      "radius": 3.0
+    }
+  },
+  "behavior": {},
+  "drops": {
+    "loot_table": "amemaru:entities/wing_soldier",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.3
+      },
+      {
+        "item": "amemaru:twin_wing_plume",
+        "chance": 0.6
+      }
+    ]
+  }
+}

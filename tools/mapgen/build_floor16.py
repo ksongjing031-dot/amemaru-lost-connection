@@ -809,13 +809,13 @@ def route_json(f):
             {"pos": list(f.route["hidden_tablet"]), "title": "岩棚の書きつけ", "text": HIDDEN_TEXT},
         ],
         "chases": [{
-            "id": "feather_bearer", "name": "白銀羽を抱えた天翼兵", "enemy": "amemaru:wing_soldier",
-            "variant": "amemaru:wing_soldier_bearer",
-            "spots": [[396, G + 1, 404], [468, G + 1, 404], [432, G + 1, 432]],
+            "id": "feather_bearer", "name": "白銀羽を運ぶ風切りの残響", "enemy": "amemaru:gale_echo",
+            "variant": "amemaru:gale_echo_bearer",
+            "spots": [[396, G + 2, 404], [468, G + 2, 404], [432, G + 2, 432]],
             "den": list(f.route["camp_den"]), "activation": 40, "notice": 12, "respawn_seconds": 240, "exp": 320,
             "items": [{"item": "amemaru:silver_feather", "count": 3}, {"item": "amemaru:skyglow_stone", "count": 1}],
-            "escaped": "%sは、天幕の奥の羽根置き場へ逃げこんだ……",
-            "caught": "%sを落とした！ 抱えていた白銀の羽根が、風に舞った",
+            "escaped": "%sは、天幕の奥の羽根置き場へ吹きこんでいった……",
+            "caught": "%sがほどけた！ 運んでいた白銀の羽根が、ひらひらと落ちてきた",
         }],
         "defenses": [{
             "id": "vane_guard", "name": "風見の灯の守り", "altar": list(f.route["hub_altar"]), "radius": 30, "reach": 7,

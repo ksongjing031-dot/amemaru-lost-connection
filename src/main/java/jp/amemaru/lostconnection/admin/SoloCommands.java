@@ -45,7 +45,7 @@ public final class SoloCommands {
             FloorFeatures.SEAL_FLOODGATES, FloorFeatures.SEAL_MURALS, FloorFeatures.SEAL_STATUES, FloorFeatures.SEAL_LIGHTS,
             FloorFeatures.SEAL_PASSPHRASE, FloorFeatures.SEAL_BELLS, FloorFeatures.SEAL_LINEAGE, FloorFeatures.SEAL_LAMPS,
             FloorFeatures.SEAL_TRACKS, FloorFeatures.SEAL_FORGE, FloorFeatures.SEAL_ARCHIVE, FloorFeatures.SEAL_BULKHEAD,
-            FloorFeatures.SEAL_KNOTS, FloorFeatures.SEAL_GUARDIANS);
+            FloorFeatures.SEAL_KNOTS, FloorFeatures.SEAL_BRIDGES, FloorFeatures.SEAL_GUARDIANS);
 
     private SoloCommands() {
     }
