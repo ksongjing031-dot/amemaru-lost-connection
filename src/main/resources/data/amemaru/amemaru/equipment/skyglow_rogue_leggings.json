@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 4,
+  "series": "天輝シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 9,
+    "hp": 51,
+    "speed": 1
+  },
+  "durability": 500,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:light_thread",
+      "count": 1
+    }
+  ],
+  "description": "すねに白金の当ての、夕暮れの空の色の細袴。"
+}

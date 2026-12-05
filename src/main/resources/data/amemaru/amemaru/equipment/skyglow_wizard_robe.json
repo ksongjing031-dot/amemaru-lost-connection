@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "天輝シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 13,
+    "mp": 128,
+    "magic": 13
+  },
+  "durability": 620,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:light_thread",
+      "count": 2
+    }
+  ],
+  "description": "空色の雲衣。すそに白い雲の刺繍、胸に金の日の円の留め具。"
+}

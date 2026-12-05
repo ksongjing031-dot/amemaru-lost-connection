@@ -59,6 +59,7 @@ public final class FloorGearGameTests {
         map.put(13, List.of("porcelain_"));
         map.put(14, List.of("halo_"));
         map.put(15, List.of("stargazer_"));
+        map.put(16, List.of("skyglow_"));
         return map;
     }
 
@@ -277,6 +278,33 @@ public final class FloorGearGameTests {
                 && armor.getEquipmentSlot() == net.minecraft.world.entity.EquipmentSlot.CHEST,
                 "結び直しの外套が、胴に着る防具（見た目は retie_mantle）になっていません");
         check(helper, floors().keySet().containsAll(List.of(11, 12, 13, 14, 15)), "11〜15階が、階ごとの装備の表にありません：" + floors().keySet());
+        helper.succeed();
+    }
+
+    /**
+     * 12月6日：16階の天輝シリーズ（Lv64・第4世代。第4章のはじめ）。武器は職業ごとに一段豪華な形（GeckoLib）。16階のボスのレア
+     * 「双翼の外套」（どの職業も着られる胴の防具。見た目は geo/armor/twin_wing_mantle）は、工房では作れず、天門の双翼が3%で落とす
+     * （Phase 0-A 21章）。熟練度は第4章の上限（10）まで。
+     */
+    @GameTest(template = EMPTY)
+    public static void skyglowSeriesIsComplete(GameTestHelper helper) {
+        checkSeries(helper, "skyglow", 64, 4);
+        for (String w : List.of("sword", "greatsword", "staff", "bell_staff", "bow", "daggers", "gauntlets")) {
+            Item item = ForgeRegistries.ITEMS.getValue(AmemaruMod.id("skyglow_" + w));
+            check(helper, item instanceof jp.amemaru.lostconnection.item.GeoWeaponItem,
+                    "skyglow_" + w + " が、GeckoLib で描く武器（回る・浮かぶ部品のある形）になっていません");
+        }
+        List<WorkshopRecipe> recipes = helper.getLevel().getServer().getRecipeManager().getAllRecipesFor(ModRecipes.WORKSHOP_TYPE.get());
+        check(helper, recipes.stream().noneMatch(r -> r.getId().getPath().endsWith("twin_wing_mantle")), "双翼の外套を工房で作れます（ボスのレア）");
+        jp.amemaru.lostconnection.enemy.EnemyDef boss = jp.amemaru.lostconnection.enemy.EnemyDefs.get(AmemaruMod.id("heaven_wing"));
+        check(helper, boss != null && boss.rare().stream().anyMatch(r -> r.item().equals(AmemaruMod.id("twin_wing_mantle"))
+                && Math.abs(r.chance() - 3.0) < 1.0e-6), "天門の双翼が、双翼の外套を3%で落としません");
+        Item mantle = ForgeRegistries.ITEMS.getValue(AmemaruMod.id("twin_wing_mantle"));
+        check(helper, mantle instanceof jp.amemaru.lostconnection.item.AmemaruArmorItem armor && "twin_wing_mantle".equals(armor.series())
+                && armor.getEquipmentSlot() == net.minecraft.world.entity.EquipmentSlot.CHEST,
+                "双翼の外套が、胴に着る防具（見た目は twin_wing_mantle）になっていません");
+        check(helper, ProductionRules.current().cap(4) == 10, "第4章の熟練度の上限が10ではありません：" + ProductionRules.current().cap(4));
+        check(helper, floors().keySet().containsAll(List.of(11, 12, 13, 14, 15, 16)), "11〜16階が、階ごとの装備の表にありません：" + floors().keySet());
         helper.succeed();
     }
 

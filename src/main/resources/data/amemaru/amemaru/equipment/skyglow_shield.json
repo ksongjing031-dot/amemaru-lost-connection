@@ -1,0 +1,27 @@
+{
+  "slot": "offhand",
+  "generation": 4,
+  "series": "天輝シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 22,
+    "hp": 79
+  },
+  "durability": 1020,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:skyglow_stone",
+      "count": 2
+    },
+    {
+      "item": "amemaru:silver_feather",
+      "count": 1
+    }
+  ],
+  "description": "天門を写した、上が段のアーチの白金の盾。金の縁に四つの灯、まん中に鍵穴の印。"
+}

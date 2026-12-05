@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 4,
+  "series": "天輝シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 9,
+    "mp": 64,
+    "hp": 33
+  },
+  "durability": 560,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:light_thread",
+      "count": 1
+    }
+  ],
+  "description": "白い光の糸の布の裾。すそに金の筋。"
+}

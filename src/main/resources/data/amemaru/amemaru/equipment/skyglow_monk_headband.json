@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 4,
+  "series": "天輝シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 48,
+    "crit": 2
+  },
+  "durability": 530,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:light_thread",
+      "count": 1
+    }
+  ],
+  "description": "額に金の日の円の、白い鉢巻。"
+}

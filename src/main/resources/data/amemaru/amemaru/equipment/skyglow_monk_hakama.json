@@ -1,0 +1,23 @@
+{
+  "slot": "legs",
+  "generation": 4,
+  "series": "天輝シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 13,
+    "hp": 70
+  },
+  "durability": 530,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:light_thread",
+      "count": 1
+    }
+  ],
+  "description": "空色の袴。すそに白い雲の刺繍。"
+}

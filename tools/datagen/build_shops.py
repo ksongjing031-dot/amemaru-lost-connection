@@ -133,6 +133,13 @@ MATERIALS = {
     "amemaru:observer_lens": 70,        # 観測装置の暴走体・主観測機・追跡のごほうびから
     "amemaru:circuit_stone": 160,       # どの敵からも少し・追跡と防衛のごほうび・断絶の執行者から（アンコモン）
     "amemaru:executor_shard": 1600,     # 名のある魔物と断絶の執行者から（レア）
+    # 16階の素材（12月6日。tools/datagen/build_floor16_data.py と同じ値。天輝シリーズの材料にもなった）【補完】
+    "amemaru:silver_feather": 80,       # 天翼兵・双翼の天翼長・追跡のごほうびから
+    "amemaru:cloud_pearl": 80,          # 雲鯨の幼体・雲鯨の母から
+    "amemaru:gale_core": 75,            # 風切りの残響から
+    "amemaru:light_thread": 80,         # 白の伝令から
+    "amemaru:skyglow_stone": 170,       # どの敵からも少し・追跡と防衛のごほうび・天門の双翼から（アンコモン）
+    "amemaru:twin_wing_plume": 1700,    # 名のある魔物と天門の双翼から（レア）
 }
 DROPS = {
     "amemaru:ancient_stone": 0.7 * 1.5,
@@ -196,6 +203,8 @@ FIXED = {
     # 12月1日：15階のボスのレア「断ち鋏の双剣」「結び直しの外套」（各3%。レイド1回18分 → 600分 × 33）【補完】
     "amemaru:severing_shears": 19800,
     "amemaru:retie_mantle": 19800,
+    # 12月6日：16階のボスのレア「双翼の外套」（3%。レイド1回19分 → 633分 × 33）【補完】
+    "amemaru:twin_wing_mantle": 20900,
     # 12月1日：14階の名のある魔物のレアのお守り（5%）【補完】。名札は14階の封印盤だけに効く新しい効き目
     "amemaru:same_date_tag": 5400,
     "amemaru:lacuna_core_charm": 5200,

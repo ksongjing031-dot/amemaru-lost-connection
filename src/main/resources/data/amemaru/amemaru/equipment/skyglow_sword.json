@@ -1,0 +1,26 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "天輝シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 62
+  },
+  "durability": 880,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:skyglow_stone",
+      "count": 1
+    },
+    {
+      "item": "amemaru:silver_feather",
+      "count": 1
+    }
+  ],
+  "description": "光の糸でつないだ白金の板を、光の橋のように重ねた刃。鍔は、橋の両はしの台を写した二つの小さな台。浮いた板は波のようにゆれ、振るうとひとつに締まる。"
+}

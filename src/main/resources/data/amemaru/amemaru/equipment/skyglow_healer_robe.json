@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "天輝シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 13,
+    "mp": 97,
+    "hp": 48,
+    "heal_power": 3
+  },
+  "durability": 620,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:light_thread",
+      "count": 2
+    }
+  ],
+  "description": "光の糸を織った白い法衣。肩に白い羽根、胸に金の光輪の留め具。"
+}
