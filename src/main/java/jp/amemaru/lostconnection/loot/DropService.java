@@ -84,6 +84,12 @@ public final class DropService {
             if (share > 0) {
                 LevelService.addExp(player, data, Math.round(share * meet), LevelService.ExpSource.GAMEPLAY);
             }
+            if (jp.amemaru.lostconnection.enemy.EnemyDefs.isRare(def)) {
+                // 12月5日：レアモンスターはドロップなし（ふつう・レア・階の中だけのドロップも出さない。経験値だけ）
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.amemaru.rare_enemy.defeated", def.name(),
+                        Math.round(share * meet)).withStyle(net.minecraft.ChatFormatting.GOLD), true);
+                continue;
+            }
             dropNormal(mob, def, source, level, player, data, meet);
             dropRare(mob, def, level, player, data, meet);
             // 階の中だけのドロップ（1階の光のかけら。11月22日）

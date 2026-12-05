@@ -1,0 +1,45 @@
+{
+  "_comment": "レアモンスター（12月5日のご要望「何個かの層にレアモンスターを追加する。ドロップなしで、倒した時の経験値を高くする」）。見た目は溶鉄スライム（model）。12階で溶鉄スライムが湧くとき、2%（behavior.rare_chance）で代わりに出る（tower/FloorSpawner.java）。ふちが光り、金色にきらめく。湧いたら近くの人に知らせる。ドロップなし（ふつう・レア・階の中だけのドロップも出さない。loot/DropService.java）。経験値はもとの敵の20倍、HPと防御は1.5倍、足は1.15倍、分かれない（split 0）。数値は【補完】",
+  "name": "きらめく溶鉄スライム",
+  "model": "amemaru:molten_slime",
+  "floor": 12,
+  "level": 48,
+  "description": "工房の炉の底で、金色に溶けた鉄から生まれたスライム。冷えて固まっても、分かれることはない。倒しても何も落とさないが、たくさんの経験が得られる。",
+  "stats": {
+    "hp": 6600,
+    "attack": 300,
+    "defense": 45,
+    "move_speed": 0.207,
+    "follow_range": 20,
+    "aggro_range": 12
+  },
+  "exp": 1920,
+  "skills": {
+    "slam": {
+      "power": 1.2,
+      "windup": 1.1,
+      "cooldown": 4.0,
+      "range": 2.6,
+      "angle": 360,
+      "heat": 8.0
+    },
+    "touch": {
+      "power": 0.9,
+      "windup": 0.5,
+      "cooldown": 1.6,
+      "range": 1.8,
+      "angle": 90,
+      "heat": 4.0
+    }
+  },
+  "behavior": {
+    "trail_heat": 2.5,
+    "harden_seconds": 3.0,
+    "harden_taken": 1.5,
+    "split": 0,
+    "rare_chance": 0.02
+  },
+  "drops": {
+    "rare": []
+  }
+}

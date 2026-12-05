@@ -1,0 +1,44 @@
+{
+  "_comment": "レアモンスター（12月5日のご要望「何個かの層にレアモンスターを追加する。ドロップなしで、倒した時の経験値を高くする」）。見た目は霜狼（model）。6階で霜狼が湧くとき、2%（behavior.rare_chance）で代わりに出る（tower/FloorSpawner.java）。ふちが光り、金色にきらめく。湧いたら近くの人に知らせる。ドロップなし（ふつう・レア・階の中だけのドロップも出さない。loot/DropService.java）。経験値はもとの敵の20倍、HPと防御は1.5倍、足は1.15倍。数値は【補完】",
+  "name": "きらめく霜狼",
+  "model": "amemaru:frost_wolf",
+  "floor": 6,
+  "level": 25,
+  "description": "銀の霜を毛皮にまとった霜狼。群れの中に、ときおり一匹だけ混じっている。倒しても何も落とさないが、その身の光は、倒した者を大きく育てる。",
+  "stats": {
+    "hp": 2250,
+    "attack": 185,
+    "defense": 21,
+    "move_speed": 0.31,
+    "follow_range": 22,
+    "aggro_range": 12
+  },
+  "exp": 1120,
+  "skills": {
+    "bite": {
+      "power": 1.0,
+      "windup": 0.5,
+      "cooldown": 1.5,
+      "range": 2.0,
+      "angle": 90
+    },
+    "charge": {
+      "power": 1.6,
+      "windup": 1.2,
+      "cooldown": 8.0,
+      "range": 13.0,
+      "min_range": 4.5,
+      "speed": 0.85,
+      "width": 1.2,
+      "recover": 1.2
+    }
+  },
+  "behavior": {
+    "chill_stacks": 1,
+    "chill_seconds": 4.0,
+    "rare_chance": 0.02
+  },
+  "drops": {
+    "rare": []
+  }
+}
