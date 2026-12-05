@@ -4,6 +4,7 @@ import jp.amemaru.lostconnection.network.s2c.MarketMineS2C;
 import jp.amemaru.lostconnection.network.s2c.MarketPageS2C;
 import jp.amemaru.lostconnection.network.s2c.MarketPriceS2C;
 import jp.amemaru.lostconnection.network.s2c.MarketStallsS2C;
+import jp.amemaru.lostconnection.network.s2c.MarketValueS2C;
 import net.minecraft.core.BlockPos;
 
 import javax.annotation.Nullable;
@@ -18,6 +19,9 @@ public final class ClientMarket {
     private static MarketMineS2C mine;
     @Nullable
     private static MarketPriceS2C price;
+    /** 12月5日：品物との交換で出品する画面の、求める品の相場 */
+    @Nullable
+    private static MarketValueS2C value;
     /** 届くたびに増える（画面が、新しい中身が来たかを見る） */
     private static int version;
 
@@ -63,6 +67,16 @@ public final class ClientMarket {
         version++;
     }
 
+    @Nullable
+    public static MarketValueS2C value() {
+        return value;
+    }
+
+    public static void setValue(@Nullable MarketValueS2C message) {
+        value = message;
+        version++;
+    }
+
     public static int version() {
         return version;
     }
@@ -93,6 +107,7 @@ public final class ClientMarket {
         page = null;
         mine = null;
         price = null;
+        value = null;
         version++;
     }
 
@@ -102,6 +117,7 @@ public final class ClientMarket {
         page = null;
         mine = null;
         price = null;
+        value = null;
         version++;
     }
 }

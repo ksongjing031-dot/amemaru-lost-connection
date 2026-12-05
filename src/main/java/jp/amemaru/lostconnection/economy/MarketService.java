@@ -2,11 +2,21 @@ package jp.amemaru.lostconnection.economy;
 
 import jp.amemaru.lostconnection.AmemaruMod;
 import jp.amemaru.lostconnection.accessory.AccessoryData;
+import jp.amemaru.lostconnection.accessory.AccessoryDef;
+import jp.amemaru.lostconnection.accessory.AccessoryDefs;
 import jp.amemaru.lostconnection.accessory.AccessoryItem;
+import jp.amemaru.lostconnection.accessory.AccessorySlot;
 import jp.amemaru.lostconnection.admin.CityCommands;
 import jp.amemaru.lostconnection.core.config.ServerConfig;
 import jp.amemaru.lostconnection.core.registry.ModItems;
+import jp.amemaru.lostconnection.equipment.EquipmentDef;
+import jp.amemaru.lostconnection.equipment.EquipmentDefs;
 import jp.amemaru.lostconnection.equipment.GearData;
+import jp.amemaru.lostconnection.equipment.GearItem;
+import jp.amemaru.lostconnection.equipment.GearSlot;
+import jp.amemaru.lostconnection.equipment.Rarity;
+import jp.amemaru.lostconnection.item.AmemaruWeaponItem;
+import jp.amemaru.lostconnection.item.WeaponKind;
 import jp.amemaru.lostconnection.item.ConsumableItem;
 import jp.amemaru.lostconnection.item.CrystalFruitItem;
 import jp.amemaru.lostconnection.item.MaterialItem;
@@ -18,6 +28,7 @@ import jp.amemaru.lostconnection.network.s2c.MarketStallsS2C;
 import jp.amemaru.lostconnection.network.s2c.OpenMarketS2C;
 import jp.amemaru.lostconnection.player.PlayerData;
 import jp.amemaru.lostconnection.player.PlayerDataCapability;
+import jp.amemaru.lostconnection.player.StatType;
 import jp.amemaru.lostconnection.progression.ProgressionData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -30,6 +41,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.level.Level;
@@ -38,6 +50,7 @@ import net.minecraft.world.phys.Vec3;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -55,6 +68,8 @@ import java.util.UUID;
  *       を一度に行う（サーバーで1件ずつ順に処理するので、同時に買っても一人だけが買える【確定】）。自分の出品は買えない【確定】</li>
  *   <li>露店：市場監督の小屋で区画を借り、店名を付ける。借りている人の出品が、露店の台に並んで見える。露店で直接買うと、売れたときの手数料が半分</li>
  *   <li>相場の変動：日が変わるとき、その日の取引が5件以上の品だけ、取引の中央値に向けて1日±10%まで動かす（オン・オフはconfig【確定】）</li>
+ *   <li>12月5日のご要望：品物との交換の出品（求める品3つまで。相場の合計は、出す品の相場の50〜200%）・さがす画面の絞りこみ
+ *       （分類の木・通貨・値段・レアリティ・役職・ステータス）・ほしい物【補完】</li>
  * </ul>
  */
 public final class MarketService {
@@ -70,12 +85,98 @@ public final class MarketService {
 
     public enum Category { ALL, WEAPON, ARMOR, ACCESSORY, MATERIAL, CONSUMABLE, OTHER }
 
-    public enum Sort { CHEAP, EXPENSIVE, NEWEST }
+    /** 並び（12月5日：期限が近い順を足した。順番は通信で使うので、足すときは後ろへ） */
+    public enum Sort { CHEAP, EXPENSIVE, NEWEST, EXPIRING }
+
+    /** 12月5日：通貨（ノットで売る出品・品物との交換の出品） */
+    public enum Currency { ALL, KNOTS, BARTER }
 
     public enum Result {
         OK, CLOSED, NO_ACCESS, TOO_FAR, NOT_FOUND, OWN, PRICE_CHANGED, NOT_ENOUGH, NO_ROOM, UNTRADEABLE, NO_PRICE, OUT_OF_RANGE,
-        LIMIT, INVALID, NOT_YOURS, STALL_TAKEN, HAS_STALL, NO_STALL, NOT_YET, STALL_CLOSED, NOTHING
+        LIMIT, INVALID, NOT_YOURS, STALL_TAKEN, HAS_STALL, NO_STALL, NOT_YET, STALL_CLOSED, NOTHING,
+        // 12月5日：品物との交換
+        BARTER_ITEM, BARTER_RANGE, MISSING
     }
+
+    /** 履歴の相手の欄の、交換の出品の印（12月5日） */
+    public static final String BARTER_MARK = "#barter";
+
+    /** 交換で求められる品の種類の数の上限と、1つの数の上限（12月5日【補完】） */
+    public static final int MAX_NEEDS = 3;
+    public static final int MAX_NEED_COUNT = 999;
+
+    /**
+     * 12月5日：さがす画面の絞りこみ。sub は分類の中の細かい分け（武器の種類・防具の場所・アクセサリーの枠。−1 なら分けない）、
+     * 値段は1個あたり（交換の出品は、求める品の相場の合計÷数）、0 なら絞らない。rarityMask は {@link Rarity} の順のビット（0 なら
+     * 絞らない）。job は使える職業（null なら絞らない）、stat はステータスの下限（null なら絞らない）。役職とステータスで絞ると、
+     * 装備とアクセサリーだけが残る。wishOnly はほしい物だけ。
+     */
+    public record Filter(Category category, int sub, Currency currency, long minPrice, long maxPrice, int rarityMask,
+                         @Nullable ResourceLocation job, @Nullable StatType stat, double statMin, boolean wishOnly) {
+        public static Filter of(Category category) {
+            return new Filter(category, -1, Currency.ALL, 0L, 0L, 0, null, null, 0.0, false);
+        }
+
+        /** 分類と細かい分けを除いた絞りこみに合うか（分類の木の件数を数えるとき）。 */
+        boolean matchesOthers(MinecraftServer server, MarketData.Listing listing) {
+            if (currency == Currency.KNOTS && listing.isBarter() || currency == Currency.BARTER && !listing.isBarter()) {
+                return false;
+            }
+            if (minPrice > 0 || maxPrice > 0) {
+                long unit = unitValue(server, listing);
+                if (minPrice > 0 && unit < minPrice || maxPrice > 0 && unit > maxPrice) {
+                    return false;
+                }
+            }
+            if (rarityMask != 0) {
+                Rarity rarity = rarityOf(listing.item);
+                if (rarity == null || (rarityMask & (1 << rarity.ordinal())) == 0) {
+                    return false;
+                }
+            }
+            if (job != null && !usableBy(listing.item, job)) {
+                return false;
+            }
+            return stat == null || isEquipment(listing.item) && statValue(listing.item, stat) >= statMin;
+        }
+    }
+
+    /** 12月5日：分類の木の1つ（さがす画面の左の木と、件数の並び）。sub が −1 なら分類そのもの。key は言語の鍵 */
+    public record Node(Category category, int sub, int depth, String key) {
+        public boolean matches(Category c, int s) {
+            return category == Category.ALL || category == c && (sub < 0 || sub == s);
+        }
+    }
+
+    /** 防具と盾の細かい分け（GearSlot の順番）。 */
+    private static final GearSlot[] ARMOR_SLOTS = {GearSlot.HEAD, GearSlot.CHEST, GearSlot.LEGS, GearSlot.FEET, GearSlot.OFFHAND};
+
+    /** 分類の木（すべて・武器（種類ごと）・防具と盾（場所ごと）・アクセサリー（枠ごと）・素材・消耗品・その他）。 */
+    public static final List<Node> TREE = buildTree();
+
+    private static List<Node> buildTree() {
+        List<Node> tree = new ArrayList<>();
+        tree.add(new Node(Category.ALL, -1, 0, "screen.amemaru.market.category.all"));
+        tree.add(new Node(Category.WEAPON, -1, 0, "screen.amemaru.market.category.weapon"));
+        for (WeaponKind kind : WeaponKind.values()) {
+            tree.add(new Node(Category.WEAPON, kind.ordinal(), 1, kind.translationKey()));
+        }
+        tree.add(new Node(Category.ARMOR, -1, 0, "screen.amemaru.market.category.armor"));
+        for (GearSlot slot : ARMOR_SLOTS) {
+            tree.add(new Node(Category.ARMOR, slot.ordinal(), 1, slot.translationKey()));
+        }
+        tree.add(new Node(Category.ACCESSORY, -1, 0, "screen.amemaru.market.category.accessory"));
+        for (AccessorySlot slot : AccessorySlot.values()) {
+            tree.add(new Node(Category.ACCESSORY, slot.ordinal(), 1, slot.translationKey()));
+        }
+        tree.add(new Node(Category.MATERIAL, -1, 0, "screen.amemaru.market.category.material"));
+        tree.add(new Node(Category.CONSUMABLE, -1, 0, "screen.amemaru.market.category.consumable"));
+        tree.add(new Node(Category.OTHER, -1, 0, "screen.amemaru.market.category.other"));
+        return List.copyOf(tree);
+    }
+
+    /** 役職の絞りこみで選べる職業（戦う職業）。 */
+    public static final List<String> COMBAT_JOBS = List.of("knight", "wizard", "healer", "archer", "rogue", "monk");
 
     /** その人がいま使えるもの（手帳を持っているか、小屋の近くか、どの露店の近くか）。 */
     public record Access(boolean exchange, boolean booth, int stall) {
@@ -206,6 +307,174 @@ public final class MarketService {
         return Category.OTHER;
     }
 
+    /** 12月5日：分類の中の細かい分け（武器の種類・防具の場所・アクセサリーの枠。ほかは −1）。 */
+    public static int sub(ItemStack stack) {
+        Item item = stack.getItem();
+        if (item instanceof AccessoryItem) {
+            AccessoryDef def = AccessoryDefs.get(stack);
+            return def == null ? -1 : def.slot().ordinal();
+        }
+        if (item instanceof AmemaruWeaponItem weapon) {
+            return weapon.kind().ordinal();
+        }
+        if (item instanceof GearItem gear) {
+            return gear.gearSlot().ordinal();
+        }
+        return -1;
+    }
+
+    /** 12月5日：装備かアクセサリーか（役職・ステータスで絞るときに残るもの）。 */
+    public static boolean isEquipment(ItemStack stack) {
+        return stack.getItem() instanceof GearItem || stack.getItem() instanceof AccessoryItem;
+    }
+
+    /** 12月5日：品のレアリティ（装備・アクセサリー・素材。ないものは null）。 */
+    @Nullable
+    public static Rarity rarityOf(ItemStack stack) {
+        Item item = stack.getItem();
+        if (item instanceof GearItem) {
+            EquipmentDef def = EquipmentDefs.server().get(stack);
+            return def == null ? null : GearData.rarity(stack, def);
+        }
+        if (item instanceof AccessoryItem) {
+            AccessoryDef def = AccessoryDefs.get(stack);
+            return AccessoryData.rarity(stack, def == null ? Rarity.COMMON : def.rarity());
+        }
+        if (item instanceof MaterialItem material) {
+            return material.amemaruRarity();
+        }
+        return null;
+    }
+
+    /** 12月5日：その職業が使えるか（職業の決まりのない装備と、アクセサリーは、どの職業も使える。装備でない品は false）。 */
+    public static boolean usableBy(ItemStack stack, ResourceLocation job) {
+        if (stack.getItem() instanceof GearItem) {
+            EquipmentDef def = EquipmentDefs.server().get(stack);
+            return def != null && (def.jobs().isEmpty() || def.jobs().contains(job));
+        }
+        return stack.getItem() instanceof AccessoryItem;
+    }
+
+    /** 12月5日：品のステータスの今の値（装備はレアリティ・抽選・強化を入れた値、アクセサリーはメインとサブの合計。説明文と同じ数）。 */
+    public static double statValue(ItemStack stack, StatType type) {
+        if (stack.getItem() instanceof GearItem) {
+            EquipmentDefs.Snapshot snapshot = EquipmentDefs.server();
+            EquipmentDef def = snapshot.get(stack);
+            return def == null ? 0.0 : GearData.value(stack, type, def, snapshot.rules());
+        }
+        if (stack.getItem() instanceof AccessoryItem) {
+            double sum = 0.0;
+            AccessoryData.StatLine main = AccessoryData.main(stack);
+            if (main != null && main.type() == type) {
+                sum += AccessoryData.effectiveMain(stack, main);
+            }
+            for (AccessoryData.StatLine line : AccessoryData.subs(stack)) {
+                if (line.type() == type) {
+                    sum += line.value();
+                }
+            }
+            return sum;
+        }
+        return 0.0;
+    }
+
+    // ---------------------------------------------------------------- 品物との交換（12月5日）
+
+    /** 交換で求められない理由（言語の鍵。求められるなら null）。装備・アクセサリー・取引できない品・相場のない品は求められない。 */
+    @Nullable
+    public static String unneedable(Item item) {
+        ItemStack stack = new ItemStack(item);
+        if (stack.isEmpty()) {
+            return "message.amemaru.market.barter_bad";
+        }
+        if (item instanceof GearItem || item instanceof AccessoryItem) {
+            return "message.amemaru.market.barter_no_gear";
+        }
+        return untradeable(stack);
+    }
+
+    /** 求める品の相場の合計（ひとつでも相場がなければ −1）。 */
+    public static long barterValue(MinecraftServer server, List<MarketData.Need> needs) {
+        long sum = 0;
+        for (MarketData.Need need : needs) {
+            long reference = reference(server, new ItemStack(need.itemType()));
+            if (reference <= 0) {
+                return -1;
+            }
+            sum = Wallet.saturatedAdd(sum, Wallet.saturatedMultiply(reference, need.count()));
+        }
+        return sum;
+    }
+
+    /** 1個あたりの値段（ノットの出品はその値段、交換の出品は求める品の相場の合計÷数）。並びと値段の絞りこみに使う。 */
+    public static long unitValue(MinecraftServer server, MarketData.Listing listing) {
+        if (!listing.isBarter()) {
+            return listing.unitPrice;
+        }
+        long value = barterValue(server, listing.barter);
+        return value <= 0 ? 0 : Math.max(1L, value / Math.max(1, listing.item.getCount()));
+    }
+
+    /** 交換で出せる、求める品の相場の合計の幅（出す品の相場×数の、下限〜上限の%）。 */
+    public static long[] barterRange(MinecraftServer server, ItemStack stack, int count) {
+        long reference = reference(server, stack);
+        long value = Wallet.saturatedMultiply(reference, count);
+        long min = Math.max(1L, (long) Math.ceil(value * ServerConfig.MARKET_PRICE_MIN_PERCENT.get() / 100.0));
+        long max = Math.max(min, (long) Math.floor(value * ServerConfig.MARKET_PRICE_MAX_PERCENT.get() / 100.0));
+        return new long[]{min, max};
+    }
+
+    /** 求める品を整える（同じ品はまとめる・数の上限）。おかしければ null。 */
+    @Nullable
+    public static List<MarketData.Need> cleanNeeds(List<MarketData.Need> raw) {
+        List<MarketData.Need> out = new ArrayList<>();
+        for (MarketData.Need need : raw) {
+            if (need == null || need.count() < 1 || need.count() > MAX_NEED_COUNT || BuiltInRegistries.ITEM.getOptional(need.item()).isEmpty()) {
+                return null;
+            }
+            boolean merged = false;
+            for (int i = 0; i < out.size(); i++) {
+                if (out.get(i).item().equals(need.item())) {
+                    int sum = out.get(i).count() + need.count();
+                    if (sum > MAX_NEED_COUNT) {
+                        return null;
+                    }
+                    out.set(i, new MarketData.Need(need.item(), sum));
+                    merged = true;
+                }
+            }
+            if (!merged) {
+                out.add(need);
+            }
+        }
+        return out.isEmpty() || out.size() > MAX_NEEDS ? null : out;
+    }
+
+    /** 持ち物（身に着けている物は除く）にある、交換に出せる形のその品の数（名前を付けた品は出さない）。 */
+    public static int barterCount(Inventory inventory, Item item) {
+        int count = 0;
+        for (int slot = 0; slot < inventory.items.size(); slot++) {
+            ItemStack stack = inventory.items.get(slot);
+            if (!stack.isEmpty() && stack.is(item) && !stack.hasCustomHoverName()) {
+                count += stack.getCount();
+            }
+        }
+        return count;
+    }
+
+    private static void barterTake(Inventory inventory, Item item, int count) {
+        int left = count;
+        for (int slot = inventory.items.size() - 1; slot >= 0 && left > 0; slot--) {
+            ItemStack stack = inventory.items.get(slot);
+            if (!stack.isEmpty() && stack.is(item) && !stack.hasCustomHoverName()) {
+                int take = Math.min(left, stack.getCount());
+                stack.shrink(take);
+                left -= take;
+            }
+        }
+        inventory.setChanged();
+    }
+
     public static int limit(MinecraftServer server, UUID player) {
         int base = activeStallOf(server, player) > 0 ? ServerConfig.MARKET_STALL_LISTING_LIMIT.get() : ServerConfig.MARKET_LISTING_LIMIT.get();
         // Phase 6 その3：称号「コネリアの大商人」の効果（出品の枠 +5。Phase 0-A 22章の効果の提案）
@@ -317,6 +586,108 @@ public final class MarketService {
         return Result.OK;
     }
 
+    /**
+     * 12月5日：品物との交換で出品する。求める品（3つまで・1つ999個まで）の相場の合計は、出す品の相場×数の、値段の幅と同じ%
+     * （config の下限〜上限）。出品の手数料は、出す品の相場×数の2%（露店開きの日は無料）。売れたときの手数料はない
+     * （ノットが動かないため）【補完】。
+     */
+    public static Result listBarter(ServerPlayer player, Access access, int slot, int count, String expectedItem, List<MarketData.Need> raw) {
+        MinecraftServer server = player.server;
+        if (!isOpen(server)) {
+            return tell(player, Result.CLOSED);
+        }
+        if (!access.exchange()) {
+            return tell(player, Result.NO_ACCESS);
+        }
+        Inventory inventory = player.getInventory();
+        if (slot < 0 || slot >= inventory.items.size()) {
+            return tell(player, Result.INVALID);
+        }
+        ItemStack stack = inventory.items.get(slot);
+        if (stack.isEmpty() || !BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(expectedItem)
+                || count < 1 || count > stack.getCount()) {
+            return tell(player, Result.INVALID);
+        }
+        String problem = untradeable(stack);
+        if (problem != null) {
+            player.sendSystemMessage(Component.translatable(problem).withStyle(ChatFormatting.RED));
+            ModNetwork.sendTo(player, new MarketResultS2C(Component.translatable(problem), false));
+            return Result.UNTRADEABLE;
+        }
+        long reference = reference(server, stack);
+        if (reference <= 0) {
+            return tell(player, Result.NO_PRICE);
+        }
+        List<MarketData.Need> needs = cleanNeeds(raw);
+        if (needs == null) {
+            return tell(player, Result.BARTER_ITEM, Component.translatable("message.amemaru.market.barter_count", MAX_NEEDS, MAX_NEED_COUNT));
+        }
+        for (MarketData.Need need : needs) {
+            String why = unneedable(need.itemType());
+            if (why != null || need.itemType() == stack.getItem()) {
+                return tell(player, Result.BARTER_ITEM, need.icon().getHoverName().copy().append("：")
+                        .append(Component.translatable(why != null ? why : "message.amemaru.market.barter_same")));
+            }
+        }
+        long value = barterValue(server, needs);
+        long[] range = barterRange(server, stack, count);
+        if (value < range[0] || value > range[1]) {
+            return tell(player, Result.BARTER_RANGE, KnotTransfer.format(Math.max(0, value)), KnotTransfer.format(range[0]),
+                    KnotTransfer.format(range[1]));
+        }
+        MarketData data = MarketData.get(server);
+        int limit = limit(server, player.getUUID());
+        if (data.countOf(player.getUUID()) >= limit) {
+            return tell(player, Result.LIMIT, limit);
+        }
+        long itemValue = Wallet.saturatedMultiply(reference, count);
+        long fee = freeListingDay(server) ? 0 : Wallet.feeOf(itemValue, ServerConfig.MARKET_LISTING_FEE_PERCENT.get());
+        PlayerData playerData = PlayerDataCapability.get(player).orElse(null);
+        if (playerData == null || !Wallet.pay(player, playerData, fee, "market barter listing fee")) {
+            return tell(player, Result.NOT_ENOUGH, KnotTransfer.format(fee));
+        }
+        ItemStack listed = stack.split(count);
+        inventory.setChanged();
+        player.containerMenu.broadcastChanges();
+        int day = today(server);
+        int days = ServerConfig.MARKET_LISTING_DAYS.get();
+        MarketData.Listing listing = data.add(player.getUUID(), name(player), listed, 0L, day, days > 0 ? day + days : 0,
+                server.overworld().getGameTime(), needs);
+        // 履歴の相手の欄は、交換の出品の印（画面で「（交換）」と出す。求める品は通信の長さに収まらないことがあるので入れない）
+        data.addHistory(player.getUUID(), new MarketData.History(day, MarketData.Kind.LISTED, listed.copy(), 0, fee, BARTER_MARK));
+        AmemaruMod.LOGGER.info("[amemaru][market] {} listed #{} {}x{} for barter {} (value {}, fee {})", name(player), listing.id,
+                BuiltInRegistries.ITEM.getKey(listed.getItem()), listed.getCount(), needsText(needs), value, fee);
+        stallsChanged(server, player.getUUID());
+        send(player, Component.translatable(fee > 0 ? "message.amemaru.market.listed_barter" : "message.amemaru.market.listed_barter_free",
+                listed.getHoverName(), listed.getCount(), needsComponent(needs), KnotTransfer.format(fee)).withStyle(ChatFormatting.GOLD), true);
+        player.level().playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8F, 1.0F);
+        return Result.OK;
+    }
+
+    /** 求める品を、ログと履歴のための短い文字に（「amemaru:moss_iron×5, …」）。 */
+    public static String needsText(List<MarketData.Need> needs) {
+        StringBuilder sb = new StringBuilder();
+        for (MarketData.Need need : needs) {
+            if (!sb.isEmpty()) {
+                sb.append(", ");
+            }
+            sb.append(need.item()).append('×').append(need.count());
+        }
+        return sb.toString();
+    }
+
+    /** 求める品を、チャットの文に（「苔むした鉄 ×5、…」）。 */
+    public static Component needsComponent(List<MarketData.Need> needs) {
+        net.minecraft.network.chat.MutableComponent out = Component.empty();
+        for (int i = 0; i < needs.size(); i++) {
+            if (i > 0) {
+                out.append("、");
+            }
+            out.append(needs.get(i).icon().getHoverName()).append(" ×" + needs.get(i).count());
+        }
+        return out;
+    }
+
     // ---------------------------------------------------------------- 買う
 
     /** 買う。viaStall は露店で直接買うときの区画の番号（0なら取引所）。seenUnitPrice は画面で見ていた1個の値段。 */
@@ -344,6 +715,9 @@ public final class MarketService {
         }
         if (StorageService.receivedRoom(server, player.getUUID()) < 1) {
             return tell(player, Result.NO_ROOM);
+        }
+        if (listing.isBarter()) {
+            return buyBarter(player, data, listing, viaStall);
         }
         long total = listing.total();
         double percent = ServerConfig.MARKET_SALE_FEE_PERCENT.get() * (viaStall > 0 ? ServerConfig.MARKET_STALL_FEE_FACTOR.get() : 1.0);
@@ -387,6 +761,82 @@ public final class MarketService {
         send(player, Component.translatable("message.amemaru.market.bought", listing.item.getHoverName(), listing.item.getCount(),
                 KnotTransfer.format(total)).withStyle(ChatFormatting.GOLD), true);
         player.level().playSound(null, player.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, 0.4F, 1.3F);
+        return Result.OK;
+    }
+
+    /**
+     * 12月5日：品物との交換で買う。持ち物（身に着けている物は除く）に求める品がそろっているかを確かめ、取り、品を受け取り箱へ。
+     * 求める品は、売り手が取引所の「売上と履歴」で受け取る（売り手がオフラインでもよい）。交換の取引は、相場の変動に数えない【補完】。
+     */
+    private static Result buyBarter(ServerPlayer player, MarketData data, MarketData.Listing listing, int viaStall) {
+        MinecraftServer server = player.server;
+        Inventory inventory = player.getInventory();
+        net.minecraft.network.chat.MutableComponent missing = Component.empty();
+        boolean lacking = false;
+        for (MarketData.Need need : listing.barter) {
+            int have = barterCount(inventory, need.itemType());
+            if (have < need.count()) {
+                if (lacking) {
+                    missing.append("、");
+                }
+                missing.append(need.icon().getHoverName()).append(" " + have + "/" + need.count());
+                lacking = true;
+            }
+        }
+        if (lacking) {
+            return tell(player, Result.MISSING, missing);
+        }
+        for (MarketData.Need need : listing.barter) {
+            barterTake(inventory, need.itemType(), need.count());
+        }
+        player.containerMenu.broadcastChanges();
+        data.remove(listing.id);
+        ItemStack item = listing.item.copy();
+        if (!StorageService.deliver(server, player.getUUID(), name(player), item)) {
+            ItemStack rest = item.copy();
+            if (!player.getInventory().add(rest) && !rest.isEmpty()) {
+                player.drop(rest, false);
+            }
+        }
+        data.addOwed(listing.seller, listing.barter);
+        data.markFirstTrade(listing.seller, player.getUUID());
+        int day = today(server);
+        String needs = needsText(listing.barter);
+        data.addHistory(player.getUUID(), new MarketData.History(day, MarketData.Kind.BARTER_BOUGHT, listing.item.copy(), 0, 0,
+                listing.sellerName));
+        data.addHistory(listing.seller, new MarketData.History(day, MarketData.Kind.BARTER_SOLD, listing.item.copy(), 0, 0, name(player)));
+        AmemaruMod.LOGGER.info("[amemaru][market] {} bartered #{} from {} for {}{}", name(player), listing.id, listing.sellerName, needs,
+                viaStall > 0 ? ", stall " + viaStall : "");
+        ServerPlayer seller = server.getPlayerList().getPlayer(listing.seller);
+        if (seller != null) {
+            seller.sendSystemMessage(Component.translatable("message.amemaru.market.sold_barter", listing.item.getHoverName(),
+                    listing.item.getCount(), needsComponent(listing.barter)).withStyle(ChatFormatting.GOLD));
+            seller.level().playSound(null, seller.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.5F, 1.4F);
+        }
+        stallsChanged(server, listing.seller);
+        jp.amemaru.lostconnection.guild.GuildHooks.onMarketTrade(server, player.getUUID(), name(player), listing.seller,
+                listing.sellerName);
+        send(player, Component.translatable("message.amemaru.market.bought_barter", listing.item.getHoverName(), listing.item.getCount(),
+                needsComponent(listing.barter)).withStyle(ChatFormatting.GOLD), true);
+        player.level().playSound(null, player.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, 0.4F, 1.3F);
+        return Result.OK;
+    }
+
+    // ---------------------------------------------------------------- ほしい物（12月5日）
+
+    /** ほしい物に足す・はずす（品のID）。 */
+    public static Result wish(ServerPlayer player, Access access, String itemId) {
+        ResourceLocation id = ResourceLocation.tryParse(itemId);
+        if (id == null || BuiltInRegistries.ITEM.getOptional(id).isEmpty()) {
+            return tell(player, Result.INVALID);
+        }
+        if (!access.exchange() && access.stall() <= 0) {
+            return tell(player, Result.NO_ACCESS);
+        }
+        boolean added = MarketData.get(player.server).toggleWish(player.getUUID(), id.toString());
+        Item item = BuiltInRegistries.ITEM.get(id);
+        ModNetwork.sendTo(player, new MarketResultS2C(Component.translatable(added ? "message.amemaru.market.wished" : "message.amemaru.market.unwished",
+                new ItemStack(item).getHoverName()), true));
         return Result.OK;
     }
 
@@ -434,16 +884,69 @@ public final class MarketService {
         if (playerData == null) {
             return tell(player, Result.INVALID);
         }
+        List<MarketData.Need> owed = data.owed(player.getUUID());
         long amount = data.takeProceeds(player.getUUID());
-        if (amount <= 0) {
+        if (amount <= 0 && owed.isEmpty()) {
             return tell(player, Result.NOTHING);
         }
-        Wallet.receive(player, playerData, amount, "market proceeds");
-        data.addHistory(player.getUUID(), new MarketData.History(today(server), MarketData.Kind.COLLECTED, ItemStack.EMPTY, amount, 0, ""));
-        send(player, Component.translatable("message.amemaru.market.collected", KnotTransfer.format(amount)).withStyle(ChatFormatting.GOLD),
-                true);
+        if (amount > 0) {
+            Wallet.receive(player, playerData, amount, "market proceeds");
+            data.addHistory(player.getUUID(), new MarketData.History(today(server), MarketData.Kind.COLLECTED, ItemStack.EMPTY, amount, 0, ""));
+            send(player, Component.translatable("message.amemaru.market.collected", KnotTransfer.format(amount)).withStyle(ChatFormatting.GOLD),
+                    true);
+        }
+        if (!owed.isEmpty()) {
+            collectItems(player, data, owed);
+        }
         player.level().playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6F, 1.1F);
         return Result.OK;
+    }
+
+    /**
+     * 12月5日：交換で受け取る品を渡す。持ち物に入るだけ入れ、入らない分は倉庫の受け取り箱へ。それもいっぱいなら、残りは
+     * 台帳に残す（次に受け取る）。
+     */
+    private static void collectItems(ServerPlayer player, MarketData data, List<MarketData.Need> owed) {
+        MinecraftServer server = player.server;
+        List<MarketData.Need> rest = new ArrayList<>();
+        net.minecraft.network.chat.MutableComponent got = Component.empty();
+        boolean any = false;
+        for (MarketData.Need need : owed) {
+            Item item = need.itemType();
+            int left = need.count();
+            int max = Math.max(1, new ItemStack(item).getMaxStackSize());
+            while (left > 0) {
+                int n = Math.min(max, left);
+                ItemStack stack = new ItemStack(item, n);
+                player.getInventory().add(stack);
+                if (!stack.isEmpty() && !StorageService.deliver(server, player.getUUID(), name(player), stack.copy())) {
+                    left -= n - stack.getCount();
+                    break;
+                }
+                left -= n;
+            }
+            int given = need.count() - left;
+            if (given > 0) {
+                if (any) {
+                    got.append("、");
+                }
+                got.append(need.icon().getHoverName()).append(" ×" + given);
+                any = true;
+                data.addHistory(player.getUUID(), new MarketData.History(today(server), MarketData.Kind.BARTER_COLLECTED,
+                        new ItemStack(item, Math.min(given, max)), given, 0, ""));
+            }
+            if (left > 0) {
+                rest.add(new MarketData.Need(need.item(), left));
+            }
+        }
+        data.setOwed(player.getUUID(), rest);
+        player.containerMenu.broadcastChanges();
+        if (any) {
+            send(player, Component.translatable("message.amemaru.market.collected_items", got).withStyle(ChatFormatting.GOLD), true);
+        }
+        if (!rest.isEmpty()) {
+            send(player, Component.translatable("message.amemaru.market.collected_rest").withStyle(ChatFormatting.YELLOW), false);
+        }
     }
 
     // ---------------------------------------------------------------- 露店
@@ -665,48 +1168,104 @@ public final class MarketService {
     /** 取引所の一覧の1ページ。ids は名前の検索に合う品（null なら名前で絞らない）。stall は露店の画面（0なら全部）。 */
     public static MarketPageS2C page(MinecraftServer server, UUID viewer, Category category, Sort sort, int page,
                                      @Nullable Set<ResourceLocation> ids, int stall) {
+        return page(server, viewer, Filter.of(category), sort, page, ids, stall, PAGE_SIZE);
+    }
+
+    /**
+     * 12月5日：絞りこみのある一覧の1ページと、分類の木の件数（分類のほかの絞りこみに合う出品の数。{@link #TREE} の順）。
+     * rows は1ページの行の数。
+     */
+    public static MarketPageS2C page(MinecraftServer server, UUID viewer, Filter filter, Sort sort, int page,
+                                     @Nullable Set<ResourceLocation> ids, int stall, int rows) {
         MarketData data = MarketData.get(server);
+        List<String> wishes = data.wishes(viewer);
         UUID stallOwner = null;
         if (stall > 0) {
             MarketData.StallRent rent = data.stall(stall);
             MarketStalls.Stall def = MarketStalls.get(stall);
             if (rent == null || def == null || !stallActive(server, def)) {
-                return new MarketPageS2C(stall, 0, 1, 0, List.of());
+                return new MarketPageS2C(stall, 0, 1, 0, List.of(), new int[TREE.size()], wishes);
             }
             stallOwner = rent.owner;
         }
+        Set<String> wishSet = filter.wishOnly() ? new HashSet<>(wishes) : null;
+        int[] counts = new int[TREE.size()];
         List<MarketData.Listing> list = new ArrayList<>();
         for (MarketData.Listing listing : data.listings()) {
             if (stallOwner != null && !listing.seller.equals(stallOwner)) {
                 continue;
             }
-            if (category != Category.ALL && category(listing.item) != category) {
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(listing.item.getItem());
+            if (ids != null && !ids.contains(id)) {
                 continue;
             }
-            if (ids != null && !ids.contains(BuiltInRegistries.ITEM.getKey(listing.item.getItem()))) {
+            if (wishSet != null && !wishSet.contains(id.toString())) {
+                continue;
+            }
+            if (!filter.matchesOthers(server, listing)) {
+                continue;
+            }
+            Category c = category(listing.item);
+            int s = sub(listing.item);
+            for (int i = 0; i < TREE.size(); i++) {
+                if (TREE.get(i).matches(c, s)) {
+                    counts[i]++;
+                }
+            }
+            if (filter.category() != Category.ALL && (c != filter.category() || filter.sub() >= 0 && s != filter.sub())) {
                 continue;
             }
             list.add(listing);
         }
         Comparator<MarketData.Listing> order = switch (sort) {
-            case CHEAP -> Comparator.<MarketData.Listing>comparingLong(l -> l.unitPrice).thenComparingLong(l -> l.id);
-            case EXPENSIVE -> Comparator.<MarketData.Listing>comparingLong(l -> -l.unitPrice).thenComparingLong(l -> l.id);
+            case CHEAP -> Comparator.<MarketData.Listing>comparingLong(l -> unitValue(server, l)).thenComparingLong(l -> l.id);
+            case EXPENSIVE -> Comparator.<MarketData.Listing>comparingLong(l -> -unitValue(server, l)).thenComparingLong(l -> l.id);
             case NEWEST -> Comparator.<MarketData.Listing>comparingLong(l -> -l.id);
+            case EXPIRING -> Comparator.<MarketData.Listing>comparingInt(l -> l.expiresDay <= 0 ? Integer.MAX_VALUE : l.expiresDay)
+                    .thenComparingLong(l -> l.id);
         };
         list.sort(order);
-        int pages = Math.max(1, (list.size() + PAGE_SIZE - 1) / PAGE_SIZE);
+        int size = Math.max(1, Math.min(rows, 32));
+        int pages = Math.max(1, (list.size() + size - 1) / size);
         int p = Math.max(0, Math.min(page, pages - 1));
-        List<MarketPageS2C.Row> rows = new ArrayList<>();
-        for (int i = p * PAGE_SIZE; i < Math.min(list.size(), (p + 1) * PAGE_SIZE); i++) {
-            rows.add(row(server, data, list.get(i), viewer));
+        List<MarketPageS2C.Row> out = new ArrayList<>();
+        for (int i = p * size; i < Math.min(list.size(), (p + 1) * size); i++) {
+            out.add(row(server, data, list.get(i), viewer));
         }
-        return new MarketPageS2C(stall, p, pages, list.size(), rows);
+        return new MarketPageS2C(stall, p, pages, list.size(), out, counts, wishes);
     }
 
     static MarketPageS2C.Row row(MinecraftServer server, MarketData data, MarketData.Listing listing, UUID viewer) {
         return new MarketPageS2C.Row(listing.id, listing.item.copy(), listing.unitPrice, listing.sellerName,
                 activeStallOf(server, listing.seller), listing.seller.equals(viewer), reference(server, listing.item),
-                recent(data, priceKey(listing.item), 3), listing.expiresDay);
+                recent(data, priceKey(listing.item), 3), listing.expiresDay, listing.barter,
+                listing.isBarter() ? Math.max(0, barterValue(server, listing.barter)) : 0L);
+    }
+
+    /** 12月5日：交換の出品の画面で、求める品の相場（1つずつと合計）と、出せる幅を返す。 */
+    public static jp.amemaru.lostconnection.network.s2c.MarketValueS2C barterInfo(ServerPlayer player, int slot, int count,
+                                                                                  List<MarketData.Need> raw) {
+        MinecraftServer server = player.server;
+        Inventory inventory = player.getInventory();
+        ItemStack stack = slot >= 0 && slot < inventory.items.size() ? inventory.items.get(slot) : ItemStack.EMPTY;
+        long[] refs = new long[raw.size()];
+        String problem = "";
+        for (int i = 0; i < raw.size(); i++) {
+            MarketData.Need need = raw.get(i);
+            String why = need == null ? "message.amemaru.market.barter_bad" : unneedable(need.itemType());
+            refs[i] = why == null ? reference(server, new ItemStack(need.itemType())) : 0L;
+            if (why != null && problem.isEmpty()) {
+                problem = why;
+            }
+            if (why == null && !stack.isEmpty() && need.itemType() == stack.getItem() && problem.isEmpty()) {
+                problem = "message.amemaru.market.barter_same";
+            }
+        }
+        List<MarketData.Need> clean = cleanNeeds(raw);
+        long value = clean == null ? -1 : barterValue(server, clean);
+        long[] range = stack.isEmpty() || untradeable(stack) != null || count < 1 ? new long[]{0, 0}
+                : barterRange(server, stack, Math.min(count, stack.getCount()));
+        return new jp.amemaru.lostconnection.network.s2c.MarketValueS2C(slot, count, refs, value, range[0], range[1], problem);
     }
 
     /** 自分の出品（新しい順）・まだ受け取っていない売上・出品の上限・最近の履歴。 */
@@ -719,13 +1278,15 @@ public final class MarketService {
         }
         List<jp.amemaru.lostconnection.network.s2c.MarketMineS2C.Line> lines = new ArrayList<>();
         for (MarketData.History h : data.history(player)) {
+            String other = h.other().length() > 64 ? h.other().substring(0, 64) : h.other();
             lines.add(new jp.amemaru.lostconnection.network.s2c.MarketMineS2C.Line(h.day(), h.kind().name(), h.item().copy(), h.amount(),
-                    h.fee(), h.other()));
+                    h.fee(), other));
             if (lines.size() >= 30) {
                 break;
             }
         }
-        return new jp.amemaru.lostconnection.network.s2c.MarketMineS2C(rows, data.proceeds(player), limit(server, player), lines);
+        return new jp.amemaru.lostconnection.network.s2c.MarketMineS2C(rows, data.proceeds(player), limit(server, player), lines,
+                data.owed(player));
     }
 
     /** 最近の取引の1個の値段（新しい順に max 件）。 */

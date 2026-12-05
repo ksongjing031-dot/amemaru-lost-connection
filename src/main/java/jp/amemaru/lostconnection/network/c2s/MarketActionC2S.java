@@ -22,10 +22,13 @@ import java.util.function.Supplier;
  *   <li>BUY：id＝出品の番号、price＝見ていた1個の値段、a＝露店の番号（露店で直接買うとき）</li>
  *   <li>PRICE：a＝持ち物の枠。LIST：a＝枠、b＝数、price＝1個の値段、text＝枠の品のID（変わっていないかを確かめる）</li>
  *   <li>CANCEL：id。MINE・COLLECT・STALLS：なし。RENT：a＝区画、text＝店名。EXTEND・RELEASE：なし。RENAME：text＝店名</li>
+ *   <li>12月5日 WISH：text＝品のID（ほしい物に足す・はずす）。絞りこみのある一覧は {@link MarketQueryC2S}、交換の出品は
+ *       {@link MarketBarterC2S}</li>
  * </ul>
  */
 public record MarketActionC2S(Action action, long id, int a, int b, int c, long price, String text, List<ResourceLocation> ids) {
-    public enum Action { QUERY, BUY, PRICE, LIST, CANCEL, MINE, COLLECT, STALLS, RENT, EXTEND, RELEASE, RENAME }
+    /** 順番は通信で使うので、足すときは後ろへ */
+    public enum Action { QUERY, BUY, PRICE, LIST, CANCEL, MINE, COLLECT, STALLS, RENT, EXTEND, RELEASE, RENAME, WISH }
 
     public static MarketActionC2S of(Action action) {
         return new MarketActionC2S(action, 0, 0, 0, 0, 0, "", List.of());
@@ -96,6 +99,7 @@ public record MarketActionC2S(Action action, long id, int a, int b, int c, long 
             case EXTEND -> MarketService.extend(player, access);
             case RELEASE -> MarketService.release(player, access);
             case RENAME -> MarketService.rename(player, access, text);
+            case WISH -> MarketService.wish(player, access, text);
             default -> {
             }
         }

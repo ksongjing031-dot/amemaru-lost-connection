@@ -1,10 +1,14 @@
 package jp.amemaru.lostconnection.economy;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import javax.annotation.Nullable;
@@ -13,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -29,6 +34,7 @@ import java.util.UUID;
  *   <li>相場：品ごとの倍率（相場の変動で動いた分。相場＝{@link MarketPrices} の基準価格×倍率）</li>
  *   <li>履歴：人ごとの最近の出品・売れた・買った・取り消し・受け取り</li>
  *   <li>露店：区画ごとの借りている人・店名・最後の日。寄付で区画が増えたか</li>
+ *   <li>12月5日：品物との交換の出品（求める品と数）・交換で受け取る品（売り手ごと）・ほしい物（人ごとの品のID）</li>
  * </ul>
  */
 public class MarketData extends SavedData {
@@ -37,6 +43,38 @@ public class MarketData extends SavedData {
     public static final int TRADES_PER_ITEM = 60;
     /** 人ごとに残す履歴の数 */
     public static final int HISTORY_PER_PLAYER = 40;
+    /** ほしい物の数の上限（人ごと） */
+    public static final int WISHES_PER_PLAYER = 60;
+
+    /**
+     * 交換で求める品（12月5日のご要望「品物との交換」【補完】）。品のIDと数（出品ぜんぶに対して）。求められるのは、ふつうの品
+     * （素材・消耗品など。抽選や強化のある装備・アクセサリーは求められない）なので、IDと数だけで足りる。
+     */
+    public record Need(ResourceLocation item, int count) {
+        public Item itemType() {
+            Item type = BuiltInRegistries.ITEM.get(item);
+            return type == null ? Items.AIR : type;
+        }
+
+        /** 見せるための品（数は1。数は {@link #count}）。 */
+        public ItemStack icon() {
+            return new ItemStack(itemType());
+        }
+
+        CompoundTag save() {
+            CompoundTag tag = new CompoundTag();
+            tag.putString("item", item.toString());
+            tag.putInt("count", count);
+            return tag;
+        }
+
+        @Nullable
+        static Need load(CompoundTag tag) {
+            ResourceLocation id = ResourceLocation.tryParse(tag.getString("item"));
+            int count = tag.getInt("count");
+            return id == null || count <= 0 ? null : new Need(id, count);
+        }
+    }
 
     /** 出品 */
     public static final class Listing {
@@ -49,8 +87,15 @@ public class MarketData extends SavedData {
         /** この日の朝に下がる（0なら下げない） */
         public int expiresDay;
         public final long listedAt;
+        /** 12月5日：品物との交換の出品なら、求める品（空ならノットで売る出品。そのとき unitPrice は1個の値段、交換なら0） */
+        public final List<Need> barter;
 
         public Listing(long id, UUID seller, String sellerName, ItemStack item, long unitPrice, int listedDay, int expiresDay, long listedAt) {
+            this(id, seller, sellerName, item, unitPrice, listedDay, expiresDay, listedAt, List.of());
+        }
+
+        public Listing(long id, UUID seller, String sellerName, ItemStack item, long unitPrice, int listedDay, int expiresDay, long listedAt,
+                       List<Need> barter) {
             this.id = id;
             this.seller = seller;
             this.sellerName = sellerName;
@@ -59,6 +104,12 @@ public class MarketData extends SavedData {
             this.listedDay = listedDay;
             this.expiresDay = expiresDay;
             this.listedAt = listedAt;
+            this.barter = List.copyOf(barter);
+        }
+
+        /** 品物との交換の出品か。 */
+        public boolean isBarter() {
+            return !barter.isEmpty();
         }
 
         public long total() {
@@ -75,12 +126,27 @@ public class MarketData extends SavedData {
             tag.putInt("listedDay", listedDay);
             tag.putInt("expiresDay", expiresDay);
             tag.putLong("listedAt", listedAt);
+            if (!barter.isEmpty()) {
+                ListTag needs = new ListTag();
+                for (Need need : barter) {
+                    needs.add(need.save());
+                }
+                tag.put("barter", needs);
+            }
             return tag;
         }
 
         static Listing load(CompoundTag tag) {
+            List<Need> barter = new ArrayList<>();
+            ListTag needs = tag.getList("barter", Tag.TAG_COMPOUND);
+            for (int i = 0; i < needs.size(); i++) {
+                Need need = Need.load(needs.getCompound(i));
+                if (need != null) {
+                    barter.add(need);
+                }
+            }
             return new Listing(tag.getLong("id"), tag.getUUID("seller"), tag.getString("sellerName"), ItemStack.of(tag.getCompound("item")),
-                    tag.getLong("unitPrice"), tag.getInt("listedDay"), tag.getInt("expiresDay"), tag.getLong("listedAt"));
+                    tag.getLong("unitPrice"), tag.getInt("listedDay"), tag.getInt("expiresDay"), tag.getLong("listedAt"), barter);
         }
     }
 
@@ -89,7 +155,11 @@ public class MarketData extends SavedData {
     }
 
     /** 履歴の種類 */
-    public enum Kind { LISTED, SOLD, BOUGHT, CANCELLED, EXPIRED, COLLECTED, RENTED }
+    public enum Kind {
+        LISTED, SOLD, BOUGHT, CANCELLED, EXPIRED, COLLECTED, RENTED,
+        // 12月5日：品物との交換（交換で売れた・交換で買った・交換の品を受け取った。受け取りは amount に数）
+        BARTER_SOLD, BARTER_BOUGHT, BARTER_COLLECTED
+    }
 
     /** 履歴の1行（品は数ごと。受け取り・借りたときは空） */
     public record History(int day, Kind kind, ItemStack item, long amount, long fee, String other) {
@@ -146,6 +216,10 @@ public class MarketData extends SavedData {
     private final Map<String, Double> factors = new HashMap<>();
     private final Map<UUID, Deque<History>> history = new HashMap<>();
     private final Map<Integer, StallRent> stalls = new TreeMap<>();
+    /** 12月5日：交換で売れたとき、売り手が受け取る品（売上と同じく、取引所の「売上と履歴」で受け取る） */
+    private final Map<UUID, List<Need>> owed = new HashMap<>();
+    /** 12月5日：ほしい物（人ごとの品のID。取引所の「ほしい物」で、その品の出品だけを見る） */
+    private final Map<UUID, LinkedHashSet<String>> wishes = new HashMap<>();
     /** 寄付で露店の区画が20に増えたか */
     private boolean expanded;
     /** 1件でも取引が成立したか（称号「市場の開拓者」のため） */
@@ -163,7 +237,13 @@ public class MarketData extends SavedData {
     // ---------------------------------------------------------------- 出品
 
     public Listing add(UUID seller, String sellerName, ItemStack item, long unitPrice, int day, int expiresDay, long now) {
-        Listing listing = new Listing(nextId++, seller, sellerName, item.copy(), unitPrice, day, expiresDay, now);
+        return add(seller, sellerName, item, unitPrice, day, expiresDay, now, List.of());
+    }
+
+    /** 出品を足す（barter が空でなければ、品物との交換の出品。そのとき unitPrice は0）。 */
+    public Listing add(UUID seller, String sellerName, ItemStack item, long unitPrice, int day, int expiresDay, long now, List<Need> barter) {
+        Listing listing = new Listing(nextId++, seller, sellerName, item.copy(), barter.isEmpty() ? unitPrice : 0L, day, expiresDay, now,
+                barter);
         listings.put(listing.id, listing);
         setDirty();
         return listing;
@@ -227,6 +307,73 @@ public class MarketData extends SavedData {
             setDirty();
         }
         return amount == null ? 0 : amount;
+    }
+
+    // ---------------------------------------------------------------- 交換で受け取る品（12月5日）
+
+    /** 交換で受け取る品（品ごとにまとめた数）。 */
+    public List<Need> owed(UUID seller) {
+        List<Need> list = owed.get(seller);
+        return list == null ? List.of() : List.copyOf(list);
+    }
+
+    public void addOwed(UUID seller, List<Need> needs) {
+        if (needs.isEmpty()) {
+            return;
+        }
+        List<Need> list = owed.computeIfAbsent(seller, k -> new ArrayList<>());
+        for (Need need : needs) {
+            boolean merged = false;
+            for (int i = 0; i < list.size(); i++) {
+                if (list.get(i).item().equals(need.item())) {
+                    list.set(i, new Need(need.item(), (int) Math.min(Integer.MAX_VALUE, (long) list.get(i).count() + need.count())));
+                    merged = true;
+                    break;
+                }
+            }
+            if (!merged) {
+                list.add(need);
+            }
+        }
+        setDirty();
+    }
+
+    /** 受け取る品を置きかえる（受け取れなかった残り。空なら消す）。 */
+    public void setOwed(UUID seller, List<Need> rest) {
+        if (rest.isEmpty()) {
+            owed.remove(seller);
+        } else {
+            owed.put(seller, new ArrayList<>(rest));
+        }
+        setDirty();
+    }
+
+    // ---------------------------------------------------------------- ほしい物（12月5日）
+
+    /** ほしい物（足した順の品のID）。 */
+    public List<String> wishes(UUID player) {
+        LinkedHashSet<String> set = wishes.get(player);
+        return set == null ? List.of() : List.copyOf(set);
+    }
+
+    /** ほしい物に足す・はずす。足したら true。上限を超えるときは、いちばん古いものをはずす。 */
+    public boolean toggleWish(UUID player, String itemId) {
+        LinkedHashSet<String> set = wishes.computeIfAbsent(player, k -> new LinkedHashSet<>());
+        boolean added;
+        if (set.remove(itemId)) {
+            added = false;
+        } else {
+            set.add(itemId);
+            while (set.size() > WISHES_PER_PLAYER) {
+                set.remove(set.iterator().next());
+            }
+            added = true;
+        }
+        if (set.isEmpty()) {
+            wishes.remove(player);
+        }
+        setDirty();
+        return added;
     }
 
     /** まだ受け取られていない売上の合計（世界にあるノットの一部）。 */
@@ -418,6 +565,41 @@ public class MarketData extends SavedData {
             rent.visitors = s.getInt("visitors");
             data.stalls.put(s.getInt("num"), rent);
         }
+        CompoundTag owedTag = tag.getCompound("owed");
+        for (String key : owedTag.getAllKeys()) {
+            try {
+                UUID owner = UUID.fromString(key);
+                ListTag entries = owedTag.getList(key, Tag.TAG_COMPOUND);
+                List<Need> needs = new ArrayList<>();
+                for (int i = 0; i < entries.size(); i++) {
+                    Need need = Need.load(entries.getCompound(i));
+                    if (need != null) {
+                        needs.add(need);
+                    }
+                }
+                if (!needs.isEmpty()) {
+                    data.owed.put(owner, needs);
+                }
+            } catch (IllegalArgumentException ignored) {
+                // 読めない人の番号は飛ばす
+            }
+        }
+        CompoundTag wishTag = tag.getCompound("wishes");
+        for (String key : wishTag.getAllKeys()) {
+            try {
+                UUID owner = UUID.fromString(key);
+                ListTag entries = wishTag.getList(key, Tag.TAG_STRING);
+                LinkedHashSet<String> set = new LinkedHashSet<>();
+                for (int i = 0; i < entries.size(); i++) {
+                    set.add(entries.getString(i));
+                }
+                if (!set.isEmpty()) {
+                    data.wishes.put(owner, set);
+                }
+            } catch (IllegalArgumentException ignored) {
+                // 読めない人の番号は飛ばす
+            }
+        }
         data.expanded = tag.getBoolean("expanded");
         data.firstTradeDone = tag.getBoolean("firstTradeDone");
         if (tag.hasUUID("firstSeller")) {
@@ -483,6 +665,24 @@ public class MarketData extends SavedData {
             stallsTag.add(s);
         }
         tag.put("stalls", stallsTag);
+        CompoundTag owedTag = new CompoundTag();
+        for (Map.Entry<UUID, List<Need>> entry : owed.entrySet()) {
+            ListTag entries = new ListTag();
+            for (Need need : entry.getValue()) {
+                entries.add(need.save());
+            }
+            owedTag.put(entry.getKey().toString(), entries);
+        }
+        tag.put("owed", owedTag);
+        CompoundTag wishTag = new CompoundTag();
+        for (Map.Entry<UUID, LinkedHashSet<String>> entry : wishes.entrySet()) {
+            ListTag entries = new ListTag();
+            for (String id : entry.getValue()) {
+                entries.add(net.minecraft.nbt.StringTag.valueOf(id));
+            }
+            wishTag.put(entry.getKey().toString(), entries);
+        }
+        tag.put("wishes", wishTag);
         tag.putBoolean("expanded", expanded);
         tag.putBoolean("firstTradeDone", firstTradeDone);
         if (firstSeller != null) {
