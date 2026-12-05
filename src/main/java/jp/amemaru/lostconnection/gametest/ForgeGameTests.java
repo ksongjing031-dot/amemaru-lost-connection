@@ -297,6 +297,27 @@ public final class ForgeGameTests {
         });
     }
 
+    /**
+     * 12月5日：ボスが第2段階でタンクを空にしたあと、その前に瓶を汲んでいたタンクが、ひとりでに満ちない（冷却の弁で満たすまで空）。
+     * 前は、汲んだときの「20秒で1つ満ちる」の予約が残っていて、弁を使わなくても満ちていった。
+     */
+    @GameTest(template = EMPTY)
+    public static void drainedTankDoesNotRefillByItself(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        net.minecraft.core.BlockPos rel = new net.minecraft.core.BlockPos(1, 1, 1);
+        helper.setBlock(rel, ModBlocks.COOLANT_TANK.get().defaultBlockState().setValue(ForgeBlocks.CHARGES, 3));
+        net.minecraft.core.BlockPos pos = helper.absolutePos(rel);
+        FakePlayer player = fake(helper, "tank_drain");
+        check(helper, ForgeBlocks.CoolantTank.draw(level, pos, level.getBlockState(pos), player)
+                && ForgeBlocks.CoolantTank.refillPending(level, pos), "瓶を汲んでも、満ちる予約が入りません");
+        ForgeBlocks.CoolantTank.setCharges(level, pos, 0);
+        check(helper, level.getBlockState(pos).getValue(ForgeBlocks.CHARGES) == 0
+                && !ForgeBlocks.CoolantTank.refillPending(level, pos), "ボスが空にしたタンクに、ひとりでに満ちる予約が残っています");
+        ForgeBlocks.CoolantTank.setCharges(level, pos, 3);
+        check(helper, level.getBlockState(pos).getValue(ForgeBlocks.CHARGES) == 3, "弁で満たしても、タンクが満ちません");
+        helper.succeed();
+    }
+
     /** 物語・会話・クエスト・記録・素材・エミルの残響・曲。 */
     @GameTest(template = EMPTY)
     public static void floor12StoryAndItems(GameTestHelper helper) {
