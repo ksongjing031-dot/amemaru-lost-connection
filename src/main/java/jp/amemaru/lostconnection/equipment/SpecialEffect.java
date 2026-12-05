@@ -75,6 +75,22 @@ import java.util.Locale;
  *       時間）+{@code percent}%（戦っている人の中で、いちばん大きい値。いくつあっても 100% まで。16階の名のある魔物のレアのお守り
  *       「天翼長の誓い羽」【補完】。12月6日。働きは {@code enemy.boss.HeavenWing#pactTicks}・{@code enemy.sky.WingSoldier#die}・
  *       {@link GearEffects#pactWindow}）</li>
+ *   <li>{@code quick_revive}：倒れた（ダウンした）仲間を起こすのにかかる時間 −{@code percent}%（しゃがんで起こすとき。いくつあっても
+ *       60% まで）。{@code threshold} が 0 より大きければ、自分が起こした仲間（しゃがんで起こす・スキルの呼び戻し）は、最大HPの
+ *       +{@code threshold}% 多く戻って起き上がる（いくつあっても 50% まで）。16階の祈願の★5「風見の鈴杖」【補完】。天門の双翼の
+ *       「対の契り」（墜ちた片方を、もう片方が呼び戻す）を、仲間どうしに写した。12月6日。働きは
+ *       {@code player.DownHandler#reviveTicks}・{@code player.DownHandler#revive}・{@code job.HealService#revive}・
+ *       {@link GearEffects#quickRevive}・{@link GearEffects#reviveBonus}）</li>
+ *   <li>{@code heal_haste}：スキルで味方（自分も）を回復すると、その味方の移動の速さ +{@code percent}%（4秒。いちばん大きいもの。
+ *       30% まで。もっと強い足の速さの強化がかかっていれば、そちらのまま）。16階の祈願の★5「風見の鈴杖」【補完】。0-A 16階の
+ *       「仲間を先へ送る」から。12月6日。働きは {@code job.HealService#healBySkill}・{@link GearEffects#healHaste}）</li>
+ *   <li>{@code pair_guard}：まわり {@code threshold} ブロックに味方（ほかのプレイヤー）がいるとき、受けるダメージ −{@code percent}%
+ *       （いくつあっても1つ分。いちばん大きいもの。15階の「孤の守り」{@code lone_guard} の逆）。16階の祈願の★4「比翼の指輪」【補完】。
+ *       天門の双翼の「片翼では、門は守れない」から。12月6日。働きは {@link GearEffects#incomingMultiplier}・
+ *       {@link GearEffects#pairGuard}）</li>
+ *   <li>{@code fall_guard}：落ちたときのダメージ −{@code percent}%（いくつあっても 100% まで）。16階の祈願の★4「綿雲のお守り」
+ *       【補完】。16階のボスのレア「双翼の外套」の「ゆっくり落ちる」の半分の働き（ゆっくりにはならない）。6階の寒さ・12階の熱の
+ *       ように、16階の落ちる高さに抗う。12月6日。働きは {@code combat.CombatService#onPlayerDamaged}・{@link GearEffects#fallGuard}）</li>
  *   <li>{@code bond_keep}：15階のボス「断絶の執行者」の全断絶のあとに結び直してできた絆（臨時の強化）が続く時間 +{@code percent}%
  *       （いくつあっても 100% まで。15階の名のある魔物のレアのお守り「白鋏の糸留め」【補完】。12月1日。働きは
  *       {@code enemy.boss.Executor#onRetied}・{@link GearEffects#bondKeep}）</li>
@@ -127,7 +143,15 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         // 12月6日：落ちるとき、ゆっくり落ちる（しゃがむと、ふつうに落ちる。16階のボスのレア「双翼の外套」）
         SLOW_FALL("slow_fall"),
         // 12月6日：対の契りの時間 +%（16階のレアのお守り「天翼長の誓い羽」）
-        PACT_WINDOW("pact_window");
+        PACT_WINDOW("pact_window"),
+        // 12月6日：倒れた仲間を起こす時間 −%・起こした仲間の HP +threshold%（16階の祈願の★5「風見の鈴杖」）
+        QUICK_REVIVE("quick_revive"),
+        // 12月6日：スキルで回復した味方の足 +%（4秒。16階の祈願の★5「風見の鈴杖」）
+        HEAL_HASTE("heal_haste"),
+        // 12月6日：まわり threshold ブロックに味方がいるとき、受けるダメージ −%（16階の祈願の★4「比翼の指輪」）
+        PAIR_GUARD("pair_guard"),
+        // 12月6日：落ちたときのダメージ −%（16階の祈願の★4「綿雲のお守り」）
+        FALL_GUARD("fall_guard");
 
         private final String id;
 
@@ -148,7 +172,8 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
             throw new DefinitionException("特殊効果の種類「" + id + "」はありません（extra_damage・execute・heal_on_hit・"
                     + "damage_reduction・regen・move_speed・heal_ward・ally_power・party_ward・cold_resist・double_hit・lost_resist・"
                     + "warning_ear・oath_guard・kindred_power・armor_pierce・heat_resist・link_finisher・forge_rhythm・record_sight・key_carry・"
-                    + "twin_resonance・shared_aim・seal_hold・lost_bane・quick_retie・retie_edge・lone_guard・bond_keep・slow_fall・pact_window のどれかに"
+                    + "twin_resonance・shared_aim・seal_hold・lost_bane・quick_retie・retie_edge・lone_guard・bond_keep・slow_fall・pact_window・"
+                    + "quick_revive・heal_haste・pair_guard・fall_guard のどれかに"
                     + "してください）");
         }
     }
@@ -210,6 +235,9 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         if (type == Type.LONE_GUARD && threshold <= 0) {
             throw new DefinitionException(where + "：lone_guard には「threshold」（味方を数える距離）が要ります");
         }
+        if (type == Type.PAIR_GUARD && threshold <= 0) {
+            throw new DefinitionException(where + "：pair_guard には「threshold」（味方を数える距離）が要ります");
+        }
         return new SpecialEffect(type, chance, percent, threshold, source);
     }
 
@@ -221,8 +249,13 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         }
         if (type == Type.EXECUTE || type == Type.ALLY_POWER || type == Type.PARTY_WARD || type == Type.OATH_GUARD
                 || type == Type.KINDRED_POWER || type == Type.RECORD_SIGHT || type == Type.TWIN_RESONANCE || type == Type.SHARED_AIM
-                || type == Type.RETIE_EDGE || type == Type.LONE_GUARD) {
+                || type == Type.RETIE_EDGE || type == Type.LONE_GUARD || type == Type.PAIR_GUARD) {
             return Component.translatable(key, number(threshold), number(percent));
+        }
+        if (type == Type.QUICK_REVIVE) {
+            // 12月6日：起こす時間（percent）と、起こした仲間の HP（threshold。0 なら書かない）
+            return threshold > 0 ? Component.translatable(key, number(percent), number(threshold))
+                    : Component.translatable(key + ".time", number(percent));
         }
         return Component.translatable(key, number(percent));
     }

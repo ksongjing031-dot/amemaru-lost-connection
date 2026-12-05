@@ -1,0 +1,13 @@
+{
+  "_comment": "綿雲のお守り（16階の祈願の★4。ガチャ限のアクセサリー。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "charm",
+  "generation": 4,
+  "floor": 16,
+  "rarity": "legendary",
+  "effects": [
+    {
+      "type": "fall_guard",
+      "percent": 50
+    }
+  ]
+}

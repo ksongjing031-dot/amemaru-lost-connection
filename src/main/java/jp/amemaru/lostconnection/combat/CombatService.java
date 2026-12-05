@@ -511,6 +511,10 @@ public final class CombatService {
         } else {
             // 落下・溺れ・溶岩などは、最大HPに対する割合のまま（Phase 1）
             damage = event.getAmount() / vanillaMax * maxHp;
+            // 12月6日：落ちたときのダメージ −%（16階の祈願の★4「綿雲のお守り」）
+            if (source.is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
+                damage *= Math.max(0.0, 1.0 - GearEffects.fallGuard(player) / 100.0);
+            }
         }
         damage = absorbBarrier(player, data, damage, now);
         if (data.getBuffs().unyielding(now) || DEBUG_GUARD.contains(player.getUUID())) {

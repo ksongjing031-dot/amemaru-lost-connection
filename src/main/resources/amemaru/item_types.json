@@ -722,6 +722,11 @@
       "id": "skyglow_gauntlets",
       "kind": "fist",
       "model": "geckolib"
+    },
+    {
+      "id": "weathervane_bell",
+      "kind": "bell_staff",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -2418,6 +2423,14 @@
     {
       "id": "anchor_chain_charm",
       "slot": "charm"
+    },
+    {
+      "id": "paired_wing_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "cotton_cloud_charm",
+      "slot": "charm"
     }
   ],
   "materials": [
@@ -2954,6 +2967,10 @@
     {
       "id": "guild_key",
       "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_sky",
+      "rarity": "epic"
     }
   ],
   "fruits": [

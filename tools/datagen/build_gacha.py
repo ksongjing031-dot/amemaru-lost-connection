@@ -64,6 +64,11 @@ BANNERS = [
     # 見分けがつく、ただひとつの白）。祈願札は、執行者の白い体に走る黒い切れ目のふちと、結ばれた二つの輪の紋（make_gacha_art.py）
     (15, "nexus", "中枢の祈願", "#E8EEF8", "wish_tag_nexus", "中枢の祈願札", "断絶の執行者の記憶が、黒い切れ目のふちの札になったもの",
      "断絶の執行者"),
+    # 12月6日：16階（第4章のはじめ。階 → 装備 → アクセサリーのあとで足す祈願）。色は光の橋の淡い金白（ボスの体力の帯は黄。
+    # 4階の神殿の金〈#F2C94C〉より淡く、15階の中枢の白より温かい）。祈願札は、白と灰の羽のふち（アルエとルエの翼）と、
+    # 天門のアーチの紋（make_gacha_art.py）
+    (16, "sky", "天空の祈願", "#F5E3A3", "wish_tag_sky", "天空の祈願札", "天門の双翼の記憶が、白と灰の羽のふちの札になったもの",
+     "天門の双翼アルエとルエ"),
 ]
 
 # ★5：ガチャ限のユニーク武器
@@ -160,10 +165,24 @@ UNIQUES = [
      [{"type": "kindred_power", "threshold": 10, "percent": 4}, {"type": "lost_bane", "percent": 15}],
      "主観測機のレンズの奥で、順にまたたいていた七つの光を、握りのまわりに宿した弓。弦は、結び直した白い糸。放った矢は、星と星を"
      "結ぶように、光の糸を引く。……結び手の弓は、断つためではなく、結ぶために鳴る。"),
+    # 12月6日【補完】：16階はヒーラー（3巡目は、いちばん長く出ていない職業から。13階のウィザード・14階のナイト・15階のアーチャーの
+    # あとは、10階から出ていないヒーラー。16階のボスのレアは、双翼の外套〈どの職業にも〉）。風見の島の白い柱の上で、千年、風の向きを
+    # 指してきた金の風見を、鈴杖の頭に移したもの。0-A 16階の「誰かが残って橋を支え、仲間を先へ送る」と、天門の双翼の「対の契り」
+    # （墜ちた片方を、もう片方が呼び戻す）にちなんで、倒れた仲間を早く・多くのHPで起こし（quick_revive。新しい特殊効果）、回復した
+    # 仲間の背を、追い風で押す（heal_haste。新しい特殊効果「送り風」）。4階の聖歌の大鈴・10階の忘れじの鈴杖（どちらも heal_ward）とは
+    # 別の働きに。形は、天輝の鍵鈴杖（鍵の形）・天輝の橋剣（浮き板と台）・双翼の外套（白と灰の翼）と重ならないよう、まわる金の風見と、
+    # 矢じりの先に下がる鈴・白い柱にした（tools/artgen/make_gacha_weathervane.py）。数は、ほかの階と同じく「その階の工房の品
+    # （天輝の鍵鈴杖・魔力70・MP176・回復力15）の約1.06倍」
+    (16, "weathervane_bell", "風見の鈴杖", "bell_staff", "healer", 70, {"magic": 74, "mp": 187, "heal_power": 16}, 1080,
+     [{"type": "quick_revive", "percent": 40, "threshold": 20}, {"type": "heal_haste", "percent": 15}],
+     "風見の島の白い柱の上で、千年、風の向きを指してきた金の風見を、鈴杖の頭に移したもの。白い旗の尾が風をとらえ、矢じりの先で"
+     "鈴が鳴る。鈴の音は、倒れた仲間を呼び戻す風になり、癒した仲間の背を押す追い風になる。……風見は、だれかを先へ送るために、"
+     "ここに残る。"),
 ]
 KIND_TO_ITEM = {"gauntlets": "fist"}   # item_types.json の kind（籠手は fist）
 # GeckoLib で描くユニーク武器（12月1日：11階から。item_types.json に "model": "geckolib" を書く）
-GEO_UNIQUES = {"core_fire_daggers", "twin_forge_fists", "index_ring_tome", "concentric_greatsword", "star_tie_bow"}
+GEO_UNIQUES = {"core_fire_daggers", "twin_forge_fists", "index_ring_tome", "concentric_greatsword", "star_tie_bow",
+               "weathervane_bell"}
 
 # ★4：ガチャ限のアクセサリー（指輪とお守り。体には出さない）
 # (階, ID, 名前, 枠, 特殊効果, 説明)
@@ -240,12 +259,22 @@ ACCESSORIES = [
      "結び直した白い糸を、ひと巻きだけ指に結んだ指輪。結び目は、ほどけてもすぐに、もとの形を思い出す。"),
     (15, "lone_star_charm", "ひとつ星のお守り", "charm", {"type": "lone_guard", "threshold": 6, "percent": 5},
      "観測所の星空の窓に、ひとつだけ離れて光っていた星を写したお守り。ひとりのときほど、強く光る気がする。"),
+    # 12月6日【補完】：16階。天門の双翼の「片翼では、門は守れない」（そばに仲間がいるときの守り。15階の「ひとつ星のお守り」の逆）と、
+    # ボスのレア「双翼の外套」の「ゆっくり落ちる」の半分の働き（落ちたときのダメージが半分。6階の寒さ・12階の熱のように、16階の
+    # 落ちる高さに抗う）
+    (16, "paired_wing_ring", "比翼の指輪", "ring", {"type": "pair_guard", "threshold": 6, "percent": 5},
+     "白い羽根と灰の羽根を一枚ずつ並べ、根もとを金の糸で結んだ指輪。片方の翼だけでは飛べない一対の鳥のように、そばに仲間がいる"
+     "ときほど、強く守る。"),
+    (16, "cotton_cloud_charm", "綿雲のお守り", "charm", {"type": "fall_guard", "percent": 50},
+     "雲海の上の、ひとつまみの綿雲を、白金の細い輪に閉じこめたお守り。落ちる人の下に、ふわりと集まってくる。"),
 ]
 
 # ★4の結晶果（階ごとに2つ）と、★3（その階の素材・結晶の欠片・薬）
 FRUITS = {1: ("crimson", "jade"), 2: ("azure", "jade"), 3: ("amber", "azure"), 4: ("white", "azure"), 5: ("gold", "violet"),
           6: ("crimson", "white"), 7: ("violet", "gold"), 8: ("azure", "amber"), 9: ("gold", "white"), 10: ("violet", "jade"),
-          11: ("crimson", "amber"), 12: ("gold", "azure"), 13: ("azure", "violet"), 14: ("azure", "white"), 15: ("white", "gold")}
+          11: ("crimson", "amber"), 12: ("gold", "azure"), 13: ("azure", "violet"), 14: ("azure", "white"), 15: ("white", "gold"),
+          # 12月6日：白は雲海の白、琥珀は光の橋の淡い金（まだ使っていない組）
+          16: ("white", "amber")}
 MATERIALS = {
     1: ["ancient_stone", "moss_iron", "tsunomofu_fluff", "bee_stinger", "chipped_fang"],
     2: ["old_bark", "glowcap", "wisp_wick", "shade_tail", "moss_iron"],
@@ -262,6 +291,7 @@ MATERIALS = {
     13: ["research_paper", "warden_plate", "chimera_hide", "ghost_ink"],
     14: ["subject_tag", "bulkhead_plate", "sync_thread", "alarm_lens"],
     15: ["severed_thread", "sentry_prism", "observer_lens", "circuit_stone"],
+    16: ["silver_feather", "cloud_pearl", "gale_core", "light_thread", "skyglow_stone"],
 }
 
 
@@ -313,6 +343,11 @@ def effect_text(effect):
     if kind == "lone_guard":
         return "まわり%sブロックに味方がいないとき、受けるダメージ −%s%%（同じ効果は重ならず、いちばん大きいものが効く）" % (
             fmt(effect["threshold"]), p)
+    if kind == "pair_guard":
+        return "まわり%sブロックに味方がいるとき、受けるダメージ −%s%%（同じ効果は重ならず、いちばん大きいものが効く）" % (
+            fmt(effect["threshold"]), p)
+    if kind == "fall_guard":
+        return "落ちたときのダメージ −%s%%" % p
     raise ValueError(kind)
 
 
@@ -445,6 +480,13 @@ def main():
         lang["item.amemaru." + aid + ".effect"] = effect_text(effect)
         write_json(os.path.join(ASSETS, "models", "item", aid + ".json"),
                    {"parent": "minecraft:item/generated", "textures": {"layer0": "amemaru:item/" + aid}})
+
+    # 12月6日：16階の祈願で足した特殊効果の説明文（装備の説明の1行。equipment/SpecialEffect#describe）
+    lang["effect.amemaru.quick_revive"] = "倒れた仲間を起こすのにかかる時間 −%s%%・起こした仲間は、最大HPの %s%% 多く戻って起き上がる"
+    lang["effect.amemaru.quick_revive.time"] = "倒れた仲間を起こすのにかかる時間 −%s%%"
+    lang["effect.amemaru.heal_haste"] = "スキルで味方を回復すると、その味方の移動の速さ +%s%%（4秒）"
+    lang["effect.amemaru.pair_guard"] = "まわり%sブロックに味方がいるとき、受けるダメージ −%s%%"
+    lang["effect.amemaru.fall_guard"] = "落ちたときのダメージ −%s%%"
 
     write_json(manifest_path, manifest)
     write_json(os.path.join(DATA, "amemaru", "gacha", "default.json"), banner_json())
