@@ -124,6 +124,41 @@ public final class TempleGameTests {
         helper.succeed();
     }
 
+    // ---------------------------------------------------------------- 音の順番の1音目（12月5日の直し）
+
+    /**
+     * 12月5日のご指示「4層の音の順番が一音目だけ視認できません」：鈴の石の右クリックは tick と tick の間に届くので、鳴らし始めてから
+     * 最初の見回りまでに 1 tick 進んでいる。それでも1音目から順に、1 tick に1つずつ鳴る（前は1音目が鳴らず・光らなかった）。
+     */
+    @GameTest(template = EMPTY, batch = "temple_first_note")
+    public static void songPlaysTheFirstNoteAfterAClick(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        FloorDef def = FloorDefs.byNumber(4);
+        ServerLevel tower = FloorDefs.towerLevel(server);
+        check(helper, def != null && tower != null && !def.features().songs().isEmpty(), "4階の音の順番がありません");
+        FloorFeatures.Song song = def.features().songs().get(0);
+        FakePlayer player = fake(helper, "song_first");
+        TempleService.forgetSong(tower, def, song);
+        try {
+            TempleService.ringChime(player, 4, song.id(), def.world(song.chime()));
+            long start = TempleService.songStartedAt(4, song.id());
+            check(helper, start >= 0 && TempleService.songPlayed(4, song.id()) == 0, "鈴の石を鳴らしても、歌が始まりません");
+            TempleService.tickSongsAt(tower, start + 1);
+            check(helper, TempleService.songPlayed(4, song.id()) == 1,
+                    "右クリックの 1 tick あとの見回りで、1音目が鳴りません（鳴った数：" + TempleService.songPlayed(4, song.id()) + "）");
+            TempleService.tickSongsAt(tower, start + 2);
+            check(helper, TempleService.songPlayed(4, song.id()) == 1, "1音目のすぐあとに、2音目まで鳴りました");
+            TempleService.tickSongsAt(tower, start + TempleService.NOTE_TICKS + 1);
+            check(helper, TempleService.songPlayed(4, song.id()) == 2, "2音目が、1音目の " + TempleService.NOTE_TICKS + " tick あとに鳴りません");
+            // 見回りが遅れても、音をとばさず1つずつ鳴らす
+            TempleService.tickSongsAt(tower, start + 10L * TempleService.NOTE_TICKS);
+            check(helper, TempleService.songPlayed(4, song.id()) == 3, "見回りが遅れたとき、音をとばしました");
+        } finally {
+            TempleService.forgetSong(tower, def, song);
+        }
+        helper.succeed();
+    }
+
     // ---------------------------------------------------------------- 音の床（11月24日の直し）
 
     /**
