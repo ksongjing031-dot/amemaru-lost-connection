@@ -1,0 +1,147 @@
+{
+  "_comment": "天門の双翼の、灰の翼ルエ（16階のボスの相方。図鑑には出さない〈図鑑はアルエの項に、2体をまとめて載せる〉。落とし物・経験値はない〈アルエが倒れたときに、まとめて〉）。技と数値はアルエと同じ（heaven_wing）。風の弓を持って現れる。数値は【補完】",
+  "name": "天門の双翼ルエ",
+  "model": "amemaru:heaven_wing",
+  "floor": 16,
+  "level": 71,
+  "description": "天門を守る一対の翼の騎士の、灰の翼。灰銀の鎧と、風の弓。",
+  "stats": {
+    "hp": 130000,
+    "attack": 384,
+    "defense": 38,
+    "move_speed": 0.14,
+    "follow_range": 64,
+    "aggro_range": 48
+  },
+  "exp": 0,
+  "skills": {
+    "pact": {
+      "power": 2.6,
+      "windup": 0.0,
+      "cooldown": 0.0,
+      "range": 9.0,
+      "seconds": 10.0,
+      "solo": 2.0,
+      "revive_hp": 0.4,
+      "solo_hp": 0.6,
+      "break": 0.06,
+      "extend": 5.0
+    },
+    "thrust": {
+      "power": 1.1,
+      "windup": 0.7,
+      "anim_windup": 0.6,
+      "cooldown": 3.0,
+      "range": 5.0,
+      "angle": 50
+    },
+    "sweep": {
+      "power": 1.5,
+      "windup": 1.4,
+      "anim_windup": 1.2,
+      "cooldown": 10.0,
+      "range": 6.0,
+      "angle": 170,
+      "first": 5.0
+    },
+    "lance": {
+      "power": 1.7,
+      "windup": 1.6,
+      "anim_windup": 1.4,
+      "cooldown": 16.0,
+      "range": 22.0,
+      "radius": 4.5,
+      "first": 10.0
+    },
+    "arrow": {
+      "power": 1.0,
+      "windup": 0.9,
+      "anim_windup": 0.8,
+      "cooldown": 3.2,
+      "range": 28.0,
+      "width": 1.6
+    },
+    "rain": {
+      "power": 1.2,
+      "windup": 1.6,
+      "anim_windup": 1.4,
+      "cooldown": 14.0,
+      "range": 30.0,
+      "radius": 3.0,
+      "stack": 0.6,
+      "first": 8.0
+    },
+    "gale": {
+      "power": 0.9,
+      "windup": 1.4,
+      "anim_windup": 1.2,
+      "cooldown": 18.0,
+      "range": 30.0,
+      "width": 6.0,
+      "push": 1.4,
+      "crouch": 0.3,
+      "first": 12.0
+    },
+    "feather": {
+      "power": 0.6,
+      "windup": 1.0,
+      "cooldown": 20.0,
+      "range": 24.0,
+      "radius": 1.8,
+      "seconds": 6.0,
+      "solo": 0.5,
+      "first": 14.0
+    },
+    "guard": {
+      "power": 0.0,
+      "windup": 0.0,
+      "cooldown": 25.0,
+      "range": 0.0,
+      "gap": 0.25,
+      "seconds": 8.0,
+      "taken": 0.5
+    },
+    "pincer": {
+      "power": 1.6,
+      "windup": 2.5,
+      "cooldown": 34.0,
+      "range": 15.0,
+      "width": 3.0,
+      "center": 2.5,
+      "hold": 0.6,
+      "stun": 6.0,
+      "taken": 1.5,
+      "first": 12.0
+    },
+    "swap": {
+      "power": 0.0,
+      "windup": 0.0,
+      "cooldown": 40.0,
+      "range": 0.0,
+      "first": 6.0
+    },
+    "skywind": {
+      "power": 0.0,
+      "windup": 2.0,
+      "cooldown": 14.0,
+      "range": 0.0,
+      "push": 1.1,
+      "crouch": 0.2,
+      "first": 3.0
+    },
+    "dance": {
+      "power": 0.6,
+      "windup": 1.2,
+      "cooldown": 22.0,
+      "range": 14.0,
+      "width": 2.4,
+      "seconds": 4.0,
+      "turn": 6.0,
+      "first": 4.0
+    }
+  },
+  "behavior": {
+    "hp_bars": 3
+  },
+  "bestiary": false
+}

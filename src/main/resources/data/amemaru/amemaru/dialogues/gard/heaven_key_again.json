@@ -1,0 +1,46 @@
+{
+  "_comment": "ギルドの鍵をもらったあと、天門が開くまで（なくした人へ、もう一度渡す）。台詞は【補完】",
+  "npc": "amemaru:gard",
+  "priority": 44,
+  "conditions": {
+    "opening": 2,
+    "day_min": 16,
+    "flags_all": [
+      "amemaru:story/guild_key_given"
+    ],
+    "flags_none": [
+      "amemaru:ch4/heaven_gate"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "stern",
+      "text": "天門は、まだ開かないか。……鍵は、ちゃんと持っているな",
+      "choices": [
+        {
+          "text": "持っている",
+          "next": "s2"
+        },
+        {
+          "text": "なくしてしまった",
+          "actions": [
+            {
+              "type": "amemaru:give_item",
+              "item": "amemaru:guild_key",
+              "count": 1
+            }
+          ],
+          "next": "s3"
+        }
+      ]
+    },
+    "s2": {
+      "text": "ならいい。四つの灯をそろえてから、鍵穴へ。……生きて戻れ"
+    },
+    "s3": {
+      "expression": "stern",
+      "text": "……写しを作ってある。古い鍵は、写しても形は同じだ。今度は、なくすな"
+    }
+  }
+}

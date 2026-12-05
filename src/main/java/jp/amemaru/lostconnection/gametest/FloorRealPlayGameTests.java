@@ -175,6 +175,12 @@ public final class FloorRealPlayGameTests {
         run(helper, 15);
     }
 
+    // 12月6日：16階「天空の回廊」（光の橋：灯の橋の台に立つと橋が架かり、天門の灯がともる。灯がそろうと、ギルドの鍵で天門の場面）
+    @GameTest(template = EMPTY, batch = "floor_real_16", timeoutTicks = REAL_TICKS_LARGE)
+    public static void floor16RealPlay(GameTestHelper helper) {
+        run(helper, 16);
+    }
+
     /**
      * 11階から先の広い階を通しで遊ぶテストの時間（tick）。12月1日：14階が 6000 tick で時間切れ（防衛のできごとを始めたところで
      * 「Waiting」）になったので、11階から先は倍にした（時間内に終われば、長くはかからない）。
@@ -248,6 +254,8 @@ public final class FloorRealPlayGameTests {
                         jp.amemaru.lostconnection.tower.lab.BulkheadService.reconcile(tower, def);
                     } else if (floor == 15) {
                         jp.amemaru.lostconnection.tower.nexus.NexusService.reconcile(tower, def);
+                    } else if (floor == 16) {
+                        jp.amemaru.lostconnection.tower.sky.SkyService.reconcile(tower, def);
                     }
                     List<String> problems = structure(tower, def);
                     check(helper, problems.isEmpty(), floor + "階の仕掛けのブロックがおかしい（" + problems.size() + "）："
@@ -293,6 +301,7 @@ public final class FloorRealPlayGameTests {
             case 13 -> archive(helper, seq, tower, def, player);
             case 14 -> lab(helper, seq, tower, def, player);
             case 15 -> nexus(helper, seq, tower, def, player);
+            case 16 -> sky(helper, seq, tower, def, player);
             default -> {
             }
         }
@@ -622,6 +631,36 @@ public final class FloorRealPlayGameTests {
                 if (recess.hasProperty(jp.amemaru.lostconnection.tower.nexus.NexusBlocks.MODE)
                         && recess.getValue(jp.amemaru.lostconnection.tower.nexus.NexusBlocks.MODE) != jp.amemaru.lostconnection.tower.nexus.NexusBlocks.SEALED) {
                     out.add("石板のくぼみが、はじめから光っている " + local(obs.recess()));
+                }
+            }
+        }
+        // 16階：光の橋の台（組は橋のID・番号は台 a が 0、台 b が 1）。橋の床は、はじめは架かっていない。天門の枠の灯は消えていて
+        // （方解石）、天門は閉じ、鍵穴は冷たい（mode 0）
+        if (fx.sky() != null) {
+            for (FloorFeatures.LightBridge bridge : fx.sky().bridges()) {
+                thing(out, tower, def, bridge.a(), jp.amemaru.lostconnection.tower.sky.SkyBlocks.BridgePedestal.class, 0, bridge.id(),
+                        bridge.name() + "の台a");
+                thing(out, tower, def, bridge.b(), jp.amemaru.lostconnection.tower.sky.SkyBlocks.BridgePedestal.class, 1, bridge.id(),
+                        bridge.name() + "の台b");
+                for (FloorFeatures.Door box : bridge.deck()) {
+                    if (!tower.getBlockState(def.world(box.min())).isAir()) {
+                        out.add(bridge.name() + "の床が、はじめから架かっている " + local(box.min()));
+                    }
+                }
+                if (bridge.lamp() != null && !tower.getBlockState(def.world(bridge.lamp())).is(net.minecraft.world.level.block.Blocks.CALCITE)) {
+                    out.add(bridge.name() + "の天門の灯が、はじめからともっている " + local(bridge.lamp()));
+                }
+            }
+            FloorFeatures.HeavenGate gate = fx.sky().gate();
+            if (gate != null) {
+                if (tower.getBlockState(def.world(gate.door().min())).isAir()) {
+                    out.add("天門が、はじめから開いている " + local(gate.door().min()));
+                }
+                thing(out, tower, def, gate.keyhole(), jp.amemaru.lostconnection.tower.sky.SkyBlocks.Keyhole.class, 0, "keyhole", "天門の鍵穴");
+                BlockState keyhole = tower.getBlockState(def.world(gate.keyhole()));
+                if (keyhole.hasProperty(jp.amemaru.lostconnection.tower.sky.SkyBlocks.MODE)
+                        && keyhole.getValue(jp.amemaru.lostconnection.tower.sky.SkyBlocks.MODE) != jp.amemaru.lostconnection.tower.sky.SkyBlocks.DARK) {
+                    out.add("天門の鍵穴が、はじめから光っている " + local(gate.keyhole()));
                 }
             }
         }
@@ -1592,6 +1631,89 @@ public final class FloorRealPlayGameTests {
         });
     }
 
+    /**
+     * 16階：光の橋。灯の橋の台に立ち続けると（仮の人はひとりなので、ひとりの橋。仮の人は階の人の一覧にいないので、橋の処理を人を
+     * 渡して呼ぶ）、橋が架かって床が伸び、天門の枠の灯がともる。灯がそろうと、鍵穴が金に光る。鍵がないと何も起きない。ギルドの鍵を
+     * 持って鍵穴を右クリックすると、天門の場面が始まり、見終えると天門が開く。古い管理室の端末で、NULLの起動記録を受け取れる。
+     */
+    private static void sky(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def, FakePlayer player) {
+        int n = def.number();
+        MinecraftServer server = tower.getServer();
+        FloorFeatures.Sky sky = def.features().sky();
+        PlayerData data = PlayerDataCapability.get(player).orElseThrow(() -> new GameTestAssertException("プレイヤーデータが付いていません"));
+        seq.thenExecute(() -> {
+            check(helper, sky != null && sky.gate() != null && sky.required().size() == 4, n + "階の光の橋・天門がありません");
+            check(helper, !jp.amemaru.lostconnection.tower.sky.SkyService.allLit(server, def), n + "階：何もしていないのに、天門の灯がそろっています");
+            long now = tower.getGameTime() + 1;
+            for (FloorFeatures.LightBridge bridge : sky.required()) {
+                BlockPos a = def.world(bridge.a());
+                int total = 0;
+                for (FloorFeatures.Door box : bridge.deck()) {
+                    BlockPos min = def.world(box.min());
+                    BlockPos max = def.world(box.max());
+                    total += (max.getX() - min.getX() + 1) * (max.getY() - min.getY() + 1) * (max.getZ() - min.getZ() + 1);
+                    for (int cx = min.getX() >> 4; cx <= max.getX() >> 4; cx++) {
+                        for (int cz = min.getZ() >> 4; cz <= max.getZ() >> 4; cz++) {
+                            tower.getChunk(cx, cz);
+                        }
+                    }
+                }
+                BlockPos lamp = def.world(bridge.lamp());
+                tower.getChunk(lamp.getX() >> 4, lamp.getZ() >> 4);
+                tower.getChunk(a.getX() >> 4, a.getZ() >> 4);
+                use(helper, tower, player, a, bridge.name() + "の台");
+                player.setPos(a.getX() + 0.5, a.getY() + 0.25, a.getZ() + 0.5);
+                int calls = 0;
+                while (!jp.amemaru.lostconnection.tower.sky.SkyService.isRaised(def, bridge.id()) && calls < sky.soloHoldSeconds() * 10 + 4) {
+                    jp.amemaru.lostconnection.tower.sky.SkyService.testTickBridge(server, def, bridge.id(), List.of(player), now);
+                    now += 2;
+                    calls++;
+                }
+                check(helper, jp.amemaru.lostconnection.tower.sky.SkyService.isRaised(def, bridge.id()),
+                        bridge.name() + "：台に立ち続けても、ひとりの橋が架かりません");
+                for (int i = 0; i < 400 && jp.amemaru.lostconnection.tower.sky.SkyService.testPlaced(def, bridge.id()) < total; i++) {
+                    jp.amemaru.lostconnection.tower.sky.SkyService.testTickBridge(server, def, bridge.id(), List.of(player), now);
+                    now += 2;
+                }
+                BlockPos deck = def.world(bridge.deck().get(0).min());
+                check(helper, tower.getBlockState(deck).is(jp.amemaru.lostconnection.core.registry.ModBlocks.LIGHT_BRIDGE.get()),
+                        bridge.name() + "：橋が架かったのに、床が伸びません " + local(bridge.deck().get(0).min()));
+                check(helper, tower.getBlockState(lamp).is(net.minecraft.world.level.block.Blocks.PEARLESCENT_FROGLIGHT),
+                        bridge.name() + "：橋が架かったのに、天門の灯がともりません");
+            }
+            check(helper, jp.amemaru.lostconnection.tower.sky.SkyService.allLit(server, def), n + "階：灯の橋をすべて架けても、天門の灯がそろいません");
+            BlockPos keyhole = def.world(sky.gate().keyhole());
+            BlockPos door = def.world(sky.gate().door().min());
+            tower.getChunk(keyhole.getX() >> 4, keyhole.getZ() >> 4);
+            tower.getChunk(door.getX() >> 4, door.getZ() >> 4);
+            jp.amemaru.lostconnection.tower.sky.SkyService.reconcile(tower, def);
+            check(helper, tower.getBlockState(keyhole).getValue(jp.amemaru.lostconnection.tower.sky.SkyBlocks.MODE)
+                    == jp.amemaru.lostconnection.tower.sky.SkyBlocks.READY, n + "階：天門の灯がそろっても、鍵穴が金に光りません");
+            // 鍵がない：何も起きない
+            player.getInventory().clearContent();
+            use(helper, tower, player, keyhole, "天門の鍵穴（鍵なし）");
+            check(helper, !jp.amemaru.lostconnection.story.StoryEventManager.isPlaying(player), "天門の鍵穴：ギルドの鍵がないのに、天門の場面が始まりました");
+            // ギルドの鍵を持って触れる：天門の場面。見終えると開く
+            player.getInventory().add(new ItemStack(ForgeRegistries.ITEMS.getValue(AmemaruMod.id("guild_key"))));
+            use(helper, tower, player, keyhole, "天門の鍵穴");
+            check(helper, jp.amemaru.lostconnection.story.StoryEventManager.isPlaying(player)
+                    && jp.amemaru.lostconnection.tower.sky.SkyService.GATE_EVENT.equals(jp.amemaru.lostconnection.story.StoryEventManager.eventOf(player)),
+                    "天門の鍵穴：灯がそろい、ギルドの鍵を持って触れても、天門の場面が始まりません");
+            jp.amemaru.lostconnection.story.StoryEventManager.onSceneDone(player, jp.amemaru.lostconnection.story.StoryEventManager.sceneOf(player));
+            check(helper, jp.amemaru.lostconnection.story.StoryState.get(server).has(jp.amemaru.lostconnection.tower.sky.SkyService.HEAVEN_GATE),
+                    "天門の場面を見終えても、天門の物語フラグが立ちません");
+            jp.amemaru.lostconnection.tower.sky.SkyService.reconcile(tower, def);
+            check(helper, tower.getBlockState(door).isAir() && tower.getBlockState(keyhole).getValue(jp.amemaru.lostconnection.tower.sky.SkyBlocks.MODE)
+                    == jp.amemaru.lostconnection.tower.sky.SkyBlocks.OPEN, n + "階：天門の場面を見終えても、天門が開かないか、鍵穴が白く光りません");
+            // 古い管理室の端末：NULLの起動記録
+            FloorFeatures.Relic boot = def.features().relic("null_boot");
+            check(helper, boot != null, n + "階：NULLの起動記録の端末がありません");
+            use(helper, tower, player, def.world(boot.pos()), "古い管理室の端末");
+            check(helper, data.getStory().has(boot.flag()), "古い管理室の端末：NULLの起動記録を受け取れません");
+            player.getInventory().clearContent();
+        });
+    }
+
     private static void throne(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def, FakePlayer player,
                                PlayerData data) {
         int n = def.number();
@@ -2342,6 +2464,18 @@ public final class FloorRealPlayGameTests {
                 ServerLevel tower = FloorDefs.towerLevel(server);
                 if (tower != null) {
                     jp.amemaru.lostconnection.tower.nexus.NexusService.reconcile(tower, def);
+                }
+            }
+            case 16 -> {
+                jp.amemaru.lostconnection.tower.sky.SkyService.onDayChanged(server);
+                jp.amemaru.lostconnection.tower.sky.SkyService.setGate(server, false);
+                jp.amemaru.lostconnection.tower.sky.SkyService.clearLive(server);
+                for (FloorFeatures.Relic relic : def.features().relics()) {
+                    data.getStory().remove(relic.flag());
+                }
+                ServerLevel tower = FloorDefs.towerLevel(server);
+                if (tower != null) {
+                    jp.amemaru.lostconnection.tower.sky.SkyService.reconcile(tower, def);
                 }
             }
             default -> {

@@ -35,6 +35,10 @@
   低い弦の刻みと、平らな合唱の一音（接続を確認・切断する）。なかほどは名を奪う：旋律の音が一つずつ白く抜けていき、残った音だけが
   鐘でこだまする。終わりは全断絶と絆：一拍ごとにすべての音が断ち切られて途切れ、そのすき間から、二つの声が同じ旋律を少しずつ
   寄せて結び直し、金管とティンパニで重なる（12月1日）
+- 16階 天門の双翼アルエとルエ「双翼の誓い」：ヘ短調・4拍子・140。白の翼（金管。左）と灰の翼（笛。右）が、2小節ずつ旋律を受け渡す
+  （掛け合い）。竪琴の分散和音と、4小節ごとに吹き抜ける風。なかほどは天風と呼び戻しの歌：太鼓が半分の速さに落ち、合唱がゆっくり
+  「呼び戻しの歌」を歌い、笛がこだまで追う。片方の翼が墜ちたように金管が黙り、風と合唱だけが残る。やがてティンパニがせり上がり、
+  金管が戻る（蘇り）。終わりは比翼：二つの翼が同じ旋律を、ずれずに重ねて（金管と笛を同じ拍で）、弦の刻みとティンパニ（12月6日）
 - 13階 記録管理機アーキビスト「記録を読む目」：嬰ヘ短調・4拍子・128。16分の分散和音（記録を一枚ずつ読む機械）と、時計の刻み
   （拍子木と金属の針）。なかほどは全削除の秒読み：鐘が4小節ごとに3・2・1と数を落とし、合唱と走る弦がせり上がる。終わりは金管の
   「索引の動機」を合唱が受け、分散和音が戻る（12月1日）
@@ -72,6 +76,7 @@ TITLES = {
     "archivist": "記録を読む目",
     "chorus": "ひとつの声",
     "executor": "断ち切りの刻",
+    "heaven_wing": "双翼の誓い",
 }
 
 
@@ -1532,6 +1537,130 @@ def executor():
     return song, S.reverb_ir(2.6, 0.03, 6500.0, seed=61)
 
 
+def heaven_wing():
+    """16階の天門の双翼（12月6日）：天空の回廊の止まり木。ヘ短調・4拍子・140。Aは掛け合い：白の翼アルエ（金管。左）と灰の翼ルエ
+    （笛。右）が、2小節ずつ旋律を受け渡す。竪琴の分散和音と、4小節ごとに吹き抜ける風。Bは天風と呼び戻しの歌：太鼓は半分の速さ、
+    合唱がゆっくり歌い、笛が1拍おくれのこだまで追う。24〜27小節は片方の翼が墜ちたように、太鼓も金管も黙り、風と合唱と竪琴だけ。
+    28小節からティンパニとタムがせり上がり、金管が戻る（蘇り）。Cは比翼：金管と笛が同じ旋律を、同じ拍で重ねる。弦の刻みとティンパニ"""
+    song = S.Song(140, 48, seed=161)
+    rng = song.rng
+    song.bus("kick", -14.5, 0.06)
+    song.bus("snare", -20.0, 0.25)
+    song.bus("hats", -28.5, 0.12)
+    song.bus("toms", -21.0, 0.3)
+    song.bus("bass", -19.0, 0.03)
+    song.bus("harp", -24.0, 0.45, echo_beats=0.75, echo_fb=0.3)
+    song.bus("pad", -26.0, 0.55)
+    song.bus("strings", -23.0, 0.45)
+    song.bus("ostinato", -23.5, 0.35)
+    song.bus("choir", -20.5, 0.65)
+    song.bus("brass", -19.5, 0.35)                                  # 白の翼アルエ（左）
+    song.bus("flute", -20.5, 0.45, echo_beats=1.0, echo_fb=0.25)    # 灰の翼ルエ（右）
+    song.bus("timp", -19.0, 0.4)
+    song.bus("riser", -26.0, 0.4)
+
+    names_a = ["Fm", "Fm", "Db", "Eb", "Fm", "Fm", "Db", "C", "Fm", "Ab", "Db", "Eb", "Bbm", "Db", "C", "C"]
+    names_b = ["Db", "Db", "Bbm", "Bbm", "Fm", "Fm", "Eb", "Eb", "Db", "Eb", "Fm", "Db", "Bbm", "Ab", "C", "C"]
+    names = names_a + names_b + names_a
+    root = {"Fm": "F1", "Db": "Db2", "Eb": "Eb2", "C": "C2", "Bbm": "Bb1", "Ab": "Ab1"}
+    voice = {"Fm": "F2 C3 F3 Ab3", "Db": "Db2 Ab2 Db3 F3", "Eb": "Eb2 Bb2 Eb3 G3", "C": "C2 G2 C3 E3", "Bbm": "Bb1 F2 Bb2 Db3",
+             "Ab": "Ab1 Eb2 Ab2 C3"}
+    arp = {"Fm": "F4 Ab4 C5 F5", "Db": "Db4 F4 Ab4 Db5", "Eb": "Eb4 G4 Bb4 Eb5", "C": "C4 E4 G4 C5", "Bbm": "Bb3 Db4 F4 Bb4",
+           "Ab": "Ab3 C4 Eb4 Ab4"}
+    kick = [S.kick(rng, 1.15, 0.45, 48.0) for _ in range(3)]
+    snare = [S.snare(rng, 210.0, 0.3, 1.1) for _ in range(3)]
+    hats = [S.hat(rng) for _ in range(4)]
+    pick = lambda xs: (lambda: xs[int(rng.integers(len(xs)))])  # noqa: E731
+    harp = lambda f, on: S.pluck(f, on, bright=1.2, decay=2.6)  # noqa: E731
+
+    for bar in range(48):
+        sec = bar // 16
+        name = names[bar]
+        chord = triad(voice[name])
+        fallen = sec == 1 and 24 <= bar < 28        # 片方の翼が墜ちた：太鼓と金管が黙る
+        half = sec == 1 and bar < 24                 # 天風：太鼓は半分の速さ
+        rising = sec == 1 and bar >= 28              # 蘇り：せり上がる
+        r = S.freq(root[name])
+        if sec != 1:
+            song.pattern("kick", pick(kick), "x.....x...x....." if sec == 0 else "x..x..x.x.x.....", [bar])
+            song.pattern("snare", pick(snare), "....x.......x...", [bar], gain=0.85)
+            song.pattern("hats", pick(hats), "x.x.x.x.x.x.x.x." if sec == 0 else "xxxxxxxxxxxxxxxx", [bar], humanize=0.003, accent=2,
+                         gain=1.0 if sec == 0 else 0.7)
+        elif half:
+            song.pattern("kick", pick(kick), "x.......x.......", [bar])
+            song.pattern("snare", pick(snare), "........x.......", [bar], gain=0.75)
+            song.pattern("hats", lambda: S.shaker(rng), "x.x.x.x.x.x.x.x.", [bar], gain=0.6)
+        elif rising:
+            for k in range(4 * (bar - 27)):
+                song.put("toms", song.beat(bar, k * (4.0 / (4 * (bar - 27)))), S.tom(rng, 120.0 - 10.0 * (k % 3), 0.4),
+                         pan=-0.3 if k % 2 else 0.3, gain=0.5 + 0.05 * k)
+            song.put("timp", song.beat(bar), S.timpani(rng, r * 2, 1.6), gain=0.8)
+        elif bar == 24:
+            song.put("toms", song.beat(bar), S.boom(rng, 2.5, 40.0), gain=0.7)
+        # ベース（A・Cは8分の脈。Bは長く）
+        if sec == 1:
+            if not fallen:
+                song.put("bass", song.beat(bar), S.bass(r, song.dur(3.8), kind="saw", bright=420.0, sub=0.9))
+        else:
+            for k in range(8):
+                song.put("bass", song.beat(bar, k * 0.5), S.bass(r * (2.0 if k in (3, 7) else 1.0), song.dur(0.42), kind="saw", bright=620.0,
+                                                                  sub=0.8), gain=1.0 if k % 2 == 0 else 0.75)
+        # 竪琴の分散和音（左右へ揺れる）
+        arpeggio(song, "harp", bar, arp[name], [0, 1, 2, 3, 2, 1, 2, 3], 0.5, harp, pan=0.0, pan_walk=0.4,
+                 gain=0.9 if not fallen else 1.1)
+        song.put("pad", song.beat(bar), S.pad(chord, song.dur(4.0) * 0.98, bright=1500.0 if sec != 1 else 1100.0))
+        if sec == 2:
+            arpeggio(song, "ostinato", bar, arp[name], [0, 0, 2, 2, 1, 1, 3, 3], 0.5,
+                     lambda f, on: S.staccato_strings(f * 0.5, on, 2800.0), pan=0.25)
+            if bar % 2 == 0:
+                song.put("timp", song.beat(bar), S.timpani(rng, r * 2, 1.4))
+        if sec == 1:
+            song.put("strings", song.beat(bar), S.strings(chord, song.dur(4.0) * 0.98, a=0.4, bright=2200.0), gain=0.7)
+        # 風（4小節ごと。Bの天風は長く強い）
+        if sec != 1 and bar % 4 == 3:
+            song.put("riser", song.beat(bar), S.riser(rng, song.dur(4), 7000.0))
+        if sec == 1 and bar in (17, 21, 25):
+            song.put("riser", song.beat(bar), S.riser(rng, song.dur(8), 5200.0), gain=1.2)
+        if bar in (46, 47):
+            for k in range(16):
+                song.put("timp", song.beat(bar, k * 0.25), S.timpani(rng, S.freq("C2") * 2, 0.5), gain=0.25 + 0.03 * k)
+
+    # 双翼の旋律（2小節ずつ、白の翼〈金管〉と灰の翼〈笛〉が受け渡す）
+    phrases = ["F4:1.5 C5:.5 Ab4:1 G4:1 | F4:1 G4:1 Ab4:1 C5:1",
+               "Db5:1.5 C5:.5 Ab4:1 F4:1 | Eb4:1 F4:1 G4:2",
+               "F4:1.5 C5:.5 Ab4:1 G4:1 | F4:1 Ab4:1 C5:1 F5:1",
+               "Eb5:1 Db5:1 C5:1 Bb4:1 | C5:3 r:1",
+               "C5:1.5 F5:.5 Eb5:1 Db5:1 | C5:1 Ab4:1 F4:2",
+               "Db5:1.5 Eb5:.5 F5:1 Db5:1 | Eb5:1 Db5:1 C5:1 Bb4:1",
+               "Bb4:1 Db5:1 F5:1 Db5:1 | Ab4:1 Bb4:1 C5:2",
+               "C5:1 Bb4:1 Ab4:1 G4:1 | E4:2 G4:1 C5:1"]
+    brass = lambda f, on: S.brass([f, f * 1.5], on, bright=2400.0)  # noqa: E731
+    flute = lambda f, on: S.flute(f, on, rng)  # noqa: E731
+    for k, ph in enumerate(phrases):
+        if k % 2 == 0:
+            play(song, "brass", k * 2, ph, brass, pan=-0.45, gain=0.85, octave=-1)
+        else:
+            play(song, "flute", k * 2, ph, flute, pan=0.45, gain=0.95, octave=1)
+    # 呼び戻しの歌（B。合唱がゆっくり。笛が1拍おくれのこだまで追う。24〜27小節は笛も黙る）
+    song_b = ("Ab4:2 C5:2 | Db5:3 C5:1 | Bb4:2 Db5:2 | F5:4 | C5:2 Ab4:2 | F4:4 | G4:2 Bb4:2 | Eb5:4 |"
+              " Db5:2 F5:2 | Ab5:3 G5:1 | F5:2 Eb5:2 | C5:4 | Bb4:2 Db5:2 | C5:2 Ab4:2 | G4:2 E4:2 | C5:4")
+    play(song, "choir", 16, song_b, lambda f, on: S.choir([f, f * 1.5], on, vowel="o", a=0.35, r=0.8), pan=0.0, gain=0.95, octave=-1)
+    t = song.beat(16) + song.dur(1.0)
+    for n, beats in line(song_b):
+        if n is not None and not (song.beat(24) <= t < song.beat(28)):
+            song.put("flute", t, S.flute(S.freq(S.midi(n)), song.dur(beats) * 0.7, rng), pan=0.5, gain=0.45)
+        t += song.dur(beats)
+    # 蘇り：金管が戻る（30〜31小節）
+    play(song, "brass", 30, "G4:1 C5:1 E5:1 G5:1 | C5:4", brass, pan=-0.45, gain=0.9, octave=-1)
+    # C：比翼。金管と笛が、同じ旋律を同じ拍で（オクターブで重ねる）。合唱が支える
+    whole = " | ".join(phrases)
+    play(song, "brass", 32, whole, brass, pan=-0.35, gain=0.8, octave=-1)
+    play(song, "flute", 32, whole, flute, pan=0.35, gain=0.85, octave=1)
+    for bar in range(32, 48, 2):
+        song.put("choir", song.beat(bar), S.choir(triad(voice[names[bar]])[1:3], song.dur(7.6), vowel="a", a=0.4, r=0.8), gain=0.5)
+    return song, S.reverb_ir(2.8, 0.03, 6800.0, seed=67)
+
+
 def hsh_drop(k, bars):
     """名を奪う：旋律の k 番めの音が抜けるか（前の半分は少しずつ、後ろの半分はほとんど抜ける。決まった並び）"""
     pattern = [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1,
@@ -1555,6 +1684,7 @@ SONGS = {
     "archivist": archivist,
     "chorus": chorus,
     "executor": executor,
+    "heaven_wing": heaven_wing,
 }
 
 

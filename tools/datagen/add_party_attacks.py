@@ -88,6 +88,12 @@ PARTY = {
         {"power": 1.3, "windup": 1.5, "cooldown": 24.0, "range": 2.8, "waves": 3, "gap": 0.9, "first": 20.0, "lift": 0.35},
         {"power": 2.3, "windup": 3.4, "cooldown": 50.0, "range": 16.0, "kinds": OUT | SAFE, "safe_radius": 6.0, "safe_count": 4,
          "first": 42.0, "lift": 0.6}),
+    # 12月6日：16階の天門の双翼（アルエだけが出す。しくじったときの一撃は、蘇りの光輪 pact 2.6）。大技は「双翼の羽ばたき（離れろ）」と
+    # 「天門の光（金の円へ）」
+    "heaven_wing": (
+        {"power": 1.3, "windup": 1.5, "cooldown": 24.0, "range": 2.8, "waves": 3, "gap": 0.9, "first": 22.0, "lift": 0.35},
+        {"power": 2.3, "windup": 3.4, "cooldown": 50.0, "range": 16.0, "kinds": OUT | SAFE, "safe_radius": 6.0, "safe_count": 3,
+         "first": 44.0, "lift": 0.6}),
 }
 
 NOTE = ("11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を"

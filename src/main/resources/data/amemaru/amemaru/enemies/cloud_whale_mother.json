@@ -1,0 +1,63 @@
+{
+  "_comment": "雲鯨の母（16階の名のある魔物。雲鯨の浅瀬の奥の淵。灯の橋 east の先。雲鯨の幼体の体を借りる 2.4倍）。霧吹きが長い。潜雲（dive：雲海へ潜って姿を消し〈打たれない〉、ひとりの足もとに円の印を置いて、予兆のあとで下から突き上げる）。HPが半分を切ると一度だけ、幼体をcall_count 体呼ぶ。数値は【補完】",
+  "name": "雲鯨の母",
+  "model": "amemaru:cloud_whale",
+  "floor": 16,
+  "level": 68,
+  "description": "雲海の淵に棲む、大きな雲の鯨。体のあちこちに、古い錨の鎖がからまっている。子を呼ぶ声は、遠い雷のように響く。",
+  "stats": {
+    "hp": 56000,
+    "attack": 420,
+    "defense": 46,
+    "move_speed": 0.22,
+    "follow_range": 30,
+    "aggro_range": 18
+  },
+  "exp": 1000,
+  "skills": {
+    "charge": {
+      "power": 1.6,
+      "windup": 1.1,
+      "cooldown": 9.0,
+      "range": 12.0
+    },
+    "mist": {
+      "power": 1.0,
+      "windup": 1.1,
+      "cooldown": 11.0,
+      "range": 8.0,
+      "angle": 90
+    },
+    "dive": {
+      "power": 1.8,
+      "windup": 1.8,
+      "cooldown": 16.0,
+      "range": 20.0,
+      "radius": 4.5
+    }
+  },
+  "behavior": {
+    "mother": 1.0,
+    "scale": 2.4,
+    "hover_height": 1.6,
+    "call_count": 2,
+    "mist_seconds": 8.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/cloud_whale",
+    "rare": [
+      {
+        "item": "amemaru:twin_wing_plume",
+        "chance": 35.0
+      },
+      {
+        "item": "amemaru:cloud_pearl",
+        "chance": 60.0
+      },
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 12.0
+      }
+    ]
+  }
+}

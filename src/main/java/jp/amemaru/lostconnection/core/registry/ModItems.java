@@ -277,6 +277,17 @@ public final class ModItems {
             new ForgeSpawnEggItem(ModEntities.RUNAWAY_OBSERVER, 0x2A3A44, 0x6EDCCB, new Item.Properties()));
     public static final RegistryObject<Item> EXECUTOR_SPAWN_EGG = ITEMS.register("executor_spawn_egg", () ->
             new ForgeSpawnEggItem(ModEntities.EXECUTOR, 0xF4F6FA, 0x2A2A30, new Item.Properties()));
+    /** 16階（12月6日）。 */
+    public static final RegistryObject<Item> WING_SOLDIER_SPAWN_EGG = ITEMS.register("wing_soldier_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.WING_SOLDIER, 0xF2EEDC, 0xE6C27A, new Item.Properties()));
+    public static final RegistryObject<Item> CLOUD_WHALE_SPAWN_EGG = ITEMS.register("cloud_whale_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.CLOUD_WHALE, 0xF4F8FF, 0x9CC8EE, new Item.Properties()));
+    public static final RegistryObject<Item> GALE_ECHO_SPAWN_EGG = ITEMS.register("gale_echo_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.GALE_ECHO, 0xBFE8F4, 0x6AB8D8, new Item.Properties()));
+    public static final RegistryObject<Item> WHITE_HERALD_SPAWN_EGG = ITEMS.register("white_herald_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.WHITE_HERALD, 0xFFFFFF, 0xC8D0DC, new Item.Properties()));
+    public static final RegistryObject<Item> HEAVEN_WING_SPAWN_EGG = ITEMS.register("heaven_wing_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.HEAVEN_WING, 0xFFF4DC, 0xB8C2D2, new Item.Properties()));
     /** 冷却材の瓶（12階の冷却材のタンクで汲む。投げると割れて、まわりを冷やす）。 */
     public static final RegistryObject<Item> COOLANT_FLASK = ITEMS.register("coolant_flask", () ->
             new jp.amemaru.lostconnection.tower.forge.CoolantFlaskItem(new Item.Properties().stacksTo(4)));
@@ -369,6 +380,15 @@ public final class ModItems {
             new BlockItem(ModBlocks.SUMMON_PEDESTAL.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> OBSERVATION_PLATE = ITEMS.register("observation_plate", () ->
             new BlockItem(ModBlocks.OBSERVATION_PLATE.get(), new Item.Properties().rarity(Rarity.RARE)));
+    /** 16階の天空の回廊のブロック（12月6日）。 */
+    public static final RegistryObject<Item> BRIDGE_PEDESTAL = ITEMS.register("bridge_pedestal", () ->
+            new BlockItem(ModBlocks.BRIDGE_PEDESTAL.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> HEAVEN_KEYHOLE = ITEMS.register("heaven_keyhole", () ->
+            new BlockItem(ModBlocks.HEAVEN_KEYHOLE.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> LIGHT_BRIDGE = ITEMS.register("light_bridge", () ->
+            new BlockItem(ModBlocks.LIGHT_BRIDGE.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> HEAVEN_GATE_PANEL = ITEMS.register("heaven_gate_panel", () ->
+            new BlockItem(ModBlocks.HEAVEN_GATE_PANEL.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> MURAL_PANEL = ITEMS.register("mural_panel", () ->
             new BlockItem(ModBlocks.MURAL_PANEL.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> SOUND_PLATE = ITEMS.register("sound_plate", () ->

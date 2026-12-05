@@ -1,0 +1,37 @@
+{
+  "_comment": "始まりの回廊（本人だけ。一人一度）。はじめの光の橋と、先駆けの風【補完】",
+  "title": "始まりの回廊",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 16,
+    "zone": "corridor"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sky_corridor_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "回廊が、ぷつりと途切れている。向こう岸まで、跳べる距離ではない。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い旗が、北へ向かってはためいている。……旗の所には、向こう岸へ吹く風がある。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sky_corridor_seen"
+      ]
+    }
+  ]
+}

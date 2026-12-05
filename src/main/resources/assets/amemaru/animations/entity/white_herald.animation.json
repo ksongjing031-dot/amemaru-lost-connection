@@ -1,0 +1,251 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.white_herald.idle": {
+   "loop": true,
+   "animation_length": 3.0,
+   "bones": {
+    "feathers": {
+     "rotation": {
+      "0": [
+       0,
+       0,
+       0
+      ],
+      "3": [
+       0,
+       360,
+       0
+      ]
+     }
+    },
+    "body": {
+     "position": {
+      "0": [
+       0,
+       0,
+       0
+      ],
+      "1.5": [
+       0,
+       1,
+       0
+      ],
+      "3": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "wing_right": {
+     "rotation": {
+      "0": [
+       0,
+       0,
+       0
+      ],
+      "1.5": [
+       0,
+       0,
+       20
+      ],
+      "3": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "wing_left": {
+     "rotation": {
+      "0": [
+       0,
+       0,
+       0
+      ],
+      "1.5": [
+       0,
+       0,
+       -20
+      ],
+      "3": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "animation.white_herald.walk": {
+   "loop": true,
+   "animation_length": 1.0,
+   "bones": {
+    "feathers": {
+     "rotation": {
+      "0": [
+       0,
+       0,
+       0
+      ],
+      "1": [
+       0,
+       240,
+       0
+      ]
+     }
+    },
+    "wing_right": {
+     "rotation": {
+      "0": [
+       0,
+       0,
+       0
+      ],
+      "0.5": [
+       0,
+       0,
+       30
+      ],
+      "1": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "wing_left": {
+     "rotation": {
+      "0": [
+       0,
+       0,
+       0
+      ],
+      "0.5": [
+       0,
+       0,
+       -30
+      ],
+      "1": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "animation.white_herald.skill_needle": {
+   "animation_length": 1.0,
+   "bones": {
+    "feathers": {
+     "scale": {
+      "0": [
+       1,
+       1,
+       1
+      ],
+      "0.7": [
+       1.3,
+       1,
+       1.3
+      ],
+      "1": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   }
+  },
+  "animation.white_herald.skill_announce": {
+   "animation_length": 1.4,
+   "bones": {
+    "feathers": {
+     "rotation": {
+      "0": [
+       0,
+       0,
+       0
+      ],
+      "1.4": [
+       0,
+       540,
+       0
+      ]
+     },
+     "scale": {
+      "0": [
+       1,
+       1,
+       1
+      ],
+      "1": [
+       2.2,
+       1,
+       2.2
+      ],
+      "1.4": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    "body": {
+     "scale": {
+      "0": [
+       1,
+       1,
+       1
+      ],
+      "1": [
+       1.2,
+       1.2,
+       1.2
+      ],
+      "1.2": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   }
+  },
+  "animation.white_herald.death": {
+   "animation_length": 1.2,
+   "bones": {
+    "body": {
+     "scale": {
+      "0": [
+       1,
+       1,
+       1
+      ],
+      "1": [
+       0,
+       0,
+       0
+      ]
+     },
+     "rotation": {
+      "0": [
+       0,
+       0,
+       0
+      ],
+      "1": [
+       0,
+       360,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

@@ -18,6 +18,8 @@
   忘却の女王（12月1日に足した）  霜の白銀の板と、うすいオーロラの帯（緑と紫）、両はしの記憶の結晶の冠
   掘削機兵グランドボーラー（12月1日に足した）  黒曜石の板と真鍮の鋲・青い回路の線、両はしの掘削の刃
   炉心の巨人フォージハート（12月1日に足した）  黒鉄の板に赤く焼けた継ぎ目と真鍮の鋲、両はしの金床と燃える火
+  天門の双翼アルエとルエ（12月6日に足した）  白金の板。左半分に金、右半分に空色の細い線（白の翼と灰の翼）。上の縁に羽根の列、
+                                            両はしは、左に白の翼・右に灰の翼（左右で色がちがう。2体1組）
 
 12月1日：10〜12階のボスの枠がなかった（黒と紫の「絵がない」模様になる）ので足した。枠のないボスは、ゲームが default の枠を使う
 （client/BossHpBar.java の frame）。
@@ -482,6 +484,42 @@ def executor():
     return img
 
 
+def heaven_wing():
+    """16階：白金の板。下の縁の細い線は、左半分が金（白の翼アルエ）・右半分が空色（灰の翼ルエ）で、まん中の金の点で結ばれる。上の縁に
+    小さな羽根が並ぶ（左は白、右は灰）。両はしは、ひろげた翼（左は白い羽根に金の縁、右は灰の羽根に空色の縁。左右で色がちがう）"""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    plate(img, hexc("F0EADA"), hexc("9C9482"), hexc("FDFBF5"), hexc("4A4438"))
+    d = ImageDraw.Draw(img)
+    speckle(img, hexc("D8CFB8"), 60, 31)
+    # 上の縁：羽根の列（左半分は白、右半分は灰）
+    for k, x in enumerate(range(18, 238, 4)):
+        left = x < W // 2
+        d.line([(x, 4), (x + 1, 6)], fill=hexc("FAFBFC") if left else hexc("A2A9B4"))
+        d.point((x + 2, 6), fill=hexc("C8D0DC") if left else hexc("6E7684"))
+    # 下の縁：金（左）と空色（右）の細い線。まん中で結ぶ
+    for x in range(16, 240):
+        d.point((x, 17), fill=hexc("DDB052") if x < W // 2 else hexc("6AAAD8"))
+    d.rectangle([W // 2 - 2, 16, W // 2 + 1, 18], fill=hexc("FFF2C8"), outline=OUT)
+
+    def wing(c, feather, edge, shade):
+        d = ImageDraw.Draw(c)
+        # ひろげた翼：上から下へ短くなる3枚の羽根（外へ向く）
+        for k, (y, length) in enumerate(((4, 16), (9, 13), (14, 10))):
+            d.polygon([(20, y + 1), (20 - length, y - 1 + k), (20 - length + 2, y + 2 + k), (20, y + 4)], fill=feather, outline=OUT)
+            d.line([(19, y + 2), (21 - length + 2, y + k)], fill=edge)
+        d.rectangle([17, 4, 21, 19], fill=shade, outline=OUT)
+        d.point((19, 6), fill=edge)
+
+    left = Image.new("RGBA", (24, H), (0, 0, 0, 0))
+    wing(left, hexc("F4F6F8"), hexc("DDB052"), hexc("E6D8A6"))
+    right = Image.new("RGBA", (24, H), (0, 0, 0, 0))
+    wing(right, hexc("A2A9B4"), hexc("6AAAD8"), hexc("8A929E"))
+    img.alpha_composite(left, (0, 0))
+    img.alpha_composite(right.transpose(Image.FLIP_LEFT_RIGHT), (W - 24, 0))
+    slot(img)
+    return img
+
+
 def default():
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     plate(img, hexc("3A3D4A"), hexc("22242C"), hexc("5A5E70"), hexc("14151A"))
@@ -497,7 +535,7 @@ def default():
 BARS = {"veldhorn": veldhorn, "old_ward": old_ward, "hydram": hydram, "cantare": cantare,
         "ancient_guardian": ancient_guardian, "ordo": ordo, "reflecta": reflecta, "mune": mune, "valgrim": valgrim,
         "forgotten_queen": forgotten_queen, "grand_borer": grand_borer, "forgeheart": forgeheart, "archivist": archivist,
-        "chorus": chorus, "executor": executor, "default": default}
+        "chorus": chorus, "executor": executor, "heaven_wing": heaven_wing, "default": default}
 
 
 def sheet(images, out):
@@ -508,7 +546,7 @@ def sheet(images, out):
     colors = {"veldhorn": "E2B65A", "old_ward": "7ED957", "hydram": "4FB6F0", "cantare": "F2C94C", "ancient_guardian": "4FCC9E",
               "ordo": "BFEFFF", "reflecta": "C9A8FF", "mune": "A8F7FF", "valgrim": "9CC8FF", "forgotten_queen": "C6B4EA",
               "grand_borer": "FFB458", "forgeheart": "FF7A2A", "archivist": "7EC8FF", "chorus": "9AD8FF", "executor": "F4F6FA",
-              "default": "E0C89A"}
+              "heaven_wing": "FFE6A8", "default": "E0C89A"}
     for i, (name, img) in enumerate(images.items()):
         filled = img.copy()
         d = ImageDraw.Draw(filled)

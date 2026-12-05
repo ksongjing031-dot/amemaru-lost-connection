@@ -1,0 +1,37 @@
+{
+  "_comment": "大裂け目（本人だけ。一人一度）。中継の岩をはさむ2つの光の橋【補完】",
+  "title": "大裂け目",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 16,
+    "zone": "rift"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sky_rift_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "回廊が、大きく裂けている。まん中に、岩がひとつ浮かんでいるだけ。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "橋は、ふたつに分けて架けるしかない。……支える者が、それぞれ要る。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sky_rift_seen"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "_comment": "風切りの回廊（本人だけ。一人一度）。細い回廊と横風【補完】",
+  "title": "風切りの回廊",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 16,
+    "zone": "gale"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sky_gale_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "細い回廊に、横から風が吹きつけてくる。欄干は、ところどころで途切れている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "風の前に、ひゅうと音がする。……しゃがめば、足をさらわれない。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sky_gale_seen"
+      ]
+    }
+  ]
+}

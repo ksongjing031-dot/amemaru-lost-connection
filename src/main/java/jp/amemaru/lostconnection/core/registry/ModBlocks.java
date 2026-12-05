@@ -342,6 +342,30 @@ public final class ModBlocks {
             new jp.amemaru.lostconnection.tower.nexus.NexusBlocks.ObservationPlate(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).lightLevel(state -> 7)
                     .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
+    // ---------------------------------------------------------------- 12月6日：16階「天空の回廊」（tower.sky.SkyBlocks）
+    /** 光の橋の両はしの台（この上に人が立つと、橋が架かる）。 */
+    public static final RegistryObject<Block> BRIDGE_PEDESTAL = BLOCKS.register("bridge_pedestal", () ->
+            new jp.amemaru.lostconnection.tower.sky.SkyBlocks.BridgePedestal(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.AMETHYST).lightLevel(state -> 10)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 天門の鍵穴（灯がそろっていない・そろった・開いた）。 */
+    public static final RegistryObject<Block> HEAVEN_KEYHOLE = BLOCKS.register("heaven_keyhole", () ->
+            new jp.amemaru.lostconnection.tower.sky.SkyBlocks.Keyhole(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.METAL)
+                    .lightLevel(state -> 3 + state.getValue(jp.amemaru.lostconnection.tower.sky.SkyBlocks.MODE) * 5)
+                    .pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 光の橋の床（SkyService が置いて、消す。半ば透ける）。 */
+    public static final RegistryObject<Block> LIGHT_BRIDGE = BLOCKS.register("light_bridge", () ->
+            new jp.amemaru.lostconnection.tower.sky.SkyBlocks.LightBridge(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.AMETHYST).lightLevel(state -> 12)
+                    .noOcclusion().isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)
+                    .pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 天門の扉の板（白金に古代文字。天門が開くと消える）。 */
+    public static final RegistryObject<Block> HEAVEN_GATE_PANEL = BLOCKS.register("heaven_gate_panel", () ->
+            new jp.amemaru.lostconnection.tower.sky.SkyBlocks.GatePanel(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).lightLevel(state -> 6)
+                    .pushReaction(PushReaction.BLOCK).noLootTable()));
     /** 凍った村人の氷像（人の形は、ブロックの実体が描く）。 */
     public static final RegistryObject<Block> VILLAGE_STATUE = BLOCKS.register("village_statue", () ->
             new jp.amemaru.lostconnection.tower.village.VillageBlocks.Statue(BlockBehaviour.Properties.of()

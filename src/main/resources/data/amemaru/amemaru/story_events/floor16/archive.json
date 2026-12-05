@@ -1,0 +1,37 @@
+{
+  "_comment": "古い管理室（本人だけ。一人一度）。NULLの起動記録の端末（古代記録）【補完】",
+  "title": "古い管理室",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 16,
+    "zone": "archive"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sky_archive_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い石の小さな建物。中には、古い机と、止まった計器が並んでいる。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "奥の端末だけが、かすかに光っている。……まだ、何かを覚えているように。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sky_archive_seen"
+      ]
+    }
+  ]
+}

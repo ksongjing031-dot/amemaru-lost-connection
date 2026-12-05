@@ -1,0 +1,37 @@
+{
+  "_comment": "隠れた岩棚（本人だけ。一人一度）。上昇気流の上【補完】",
+  "title": "隠れた岩棚",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 16,
+    "zone": "hidden"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sky_hidden_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "風に乗って、柱の上の静かな岩棚へ出た。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ここまで来た冒険者が、ほかにもいたらしい。……書きつけが残っている。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sky_hidden_seen"
+      ]
+    }
+  ]
+}

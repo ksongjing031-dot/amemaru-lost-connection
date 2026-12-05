@@ -1,0 +1,165 @@
+{
+  "_comment": "天門の鍵穴に、ギルドの鍵を持って触れたとき（本人と、そばの人の画面。tower/sky/SkyService.useKeyhole が流す。四つの灯がそろってから、門が開くまで）。鍵は回らない。ノアが現れ、門に手を当てると、古代文字が灯って門が開く（0-A 9章の16階「天門はギルドの鍵に応えず、ノアが触れると開く」・8章のノア「16日目 天門を開く」）。終わると、サーバーの物語フラグ ch4/heaven_gate（0-A 11章の heaven_gate）で門が開き、少しあとでNULLの声。なぜノアに応えたのかは、だれも断定しない。台詞は【補完】",
+  "title": "天門",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:camera",
+      "look_at": {
+        "anchor": "floor",
+        "offset": [
+          432.5,
+          42.5,
+          201.5
+        ]
+      },
+      "ticks": 20,
+      "wait": false
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ギルドの鍵を、鍵穴に差しこんだ。",
+      "ticks": 90,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.iron_trapdoor.close",
+      "volume": 1.0,
+      "pitch": 0.6
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……回らない。鍵は、穴の形に合っているのに。天門は、何も応えない。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor",
+      "id": "noa",
+      "npc": "amemaru:noa",
+      "pos": {
+        "anchor": "floor",
+        "offset": [
+          436.5,
+          41,
+          209.5
+        ]
+      },
+      "yaw": 180.0
+    },
+    {
+      "type": "amemaru:actor_move",
+      "id": "noa",
+      "to": {
+        "anchor": "floor",
+        "offset": [
+          436.5,
+          41,
+          203.5
+        ]
+      },
+      "ticks": 50,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ノア「……かして、とは言わないよ。鍵は、あなたが持っていて」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor_look",
+      "id": "noa",
+      "look_at": {
+        "anchor": "floor",
+        "offset": [
+          432.5,
+          43.5,
+          200.0
+        ]
+      }
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ノアが、門の白い面に、そっと手を当てた。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.resonate",
+      "volume": 1.4,
+      "pitch": 0.8
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "門の古代文字が、手の触れた所から、ひとつずつ白く灯っていく。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.activate",
+      "volume": 1.4,
+      "pitch": 0.6
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "white",
+      "ticks": 20
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "white",
+      "to": "none",
+      "ticks": 40
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "重い音を立てて、天門が開いていく。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ノア「……開いた。どうしてだろう。わたしにも、わからない」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ノア「でも、こわくはなかった。……行こう。この先へ」",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor_remove",
+      "id": "noa"
+    },
+    {
+      "type": "amemaru:camera",
+      "mode": "release"
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "scope": "server",
+      "add": [
+        "amemaru:ch4/heaven_gate"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "_comment": "16日目、天門が開いたあとのノア（ch4/heaven_gate）。なぜ開いたのか、ノア自身にも分からない。正体には触れない（✕）。台詞は【補完】",
+  "npc": "amemaru:noa",
+  "priority": 40,
+  "conditions": {
+    "day_min": 16,
+    "flags_all": [
+      "amemaru:ch4/heaven_gate"
+    ],
+    "flags_none": [
+      "amemaru:story/noa_heaven_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "{player}。……天門のこと、聞きたい？",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "どうして開いたのか、わたしにも、わからない。手を当てたら、開いただけ",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "でも、こわくはなかった。……あの声のほうが、少し、こわかった",
+      "choices": [
+        {
+          "text": "いっしょに行こう",
+          "actions": [
+            {
+              "type": "amemaru:set_flags",
+              "add": [
+                "amemaru:story/noa_heaven_seen"
+              ]
+            }
+          ],
+          "next": "s4"
+        },
+        {
+          "text": "ありがとう",
+          "actions": [
+            {
+              "type": "amemaru:set_flags",
+              "add": [
+                "amemaru:story/noa_heaven_seen"
+              ]
+            }
+          ],
+          "next": "s4"
+        }
+      ]
+    },
+    "s4": {
+      "text": "……うん。わたしは、忘れないよ。{player}のこと"
+    }
+  }
+}

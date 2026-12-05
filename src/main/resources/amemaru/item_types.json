@@ -2792,6 +2792,34 @@
     {
       "id": "wish_tag_nexus",
       "rarity": "epic"
+    },
+    {
+      "id": "silver_feather",
+      "rarity": "common"
+    },
+    {
+      "id": "cloud_pearl",
+      "rarity": "common"
+    },
+    {
+      "id": "gale_core",
+      "rarity": "common"
+    },
+    {
+      "id": "light_thread",
+      "rarity": "common"
+    },
+    {
+      "id": "skyglow_stone",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "twin_wing_plume",
+      "rarity": "rare"
+    },
+    {
+      "id": "guild_key",
+      "rarity": "rare"
     }
   ],
   "fruits": [
