@@ -191,6 +191,11 @@ public final class ClientPacketHandler {
         ClientMarket.setPrice(message);
     }
 
+    /** 12月5日：品物との交換で出品する画面の、求める品の相場。 */
+    public static void handleMarketValue(jp.amemaru.lostconnection.network.s2c.MarketValueS2C message) {
+        ClientMarket.setValue(message);
+    }
+
     public static void handleMarketMine(jp.amemaru.lostconnection.network.s2c.MarketMineS2C message) {
         ClientMarket.setMine(message);
     }
