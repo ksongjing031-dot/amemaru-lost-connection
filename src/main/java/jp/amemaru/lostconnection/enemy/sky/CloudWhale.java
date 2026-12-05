@@ -124,7 +124,7 @@ public class CloudWhale extends CrystalBee {
         getNavigation().stop();
         playAction("skill_mist");
         setTelegraph(TELEGRAPH_CONE, mistTimer, lockedYaw, (float) (s.range() + getBbWidth() / 2.0), (float) s.param("angle", 80.0));
-        level.playSound(null, getX(), getY(), getZ(), SoundEvents.DOLPHIN_BLOW, SoundSource.HOSTILE, 1.6F, 0.6F);
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.DOLPHIN_PLAY, SoundSource.HOSTILE, 1.6F, 0.6F);
         return true;
     }
 
