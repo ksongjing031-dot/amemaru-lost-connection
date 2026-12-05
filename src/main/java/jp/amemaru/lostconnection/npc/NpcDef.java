@@ -36,7 +36,11 @@ public record NpcDef(ResourceLocation id, String name, String title, ResourceLoc
                      @Nullable Home home, List<String> roles, double talkRange, @Nullable ResourceLocation model, float modelScale,
                      float portraitY, @Nullable jp.amemaru.lostconnection.story.Conditions appears, @Nullable Bond bond) {
     /** 立つ所。 */
-    public record Home(String place, Vec3 pos, float yaw) {
+    /**
+     * 立つ所。{@code version}：立つ所を変えたときに1つ上げる（12月6日【補完】）。前から遊んでいるワールドで、前の所に立っている
+     * NPC（覚えている版が小さい）を、新しい所へ置き直す（{@code GuildEvents.updateHomes}）。
+     */
+    public record Home(String place, Vec3 pos, float yaw, int version) {
     }
 
     /**
@@ -103,7 +107,8 @@ public record NpcDef(ResourceLocation id, String name, String title, ResourceLoc
             }
             home = new Home(Json.optionalString(homeJson, "place", "conelia"),
                     new Vec3(Json.asNumber(pos.get(0), "home.pos"), Json.asNumber(pos.get(1), "home.pos"), Json.asNumber(pos.get(2), "home.pos")),
-                    (float) Json.optionalDouble(homeJson, "yaw", 0.0, -360.0, 360.0));
+                    (float) Json.optionalDouble(homeJson, "yaw", 0.0, -360.0, 360.0),
+                    Json.optionalInt(homeJson, "version", 1, 1, 1000));
         }
         List<String> roles = new ArrayList<>();
         JsonArray roleArray = Json.optionalArray(json, "roles");

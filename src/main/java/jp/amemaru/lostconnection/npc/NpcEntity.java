@@ -58,6 +58,8 @@ public class NpcEntity extends PathfinderMob implements GeoEntity {
     @Nullable
     private Vec3 home;
     private float homeYaw;
+    /** 12月6日：置いたときの、立つ所の版（定義の版より小さければ、新しい所へ置き直す） */
+    private int homeVersion = 1;
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     /** モデルの動き（モデルの名前ごと。最初に使うときに作る） */
     @Nullable
@@ -129,6 +131,15 @@ public class NpcEntity extends PathfinderMob implements GeoEntity {
     public void setHome(Vec3 pos, float yaw) {
         home = pos;
         homeYaw = yaw;
+    }
+
+    /** 置いたときの、立つ所の版（NpcDef.Home の version。前から置いてあるNPCは1）。 */
+    public int homeVersion() {
+        return homeVersion;
+    }
+
+    public void setHomeVersion(int version) {
+        homeVersion = version;
     }
 
     /** 立つ所（なければ null。12月1日：14日目の二人打ちで、ドランが炉の間へ移って戻るときに使う）。 */
@@ -254,6 +265,7 @@ public class NpcEntity extends PathfinderMob implements GeoEntity {
             own.putDouble("hz", home.z);
             own.putFloat("hyaw", homeYaw);
         }
+        own.putInt("hver", homeVersion);
         tag.put("Amemaru", own);
     }
 
@@ -266,6 +278,7 @@ public class NpcEntity extends PathfinderMob implements GeoEntity {
             home = new Vec3(own.getDouble("hx"), own.getDouble("hy"), own.getDouble("hz"));
             homeYaw = own.getFloat("hyaw");
         }
+        homeVersion = own.contains("hver") ? own.getInt("hver") : 1;
     }
 
     // ---------------------------------------------------------------- 立体のモデルの動き（GeckoLib。クライアントで使う）

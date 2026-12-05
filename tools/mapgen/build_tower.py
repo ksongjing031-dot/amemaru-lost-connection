@@ -841,7 +841,7 @@ def hall_inside_things():
         wall_sign(13, -168, ys + 1, "west", [ch, floors])
     wall_sign(13, -165, 15, "west", ["塔の灯り", "ひらいた階に", "灯がともる"])
     wall_sign(13, -162, FT + 2, "west", ["次にひらく階", "", "（管理者の予告）"])
-    # 門番バルドの書見台（台の東。バルドは書見台の東に立つ）
+    # 門番バルドの書見台（台の東。12月6日から、バルドは台に上がる段の前の東に立つ。npcs/bard.json。書見台はだれでも読める）
     put(11, -165, FT, block("lectern", facing="west", has_book=True, powered=False),
         lectern_nbt("塔の門の心得", "門番", ["塔の門の心得\n\n一、転移の円に立ち、行く階を選ぶ。\n二、ひらいた階にだけ行ける。",
                                            "三、戻るときは、階の入口の円から。\n四、受付に記録を残すこと。"]))
