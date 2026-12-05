@@ -21,6 +21,7 @@ import jp.amemaru.lostconnection.tower.FloorDef;
 import jp.amemaru.lostconnection.tower.FloorDefs;
 import jp.amemaru.lostconnection.tower.FloorSealBlock;
 import jp.amemaru.lostconnection.tower.TowerService;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -495,6 +496,57 @@ public final class StoryTowerGameTests {
         boss.onRemovedFromWorld();
         check(helper, boss.barViewers() == 0, "区画が閉じて消えたボスのバーが残っています（出し直したボスのバーと2本になる）");
         boss.discard();
+        helper.succeed();
+    }
+
+    /**
+     * 12月6日のご要望「塔の所にいるNPCが話しかけづらい場所にいる」：門番バルドと祈願所の巫女ユノは、転移の円の台に上がる段の前
+     * （広間の真ん中の通り）に立つ（立つ所の版 2）。前から遊んでいるワールドで、前の版のまま前の所に立っているNPCは、
+     * 新しい所へ1度だけ置き直す。
+     */
+    @GameTest(template = EMPTY)
+    public static void movedTowerNpcsRelocateOnce(GameTestHelper helper) {
+        jp.amemaru.lostconnection.npc.NpcDef bard = NpcDefs.get(AmemaruMod.id("bard"));
+        jp.amemaru.lostconnection.npc.NpcDef yuno = NpcDefs.get(AmemaruMod.id("yuno"));
+        check(helper, bard != null && bard.home() != null && bard.home().version() >= 2 && yuno != null && yuno.home() != null
+                && yuno.home().version() >= 2, "バルドとユノの立つ所の版が2になっていません");
+        // 段の前の通り（x −5..5、z −162..−158 は柱も段もない広間の床）
+        for (jp.amemaru.lostconnection.npc.NpcDef def : List.of(bard, yuno)) {
+            net.minecraft.world.phys.Vec3 p = def.home().pos();
+            check(helper, Math.abs(p.x) <= 5.5 && p.z >= -162.0 && p.z <= -158.0 && Math.abs(p.y - 4.0) < 1.0E-6,
+                    def.name() + " の立つ所が、段の前の通りではありません：" + p);
+        }
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        BlockPos base = helper.absolutePos(new BlockPos(1, 1, 1));
+        net.minecraft.world.phys.Vec3 home = bard.home().pos();
+        // 街の真ん中を、バルドの新しい立つ所がテストの場所に来るように決める
+        BlockPos origin = BlockPos.containing(base.getX() - home.x, base.getY() - home.y, base.getZ() - home.z);
+        net.minecraft.world.phys.Vec3 expected = new net.minecraft.world.phys.Vec3(origin.getX() + home.x, origin.getY() + home.y,
+                origin.getZ() + home.z);
+        jp.amemaru.lostconnection.npc.NpcEntity old = jp.amemaru.lostconnection.core.registry.ModEntities.NPC.get().create(level);
+        check(helper, old != null, "NPCを作れません");
+        old.setNpcId(bard.id());
+        old.moveTo(base.getX() + 2.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
+        old.setHome(old.position(), 0.0F);
+        old.setHomeVersion(1);
+        level.addFreshEntity(old);
+        net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(base).inflate(12.0);
+        try {
+            int moved = jp.amemaru.lostconnection.guild.GuildEvents.relocateMoved(level, origin);
+            check(helper, moved >= 1 && old.isRemoved(), "前の版のバルドが置き直されません");
+            List<jp.amemaru.lostconnection.npc.NpcEntity> now = level.getEntitiesOfClass(jp.amemaru.lostconnection.npc.NpcEntity.class, area,
+                    npc -> bard.id().equals(npc.npcId()));
+            check(helper, now.size() == 1 && now.get(0).homeVersion() == bard.home().version()
+                    && now.get(0).position().distanceTo(expected) < 0.1, "バルドが新しい立つ所にいません：" + now.size());
+            int again = jp.amemaru.lostconnection.guild.GuildEvents.relocateMoved(level, origin);
+            check(helper, again == 0, "置き直したあとも、もう一度置き直しました");
+        } finally {
+            for (jp.amemaru.lostconnection.npc.NpcEntity npc : level.getEntitiesOfClass(jp.amemaru.lostconnection.npc.NpcEntity.class, area,
+                    npc -> bard.id().equals(npc.npcId()))) {
+                npc.discard();
+            }
+            old.discard();
+        }
         helper.succeed();
     }
 

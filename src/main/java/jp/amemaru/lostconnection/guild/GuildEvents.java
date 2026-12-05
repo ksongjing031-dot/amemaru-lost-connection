@@ -184,8 +184,38 @@ public final class GuildEvents {
         }
         if (tick % 100 == 37) {
             updateAppearances(server);
+            updateHomes(server);
             PartyBoard.prune(server);
         }
+    }
+
+    /**
+     * 12月6日【補完】：立つ所を変えたNPC（定義の home の version を上げたもの）が、前から遊んでいるワールドで前の所に立っていたら、
+     * 新しい所へ置き直す（読み込まれている所にいるときだけ。置き直すと、覚えている版が新しくなるので、1度だけ）。
+     */
+    public static void updateHomes(MinecraftServer server) {
+        Optional<BlockPos> origin = TowerService.cityOrigin(server);
+        if (origin.isEmpty()) {
+            return;
+        }
+        relocateMoved(server.overworld(), origin.get());
+    }
+
+    /** 街の真ん中 origin のまわりで、前の版の立つ所にいるNPCを、新しい所へ置き直す。置き直した数を返す。 */
+    public static int relocateMoved(ServerLevel level, BlockPos origin) {
+        AABB city = new AABB(origin).inflate(256.0, 128.0, 256.0);
+        int moved = 0;
+        for (NpcDef def : NpcDefs.all().values()) {
+            if (def.home() == null || def.home().version() <= 1 || !"conelia".equals(def.home().place())) {
+                continue;
+            }
+            List<NpcEntity> old = level.getEntitiesOfClass(NpcEntity.class, city,
+                    npc -> def.id().equals(npc.npcId()) && npc.homeVersion() < def.home().version());
+            if (!old.isEmpty() && NpcService.spawn(level, origin, def) != null) {
+                moved++;
+            }
+        }
+        return moved;
     }
 
     /** 決まった日・物語フラグで現れるNPC（{@code appears}）を、置いたり消したりする。 */
