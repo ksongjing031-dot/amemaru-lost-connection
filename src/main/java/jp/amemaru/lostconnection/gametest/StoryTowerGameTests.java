@@ -89,7 +89,9 @@ public final class StoryTowerGameTests {
         // 12月1日（14階）：14日目、「同期実験・最終日の記録」を読んだあと、大断絶の真相に青ざめるエルネストで71
         // 12月1日（14日目の剣の仕上げ）：二人打ちを始めるドラン・武器職人を待つドラン・剣が打ち上がったあとのドランで74
         // 12月1日（15階）：15日目、召喚記録を見届けたあとのエルネスト（わしの四十年は、この一頁のためにあった）で75
-        check(helper, DialogueDefs.all().size() == 75, "会話の数が75ではありません：" + DialogueDefs.all().size() + " " + DialogueDefs.all().keySet());
+        // 12月6日（16階）：16日目、ギルドの鍵を渡すガルド（渡す・写し・天門が開いたあと）・天門が開いたあとのノア・NULLの起動記録を
+        // 読んだあとのエルネストで80
+        check(helper, DialogueDefs.all().size() == 80, "会話の数が80ではありません：" + DialogueDefs.all().size() + " " + DialogueDefs.all().keySet());
         // Phase 8 その1：2階に入る・2階の初撃破・霧の奥の少女（ノアの初目撃）。その2：3階に入る・3階の初撃破・白い流れ。
         // 11月24日：4階に入る・初撃破・騎士団の野営の跡・遺品・白い壁画、5階に入る・初撃破・奈落のふち・格子の空で19
         // 11月25日：6階に入る・村の入口・凍った市場・オーロラの見晴らし・記憶の氷像4つ・初撃破で28
@@ -110,7 +112,8 @@ public final class StoryTowerGameTests {
         // 12月1日（14階）：14階に入る・区画14か所・4つの封印盤・第一隔壁が開く・「同期実験・最終日の記録」・初撃破で142
         // 12月1日（14日目の剣の仕上げ）：二人打ちで剣が打ち上がった場面で143
         // 12月1日（15階）：15階に入る・区画10か所・3つの結び門が開く・初撃破・石板のくぼみ（エルネスト）・召喚記録で160
-        check(helper, StoryEventManager.all().size() == 160, "ストーリーイベントの数が160ではありません：" + StoryEventManager.all().size());
+        // 12月6日（16階）：16階に入る・区画15か所・天門の灯・天門（ノア）・NULLの声・NULLの起動記録・初撃破で181
+        check(helper, StoryEventManager.all().size() == 181, "ストーリーイベントの数が181ではありません：" + StoryEventManager.all().size());
         for (DialogueDef dialogue : DialogueDefs.all().values()) {
             check(helper, NpcDefs.get(dialogue.npc()) != null, "会話 " + dialogue.id() + " のNPC " + dialogue.npc() + " の定義がありません");
         }

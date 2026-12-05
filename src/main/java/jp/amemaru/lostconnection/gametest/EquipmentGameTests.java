@@ -206,7 +206,9 @@ public final class EquipmentGameTests {
         // 12月1日（15階）：雑魚3種（断絶の刃・無垢の歩哨・観測装置の暴走体）と名のある魔物2体（白鋏の処刑人形・主観測機）、ボス
         // 「断絶の執行者」と、孤立の檻・星図を抱えた観測装置（どちらも図鑑には載せない）で142
         // 12月5日：レアモンスター6体（きらめくツノモフ・澱みスライム・霜狼・霜の猟犬・溶鉄スライム・欠落の塊。図鑑に載せる）で148
-        check(helper, EnemyDefs.all().size() == 148, "敵の定義が148ではありません：" + EnemyDefs.all().keySet());
+        // 12月6日（16階）：雑魚4種（天翼兵・雲鯨の幼体・風切りの残響・白の伝令）と名のある魔物2体（雲鯨の母・双翼の天翼長）、ボス
+        // 「天門の双翼」（アルエ）と、ルエ・白銀羽を運ぶ風切りの残響（どちらも図鑑には載せない）で157
+        check(helper, EnemyDefs.all().size() == 157, "敵の定義が157ではありません：" + EnemyDefs.all().keySet());
         EnemyDef alpha = EnemyDefs.get(AmemaruMod.id("tsunomofu_alpha"));
         check(helper, alpha != null && AmemaruMod.id("tsunomofu").equals(alpha.entity()) && alpha.behavior().getOrDefault("scale", 1.0) > 1.0,
                 "群れの長が、ツノモフの見た目を借りる大きな個体になっていません");

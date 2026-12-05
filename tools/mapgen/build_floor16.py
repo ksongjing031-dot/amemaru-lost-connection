@@ -337,7 +337,7 @@ def landing(f):
     i = chest(f, 400, G + 1, 812, "east")
     f.chest_loot[i] = CHEST_LOOT
     f.route["guide_tablet"] = (412, G + 1, 800)
-    f.put(412, G + 1, 800, block("chiseled_quartz_block"))
+    f.put(412, G + 1, 800, block("chiseled_stone_bricks"))
     sign(f, 412, G + 1, 802, 0, ["降り口の碑", "", "近づくと読める", ""])
     clouds(f, x0 - 40, z0 - 10, x1 + 40, z1 + 20, G - 3, amount=0.002, salt=1)
     f.story_zones.append({"id": "enter", "box": [x0, G, z0, x1, G + 20, z1]})
@@ -350,7 +350,7 @@ def corridor(f):
     wind(f, "first_wind", "始まりの先駆けの風", "scout", (445, G + 1, 690, 451, G + 9, 724), (0.0, 0.09, -0.16), carry=4, calm=40)
     wind_marker(f, 450, 734)
     f.route["first_tablet"] = (426, G + 1, 742)
-    f.put(426, G + 1, 742, block("chiseled_quartz_block"))
+    f.put(426, G + 1, 742, block("chiseled_stone_bricks"))
     sign(f, 426, G + 1, 744, 0, ["光の橋の手引き", "", "近づくと読める", ""])
     f.story_zones.append({"id": "corridor", "box": [420, G, 676, 456, G + 20, 776]})
 
@@ -372,7 +372,7 @@ def hub(f):
     f.route["hub_rest"] = (cx + 8, G + 1, cz + 20)
     f.reserved[cx + 8, cz + 20] = True
     f.route["hub_tablet"] = (cx + 16, G + 1, cz + 10)
-    f.put(cx + 16, G + 1, cz + 10, block("chiseled_quartz_block"))
+    f.put(cx + 16, G + 1, cz + 10, block("chiseled_stone_bricks"))
     sign(f, cx + 16, G + 1, cz + 12, 0, ["風見の島の銘", "", "近づくと読める", ""])
     i = chest(f, cx - 22, G + 1, cz - 14, "east")
     f.chest_loot[i] = CHEST_LOOT
@@ -391,7 +391,7 @@ def valley(f):
     i = chest(f, x1 - 10, G + 1, z1 - 8, "west")
     f.chest_loot[i] = CHEST_LOOT
     f.route["valley_tablet"] = (300, G + 1, 620)
-    f.put(300, G + 1, 620, block("chiseled_quartz_block"))
+    f.put(300, G + 1, 620, block("chiseled_stone_bricks"))
     sign(f, 300, G + 1, 622, 0, ["風の谷の書きつけ", "", "近づくと読める", ""])
     # 北の岩棚へ上がる上昇気流と、岩棚から管理室の島へ渡る先駆けの風・管理室から谷へ戻る帰りの風
     wind(f, "valley_lift", "風の谷の上昇気流", "updraft", (198, G + 1, 562, 203, G + 13, 568), (0.05, 0.55, 0.0))
@@ -416,7 +416,7 @@ def valley(f):
     i = chest(f, hx0 + 3, HIDDEN_Y + 1, hz0 + 6, "east")
     f.chest_loot[i] = DEEP_LOOT
     f.route["hidden_tablet"] = (hx0 + 4, HIDDEN_Y + 1, hz1 - 4)
-    f.put(hx0 + 4, HIDDEN_Y + 1, hz1 - 4, block("chiseled_quartz_block"))
+    f.put(hx0 + 4, HIDDEN_Y + 1, hz1 - 4, block("chiseled_stone_bricks"))
     sign(f, hx0 + 4, HIDDEN_Y + 1, hz1 - 2, 0, ["岩棚の書きつけ", "", "近づくと読める", ""])
     f.story_zones.append({"id": "hidden", "box": [hx0, HIDDEN_Y, hz0, hx1, HIDDEN_Y + 12, hz1]})
     clouds(f, x0 - 30, z0 - 30, x1 + 10, z1 + 30, G - 5, amount=0.002, salt=3)
@@ -474,7 +474,7 @@ def shallows(f):
     i = chest(f, x0 + 14, LOW + 1, z1 - 10, "north")
     f.chest_loot[i] = CHEST_LOOT
     f.route["shallows_tablet"] = (600, LOW + 1, 612)
-    f.put(600, LOW + 1, 612, block("chiseled_quartz_block"))
+    f.put(600, LOW + 1, 612, block("chiseled_stone_bricks"))
     sign(f, 600, LOW + 1, 614, 0, ["浅瀬の書きつけ", "", "近づくと読める", ""])
     # 灯の橋 east（浅瀬 → 雲鯨の母の淵）と、浅瀬の先駆けの風・淵から戻る帰りの風
     light_bridge(f, "east", "浅瀬の橋", "雲鯨の浅瀬", (718, 564), (718, 526), 716, 720, LOW, 531, 555, required=True,
@@ -504,7 +504,7 @@ def rift(f):
     wind_marker(f, 446, 566)
     wind(f, "rift_wind_n", "大裂け目の先駆けの風（北）", "scout", (421, G + 1, 466, 427, G + 9, 507), (0.0, 0.09, -0.16), carry=4, calm=40)
     f.route["rift_tablet"] = (418, G + 1, 566)
-    f.put(418, G + 1, 566, block("chiseled_quartz_block"))
+    f.put(418, G + 1, 566, block("chiseled_stone_bricks"))
     sign(f, 418, G + 1, 568, 0, ["大裂け目の注意書き", "", "近づくと読める", ""])
     clouds(f, 380, 470, 490, 560, G - 6, amount=0.004, salt=5)
     f.story_zones.append({"id": "rift", "box": [404, G, 450, 460, G + 24, 572]})
@@ -531,7 +531,7 @@ def camp(f):
     f.route["camp_rest"] = (444, G + 1, 446)
     f.reserved[444, 446] = True
     f.route["camp_tablet"] = (452, G + 1, 430)
-    f.put(452, G + 1, 430, block("chiseled_quartz_block"))
+    f.put(452, G + 1, 430, block("chiseled_stone_bricks"))
     sign(f, 452, G + 1, 432, 0, ["宿営の掟", "", "近づくと読める", ""])
     # 双翼の天翼長（2体1組。名のある魔物）
     for gid, (gx, gz) in (("captain_a", (420, 404)), ("captain_b", (444, 404))):
@@ -570,7 +570,7 @@ def white_sky(f):
     # 縁の見張り台（東のはし。世界の縁の碑）
     lx0, lz0, lx1, lz1 = LOOKOUT_BOX
     f.route["lookout_tablet"] = (824, G + 1, 404)
-    f.put(824, G + 1, 404, block("chiseled_quartz_block"))
+    f.put(824, G + 1, 404, block("chiseled_stone_bricks"))
     sign(f, 822, G + 1, 404, 4, ["縁の見張り台", "", "近づくと読める", ""])
     i = chest(f, lx0 + 6, G + 1, lz0 + 6, "south")
     f.chest_loot[i] = CHEST_LOOT
@@ -588,7 +588,7 @@ def gale(f):
         if 0 <= flag_x < SIZE:
             f.put(flag_x, G + 1, (gz0 + gz1) // 2, block("white_banner", rotation=4 if side < 0 else 12))
     f.route["gale_tablet"] = (436, G + 1, 386)
-    f.put(436, G + 1, 386, block("chiseled_quartz_block"))
+    f.put(436, G + 1, 386, block("chiseled_stone_bricks"))
     sign(f, 436, G + 1, 384, 8, ["風切りの回廊", "", "近づくと読める", ""])
     # 灯の橋 gale（回廊の北のはし → 天門前の広場）と、先駆けの風
     light_bridge(f, "gale", "風切りの橋", "風切りの回廊", (432, 298), (432, 256), 430, 434, G, 260, 295, required=True,
@@ -613,7 +613,7 @@ def plaza(f):
     f.chest_loot[i] = "amemaru:chests/floor16_choice_tools"
     f.chest_choice[i] = "plaza"
     f.route["boss_tablet"] = (410, G + 1, 236)
-    f.put(410, G + 1, 236, block("chiseled_quartz_block"))
+    f.put(410, G + 1, 236, block("chiseled_stone_bricks"))
     sign(f, 410, G + 1, 238, 0, ["双翼の注意書き", "", "近づくと読める", ""])
     # 天門：白金の門の壁（x 410〜454・高さ G+18）。扉は x 426〜438・G+1〜G+11（天門の板。開くと空気）
     for x in range(408, 457):
@@ -811,7 +811,7 @@ def route_json(f):
         "chases": [{
             "id": "feather_bearer", "name": "白銀羽を運ぶ風切りの残響", "enemy": "amemaru:gale_echo",
             "variant": "amemaru:gale_echo_bearer",
-            "spots": [[396, G + 2, 404], [468, G + 2, 404], [432, G + 2, 432]],
+            "spots": [[396, G + 1, 404], [468, G + 1, 404], [432, G + 1, 432]],
             "den": list(f.route["camp_den"]), "activation": 40, "notice": 12, "respawn_seconds": 240, "exp": 320,
             "items": [{"item": "amemaru:silver_feather", "count": 3}, {"item": "amemaru:skyglow_stone", "count": 1}],
             "escaped": "%sは、天幕の奥の羽根置き場へ吹きこんでいった……",
