@@ -162,7 +162,8 @@ def twin_wing_mantle():
         ("jobs", []),
         ("stats", stats),
         ("durability", half_up(base["durability"] * DURABILITY / 10.0) * 10), ("binding", "on_equip"),
-        ("effects", [OrderedDict([("type", "slow_fall")])]),
+        # percent は使わないが、ほかの効き目と同じく 100 と書く（record_sight と同じ。読みこみは percent > 0 を求める）
+        ("effects", [OrderedDict([("type", "slow_fall"), ("percent", 100)])]),
         ("rare", True),
         ("repair", ing(("silver_feather", 3), ("twin_wing_plume", 1))),
         ("description", MANTLE_DESC)]))
