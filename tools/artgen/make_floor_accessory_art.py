@@ -122,6 +122,14 @@ LOCAL = {
     "f15thread": ramp("#7E868F", "#98A0A9", "#B2B9C1", "#C9CFD6", "#DCE1E6", "#ECEFF2", "#F9FAFB"),
     "f15night": ramp("#0A0E1E", "#10162A", "#171F38", "#202A48", "#2B375A", "#38466E", "#485884"),
     "f15star": ramp("#8A7A52", "#A8966A", "#C4B184", "#DACAA0", "#EADDBC", "#F5EDD6", "#FFFAEE"),
+    # 16階（12月6日。天輝シリーズと同じ色。光の糸は、アンコモンなので光らない塗った色）
+    "f16plat": ramp("#6A665C", "#878377", "#A4A094", "#C0BCAF", "#D8D4C8", "#ECE9DF", "#FFFDF6"),
+    "f16gold": ramp("#5C3E10", "#7A5418", "#966A22", "#B4842E", "#CEA046", "#E4BE68", "#F6DC98"),
+    "f16sky": ramp("#122438", "#1A3250", "#244668", "#325C86", "#4474A2", "#5A8CC0", "#76A8D8"),
+    "f16feather": ramp("#8E96A2", "#A8B0BC", "#C0C7D0", "#D5DAE1", "#E6EAEE", "#F3F5F7", "#FFFFFF"),
+    "f16ash": ramp("#3A4049", "#474E58", "#565E69", "#666F7B", "#78818E", "#8C95A2", "#A2AAB6"),
+    "f16thread": ramp("#9A8650", "#B49E66", "#CCB680", "#E0CC9C", "#EEDDB8", "#F8EBD2", "#FFF8EA"),
+    "f16ink": ramp("#0B0D12", "#11141A", "#181C24", "#1F242E", "#282E3A", "#323946", "#3E4654"),
 }
 
 
@@ -545,6 +553,48 @@ class FloorAccessoryPainter(AccessoryPainter):
     def paint_f15star(self, c):
         tone = 4.8 + self.bevel(c, up=0.8, down=0.6) + (self.tex(c, 156) - 0.5) * 0.3
         return pick(LOCAL["f15star"], tone)
+
+    # ---- 16階（12月6日） ----
+    def paint_f16plat(self, c):
+        """天門の白金：面取りの明るさの差がはっきりした、あたたかい白。tags frame で、前の面のふちを金に（天門の留め具）"""
+        tone = 4.8 + self.bevel(c, up=1.1, down=1.3) + (self.tex(c, 161) - 0.5) * 0.12
+        if c.el.tags.get("frame") and abs(float(c.n[2])) > 0.6 and c.W >= 2 and c.H >= 2:
+            d = c.edge_dist()
+            if min(d["left"], d["right"], d["top"]) == 0:
+                return pick(LOCAL["f16gold"], 4.6)
+        return pick(LOCAL["f16plat"], tone)
+
+    def paint_f16gold(self, c):
+        tone = 4.4 + self.bevel(c, up=1.4, down=1.1) + (self.tex(c, 162) - 0.5) * 0.3
+        return pick(LOCAL["f16gold"], tone)
+
+    def paint_f16sky(self, c):
+        tone = 3.6 + self.bevel(c, up=0.8, down=0.8) + (self.tex(c, 163) - 0.5) * 0.25
+        return pick(LOCAL["f16sky"], tone)
+
+    def paint_f16feather(self, c):
+        """白銀羽：羽枝の筋（長い向きにそって、3ピクセルごとに少し暗い）と、先が明るい"""
+        tone = 5.0 + self.bevel(c, up=0.9, down=0.9) + (self.tex(c, 164) - 0.5) * 0.2
+        if c.face.d not in ("up", "down"):
+            along = c.i if c.W >= c.H else c.j
+            across = c.j if c.W >= c.H else c.i
+            if (along + across) % 3 == 0:
+                tone -= 0.45
+        return pick(LOCAL["f16feather"], tone)
+
+    def paint_f16ash(self, c):
+        tone = 3.8 + self.bevel(c, up=1.0, down=0.9) + (self.tex(c, 165) - 0.5) * 0.25
+        return pick(LOCAL["f16ash"], tone)
+
+    def paint_f16thread(self, c):
+        """光の糸（アンコモンなので光らない。塗った色）：細い巻き目（1ピクセルおきに少し暗い）"""
+        tone = 4.6 + self.bevel(c, up=0.8, down=0.7) + (self.tex(c, 166) - 0.5) * 0.25
+        if c.el.tags.get("wound") and c.face.d not in ("up", "down") and c.j % 2 == 1:
+            tone -= 0.6
+        return pick(LOCAL["f16thread"], tone)
+
+    def paint_f16ink(self, c):
+        return pick(LOCAL["f16ink"], 1.6 + (self.tex(c, 167) - 0.5) * 0.3)
 
     # ---- 11階（12月1日） ----
     def paint_scorch(self, c):
@@ -1266,6 +1316,67 @@ def build_seven_star_clasp():
     return g
 
 
+# ---------------------------------------------------------------- 16階（12月6日）
+
+def build_silver_feather_necklace():
+    g = new_accessory("silver_feather_necklace")
+    B = "armorBody"
+    # 光の糸の紐（光らない）と、金の留め金。下に、白銀羽を三枚、扇のように重ねる（まん中が長い。羽根の付け根に金の小さな軸）
+    neck_cord(g, "f16thread", inflate=-0.3)
+    gcube(g, B, "bail", (-0.5, 21.6, -2.8), (1, 1, 1), "f16gold", inflate=-0.12)
+    gcube(g, B, "feather_mid", (-0.5, 18.3, -2.95), (1, 3, 1), "f16feather", inflate=-0.04)
+    for side, ang in (("l", 24), ("r", -24)):
+        gcube(g, B, f"feather_{side}", (-0.5, 18.9, -2.9), (1, 3, 1), "f16feather", inflate=-0.08, rot=(0, 0, ang),
+              pivot=(0.0, 21.4, -2.4))
+    gcube(g, B, "quill", (-0.5, 21.0, -3.05), (1, 1, 1), "f16gold", inflate=-0.22)
+    return g
+
+
+def build_pledge_bracelet():
+    g = new_accessory("pledge_bracelet")
+    A = wrist_band(g, "f16plat", y0=14.9, inflate=0.1)
+    # 白金の輪の少し下に、灰色の細い輪（双翼の白と灰）。外がわで、二つの輪を光の糸がひとつに結ぶ
+    y1 = 13.6
+    gcube(g, A, "ash_front", (4.5, y1, -2.65), (3, 1, 1), "f16ash", inflate=0.05)
+    gcube(g, A, "ash_back", (4.5, y1, 1.65), (3, 1, 1), "f16ash", inflate=0.05)
+    gcube(g, A, "ash_out", (7.65, y1, -1.5), (1, 1, 3), "f16ash", inflate=0.05)
+    gcube(g, A, "ash_in", (3.35, y1, -1.5), (1, 1, 3), "f16ash", inflate=0.05)
+    gcube(g, A, "tie", (8.55, 13.4, -0.5), (1, 3, 1), "f16thread", inflate=-0.18, tags={"wound": True})
+    gcube(g, A, "tie_end", (8.65, 12.5, -0.1), (1, 1, 1), "f16thread", inflate=-0.34, rot=(0, 0, -20), pivot=(9.1, 13.0, 0.4))
+    return g
+
+
+def build_light_thread_charm():
+    g = new_accessory("light_thread_charm")
+    B = hip_cord(g, "f16thread", "f16gold")
+    x, z = -4.0, 0.0
+    # 白金の小さな糸巻き（上と下のつば）に巻いた光の糸と、来た道のほうへなびく糸の端
+    gcube(g, B, "flange_top", (x - 1.0, 8.6, z - 1.0), (2, 1, 2), "f16plat", inflate=-0.22)
+    gcube(g, B, "core", (x - 0.5, 7.0, z - 0.5), (1, 2, 1), "f16thread", inflate=0.12, tags={"wound": True})
+    gcube(g, B, "flange_bottom", (x - 1.0, 6.4, z - 1.0), (2, 1, 2), "f16plat", inflate=-0.22)
+    gcube(g, B, "thread_end", (x + 0.3, 5.4, z - 0.5), (1, 2, 1), "f16thread", inflate=-0.36, rot=(0, 0, -24), pivot=(x + 0.8, 7.4, z))
+    return g
+
+
+def build_heaven_gate_clasp():
+    g = new_accessory("heaven_gate_clasp")
+    B = "armorBody"
+    # 胸の右上の、天門の扉を写した白金の小さな板（金のふち・上の段のアーチ・まん中の鍵穴）と、肩の上を回る空色の帯
+    # （11〜15階の留め具と同じ場所。首飾りと同時に着けても重ならない大きさ）
+    x0, y0 = 1.65, 19.2
+    gcube(g, B, "plate", (x0, y0, -2.95), (2, 2, 1), "f16plat", inflate=0.12)
+    gcube(g, B, "arch", (x0 + 0.5, y0 + 2.0, -2.95), (1, 1, 1), "f16gold", inflate=0.02)
+    for k, fx in enumerate((x0 - 0.48, x0 + 1.48)):
+        gcube(g, B, f"rim_{k}", (fx, y0, -3.6), (1, 2, 1), "f16gold", inflate=-0.36)
+    gcube(g, B, "keyhole", (x0 + 0.5, y0 + 0.5, -3.6), (1, 1, 1), "f16ink", inflate=-0.3)
+    gcube(g, B, "sill", (x0, y0 - 0.45, -3.0), (2, 1, 1), "f16gold", inflate=-0.3)
+    sx = x0 + 0.5
+    gcube(g, B, "strap_front", (sx, 21.6, -2.55), (1, 3, 1), "f16sky", inflate=-0.1)
+    gcube(g, B, "strap_top", (sx, 24.0, -2.4), (1, 1, 5), "f16sky", inflate=-0.1)
+    gcube(g, B, "strap_back", (sx, 21.0, 1.55), (1, 3, 1), "f16sky", inflate=-0.1)
+    return g
+
+
 BUILDERS = [build_glowcap_necklace, build_rootknot_bracelet, build_wisp_charm,
             build_clearwater_necklace, build_cogwheel_bracelet, build_whisker_charm,
             build_chime_necklace, build_mural_bracelet, build_mane_charm,
@@ -1279,7 +1390,8 @@ BUILDERS = [build_glowcap_necklace, build_rootknot_bracelet, build_wisp_charm,
             build_twin_hammer_necklace, build_coolant_bracelet, build_bellows_charm, build_mold_clasp,
             build_lens_necklace, build_signal_bracelet, build_index_card_charm, build_record_clasp,
             build_subject_tag_necklace, build_sync_thread_bracelet, build_alarm_lamp_charm, build_seal_dial_clasp,
-            build_prism_necklace, build_retied_thread_bracelet, build_orrery_charm, build_seven_star_clasp]
+            build_prism_necklace, build_retied_thread_bracelet, build_orrery_charm, build_seven_star_clasp,
+            build_silver_feather_necklace, build_pledge_bracelet, build_light_thread_charm, build_heaven_gate_clasp]
 
 
 # ---------------------------------------------------------------- 持ち物の絵（16×16。enhance_icons.py で 32×32 にする）
@@ -3385,6 +3497,134 @@ ICONS["prime_lens_charm"] = ([
     "................",
 ], {"t": "#B2B9C1", "k": "#13181D", "L": "#43A3A4", "l": "#145256", "W": "#E6FFFF"})
 
+# 16階（12月6日）：天輝の白金の輪（闘環は金の古代文字の飾り、智環は光の糸を巻いた飾り）・白銀羽の首飾り・誓約の腕輪・
+# 光糸のお守り・天門の留め具・天翼長の誓い羽・錨鎖のかけら
+ring("skyglow_battle_ring", RING_GEM, {"B": "#ECE9DF", "b": "#C0BCAF", "d": "#878377", "S": "#CEA046", "G": "#F6DC98",
+                                       "g": "#B4842E"})
+ring("skyglow_wisdom_ring", RING_FLAT, {"B": "#ECE9DF", "b": "#C0BCAF", "d": "#878377", "S": "#CEA046", "G": "#FFF8EA",
+                                        "g": "#E0CC9C"})
+
+ICONS["silver_feather_necklace"] = ([
+    "................",
+    "....tTtTtTtT....",
+    "...T........t...",
+    "..t..........T..",
+    "..T..........t..",
+    "...t........T...",
+    "....tT....Tt....",
+    "......tTTt......",
+    ".......gg.......",
+    "......FFFF......",
+    ".....FfFFfF.....",
+    "....FF.Ff.FF....",
+    "....Ff.FF.fF....",
+    "...Ff..Ff..fF...",
+    ".......ff.......",
+    "................",
+], {"t": "#E0CC9C", "T": "#F8EBD2", "g": "#CEA046", "F": "#FFFFFF", "f": "#C0C7D0"})
+
+
+def _pledge_rows():
+    """誓約の腕輪：白金の輪と灰色の輪が、たがいにくぐって結ばれる（上は白金が前、下は灰色が前）。重なりの上を光の糸がしばる。"""
+    rows = []
+    for y in range(16):
+        row = ""
+        for x in range(16):
+            px, py = x + 0.5, y + 0.5
+            in_l = 2.6 <= math.hypot(px - 5.6, py - 8.0) <= 3.8
+            in_r = 2.6 <= math.hypot(px - 10.4, py - 8.0) <= 3.8
+            ch = "."
+            if in_l and in_r:
+                ch = "W" if py < 8.0 else "A"
+            elif in_l:
+                ch = "W" if py < 8.0 else "w"
+            elif in_r:
+                ch = "A" if py < 8.0 else "a"
+            if 7.2 <= px <= 8.8 and 4.2 <= py <= 5.8:
+                ch = "t"
+            row += ch
+        rows.append(row)
+    return rows
+
+
+ICONS["pledge_bracelet"] = (_pledge_rows(), {"W": "#FFFDF6", "w": "#C0BCAF", "A": "#8C95A2", "a": "#565E69", "t": "#EEDDB8"})
+
+ICONS["light_thread_charm"] = ([
+    "................",
+    ".......tt.......",
+    "......t..t......",
+    ".......tt.......",
+    ".......gg.......",
+    ".....wWWWWw.....",
+    "......tTTt......",
+    "......TttT......",
+    "......tTTt......",
+    "......TttT......",
+    ".....wWWWWw.....",
+    "........t.......",
+    ".........t......",
+    "..........t.....",
+    "................",
+    "................",
+], {"t": "#CCB680", "T": "#F8EBD2", "g": "#CEA046", "w": "#C0BCAF", "W": "#FFFDF6"})
+
+ICONS["heaven_gate_clasp"] = ([
+    "................",
+    "...........ss...",
+    "..........sSs...",
+    ".........sSs....",
+    "........sSs.....",
+    ".....gg.Ss......",
+    "....gWWgs.......",
+    "...gWWWWg.......",
+    "...gWWWWg.......",
+    "...gWkkWg.......",
+    "...gWWkWg.......",
+    "...gWWWWg.......",
+    "...gggggg.......",
+    "................",
+    "................",
+    "................",
+], {"g": "#CEA046", "W": "#ECE9DF", "k": "#181C24", "s": "#325C86", "S": "#5A8CC0"})
+
+ICONS["captain_vow_feather"] = ([
+    "................",
+    ".......tt.......",
+    "......t..t......",
+    ".......tt.......",
+    "......gGGg......",
+    ".....FF..RR.....",
+    "....FFf..rRR....",
+    "....FFf..rRR....",
+    "...FFf....rRR...",
+    "...FFf....rRR...",
+    "..FFf......rRR..",
+    "..Ff........rR..",
+    ".Ff..........rR.",
+    "................",
+    "................",
+    "................",
+], {"t": "#E0CC9C", "g": "#B4842E", "G": "#F6DC98", "F": "#FFFFFF", "f": "#C0C7D0", "R": "#8C95A2", "r": "#565E69"})
+
+ICONS["anchor_chain_charm"] = ([
+    "................",
+    ".......tt.......",
+    "......t..t......",
+    ".......tt.......",
+    "......iIIi......",
+    "......I..i......",
+    "......I..i......",
+    "....jJJIIJJj....",
+    "....J......j....",
+    "....jJJiiJJj....",
+    "......I..i......",
+    "......I..i......",
+    "......iIIi......",
+    "................",
+    "................",
+    "................",
+], {"t": "#E0CC9C", "i": "#565E69", "I": "#8C95A2", "j": "#3A4049", "J": "#666F7B"})
+
 ICON_NAMES = list(ICONS.keys())
 
 
@@ -3447,6 +3687,10 @@ NOTES = {
     "retied_thread_bracelet": ("結び直しの腕輪（15階）", "結び目をいくつも作った白い糸の輪\n外に回路石の結び玉と、二本の糸の端"),
     "orrery_charm": ("観測環のお守り（15階）", "白い糸の紐に、二つの輪が交わる小さな観測環\n（白い輪と黒い輪・まん中に観測レンズ）"),
     "seven_star_clasp": ("七つ星の留め具（15階）", "胸の右上の、回路石の黒い丸い板と七つの星\n肩の上を回る、夜空の色の帯"),
+    "silver_feather_necklace": ("白銀羽の首飾り（16階）", "光の糸の紐と金の留め金に\n扇のように重ねた白銀羽を三枚"),
+    "pledge_bracelet": ("誓約の腕輪（16階）", "白金の輪と、その下の灰色の細い輪\n外がわで二つを結ぶ光の糸"),
+    "light_thread_charm": ("光糸のお守り（16階）", "光の糸の紐に、白金の小さな糸巻き\n（巻いた光の糸となびく糸の端）"),
+    "heaven_gate_clasp": ("天門の留め具（16階）", "胸の右上の、天門の扉を写した白金の板\n（金のふち・鍵穴）と、肩の上を回る空色の帯"),
     "frost_bloom_bracelet": ("氷華の腕輪（10階）", "霜銀の細い輪の外に、氷華を一輪\n（青白い5枚の花びらと紫のしべ）"),
     "white_doll_charm": ("白布の人形（10階）", "侍従の銀紐に、白い布の顔のない人形\n（首に銀紐の一列。顔は持ち主が描く）"),
     "glowcap_necklace": ("光茸の首飾り（2階）", "葉影の尾の黒緑の紐に、光茸のかさを3つ\n（まん中が大きい。淡い青緑に白い斑）"),
@@ -3509,7 +3753,7 @@ def sheets(repo, out, accs):
     chest = AA.PIECE_BONES["chest"] + AA.PIECE_BONES["legs"]
     floors = [("2階", accs[0:3]), ("3階", accs[3:6]), ("4階", accs[6:9]), ("5階", accs[9:12]), ("6階", accs[12:15]),
               ("7階", accs[15:18]), ("8階", accs[18:21]), ("9階", accs[21:24]), ("10階", accs[24:27]), ("11階", accs[27:31]),
-              ("12階", accs[31:35]), ("13階", accs[35:39]), ("14階", accs[39:43]), ("15階", accs[43:47])]
+              ("12階", accs[31:35]), ("13階", accs[35:39]), ("14階", accs[39:43]), ("15階", accs[43:47]), ("16階", accs[47:51])]
     for label, group in floors:
         rows = []
         for g, frames in group:

@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "accessory",
+  "mastery": 6,
+  "mastery_exp": 38,
+  "ingredients": [
+    {
+      "item": "amemaru:skyglow_stone",
+      "count": 2
+    },
+    {
+      "item": "amemaru:cloud_pearl",
+      "count": 1
+    },
+    {
+      "item": "amemaru:echo_fragment",
+      "count": 1
+    },
+    {
+      "item": "amemaru:pedestal_cloth",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:heaven_gate_clasp"
+  }
+}

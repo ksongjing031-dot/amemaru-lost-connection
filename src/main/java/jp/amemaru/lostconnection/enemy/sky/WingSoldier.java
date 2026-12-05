@@ -248,7 +248,14 @@ public class WingSoldier extends AmemaruMob {
             super.die(source);
             return;
         }
-        fallen = (int) Math.round(behavior("pair_revive", 10.0) * 20.0);
+        List<ServerPlayer> near = new java.util.ArrayList<>();
+        for (ServerPlayer p : level.players()) {
+            if (p.distanceTo(this) < 32.0) {
+                near.add(p);
+            }
+        }
+        // 12月6日：近くのだれかが「天翼長の誓い羽」を持っていれば、対の契りの時間が長くなる（ボスと同じ）
+        fallen = jp.amemaru.lostconnection.enemy.boss.HeavenWing.pactTicks((int) Math.round(behavior("pair_revive", 10.0) * 20.0), near);
         setHealth(getMaxHealth());
         setEnemyHp(Math.max(1.0, getEnemyMaxHp() * 0.001));
         getNavigation().stop();
@@ -257,10 +264,8 @@ public class WingSoldier extends AmemaruMob {
         playAction("fallen");
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.ARMOR_EQUIP_CHAIN, SoundSource.HOSTILE, 1.4F, 0.6F);
         Component text = Component.translatable("message.amemaru.wing_soldier.fallen", (fallen + 19) / 20).withStyle(ChatFormatting.GOLD);
-        for (ServerPlayer p : level.players()) {
-            if (p.distanceTo(this) < 32.0) {
-                p.displayClientMessage(text, true);
-            }
+        for (ServerPlayer p : near) {
+            p.displayClientMessage(text, true);
         }
     }
 

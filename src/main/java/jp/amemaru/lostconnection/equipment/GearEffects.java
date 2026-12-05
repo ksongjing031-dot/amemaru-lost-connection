@@ -445,6 +445,32 @@ public final class GearEffects {
         return Math.min(100.0, sum);
     }
 
+    /**
+     * 対の契りの時間をのばす割合（%。{@code pact_window} の合計。100% まで。12月6日：16階のレアのお守り「天翼長の誓い羽」）。
+     */
+    public static double pactWindow(ServerPlayer player) {
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (data == null) {
+            return 0.0;
+        }
+        double sum = 0.0;
+        for (SpecialEffect effect : active(player, data)) {
+            if (effect.type() == SpecialEffect.Type.PACT_WINDOW) {
+                sum += effect.percent();
+            }
+        }
+        return Math.min(100.0, sum);
+    }
+
+    /** 戦っている人の中で、いちばん大きい「対の契りをのばす割合」（%。だれかひとりが持っていれば、対の契りが長くなる）。 */
+    public static double pactWindow(Iterable<ServerPlayer> players) {
+        double best = 0.0;
+        for (ServerPlayer player : players) {
+            best = Math.max(best, pactWindow(player));
+        }
+        return best;
+    }
+
     // ---------------------------------------------------------------- 12月6日：双翼の外套（落下がゆっくりになる）
 
     /** 落ちているかを見る間（tick）。落ちはじめてすぐ（着地する前）にかけたいので、短い間で見る（落ちていなければ、すぐ返る）。 */

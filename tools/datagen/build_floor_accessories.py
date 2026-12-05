@@ -88,6 +88,8 @@ def effect_text(effect):
         return "14階の封印盤の構えが続く時間 +%s%%" % fmt(effect["percent"])
     if kind == "bond_keep":
         return "断絶の執行者の全断絶のあと、結び直してできた絆が続く時間 +%s%%" % fmt(effect["percent"])
+    if kind == "pact_window":
+        return "対の契り（墜ちた片方が蘇るまで）の時間 +%s%%" % fmt(effect["percent"])
     raise ValueError(kind)
 
 
@@ -459,6 +461,38 @@ ACCESSORIES = [
      [{"type": "lost_resist", "percent": 30}],
      "主観測機の中心にひとつだけあった、曇りのないレンズ。のぞきこむと、白い影になった仲間の顔が、少しだけ見える。持つ者を、"
      "名を奪う白さに呑ませない。15階の名のある魔物が落とす。"),
+    # 16階「天空の回廊」（12月6日）：Phase 0-A 21章の第4章の一覧（確定）「天輝の闘環／智環・白銀羽の首飾り・誓約の腕輪・
+    # 光糸のお守り・天門の留め具」（11階が第3章の一覧を使ったのと同じく、第4章のはじめの16階で使う）。中身は【補完】。素材は
+    # tools/datagen/build_floor16_data.py（白銀羽・雲鯨の涙石・風切りの芯・光の糸・天輝石・双翼の羽根飾り）。第2章からの品なので、
+    # 防具職人の「台座布」を1つ使う。熟練度は第4章のはじめなので、11〜15階より1つ上げた6（第4章の上限10の手前）。レアのお守りは、
+    # 双翼の天翼長（2体1組の対の契り）と雲鯨の母（体にからまった錨の鎖）が落とす。天翼長の誓い羽は、天翼長とボスの天門の双翼の
+    # 「対の契り」（墜ちた片方が蘇るまでの時間）を長くする新しい効き目
+    ("skyglow_battle_ring", "天輝の闘環", "ring", ["attack"], 16, "uncommon", False,
+     ing(("skyglow_stone", 2), ("silver_feather", 2), ("twin_wing_plume", 1), ("pedestal_cloth", 1)), 6, 38, [],
+     "天輝石を磨いた白金の指輪に、細い金の縁。拳を握ると、輪の内がわに、天門の古代文字がひとつだけ浮かぶ。"),
+    ("skyglow_wisdom_ring", "天輝の智環", "ring", ["magic"], 16, "uncommon", False,
+     ing(("light_thread", 2), ("skyglow_stone", 2), ("twin_wing_plume", 1), ("pedestal_cloth", 1)), 6, 38, [],
+     "白金の細い輪に、光の糸を三重に巻いた指輪。魔力を通すと、糸の一本が、光の橋のように指の先まで伸びる。"),
+    ("silver_feather_necklace", "白銀羽の首飾り", "necklace", None, 16, "uncommon", True,
+     ing(("silver_feather", 3), ("light_thread", 1), ("twin_wing_plume", 1), ("pedestal_cloth", 1)), 6, 38, [],
+     "天翼兵の白銀羽を三枚、扇のように重ねて、光の糸で下げた首飾り。高い所に立つと、羽根が、風の来る方を向く。"),
+    ("pledge_bracelet", "誓約の腕輪", "bracelet", None, 16, "uncommon", True,
+     ing(("skyglow_stone", 2), ("light_thread", 2), ("gale_core", 1), ("pedestal_cloth", 1)), 6, 38, [],
+     "白金の輪と灰色の輪を、光の糸でひとつに結んだ腕輪。天門の双翼の誓いを写したもの。片方だけでは、外れない。"),
+    ("light_thread_charm", "光糸のお守り", "charm", None, 16, "uncommon", True,
+     ing(("light_thread", 3), ("cloud_pearl", 1), ("skyglow_stone", 1), ("pedestal_cloth", 1)), 6, 38, [],
+     "光の糸を、白金の小さな糸巻きに巻いたお守り。腰で揺れるたびに、糸の端が、来た道のほうへなびく。"),
+    ("heaven_gate_clasp", "天門の留め具", "clasp", None, 16, "uncommon", True,
+     ing(("skyglow_stone", 2), ("cloud_pearl", 1), ("echo_fragment", 1), ("pedestal_cloth", 1)), 6, 38, [],
+     "天門の扉を小さく写した、白金の板の留め具。金の縁と、まん中に鍵穴。胸と肩の上で、空色の帯を留める。"),
+    ("captain_vow_feather", "天翼長の誓い羽", "charm", None, 16, "rare", False, None, 0, 0,
+     [{"type": "pact_window", "percent": 30}],
+     "双翼の天翼長が、ふたりで一枚ずつ分けて持っていた、白と灰の羽根を結んだもの。片方が膝をついても、もう片方の歌が、"
+     "長く届く。16階の名のある魔物が落とす。"),
+    ("anchor_chain_charm", "錨鎖のかけら", "charm", None, 16, "rare", False, None, 0, 0,
+     [{"type": "lost_resist", "percent": 30}],
+     "雲鯨の母の体にからまっていた、古い錨の鎖のかけら。どこにもつながっていないのに、握ると、足もとが重く落ち着く。持つ者を、"
+     "白い空の薄れに呑ませない。16階の名のある魔物が落とす。"),
 ]
 
 # 1階の品（Phase 3 からある）：階の印と、効き目の説明だけ足す
@@ -568,6 +602,8 @@ def main():
     lang["effect.amemaru.seal_hold"] = "14階の封印盤の構えが続く時間 +%s%%"
     # 12月1日：特殊効果 bond_keep（15階のレアのお守り「白鋏の糸留め」。全断絶のあとの絆が長く続く）
     lang["effect.amemaru.bond_keep"] = "断絶の執行者の全断絶のあと、結び直してできた絆が続く時間 +%s%%"
+    # 12月6日：特殊効果 pact_window（16階のレアのお守り「天翼長の誓い羽」。対の契りの時間が長くなる）
+    lang["effect.amemaru.pact_window"] = "対の契り（墜ちた片方が蘇るまで）の時間 +%s%%"
     write_json(manifest_path, manifest)
     add_lang(lang)
     print("素材", len(MATERIALS), "アクセサリー", len(ACCESSORIES))

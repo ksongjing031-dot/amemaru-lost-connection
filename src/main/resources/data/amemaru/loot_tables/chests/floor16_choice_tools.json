@@ -95,7 +95,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "amemaru:stargazer_battle_ring",
+          "name": "amemaru:skyglow_battle_ring",
           "weight": 3,
           "functions": [
             {
@@ -105,7 +105,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "amemaru:stargazer_wisdom_ring",
+          "name": "amemaru:skyglow_wisdom_ring",
           "weight": 3,
           "functions": [
             {
@@ -115,7 +115,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "amemaru:prism_necklace",
+          "name": "amemaru:silver_feather_necklace",
           "weight": 2,
           "functions": [
             {
@@ -125,7 +125,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "amemaru:retied_thread_bracelet",
+          "name": "amemaru:pledge_bracelet",
           "weight": 2,
           "functions": [
             {
@@ -135,7 +135,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "amemaru:orrery_charm",
+          "name": "amemaru:light_thread_charm",
           "weight": 2,
           "functions": [
             {
@@ -145,7 +145,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "amemaru:seven_star_clasp",
+          "name": "amemaru:heaven_gate_clasp",
           "weight": 2,
           "functions": [
             {
