@@ -186,9 +186,23 @@ public final class ForgeBlocks {
         /** タンクを満たす・空にする（ボス・自動テスト）。 */
         public static void setCharges(ServerLevel level, BlockPos pos, int charges) {
             BlockState state = level.getBlockState(pos);
-            if (state.getBlock() instanceof CoolantTank && state.getValue(CHARGES) != charges) {
-                level.setBlock(pos, state.setValue(CHARGES, Math.max(0, Math.min(3, charges))), Block.UPDATE_ALL);
+            if (!(state.getBlock() instanceof CoolantTank)) {
+                return;
             }
+            int c = Math.max(0, Math.min(3, charges));
+            if (state.getValue(CHARGES) != c) {
+                level.setBlock(pos, state.setValue(CHARGES, c), Block.UPDATE_ALL);
+            }
+            // 12月5日：ボスが空にしたタンクは、その前に瓶を汲んだときの「20秒で1つ満ちる」の予約を取り消す。残っていると、
+            // 冷却の弁を使わなくても、ひとりでに満ちていった
+            if (c == 0) {
+                level.getBlockTicks().clearArea(new net.minecraft.world.level.levelgen.structure.BoundingBox(pos));
+            }
+        }
+
+        /** 自動テスト用：ひとりでに満ちる予約があるか。 */
+        public static boolean refillPending(ServerLevel level, BlockPos pos) {
+            return level.getBlockTicks().hasScheduledTick(pos, level.getBlockState(pos).getBlock());
         }
 
         @Override
