@@ -1,0 +1,1853 @@
+{
+  "_comment": "塔の16階「天空の回廊」（tools/mapgen/build_floor16.py が書き出す。手で直すときは、スクリプトを直して作り直す）",
+  "floor": 16,
+  "chapter": 4,
+  "name": "天空の回廊",
+  "chapter_title": "第4章　忘却された神域",
+  "recommended_level": [
+    64,
+    71
+  ],
+  "origin": [
+    65104,
+    60,
+    -432
+  ],
+  "size": [
+    864,
+    128,
+    864
+  ],
+  "structure": "amemaru:map/floor16/",
+  "piece_size": 48,
+  "entrance": {
+    "pos": [
+      432.5,
+      41,
+      818.5
+    ],
+    "yaw": 180
+  },
+  "return_circle": {
+    "center": [
+      432.5,
+      41,
+      826.5
+    ],
+    "radius": 2.6
+  },
+  "boss_room": {
+    "boss": "amemaru:heaven_wing",
+    "name": "双翼の止まり木",
+    "spawn": {
+      "pos": [
+        432.5,
+        41,
+        97.5
+      ],
+      "yaw": 0
+    },
+    "arena": {
+      "center": [
+        432.5,
+        41,
+        110.5
+      ],
+      "radius": 53.0,
+      "y_min": 38,
+      "y_max": 80
+    },
+    "seal": [
+      [
+        425,
+        41,
+        178
+      ],
+      [
+        439,
+        49,
+        178
+      ]
+    ],
+    "start_radius": 44,
+    "respawn_seconds": 180,
+    "max_players": 6,
+    "hp_min_players": 2,
+    "hp_per_extra_player": 0.45,
+    "attack_per_extra_player": 0.05,
+    "pace_per_extra_player": 0.03,
+    "enrage_seconds": 1080,
+    "exit": {
+      "center": [
+        402.5,
+        41,
+        76.5
+      ],
+      "radius": 2.6
+    },
+    "next": {
+      "center": [
+        409.5,
+        41,
+        76.5
+      ],
+      "radius": 2.6
+    }
+  },
+  "pillars": [],
+  "pillars_done": "天門の四つの灯が、すべてともった。止まり木の封印が、ほどけていく……",
+  "spawns": [
+    {
+      "id": "landing_soldier",
+      "enemy": "amemaru:wing_soldier",
+      "center": [
+        432,
+        41,
+        790
+      ],
+      "radius": 4,
+      "max": 2,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 24
+    },
+    {
+      "id": "first_echo",
+      "enemy": "amemaru:gale_echo",
+      "center": [
+        432,
+        44,
+        682
+      ],
+      "radius": 4,
+      "max": 1,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 24
+    },
+    {
+      "id": "hub_soldier",
+      "enemy": "amemaru:wing_soldier",
+      "center": [
+        432,
+        41,
+        606
+      ],
+      "radius": 12,
+      "max": 3,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30,
+      "daily": [
+        {},
+        {
+          "center": [
+            416,
+            41,
+            614
+          ]
+        },
+        {
+          "center": [
+            450,
+            41,
+            610
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hub_herald",
+      "enemy": "amemaru:white_herald",
+      "center": [
+        452,
+        44,
+        646
+      ],
+      "radius": 6,
+      "max": 1,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 26
+    },
+    {
+      "id": "valley_echo_e",
+      "enemy": "amemaru:gale_echo",
+      "center": [
+        296,
+        44,
+        650
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32,
+      "daily": [
+        {},
+        {
+          "center": [
+            280,
+            44,
+            600
+          ]
+        },
+        {
+          "center": [
+            310,
+            44,
+            680
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "valley_echo_w",
+      "enemy": "amemaru:gale_echo",
+      "center": [
+        196,
+        44,
+        620
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32
+    },
+    {
+      "id": "valley_soldier",
+      "enemy": "amemaru:wing_soldier",
+      "center": [
+        250,
+        41,
+        674
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28
+    },
+    {
+      "id": "archive_herald",
+      "enemy": "amemaru:white_herald",
+      "center": [
+        232,
+        44,
+        508
+      ],
+      "radius": 10,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "shallows_calf_w",
+      "enemy": "amemaru:cloud_whale",
+      "center": [
+        620,
+        37,
+        640
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32,
+      "daily": [
+        {},
+        {
+          "center": [
+            640,
+            37,
+            600
+          ]
+        },
+        {
+          "center": [
+            600,
+            37,
+            670
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shallows_calf_e",
+      "enemy": "amemaru:cloud_whale",
+      "center": [
+        724,
+        37,
+        610
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32
+    },
+    {
+      "id": "shallows_herald",
+      "enemy": "amemaru:white_herald",
+      "center": [
+        664,
+        38,
+        680
+      ],
+      "radius": 6,
+      "max": 1,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 26
+    },
+    {
+      "id": "rift_echo",
+      "enemy": "amemaru:gale_echo",
+      "center": [
+        432,
+        44,
+        512
+      ],
+      "radius": 6,
+      "max": 1,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 26
+    },
+    {
+      "id": "camp_soldier_w",
+      "enemy": "amemaru:wing_soldier",
+      "center": [
+        396,
+        41,
+        416
+      ],
+      "radius": 12,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32,
+      "daily": [
+        {},
+        {
+          "center": [
+            404,
+            41,
+            400
+          ]
+        },
+        {
+          "center": [
+            392,
+            41,
+            436
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camp_soldier_e",
+      "enemy": "amemaru:wing_soldier",
+      "center": [
+        468,
+        41,
+        416
+      ],
+      "radius": 12,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32
+    },
+    {
+      "id": "camp_echo",
+      "enemy": "amemaru:gale_echo",
+      "center": [
+        432,
+        44,
+        424
+      ],
+      "radius": 8,
+      "max": 2,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 28
+    },
+    {
+      "id": "white_herald_n",
+      "enemy": "amemaru:white_herald",
+      "center": [
+        660,
+        44,
+        336
+      ],
+      "radius": 18,
+      "max": 4,
+      "respawn_seconds": 80,
+      "group": [
+        2,
+        2
+      ],
+      "activation": 36,
+      "daily": [
+        {},
+        {
+          "center": [
+            630,
+            44,
+            370
+          ]
+        },
+        {
+          "center": [
+            700,
+            44,
+            330
+          ],
+          "group": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "white_mix",
+      "enemy": "amemaru:wing_soldier",
+      "center": [
+        712,
+        41,
+        410
+      ],
+      "radius": 16,
+      "max": 4,
+      "respawn_seconds": 80,
+      "group": [
+        2,
+        2
+      ],
+      "activation": 36
+    },
+    {
+      "id": "white_echo",
+      "enemy": "amemaru:gale_echo",
+      "center": [
+        640,
+        44,
+        414
+      ],
+      "radius": 12,
+      "max": 2,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32
+    },
+    {
+      "id": "gale_echo_s",
+      "enemy": "amemaru:gale_echo",
+      "center": [
+        432,
+        44,
+        360
+      ],
+      "radius": 6,
+      "max": 2,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 28
+    },
+    {
+      "id": "gale_echo_n",
+      "enemy": "amemaru:gale_echo",
+      "center": [
+        432,
+        44,
+        316
+      ],
+      "radius": 6,
+      "max": 2,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 28
+    },
+    {
+      "id": "plaza_soldier",
+      "enemy": "amemaru:wing_soldier",
+      "center": [
+        432,
+        41,
+        222
+      ],
+      "radius": 6,
+      "max": 2,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 26
+    }
+  ],
+  "guardians": [
+    {
+      "id": "captain_a",
+      "enemy": "amemaru:wing_soldier",
+      "variant": "amemaru:wing_captain",
+      "pos": [
+        420.5,
+        41,
+        404.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 30,
+      "pillar": -1
+    },
+    {
+      "id": "captain_b",
+      "enemy": "amemaru:wing_soldier",
+      "variant": "amemaru:wing_captain",
+      "pos": [
+        444.5,
+        41,
+        404.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 30,
+      "pillar": -1
+    },
+    {
+      "id": "mother",
+      "enemy": "amemaru:cloud_whale",
+      "variant": "amemaru:cloud_whale_mother",
+      "pos": [
+        718.5,
+        37,
+        494.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 32,
+      "pillar": -1
+    }
+  ],
+  "chests": [
+    {
+      "pos": [
+        400,
+        41,
+        812
+      ],
+      "loot": "amemaru:chests/floor16_sky"
+    },
+    {
+      "pos": [
+        410,
+        41,
+        616
+      ],
+      "loot": "amemaru:chests/floor16_sky"
+    },
+    {
+      "pos": [
+        320,
+        41,
+        692
+      ],
+      "loot": "amemaru:chests/floor16_sky"
+    },
+    {
+      "pos": [
+        169,
+        55,
+        636
+      ],
+      "loot": "amemaru:chests/floor16_deep"
+    },
+    {
+      "pos": [
+        202,
+        41,
+        476
+      ],
+      "loot": "amemaru:chests/floor16_sky"
+    },
+    {
+      "pos": [
+        586,
+        35,
+        690
+      ],
+      "loot": "amemaru:chests/floor16_sky"
+    },
+    {
+      "pos": [
+        682,
+        35,
+        478
+      ],
+      "loot": "amemaru:chests/floor16_sky",
+      "guardian": "mother"
+    },
+    {
+      "pos": [
+        432,
+        41,
+        388
+      ],
+      "loot": "amemaru:chests/floor16_sky",
+      "guardian": "captain_a"
+    },
+    {
+      "pos": [
+        380,
+        41,
+        440
+      ],
+      "loot": "amemaru:chests/floor16_sky"
+    },
+    {
+      "pos": [
+        680,
+        41,
+        308
+      ],
+      "loot": "amemaru:chests/floor16_deep"
+    },
+    {
+      "pos": [
+        796,
+        41,
+        390
+      ],
+      "loot": "amemaru:chests/floor16_sky"
+    },
+    {
+      "pos": [
+        454,
+        41,
+        236
+      ],
+      "loot": "amemaru:chests/floor16_choice_medicine",
+      "choice": "plaza"
+    },
+    {
+      "pos": [
+        454,
+        41,
+        232
+      ],
+      "loot": "amemaru:chests/floor16_choice_tools",
+      "choice": "plaza"
+    }
+  ],
+  "environment": {
+    "fog": [
+      70,
+      280
+    ],
+    "fog_color": "#DCE8F8",
+    "sky": "heaven"
+  },
+  "abyss_y": 22,
+  "waypoints": [
+    {
+      "id": "hub",
+      "name": "風見の島の灯",
+      "pos": [
+        424,
+        41,
+        650
+      ],
+      "arrive": {
+        "pos": [
+          424.5,
+          41,
+          652.5
+        ],
+        "yaw": 0
+      }
+    },
+    {
+      "id": "camp",
+      "name": "宿営の灯",
+      "pos": [
+        420,
+        41,
+        446
+      ],
+      "arrive": {
+        "pos": [
+          420.5,
+          41,
+          444.5
+        ],
+        "yaw": 180
+      }
+    },
+    {
+      "id": "plaza",
+      "name": "天門前の灯",
+      "pos": [
+        418,
+        41,
+        250
+      ],
+      "arrive": {
+        "pos": [
+          418.5,
+          41,
+          248.5
+        ],
+        "yaw": 180
+      }
+    }
+  ],
+  "travel_stone": [
+    424,
+    41,
+    820
+  ],
+  "seal_requires": "bridges+guardians",
+  "sky": {
+    "stand_radius": 1.4,
+    "fade_seconds": 3,
+    "solo_hold_seconds": 3,
+    "solo_seconds": 25,
+    "cloud_y": 28,
+    "bridges": [
+      {
+        "id": "first",
+        "name": "始まりの橋",
+        "where": "始まりの回廊",
+        "a": [
+          432,
+          41,
+          728
+        ],
+        "b": [
+          432,
+          41,
+          690
+        ],
+        "deck": [
+          [
+            430,
+            40,
+            695,
+            434,
+            40,
+            723
+          ],
+          [
+            430,
+            41,
+            695,
+            430,
+            41,
+            723
+          ],
+          [
+            434,
+            41,
+            695,
+            434,
+            41,
+            723
+          ]
+        ],
+        "required": false
+      },
+      {
+        "id": "west",
+        "name": "風の谷の橋",
+        "where": "風の谷",
+        "a": [
+          232,
+          41,
+          560
+        ],
+        "b": [
+          232,
+          41,
+          516
+        ],
+        "deck": [
+          [
+            230,
+            40,
+            521,
+            234,
+            40,
+            555
+          ],
+          [
+            230,
+            41,
+            521,
+            230,
+            41,
+            555
+          ],
+          [
+            234,
+            41,
+            521,
+            234,
+            41,
+            555
+          ]
+        ],
+        "required": true,
+        "lamp": [
+          424,
+          53,
+          199
+        ]
+      },
+      {
+        "id": "east",
+        "name": "浅瀬の橋",
+        "where": "雲鯨の浅瀬",
+        "a": [
+          718,
+          35,
+          564
+        ],
+        "b": [
+          718,
+          35,
+          526
+        ],
+        "deck": [
+          [
+            716,
+            34,
+            531,
+            720,
+            34,
+            555
+          ],
+          [
+            716,
+            35,
+            531,
+            716,
+            35,
+            555
+          ],
+          [
+            720,
+            35,
+            531,
+            720,
+            35,
+            555
+          ]
+        ],
+        "required": true,
+        "lamp": [
+          429,
+          54,
+          199
+        ]
+      },
+      {
+        "id": "rift_s",
+        "name": "大裂け目の南の橋",
+        "where": "大裂け目",
+        "a": [
+          432,
+          41,
+          560
+        ],
+        "b": [
+          432,
+          41,
+          520
+        ],
+        "deck": [
+          [
+            430,
+            40,
+            524,
+            434,
+            40,
+            555
+          ],
+          [
+            430,
+            41,
+            524,
+            430,
+            41,
+            555
+          ],
+          [
+            434,
+            41,
+            524,
+            434,
+            41,
+            555
+          ]
+        ],
+        "required": false
+      },
+      {
+        "id": "rift_n",
+        "name": "大裂け目の架け橋",
+        "where": "大裂け目",
+        "a": [
+          432,
+          41,
+          504
+        ],
+        "b": [
+          432,
+          41,
+          466
+        ],
+        "deck": [
+          [
+            430,
+            40,
+            471,
+            434,
+            40,
+            500
+          ],
+          [
+            430,
+            41,
+            471,
+            430,
+            41,
+            500
+          ],
+          [
+            434,
+            41,
+            471,
+            434,
+            41,
+            500
+          ]
+        ],
+        "required": true,
+        "lamp": [
+          435,
+          54,
+          199
+        ]
+      },
+      {
+        "id": "gale",
+        "name": "風切りの橋",
+        "where": "風切りの回廊",
+        "a": [
+          432,
+          41,
+          298
+        ],
+        "b": [
+          432,
+          41,
+          256
+        ],
+        "deck": [
+          [
+            430,
+            40,
+            260,
+            434,
+            40,
+            295
+          ],
+          [
+            430,
+            41,
+            260,
+            430,
+            41,
+            295
+          ],
+          [
+            434,
+            41,
+            260,
+            434,
+            41,
+            295
+          ]
+        ],
+        "required": true,
+        "lamp": [
+          440,
+          53,
+          199
+        ]
+      }
+    ],
+    "winds": [
+      {
+        "id": "first_wind",
+        "name": "始まりの先駆けの風",
+        "kind": "scout",
+        "box": [
+          445,
+          41,
+          690,
+          451,
+          49,
+          724
+        ],
+        "push": [
+          0.0,
+          0.09,
+          -0.16
+        ],
+        "carry": 4,
+        "calm": 40
+      },
+      {
+        "id": "valley_lift",
+        "name": "風の谷の上昇気流",
+        "kind": "updraft",
+        "box": [
+          198,
+          41,
+          562,
+          203,
+          53,
+          568
+        ],
+        "push": [
+          0.05,
+          0.55,
+          0.0
+        ]
+      },
+      {
+        "id": "valley_scout",
+        "name": "風の谷の先駆けの風",
+        "kind": "scout",
+        "box": [
+          207,
+          41,
+          506,
+          213,
+          55,
+          556
+        ],
+        "push": [
+          0.0,
+          0.02,
+          -0.18
+        ],
+        "carry": 5,
+        "calm": 40
+      },
+      {
+        "id": "archive_return",
+        "name": "管理室の帰りの風",
+        "kind": "scout",
+        "box": [
+          240,
+          41,
+          529,
+          250,
+          49,
+          556
+        ],
+        "push": [
+          0.0,
+          0.09,
+          0.16
+        ],
+        "carry": 4,
+        "calm": 20
+      },
+      {
+        "id": "hidden_lift",
+        "name": "岩棚の上昇気流",
+        "kind": "updraft",
+        "box": [
+          183,
+          41,
+          636,
+          187,
+          57,
+          644
+        ],
+        "push": [
+          -0.06,
+          0.5,
+          0.0
+        ]
+      },
+      {
+        "id": "shallows_scout",
+        "name": "浅瀬の先駆けの風",
+        "kind": "scout",
+        "box": [
+          736,
+          35,
+          524,
+          742,
+          43,
+          562
+        ],
+        "push": [
+          0.0,
+          0.09,
+          -0.16
+        ],
+        "carry": 4,
+        "calm": 40
+      },
+      {
+        "id": "lair_return",
+        "name": "淵の帰りの風",
+        "kind": "scout",
+        "box": [
+          744,
+          35,
+          539,
+          756,
+          43,
+          560
+        ],
+        "push": [
+          0.0,
+          0.09,
+          0.16
+        ],
+        "carry": 4,
+        "calm": 20
+      },
+      {
+        "id": "rift_wind_s",
+        "name": "大裂け目の先駆けの風（南）",
+        "kind": "scout",
+        "box": [
+          437,
+          41,
+          522,
+          443,
+          49,
+          557
+        ],
+        "push": [
+          0.0,
+          0.09,
+          -0.16
+        ],
+        "carry": 4,
+        "calm": 40
+      },
+      {
+        "id": "rift_wind_n",
+        "name": "大裂け目の先駆けの風（北）",
+        "kind": "scout",
+        "box": [
+          421,
+          41,
+          466,
+          427,
+          49,
+          507
+        ],
+        "push": [
+          0.0,
+          0.09,
+          -0.16
+        ],
+        "carry": 4,
+        "calm": 40
+      },
+      {
+        "id": "gale_1",
+        "name": "風切りの横風",
+        "kind": "gust",
+        "box": [
+          426,
+          41,
+          364,
+          438,
+          47,
+          378
+        ],
+        "push": [
+          -0.08,
+          0.0,
+          0.0
+        ],
+        "period": 10,
+        "duration": 3,
+        "warn": 2,
+        "crouch": 0.15
+      },
+      {
+        "id": "gale_2",
+        "name": "風切りの横風",
+        "kind": "gust",
+        "box": [
+          426,
+          41,
+          338,
+          438,
+          47,
+          356
+        ],
+        "push": [
+          0.08,
+          0.0,
+          0.0
+        ],
+        "period": 12,
+        "duration": 3,
+        "warn": 2,
+        "crouch": 0.15
+      },
+      {
+        "id": "gale_3",
+        "name": "風切りの横風",
+        "kind": "gust",
+        "box": [
+          426,
+          41,
+          312,
+          438,
+          47,
+          330
+        ],
+        "push": [
+          -0.08,
+          0.0,
+          0.0
+        ],
+        "period": 14,
+        "duration": 3,
+        "warn": 2,
+        "crouch": 0.15
+      },
+      {
+        "id": "gale_scout",
+        "name": "風切りの先駆けの風",
+        "kind": "scout",
+        "box": [
+          438,
+          41,
+          258,
+          444,
+          49,
+          294
+        ],
+        "push": [
+          0.0,
+          0.09,
+          -0.16
+        ],
+        "carry": 4,
+        "calm": 40
+      }
+    ],
+    "white_skies": [
+      [
+        594,
+        34,
+        294,
+        766,
+        80,
+        446
+      ]
+    ],
+    "white_seconds": 5,
+    "gate": {
+      "door": {
+        "box": [
+          426,
+          41,
+          199,
+          438,
+          51,
+          199
+        ],
+        "block": "amemaru:heaven_gate_panel"
+      },
+      "keyhole": [
+        432,
+        42,
+        201
+      ],
+      "noah": [
+        436.5,
+        41,
+        203.5,
+        180.0
+      ],
+      "key": "amemaru:guild_key"
+    }
+  },
+  "relics": [
+    {
+      "id": "null_boot",
+      "pos": [
+        232,
+        41,
+        484
+      ],
+      "items": [],
+      "flag": "amemaru:story/f16_null_boot_read",
+      "event": "amemaru:floor16/null_boot",
+      "record": "amemaru:f16_null_boot"
+    }
+  ],
+  "boss_marks": {
+    "center": [
+      [
+        432,
+        41,
+        110
+      ]
+    ],
+    "perches": [
+      [
+        396,
+        57,
+        110
+      ],
+      [
+        468,
+        57,
+        110
+      ]
+    ]
+  },
+  "story_zones": [
+    {
+      "id": "enter",
+      "box": [
+        392,
+        40,
+        776,
+        472,
+        60,
+        840
+      ]
+    },
+    {
+      "id": "landing",
+      "box": [
+        392,
+        40,
+        776,
+        472,
+        60,
+        840
+      ]
+    },
+    {
+      "id": "corridor",
+      "box": [
+        420,
+        40,
+        676,
+        456,
+        60,
+        776
+      ]
+    },
+    {
+      "id": "hub",
+      "box": [
+        392,
+        40,
+        590,
+        472,
+        64,
+        670
+      ]
+    },
+    {
+      "id": "hidden",
+      "box": [
+        166,
+        54,
+        630,
+        182,
+        66,
+        650
+      ]
+    },
+    {
+      "id": "valley",
+      "box": [
+        150,
+        40,
+        570,
+        330,
+        70,
+        700
+      ]
+    },
+    {
+      "id": "archive",
+      "box": [
+        196,
+        40,
+        470,
+        268,
+        56,
+        520
+      ]
+    },
+    {
+      "id": "shallows",
+      "box": [
+        572,
+        34,
+        560,
+        780,
+        64,
+        700
+      ]
+    },
+    {
+      "id": "lair",
+      "box": [
+        676,
+        34,
+        470,
+        760,
+        64,
+        530
+      ]
+    },
+    {
+      "id": "rift",
+      "box": [
+        404,
+        40,
+        450,
+        460,
+        64,
+        572
+      ]
+    },
+    {
+      "id": "camp",
+      "box": [
+        372,
+        40,
+        380,
+        492,
+        64,
+        450
+      ]
+    },
+    {
+      "id": "white",
+      "box": [
+        600,
+        40,
+        300,
+        760,
+        64,
+        440
+      ]
+    },
+    {
+      "id": "lookout",
+      "box": [
+        790,
+        40,
+        384,
+        830,
+        60,
+        428
+      ]
+    },
+    {
+      "id": "gale",
+      "box": [
+        421,
+        40,
+        296,
+        443,
+        60,
+        379
+      ]
+    },
+    {
+      "id": "plaza",
+      "box": [
+        402,
+        40,
+        200,
+        462,
+        64,
+        260
+      ]
+    },
+    {
+      "id": "arena",
+      "box": [
+        380,
+        40,
+        64,
+        484,
+        70,
+        158
+      ]
+    }
+  ],
+  "route": {
+    "rest_spots": [
+      {
+        "id": "landing",
+        "name": "降り口のたき火",
+        "pos": [
+          454,
+          41,
+          806
+        ],
+        "radius": 6.0
+      },
+      {
+        "id": "hub",
+        "name": "風見の島のたき火",
+        "pos": [
+          440,
+          41,
+          650
+        ],
+        "radius": 6.0
+      },
+      {
+        "id": "camp",
+        "name": "宿営のたき火",
+        "pos": [
+          444,
+          41,
+          446
+        ],
+        "radius": 6.0
+      },
+      {
+        "id": "plaza",
+        "name": "天門前のたき火",
+        "pos": [
+          446,
+          41,
+          250
+        ],
+        "radius": 6.0
+      }
+    ],
+    "tablets": [
+      {
+        "pos": [
+          412,
+          41,
+          800
+        ],
+        "title": "降り口の碑",
+        "text": "降り口の碑。「ここより先は、天空の回廊。天門は、北の果てにある」……古い碑文の下に、新しい走り書き。\n「橋は途切れている。けれど、両はしの台に人が立てば、光の橋が架かる」\n「雲の下へ落ちれば、灯の所まで戻される。風に気をつけろ」"
+      },
+      {
+        "pos": [
+          426,
+          41,
+          742
+        ],
+        "title": "光の橋の手引き",
+        "text": "光の橋の手引き。橋の両はしに、金の縁の台がある。両方の台に人が立つと、光の橋が架かる。\nどちらかの台に人が残っている間は、橋は消えない。だれもいなくなると、3つ数えるうちに消える。\n向こう岸へは、白い旗の立つ所から「先駆けの風」に乗れ。風が運ぶのはひとりだけ。運んだあとは、しばらく凪ぐ。\nひとりで来たなら、台に立ってしばらく待て。短い間だけの橋が架かる"
+      },
+      {
+        "pos": [
+          448,
+          41,
+          640
+        ],
+        "title": "風見の島の銘",
+        "text": "風見の島の銘。「天門の灯は四つ。風の谷・雲鯨の浅瀬・大裂け目・風切りの回廊の、四つの灯の橋に応えてともる」。\n「四つの灯がそろわねば、天門の鍵穴は、ただの石」"
+      },
+      {
+        "pos": [
+          300,
+          41,
+          620
+        ],
+        "title": "風の谷の書きつけ",
+        "text": "風の谷の書きつけ。「青い陶の床の上には、上へ吹く風がある。乗れば、北の岩棚へ上がれる」。\n「岩棚の旗の所から、先駆けの風で、古い管理室の島へ。帰りは、管理室の南東の旗から風に乗れ」"
+      },
+      {
+        "pos": [
+          600,
+          35,
+          612
+        ],
+        "title": "浅瀬の書きつけ",
+        "text": "浅瀬の書きつけ。「雲鯨の子は、人なつこい。……だが、母は違う。霧に包まれたら、攻めが当たりにくい。霧が晴れるまで待て」。\n「母は雲の下へ潜る。足もとに印が出たら、すぐに離れろ」"
+      },
+      {
+        "pos": [
+          418,
+          41,
+          566
+        ],
+        "title": "大裂け目の注意書き",
+        "text": "大裂け目の注意書き。「裂け目は長い。まん中の岩で、橋を二つに分けて架ける」。\n「南の橋を支える者・岩の上の者・北の岸へ渡る者。三人いれば早い。二人でも、順に支えれば渡れる」"
+      },
+      {
+        "pos": [
+          452,
+          41,
+          430
+        ],
+        "title": "宿営の掟",
+        "text": "宿営の掟。「天翼長は、ふたりでひとつ。片方が膝をついても、もう片方が歌えば、立ち上がる」。\n「ふたりとも、十を数えるうちに倒せ。天門の双翼も、同じ契りで結ばれている」"
+      },
+      {
+        "pos": [
+          436,
+          41,
+          386
+        ],
+        "title": "風切りの回廊",
+        "text": "風切りの回廊。「白い旗の向きから、横風が吹く。風の前には、ひゅうと音がする」。\n「しゃがめ。しゃがめば、風は足をさらえない」"
+      },
+      {
+        "pos": [
+          410,
+          41,
+          236
+        ],
+        "title": "双翼の注意書き",
+        "text": "双翼の注意書き。天門の向こうの止まり木に、天門の双翼がいる。アルエは白金の槍、ルエは風の弓。\n片方が墜ちても、もう片方が呼び戻しの歌を歌う。十を数えるうちに、歌い手も倒せ。歌は、強く打てば乱れる。\n片方ばかり傷つければ、元気な方がかばう。二体を同じだけ削れ。\n挟み撃ちのとき、まん中の金の円で受け止める者がいれば、二体はぶつかり合って止まる。横風には、しゃがんで耐えよ"
+      },
+      {
+        "pos": [
+          824,
+          41,
+          404
+        ],
+        "title": "縁の見張り台の碑",
+        "text": "縁の見張り台の碑。かすれた字で。「東の空は、ここで終わる。白い壁に、文字が刻まれている」\n「読めたのは、ひとつの言葉だけ。……観測範囲外」"
+      },
+      {
+        "pos": [
+          170,
+          55,
+          646
+        ],
+        "title": "岩棚の書きつけ",
+        "text": "岩棚の書きつけ。「上へ吹く風に、柱の陰で乗った。風見の島からは見えない、静かな岩棚」\n「下を見るな。雲の海が、どこまでも続いている」"
+      }
+    ],
+    "chases": [
+      {
+        "id": "feather_bearer",
+        "name": "白銀羽を抱えた天翼兵",
+        "enemy": "amemaru:wing_soldier",
+        "variant": "amemaru:wing_soldier_bearer",
+        "spots": [
+          [
+            396,
+            41,
+            404
+          ],
+          [
+            468,
+            41,
+            404
+          ],
+          [
+            432,
+            41,
+            432
+          ]
+        ],
+        "den": [
+          482,
+          42,
+          390
+        ],
+        "activation": 40,
+        "notice": 12,
+        "respawn_seconds": 240,
+        "exp": 320,
+        "items": [
+          {
+            "item": "amemaru:silver_feather",
+            "count": 3
+          },
+          {
+            "item": "amemaru:skyglow_stone",
+            "count": 1
+          }
+        ],
+        "escaped": "%sは、天幕の奥の羽根置き場へ逃げこんだ……",
+        "caught": "%sを落とした！ 抱えていた白銀の羽根が、風に舞った"
+      }
+    ],
+    "defenses": [
+      {
+        "id": "vane_guard",
+        "name": "風見の灯の守り",
+        "altar": [
+          432,
+          41,
+          630
+        ],
+        "radius": 30,
+        "reach": 7,
+        "seconds": 60,
+        "hp": 100,
+        "wear": 2.5,
+        "cooldown_seconds": 30,
+        "waves": [
+          {
+            "at": 0,
+            "enemy": "amemaru:wing_soldier",
+            "count": 2
+          },
+          {
+            "at": 10,
+            "enemy": "amemaru:gale_echo",
+            "count": 2
+          },
+          {
+            "at": 20,
+            "enemy": "amemaru:white_herald",
+            "count": 1
+          },
+          {
+            "at": 30,
+            "enemy": "amemaru:wing_soldier",
+            "count": 3
+          },
+          {
+            "at": 40,
+            "enemy": "amemaru:gale_echo",
+            "count": 2
+          }
+        ],
+        "spawns": [
+          [
+            412,
+            41,
+            612
+          ],
+          [
+            452,
+            41,
+            612
+          ],
+          [
+            412,
+            41,
+            648
+          ],
+          [
+            452,
+            41,
+            648
+          ]
+        ],
+        "exp": 400,
+        "items": [
+          {
+            "item": "amemaru:skyglow_stone",
+            "count": 2
+          },
+          {
+            "item": "amemaru:silver_feather",
+            "count": 2
+          }
+        ],
+        "start": "風見の灯を守れ！ %s秒、風見の柱を倒させるな",
+        "done": "%sを守りきった！ 金の風見が、また北を指して回りはじめた",
+        "failed": "%sの灯が、白く消えてしまった……"
+      }
+    ],
+    "scatter": {
+      "guardian": "mother",
+      "enemy": "amemaru:cloud_whale",
+      "seconds": 600,
+      "message": "雲鯨の母が雲の下へ沈むと、幼体たちは、母を探すように浅瀬の奥へ泳いでいった……"
+    }
+  }
+}
