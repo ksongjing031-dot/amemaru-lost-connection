@@ -145,6 +145,8 @@ ENEMIES["cloud_whale_mother"] = enemy(
     ]),
     OrderedDict([("mother", 1.0), ("scale", 2.4), ("hover_height", 1.6), ("call_count", 2), ("mist_seconds", 8.0)]),
     "cloud_whale", [{"item": "amemaru:twin_wing_plume", "chance": 35.0}, {"item": "amemaru:cloud_pearl", "chance": 60.0},
+                    # 12月6日：16階のレアのお守り「錨鎖のかけら」（5%。tools/datagen/build_floor_accessories.py）
+                    {"item": "amemaru:anchor_chain_charm", "chance": 5.0},
                     {"item": "amemaru:crystal_fruit_azure", "chance": 12.0}], model="amemaru:cloud_whale")
 ENEMIES["wing_captain"] = enemy(
     "双翼の天翼長（16階の名のある魔物。天翼兵の宿営。2体1組。天翼兵の体を借りる 1.5倍）。対の契り（pair_revive 秒：片方が倒れても、"
@@ -159,6 +161,8 @@ ENEMIES["wing_captain"] = enemy(
     ]),
     OrderedDict([("pair_revive", 10.0), ("revive_hp", 0.5), ("scale", 1.5)]),
     "wing_soldier", [{"item": "amemaru:twin_wing_plume", "chance": 35.0}, {"item": "amemaru:silver_feather", "chance": 60.0},
+                     # 12月6日：16階のレアのお守り「天翼長の誓い羽」（5%。tools/datagen/build_floor_accessories.py）
+                     {"item": "amemaru:captain_vow_feather", "chance": 5.0},
                      {"item": "amemaru:crystal_fruit_azure", "chance": 12.0}], model="amemaru:wing_soldier")
 
 
@@ -242,9 +246,9 @@ def e(item, weight, lo=1, hi=1, roll=False):
     return x
 
 
-# 16階のアクセサリー（第4章のアクセサリー）は、アクセサリーの組で足す。それまでは、15階のアクセサリーを入れる
-F16_ACCESSORIES = ["amemaru:stargazer_battle_ring", "amemaru:stargazer_wisdom_ring", "amemaru:prism_necklace",
-                   "amemaru:retied_thread_bracelet", "amemaru:orrery_charm", "amemaru:seven_star_clasp"]
+# 16階のアクセサリー（12月6日。0-A 21章の第4章の一覧。tools/datagen/build_floor_accessories.py）
+F16_ACCESSORIES = ["amemaru:skyglow_battle_ring", "amemaru:skyglow_wisdom_ring", "amemaru:silver_feather_necklace",
+                   "amemaru:pledge_bracelet", "amemaru:light_thread_charm", "amemaru:heaven_gate_clasp"]
 COMMON = [("amemaru:silver_feather", 14, 1, 3), ("amemaru:cloud_pearl", 12, 1, 3), ("amemaru:gale_core", 12, 1, 3),
           ("amemaru:light_thread", 12, 1, 3), ("amemaru:skyglow_stone", 8, 1, 2)]
 

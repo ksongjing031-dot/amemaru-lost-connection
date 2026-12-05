@@ -650,6 +650,121 @@ public final class SkyGameTests {
         helper.succeed();
     }
 
+    // ---------------------------------------------------------------- アクセサリー（12月6日）
+
+    /**
+     * 16階のアクセサリー（12月6日）：0-A 21章の第4章の一覧（天輝の闘環／智環・白銀羽の首飾り・誓約の腕輪・光糸のお守り・天門の留め具）は、
+     * 16階（第4世代）のアンコモンで、装飾工房で作れる。名のある魔物2体が、レアのお守りを5%で落とす（天翼長の誓い羽：対の契りの時間 +30%・
+     * 錨鎖のかけら：ロスト耐性 +30%）。選ぶ宝箱（道具箱）と奥の宝箱に、16階のアクセサリーが入る（15階の品のままではない）。
+     */
+    @GameTest(template = EMPTY, batch = "sky_layout")
+    public static void floor16Accessories(GameTestHelper helper) {
+        int floor16 = 0;
+        for (net.minecraft.world.item.Item item : ForgeRegistries.ITEMS.getValues()) {
+            jp.amemaru.lostconnection.accessory.AccessoryDef def = jp.amemaru.lostconnection.accessory.AccessoryDefs.get(item);
+            if (def != null && def.floor() == 16) {
+                floor16++;
+            }
+        }
+        check(helper, floor16 == 8, "16階のアクセサリーが8（作る6つ・レアのお守り2つ）ではありません：" + floor16);
+        jp.amemaru.lostconnection.accessory.AccessoryDef vow = accessory("captain_vow_feather");
+        check(helper, vow != null && vow.rarity() == jp.amemaru.lostconnection.equipment.Rarity.RARE && vow.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.PACT_WINDOW
+                                && Math.abs(e.percent() - 30.0) < 1.0e-6),
+                "天翼長の誓い羽の効き目が「対の契りの時間 +30%」ではありません");
+        check(helper, vow.effects().get(0).describe().getString().contains("対の契り（墜ちた片方が蘇るまで）の時間 +30%"),
+                "天翼長の誓い羽の説明文がありません：" + vow.effects().get(0).describe().getString());
+        jp.amemaru.lostconnection.accessory.AccessoryDef anchor = accessory("anchor_chain_charm");
+        check(helper, anchor != null && anchor.rarity() == jp.amemaru.lostconnection.equipment.Rarity.RARE && anchor.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.LOST_RESIST
+                                && Math.abs(e.percent() - 30.0) < 1.0e-6),
+                "錨鎖のかけらの効き目が「ロスト耐性 +30%」ではありません");
+        String[][] named = {{"wing_captain", "captain_vow_feather"}, {"cloud_whale_mother", "anchor_chain_charm"}};
+        for (String[] pair : named) {
+            EnemyDef def = EnemyDefs.get(AmemaruMod.id(pair[0]));
+            check(helper, def != null && def.rare().stream()
+                            .anyMatch(r -> r.item().getPath().equals(pair[1]) && Math.abs(r.chance() - 5.0) < 1.0e-6),
+                    pair[0] + "（名のある魔物）が、レアのお守り " + pair[1] + " を5%で落としません");
+        }
+        List<jp.amemaru.lostconnection.workshop.WorkshopRecipe> recipes = helper.getLevel().getServer().getRecipeManager()
+                .getAllRecipesFor(jp.amemaru.lostconnection.workshop.ModRecipes.WORKSHOP_TYPE.get());
+        String[] crafted = {"skyglow_battle_ring", "skyglow_wisdom_ring", "silver_feather_necklace", "pledge_bracelet", "light_thread_charm",
+                "heaven_gate_clasp"};
+        for (String name : crafted) {
+            check(helper, recipes.stream().anyMatch(r -> r.getId().getPath().endsWith(name)), name + " のレシピがありません");
+            jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory(name);
+            check(helper, def != null && def.floor() == 16 && def.generation() == 4
+                            && def.rarity() == jp.amemaru.lostconnection.equipment.Rarity.UNCOMMON,
+                    name + " が、16階（第4世代）のアンコモンのアクセサリーではありません");
+        }
+        jp.amemaru.lostconnection.accessory.AccessoryDef clasp = accessory("heaven_gate_clasp");
+        check(helper, clasp != null && clasp.slot() == jp.amemaru.lostconnection.accessory.AccessorySlot.CLASP,
+                "天門の留め具が、留め具の枠のアクセサリーではありません");
+        for (String table : new String[]{"chests/floor16_choice_tools", "chests/floor16_deep"}) {
+            String text = resourceText(helper, AmemaruMod.id("loot_tables/" + table + ".json"));
+            check(helper, text.contains("amemaru:silver_feather_necklace") && text.contains("amemaru:heaven_gate_clasp")
+                    && !text.contains("amemaru:prism_necklace"), table + " に16階のアクセサリーが入っていません（15階の品のまま）");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 天翼長の誓い羽（12月6日。16階のレアのお守り）：お守りの枠に付けると、対の契り（墜ちた片方が蘇るまで）の時間が 1.3 倍になる
+     * （ボスの10秒が13秒）。戦っている人のだれかが付けていれば効く。外すと、もとの長さに戻る。
+     */
+    @GameTest(template = EMPTY, batch = "sky_pair")
+    public static void pactWindowCharm(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "vow_charm");
+        FakePlayer other = fake(helper, "vow_other");
+        top.theillusivec4.curios.api.type.capability.ICuriosItemHandler handler =
+                top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).resolve().orElse(null);
+        check(helper, handler != null, "Curios の持ち物がありません");
+        top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler charm =
+                handler.getCurios().get(jp.amemaru.lostconnection.accessory.AccessorySlot.CHARM.curiosId());
+        check(helper, charm != null, "お守りの枠がありません");
+        jp.amemaru.lostconnection.accessory.AccessoryDef vow = accessory("captain_vow_feather");
+        check(helper, vow != null, "天翼長の誓い羽の定義がありません");
+        try {
+            charm.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+            check(helper, jp.amemaru.lostconnection.equipment.GearEffects.pactWindow(player) < 1.0e-6
+                    && HeavenWing.pactTicks(200, List.of(player, other)) == 200, "何も付けていないのに、対の契りが長くなります");
+            ItemStack stack = new ItemStack(jp.amemaru.lostconnection.core.registry.ModItems.MANIFEST.get("captain_vow_feather").get());
+            jp.amemaru.lostconnection.accessory.AccessoryRoller.roll(stack, vow, jp.amemaru.lostconnection.accessory.AccessoryRules.current(),
+                    net.minecraft.util.RandomSource.create(16L), false, null, 1);
+            charm.getStacks().setStackInSlot(0, stack);
+            check(helper, Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.pactWindow(player) - 30.0) < 1.0e-6,
+                    "天翼長の誓い羽で、対の契りが +30% になりません：" + jp.amemaru.lostconnection.equipment.GearEffects.pactWindow(player));
+            check(helper, HeavenWing.pactTicks(200, List.of(other, player)) == 260,
+                    "誓い羽を付けた人が戦っているのに、対の契りが13秒になりません：" + HeavenWing.pactTicks(200, List.of(other, player)));
+            check(helper, HeavenWing.pactTicks(200, List.of(other)) == 200, "誓い羽を付けた人がいないのに、対の契りが長くなります");
+            charm.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+            check(helper, HeavenWing.pactTicks(200, List.of(player)) == 200, "誓い羽を外しても、対の契りが長いままです");
+        } finally {
+            charm.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+        }
+        helper.succeed();
+    }
+
+    private static jp.amemaru.lostconnection.accessory.AccessoryDef accessory(String name) {
+        net.minecraft.world.item.Item item = ForgeRegistries.ITEMS.getValue(AmemaruMod.id(name));
+        return item == null ? null : jp.amemaru.lostconnection.accessory.AccessoryDefs.get(item);
+    }
+
+    private static String resourceText(GameTestHelper helper, net.minecraft.resources.ResourceLocation id) {
+        try {
+            java.util.Optional<net.minecraft.server.packs.resources.Resource> resource =
+                    helper.getLevel().getServer().getResourceManager().getResource(id);
+            if (resource.isEmpty()) {
+                return "";
+            }
+            try (java.io.InputStream in = resource.get().open()) {
+                return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            }
+        } catch (java.io.IOException e) {
+            return "";
+        }
+    }
+
     // ---------------------------------------------------------------- 道具
 
     /** 台の上に立つ（台のまん中。台の上の面の高さ）。 */

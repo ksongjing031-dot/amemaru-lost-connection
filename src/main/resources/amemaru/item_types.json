@@ -2382,6 +2382,42 @@
     {
       "id": "lone_star_charm",
       "slot": "charm"
+    },
+    {
+      "id": "skyglow_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "skyglow_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "silver_feather_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "pledge_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "light_thread_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "heaven_gate_clasp",
+      "slot": "clasp",
+      "model": "geckolib"
+    },
+    {
+      "id": "captain_vow_feather",
+      "slot": "charm"
+    },
+    {
+      "id": "anchor_chain_charm",
+      "slot": "charm"
     }
   ],
   "materials": [

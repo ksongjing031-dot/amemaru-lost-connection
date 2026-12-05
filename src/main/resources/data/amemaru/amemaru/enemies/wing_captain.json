@@ -47,6 +47,10 @@
         "chance": 60.0
       },
       {
+        "item": "amemaru:captain_vow_feather",
+        "chance": 5.0
+      },
+      {
         "item": "amemaru:crystal_fruit_azure",
         "chance": 12.0
       }
