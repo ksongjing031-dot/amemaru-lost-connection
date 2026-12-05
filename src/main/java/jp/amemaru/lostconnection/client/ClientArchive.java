@@ -68,10 +68,13 @@ public final class ClientArchive {
             int all = Math.max(1, one.getInt("all"));
             int have = one.getInt("have");
             boolean rebuilt = one.getBoolean("rebuilt");
-            // 欠片の点（拾った欠片は記録の色・まだの欠片は暗い）
+            boolean bits = one.contains("got");
+            int got = one.getInt("got");
+            // 欠片の点（左から1番・2番…。拾った欠片の所だけ記録の色・まだの欠片は暗い。12月5日：数ではなく、どの欠片か）
             for (int k = 0; k < all; k++) {
                 int px = x0 + 6 + k * 9;
-                graphics.fill(px, y + 10, px + 7, y + 15, rebuilt || k < have ? color : 0xFF2A3040);
+                boolean taken = bits ? (got >> k & 1) != 0 : k < have;
+                graphics.fill(px, y + 10, px + 7, y + 15, rebuilt || taken ? color : 0xFF2A3040);
             }
             Component tail = rebuilt ? Component.translatable("hud.amemaru.archive.rebuilt")
                     : have >= all ? Component.translatable("hud.amemaru.archive.ready")

@@ -131,6 +131,41 @@ public final class ArchiveGameTests {
         helper.succeed();
     }
 
+    /**
+     * 12月5日：HUD の点は「拾った数」ではなく「どの欠片を拾ったか」。3番だけ拾うと、3つ目の点だけが光る（1番の点は暗いまま）。
+     * 拾った人への知らせにも、何番の欠片かが入る。
+     */
+    @GameTest(template = EMPTY, batch = "archive_rules")
+    public static void archiveHudShowsWhichFragment(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        FloorDef def = FloorDefs.byNumber(13);
+        FakePlayer a = fake(helper, "arc_bits");
+        ArchiveService.onDayChanged(server);
+        try {
+            check(helper, ArchiveService.gotBits(server, def, "admin") == 0, "朝なのに、拾った欠片があります");
+            check(helper, ArchiveService.collect(a, 13, "admin", 2), "3番の欠片を拾えません");
+            check(helper, ArchiveService.gotBits(server, def, "admin") == 0b100, "3番だけ拾ったのに、ほかの欠片まで拾ったことになっています："
+                    + Integer.toBinaryString(ArchiveService.gotBits(server, def, "admin")));
+            net.minecraft.nbt.CompoundTag state = ArchiveService.state(server, def);
+            net.minecraft.nbt.ListTag records = state.getList("records", net.minecraft.nbt.Tag.TAG_COMPOUND);
+            boolean seen = false;
+            for (int i = 0; i < records.size(); i++) {
+                net.minecraft.nbt.CompoundTag one = records.getCompound(i);
+                if (one.getString("id").equals("admin")) {
+                    seen = true;
+                    check(helper, one.getInt("got") == 0b100 && one.getInt("have") == 1, "HUD に送る点が、拾った欠片と合いません：got="
+                            + one.getInt("got") + " have=" + one.getInt("have"));
+                }
+            }
+            check(helper, seen, "HUD に管理者開発記録がありません");
+            check(helper, !ArchiveService.collect(a, 13, "admin", 2) && ArchiveService.collect(a, 13, "admin", 0)
+                    && ArchiveService.gotBits(server, def, "admin") == 0b101, "1番を拾うと、1番と3番の点が光りません");
+        } finally {
+            ArchiveService.onDayChanged(server);
+        }
+        helper.succeed();
+    }
+
     /** あとから台へ来た人：その日に再構成された記録をまだ読んでいなければ、再構成台がもう一度見せる（記録帳に残る）。 */
     @GameTest(template = EMPTY, batch = "archive_late")
     public static void archiveLateReader(GameTestHelper helper) {
