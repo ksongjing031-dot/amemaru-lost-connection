@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "天輝シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "magic": 77,
+    "mp": 176
+  },
+  "durability": 880,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:skyglow_stone",
+      "count": 1
+    },
+    {
+      "item": "amemaru:silver_feather",
+      "count": 1
+    }
+  ],
+  "description": "空色の表紙の書。上に小さな雲の島が浮かび、島から光の橋が架かっては消える。島のまわりを、金の日の円がめぐる。"
+}

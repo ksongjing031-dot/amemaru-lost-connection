@@ -13,8 +13,11 @@ import jp.amemaru.lostconnection.network.s2c.GearFxS2C;
 import jp.amemaru.lostconnection.player.PlayerData;
 import jp.amemaru.lostconnection.player.PlayerDataCapability;
 import jp.amemaru.lostconnection.player.VitalsService;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -442,6 +445,45 @@ public final class GearEffects {
         return Math.min(100.0, sum);
     }
 
+    // ---------------------------------------------------------------- 12月6日：双翼の外套（落下がゆっくりになる）
+
+    /** 落ちているかを見る間（tick）。落ちはじめてすぐ（着地する前）にかけたいので、短い間で見る（落ちていなければ、すぐ返る）。 */
+    public static final int SLOW_FALL_INTERVAL = 2;
+    /** これより高く落ちはじめたら、ゆっくり落ちる（ブロック）。段差を降りるくらいでは働かない。 */
+    public static final float SLOW_FALL_FROM = 1.5F;
+
+    /** その人が「落下がゆっくりになる」装備をつけているか（{@code slow_fall}）。 */
+    public static boolean slowFall(ServerPlayer player, PlayerData data) {
+        for (SpecialEffect effect : active(player, data)) {
+            if (effect.type() == SpecialEffect.Type.SLOW_FALL) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 落ちている人に、少しの間だけ「落下速度低下」をかける（16階のボスのレア「双翼の外套」。空の階の島のふちから落ちても、
+     * 雲海の上でゆっくり落ちる）。しゃがんでいる間・エリトラで飛んでいる間・水の中・乗り物の上では働かない（すばやく降りたいときは、
+     * しゃがむ）。かけたら true。
+     */
+    public static boolean tickSlowFall(ServerPlayer player, PlayerData data) {
+        // ゆっくり落ちている間は、落ちた高さが数えられないので、もうかかっていれば、着地するまでかけ直す
+        boolean falling = player.fallDistance >= SLOW_FALL_FROM || player.hasEffect(MobEffects.SLOW_FALLING);
+        if (player.onGround() || !falling || player.isShiftKeyDown() || player.isFallFlying()
+                || player.getAbilities().flying || player.isInWater() || player.isPassenger() || player.isSpectator()
+                || player.isDeadOrDying() || !slowFall(player, data)) {
+            return false;
+        }
+        player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, SLOW_FALL_INTERVAL * 3, 0, true, false, false));
+        // 背の二枚の翼がひらいて、風をはらむ（白い小さな雲が、ときどき背から流れる）
+        if (player.tickCount % (SLOW_FALL_INTERVAL * 2) == 0) {
+            player.serverLevel().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 1.1, player.getZ(), 2,
+                    0.35, 0.1, 0.35, 0.0);
+        }
+        return true;
+    }
+
     /** ロストの魔物か（敵の定義の {@code lost}。図鑑で白く光る敵）。 */
     public static boolean isLost(LivingEntity target) {
         if (!(target instanceof jp.amemaru.lostconnection.enemy.AmemaruMob mob)) {
@@ -783,6 +825,9 @@ public final class GearEffects {
     public static void tick(ServerPlayer player, PlayerData data) {
         if (player.tickCount % 20 == 0 && data.isStatsReady()) {
             tickWard(player, data);
+        }
+        if (player.tickCount % SLOW_FALL_INTERVAL == 0) {
+            tickSlowFall(player, data);
         }
         if (player.tickCount % REGEN_INTERVAL != 0 || !data.isStatsReady() || player.isDeadOrDying()) {
             return;

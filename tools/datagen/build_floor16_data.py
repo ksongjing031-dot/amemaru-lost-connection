@@ -163,8 +163,9 @@ ENEMIES["wing_captain"] = enemy(
 
 
 def boss_rare():
-    """天門の双翼のレア（16階の装備の組で、双翼の外套〈0-A 21章。3%〉を足す）。羽根飾りはかならず2つ"""
-    return [{"item": "amemaru:twin_wing_plume", "chance": 100, "count": 2, "pity": False},
+    """天門の双翼のレア：双翼の外套（0-A 21章。3%。12月6日の16階の装備の組で足した）。羽根飾りはかならず2つ"""
+    return [{"item": "amemaru:twin_wing_mantle", "chance": 3, "rarity": "epic"},
+            {"item": "amemaru:twin_wing_plume", "chance": 100, "count": 2, "pity": False},
             {"item": "amemaru:crystal_fruit_azure", "chance": 20, "pity": False},
             {"item": "amemaru:crystal_fruit_white", "chance": 20, "pity": False},
             {"item": "amemaru:crystal_fruit_gold", "chance": 15, "pity": False}]

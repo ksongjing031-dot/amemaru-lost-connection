@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 4,
+  "series": "天輝シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 79,
+    "magic": 9
+  },
+  "durability": 560,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:light_thread",
+      "count": 1
+    }
+  ],
+  "description": "空色のつばの広い帽子。帽子のまわりに、ちぎれ雲の飾り。"
+}

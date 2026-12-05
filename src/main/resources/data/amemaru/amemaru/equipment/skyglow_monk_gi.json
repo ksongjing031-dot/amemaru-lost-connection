@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "天輝シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 15,
+    "hp": 97,
+    "speed": 1
+  },
+  "durability": 590,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:light_thread",
+      "count": 2
+    }
+  ],
+  "description": "光の糸を織った白い道着。空色の帯に、雲の結び目。"
+}

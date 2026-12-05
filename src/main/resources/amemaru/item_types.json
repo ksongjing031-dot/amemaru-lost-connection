@@ -687,6 +687,41 @@
       "id": "star_tie_bow",
       "kind": "bow",
       "model": "geckolib"
+    },
+    {
+      "id": "skyglow_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "skyglow_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "skyglow_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "skyglow_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "skyglow_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "skyglow_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "skyglow_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -740,6 +775,9 @@
     },
     {
       "id": "stargazer_shield"
+    },
+    {
+      "id": "skyglow_shield"
     }
   ],
   "armor": [
@@ -1680,6 +1718,66 @@
         "chest": "executor_monk_mantle",
         "legs": "executor_monk_hakama",
         "feet": "executor_monk_sandals"
+      }
+    },
+    {
+      "series": "skyglow_knight",
+      "pieces": {
+        "head": "skyglow_knight_helm",
+        "chest": "skyglow_knight_cuirass",
+        "legs": "skyglow_knight_greaves",
+        "feet": "skyglow_knight_sabatons"
+      }
+    },
+    {
+      "series": "skyglow_wizard",
+      "pieces": {
+        "head": "skyglow_wizard_hat",
+        "chest": "skyglow_wizard_robe",
+        "legs": "skyglow_wizard_legwear",
+        "feet": "skyglow_wizard_shoes"
+      }
+    },
+    {
+      "series": "skyglow_healer",
+      "pieces": {
+        "head": "skyglow_healer_hood",
+        "chest": "skyglow_healer_robe",
+        "legs": "skyglow_healer_legwear",
+        "feet": "skyglow_healer_shoes"
+      }
+    },
+    {
+      "series": "skyglow_archer",
+      "pieces": {
+        "head": "skyglow_archer_cap",
+        "chest": "skyglow_archer_jerkin",
+        "legs": "skyglow_archer_leggings",
+        "feet": "skyglow_archer_boots"
+      }
+    },
+    {
+      "series": "skyglow_rogue",
+      "pieces": {
+        "head": "skyglow_rogue_mask",
+        "chest": "skyglow_rogue_garb",
+        "legs": "skyglow_rogue_leggings",
+        "feet": "skyglow_rogue_tabi"
+      }
+    },
+    {
+      "series": "skyglow_monk",
+      "pieces": {
+        "head": "skyglow_monk_headband",
+        "chest": "skyglow_monk_gi",
+        "legs": "skyglow_monk_hakama",
+        "feet": "skyglow_monk_sandals"
+      }
+    },
+    {
+      "series": "twin_wing_mantle",
+      "pieces": {
+        "chest": "twin_wing_mantle"
       }
     }
   ],

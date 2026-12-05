@@ -1,0 +1,23 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "天輝シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 20,
+    "hp": 97
+  },
+  "durability": 960,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:skyglow_stone",
+      "count": 2
+    }
+  ],
+  "description": "白金の胸甲。金の縁と、胸に天門の印。背に、たたんだ小さな翼の板。"
+}

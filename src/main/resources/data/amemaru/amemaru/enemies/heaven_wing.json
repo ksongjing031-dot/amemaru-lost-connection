@@ -168,6 +168,11 @@
     "pity": true,
     "rare": [
       {
+        "item": "amemaru:twin_wing_mantle",
+        "chance": 3,
+        "rarity": "epic"
+      },
+      {
         "item": "amemaru:twin_wing_plume",
         "chance": 100,
         "count": 2,

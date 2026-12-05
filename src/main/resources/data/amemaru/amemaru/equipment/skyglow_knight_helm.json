@@ -1,0 +1,23 @@
+{
+  "slot": "head",
+  "generation": 4,
+  "series": "天輝シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 13,
+    "hp": 57
+  },
+  "durability": 900,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:skyglow_stone",
+      "count": 1
+    }
+  ],
+  "description": "白金の兜。こめかみに一対の白い翼の飾り、額に金の羽根。"
+}

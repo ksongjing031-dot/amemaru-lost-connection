@@ -1,0 +1,33 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "16階のレア装備",
+  "rarity": "epic",
+  "required_level": 68,
+  "jobs": [],
+  "stats": {
+    "defense": 17,
+    "hp": 89,
+    "crit": 2
+  },
+  "durability": 580,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "slow_fall",
+      "percent": 100
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:silver_feather",
+      "count": 3
+    },
+    {
+      "item": "amemaru:twin_wing_plume",
+      "count": 1
+    }
+  ],
+  "description": "天門の双翼の、白の翼と灰の翼の羽根を、金の糸でひとつに綴じた外套。背にたたんだ二枚の翼が、落ちるときにひらいて風をはらむ。しゃがむと、翼はたたまれる。"
+}
