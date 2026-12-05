@@ -129,6 +129,7 @@ public final class ClientModEvents {
         // 12月1日（14階）：4つの封印（封印盤ごとの構えの残り）
         event.registerAboveAll("lab_seals", ClientLab.HUD);
         event.registerAboveAll("nexus_knots", ClientNexus.HUD);
+        event.registerAboveAll("sky_lamps", ClientSky.HUD);
     }
 
     @SubscribeEvent
@@ -251,6 +252,12 @@ public final class ClientModEvents {
         event.registerEntityRenderer(ModEntities.INNOCENT_SENTRY.get(), context -> new AmemaruMobRenderer<>(context, "innocent_sentry", 0.5F, true));
         event.registerEntityRenderer(ModEntities.RUNAWAY_OBSERVER.get(), context -> new AmemaruMobRenderer<>(context, "runaway_observer", 0.4F, true));
         event.registerEntityRenderer(ModEntities.EXECUTOR.get(), context -> new AmemaruMobRenderer<>(context, "executor", 2.2F, true));
+        // 12月6日：16階
+        event.registerEntityRenderer(ModEntities.WING_SOLDIER.get(), context -> new AmemaruMobRenderer<>(context, "wing_soldier", 0.5F, true));
+        event.registerEntityRenderer(ModEntities.CLOUD_WHALE.get(), context -> new AmemaruMobRenderer<>(context, "cloud_whale", 0.6F, true));
+        event.registerEntityRenderer(ModEntities.GALE_ECHO.get(), context -> new AmemaruMobRenderer<>(context, "gale_echo", 0.3F, true));
+        event.registerEntityRenderer(ModEntities.WHITE_HERALD.get(), context -> new AmemaruMobRenderer<>(context, "white_herald", 0.4F, true));
+        event.registerEntityRenderer(ModEntities.HEAVEN_WING.get(), context -> new AmemaruMobRenderer<>(context, "heaven_wing", 1.6F, true));
         event.registerEntityRenderer(ModEntities.EXECUTOR_CAGE.get(), context -> new AmemaruMobRenderer<>(context, "executor_cage", 0.8F, true));
         event.registerEntityRenderer(ModEntities.YODOMI_SLIME.get(), context -> new AmemaruMobRenderer<>(context, "yodomi_slime", 0.6F));
         event.registerEntityRenderer(ModEntities.SOUJIKIHEI.get(), context -> new AmemaruMobRenderer<>(context, "soujikihei", 0.7F));

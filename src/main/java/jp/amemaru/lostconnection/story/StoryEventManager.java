@@ -175,6 +175,7 @@ public final class StoryEventManager {
         }
         OpeningService.onSceneFinished(player, def.id(), playing.replay());
         jp.amemaru.lostconnection.tower.nexus.NexusService.onSceneFinished(player, def.id(), playing.replay());
+        jp.amemaru.lostconnection.tower.sky.SkyService.onSceneFinished(player, def.id(), playing.replay());
     }
 
     /**

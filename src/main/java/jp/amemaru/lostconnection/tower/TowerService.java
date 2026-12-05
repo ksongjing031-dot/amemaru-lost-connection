@@ -593,6 +593,11 @@ public final class TowerService {
                 && !jp.amemaru.lostconnection.tower.nexus.NexusService.allOpen(player.server, def)) {
             return false;
         }
+        // 12月6日（16階）：灯の橋をその日のうちにすべて架け、天門の枠の灯がそろったら（みんな。その日のうち）
+        if (features.requires(FloorFeatures.SEAL_BRIDGES)
+                && !jp.amemaru.lostconnection.tower.sky.SkyService.allLit(player.server, def)) {
+            return false;
+        }
         if (!features.requires(FloorFeatures.SEAL_PILLARS) || def.pillars().isEmpty()) {
             return true;
         }
@@ -902,6 +907,12 @@ public final class TowerService {
                 && !jp.amemaru.lostconnection.tower.nexus.NexusService.allOpen(player.server, def)) {
             int[] gates = jp.amemaru.lostconnection.tower.nexus.NexusService.count(player.server, def);
             return Component.translatable("message.amemaru.seal.knots", gates[0], gates[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_BRIDGES)
+                && !jp.amemaru.lostconnection.tower.sky.SkyService.allLit(player.server, def)) {
+            FloorFeatures.Sky sky = features.sky();
+            return Component.translatable("message.amemaru.seal.bridges", jp.amemaru.lostconnection.tower.sky.SkyService.litCount(player.server, def),
+                    sky == null ? 0 : sky.required().size());
         }
         if (features.requires(FloorFeatures.SEAL_GUARDIANS)) {
             int done = guardiansDefeated(player, def);

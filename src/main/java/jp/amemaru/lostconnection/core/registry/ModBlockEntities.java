@@ -45,7 +45,9 @@ public final class ModBlockEntities {
                     ModBlocks.RECONSTRUCTION_TERMINAL.get(), ModBlocks.SEAL_CONSOLE.get(), ModBlocks.RECORD_CONSOLE.get(),
                     // 12月1日：15階の結びの台・石板のくぼみ・召喚記録の台座・観測記録の板
                     ModBlocks.KNOT_PEDESTAL.get(), ModBlocks.TABLET_RECESS.get(), ModBlocks.SUMMON_PEDESTAL.get(),
-                    ModBlocks.OBSERVATION_PLATE.get()).build(null));
+                    ModBlocks.OBSERVATION_PLATE.get(),
+                    // 12月6日：16階の光の橋の台・天門の鍵穴
+                    ModBlocks.BRIDGE_PEDESTAL.get(), ModBlocks.HEAVEN_KEYHOLE.get()).build(null));
 
     /** 6階の凍った村人の氷像（どの姿・格好・向き・記憶か。11月25日）。 */
     @SuppressWarnings("DataFlowIssue")

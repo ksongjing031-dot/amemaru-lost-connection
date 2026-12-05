@@ -191,7 +191,7 @@ public abstract class AmemaruBoss extends AmemaruMob {
 
     /** 11月25日：戦いの様子と段階を、クライアントへ（変わったときだけ）。 */
     private void syncFight(double ratio) {
-        boolean on = room != null && room.fighting() && room.owns(this);
+        boolean on = room != null && room.fighting() && (room.owns(this) || companionOf(room));
         byte fight = (byte) (!on ? FIGHT_NONE : enraged || ratio <= INTENSE_RATIO ? FIGHT_INTENSE : FIGHT_ON);
         if (entityData.get(DATA_FIGHT) != fight) {
             entityData.set(DATA_FIGHT, fight);
@@ -215,6 +215,20 @@ public abstract class AmemaruBoss extends AmemaruMob {
     /** 自動テスト：HPの帯を見ている人のクライアントで、ボスの曲を流す印が立っているか。 */
     public boolean barPlaysMusic() {
         return bossEvent.shouldPlayBossMusic();
+    }
+
+    /**
+     * 12月6日（16階の天門の双翼）：部屋が出したボスと一緒に戦う、もう1体の体か（部屋はボスを1体しか覚えないので、ボスが自分で出した相方は、
+     * これで「部屋のボスではない古いボス」として消されないようにする）。ふつうは false。
+     */
+    protected boolean companionOf(BossRoom room) {
+        return false;
+    }
+
+    /** 部屋の人数補正（攻撃・技の間・怒るまで）を、相方へ写す（{@link #companionOf}）。 */
+    protected void copyFightScaling(AmemaruBoss to) {
+        to.setFightScaling(baseAttackMultiplier, pace, enrageTicks / 20);
+        to.setHpMultiplier(hpMultiplier());
     }
 
     /** HPの割合（0〜1）から段階を決める（ボスごとに上書きする）。 */
@@ -685,7 +699,7 @@ public abstract class AmemaruBoss extends AmemaruMob {
 
     @Override
     public void tick() {
-        if (!level().isClientSide() && isAlive() && room != null && !room.owns(this)) {
+        if (!level().isClientSide() && isAlive() && room != null && !room.owns(this) && !companionOf(room)) {
             // 部屋が今出しているボスではない（部屋が出し直したあとに戻ってきた古いボス）：消す。倒れたボス（部屋はもう手放している）は、倒れる動きを最後まで
             jp.amemaru.lostconnection.AmemaruMod.LOGGER.info("[amemaru] Removed a stale boss of floor {} ({})", room.floor().number(),
                     getStringUUID());

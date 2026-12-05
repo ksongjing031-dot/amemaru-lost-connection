@@ -133,6 +133,10 @@ public final class SoloCommands {
         if (features.requires(FloorFeatures.SEAL_KNOTS)) {
             run(source, "amemaru admin floor knots " + floor + " solve", done, FloorFeatures.SEAL_KNOTS);
         }
+        if (features.sky() != null) {
+            run(source, "amemaru admin floor bridges " + floor + " solve", done, FloorFeatures.SEAL_BRIDGES);
+            run(source, "amemaru admin floor gate " + floor + " open", new ArrayList<>(), "");
+        }
         if (features.requires(FloorFeatures.SEAL_GUARDIANS)) {
             run(source, "amemaru admin floor guardians " + floor + " done @s", done, FloorFeatures.SEAL_GUARDIANS);
         }
@@ -198,6 +202,9 @@ public final class SoloCommands {
         }
         if (features.nexus() != null) {
             run(source, "amemaru admin floor knots " + floor + " reset", done, FloorFeatures.SEAL_KNOTS);
+        }
+        if (features.sky() != null) {
+            run(source, "amemaru admin floor bridges " + floor + " reset", done, FloorFeatures.SEAL_BRIDGES);
         }
         run(source, "amemaru admin floor guardians " + floor + " reset @s", done, FloorFeatures.SEAL_GUARDIANS);
         run(source, "amemaru admin floor alert " + floor + " clear", new ArrayList<>(), "");

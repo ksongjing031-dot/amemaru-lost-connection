@@ -373,6 +373,39 @@ public final class StoryCommands {
                                         .then(Commands.argument("gate", StringArgumentType.word())
                                                 .executes(ctx -> tieKnot(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"),
                                                         StringArgumentType.getString(ctx, "gate")))))))
+                // 12月6日（16階）：灯の橋をすべて架けたことにする（灯だけ）・朝に戻す・橋をひとつ架ける（solo：ひとりの橋）
+                .then(Commands.literal("bridges")
+                        .then(Commands.argument("floor", IntegerArgumentType.integer(1, 99)).suggests(FLOORS)
+                                .then(Commands.literal("solve")
+                                        .executes(ctx -> solveBridges(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"))))
+                                .then(Commands.literal("reset")
+                                        .executes(ctx -> {
+                                            jp.amemaru.lostconnection.tower.sky.SkyService.onDayChanged(ctx.getSource().getServer());
+                                            AdminCommands.log(ctx.getSource(), "floor bridges reset");
+                                            ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.floor.bridges_reset"), true);
+                                            return 1;
+                                        }))
+                                .then(Commands.literal("raise")
+                                        .then(Commands.argument("bridge", StringArgumentType.word())
+                                                .executes(ctx -> raiseBridge(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"),
+                                                        StringArgumentType.getString(ctx, "bridge"), false))
+                                                .then(Commands.literal("solo")
+                                                        .executes(ctx -> raiseBridge(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"),
+                                                                StringArgumentType.getString(ctx, "bridge"), true)))))))
+                // 12月6日（16階）：天門を開ける（NULLの声は流さない）・閉じる（物語フラグ heaven_gate と、NULLの声を消す）・NULLの声を流す
+                .then(Commands.literal("gate")
+                        .then(Commands.argument("floor", IntegerArgumentType.integer(1, 99)).suggests(FLOORS)
+                                .then(Commands.literal("open").executes(ctx -> setHeavenGate(ctx.getSource(), true)))
+                                .then(Commands.literal("close").executes(ctx -> setHeavenGate(ctx.getSource(), false)))
+                                .then(Commands.literal("voice").executes(ctx -> {
+                                    net.minecraft.server.level.ServerLevel tower = jp.amemaru.lostconnection.tower.FloorDefs.towerLevel(
+                                            ctx.getSource().getServer());
+                                    jp.amemaru.lostconnection.tower.sky.SkyService.startVoice(ctx.getSource().getServer(),
+                                            tower == null ? 0L : tower.getGameTime() + 20);
+                                    AdminCommands.log(ctx.getSource(), "floor gate voice");
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.floor.null_voice"), true);
+                                    return 1;
+                                }))))
                 // 12月1日：14日目の剣の仕上げ（ドランとの二人打ち）。reset：台帳を空に・status：ようす・forge：打ったことにする・
                 // start：二人打ちを始める（条件を見る）・auto：拍に合わせてひとりでに刻む（CI の写真）
                 .then(Commands.literal("sword")
@@ -548,6 +581,40 @@ public final class StoryCommands {
         jp.amemaru.lostconnection.tower.nexus.NexusService.solve(source.getServer(), def, gate);
         AdminCommands.log(source, "floor knots " + floor + " solve" + (gate == null ? "" : " " + gate));
         source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.knots_solved", floor), true);
+        return 1;
+    }
+
+    /** 16階の灯の橋を、すべて架けたことにする（天門の枠の灯がそろう。橋は架けない）。 */
+    private static int solveBridges(CommandSourceStack source, int floor) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        if (def == null || def.features().sky() == null) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_bridges", floor));
+            return 0;
+        }
+        jp.amemaru.lostconnection.tower.sky.SkyService.solve(source.getServer(), def);
+        AdminCommands.log(source, "floor bridges " + floor + " solve");
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.bridges_solved", floor), true);
+        return 1;
+    }
+
+    /** 16階の光の橋をひとつ架ける（{@code solo}：ひとりの橋。時間で消える）。 */
+    private static int raiseBridge(CommandSourceStack source, int floor, String bridge, boolean solo) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        if (def == null || def.features().sky() == null
+                || !jp.amemaru.lostconnection.tower.sky.SkyService.raiseAdmin(source.getServer(), def, bridge, solo)) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_bridge", bridge));
+            return 0;
+        }
+        AdminCommands.log(source, "floor bridges " + floor + " raise " + bridge + (solo ? " solo" : ""));
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.bridge_raised", bridge), true);
+        return 1;
+    }
+
+    /** 16階の天門を開ける・閉じる（物語フラグ heaven_gate）。 */
+    private static int setHeavenGate(CommandSourceStack source, boolean open) {
+        jp.amemaru.lostconnection.tower.sky.SkyService.setGate(source.getServer(), open);
+        AdminCommands.log(source, "floor gate " + (open ? "open" : "close"));
+        source.sendSuccess(() -> Component.translatable(open ? "commands.amemaru.floor.gate_opened" : "commands.amemaru.floor.gate_closed"), true);
         return 1;
     }
 
