@@ -183,6 +183,57 @@ public final class ParlorGameTests {
         helper.succeed();
     }
 
+    /**
+     * 12月5日のご要望：スロットは中段と斜め2本で揃う（3つの機種）。斜め（左上から右下・左下から右上）にだけ揃った役も、
+     * 揃ったことになり、払い出し（リプレイ）がある。
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void slotPaysOnDiagonals(GameTestHelper helper) {
+        for (String id : List.of("s_knot", "s_star", "s_moon")) {
+            SlotSpec spec = ParlorModels.get(id).slot();
+            Set<String> lines = new HashSet<>();
+            for (int[] l : spec.lines()) {
+                lines.add(Arrays.toString(l));
+            }
+            check(helper, lines.containsAll(List.of("[1, 1, 1]", "[0, 1, 2]", "[2, 1, 0]")), id + "：有効ラインに中段と斜め2本がありません " + lines);
+            SlotSpec.Role replay = spec.role("replay");
+            check(helper, replay != null && replay.pattern().length() == 3, id + "：リプレイがありません");
+            char[] p = replay.pattern().toCharArray();
+            int group = spec.groupOf(replay);
+            int n = spec.reelLength();
+            for (int[] diag : List.of(new int[]{0, 1, 2}, new int[]{2, 1, 0})) {
+                int[] found = null;
+                for (int a = 0; a < n && found == null; a++) {
+                    for (int b = 0; b < n && found == null; b++) {
+                        for (int c = 0; c < n && found == null; c++) {
+                            boolean onDiag = ReelControl.symbolAt(spec, 0, a, diag[0]) == p[0] && ReelControl.symbolAt(spec, 1, b, diag[1]) == p[1]
+                                    && ReelControl.symbolAt(spec, 2, c, diag[2]) == p[2];
+                            boolean onMiddle = ReelControl.symbolAt(spec, 0, a, 1) == p[0] && ReelControl.symbolAt(spec, 1, b, 1) == p[1]
+                                    && ReelControl.symbolAt(spec, 2, c, 1) == p[2];
+                            if (onDiag && !onMiddle) {
+                                found = new int[]{a, b, c};
+                            }
+                        }
+                    }
+                }
+                check(helper, found != null, id + "：リプレイが斜め " + Arrays.toString(diag) + " にだけ揃う止まり方がありません");
+                check(helper, (ReelControl.completed(spec, found) & (1 << group)) != 0,
+                        id + "：斜め " + Arrays.toString(diag) + " に揃ったリプレイが、揃ったことになりません " + Arrays.toString(found));
+                SlotEngine.State st = new SlotEngine.State();
+                SlotEngine.Game g = new SlotEngine.Game();
+                g.role = replay.id();
+                g.bet = spec.bet();
+                System.arraycopy(found, 0, g.pos, 0, 3);
+                g.stops = 3;
+                st.game = g;
+                SlotEngine.Result r = SlotEngine.finish(spec, st);
+                check(helper, replay.id().equals(r.aligned()) && r.replay(),
+                        id + "：斜めに揃ったリプレイで、次のゲームがリプレイになりません（" + r.aligned() + "）");
+            }
+        }
+        helper.succeed();
+    }
+
     /** Aタイプ（ノットランプ）：持ち越した BIG を7でそろえると始まり、ボーナス中の掛け枚数で遊び、払い出しが上限に来ると終わる。 */
     @GameTest(template = EMPTY)
     public static void aTypeBigRunsToItsCap(GameTestHelper helper) {

@@ -24,7 +24,8 @@ import java.util.Map;
  * スロットの台の画面（11月27日【補完】。本物のパチスロと同じく、レバー（スペース）でリールが回り、止めボタン（Z・X・C）で止める）。
  *
  * <ul>
- *   <li>リールは押した所から最大4コマすべって止まる（サーバーの制御。すべる様子も見せる）。有効ラインは中段</li>
+ *   <li>リールは押した所から最大4コマすべって止まる（サーバーの制御。すべる様子も見せる）。有効ラインは台の定義の lines
+ *       （12月5日のご要望で、中段と斜め2本）。揃ったラインの3つの図柄が光り、ラインの線が走る</li>
  *   <li>Aタイプ：左下の告知ランプ（ノットランプ）。レバーで光る「先ペカ」、3つ目を止めたあとの「後ペカ」、まれに虹色・フリーズ・
  *       遅れ。光ったら7をねらって押す（目押し）</li>
  *   <li>AT：上の液晶に、通常・チャンスゾーン・AT の残りのゲーム数と獲得枚数、上乗せ。AT の間は押し順のナビ（①②③）</li>
@@ -82,6 +83,12 @@ public class SlotScreen extends MachineScreen {
     private long shownCredit = -1;
     private long creditStepAt;
     private long winAt;
+    /** 12月5日：有効ライン（リールごとの段）と、役の形（揃ったラインを見つける） */
+    private final int[][] lines;
+    private final Map<String, JsonObject> roles = new HashMap<>();
+    /** 揃ったラインと、光らせる図柄（リール・段） */
+    private final List<int[]> winLines = new ArrayList<>();
+    private final List<int[]> winCells = new ArrayList<>();
 
     private static final class Reel {
         double pos;
@@ -114,6 +121,26 @@ public class SlotScreen extends MachineScreen {
             JsonObject s = e.getAsJsonObject();
             symbolColors.put(s.get("id").getAsString().charAt(0), ParlorDraw.parse(s.get("color").getAsString(), 0xFFFFFFFF));
         }
+        JsonArray lineJson = model.has("lines") ? model.getAsJsonArray("lines") : null;
+        if (lineJson == null || lineJson.isEmpty()) {
+            this.lines = new int[][]{{1, 1, 1}};
+        } else {
+            this.lines = new int[lineJson.size()][3];
+            for (int i = 0; i < lineJson.size(); i++) {
+                JsonArray l = lineJson.get(i).getAsJsonArray();
+                for (int k = 0; k < 3; k++) {
+                    lines[i][k] = Mth.clamp(l.get(k).getAsInt(), 0, 2);
+                }
+            }
+        }
+        if (model.has("roles")) {
+            for (JsonElement e : model.getAsJsonArray("roles")) {
+                JsonObject o = e.getAsJsonObject();
+                if (o.has("id")) {
+                    roles.put(o.get("id").getAsString(), o);
+                }
+            }
+        }
         java.util.Random rnd = new java.util.Random(no * 31L);
         int[] pos = state.getIntArray("pos");
         for (int i = 0; i < 3; i++) {
@@ -121,6 +148,59 @@ public class SlotScreen extends MachineScreen {
         }
         lampOn = state.getBoolean("lamp");
         bet = state.getInt("bet");
+    }
+
+    /** リール r の位置 pos で、段 row（0 上・1 中・2 下）に見える図柄（サーバーの ReelControl.symbolAt と同じ）。 */
+    private char symbolAt(int r, int pos, int row) {
+        return reels[r].charAt(Math.floorMod(pos + row - 1, n));
+    }
+
+    /**
+     * 12月5日：揃った役（サーバーの「aligned」）の形が、どの有効ラインに揃ったか（中段・斜め）。チェリーは左のリールの段。
+     * 見せ方だけ（払い出しはサーバーのとおり）。
+     */
+    private void findWinLines(String aligned) {
+        winLines.clear();
+        winCells.clear();
+        if (aligned == null || aligned.isEmpty() || aligned.endsWith(":miss")) {
+            return;
+        }
+        JsonObject role = roles.get(aligned);
+        if (role == null || !role.has("pattern")) {
+            return;
+        }
+        String pattern = role.get("pattern").getAsString();
+        int[] pos = new int[3];
+        for (int i = 0; i < 3; i++) {
+            pos[i] = reel[i].target >= 0 ? reel[i].target : Math.floorMod((int) Math.round(reel[i].pos), n);
+        }
+        String kind = role.has("type") ? role.get("type").getAsString() : "line";
+        if ("cherry".equals(kind) || pattern.length() == 1) {
+            JsonArray rowJson = role.has("rows") ? role.getAsJsonArray("rows") : null;
+            int count = rowJson == null ? 3 : rowJson.size();
+            for (int k = 0; k < count; k++) {
+                int row = rowJson == null ? k : rowJson.get(k).getAsInt();
+                if (row >= 0 && row <= 2 && symbolAt(0, pos[0], row) == pattern.charAt(0)) {
+                    winCells.add(new int[]{0, row});
+                }
+            }
+            return;
+        }
+        if (pattern.length() < 3) {
+            return;
+        }
+        for (int[] line : lines) {
+            boolean ok = true;
+            for (int r = 0; r < 3 && ok; r++) {
+                ok = symbolAt(r, pos[r], line[r]) == pattern.charAt(r);
+            }
+            if (ok) {
+                winLines.add(line);
+                for (int r = 0; r < 3; r++) {
+                    winCells.add(new int[]{r, line[r]});
+                }
+            }
+        }
     }
 
     private String label(String key, String fallback) {
@@ -290,6 +370,8 @@ public class SlotScreen extends MachineScreen {
         waitingStart = false;
         gameActive = true;
         lastPay = 0;
+        winLines.clear();
+        winCells.clear();
         bet = t.getInt("bet");
         state.putLong("medals", t.getLong("medals"));
         effect = t.getString("effect");
@@ -354,6 +436,7 @@ public class SlotScreen extends MachineScreen {
         gameActive = false;
         navOrder = -1;
         lastPay = t.getInt("payout");
+        findWinLines(t.getString("aligned"));
         onState(t.getCompound("state"));
         onRecord(t.getCompound("record"));
         bet = state.getInt("bet");
@@ -547,23 +630,50 @@ public class SlotScreen extends MachineScreen {
         for (int i = 0; i < 3; i++) {
             renderReel(g, i, now, bonus, freeze);
         }
-        // 11月28日：揃った段（中段）が光って脈を打つ
+        // 11月28日：揃った図柄が光って脈を打つ（12月5日：揃ったライン（中段・斜め）の3つ。チェリーは左の1つ。
+        // 見つからないときは前と同じ中段）。ラインの線も走る
         if (winAt > 0 && now - winAt < 1400 && !gameActive) {
             float pulse = 0.25F + 0.2F * (float) Math.sin((now - winAt) / 80.0);
             int wc = ParlorDraw.rainbow(now, 900, 0);
-            for (int i = 0; i < 3; i++) {
-                int x0 = reelX(i);
-                int y0 = reelY() + ROW_H;
+            List<int[]> cells = winCells;
+            if (cells.isEmpty()) {
+                cells = List.of(new int[]{0, 1}, new int[]{1, 1}, new int[]{2, 1});
+            }
+            for (int[] c : cells) {
+                int x0 = reelX(c[0]);
+                int y0 = reelY() + c[1] * ROW_H;
                 g.fill(x0, y0, x0 + REEL_W, y0 + ROW_H, ParlorDraw.alpha(wc, pulse));
                 g.fill(x0, y0, x0 + REEL_W, y0 + 1, ParlorDraw.alpha(0xFFFFFF, 0.8F));
                 g.fill(x0, y0 + ROW_H - 1, x0 + REEL_W, y0 + ROW_H, ParlorDraw.alpha(0xFFFFFF, 0.8F));
             }
+            float run = Math.min(1.0F, (now - winAt) / 260.0F);
+            for (int[] line : winLines) {
+                float x0 = reelX(0) + 4;
+                float y0 = reelY() + line[0] * ROW_H + ROW_H / 2.0F;
+                float x1 = reelX(2) + REEL_W - 4;
+                float y1 = reelY() + line[2] * ROW_H + ROW_H / 2.0F;
+                float xe = x0 + (x1 - x0) * run;
+                float ye = y0 + (y1 - y0) * run;
+                for (int d = -1; d <= 1; d++) {
+                    ParlorDraw.line(g, x0, y0 + d, xe, ye + d, d == 0 ? 0xFFFFFFFF : ParlorDraw.alpha(wc, 0.9F));
+                }
+            }
         }
-        // 有効ライン（中段）
-        int ly = reelY() + ROW_H + ROW_H / 2;
-        int lc = lastPay > 0 && !gameActive ? ParlorDraw.rainbow(now, 900, 0) : 0x80FF3050;
-        g.fill(rx - 4, ly - 1, rx, ly + 1, lc | 0xFF000000);
-        g.fill(rx + rw, ly - 1, rx + rw + 4, ly + 1, lc | 0xFF000000);
+        // 有効ライン（12月5日：中段と斜め2本。左のふちの印は左のリールの段、右のふちの印は右のリールの段）。揃ったラインは虹色
+        for (int[] line : lines) {
+            boolean won = lastPay > 0 && !gameActive && (winLines.isEmpty() ? line[0] == 1 && line[2] == 1 : winLines.contains(line));
+            int lc = won ? ParlorDraw.rainbow(now, 900, 0) : 0x80FF3050;
+            int ly0 = reelY() + line[0] * ROW_H + ROW_H / 2;
+            int ly2 = reelY() + line[2] * ROW_H + ROW_H / 2;
+            g.fill(rx - 4, ly0 - 1, rx, ly0 + 1, lc | 0xFF000000);
+            g.fill(rx + rw, ly2 - 1, rx + rw + 4, ly2 + 1, lc | 0xFF000000);
+            if (line[0] != line[2]) {
+                // 斜めのラインの印は、内がわへ1つ傾ける
+                int dir = line[2] > line[0] ? 1 : -1;
+                g.fill(rx - 2, ly0 - 1 + dir * 2, rx, ly0 + 1 + dir * 2, lc | 0xFF000000);
+                g.fill(rx + rw, ly2 - 1 - dir * 2, rx + rw + 2, ly2 + 1 - dir * 2, lc | 0xFF000000);
+            }
+        }
         // 押し順ナビ（AT）
         if (navOrder >= 0 && gameActive) {
             int[] order = ORDERS[navOrder];
