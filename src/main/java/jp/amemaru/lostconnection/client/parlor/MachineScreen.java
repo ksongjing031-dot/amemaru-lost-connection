@@ -9,6 +9,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 
 import java.util.Locale;
 
@@ -39,6 +40,9 @@ public abstract class MachineScreen extends Screen {
     protected final int screenColor;
     protected final int glowColor;
     protected boolean closedByServer;
+    /** 12月6日：効果音（あとで鳴らす音の並びと、鳴らしすぎない間引き） */
+    protected final ParlorSounds sounds = new ParlorSounds();
+    private boolean bootSounded;
 
     protected MachineScreen(CompoundTag open) {
         super(Component.translatable("screen.amemaru.parlor.title"));
@@ -82,9 +86,25 @@ public abstract class MachineScreen extends Screen {
 
     /** サーバーからの台の様子（データカウンターが変わったときは、それも入っている）。 */
     public void onState(CompoundTag next) {
+        CompoundTag before = state;
         state = next;
         if (next.contains("record")) {
             setRecord(next.getCompound("record"));
+        }
+        // 12月6日：チップで玉・メダルを借りた（チップが減った）・チップに戻した（チップが増えた）音
+        if (before != null && before.contains("chips") && next.contains("chips")) {
+            long was = before.getLong("chips");
+            long is = next.getLong("chips");
+            long now = System.currentTimeMillis();
+            if (is < was) {
+                sounds.now(SoundEvents.ARMOR_EQUIP_CHAIN, 0.5F, 1.3F);
+                for (int i = 0; i < 4; i++) {
+                    sounds.later(now, 60 + i * 55L, SoundEvents.CHAIN_PLACE, 0.18F, 1.6F + i * 0.08F);
+                }
+            } else if (is > was) {
+                sounds.now(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.45F, 0.9F);
+                sounds.notes(now, SoundEvents.NOTE_BLOCK_CHIME.get(), 0.35F, 90, 1.26F, 1.5F, 2.0F);
+            }
         }
     }
 
@@ -130,6 +150,11 @@ public abstract class MachineScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable("screen.amemaru.parlor.leave"), b -> send("leave"))
                 .bounds(x, top + H - 22, W - PANEL_X - 12, 16).build());
         initMachine();
+        if (!bootSounded) {
+            // 12月6日：台に座ると、台が目をさます音（ピロロロン）
+            bootSounded = true;
+            sounds.notes(System.currentTimeMillis(), SoundEvents.NOTE_BLOCK_BIT.get(), 0.22F, 70, 1.0F, 1.26F, 1.5F, 2.0F);
+        }
     }
 
     private CompoundTag islandArgs() {
@@ -154,6 +179,7 @@ public abstract class MachineScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         renderBackground(g);
         long now = System.currentTimeMillis();
+        sounds.tick(now);
         // 台のまわり
         ParlorDraw.bevel(g, left, top, W, H, 0x1A1420);
         renderMachine(g, mouseX, mouseY, partial, now);

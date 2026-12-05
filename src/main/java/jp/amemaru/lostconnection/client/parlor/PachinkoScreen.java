@@ -45,6 +45,10 @@ public class PachinkoScreen extends MachineScreen {
     private boolean spinSoundReach;
     private boolean spinSoundCut;
     private boolean spinSoundEnd;
+    /** 12月6日：効果音（ステップアップの段・リーチの名前・真ん中の図柄の変わり目） */
+    private int stepSounded;
+    private boolean spinSoundTitle;
+    private int reachDigitSounded = -1;
     private int[] shown = {7, 7, 7};
     private boolean lastHit;
     private long resultAt;
@@ -170,16 +174,19 @@ public class PachinkoScreen extends MachineScreen {
         if (key == GLFW.GLFW_KEY_R) {
             right = !right;
             ParlorDraw.play(SoundEvents.UI_BUTTON_CLICK.get(), 0.4F, right ? 1.5F : 1.0F);
+            sounds.now(SoundEvents.NOTE_BLOCK_BIT.get(), 0.25F, right ? 1.8F : 1.2F);
             sendHandle();
             return true;
         }
         if (key == GLFW.GLFW_KEY_UP || key == GLFW.GLFW_KEY_W) {
             strength = Math.min(100, strength + 5);
+            ratchet();
             sendHandle();
             return true;
         }
         if (key == GLFW.GLFW_KEY_DOWN || key == GLFW.GLFW_KEY_S) {
             strength = Math.max(0, strength - 5);
+            ratchet();
             sendHandle();
             return true;
         }
@@ -202,11 +209,14 @@ public class PachinkoScreen extends MachineScreen {
             int by = top + H - 30;
             if (mx >= bx && mx < bx + 46 && my >= by && my < by + 16) {
                 shooting = !shooting;
+                ParlorDraw.play(SoundEvents.UI_BUTTON_CLICK.get(), 0.4F, shooting ? 1.2F : 0.8F);
                 sendHandle();
                 return true;
             }
             if (mx >= bx + 50 && mx < bx + 96 && my >= by && my < by + 16) {
                 right = !right;
+                ParlorDraw.play(SoundEvents.UI_BUTTON_CLICK.get(), 0.4F, right ? 1.5F : 1.0F);
+                sounds.now(SoundEvents.NOTE_BLOCK_BIT.get(), 0.25F, right ? 1.8F : 1.2F);
                 sendHandle();
                 return true;
             }
@@ -242,8 +252,17 @@ public class PachinkoScreen extends MachineScreen {
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
         strength = Mth.clamp(strength + (delta > 0 ? 5 : -5), 0, 100);
+        ratchet();
         sendHandle();
         return true;
+    }
+
+    /** 12月6日：ハンドルを回す「カチカチ」（強いほど高い。鳴らしすぎない）。 */
+    private void ratchet() {
+        long now = System.currentTimeMillis();
+        if (sounds.every("ratchet", now, 40)) {
+            sounds.now(SoundEvents.NOTE_BLOCK_HAT.get(), 0.1F, 1.2F + strength / 125.0F);
+        }
     }
 
     private void dragTo(double mx, double my) {
@@ -254,7 +273,11 @@ public class PachinkoScreen extends MachineScreen {
         if (deg > 0) {
             v = deg > 90 ? 0 : 100;
         }
+        int before = strength;
         strength = Mth.clamp((int) Math.round(v), 0, 100);
+        if (strength / 5 != before / 5) {
+            ratchet();
+        }
     }
 
     // ================================================================ サーバーから
@@ -274,9 +297,18 @@ public class PachinkoScreen extends MachineScreen {
             for (int i = 0; i < newShots; i++) {
                 int kind = heso-- > 0 ? 1 : denchu-- > 0 ? 2 : attacker-- > 0 ? 3 : 0;
                 spawnBall(kind, right || kind >= 2, i * 0.15F);
+                // 12月6日：玉を打ち出す「シュッ」（打つたびに、少しずつ高さを変える）
+                if (i < 6) {
+                    sounds.later(now, i * 150L, SoundEvents.NOTE_BLOCK_HAT.get(), 0.05F, 1.45F + random.nextFloat() * 0.2F);
+                }
             }
             if (next.getLong("hesoIn") > lastHeso) {
                 ParlorDraw.play(SoundEvents.NOTE_BLOCK_CHIME.get(), 0.15F, 1.9F);
+                // 12月6日：ヘソに入った賞球の「ジャッ」
+                sounds.later(now, 120, SoundEvents.CHAIN_STEP, 0.12F, 1.6F);
+            }
+            if (next.getLong("denchuIn") > lastDenchu) {
+                sounds.now(SoundEvents.NOTE_BLOCK_XYLOPHONE.get(), 0.15F, 1.8F);
             }
             if (attacker > 0 || next.getLong("attackerIn") > lastAttacker) {
                 ParlorDraw.play(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.12F, 1.4F + random.nextFloat() * 0.3F);
@@ -301,7 +333,11 @@ public class PachinkoScreen extends MachineScreen {
                     promotedShown = false;
                     roundShown = -1;
                 }
-                case "ROUND" -> ParlorDraw.play(SoundEvents.NOTE_BLOCK_PLING.get(), 0.5F, 1.0F + 0.05F * round.getInt("round"));
+                case "ROUND" -> {
+                    ParlorDraw.play(SoundEvents.NOTE_BLOCK_PLING.get(), 0.5F, 1.0F + 0.05F * round.getInt("round"));
+                    // 12月6日：アタッカーが開く「ガシャ」
+                    sounds.now(SoundEvents.IRON_TRAPDOOR_OPEN, 0.3F, 1.3F);
+                }
                 case "ENDING" -> {
                     ParlorDraw.play(SoundEvents.PLAYER_LEVELUP, 0.6F, 1.0F);
                     endingAt = now;
@@ -318,6 +354,15 @@ public class PachinkoScreen extends MachineScreen {
             String mode = next.getString("mode");
             endUntil = now + 4000;
             int paid = next.getInt("jackpotPaid");
+            // 12月6日：大当たりのあとの行き先ごとの音（確変・RUSH は上がり、時短は明るく、通常は下がる）
+            switch (mode) {
+                case "KAKUHEN", "ST" -> {
+                    sounds.now(SoundEvents.FIREWORK_ROCKET_BLAST, 0.5F, 1.2F);
+                    sounds.notes(now, SoundEvents.NOTE_BLOCK_BELL.get(), 0.5F, 110, 1.0F, 1.26F, 1.5F, 2.0F);
+                }
+                case "JITAN" -> sounds.notes(now, SoundEvents.NOTE_BLOCK_CHIME.get(), 0.45F, 120, 1.0F, 1.26F, 1.5F);
+                default -> sounds.notes(now, SoundEvents.NOTE_BLOCK_BASS.get(), 0.45F, 220, 0.9F, 0.7F);
+            }
             switch (mode) {
                 case "KAKUHEN" -> {
                     endText = Component.translatable("screen.amemaru.parlor.enter", label("kakuhen", "確変")).getString();
@@ -391,6 +436,15 @@ public class PachinkoScreen extends MachineScreen {
         spinSoundReach = false;
         spinSoundCut = false;
         spinSoundEnd = false;
+        spinSoundTitle = false;
+        stepSounded = 0;
+        reachDigitSounded = -1;
+        if (tick == 0) {
+            // 12月6日：図柄が回り始める「ピュイン」
+            long now = System.currentTimeMillis();
+            sounds.now(SoundEvents.NOTE_BLOCK_BIT.get(), 0.18F, 1.4F);
+            sounds.later(now, 45, SoundEvents.NOTE_BLOCK_BIT.get(), 0.18F, 1.8F);
+        }
         java.util.Arrays.fill(colStopped, tick > 0);
         // 当該保留：回り始めた保留の見え方を引き継ぐ（低い色で見せていたら、回っている間に本当の色へ変わる＝当該変化）
         int truth = si("hold");
@@ -536,6 +590,10 @@ public class PachinkoScreen extends MachineScreen {
         stepBalls(g, bx, by, bw, bh, dt, hx, hy, tx, ty, ax + 18, ay);
         // 右打ちの知らせ
         if ((support || inRound) && !right) {
+            // 12月6日：「右打ちしてください」の「ピーッ」
+            if (sounds.every("right_please", now, 1200)) {
+                sounds.notes(now, SoundEvents.NOTE_BLOCK_BIT.get(), 0.25F, 90, 2.0F, 2.0F);
+            }
             if ((now / 250) % 2 == 0) {
                 ParlorDraw.bigCentered(g, font, Component.translatable("screen.amemaru.parlor.right_please").getString(), bx + bw / 2,
                         by + bh - 12, 1.1F, 0xFFFF4040, 0xFF000000);
@@ -655,6 +713,8 @@ public class PachinkoScreen extends MachineScreen {
 
     private void stepBalls(GuiGraphics g, int bx, int by, int bw, int bh, long dt, int hx, int hy, int tx, int ty, int ax, int ay) {
         float s = dt / 1000.0F;
+        long now = System.currentTimeMillis();
+        boolean falling = false;
         for (int i = balls.size() - 1; i >= 0; i--) {
             Ball b = balls.get(i);
             b.t += s;
@@ -670,6 +730,7 @@ public class PachinkoScreen extends MachineScreen {
                 b.vx = b.rightShot ? 6 : 14;
                 b.vy = 0;
             } else {
+                falling = true;
                 b.vy += 260 * s;
                 float targetX = b.kind == 1 ? hx : b.kind == 2 ? tx : b.kind == 3 ? ax : b.rightShot ? bx + bw - 14 : bx + 30 + (i * 37 % 60);
                 b.vx += (targetX - b.x) * 2.2F * s + (random.nextFloat() - 0.5F) * 80 * s;
@@ -687,6 +748,10 @@ public class PachinkoScreen extends MachineScreen {
         }
         while (balls.size() > 80) {
             balls.remove(0);
+        }
+        // 12月6日：落ちている玉が釘に当たる「カチカチ」（小さく、鳴らしすぎない）
+        if (falling && sounds.every("pin", now, 70 + random.nextInt(70))) {
+            sounds.now(SoundEvents.NOTE_BLOCK_HAT.get(), 0.035F + random.nextFloat() * 0.02F, 1.7F + random.nextFloat() * 0.4F);
         }
     }
 
@@ -838,6 +903,9 @@ public class PachinkoScreen extends MachineScreen {
                 colStopped[col] = true;
                 colStopAt[col] = now;
                 ParlorDraw.play(SoundEvents.UI_BUTTON_CLICK.get(), 0.12F, 1.7F);
+                // 12月6日：図柄が止まる「トン」（リーチの真ん中は、重い「ドン」）
+                boolean heavy = col == 1 && inReach;
+                sounds.now(SoundEvents.NOTE_BLOCK_BASEDRUM.get(), heavy ? 0.6F : 0.25F, heavy ? 0.7F : 1.0F);
             }
             long sinceStop = now - colStopAt[col];
             if (script != null && stopped && sinceStop < 220) {
@@ -859,6 +927,13 @@ public class PachinkoScreen extends MachineScreen {
                 int steps = (int) Math.ceil(left / period);
                 digit = Math.floorMod(fin[1] - steps - 1, 9) + 1;
                 slide = (float) ((left % period) / period);
+                // 12月6日：リーチの真ん中の図柄が1つ進むたびの「ドクッ」（止まりぎわほど大きく）
+                if (reachDigitSounded != steps) {
+                    if (reachDigitSounded >= 0) {
+                        sounds.now(SoundEvents.NOTE_BLOCK_BASEDRUM.get(), steps <= 3 ? 0.4F : 0.2F, 0.85F);
+                    }
+                    reachDigitSounded = steps;
+                }
             } else if (all && t >= 60) {
                 double left = stopAt[col] - t;
                 digit = Math.floorMod(fin[col] - (int) (left / 8) - 1, 9) + 1;
@@ -943,6 +1018,14 @@ public class PachinkoScreen extends MachineScreen {
         int step = si("step");
         if (!support && step > 0 && t >= 8 && t < 8 + step * 12 + 30) {
             int shownSteps = Math.min(step, (int) ((t - 8) / 12) + 1);
+            // 12月6日：ステップが1つ上がるたびに、上がっていく音（5つ目は鐘も）
+            while (stepSounded < shownSteps) {
+                stepSounded++;
+                sounds.now(SoundEvents.NOTE_BLOCK_BIT.get(), 0.3F + stepSounded * 0.05F, 1.0F + stepSounded * 0.2F);
+                if (stepSounded >= 5) {
+                    sounds.now(SoundEvents.AMETHYST_BLOCK_CHIME, 0.7F, 1.5F);
+                }
+            }
             int[] colors = {0xFFFFFFFF, 0xFF4090FF, 0xFF40D060, 0xFFFF3040, 0xFFFFC830};
             for (int i = 0; i < shownSteps; i++) {
                 int c = i == 4 ? ParlorDraw.rainbow(now, 600, 0) : colors[i];
@@ -998,6 +1081,18 @@ public class PachinkoScreen extends MachineScreen {
                 default -> "";
             };
             if (!title.isEmpty() && since >= 20) {
+                if (!spinSoundTitle) {
+                    // 12月6日：リーチの名前が出る音（スーパー・スペシャル・全回転）
+                    spinSoundTitle = true;
+                    switch (reach) {
+                        case "super" -> sounds.now(SoundEvents.BEACON_ACTIVATE, 0.5F, 1.5F);
+                        case "special" -> {
+                            sounds.now(SoundEvents.TRIDENT_THUNDER, 0.25F, 1.6F);
+                            sounds.now(SoundEvents.BEACON_ACTIVATE, 0.5F, 1.2F);
+                        }
+                        default -> sounds.notes(now, SoundEvents.NOTE_BLOCK_PLING.get(), 0.5F, 60, 1.0F, 1.26F, 1.5F, 1.68F, 2.0F);
+                    }
+                }
                 int c = "special".equals(reach) || "all".equals(reach) ? ParlorDraw.rainbow(now, 900, 0) : 0xFFFFD050;
                 g.fill(x, y + 12, x + w, y + 24, 0xA0000000);
                 ParlorDraw.bigCentered(g, font, title, x + w / 2, y + 18, 1.0F, c, 0xFF000000);

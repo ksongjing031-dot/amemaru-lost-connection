@@ -82,6 +82,8 @@ public class SlotScreen extends MachineScreen {
     private int bannerCount = -1;
     private long shownCredit = -1;
     private long creditStepAt;
+    /** 12月6日：このゲームで止まったリールの数（止まる音の高さとテンパイの音） */
+    private int startedStops;
     private long winAt;
     /** 12月5日：有効ライン（リールごとの段）と、役の形（揃ったラインを見つける） */
     private final int[][] lines;
@@ -244,6 +246,8 @@ public class SlotScreen extends MachineScreen {
         waitingStart = true;
         lastLeverAt = now;
         ParlorDraw.play(SoundEvents.UI_BUTTON_CLICK.get(), 0.5F, 0.6F);
+        // 12月6日：レバーをたたく「ガコッ」
+        sounds.now(SoundEvents.LEVER_CLICK, 0.35F, 1.35F);
         send("lever");
     }
 
@@ -390,11 +394,24 @@ public class SlotScreen extends MachineScreen {
         }
         if ("freeze".equals(effect)) {
             ParlorDraw.play(SoundEvents.BEACON_DEACTIVATE, 0.7F, 0.6F);
+            // 12月6日：フリーズの間、胸の音が2つ
+            sounds.later(now, 700, SoundEvents.WARDEN_HEARTBEAT, 0.7F, 0.8F);
+            sounds.later(now, 1500, SoundEvents.WARDEN_HEARTBEAT, 0.8F, 0.9F);
         } else if ("late".equals(effect)) {
             ParlorDraw.play(SoundEvents.CHAIN_FALL, 0.6F, 0.5F);
         } else {
             ParlorDraw.play(SoundEvents.ITEM_PICKUP, 0.2F, 0.5F);
         }
+        // 12月6日：メダルを掛ける「ピッピッピッ」（リプレイのときは掛けずに、小さく「ピン」）と、リールが回り始める音
+        startedStops = 0;
+        if (t.getBoolean("free")) {
+            sounds.now(SoundEvents.NOTE_BLOCK_IRON_XYLOPHONE.get(), 0.25F, 2.0F);
+        } else {
+            for (int i = 0; i < bet; i++) {
+                sounds.later(now, i * 60L, SoundEvents.NOTE_BLOCK_BIT.get(), 0.14F, 1.7F + i * 0.1F);
+            }
+        }
+        sounds.later(now, Math.max(150, startDelayUntil - now), SoundEvents.PISTON_EXTEND, 0.12F, 1.8F);
         if (t.getBoolean("lampNow")) {
             rainbowLamp = "rainbow".equals(effect);
             if ("freeze".equals(effect)) {
@@ -413,6 +430,7 @@ public class SlotScreen extends MachineScreen {
         }
         if (navOrder >= 0) {
             ParlorDraw.play(SoundEvents.NOTE_BLOCK_HARP.get(), 0.5F, 1.4F);
+            sounds.later(now, 110, SoundEvents.NOTE_BLOCK_HARP.get(), 0.5F, 1.9F);
         }
         handleEvents(t.getList("events", Tag.TAG_STRING), now);
     }
@@ -429,6 +447,89 @@ public class SlotScreen extends MachineScreen {
         if (r.slip == 0) {
             r.pos = at;
             reelStopAt[i] = now;
+            reelStopped(now);
+        }
+    }
+
+    /**
+     * 12月6日：リールが止まった「ドン」（止まった順に少し高く）。2つ目が止まって、役の形の7が有効ラインにテンパイしたら
+     * 「キュイン」、スイカ・ノットなどの形なら「ピッ」。見せ方だけ（そろうかどうかはサーバーのとおり）。
+     */
+    private void reelStopped(long now) {
+        startedStops++;
+        float[] pitch = {0.85F, 0.95F, 1.05F};
+        sounds.now(SoundEvents.NOTE_BLOCK_BASEDRUM.get(), 0.45F, pitch[Mth.clamp(startedStops - 1, 0, 2)]);
+        if (startedStops != 2) {
+            return;
+        }
+        int tenpai = 0;
+        for (int[] line : lines) {
+            for (JsonObject role : roles.values()) {
+                String pattern = role.has("pattern") ? role.get("pattern").getAsString() : "";
+                String kind = role.has("type") ? role.get("type").getAsString() : "line";
+                if (pattern.length() != 3 || "cherry".equals(kind)) {
+                    continue;
+                }
+                boolean ok = true;
+                StringBuilder seen = new StringBuilder();
+                for (int r = 0; r < 3 && ok; r++) {
+                    if (reel[r].stage == 0 && reel[r].target >= 0) {
+                        ok = symbolAt(r, reel[r].target, line[r]) == pattern.charAt(r);
+                        seen.append(pattern.charAt(r));
+                    }
+                }
+                if (!ok) {
+                    continue;
+                }
+                // 7 のテンパイは「キュイン」。スイカ・ノット・BAR・星だけのテンパイは「ピッ」（リプレイ・ベル・ぶどうは、よくあるので鳴らさない）
+                if (seen.indexOf("7") >= 0) {
+                    tenpai = 2;
+                } else if (seen.chars().allMatch(c -> "SKBX".indexOf(c) >= 0)) {
+                    tenpai = Math.max(tenpai, 1);
+                }
+            }
+        }
+        if (tenpai == 2) {
+            sounds.now(SoundEvents.NOTE_BLOCK_BELL.get(), 0.55F, 1.5F);
+            sounds.later(now, 90, SoundEvents.NOTE_BLOCK_BELL.get(), 0.6F, 2.0F);
+            sounds.later(now, 90, SoundEvents.AMETHYST_BLOCK_CHIME, 0.5F, 1.6F);
+        } else if (tenpai == 1) {
+            sounds.now(SoundEvents.NOTE_BLOCK_BIT.get(), 0.3F, 1.9F);
+        }
+    }
+
+    /** 12月6日：揃った役ごとの音（リプレイ・ベル・チェリー・スイカ・ぶどう・ノット・チャンス目・ボーナス中の役）。 */
+    private void winSound(String aligned, long now) {
+        if (aligned == null || aligned.isEmpty()) {
+            return;
+        }
+        if (aligned.endsWith(":miss")) {
+            // 押し順をまちがえて取りこぼした
+            sounds.now(SoundEvents.NOTE_BLOCK_BASS.get(), 0.35F, 0.8F);
+            return;
+        }
+        JsonObject role = roles.get(aligned);
+        String pattern = role != null && role.has("pattern") ? role.get("pattern").getAsString() : "";
+        String kind = role != null && role.has("type") ? role.get("type").getAsString() : "line";
+        if (role != null && role.has("replay") && role.get("replay").getAsBoolean()) {
+            sounds.notes(now, SoundEvents.NOTE_BLOCK_IRON_XYLOPHONE.get(), 0.45F, 80, 1.26F, 1.68F);
+        } else if ("cherry".equals(kind)) {
+            sounds.notes(now, SoundEvents.NOTE_BLOCK_CHIME.get(), 0.5F, 80, 1.5F, 2.0F);
+        } else if (!state.getString("bonus").isEmpty()) {
+            sounds.notes(now, SoundEvents.NOTE_BLOCK_PLING.get(), 0.45F, 70, 1.5F, 2.0F);
+        } else if (pattern.equals("RRB")) {
+            sounds.notes(now, SoundEvents.NOTE_BLOCK_BIT.get(), 0.4F, 70, 1.0F, 1.33F, 1.78F, 2.0F);
+        } else if (pattern.indexOf('L') >= 0) {
+            sounds.notes(now, SoundEvents.NOTE_BLOCK_BELL.get(), 0.45F, 90, 1.26F, 1.68F);
+        } else if (pattern.indexOf('S') >= 0) {
+            sounds.notes(now, SoundEvents.NOTE_BLOCK_XYLOPHONE.get(), 0.5F, 80, 1.0F, 1.26F, 1.5F);
+        } else if (pattern.indexOf('G') >= 0) {
+            sounds.notes(now, SoundEvents.NOTE_BLOCK_COW_BELL.get(), 0.4F, 80, 1.2F, 1.5F);
+        } else if (pattern.indexOf('K') >= 0) {
+            sounds.now(SoundEvents.AMETHYST_BLOCK_CHIME, 0.6F, 1.3F);
+            sounds.later(now, 90, SoundEvents.NOTE_BLOCK_PLING.get(), 0.5F, 1.8F);
+        } else if (!"bonus".equals(kind)) {
+            sounds.now(SoundEvents.NOTE_BLOCK_PLING.get(), 0.4F, 1.6F);
         }
     }
 
@@ -437,6 +538,7 @@ public class SlotScreen extends MachineScreen {
         navOrder = -1;
         lastPay = t.getInt("payout");
         findWinLines(t.getString("aligned"));
+        winSound(t.getString("aligned"), now);
         onState(t.getCompound("state"));
         onRecord(t.getCompound("record"));
         bet = state.getInt("bet");
@@ -480,6 +582,8 @@ public class SlotScreen extends MachineScreen {
             bannerStart = now;
             bannerCount = t.getInt("bonusPaid");
             ParlorDraw.play(SoundEvents.NOTE_BLOCK_CHIME.get(), 0.6F, 1.0F);
+            // 12月6日：ボーナスの終わりの、しずかな下がりの音
+            sounds.notes(now, SoundEvents.NOTE_BLOCK_CHIME.get(), 0.45F, 160, 1.5F, 1.26F, 1.0F, 1.5F);
         }
         if (!state.getBoolean("lamp") && started.isEmpty()) {
             lampOn = false;
@@ -493,6 +597,7 @@ public class SlotScreen extends MachineScreen {
             if (e.startsWith("add:")) {
                 popups.add(new Popup("+" + e.substring(4) + "G", 0xFFE060, now + 1800));
                 ParlorDraw.play(SoundEvents.NOTE_BLOCK_PLING.get(), 0.6F, 1.8F);
+                sounds.later(now, 90, SoundEvents.NOTE_BLOCK_PLING.get(), 0.6F, 2.0F);
             } else if ("cz_start".equals(e)) {
                 bannerText = label("cz", "CHANCE ZONE");
                 bannerColor = 0x7FE0FF;
@@ -500,6 +605,7 @@ public class SlotScreen extends MachineScreen {
                 bannerStart = now;
                 bannerCount = -1;
                 ParlorDraw.play(SoundEvents.NOTE_BLOCK_BIT.get(), 0.6F, 1.6F);
+                sounds.notes(now, SoundEvents.NOTE_BLOCK_BIT.get(), 0.45F, 80, 1.2F, 1.5F, 1.8F, 2.0F);
             } else if ("cz_hit".equals(e)) {
                 popups.add(new Popup("★", ParlorDraw.rainbow(now, 1200, 0) & 0xFFFFFF, now + 1500));
                 ParlorDraw.play(SoundEvents.AMETHYST_BLOCK_CHIME, 0.7F, 1.6F);
@@ -516,14 +622,19 @@ public class SlotScreen extends MachineScreen {
                 fx.ring(cabX() + 122, top + 121, 0xFFFFD040, 600, 80);
             } else if ("cz_fail".equals(e)) {
                 popups.add(new Popup(Component.translatable("screen.amemaru.parlor.cz_fail").getString(), 0xA0A0C0, now + 1800));
+                sounds.notes(now, SoundEvents.NOTE_BLOCK_DIDGERIDOO.get(), 0.45F, 180, 0.9F, 0.7F);
             } else if ("ceiling".equals(e)) {
                 popups.add(new Popup(Component.translatable("screen.amemaru.parlor.ceiling").getString(), 0xFF8060, now + 2500));
+                sounds.now(SoundEvents.BELL_BLOCK, 0.6F, 1.2F);
+                sounds.notes(now + 120, SoundEvents.NOTE_BLOCK_BIT.get(), 0.4F, 70, 1.5F, 2.0F, 1.5F, 2.0F);
             } else if (e.startsWith("at_end:")) {
                 bannerText = Component.translatable("screen.amemaru.parlor.at_end", e.substring(7)).getString();
                 bannerColor = 0xFFE070;
                 bannerUntil = now + 3000;
                 bannerStart = now;
                 bannerCount = -1;
+                // 12月6日：AT の終わりの音（おつかれさま）
+                sounds.notes(now, SoundEvents.NOTE_BLOCK_BELL.get(), 0.45F, 150, 1.5F, 1.26F, 1.0F, 1.5F, 2.0F);
             }
         }
     }
@@ -566,6 +677,7 @@ public class SlotScreen extends MachineScreen {
                     r.stage = 0;
                     reelStopAt[java.util.Arrays.asList(reel).indexOf(r)] = now;
                     ParlorDraw.play(SoundEvents.UI_BUTTON_CLICK.get(), 0.25F, 1.9F);
+                    reelStopped(now);
                 }
             }
             r.pos = ((r.pos % n) + n) % n;
@@ -713,6 +825,8 @@ public class SlotScreen extends MachineScreen {
             if (now - creditStepAt > 45) {
                 creditStepAt = now;
                 shownCredit++;
+                // 12月6日：クレジットが1枚増えるたびの「チャッ」
+                sounds.now(SoundEvents.NOTE_BLOCK_HAT.get(), 0.1F, 1.9F);
             }
         }
         ParlorDraw.segments(g, cx + 14, dy + 10, shownCredit, 2, 0xFFFF3030, 0xFF301010, 6);
