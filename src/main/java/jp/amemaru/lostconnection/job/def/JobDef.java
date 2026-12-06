@@ -182,6 +182,11 @@ public final class JobDef {
      * ようになるレベルに対して少ない。レベルが上がるとMP切れが起こらない」）。消費MP ×（1 ＋ この値 ×（覚えられるレベル − 1））。
      */
     private double skillMpPerLevel;
+    /**
+     * 通常の攻撃（左クリックの近接攻撃）1発のダメージの割合（%。ふつうは100。12月6日のご要望「モンクの一発一発のダメージを上げる」で、
+     * モンクの拳を重くした【提案】）。
+     */
+    private double basicAttackPercent = 100.0;
     /** 連撃（ない職業は null）。 */
     @Nullable
     private ComboDef combo;
@@ -306,6 +311,7 @@ public final class JobDef {
                 Collections.unmodifiableList(startingSkills), Collections.unmodifiableList(kit), upper);
         def.workshop = Json.optionalString(json, "workshop", "");
         def.skillMpPerLevel = Json.optionalDouble(json, "skill_mp_per_level", 0.0, 0.0, 1.0);
+        def.basicAttackPercent = Json.optionalDouble(json, "basic_attack", 100.0, 10.0, 500.0);
         JsonObject comboJson = Json.optionalObject(json, "combo");
         if (comboJson != null) {
             def.combo = new ComboDef(
@@ -527,6 +533,11 @@ public final class JobDef {
     /** スキルの消費MPを、覚えられるレベルに合わせて増やす割合（1レベルにつき）。 */
     public double skillMpPerLevel() {
         return skillMpPerLevel;
+    }
+
+    /** 通常の攻撃1発のダメージの割合（%）。 */
+    public double basicAttackPercent() {
+        return basicAttackPercent;
     }
 
     @Nullable

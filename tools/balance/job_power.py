@@ -275,6 +275,8 @@ def simulate(job, level, defense):
                 if t >= next_basic:
                     st_key = "attack"
                     hit = st[st_key] * 100.0 / (100.0 + defense) * crit_avg * damage_up
+                    # 12月6日：職業ごとの通常の攻撃1発の重さ（モンクの拳 125%）
+                    hit *= jd.get("basic_attack", 100) / 100.0
                     total += hit
                     next_basic = t + 1.0 / SPEED[WEAPON[job]]
                     g = gain(gauge, g, gauge_max, 1)

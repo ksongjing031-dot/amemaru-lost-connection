@@ -187,6 +187,24 @@ public final class Phase6JobGameTests {
 
     // ================================================================ モンク・ローグ・アーチャー
 
+    /**
+     * 12月6日のご要望「モンクの一発一発のダメージを上げる」：モンクの拳（通常の攻撃）1発は125%（ほかの職業は100%）。
+     * 何度も当たる連打の技は、1発の倍率が前の1.4倍（連打 0.5→0.7）。
+     */
+    @GameTest(template = EMPTY)
+    public static void monkFistsHitHarder(GameTestHelper helper) {
+        check(helper, Math.abs(job("monk").basicAttackPercent() - 125.0) < 1.0E-6,
+                "モンクの拳1発の重さが125%ではありません：" + job("monk").basicAttackPercent());
+        for (String other : List.of("knight", "wizard", "healer", "archer", "rogue")) {
+            check(helper, Math.abs(job(other).basicAttackPercent() - 100.0) < 1.0E-6, other + " の通常の攻撃が100%ではありません");
+        }
+        SkillDef jab = skill("monk/jab_combo");
+        double perHit = jab.effects().stream().filter(e -> e.type() == jp.amemaru.lostconnection.job.def.EffectDef.Type.DAMAGE)
+                .mapToDouble(e -> e.value("coefficient", 1)).max().orElse(0.0);
+        check(helper, perHit >= 0.7 - 1.0E-6, "連打の1発の倍率が上がっていません：" + perHit);
+        helper.succeed();
+    }
+
     /** 連撃：【起】で1、違う【継】で2、同じ【継】を続けると切れて0。【極】で使い切って0に戻る。気もたまる。 */
     @GameTest(template = EMPTY)
     public static void monkComboChains(GameTestHelper helper) {

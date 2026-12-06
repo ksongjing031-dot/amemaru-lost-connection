@@ -32,14 +32,14 @@
     {
       "type": "damage",
       "stat": "attack",
-      "coefficient": 0.35,
+      "coefficient": 0.5,
       "hits": 20,
       "hit_interval": 2
     },
     {
       "type": "damage",
       "stat": "attack",
-      "coefficient": 2.0,
+      "coefficient": 2.3,
       "delay": 42
     },
     {

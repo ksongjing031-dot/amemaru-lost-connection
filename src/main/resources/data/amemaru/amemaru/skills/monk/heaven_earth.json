@@ -37,7 +37,7 @@
         {
           "type": "damage",
           "stat": "attack",
-          "coefficient": 1.2
+          "coefficient": 1.4
         },
         {
           "type": "gauge",
