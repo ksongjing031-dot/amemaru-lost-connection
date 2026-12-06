@@ -80,6 +80,12 @@ public final class UniqueSkillGameTests {
                 check(helper, UniqueSkills.forItem(def.id()) == null, def.id() + "：双打の形に、使う固有スキルもあります");
                 continue;
             }
+            // 12月7日：23章のユニーク「呼び戻しの鐘」の固有スキル「鐘の余韻」も、使う技ではなく、回復した相手のまわりに輪ができる働き
+            // （特殊効果 bell_echo）
+            if (def.effects().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.BELL_ECHO)) {
+                check(helper, UniqueSkills.forItem(def.id()) == null, def.id() + "：鐘の余韻の鈴杖に、使う固有スキルもあります");
+                continue;
+            }
             weapons++;
             check(helper, UniqueSkills.forItem(def.id()) != null, "ユニークの武器「" + def.id() + "」に固有スキルがありません");
         }

@@ -38,6 +38,9 @@ public final class ConnectionActionsHandler {
         switch (action) {
             case "open" -> open(player);
             case "replay" -> jp.amemaru.lostconnection.story.StoryEventManager.openReplayList(player);
+            // 12月7日：寄せ書き（大結晶に一人一言。17日目から）
+            case "board" -> jp.amemaru.lostconnection.town.MessageBoardService.open(player);
+            case "board_write" -> jp.amemaru.lostconnection.town.MessageBoardService.writeFromScreen(player, args.getString("text"));
             case "thanks" -> {
                 if (args.hasUUID("to")) {
                     sendThanks(player, args.getUUID("to"));

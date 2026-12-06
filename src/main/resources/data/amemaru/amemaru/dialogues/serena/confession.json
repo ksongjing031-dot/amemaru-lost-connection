@@ -1,0 +1,46 @@
+{
+  "_comment": "17日目（day_min 17）から、セレナに話しかけると、リリアに秘蹟の真実を告白する場面（town/serena_confession）へ（0-A 8章「17日目 リリアに秘蹟の真実を告白し、許される」）。一人一度。台詞は【補完】",
+  "npc": "amemaru:serena",
+  "priority": 48,
+  "conditions": {
+    "opening": 2,
+    "day_min": 17,
+    "flags_none": [
+      "amemaru:story/serena_confession"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "{player}さん。……よかった、来てくださって",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "今日、リリアに話さなければならないことがあります。十四年、言えずにいたことです",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "わたくしひとりでは、きっと、また黙ってしまう。……そばにいて、くださいますか",
+      "choices": [
+        {
+          "text": "そばにいる",
+          "next": "s4"
+        },
+        {
+          "text": "聞かせてほしい",
+          "next": "s4"
+        }
+      ]
+    },
+    "s4": {
+      "expression": "smile",
+      "text": "ありがとうございます。……リリアを、呼んであります"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:play_event",
+      "event": "amemaru:town/serena_confession"
+    }
+  ]
+}

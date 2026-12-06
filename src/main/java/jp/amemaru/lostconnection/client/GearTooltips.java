@@ -221,6 +221,17 @@ public final class GearTooltips {
                         futatsuna.getString("smith")).withStyle(ChatFormatting.GRAY));
             }
         }
+        // 12月7日：呼び戻しの鐘（23章のユニーク）の刻まれた紋と、託された人
+        net.minecraft.nbt.CompoundTag bell = stack.getTag() == null ? null
+                : stack.getTag().getCompound(jp.amemaru.lostconnection.town.RecallBellService.TAG);
+        if (bell != null && !bell.isEmpty()) {
+            lines.add(Component.translatable("tooltip.amemaru.recall_bell.unique").withStyle(ChatFormatting.LIGHT_PURPLE));
+            lines.add(Component.translatable("tooltip.amemaru.recall_bell.crest").withStyle(ChatFormatting.WHITE));
+            if (!bell.getString("holder").isEmpty()) {
+                lines.add(Component.translatable("tooltip.amemaru.recall_bell.holder", bell.getString("holder"), bell.getInt("day"))
+                        .withStyle(ChatFormatting.GRAY));
+            }
+        }
         if (!def.description().isEmpty()) {
             lines.add(Component.literal(def.description()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         }

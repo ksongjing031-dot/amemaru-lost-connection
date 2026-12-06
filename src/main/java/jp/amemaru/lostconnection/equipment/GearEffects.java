@@ -717,6 +717,102 @@ public final class GearEffects {
         BLOOM_SHOWN.clear();
     }
 
+    // ---------------------------------------------------------------- 12月7日：鐘の余韻（23章のユニーク「呼び戻しの鐘」）
+
+    /** 余韻の光の輪の色（古い銀の鐘の、淡い青白）。 */
+    public static final int BELL_COLOR = 0xCFE6FF;
+    /** 輪の半径（ブロック。横の広さ。高さは {@link #BELL_RING_HEIGHT} まで）。 */
+    public static final double BELL_RING_RADIUS = 3.0;
+    public static final double BELL_RING_HEIGHT = 2.5;
+    /** 一度に残す輪の上限（古いものから消す）。 */
+    static final int BELL_RINGS_MAX = 64;
+    /** 同じ所の輪がこの tick 以上残っていれば、新しくつくらない（3秒）。 */
+    public static final int BELL_RING_KEEP = 60;
+
+    /** 余韻の光の輪（世界の所に残る）。 */
+    record BellRing(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension, net.minecraft.world.phys.Vec3 at,
+                    double percent, long until, UUID owner) {
+    }
+
+    private static final List<BellRing> BELL_RINGS = new ArrayList<>();
+
+    /** 鐘の余韻（いちばん強いもの。持っていなければ null）。 */
+    @javax.annotation.Nullable
+    public static SpecialEffect bellEcho(ServerPlayer caster, PlayerData data) {
+        SpecialEffect best = null;
+        for (SpecialEffect effect : active(caster, data)) {
+            if (effect.type() == SpecialEffect.Type.BELL_ECHO && (best == null || effect.percent() > best.percent())) {
+                best = effect;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * スキルで回復した相手のまわりに、余韻の光の輪をつくる（{@code job.HealService#healBySkill} から）。同じ人の鐘の輪が、ほとんど同じ所
+     * （1ブロックのうち）に {@link #BELL_RING_KEEP} tick 以上残っていれば、新しくつくらない（続けて癒す陣で、輪と演出が重なりすぎないように）。
+     */
+    public static void ringBell(ServerPlayer caster, ServerPlayer target, SpecialEffect effect) {
+        long now = target.level().getGameTime();
+        BELL_RINGS.removeIf(r -> now >= r.until() || now < r.until() - 20L * 60L);
+        for (BellRing ring : BELL_RINGS) {
+            if (ring.owner().equals(caster.getUUID()) && ring.dimension().equals(target.level().dimension())
+                    && ring.at().distanceToSqr(target.position()) < 1.0 && ring.percent() >= effect.percent()
+                    && ring.until() - now >= BELL_RING_KEEP) {
+                return;
+            }
+        }
+        if (BELL_RINGS.size() >= BELL_RINGS_MAX) {
+            BELL_RINGS.remove(0);
+        }
+        BELL_RINGS.add(new BellRing(target.level().dimension(), target.position(), effect.percent(),
+                now + Math.max(1L, Math.round(effect.threshold() * 20.0)), caster.getUUID()));
+        fx(caster, GearFxS2C.Kind.BELL_RING, caster, target, BELL_COLOR);
+    }
+
+    /**
+     * その人が余韻の光の輪の中にいるなら、受けるダメージの減る割合（%。いくつ重なっても、いちばん大きいものだけ。いなければ0）。
+     * 決闘の相手の鐘の輪は数えない。
+     */
+    public static double bellGuard(ServerPlayer player) {
+        if (BELL_RINGS.isEmpty()) {
+            return 0.0;
+        }
+        long now = player.level().getGameTime();
+        double best = 0.0;
+        for (BellRing ring : BELL_RINGS) {
+            if (now >= ring.until() || !ring.dimension().equals(player.level().dimension())) {
+                continue;
+            }
+            double dx = player.getX() - ring.at().x;
+            double dz = player.getZ() - ring.at().z;
+            if (dx * dx + dz * dz > BELL_RING_RADIUS * BELL_RING_RADIUS || Math.abs(player.getY() - ring.at().y) > BELL_RING_HEIGHT) {
+                continue;
+            }
+            ServerPlayer owner = player.server.getPlayerList().getPlayer(ring.owner());
+            if (owner != null && owner != player && jp.amemaru.lostconnection.social.DuelService.areOpponents(owner, player)) {
+                continue;
+            }
+            best = Math.max(best, ring.percent());
+        }
+        return best;
+    }
+
+    /** 自動テスト：余韻の光の輪を消す。 */
+    public static void resetBellRings() {
+        BELL_RINGS.clear();
+    }
+
+    /** 自動テスト：決まった所と時に、余韻の光の輪を置く（{@code until} の tick まで）。 */
+    public static void testAddBellRing(ServerPlayer caster, net.minecraft.world.phys.Vec3 at, double percent, long until) {
+        BELL_RINGS.add(new BellRing(caster.level().dimension(), at, percent, until, caster.getUUID()));
+    }
+
+    /** 自動テスト：残っている輪の数（切れたものも数える）。 */
+    public static int bellRingCount() {
+        return BELL_RINGS.size();
+    }
+
     /**
      * 「孤の守り」（執行者シリーズの糸衣）：まわりに味方がいないときに、受けるダメージの減る割合（%。味方がいれば 0。
      * いくつあっても1つ分）。{@code among} は数える人（null ならワールドの人。自動テストからも渡す）。
@@ -865,6 +961,11 @@ public final class GearEffects {
         double pair = pairGuard(player, data, null);
         if (pair > 0) {
             multiplier *= Math.max(0.0, 1.0 - pair / 100.0);
+        }
+        // 12月7日：鐘の余韻の光の輪の中（23章のユニーク「呼び戻しの鐘」）
+        double bell = bellGuard(player);
+        if (bell > 0) {
+            multiplier *= Math.max(0.0, 1.0 - bell / 100.0);
         }
         double ward = partyWard(player);
         if (ward > 0) {

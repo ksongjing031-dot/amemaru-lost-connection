@@ -1,0 +1,34 @@
+{
+  "_comment": "クエスト「許しの鐘」を受けている間（告白のあと）。会話の終わりに amemaru:forgive_bell：終えていれば（話しかけたときに報告されて story/forgive_bell_done）、鐘を鳴らす場面。最初に終えた人には、呼び戻しの鐘を託す場面（town/recall_bell_given）、ほかの人には town/forgive_bell_rung。終えていなければ、足りないものを伝える。台詞は【補完】",
+  "npc": "amemaru:serena",
+  "priority": 47,
+  "conditions": {
+    "opening": 2,
+    "day_min": 17,
+    "flags_all": [
+      "amemaru:story/forgive_bell_started"
+    ],
+    "flags_none": [
+      "amemaru:story/forgive_bell_rung"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "鐘の支度は、いかがですか",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "くもりを清める記憶の露と、吊り紐を結び直す光の糸。鐘の舌はドランさんに、鳴らす日のことはリリアに",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "そろったら、もう一度、この鐘を鳴らしましょう。……十四年ぶりに"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:forgive_bell"
+    }
+  ]
+}

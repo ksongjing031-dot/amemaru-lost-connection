@@ -43,7 +43,9 @@ FORCE_THIN = {"apprentice_bell_staff", "ancient_stone_bell_staff", "apprentice_s
               "star_tie_bow_icon",
               # 12月6日：16階の祈願の★5「風見の鈴杖」（細い金の矢と方角の腕が、Scale2x で金のかたまり〈槌のような形〉に
               # 見えるので、そのまま2倍に）
-              "weathervane_bell_icon"}
+              "weathervane_bell_icon",
+              # 12月7日：23章のユニーク「呼び戻しの鐘」（前を向く細い輪と、中の鐘が、Scale2x で銀のかたまりに見えるので、そのまま2倍に）
+              "recall_bell_icon"}
 # 茶色の所を「木」として描く絵（ほかの茶色は革）
 WOODEN = {"training_dummy", "apprentice_staff", "apprentice_bell_staff", "apprentice_bow", "ancient_stone_bow",
           "elder_branch_staff_icon",

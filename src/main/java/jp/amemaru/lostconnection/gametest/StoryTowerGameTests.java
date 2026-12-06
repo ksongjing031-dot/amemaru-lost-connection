@@ -93,7 +93,8 @@ public final class StoryTowerGameTests {
         // 12月6日（16階）：16日目、ギルドの鍵を渡すガルド（渡す・写し・天門が開いたあと）・天門が開いたあとのノア・NULLの起動記録を
         // 読んだあとのエルネストで80
         // 12月6日（17階）：17日目、NULLの観察記録を読んだあとのエルネスト・思い出の花壇の場面を見たあとのノアで82
-        check(helper, DialogueDefs.all().size() == 82, "会話の数が82ではありません：" + DialogueDefs.all().size() + " " + DialogueDefs.all().keySet());
+        // 12月7日（17日目の街）：告白に誘うセレナ・鐘の支度を待つセレナ・鐘を鳴らす日を聞くリリア・鐘の舌を直すドランで86
+        check(helper, DialogueDefs.all().size() == 86, "会話の数が86ではありません：" + DialogueDefs.all().size() + " " + DialogueDefs.all().keySet());
         // Phase 8 その1：2階に入る・2階の初撃破・霧の奥の少女（ノアの初目撃）。その2：3階に入る・3階の初撃破・白い流れ。
         // 11月24日：4階に入る・初撃破・騎士団の野営の跡・遺品・白い壁画、5階に入る・初撃破・奈落のふち・格子の空で19
         // 11月25日：6階に入る・村の入口・凍った市場・オーロラの見晴らし・記憶の氷像4つ・初撃破で28
@@ -116,7 +117,8 @@ public final class StoryTowerGameTests {
         // 12月1日（15階）：15階に入る・区画10か所・3つの結び門が開く・初撃破・石板のくぼみ（エルネスト）・召喚記録で160
         // 12月6日（16階）：16階に入る・区画15か所・天門の灯・天門（ノア）・NULLの声・NULLの起動記録・初撃破で181
         // 12月6日（17階）：17階に入る・区画13か所・思い出の花壇（ノア）・大つぼみの門・庭師のメモ・NULLの観察記録・初撃破で200
-        check(helper, StoryEventManager.all().size() == 200, "ストーリーイベントの数が200ではありません：" + StoryEventManager.all().size());
+        // 12月7日（17日目の街）：セレナの告白・許しの鐘（鐘を鳴らす）・呼び戻しの鐘（託す）で203
+        check(helper, StoryEventManager.all().size() == 203, "ストーリーイベントの数が203ではありません：" + StoryEventManager.all().size());
         for (DialogueDef dialogue : DialogueDefs.all().values()) {
             check(helper, NpcDefs.get(dialogue.npc()) != null, "会話 " + dialogue.id() + " のNPC " + dialogue.npc() + " の定義がありません");
         }

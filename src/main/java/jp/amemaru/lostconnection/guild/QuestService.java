@@ -449,6 +449,10 @@ public final class QuestService {
         for (ResourceLocation flag : r.flags()) {
             data.getStory().add(flag);
         }
+        // 12月7日：17日目のクエスト「許しの鐘」を最初に終えた人に、セレナが「呼び戻しの鐘」を託す（Phase 0-A 23章）
+        if (def.id().equals(jp.amemaru.lostconnection.town.RecallBellService.QUEST)) {
+            jp.amemaru.lostconnection.town.RecallBellService.onQuestCompleted(player, data);
+        }
         // 演出（本人の画面）
         CompoundTag toast = new CompoundTag();
         toast.putString("type", "quest");

@@ -354,10 +354,21 @@ public final class ScenePlayer {
                 }
                 if (at != null && minecraft.level != null) {
                     int count = integer(step, "count", 20);
-                    double spread = number(step, "spread", 1.0);
-                    for (int i = 0; i < count; i++) {
-                        minecraft.level.addParticle(particle, at.x + (Math.random() - 0.5) * spread * 2, at.y + Math.random() * spread,
-                                at.z + (Math.random() - 0.5) * spread * 2, 0.0, 0.03, 0.0);
+                    if ("ring".equals(string(step, "shape", ""))) {
+                        // 12月7日：輪（鐘の余韻の光の輪）。輪にそって粒を置き、外へ広げる
+                        double radius = number(step, "radius", 1.0);
+                        for (int i = 0; i < count; i++) {
+                            double a = Math.PI * 2.0 * i / count;
+                            double dx = Math.cos(a);
+                            double dz = Math.sin(a);
+                            minecraft.level.addParticle(particle, at.x + dx * radius, at.y, at.z + dz * radius, dx * 0.07, 0.0, dz * 0.07);
+                        }
+                    } else {
+                        double spread = number(step, "spread", 1.0);
+                        for (int i = 0; i < count; i++) {
+                            minecraft.level.addParticle(particle, at.x + (Math.random() - 0.5) * spread * 2, at.y + Math.random() * spread,
+                                    at.z + (Math.random() - 0.5) * spread * 2, 0.0, 0.03, 0.0);
+                        }
                     }
                 }
             }

@@ -1,0 +1,126 @@
+{
+  "_comment": "クエスト「許しの鐘」を最初に終えた人が、セレナと話したあと（23章：セレナが託す。RecallBellService#ceremony が流す）。セレナが清めた鐘を一度鳴らし、余韻が光の輪になって広がり、鐘を手渡す。台詞は【補完】",
+  "title": "呼び戻しの鐘",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:camera",
+      "look_at": {
+        "anchor": "crystal",
+        "offset": [
+          -98.4,
+          5.4,
+          0.0
+        ]
+      },
+      "ticks": 20,
+      "wait": false
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナ「……支度が、ととのいました。くもりが晴れて、舌も銀に」",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.bell.use",
+      "volume": 0.7,
+      "pitch": 1.6
+    },
+    {
+      "type": "amemaru:particles",
+      "particle": "minecraft:end_rod",
+      "shape": "ring",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -98.4,
+          5.4,
+          0.0
+        ]
+      },
+      "radius": 1.2,
+      "count": 28
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "十四年ぶりに、古い銀の鐘が鳴った。余韻が、光の輪になって広がっていく。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.chime",
+      "volume": 0.7,
+      "pitch": 1.4
+    },
+    {
+      "type": "amemaru:particles",
+      "particle": "minecraft:end_rod",
+      "shape": "ring",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -98.4,
+          5.4,
+          0.0
+        ]
+      },
+      "radius": 2.4,
+      "count": 40
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナ「この音です。……あの日、わたくしが誓った音」",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナ「この鐘は、呼び戻す人の手にあるべきです。わたくしの手には、もう、この鈴がありますから」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナ「{player}さん。どうか、この鐘を」",
+      "ticks": 90,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.chime",
+      "volume": 0.9,
+      "pitch": 1.1
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "呼び戻しの鐘を託された。鳴らすと、癒した人のまわりに、余韻が光の輪になって残る。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナ「つながりは、灯りです。……その鐘で、だれかの灯りを、呼び戻してあげてください」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:camera",
+      "mode": "release"
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    }
+  ]
+}
