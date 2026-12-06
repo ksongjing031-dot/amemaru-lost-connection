@@ -38,10 +38,17 @@ import java.util.Map;
  *   <li>光線（ray）：少し離れて浮かび、一直線の予兆のあと、線の上の人を撃つ</li>
  *   <li>宙に浮いて動く。体はもろい</li>
  *   <li>監視の大眼（名のある魔物）：大きく、遠くまで見え、一度に警戒を2つ上げる</li>
+ *   <li>11月30日（ゲーム体験改善の5階【提案】）：{@code behavior.sweep_seconds} があると、狙う相手のいない間、灯台の光のように
+ *       ゆっくり回りながら見張る（1回りの秒数）。見える向きは {@code behavior.vision_angle} 度の扇で、扇のふちとまん中に視線の光を出す。
+ *       見て見つけたときだけ、警報の区画（{@link jp.amemaru.lostconnection.tower.FloorRoute.Alarm}）の警報を鳴らす
+ *       （気づかれる前に打てば、鳴らない）</li>
  * </ul>
  */
 public class Watcher extends AmemaruMob {
     private static final DustParticleOptions RED = new DustParticleOptions(new Vector3f(1.0F, 0.25F, 0.2F), 1.2F);
+    /** 11月30日：見張りの視線（回りながら見張る目の、扇のまん中とふち）。 */
+    private static final DustParticleOptions GAZE = new DustParticleOptions(new Vector3f(1.0F, 0.85F, 0.35F), 1.0F);
+    private static final DustParticleOptions GAZE_EDGE = new DustParticleOptions(new Vector3f(1.0F, 0.6F, 0.25F), 0.7F);
     private long lastAlert = -100000L;
 
     public Watcher(EntityType<? extends Watcher> type, Level level) {
@@ -77,16 +84,25 @@ public class Watcher extends AmemaruMob {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new RayGoal());
+        goalSelector.addGoal(2, new SweepGoal());
     }
 
     @Override
     protected void onAggro(ServerPlayer player, boolean hurt) {
         super.onAggro(player, hurt);
-        spot(player);
+        spot(player, !hurt);
     }
 
     /** 人を見つけた：警戒を上げる（同じ目は決まった秒数に1度）。上げたら true。 */
     public boolean spot(ServerPlayer player) {
+        return spot(player, true);
+    }
+
+    /**
+     * 人を見つけた：警戒を上げる（同じ目は決まった秒数に1度）。上げたら true。{@code seen} は見て見つけたとき
+     * （11月30日：打たれて気づいたときは、警報の区画の警報を鳴らさない）。
+     */
+    public boolean spot(ServerPlayer player, boolean seen) {
         if (!(level() instanceof ServerLevel level)) {
             return false;
         }
@@ -104,7 +120,94 @@ public class Watcher extends AmemaruMob {
         level.sendParticles(RED, getX(), getY() + getBbHeight() * 0.5, getZ(), 24, 0.5, 0.5, 0.5, 0.0);
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.ELDER_GUARDIAN_AMBIENT, SoundSource.HOSTILE, 1.0F, 1.8F);
         AltarService.raiseAlert(level, floor.number(), player, (int) Math.round(def == null ? 1.0 : def.behavior("alert", 1.0)));
+        // 11月30日：警報の区画の中で見つかったら、警報が鳴って敵が駆けつける（5階の「監視の大眼に見つかると警報」）
+        if (seen) {
+            jp.amemaru.lostconnection.tower.RouteService.onSpotted(level, player, this);
+        }
         return true;
+    }
+
+    // ---------------------------------------------------------------- 11月30日：回りながら見張る
+
+    /** 1回りの秒数（0 なら回らない）。 */
+    public double sweepSeconds() {
+        EnemyDef def = def();
+        return def == null ? 0.0 : def.behavior("sweep_seconds", 0.0);
+    }
+
+    /** 見える扇の開き（度。360 なら全方向）。 */
+    public double visionAngle() {
+        EnemyDef def = def();
+        return def == null ? 360.0 : def.behavior("vision_angle", 360.0);
+    }
+
+    /** 自動テスト：今の向きで、その場所が見える扇の中か（距離と遮るものは見ない）。 */
+    public boolean testInGaze(Vec3 point) {
+        return visionAngle() >= 360.0 || inFront(point, visionAngle() / 2.0);
+    }
+
+    /** 自動テスト：回る見張りを tick だけ進める（狙う相手のいないとき）。 */
+    public void testSweep(int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            turn();
+        }
+    }
+
+    private void turn() {
+        double seconds = sweepSeconds();
+        if (seconds <= 0.0) {
+            return;
+        }
+        float yaw = (float) (getYRot() + 360.0 / (seconds * 20.0));
+        setYRot(yaw);
+        setYHeadRot(yaw);
+        setYBodyRot(yaw);
+    }
+
+    /** 狙う相手のいない間、灯台の光のように回りながら見張る。扇のまん中とふちに、視線の光を出す。 */
+    private final class SweepGoal extends Goal {
+        SweepGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return getTarget() == null && sweepSeconds() > 0.0 && !isReturning();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return canUse();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            if (!(level() instanceof ServerLevel level)) {
+                return;
+            }
+            getNavigation().stop();
+            setDeltaMovement(getDeltaMovement().scale(0.6));
+            turn();
+            if (tickCount % 4 != 0) {
+                return;
+            }
+            EnemyDef def = def();
+            double range = def == null ? 13.0 : def.aggroRange();
+            double half = visionAngle() >= 360.0 ? 0.0 : visionAngle() / 2.0;
+            Vec3 eye = position().add(0.0, getBbHeight() * 0.5, 0.0);
+            for (double off : half > 0.0 ? new double[]{0.0, -half, half} : new double[]{0.0}) {
+                Vec3 dir = Vec3.directionFromRotation(8.0F, (float) (getYRot() + off));
+                for (double t = 2.0; t <= range; t += off == 0.0 ? 1.5 : 3.0) {
+                    Vec3 at = eye.add(dir.scale(t));
+                    level.sendParticles(off == 0.0 ? GAZE : GAZE_EDGE, at.x, at.y, at.z, 1, 0.04, 0.04, 0.04, 0.0);
+                }
+            }
+        }
     }
 
     private EnemyDef.Skill ray() {

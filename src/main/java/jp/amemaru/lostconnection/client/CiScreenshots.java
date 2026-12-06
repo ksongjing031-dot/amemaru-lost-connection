@@ -425,7 +425,19 @@ public final class CiScreenshots {
      * コマンドを送る（cmd。4つめがコマンド）・はじめの形を建て直す（rebuild）・育ったあとの形を建て直す（grown）。
      * 遠くへ移ると、まわりの形を作り直すのに時間がかかる（上からと斜めは長めに待つ）。
      */
-    private static final String[][] CITY_SHOTS = {
+    private static final String[][] CITY_SHOTS = joinShots(cityShots1(), cityShots2(), cityShots3(), cityShots4(), cityShots5());
+
+    /** 写真の台本を、いくつかに分けて作る（11月30日：ひとつの配列では、メソッドの大きさの上限（64KB）を超えたので）。 */
+    private static String[][] joinShots(String[][]... parts) {
+        java.util.List<String[]> all = new java.util.ArrayList<>();
+        for (String[][] part : parts) {
+            all.addAll(java.util.Arrays.asList(part));
+        }
+        return all.toArray(new String[0][]);
+    }
+
+    private static String[][] cityShots1() {
+        return new String[][]{
             {"city_top_n", "top_n", "200"}, {"city_top_s", "top_s", "200"},
             {"city_aerial_se", "aerial_se", "240"}, {"city_aerial_nw", "aerial_nw", "240"},
             {"city_plaza", "plaza", "100"}, {"city_guild", "guild", "100"}, {"city_storage", "storage", "100"},
@@ -1228,6 +1240,11 @@ public final class CiScreenshots {
             {"p7p_cook", null, "20", "1"},
             {"snap", null, "20", "phase7p_cooked"},
             {"screen", null, "10", "hold"},
+        };
+    }
+
+    private static String[][] cityShots2() {
+        return new String[][]{
             // ---- Phase 8 その1：2階「忘れられた森」。階を建て、霧の入口・森番の広場・迷いの森（鐘・こだま・結び目の灯）・
             // 2階の敵・胞子の窪地・白い木立（霧の奥の少女）・管の谷・封印の門・森番の古樹（節・技・怯み・暗い森）・古樹の枝杖
             {"cmd", null, "10", "gamemode creative @p"},
@@ -1289,7 +1306,8 @@ public final class CiScreenshots {
             {"cmd", null, "20", "execute as @p at @p run kill @e[type=amemaru:old_ward_knot,limit=1,sort=nearest]"},
             {"snap_keep", null, "10", "phase8_f2_captain_stagger"},
             {"cmd", null, "5", "execute as @p at @p run kill @e[type=amemaru:juhihei,distance=..20]"},
-            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f2:222.5,17,107.5} -135 12"},
+            // 11月30日：南の生け垣の中から撮っていて、葉しか写らなかったので、たき火の北西の空き地から撮る
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f2:220.5,18,101.5} -72 15"},
             {"snap_keep", null, "40", "phase8_f2_fire"},
             {"cmd", null, "60", "execute in amemaru:tower run tp @p {f2:213.5,17,103.5} 90 6"},
             {"snap_keep", null, "10", "phase8_f2_tablet2"},
@@ -1724,6 +1742,11 @@ public final class CiScreenshots {
             {"snap", null, "30", "phase8_f4_bell"},
             {"p8_hold", null, "5", "-"},
             {"screen", null, "10", "hold"},
+        };
+    }
+
+    private static String[][] cityShots3() {
+        return new String[][]{
             // ---- 11月24日：5階「古代守護者の祭壇」。入口の岩棚・監視の回廊・分かれ道・防衛兵の砦・修復の工廠・5階の敵・
             // 祭壇の前庭（格子の空）・古代守護者（結界と結び台・接続判定）・守護者シリーズ
             {"cmd", null, "10", "gamemode creative @p"},
@@ -1753,6 +1776,42 @@ public final class CiScreenshots {
             {"cmd", null, "5", "execute in amemaru:tower run kill @e[type=amemaru:watcher,distance=..30]"},
             {"cmd", null, "5", "execute in amemaru:tower run kill @e[type=amemaru:sentinel,distance=..30]"},
             {"cmd", null, "5", "execute in amemaru:tower run kill @e[type=amemaru:repair_drone,distance=..30]"},
+            // 11月30日（5階の道中）：分かれ道の灯台の守り（防衛のできごと）・内郭の門と仕掛け石・監視の大眼の台（回る視線）・
+            // 見張り番の部屋（隠し部屋）・ぜんまいを抱えた修復ドローン・番所のたき火と守り手の石板
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f5:288.5,49,397.5} 180 12"},
+            {"cmd", null, "10", "amemaru admin route 5 start junction_lamp"},
+            {"snap_keep", null, "60", "phase8_f5_defense"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"snap_keep", null, "300", "phase8_f5_defense_mid"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "5", "execute in amemaru:tower run kill @e[type=amemaru:sentinel,distance=..40]"},
+            {"cmd", null, "5", "execute in amemaru:tower run kill @e[type=amemaru:repair_drone,distance=..40]"},
+            {"cmd", null, "5", "execute in amemaru:tower run kill @e[type=amemaru:watcher,distance=..40]"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f5:446.5,49,354.5} 180 10"},
+            {"snap", null, "40", "phase8_f5_keep_gate"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f5:375.5,49,308.5} 160 22"},
+            {"snap", null, "40", "phase8_f5_keep_switch"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "60", "execute in amemaru:tower run tp @p {f5:190.5,49,471.5} 77 0"},
+            {"snap_keep", null, "60", "phase8_f5_great_eye"},
+            {"snap_keep", null, "60", "phase8_f5_great_eye_turn"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f5:435.5,49,476.5} -90 4"},
+            {"snap", null, "40", "phase8_f5_watch_mouth"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f5:448.5,49,476.5} -90 8"},
+            {"snap", null, "40", "phase8_f5_watch_room"},
+            {"cmd", null, "60", "execute in amemaru:tower run tp @p {f5:458.5,49,476.5} -90 14"},
+            {"snap_keep", null, "10", "phase8_f5_watch_notes"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f5:104.5,49,322.5} -146 10"},
+            {"cmd", null, "20", "execute in amemaru:tower positioned {f5:110.5,49,313.5} run amemaru admin route 5 summon spring_drone"},
+            {"snap_keep", null, "10", "phase8_f5_spring_drone"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f5:280.5,49,163.5} 138 12"},
+            {"snap", null, "40", "phase8_f5_guard_fire"},
+            {"cmd", null, "60", "execute in amemaru:tower run tp @p {f5:304.5,49,157.5} 180 14"},
+            {"snap_keep", null, "10", "phase8_f5_guard_tablet"},
+            {"await_idle", null, "0"},
             {"cmd", null, "60", "amemaru admin floor tp 5 waypoint4 @p"},
             {"await_scene", null, "0"},
             {"snap_keep", null, "60", "phase8_f5_lattice"},
@@ -1790,6 +1849,11 @@ public final class CiScreenshots {
             {"cmd", null, "2", "execute in amemaru:tower run tp @p {f5:288.5,49,86.5} 180 35"},
             {"cmd", null, "0", "amemaru admin boss skill 5 sever"},
             {"snap", null, "30", "phase8_f5_boss_sever"},
+            // 11月30日：対の判定（二人ずつの組を、組ごとの色の線で結ぶ。ひとりの挑戦者は判定しない）
+            {"cmd", null, "70", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f5:288.5,49,86.5} 180 35"},
+            {"cmd", null, "0", "amemaru admin boss skill 5 pairs"},
+            {"snap", null, "30", "phase8_f5_boss_pairs"},
             {"p8_bossfx", null, "0", "f5"},
             {"cmd", null, "70", "amemaru admin debug vitals @a 100 100"},
             // 最後：HPが尽きても倒れず、祭壇の中央の円に全員が集まるのを待つ → 集まると膝をつき、倒れる
@@ -2058,6 +2122,11 @@ public final class CiScreenshots {
             {"p8_charm", null, "5", "-"},
             {"cmd", null, "10", "execute as @p at @p run tp @s ~ ~-40 ~"},
             {"screen", null, "10", "hold"},
+        };
+    }
+
+    private static String[][] cityShots4() {
+        return new String[][]{
             // ---- 11月25日：6階「凍結した村」（第2章のはじめ）。はじまりの場面（第2章の題）・村はずれの門・雪灯亭・凍った市場・
             // 教会の前・牧場・見張りの塔のオーロラ・6階の敵・熱の炉と結晶を運ぶ人・記憶の氷像が溶けて流れる「あの日」の場面・封印・
             // 雪の広場とオルド（氷柱・凝視・吹雪・呼び声・記憶の結晶を運んで渡す・3つ目で思い出す）・村長の毛皮・ロストが及んだ街
@@ -2448,6 +2517,11 @@ public final class CiScreenshots {
             {"snap", null, "30", "phase8_f8_bow"},
             {"p8_hold", null, "5", "-"},
             {"view", null, "5", "first"},
+        };
+    }
+
+    private static String[][] cityShots5() {
+        return new String[][]{
             // ---- 11月28日：9階「氷結した王城」。はじまりの場面（9階の題）・入口・外庭の凍った兵士の隊列（物語の場所）・大広間の
             // 顔のない肖像画と建国の碑・組を戻すと名前が戻る（金の名札）・9階の敵（像の近衛兵と目を覚ました近衛兵・氷の騎兵・霜蹄の旗手・
             // 書架霊・綴じ手・霜の猟犬・忘れられた侍女）・肖像の回廊と女王の肖像・隠し部屋「女王の書斎」と書簡・近衛の間と
@@ -2619,6 +2693,7 @@ public final class CiScreenshots {
             {"cmd", null, "5", "amemaru admin debug guard @p off"},
             {"cmd", null, "10", "gamemode spectator @p"},
             {"hud", null, "5", "off"}};
+    }
 
     private CiScreenshots() {
     }

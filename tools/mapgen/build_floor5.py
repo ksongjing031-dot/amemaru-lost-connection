@@ -129,6 +129,9 @@ class Floor:
         self.barrier_pillars = []
         self.travel_stone = None
         self.walk = np.zeros((SIZE, SIZE), dtype=bool)      # 歩ける床（散らばる飾りや湧く所の確かめに）
+        self.route = {}          # 11月30日：道中の置き場所（route_json へ）
+        self.chest_loot = {}     # 11月30日：宝箱の番号 → 中身の決まり（ないものは CHEST_LOOT）
+        self.chest_choice = {}   # 11月30日：宝箱の番号 → 選ぶ宝箱の組
 
     def idx(self, state):
         i = self.index.get(state)
@@ -164,6 +167,7 @@ def sign(f, x, y, z, rotation, lines):
 def chest(f, x, y, z, facing, guardian=""):
     f.put(x, y, z, block("amemaru:tower_chest", facing=facing), thing(len(f.chests), ""))
     f.chests.append(((x, y, z), guardian))
+    return len(f.chests) - 1
 
 
 def waypoint(f, wid, name, x, y, z, facing_yaw, look_at=None):
@@ -758,37 +762,278 @@ def ambient_lights(f):
 
 # ================================================================ 階の定義
 
+# ================================================================ 11月30日：道中（ゲーム体験改善の5階【提案】）
+
+KEEP_GATE_X = (444, 448)                 # 内郭の南の口（z = KEEP[3]）に門
+KEEP_SWITCHES = [(372, 300), (488, 376)] # 砦の北西と南東の隅の仕掛け石（遠く、ひとりでは5秒のうちに両方押せない）
+KEEP_WINDOW = 5                          # ふたりで押す時間（秒）
+KEEP_SOLO = 60                           # 階にひとりのときの押す時間（秒）
+REST_FIRE = (272, 154)                   # 番所のたき火（前庭の北。祭壇への道の西）
+GUARD_TABLET = (304, 154)                # 守り手の石板（前庭の北。祭壇への道の東）
+WATCH_ROOM = (446, 471, 461, 481)        # 見張り番の部屋（崩れた見張り台の高い段の中。x0, z0, x1, z1）
+WATCH_CRACK = (476, 477)                 # 割れ目（見張り台の西の壁 x = 440 の z。奥へ x 440〜445）
+DRONE_DEN = (170, 313)                   # 修復ドローンの巣（工廠の北東の台の西のはし）
+DRONE_SPOTS = [(100, 314), (110, 313), (120, 314)]   # 工廠の北西の台（逃げると、青銅の橋の上を巣へ飛ぶ）
+LAMP = (288, 392)                        # 分かれ道の台の古い灯台（右クリックで防衛が始まる）
+LAMP_SPAWNS = [(258, 380), (320, 380), (268, 408)]   # 西・東・南西の道の口
+DEEP_CHEST = (452, GROUND + 8, 462)      # 崩れた見張り台の高い段の宝箱（奥の宝箱）
+DEEP_LOOT = "amemaru:chests/floor5_deep"
+CHOICE_LOOT = ("amemaru:chests/floor5_choice_medicine", "amemaru:chests/floor5_choice_tools")
+EYE_COVER = [(176, 462, 5), (184, 469, 4), (190, 486, 5), (155, 483, 4)]   # 監視の大眼の台の、身をかくす崩れた柱（x, z, 高さ）
+ALARM_BOX = (140, GROUND - 2, 440, 216, GROUND + 12, 506)
+ALARM_SPAWNS = [(186, 462), (194, 476), (160, 458), (178, 492), (152, 486)]
+GUARD_TEXT = ("四つの結び台のうち、盾の紋の台に立つ者は、守護者の光を受け止める。癒しの紋の台に立つ者は、台の上の仲間を癒す\n"
+              "裁きの声が「二人ずつ」と告げたら、組の友のそばに寄り、ほかの組からは離れよ。つなぐ線が見えるうちに")
+WATCH_TEXT = ("監視の大眼は、灯台の光のように、ゆっくり回りながら台を見張る。目の向く扇の中で見つかると、警報が鳴り、防衛兵が駆けつける。"
+              "目が向こうを向いている間に、柱の陰を進め。気づかれる前に打てば、警報は鳴らない\n"
+              "隊長の号令が聞こえたら、仲間のそばへ。号令の衝撃をまともに受けるのは、ひとりで立つ者だけだ")
+
+
+def keep_gate(f):
+    """内郭の南の口に門（砦の北西と南東の仕掛け石を、時を合わせて押すと開く）"""
+    kx0, kz0, kx1, kz1 = KEEP
+    gx0, gx1 = KEEP_GATE_X
+    for x in range(gx0, gx1 + 1):
+        for y in range(GROUND + 1, GROUND + 5):
+            f.put(x, y, kz1, block("amemaru:tower_gate", open=False))
+    f.route["keep_gate"] = ((gx0, GROUND + 1, kz1), (gx1, GROUND + 4, kz1))
+    sign(f, (gx0 + gx1) // 2 + 4, GROUND + 1, kz1 + 2, 0, ["内郭の門", "北西と南東の仕掛け石を", "時を合わせて押せ", ""])
+    stones = []
+    for i, (wx, wz) in enumerate(KEEP_SWITCHES):
+        for x in range(wx - 2, wx + 3):
+            for z in range(wz - 2, wz + 3):
+                if math.hypot(x - wx, z - wz) <= 2.3:
+                    f.put(x, GROUND, z, block("polished_deepslate"))
+                    for y in range(GROUND + 1, GROUND + 4):
+                        f.put(x, y, z, None)
+        f.put(wx, GROUND + 1, wz, block("amemaru:tower_switch", lit=False), thing(i, "keep"))
+        stones.append((wx, GROUND + 1, wz))
+        # 遠くから見える灯（石の横）
+        lantern_post(f, wx + 3, wz, tall=4)
+        other = "南東" if i == 0 else "北西"
+        sign(f, wx, GROUND + 1, wz + (3 if i == 0 else -3), 0 if i == 0 else 8,
+             ["内郭の仕掛け石", other + "の石と", "%d秒のうちに押せ" % KEEP_WINDOW, "（ひとりなら%d秒）" % KEEP_SOLO])
+    f.route["keep_stones"] = stones
+
+
+def eye_cover(f):
+    """監視の大眼の台の、身をかくす崩れた柱（2×2。上は欠けている）と、回廊からの入口の立て札"""
+    for (x, z, h) in EYE_COVER:
+        for dx in (0, 1):
+            for dz in (0, 1):
+                top = h - (1 if R.at(x + dx, z + dz, 400) < 0.4 else 0)
+                for y in range(GROUND + 1, GROUND + 1 + top):
+                    f.put(x + dx, y, z + dz, block(R.pick(WALL, x + dx, y, z + dz, 401)))
+        f.put(x + 2, GROUND + 1, z, block("cracked_stone_bricks"))
+    sign(f, 198, GROUND + 1, 461, 12, ["監視の大眼の台", "回る目に見つかると", "警報が鳴る", "柱の陰を進め"])
+
+
+def forecourt_route(f):
+    """前庭の北：番所のたき火（休み処）と、守り手の石板"""
+    fx, fz = REST_FIRE
+    f.put(fx, GROUND + 1, fz, block("campfire", lit=True, signal_fire=False, waterlogged=False, facing="south"))
+    for (x, z, axis) in ((fx - 2, fz - 1, "z"), (fx - 2, fz, "z"), (fx + 2, fz, "z"), (fx + 2, fz + 1, "z"),
+                         (fx, fz + 2, "x"), (fx - 1, fz + 2, "x")):
+        f.put(x, GROUND + 1, z, block("stripped_dark_oak_log", axis=axis))
+    f.route["fire"] = (fx, GROUND + 1, fz)
+    tx, tz = GUARD_TABLET
+    for dx in (-1, 0, 1):
+        f.put(tx + dx, GROUND + 1, tz, block("chiseled_stone_bricks") if dx == 0 else wall_state("stone_brick_wall"))
+    f.put(tx, GROUND + 2, tz, block("chiseled_stone_bricks"))
+    f.put(tx, GROUND + 3, tz, slab("smooth_quartz"))
+    f.route["tablet"] = (tx, GROUND + 2, tz)
+    sign(f, tx, GROUND + 1, tz + 1, 0, ["守り手の石板", "", "近づくと読める", ""])
+
+
+def watch_room(f):
+    """見張り番の部屋（隠し部屋）：崩れた見張り台の西の壁の、瓦礫とつるのかげの割れ目の奥"""
+    x0, z0, x1, z1 = WATCH_ROOM
+    c0, c1 = WATCH_CRACK
+    wx = 440
+    # 割れ目と通路（幅2・高さ3）
+    for z in (c0, c1):
+        for x in range(wx, x0):
+            for y in range(GROUND + 1, GROUND + 4):
+                f.put(x, y, z, None)
+    # 割れ目の口のつる（向こうが見えにくい。左右の壁につく）
+    for y in range(GROUND + 1, GROUND + 4):
+        f.put(wx, y, c0, block("vine", north=True, south=False, up=False, east=False, west=False))
+        f.put(wx, y, c1, block("vine", north=False, south=True, up=False, east=False, west=False))
+    # 口の前の瓦礫の山（間を抜けられる）
+    for (bx, bz, h) in ((wx - 1, c0 - 2, 2), (wx - 2, c0 - 2, 1), (wx - 1, c1 + 2, 2), (wx - 2, c1 + 3, 1), (wx - 1, c1 + 3, 1)):
+        for y in range(GROUND + 1, GROUND + 1 + h):
+            f.put(bx, y, bz, block(R.pick(WALL, bx, y, bz, 402)))
+    # 部屋（床と、高さ5の空き。天井と上の段はそのまま）
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            f.put(x, GROUND, z, block("spruce_planks") if (x + z) % 5 else block("stripped_spruce_log", axis="x"))
+            for y in range(GROUND + 1, GROUND + 6):
+                f.put(x, y, z, None)
+    for (lx, lz) in ((x0 + 1, z0 + 1), (x1 - 1, z0 + 1), (x0 + 1, z1 - 1), (x1 - 1, z1 - 1)):
+        f.put(lx, GROUND + 5, lz, block("lantern", hanging=True, waterlogged=False))
+    # 見張り番の机（地図の台）・樽・寝床のわら
+    f.put(x1 - 3, GROUND + 1, z0, block("cartography_table"))
+    f.put(x1 - 4, GROUND + 1, z0, block("barrel", facing="up", open=False))
+    for (hx, hz) in ((x1 - 2, z1), (x1 - 3, z1), (x1 - 2, z1 - 1)):
+        f.put(hx, GROUND + 1, hz, block("hay_block", axis="y"))
+    # 覚え書きの石（東のまん中）
+    bx, bz = x1, (z0 + z1) // 2
+    f.put(bx, GROUND + 1, bz, block("chiseled_stone_bricks"))
+    f.put(bx, GROUND + 2, bz, block("chiseled_stone_bricks"))
+    f.put(bx, GROUND + 1, bz - 1, block("candle", candles=3, lit=True, waterlogged=False))
+    f.put(bx, GROUND + 1, bz + 1, block("candle", candles=2, lit=True, waterlogged=False))
+    f.route["notes"] = (bx, GROUND + 2, bz)
+    # 選ぶ宝箱（どちらか1つだけ開く）：見張り番の薬箱と道具箱
+    for k, z in enumerate((z0, z1)):
+        index = chest(f, x0 + 1, GROUND + 1, z, "east")
+        f.chest_loot[index] = CHOICE_LOOT[k]
+        f.chest_choice[index] = "watch_hidden"
+
+
+def drone_den(f):
+    """修復ドローンの巣：工廠の北東の台の西のはしの、青銅のがらくたの山"""
+    dx, dz = DRONE_DEN
+    for x in range(dx - 2, dx + 3):
+        for z in range(dz - 2, dz + 3):
+            for y in range(GROUND + 1, GROUND + 4):
+                f.put(x, y, z, None)
+    for (x, z, h) in ((dx - 2, dz - 2, 2), (dx + 2, dz - 2, 1), (dx + 2, dz + 2, 2), (dx - 2, dz + 2, 1), (dx + 2, dz, 1)):
+        for y in range(GROUND + 1, GROUND + 1 + h):
+            f.put(x, y, z, block(R.pick(BRONZE, x, y, z, 403)))
+    f.put(dx - 2, GROUND + 3, dz - 2, block("lightning_rod", facing="up", powered=False, waterlogged=False))
+    f.put(dx + 2, GROUND + 2, dz - 2, block("chain", axis="y", waterlogged=False))
+    f.route["den"] = (dx, GROUND + 1, dz)
+
+
+def lamp(f):
+    """分かれ道の台の古い灯台（翠の火。右クリックで防衛のできごとが始まる）"""
+    lx, lz = LAMP
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            f.put(lx + dx, GROUND, lz + dz, block("chiseled_polished_blackstone") if dx == 0 and dz == 0 else block("polished_blackstone"))
+    f.put(lx, GROUND + 1, lz, block("polished_deepslate"))
+    f.put(lx, GROUND + 2, lz, block("chiseled_deepslate"))
+    f.put(lx, GROUND + 3, lz, block("soul_lantern", hanging=False, waterlogged=False))
+    f.route["lamp"] = (lx, GROUND + 2, lz)
+    sign(f, lx, GROUND + 1, lz + 2, 0, ["分かれ道の灯台", "", "右クリックで", "灯を守る"])
+
+
+def deep_chest(f):
+    """崩れた見張り台の高い段の宝箱を、奥の宝箱の中身に（撤退か前進か）"""
+    for i, (p, g) in enumerate(f.chests):
+        if tuple(p) == DEEP_CHEST:
+            f.chest_loot[i] = DEEP_LOOT
+            return
+    raise SystemExit("見張り台の高い段の宝箱が見つかりません")
+
+
+def route_features(f):
+    """5階の道中（11月30日）：内郭の門と仕掛け石・監視の大眼の台の柱・番所のたき火と石板・見張り番の部屋・ドローンの巣・灯台・奥の宝箱"""
+    keep_gate(f)
+    eye_cover(f)
+    forecourt_route(f)
+    watch_room(f)
+    drone_den(f)
+    lamp(f)
+    deep_chest(f)
+
+
+def route_json(f):
+    """11月30日：道中の定義（floors/floor5.json の route。tower/FloorRoute.java）【提案】"""
+    fx, fy, fz = f.route["fire"]
+    dx, dy, dz = f.route["den"]
+    ax, ay, az = f.route["lamp"]
+    return {
+        "rest_spots": [{"id": "guard_post_fire", "name": "番所のたき火", "pos": [fx, fy, fz], "radius": 5.0}],
+        "tablets": [
+            {"pos": list(f.route["tablet"]), "title": "守り手の石板", "text": GUARD_TEXT},
+            {"pos": list(f.route["notes"]), "title": "見張り番の覚え書き", "text": WATCH_TEXT},
+        ],
+        "chases": [{
+            "id": "spring_drone", "name": "ぜんまいを抱えた修復ドローン", "enemy": "amemaru:repair_drone",
+            "variant": "amemaru:repair_drone_carrier", "spots": [[x, GROUND + 1, z] for (x, z) in DRONE_SPOTS],
+            "den": [dx, dy, dz], "activation": 44, "notice": 12, "respawn_seconds": 240, "exp": 120,
+            "items": [{"item": "amemaru:drone_spring", "count": 2}, {"item": "amemaru:crystal_shard", "count": 2}],
+            "escaped": "%sは、工廠のがらくたの巣へ逃げこんだ……",
+            "caught": "%sに追いついた！ 抱えていたぜんまいを取り返した",
+        }],
+        "defenses": [{
+            "id": "junction_lamp", "name": "分かれ道の灯台の守り", "altar": [ax, ay, az], "radius": 24, "reach": 7, "seconds": 60,
+            "hp": 100, "wear": 2.5, "cooldown_seconds": 30,
+            "waves": [{"at": 0, "enemy": "amemaru:sentinel", "count": 2},
+                      {"at": 12, "enemy": "amemaru:repair_drone", "count": 1},
+                      {"at": 15, "enemy": "amemaru:watcher", "count": 1},
+                      {"at": 25, "enemy": "amemaru:sentinel", "count": 2},
+                      {"at": 35, "enemy": "amemaru:repair_drone", "count": 2},
+                      {"at": 45, "enemy": "amemaru:sentinel", "count": 1},
+                      {"at": 45, "enemy": "amemaru:watcher", "count": 1}],
+            "spawns": [[x, GROUND + 1, z] for (x, z) in LAMP_SPAWNS],
+            "exp": 170,
+            "items": [{"item": "amemaru:sentinel_plate", "count": 2}, {"item": "amemaru:watcher_lens", "count": 2},
+                      {"item": "amemaru:drone_spring", "count": 1}],
+            "offering": "amemaru:jade_core_shard",
+            "start": "灯台を守れ！ %s秒、灯台のそばに敵を寄せつけるな",
+            "done": "%sを守りきった！ 灯台の翠の火が、強く燃えあがった",
+            "failed": "%sの火が、消えてしまった……",
+        }],
+        "alarms": [{
+            "id": "great_eye_watch", "name": "監視の大眼の警報", "box": list(ALARM_BOX), "by": ["amemaru:watcher_great"],
+            "enemy": "amemaru:sentinel", "count": 1, "points": 2, "spawns": [[x, GROUND + 1, z] for (x, z) in ALARM_SPAWNS],
+            "cooldown_seconds": 90, "text": "警報！ 監視の大眼が%sを見つけた。防衛兵が駆けつけてくる",
+        }],
+    }
+
+
 def spawn_zones():
-    def zone(id_, enemy, cx, y, cz, radius, max_, respawn, group, activation=44):
-        return {"id": id_, "enemy": "amemaru:" + enemy, "center": [cx, y, cz], "radius": radius, "max": max_,
-                "respawn_seconds": respawn, "group": list(group), "activation": activation}
+    def zone(id_, enemy, cx, y, cz, radius, max_, respawn, group, activation=44, daily=None):
+        z = {"id": id_, "enemy": "amemaru:" + enemy, "center": [cx, y, cz], "radius": radius, "max": max_,
+             "respawn_seconds": respawn, "group": list(group), "activation": activation}
+        if daily:
+            # 11月30日：日替わり（書いていない項目は、もとのまま。湧く数の上限は増やさない）
+            days = []
+            for d in daily:
+                e = {}
+                if "center" in d:
+                    e["center"] = [d["center"][0], y, d["center"][1]]
+                for k in ("group", "max", "radius", "respawn_seconds"):
+                    if k in d:
+                        e[k] = d[k]
+                days.append(e)
+            z["daily"] = days
+        return z
     g = GROUND + 1
     air = GROUND + 4
     return [
         zone("gallery_eyes_a", "watcher", 270, air, 492, 10, 2, 70, (1, 2)),
         zone("gallery_eyes_b", "watcher", 222, air, 444, 10, 3, 70, (1, 2)),
         zone("gallery_eyes_c", "watcher", 256, air, 416, 10, 2, 70, (1, 2)),
-        zone("gallery_east", "sentinel", 352, g, 470, 6, 2, 80, (1, 2)),
+        zone("gallery_east", "sentinel", 352, g, 470, 6, 2, 80, (1, 2),
+             daily=[{}, {"center": (346, 466), "group": [2, 2]}, {"center": (336, 478), "group": [1, 1]}]),
         zone("gallery_drones", "repair_drone", 246, air, 480, 8, 2, 80, (1, 1)),
-        zone("junction_eyes", "watcher", 288, air, 380, 10, 2, 70, (1, 2)),
-        zone("bastion_gate", "sentinel", 380, g, 362, 8, 3, 70, (2, 3)),
+        zone("junction_eyes", "watcher", 288, air, 380, 10, 2, 70, (1, 2),
+             daily=[{}, {"center": (300, 384)}, {"center": (276, 384), "group": [1, 1]}]),
+        zone("bastion_gate", "sentinel", 380, g, 362, 8, 3, 70, (2, 3),
+             daily=[{}, {"center": (392, 350)}, {"center": (392, 374), "group": [1, 2]}]),
         zone("bastion_yard_w", "sentinel", 400, g, 320, 10, 3, 70, (2, 3)),
         zone("bastion_yard_e", "sentinel", 485, g, 370, 8, 3, 70, (2, 3)),
         zone("bastion_drones", "repair_drone", 450, air, 372, 8, 2, 80, (1, 2)),
         zone("bastion_eyes", "watcher", 440, air + 4, 300, 10, 2, 70, (1, 1)),
         zone("workshop_drones_a", "repair_drone", 98, air, 362, 10, 3, 70, (1, 2)),
         zone("workshop_drones_b", "repair_drone", 166, air, 350, 10, 3, 70, (1, 2)),
-        zone("workshop_guards", "sentinel", 140, g, 358, 8, 3, 70, (1, 2)),
+        zone("workshop_guards", "sentinel", 140, g, 358, 8, 3, 70, (1, 2),
+             daily=[{}, {"center": (110, 324)}, {"center": (166, 318), "group": [2, 2]}]),
         zone("workshop_eyes", "watcher", 110, air + 2, 316, 12, 2, 70, (1, 2)),
         zone("bridge_east", "watcher", 400, air, 245, 10, 2, 70, (1, 2)),
         zone("bridge_west", "watcher", 187, air, 252, 10, 2, 70, (1, 2)),
         # 南西の記録の間・南東の崩れた見張り台
         zone("archive_eyes", "watcher", 120, air + 2, 480, 12, 3, 70, (1, 2)),
-        zone("archive_guards", "sentinel", 150, g, 505, 10, 3, 70, (1, 2)),
+        zone("archive_guards", "sentinel", 150, g, 505, 10, 3, 70, (1, 2),
+             daily=[{}, {"center": (112, 504)}, {"center": (176, 516), "group": [2, 2]}]),
         zone("archive_drones", "repair_drone", 95, air, 500, 10, 2, 80, (1, 1)),
         zone("lookout_guards", "sentinel", 470, g + 7, 476, 10, 3, 70, (1, 2)),
         zone("lookout_eyes", "watcher", 420, air, 480, 12, 3, 70, (1, 2)),
-        zone("forecourt_guards", "sentinel", 288, g, 160, 12, 4, 70, (2, 3)),
+        zone("forecourt_guards", "sentinel", 288, g, 160, 12, 4, 70, (2, 3),
+             daily=[{}, {"center": (246, 172)}, {"center": (330, 172), "group": [3, 3]}]),
         zone("forecourt_drones", "repair_drone", 240, air, 165, 8, 2, 80, (1, 1)),
         zone("forecourt_eyes", "watcher", 340, air + 2, 170, 10, 2, 70, (1, 2)),
     ]
@@ -836,8 +1081,14 @@ def floor_json(f):
         "spawns": spawn_zones(),
         "guardians": f.guardians,
         "switches": [{"id": "shrine", "stones": [list(s) for s in f.switch_stones], "window_seconds": 12, "open_seconds": 60,
-                      "gate": [list(f.gate[0]), list(f.gate[1])]}],
-        "chests": [dict({"pos": list(p), "loot": CHEST_LOOT}, **({"guardian": g} if g else {})) for p, g in f.chests],
+                      "gate": [list(f.gate[0]), list(f.gate[1])]}]
+                    # 11月30日：内郭の門（砦の北西と南東の仕掛け石。ふたりで5秒のうちに。ひとりなら60秒）【提案】
+                    + ([{"id": "keep", "stones": [list(s) for s in f.route["keep_stones"]], "window_seconds": KEEP_WINDOW,
+                         "solo_seconds": KEEP_SOLO, "open_seconds": 90,
+                         "gate": [list(f.route["keep_gate"][0]), list(f.route["keep_gate"][1])]}] if f.route else []),
+        "chests": [dict({"pos": list(p), "loot": f.chest_loot.get(i, CHEST_LOOT)}, **({"guardian": g} if g else {}),
+                        **({"choice": f.chest_choice[i]} if i in f.chest_choice else {}))
+                   for i, (p, g) in enumerate(f.chests)],
         # 奈落の洞（暗い青緑。遠くは闇に沈む）
         # 11月24日：CIの写真で遠くの砦や工廠が黒い影にしか見えなかったので、霧を少し明るい夜の青に（奈落の暗さは残す）
         "environment": {"fog": [28, 170], "fog_color": "#24394B"},
@@ -848,6 +1099,8 @@ def floor_json(f):
         "boss_marks": {"binding_daises": f.daises, "altar_center": [list(f.center)], "barrier_pillars": f.barrier_pillars},
         "story_zones": f.story_zones,
     }
+    if f.route:
+        data["route"] = route_json(f)
     return data
 
 
@@ -906,6 +1159,7 @@ def build():
     workshop(f)
     forecourt(f)
     arena(f)
+    route_features(f)
     ambient_lights(f)
     return f
 
