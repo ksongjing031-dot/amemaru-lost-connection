@@ -79,7 +79,8 @@ public final class StoryTowerGameTests {
         // 11月25日：7日目、プレイヤーを忘れたリリア（思い出した段階ごとに4つ）で55、8日目のセレナの「湖底の祠の石板」で56
         // 11月27日：祈願の巫女ユノの会話で57
         // 11月28日：9日目、団員の名前を忘れたガルド（忘れた・もう一度・近衛長のあと）で60
-        check(helper, DialogueDefs.all().size() == 60, "会話の数が60ではありません：" + DialogueDefs.all().size() + " " + DialogueDefs.all().keySet());
+        // 11月30日：10日目、女王のあと（名前を思い出したガルド・リリア・NULL の名を言うセレナ・魚の名前が戻ったポッカ爺）で64
+        check(helper, DialogueDefs.all().size() == 64, "会話の数が64ではありません：" + DialogueDefs.all().size() + " " + DialogueDefs.all().keySet());
         // Phase 8 その1：2階に入る・2階の初撃破・霧の奥の少女（ノアの初目撃）。その2：3階に入る・3階の初撃破・白い流れ。
         // 11月24日：4階に入る・初撃破・騎士団の野営の跡・遺品・白い壁画、5階に入る・初撃破・奈落のふち・格子の空で19
         // 11月25日：6階に入る・村の入口・凍った市場・オーロラの見晴らし・記憶の氷像4つ・初撃破で28
@@ -88,7 +89,9 @@ public final class StoryTowerGameTests {
         // 11月28日：9階に入る・城下町の跡・凍った兵士の隊列・大広間・王家の書庫・肖像の回廊・女王の書斎・近衛の回廊・女王の名・
         // 女王の書簡3通・王家の系譜・初撃破で56
         // 11月30日（9階の道中）：女王の抜け道の、近衛長の控えの間で57
-        check(helper, StoryEventManager.all().size() == 57, "ストーリーイベントの数が57ではありません：" + StoryEventManager.all().size());
+        // 11月30日（10階）：10階に入る・忘れられた街・王女の部屋・凍った庭園・侍従の回廊・記憶喰いの洞・三つの灯の広場・前庭・玉座の間・
+        // 届いた書簡・NULL の通信記録・初撃破で69
+        check(helper, StoryEventManager.all().size() == 69, "ストーリーイベントの数が69ではありません：" + StoryEventManager.all().size());
         for (DialogueDef dialogue : DialogueDefs.all().values()) {
             check(helper, NpcDefs.get(dialogue.npc()) != null, "会話 " + dialogue.id() + " のNPC " + dialogue.npc() + " の定義がありません");
         }

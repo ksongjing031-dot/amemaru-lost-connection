@@ -61,9 +61,73 @@ public final class LostService {
     private LostService() {
     }
 
-    /** ロスト状態の一覧（7階の「薄れ」・8階の「断線」「静寂」。忘却などは、その階を作るときに足す）。 */
+    /** ロスト状態の一覧（7階の「薄れ」・8階の「断線」「静寂」・10階の「忘却」。孤立などは、その階を作るときに足す）。 */
     public static List<MobEffect> states() {
-        return List.of(ModEffects.LOST_FADE.get(), ModEffects.LOST_SEVER.get(), ModEffects.LOST_SILENCE.get());
+        return List.of(ModEffects.LOST_FADE.get(), ModEffects.LOST_SEVER.get(), ModEffects.LOST_SILENCE.get(),
+                ModEffects.LOST_OBLIVION.get());
+    }
+
+    /** 「忘却」の強さで、全忘却（スキル枠でなく、名前とパーティの欄と画面）。 */
+    public static final int OBLIVION_ALL = 9;
+    /** スキル枠の数（R・G・V・Z・X・C）。 */
+    public static final int SKILL_SLOTS = 6;
+
+    /**
+     * 11月30日（10階）：忘却の刻印。{@code slot} のスキル枠を忘れる（その枠のスキルが使えない）。ロスト耐性で短くなる。もう全忘却なら
+     * 何もしない。
+     */
+    public static void inflictOblivion(ServerPlayer player, int slot, int ticks) {
+        if (!player.isAlive() || player.isCreative() || player.isSpectator() || ticks <= 0 || slot < 0 || slot >= SKILL_SLOTS) {
+            return;
+        }
+        MobEffectInstance current = player.getEffect(ModEffects.LOST_OBLIVION.get());
+        if (current != null && current.getAmplifier() >= OBLIVION_ALL) {
+            return;
+        }
+        int length = (int) Math.round(ticks * (1.0 - resist(player) / 100.0));
+        if (length <= 0) {
+            return;
+        }
+        boolean was = current != null;
+        if (was) {
+            player.removeEffect(ModEffects.LOST_OBLIVION.get());
+        }
+        player.addEffect(new MobEffectInstance(ModEffects.LOST_OBLIVION.get(), length, slot, false, true, true));
+        if (!was) {
+            player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE,
+                    SoundSource.PLAYERS, 0.8F, 0.5F);
+            if (TOLD.add(player.getUUID())) {
+                player.sendSystemMessage(Component.translatable("message.amemaru.lost.retie_hint").withStyle(ChatFormatting.GRAY));
+            }
+        }
+        player.displayClientMessage(Component.translatable("message.amemaru.lost.oblivion_slot_hit", slotKey(slot))
+                .withStyle(ChatFormatting.WHITE), true);
+    }
+
+    /** 11月30日（10階）：全忘却（画面が白くなり、名前とパーティの欄が消える）。ロスト耐性で短くなる。 */
+    public static void inflictTotalOblivion(ServerPlayer player, int ticks) {
+        inflict(player, ModEffects.LOST_OBLIVION.get(), ticks, OBLIVION_ALL);
+    }
+
+    /** 忘れているスキル枠（なければ -1）。 */
+    public static int forgottenSlot(net.minecraft.world.entity.player.Player player) {
+        MobEffectInstance current = player.getEffect(ModEffects.LOST_OBLIVION.get());
+        if (current == null || current.getAmplifier() >= SKILL_SLOTS) {
+            return -1;
+        }
+        return current.getAmplifier();
+    }
+
+    /** 全忘却か。 */
+    public static boolean totalOblivion(net.minecraft.world.entity.player.Player player) {
+        MobEffectInstance current = player.getEffect(ModEffects.LOST_OBLIVION.get());
+        return current != null && current.getAmplifier() >= OBLIVION_ALL;
+    }
+
+    /** スキル枠のキーの名前（R・G・V・Z・X・C）。 */
+    public static String slotKey(int slot) {
+        String keys = "RGVZXC";
+        return slot >= 0 && slot < keys.length() ? String.valueOf(keys.charAt(slot)) : "?";
     }
 
     public static boolean isLost(MobEffect effect) {

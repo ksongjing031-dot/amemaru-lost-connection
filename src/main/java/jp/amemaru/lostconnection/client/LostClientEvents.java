@@ -44,7 +44,25 @@ public final class LostClientEvents {
     /** なにかのロスト状態か。 */
     public static boolean anyLost() {
         Minecraft minecraft = Minecraft.getInstance();
-        return fade() || severed() || minecraft.player != null && minecraft.player.hasEffect(ModEffects.LOST_SILENCE.get());
+        return fade() || severed() || minecraft.player != null && (minecraft.player.hasEffect(ModEffects.LOST_SILENCE.get())
+                || minecraft.player.hasEffect(ModEffects.LOST_OBLIVION.get()));
+    }
+
+    /** 11月30日（10階）：女王の「全忘却」の間か（画面が白くなり、ほかの人の名前とパーティの欄が消える）。 */
+    public static boolean totalOblivion() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft.player != null && jp.amemaru.lostconnection.combat.LostService.totalOblivion(minecraft.player);
+    }
+
+    /** ほかの人の名前が「？？？」に見えるか（薄れ・全忘却）。 */
+    public static boolean namesHidden() {
+        return fade() || totalOblivion();
+    }
+
+    /** 11月30日（10階）：忘却の刻印で忘れたスキル枠（なければ -1）。 */
+    public static int forgottenSlot() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft.player == null ? -1 : jp.amemaru.lostconnection.combat.LostService.forgottenSlot(minecraft.player);
     }
 
     // 称号・ダウンの秒数を足したあとに、まるごと「？？？」にする。写し身（7階）の名前は、いつも氷の色の「？？？」
@@ -55,7 +73,7 @@ public final class LostClientEvents {
             event.setContent(Component.literal(HIDDEN).withStyle(s -> s.withColor(COPY_COLOR)));
             return;
         }
-        if (!(event.getEntity() instanceof Player player) || player == Minecraft.getInstance().player || !fade()) {
+        if (!(event.getEntity() instanceof Player player) || player == Minecraft.getInstance().player || !namesHidden()) {
             return;
         }
         event.setContent(Component.literal(HIDDEN));
@@ -69,8 +87,28 @@ public final class LostClientEvents {
         if (!anyLost() || Minecraft.getInstance().options.hideGui) {
             return;
         }
+        if (totalOblivion()) {
+            // 全忘却：画面がまっ白にかすむ（真ん中だけ、少し見える）
+            drawWhiteout(graphics, width, height);
+        }
         draw(graphics, width, height);
     };
+
+    /** 全忘却の白（ふちほど濃い。ゆっくり脈打つ）。 */
+    private static void drawWhiteout(GuiGraphics graphics, int width, int height) {
+        double pulse = 0.5 + 0.5 * Math.sin(net.minecraft.Util.getMillis() / 700.0);
+        int base = (int) (150 + 30 * pulse);
+        graphics.fill(0, 0, width, height, base << 24 | 0xF6F8FC);
+        int band = Math.max(20, Math.min(width, height) / 4);
+        for (int k = 0; k < band; k += 2) {
+            int alpha = (int) (90.0 * (1.0 - k / (double) band));
+            int color = alpha << 24 | 0xFFFFFF;
+            graphics.fill(k, k, width - k, k + 2, color);
+            graphics.fill(k, height - k - 2, width - k, height - k, color);
+            graphics.fill(k, k, k + 2, height - k, color);
+            graphics.fill(width - k - 2, k, width - k, height - k, color);
+        }
+    }
 
     private static void draw(GuiGraphics graphics, int width, int height) {
         int band = Math.max(12, Math.min(width, height) / 10);

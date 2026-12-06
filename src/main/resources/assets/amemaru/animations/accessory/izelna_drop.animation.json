@@ -1,0 +1,44 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.izelna_drop.idle": {
+   "loop": true,
+   "animation_length": 4.0,
+   "bones": {
+    "drop": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       4
+      ],
+      "2.0": [
+       0,
+       0,
+       -4
+      ],
+      "4.0": [
+       0,
+       0,
+       4
+      ]
+     }
+    },
+    "drop_light": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "4.0": [
+       0,
+       360,
+       0
+      ]
+     }
+    }
+   }
+  }
+ }
+}

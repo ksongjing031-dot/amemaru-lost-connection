@@ -57,6 +57,13 @@ import java.util.List;
  *       内がわの留め金 {@code latch} でだけ開き、進行日が変わるまで開いたまま＝近道）。働きは {@code tower.castle.LineageService}</li>
  *   <li>{@code route}：道中の仕組み（11月30日。草むら・休み処・2つ目からの石板・救助と追跡のできごと）。{@link FloorRoute}・
  *       働きは {@link RouteService}</li>
+ *   <li>{@code memory_lamps}：10階「忘却の玉座」の記憶の灯（11月30日。Phase 0-A 9章の10階「違うパーティのメンバー同士で「記憶の灯」に
+ *       一緒に立つ（混成チーム）」）。灯のそばに立つと灯がともる（違う組の人と一緒なら {@code hold.mixed} 秒・同じ組だけなら
+ *       {@code hold.same} 秒・ひとりなら {@code hold.solo} 秒）。ともると {@code opens} の箱が開く（その日のうち）。組
+ *       {@code groups} の灯は、ともってから {@code lit_seconds} 秒（階にひとりなら {@code solo_lit_seconds} 秒）だけ灯り、組の灯が
+ *       同時にすべてともると、組の {@code opens} が開く（その日のうち。封印の条件 {@code lamps}：組がすべて開いた）。{@code braziers}：
+ *       温もりの灯の台（右クリックで、温もりの灯を手に取る。{@code owner} はどのボスの台か）。働きは
+ *       {@code tower.throne.MemoryLampService}・{@code WarmthService}</li>
  * </ul>
  */
 public record FloorFeatures(@Nullable Environment environment, List<LostWoods> lostWoods, List<Waypoint> waypoints,
@@ -65,12 +72,12 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                             List<Relic> relics, java.util.Map<String, List<BlockPos>> bossMarks, int abyssY,
                             List<Hearth> hearths, List<MemoryStatue> memoryStatues, List<LightMaze> lightMazes,
                             @Nullable Passphrase passphrase, List<BellGroup> bells, @Nullable Lake lake, @Nullable Lineage lineage,
-                            FloorRoute route) {
+                            FloorRoute route, @Nullable MemoryLamps memoryLamps) {
     /** 奈落のない階の {@link #abyssY}。 */
     public static final int NO_ABYSS = Integer.MIN_VALUE;
     public static final FloorFeatures NONE = new FloorFeatures(null, List.of(), List.of(), null, "pillars", List.of(), List.of(),
             List.of(), List.of(), List.of(), List.of(), java.util.Map.<String, List<BlockPos>>of(), NO_ABYSS, List.of(), List.of(),
-            List.of(), null, List.of(), null, null, FloorRoute.NONE);
+            List.of(), null, List.of(), null, null, FloorRoute.NONE, null);
     /** 11月25日（6階）：記憶の氷像がすべて溶けた（みんなで同じ。その日のうち）。 */
     public static final String SEAL_STATUES = "statues";
     /** 11月25日（7階）：光の迷路をすべて解いた（みんなで同じ。その日のうち）。 */
@@ -99,6 +106,61 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
 
     /** 11月28日（9階）：王家の系譜がすべて戻った（みんなで同じ。その日のうち）。 */
     public static final String SEAL_LINEAGE = "lineage";
+    /** 11月30日（10階）：記憶の灯の組（忘却の大門）がすべて開いた（みんなで同じ。その日のうち）。 */
+    public static final String SEAL_LAMPS = "lamps";
+
+    /** 記憶の灯がともるまでの秒（違う組の人と一緒・同じ組だけ・ひとり）。 */
+    public record LampHold(double mixed, double same, double solo) {
+    }
+
+    /**
+     * 記憶の灯（10階）。{@code radius} の中に立つと、ともる。{@code opens}：ともると開く箱（その日のうち。なければ開かない）。
+     * {@code group}：組の灯（組の灯は少しの間だけ灯る。"" なら組なし）。
+     */
+    public record MemoryLamp(String id, String name, BlockPos pos, double radius, @Nullable Door opens, String group) {
+    }
+
+    /** 記憶の灯の組（10階の忘却の大門）。組の灯が同時にすべてともると {@code opens} が開く。 */
+    public record LampGroup(String id, String name, int litSeconds, int soloLitSeconds, @Nullable Door opens) {
+    }
+
+    /** 温もりの灯の台（10階。右クリックで温もりの灯を手に取る）。{@code owner}：どのボス（中ボス）の台か。 */
+    public record Brazier(String owner, BlockPos pos) {
+    }
+
+    /** 10階の記憶の灯と、温もりの灯の台。 */
+    public record MemoryLamps(LampHold hold, List<MemoryLamp> lamps, List<LampGroup> groups, List<Brazier> braziers) {
+        @Nullable
+        public MemoryLamp lamp(String id) {
+            for (MemoryLamp lamp : lamps) {
+                if (lamp.id().equals(id)) {
+                    return lamp;
+                }
+            }
+            return null;
+        }
+
+        @Nullable
+        public LampGroup group(String id) {
+            for (LampGroup group : groups) {
+                if (group.id().equals(id)) {
+                    return group;
+                }
+            }
+            return null;
+        }
+
+        /** その組の灯。 */
+        public List<MemoryLamp> lampsOf(String group) {
+            List<MemoryLamp> list = new ArrayList<>();
+            for (MemoryLamp lamp : lamps) {
+                if (lamp.group().equals(group)) {
+                    list.add(lamp);
+                }
+            }
+            return list;
+        }
+    }
 
     /** 肖像画の組（9階）。そろうと {@code door} の箱が開く（ブロック → 空気。なければ開かない）。{@code guards}：札を間違えたときに、目を覚ます近衛兵の出る所。 */
     public record LineageGroup(String id, String name, @Nullable Door door, List<BlockPos> guards) {
@@ -271,7 +333,8 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
      */
     public record Relic(String id, BlockPos pos, List<net.minecraft.resources.ResourceLocation> items, net.minecraft.resources.ResourceLocation flag,
                         String event, @Nullable net.minecraft.resources.ResourceLocation quest,
-                        @Nullable net.minecraft.resources.ResourceLocation record) {
+                        @Nullable net.minecraft.resources.ResourceLocation record,
+                        @Nullable net.minecraft.resources.ResourceLocation requires) {
     }
 
     @Nullable
@@ -545,8 +608,8 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
             if (!token.equals(SEAL_PILLARS) && !token.equals(SEAL_LOST_WOODS) && !token.equals(SEAL_GUARDIANS)
                     && !token.equals(SEAL_FLOODGATES) && !token.equals(SEAL_MURALS) && !token.equals(SEAL_STATUES)
                     && !token.equals(SEAL_LIGHTS) && !token.equals(SEAL_PASSPHRASE) && !token.equals(SEAL_BELLS)
-                    && !token.equals(SEAL_LINEAGE)) {
-                throw new DefinitionException("「seal_requires」は pillars・lost_woods・guardians・floodgates・murals・statues・lights・passphrase・bells・lineage を"
+                    && !token.equals(SEAL_LINEAGE) && !token.equals(SEAL_LAMPS)) {
+                throw new DefinitionException("「seal_requires」は pillars・lost_woods・guardians・floodgates・murals・statues・lights・passphrase・bells・lineage・lamps を"
                         + " + でつないだものにしてください（今は "
                         + seal + "）");
             }
@@ -654,8 +717,10 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
         for (JsonElement element : Json.optionalArray(json, "relics")) {
             JsonObject r = Json.asObject(element, "relics");
             // 11月28日（9階）：record は、受け取ったときに記録帳に残す古代記録（女王の書簡）
+            // 11月30日（10階）：requires は、受け取れるようになる物語フラグ（NULLの通信記録は、女王を倒してから）
             relics.add(new Relic(Json.string(r, "id"), FloorDef.blockPos(Json.array(r, "pos"), "relics.pos"), Json.idList(r, "items"),
-                    Json.id(r, "flag"), Json.optionalString(r, "event", ""), Json.optionalId(r, "quest"), Json.optionalId(r, "record")));
+                    Json.id(r, "flag"), Json.optionalString(r, "event", ""), Json.optionalId(r, "quest"), Json.optionalId(r, "record"),
+                    Json.optionalId(r, "requires")));
         }
         java.util.Map<String, List<BlockPos>> marks = new java.util.LinkedHashMap<>();
         JsonObject markObject = Json.optionalObject(json, "boss_marks");
@@ -773,10 +838,54 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
         if (requires(seal, SEAL_LINEAGE) && (lineage == null || lineage.portraits().isEmpty())) {
             throw new DefinitionException("「seal_requires」が lineage なのに、「lineage」の肖像画がありません");
         }
+        MemoryLamps lamps = memoryLamps(Json.optionalObject(json, "memory_lamps"));
+        if (requires(seal, SEAL_LAMPS) && (lamps == null || lamps.groups().isEmpty())) {
+            throw new DefinitionException("「seal_requires」が lamps なのに、「memory_lamps」の組がありません");
+        }
         return new FloorFeatures(env, List.copyOf(woods), List.copyOf(waypoints), travel, seal, List.copyOf(zones), List.copyOf(gates),
                 List.copyOf(sections), List.copyOf(murals), List.copyOf(songs), List.copyOf(relics), java.util.Map.copyOf(marks), abyss,
                 List.copyOf(hearths), List.copyOf(statues), List.copyOf(mazes), passphrase, List.copyOf(bellGroups), lake, lineage,
-                FloorRoute.parse(json));
+                FloorRoute.parse(json), lamps);
+    }
+
+    /** 10階の記憶の灯を読む（なければ null）。 */
+    @Nullable
+    private static MemoryLamps memoryLamps(@Nullable JsonObject m) {
+        if (m == null) {
+            return null;
+        }
+        JsonObject h = Json.optionalObject(m, "hold");
+        LampHold hold = h == null ? new LampHold(2.0, 5.0, 8.0)
+                : new LampHold(Json.optionalDouble(h, "mixed", 2.0, 0.25, 60.0), Json.optionalDouble(h, "same", 5.0, 0.25, 60.0),
+                Json.optionalDouble(h, "solo", 8.0, 0.25, 120.0));
+        List<LampGroup> groups = new ArrayList<>();
+        for (JsonElement element : Json.optionalArray(m, "groups")) {
+            JsonObject g = Json.asObject(element, "memory_lamps.groups");
+            groups.add(new LampGroup(Json.string(g, "id"), Json.optionalString(g, "name", ""), Json.optionalInt(g, "lit_seconds", 40, 5, 3600),
+                    Json.optionalInt(g, "solo_lit_seconds", 240, 5, 3600), door(Json.optionalObject(g, "opens"), "memory_lamps.groups.opens")));
+        }
+        List<MemoryLamp> lamps = new ArrayList<>();
+        for (JsonElement element : Json.array(m, "lamps")) {
+            JsonObject l = Json.asObject(element, "memory_lamps.lamps");
+            String group = Json.optionalString(l, "group", "");
+            if (!group.isEmpty() && groups.stream().noneMatch(g -> g.id().equals(group))) {
+                throw new DefinitionException("記憶の灯「" + Json.string(l, "id") + "」の組「" + group + "」が「memory_lamps.groups」にありません");
+            }
+            lamps.add(new MemoryLamp(Json.string(l, "id"), Json.optionalString(l, "name", ""), FloorDef.blockPos(Json.array(l, "pos"),
+                    "memory_lamps.lamps.pos"), Json.optionalDouble(l, "radius", 3.5, 1.0, 16.0),
+                    door(Json.optionalObject(l, "opens"), "memory_lamps.lamps.opens"), group));
+        }
+        for (LampGroup group : groups) {
+            if (lamps.stream().noneMatch(l -> l.group().equals(group.id()))) {
+                throw new DefinitionException("記憶の灯の組「" + group.id() + "」に灯がありません");
+            }
+        }
+        List<Brazier> braziers = new ArrayList<>();
+        for (JsonElement element : Json.optionalArray(m, "braziers")) {
+            JsonObject b = Json.asObject(element, "memory_lamps.braziers");
+            braziers.add(new Brazier(Json.optionalString(b, "owner", ""), FloorDef.blockPos(Json.array(b, "pos"), "memory_lamps.braziers.pos")));
+        }
+        return new MemoryLamps(hold, List.copyOf(lamps), List.copyOf(groups), List.copyOf(braziers));
     }
 
     /** 王家の系譜（9階）を読む（なければ null）。 */

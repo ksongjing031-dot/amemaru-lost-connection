@@ -1,0 +1,45 @@
+{
+  "_comment": "10日目（ch2/queen_down）から、セレナが「白き声」の名前について話す（NULLの名前が判明する【確定】。玉座の奥の通信の装置の記録 f10_null_signal）。記憶の相談所は閉じる（街の人の記憶が戻った）。台詞は【補完】",
+  "npc": "amemaru:serena",
+  "priority": 40,
+  "conditions": {
+    "opening": 2,
+    "flags_all": [
+      "amemaru:ch2/queen_down"
+    ],
+    "flags_none": [
+      "amemaru:story/serena_null_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "街の人たちの記憶が、今朝、いっせいに戻りました。記憶の相談所は、今日で閉じます",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "……玉座の奥に、古い通信の装置があったそうですね。そこに、名前が残っていたと",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "sad",
+      "text": "NULL。苦しみをゼロにするために、記憶ごと回収する。……忘却の秘蹟と、同じ理屈です",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "痛みは消えます。けれど、愛しい人の記憶も一緒に消える。わたしは、それをよく知っています",
+      "next": "s5"
+    },
+    "s5": {
+      "text": "どうか、気をつけて。白き声は、やさしい声でささやきます。……忘れなさい、と"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/serena_null_seen"
+      ]
+    }
+  ]
+}

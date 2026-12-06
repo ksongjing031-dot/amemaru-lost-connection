@@ -1,4 +1,4 @@
-"""ボスの「参加者全員を狙う技」（一斉の印 volley・大技 nova）を、1〜9階のボスの定義に書き足す（11月28日【補完】）。
+"""ボスの「参加者全員を狙う技」（一斉の印 volley・大技 nova）を、1〜10階のボスの定義に書き足す（11月28日【補完】。10階は11月30日）。
 
 11月28日のご指示「現在ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を
 追加して他のプレイヤーが一方的に攻撃できる状態を減らす（すごくでかい範囲攻撃やプレイヤーの立っている場所に攻撃を出すなど）」。
@@ -53,6 +53,12 @@ PARTY = {
         {"power": 1.25, "windup": 1.5, "cooldown": 22.0, "range": 2.8, "waves": 3, "gap": 0.9, "first": 14.0, "lift": 0.35},
         {"power": 2.2, "windup": 3.4, "cooldown": 46.0, "range": 15.0, "kinds": OUT | SAFE, "safe_count": 3, "safe_radius": 5.0,
          "first": 32.0, "lift": 0.6}),
+    # 11月30日：10階の女王（レイド。しくじったときの一撃は、全忘却 oblivion 2.6）。大技は「白い渦（女王のそばへ）」と
+    # 「オーロラの帳（部屋の金の円へ）」
+    "forgotten_queen": (
+        {"power": 1.25, "windup": 1.5, "cooldown": 24.0, "range": 2.8, "waves": 3, "gap": 0.9, "first": 18.0, "lift": 0.35},
+        {"power": 2.2, "windup": 3.4, "cooldown": 50.0, "range": 16.0, "kinds": IN | SAFE, "safe_count": 4, "safe_radius": 5.0,
+         "first": 40.0, "lift": 0.6}),
 }
 
 NOTE = ("11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を"
@@ -61,8 +67,14 @@ NOTE = ("11月28日のご指示「ボスが一人をターゲットしてその�
         " safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。")
 
 
+# 11月30日：1階のヴェルドホーンは、全員を狙う技をボスの形（根の牙・群れ走り）にしたので、一斉の印・大技は書き足さない
+OWN_FORMS = {"veldhorn"}
+
+
 def main():
     for boss, (volley, nova) in PARTY.items():
+        if boss in OWN_FORMS:
+            continue
         path = os.path.join(ENEMIES, boss + ".json")
         with open(path, encoding="utf-8") as fp:
             data = json.load(fp, object_pairs_hook=OrderedDict)

@@ -1,0 +1,63 @@
+{
+  "_comment": "10日目（10階の女王の撃破 ch2/queen_down）から、ガルドは結晶騎士団の団員の名前を思い出す（Phase 0-A 12章のガルド「9日目 団員の名前を思い出せなくなる → 10日目 戻る」）。9日目の「忘れた」会話を聞いた人に。台詞は【補完】",
+  "npc": "amemaru:gard",
+  "priority": 44,
+  "conditions": {
+    "opening": 2,
+    "flags_all": [
+      "amemaru:ch2/queen_down",
+      "amemaru:story/gard_forgot_seen"
+    ],
+    "flags_none": [
+      "amemaru:story/gard_names_back_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "smile",
+      "text": "……戻ったか。聞け。今朝、名前が出てきた",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "ハロルド。エーリク。マティアス。ヨナス……10人とも、ひとりずつ、口に出せた。紙に書いた名前も、ちゃんと読める",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "塔の上で、凍っていたものが溶けたそうだな。お前たちが、溶かしたんだろう",
+      "next": "s4"
+    },
+    "s4": {
+      "expression": "stern",
+      "text": "名前を呼べない朝は、二度とごめんだ。……だから、毎朝呼ぶ。生きている者の名前も、そうでない者の名前もな",
+      "choices": [
+        {
+          "text": "よかった",
+          "next": "a1"
+        },
+        {
+          "text": "女王も、ほんとうは忘れたくなかった",
+          "next": "a2"
+        }
+      ]
+    },
+    "a1": {
+      "text": "ああ。……礼を言う。それと、命令は変わらん。生きて戻れ"
+    },
+    "a2": {
+      "text": "……そうか。忘れたくないのに、忘れるしかなかった。俺も、15年前は、そうだったのかもしれん",
+      "next": "a3"
+    },
+    "a3": {
+      "text": "行け。上は、まだ続いている。生きて戻れ"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/gard_names_back_seen"
+      ]
+    }
+  ]
+}

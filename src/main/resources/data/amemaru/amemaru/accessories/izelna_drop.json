@@ -1,0 +1,17 @@
+{
+  "_comment": "イゼルナの雫（Phase 0-A の22章の隠し条件のユニーク。首飾り。9階の隠し部屋の女王の書簡3通を、女王を倒す前に10階の玉座へ届けた人が、女王を倒したときに受け取る。取引不可。tower/throne/ThroneService）【補完】",
+  "slot": "necklace",
+  "generation": 2,
+  "floor": 10,
+  "rarity": "unique",
+  "effects": [
+    {
+      "type": "lost_resist",
+      "percent": 25
+    },
+    {
+      "type": "regen",
+      "percent": 1
+    }
+  ]
+}

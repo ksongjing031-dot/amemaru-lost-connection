@@ -124,6 +124,16 @@ public final class SkillService {
         if (data.down().isDown()) {
             return fail(player, Failure.DOWN);
         }
+        // 11月30日（10階）：氷像（温もりの灯で溶かす）の間は動けない。ロスト状態「忘却」で忘れたスキル枠は使えない
+        if (jp.amemaru.lostconnection.tower.throne.WarmthService.encased(player)) {
+            player.displayClientMessage(Component.translatable("message.amemaru.warmth.encased_skill").withStyle(ChatFormatting.AQUA), true);
+            return new Result(Failure.NOT_READY);
+        }
+        if (jp.amemaru.lostconnection.combat.LostService.forgottenSlot(player) == slot) {
+            player.displayClientMessage(Component.translatable("message.amemaru.lost.oblivion_slot",
+                    jp.amemaru.lostconnection.combat.LostService.slotKey(slot)).withStyle(ChatFormatting.WHITE), true);
+            return new Result(Failure.NOT_READY);
+        }
         if (!data.isStatsReady()) {
             // 持ちかえなどで計算し直す印がついているだけなら、ここで計算する
             LevelService.recompute(player, data);

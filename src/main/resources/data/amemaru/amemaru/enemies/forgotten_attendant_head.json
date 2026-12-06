@@ -1,0 +1,65 @@
+{
+  "_comment": "侍従長（10階の名のある魔物。侍従の回廊の北の庭の宝箱の守り手）。忘却の侍従の長。凍てつく抱擁（embrace：ひとりの足もとに印。そこにいた人を氷像にする。seconds 秒で砕けて最大HPの shatter を受ける。庭の温もりの灯の台から灯を運んで溶かす。女王の第2段階の予習）。ひとりで戦っているときは solo_seconds 秒で、砕けても solo_shatter。忘却の礼が長い。数値は【補完】",
+  "name": "侍従長",
+  "model": "amemaru:forgotten_attendant",
+  "floor": 10,
+  "level": 45,
+  "description": "女王の衣を預かる、背の高い侍従長の残響。銀の燭台を三つ束ねた大きな手燭。両腕を広げて、迷いこんだ人を抱きしめる。――寒くはございませんか。すぐに、何も感じなくなりますゆえ。",
+  "stats": {
+    "hp": 26000,
+    "attack": 280,
+    "defense": 30,
+    "move_speed": 0.25,
+    "follow_range": 28,
+    "aggro_range": 16
+  },
+  "exp": 680,
+  "skills": {
+    "lantern": {
+      "power": 1.3,
+      "windup": 0.8,
+      "cooldown": 2.4,
+      "range": 3.0,
+      "angle": 110
+    },
+    "bow": {
+      "power": 0.9,
+      "windup": 1.0,
+      "cooldown": 8.0,
+      "range": 4.5,
+      "angle": 80
+    },
+    "embrace": {
+      "power": 0.0,
+      "windup": 1.8,
+      "cooldown": 16.0,
+      "range": 14.0,
+      "radius": 1.8,
+      "seconds": 15.0,
+      "solo_seconds": 4.0,
+      "shatter": 0.45,
+      "solo_shatter": 0.15
+    }
+  },
+  "behavior": {
+    "forget_seconds": 8.0,
+    "scale": 1.3
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/forgotten_attendant",
+    "rare": [
+      {
+        "item": "amemaru:crown_shard",
+        "chance": 40.0
+      },
+      {
+        "item": "amemaru:attendant_cord",
+        "chance": 60.0
+      },
+      {
+        "item": "amemaru:crystal_fruit_violet",
+        "chance": 6.0
+      }
+    ]
+  }
+}

@@ -54,7 +54,8 @@ public final class BossHpBar {
             "ordo", new int[]{0xBFEFFF, 0x7FC8F0, 0xF2C94C},
             "reflecta", new int[]{0xF0F4FF, 0xC9A8FF, 0x8FF0FF},
             "mune", new int[]{0xA8F7FF, 0x7FDDE8, 0x5FA8E0, 0x6F7FE0},
-            "valgrim", new int[]{0xEAF4FF, 0x9CC8FF, 0x5A80DC, 0x3C5A9E});
+            "valgrim", new int[]{0xEAF4FF, 0x9CC8FF, 0x5A80DC, 0x3C5A9E},
+            "forgotten_queen", new int[]{0xF2F8FC, 0xC6B4EA, 0x96F0CE, 0x8CAACC, 0x6C8EB4});
     private static final int[] DEFAULT_PALETTE = {0xE0C89A, 0xB8A27A, 0x9C8A6A, 0x8A7A5E};
 
     /** 減った分の、遅れて縮む明るい帯（バーごと）。 */

@@ -86,6 +86,11 @@ public record SyncStoryS2C(int opening, boolean openingPending, Map<Integer, Int
                     bits |= jp.amemaru.lostconnection.tower.castle.LineageService.portraitBits(player.server, def) << total;
                     total += features.lineage().portraits().size();
                 }
+                if (features.requires(jp.amemaru.lostconnection.tower.FloorFeatures.SEAL_LAMPS) && features.memoryLamps() != null) {
+                    // 11月30日（10階）：開いた記憶の灯の組（みんなで同じ）
+                    bits |= jp.amemaru.lostconnection.tower.throne.MemoryLampService.groupBits(player.server, def) << total;
+                    total += features.memoryLamps().groups().size();
+                }
                 if (features.requires(jp.amemaru.lostconnection.tower.FloorFeatures.SEAL_PASSPHRASE)) {
                     // 11月25日（7階）：合言葉がそろった印（人ごと）
                     if (data.getStory().has(jp.amemaru.lostconnection.tower.iceforest.PassphraseService.flag(def.number()))) {

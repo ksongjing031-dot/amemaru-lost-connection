@@ -563,6 +563,11 @@ public final class TowerService {
                 && !jp.amemaru.lostconnection.tower.castle.LineageService.allSolved(player.server, def)) {
             return false;
         }
+        // 11月30日（10階）：記憶の灯の組（忘却の大門）がすべて開いたら（みんな）
+        if (features.requires(FloorFeatures.SEAL_LAMPS)
+                && !jp.amemaru.lostconnection.tower.throne.MemoryLampService.allOpen(player.server, def)) {
+            return false;
+        }
         if (!features.requires(FloorFeatures.SEAL_PILLARS) || def.pillars().isEmpty()) {
             return true;
         }
@@ -842,6 +847,11 @@ public final class TowerService {
                 && !jp.amemaru.lostconnection.tower.castle.LineageService.allSolved(player.server, def)) {
             int[] lineage = jp.amemaru.lostconnection.tower.castle.LineageService.count(player.server, def);
             return Component.translatable("message.amemaru.seal.lineage", lineage[0], lineage[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_LAMPS)
+                && !jp.amemaru.lostconnection.tower.throne.MemoryLampService.allOpen(player.server, def)) {
+            int[] lamps = jp.amemaru.lostconnection.tower.throne.MemoryLampService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.lamps", lamps[0], lamps[1]);
         }
         if (features.requires(FloorFeatures.SEAL_GUARDIANS)) {
             int done = guardiansDefeated(player, def);

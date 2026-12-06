@@ -1,0 +1,1265 @@
+{
+  "_comment": "塔の10階「忘却の玉座」（tools/mapgen/build_floor10.py が書き出す。手で直すときは、スクリプトを直して作り直す）",
+  "floor": 10,
+  "chapter": 2,
+  "name": "忘却の玉座",
+  "chapter_title": "第2章　凍てついた記憶",
+  "recommended_level": [
+    40,
+    47
+  ],
+  "origin": [
+    40672,
+    60,
+    -288
+  ],
+  "size": [
+    576,
+    112,
+    576
+  ],
+  "structure": "amemaru:map/floor10/",
+  "piece_size": 48,
+  "entrance": {
+    "pos": [
+      288.5,
+      31,
+      544.5
+    ],
+    "yaw": 180
+  },
+  "return_circle": {
+    "center": [
+      288.5,
+      31,
+      552.5
+    ],
+    "radius": 2.6
+  },
+  "boss_room": {
+    "boss": "amemaru:forgotten_queen",
+    "name": "忘却の玉座の間",
+    "spawn": {
+      "pos": [
+        288.5,
+        34,
+        27.5
+      ],
+      "yaw": 0
+    },
+    "arena": {
+      "center": [
+        288.5,
+        31,
+        64.5
+      ],
+      "radius": 52.0,
+      "y_min": 28,
+      "y_max": 66
+    },
+    "seal": [
+      [
+        280,
+        31,
+        117
+      ],
+      [
+        296,
+        37,
+        117
+      ]
+    ],
+    "start_radius": 40,
+    "respawn_seconds": 180,
+    "max_players": 18,
+    "hp_min_players": 6,
+    "hp_per_extra_player": 0.5,
+    "attack_per_extra_player": 0.04,
+    "pace_per_extra_player": 0.02,
+    "enrage_seconds": 2100,
+    "exit": {
+      "center": [
+        281.5,
+        31,
+        38.5
+      ],
+      "radius": 2.6
+    },
+    "next": {
+      "center": [
+        288.5,
+        31,
+        38.5
+      ],
+      "radius": 2.6
+    }
+  },
+  "pillars": [],
+  "pillars_done": "三つの記憶の灯がそろい、忘却の大門が、音もなく開いた……",
+  "spawns": [
+    {
+      "id": "ent_attendants",
+      "enemy": "amemaru:forgotten_attendant",
+      "center": [
+        288,
+        31,
+        506
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32
+    },
+    {
+      "id": "town_attendants_n",
+      "enemy": "amemaru:forgotten_attendant",
+      "center": [
+        120,
+        31,
+        340
+      ],
+      "radius": 16,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 36,
+      "daily": [
+        {},
+        {
+          "center": [
+            90,
+            31,
+            360
+          ]
+        },
+        {
+          "center": [
+            160,
+            31,
+            350
+          ],
+          "group": [
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "town_attendants_s",
+      "enemy": "amemaru:forgotten_attendant",
+      "center": [
+        150,
+        31,
+        440
+      ],
+      "radius": 16,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 36
+    },
+    {
+      "id": "town_eaters_w",
+      "enemy": "amemaru:memory_eater",
+      "center": [
+        70,
+        31,
+        420
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 34,
+      "daily": [
+        {},
+        {
+          "center": [
+            80,
+            31,
+            480
+          ]
+        },
+        {
+          "center": [
+            60,
+            31,
+            380
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "town_eaters_e",
+      "enemy": "amemaru:memory_eater",
+      "center": [
+        200,
+        31,
+        470
+      ],
+      "radius": 14,
+      "max": 2,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 34
+    },
+    {
+      "id": "town_buds",
+      "enemy": "amemaru:ice_bud",
+      "center": [
+        140,
+        31,
+        380
+      ],
+      "radius": 18,
+      "max": 4,
+      "respawn_seconds": 120,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 30
+    },
+    {
+      "id": "town_attendants_sq",
+      "enemy": "amemaru:forgotten_attendant",
+      "center": [
+        140,
+        31,
+        410
+      ],
+      "radius": 8,
+      "max": 2,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "garden_buds_nw",
+      "enemy": "amemaru:ice_bud",
+      "center": [
+        390,
+        31,
+        350
+      ],
+      "radius": 18,
+      "max": 4,
+      "respawn_seconds": 120,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 30,
+      "daily": [
+        {},
+        {
+          "center": [
+            420,
+            31,
+            330
+          ]
+        },
+        {
+          "center": [
+            380,
+            31,
+            420
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "garden_buds_se",
+      "enemy": "amemaru:ice_bud",
+      "center": [
+        500,
+        31,
+        480
+      ],
+      "radius": 18,
+      "max": 4,
+      "respawn_seconds": 120,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 30
+    },
+    {
+      "id": "garden_buds_sw",
+      "enemy": "amemaru:ice_bud",
+      "center": [
+        390,
+        31,
+        480
+      ],
+      "radius": 16,
+      "max": 3,
+      "respawn_seconds": 120,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 30
+    },
+    {
+      "id": "garden_attendants",
+      "enemy": "amemaru:forgotten_attendant",
+      "center": [
+        445,
+        31,
+        380
+      ],
+      "radius": 16,
+      "max": 2,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 36
+    },
+    {
+      "id": "garden_eaters",
+      "enemy": "amemaru:memory_eater",
+      "center": [
+        500,
+        31,
+        360
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 34,
+      "daily": [
+        {},
+        {
+          "center": [
+            520,
+            31,
+            420
+          ]
+        },
+        {
+          "center": [
+            460,
+            31,
+            330
+          ],
+          "group": [
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cloister_attendants_s",
+      "enemy": "amemaru:forgotten_attendant",
+      "center": [
+        288,
+        31,
+        420
+      ],
+      "radius": 10,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "cloister_attendants_m",
+      "enemy": "amemaru:forgotten_attendant",
+      "center": [
+        288,
+        31,
+        372
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "cave_eaters_s",
+      "enemy": "amemaru:memory_eater",
+      "center": [
+        80,
+        31,
+        260
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "cave_eaters_n",
+      "enemy": "amemaru:memory_eater",
+      "center": [
+        80,
+        31,
+        160
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "cave_buds",
+      "enemy": "amemaru:ice_bud",
+      "center": [
+        120,
+        31,
+        230
+      ],
+      "radius": 12,
+      "max": 3,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 26
+    },
+    {
+      "id": "plaza_attendants_w",
+      "enemy": "amemaru:forgotten_attendant",
+      "center": [
+        200,
+        31,
+        260
+      ],
+      "radius": 16,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 36,
+      "daily": [
+        {},
+        {
+          "center": [
+            170,
+            31,
+            200
+          ]
+        },
+        {
+          "center": [
+            230,
+            31,
+            280
+          ],
+          "group": [
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plaza_attendants_e",
+      "enemy": "amemaru:forgotten_attendant",
+      "center": [
+        376,
+        31,
+        260
+      ],
+      "radius": 16,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 36
+    },
+    {
+      "id": "plaza_eaters",
+      "enemy": "amemaru:memory_eater",
+      "center": [
+        288,
+        31,
+        200
+      ],
+      "radius": 16,
+      "max": 3,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 36,
+      "daily": [
+        {},
+        {
+          "center": [
+            250,
+            31,
+            190
+          ]
+        },
+        {
+          "center": [
+            330,
+            31,
+            190
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plaza_buds",
+      "enemy": "amemaru:ice_bud",
+      "center": [
+        288,
+        31,
+        280
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    }
+  ],
+  "guardians": [
+    {
+      "id": "glutton",
+      "enemy": "amemaru:memory_eater",
+      "variant": "amemaru:memory_eater_glutton",
+      "pos": [
+        82.5,
+        31,
+        206.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 26,
+      "pillar": -1
+    },
+    {
+      "id": "head_attendant",
+      "enemy": "amemaru:forgotten_attendant",
+      "variant": "amemaru:forgotten_attendant_head",
+      "pos": [
+        288.5,
+        31,
+        318.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 30,
+      "pillar": -1
+    }
+  ],
+  "chests": [
+    {
+      "pos": [
+        76,
+        31,
+        200
+      ],
+      "loot": "amemaru:chests/floor10_throne",
+      "guardian": "glutton"
+    },
+    {
+      "pos": [
+        296,
+        31,
+        304
+      ],
+      "loot": "amemaru:chests/floor10_throne",
+      "guardian": "head_attendant"
+    },
+    {
+      "pos": [
+        88,
+        31,
+        329
+      ],
+      "loot": "amemaru:chests/floor10_choice_medicine",
+      "choice": "princess"
+    },
+    {
+      "pos": [
+        96,
+        31,
+        329
+      ],
+      "loot": "amemaru:chests/floor10_choice_tools",
+      "choice": "princess"
+    },
+    {
+      "pos": [
+        528,
+        61,
+        318
+      ],
+      "loot": "amemaru:chests/floor10_deep"
+    },
+    {
+      "pos": [
+        299,
+        31,
+        548
+      ],
+      "loot": "amemaru:chests/floor10_throne"
+    }
+  ],
+  "environment": {
+    "fog": [
+      36,
+      200
+    ],
+    "fog_color": "#DCE6F2",
+    "sky": "aurora",
+    "weather": "snow"
+  },
+  "abyss_y": 20,
+  "waypoints": [
+    {
+      "id": "plaza",
+      "name": "三つの灯の広場の灯",
+      "pos": [
+        292,
+        31,
+        284
+      ],
+      "arrive": {
+        "pos": [
+          292.5,
+          31,
+          282.5
+        ],
+        "yaw": 180
+      }
+    },
+    {
+      "id": "cloister",
+      "name": "侍従の回廊の灯",
+      "pos": [
+        292,
+        31,
+        444
+      ],
+      "arrive": {
+        "pos": [
+          292.5,
+          31,
+          442.5
+        ],
+        "yaw": 180
+      }
+    }
+  ],
+  "travel_stone": [
+    280,
+    31,
+    546
+  ],
+  "seal_requires": "lamps+guardians",
+  "memory_lamps": {
+    "hold": {
+      "mixed": 2.0,
+      "same": 5.0,
+      "solo": 8.0
+    },
+    "lamps": [
+      {
+        "id": "plaza_w",
+        "name": "西の記憶の灯",
+        "pos": [
+          180,
+          31,
+          232
+        ],
+        "radius": 3.5,
+        "group": "great_gate"
+      },
+      {
+        "id": "plaza_c",
+        "name": "まん中の記憶の灯",
+        "pos": [
+          288,
+          31,
+          252
+        ],
+        "radius": 3.5,
+        "group": "great_gate"
+      },
+      {
+        "id": "plaza_e",
+        "name": "東の記憶の灯",
+        "pos": [
+          396,
+          31,
+          232
+        ],
+        "radius": 3.5,
+        "group": "great_gate"
+      },
+      {
+        "id": "blank_wall",
+        "name": "白紙の灯",
+        "pos": [
+          93,
+          31,
+          340
+        ],
+        "radius": 3.5,
+        "opens": {
+          "box": [
+            92,
+            31,
+            331,
+            94,
+            33,
+            331
+          ],
+          "block": "minecraft:white_concrete"
+        }
+      },
+      {
+        "id": "approach",
+        "name": "参道の灯",
+        "pos": [
+          288,
+          31,
+          480
+        ],
+        "radius": 3.5,
+        "opens": {
+          "box": [
+            278,
+            31,
+            470,
+            298,
+            37,
+            471
+          ],
+          "block": "minecraft:blue_ice"
+        }
+      }
+    ],
+    "groups": [
+      {
+        "id": "great_gate",
+        "name": "忘却の大門",
+        "lit_seconds": 40,
+        "solo_lit_seconds": 240,
+        "opens": {
+          "box": [
+            276,
+            31,
+            162,
+            300,
+            40,
+            163
+          ],
+          "block": "minecraft:packed_ice"
+        }
+      }
+    ],
+    "braziers": [
+      {
+        "owner": "queen",
+        "pos": [
+          244,
+          31,
+          64
+        ]
+      },
+      {
+        "owner": "queen",
+        "pos": [
+          332,
+          31,
+          64
+        ]
+      },
+      {
+        "owner": "queen",
+        "pos": [
+          274,
+          31,
+          104
+        ]
+      },
+      {
+        "owner": "queen",
+        "pos": [
+          302,
+          31,
+          104
+        ]
+      },
+      {
+        "owner": "head_attendant",
+        "pos": [
+          272,
+          31,
+          318
+        ]
+      },
+      {
+        "owner": "head_attendant",
+        "pos": [
+          304,
+          31,
+          318
+        ]
+      }
+    ]
+  },
+  "relics": [
+    {
+      "id": "null_relay",
+      "pos": [
+        288,
+        31,
+        15
+      ],
+      "items": [],
+      "flag": "amemaru:story/null_record",
+      "event": "amemaru:floor10/null_record",
+      "record": "amemaru:f10_null_signal",
+      "requires": "amemaru:ch2/queen_down"
+    }
+  ],
+  "boss_marks": {
+    "lamps": [
+      [
+        266,
+        31,
+        44
+      ],
+      [
+        310,
+        31,
+        44
+      ],
+      [
+        262,
+        31,
+        84
+      ],
+      [
+        314,
+        31,
+        84
+      ]
+    ],
+    "braziers": [
+      [
+        244,
+        31,
+        64
+      ],
+      [
+        332,
+        31,
+        64
+      ],
+      [
+        274,
+        31,
+        104
+      ],
+      [
+        302,
+        31,
+        104
+      ]
+    ],
+    "adds": [
+      [
+        324,
+        31,
+        64
+      ],
+      [
+        306,
+        31,
+        95
+      ],
+      [
+        270,
+        31,
+        95
+      ],
+      [
+        252,
+        31,
+        64
+      ],
+      [
+        270,
+        31,
+        33
+      ],
+      [
+        306,
+        31,
+        33
+      ]
+    ],
+    "throne": [
+      [
+        288,
+        34,
+        24
+      ]
+    ],
+    "seat": [
+      [
+        288,
+        34,
+        23
+      ]
+    ],
+    "arena_center": [
+      [
+        288,
+        30,
+        64
+      ]
+    ]
+  },
+  "story_zones": [
+    {
+      "id": "throne",
+      "box": [
+        238,
+        30,
+        14,
+        338,
+        50,
+        114
+      ]
+    },
+    {
+      "id": "forecourt",
+      "box": [
+        240,
+        30,
+        120,
+        336,
+        38,
+        162
+      ]
+    },
+    {
+      "id": "plaza",
+      "box": [
+        140,
+        30,
+        168,
+        436,
+        42,
+        292
+      ]
+    },
+    {
+      "id": "cave",
+      "box": [
+        24,
+        30,
+        144,
+        140,
+        43,
+        296
+      ]
+    },
+    {
+      "id": "cloister",
+      "box": [
+        244,
+        30,
+        300,
+        332,
+        42,
+        452
+      ]
+    },
+    {
+      "id": "princess",
+      "box": [
+        84,
+        30,
+        312,
+        102,
+        36,
+        330
+      ]
+    },
+    {
+      "id": "town",
+      "box": [
+        32,
+        30,
+        300,
+        230,
+        40,
+        528
+      ]
+    },
+    {
+      "id": "garden",
+      "box": [
+        346,
+        30,
+        300,
+        544,
+        40,
+        528
+      ]
+    },
+    {
+      "id": "enter",
+      "box": [
+        236,
+        30,
+        496,
+        340,
+        38,
+        566
+      ]
+    }
+  ],
+  "route": {
+    "rest_spots": [
+      {
+        "id": "attendant_room",
+        "name": "侍従の詰所",
+        "pos": [
+          251,
+          31,
+          428
+        ],
+        "radius": 5.0
+      },
+      {
+        "id": "forecourt_fire",
+        "name": "前庭のたき火",
+        "pos": [
+          250,
+          31,
+          140
+        ],
+        "radius": 5.0
+      }
+    ],
+    "tablets": [
+      {
+        "pos": [
+          326,
+          31,
+          140
+        ],
+        "title": "女王の碑",
+        "text": "忘れなさい、と女王は言う。けれど、印を受けた者は、仲間の手で思い出せる。凍った者は、温もりの灯で溶ける。すべてが白く消えるときは、違う組の者と、記憶の灯のもとへ。ひとりの記憶は消えても、ふたりの記憶は消えない。"
+      },
+      {
+        "pos": [
+          101,
+          31,
+          313
+        ],
+        "title": "侍従の手記",
+        "text": "王女さまは、白い声がくる前の晩も、いつもの歌をうたっていた。わたしは歌の名前を、もう思い出せない。けれど、王女さまと誰かが一緒に歌うと、灯が明るくなったことだけは覚えている。ひとりでは、灯は暗いままだった。"
+      }
+    ],
+    "chases": [
+      {
+        "id": "crown_shard",
+        "name": "冠のかけらを抱えた記憶喰い",
+        "enemy": "amemaru:memory_eater",
+        "variant": "amemaru:memory_eater_carrier",
+        "spots": [
+          [
+            150,
+            31,
+            470
+          ],
+          [
+            90,
+            31,
+            360
+          ],
+          [
+            200,
+            31,
+            430
+          ]
+        ],
+        "den": [
+          64,
+          31,
+          268
+        ],
+        "activation": 44,
+        "notice": 12,
+        "respawn_seconds": 240,
+        "exp": 180,
+        "items": [
+          {
+            "item": "amemaru:memory_shard",
+            "count": 2
+          },
+          {
+            "item": "amemaru:aurora_ice",
+            "count": 2
+          },
+          {
+            "item": "amemaru:crown_shard",
+            "count": 1
+          }
+        ],
+        "escaped": "%sは、記憶喰いの洞のねぐらへ逃げこんだ……",
+        "caught": "%sに追いついた！ 抱えていた冠のかけらの中に、小さな人影が見えた"
+      }
+    ],
+    "defenses": [
+      {
+        "id": "garden_lamp",
+        "name": "庭の記憶の灯の守り",
+        "altar": [
+          445,
+          31,
+          414
+        ],
+        "radius": 26,
+        "reach": 7,
+        "seconds": 60,
+        "hp": 100,
+        "wear": 2.5,
+        "cooldown_seconds": 30,
+        "waves": [
+          {
+            "at": 0,
+            "enemy": "amemaru:memory_eater",
+            "count": 2
+          },
+          {
+            "at": 10,
+            "enemy": "amemaru:forgotten_attendant",
+            "count": 1
+          },
+          {
+            "at": 20,
+            "enemy": "amemaru:memory_eater",
+            "count": 2
+          },
+          {
+            "at": 30,
+            "enemy": "amemaru:forgotten_attendant",
+            "count": 2
+          },
+          {
+            "at": 36,
+            "enemy": "amemaru:ice_bud",
+            "count": 2
+          },
+          {
+            "at": 42,
+            "enemy": "amemaru:memory_eater",
+            "count": 2
+          }
+        ],
+        "spawns": [
+          [
+            423,
+            31,
+            414
+          ],
+          [
+            467,
+            31,
+            414
+          ],
+          [
+            445,
+            31,
+            392
+          ]
+        ],
+        "exp": 260,
+        "items": [
+          {
+            "item": "amemaru:memory_shard",
+            "count": 3
+          },
+          {
+            "item": "amemaru:aurora_ice",
+            "count": 2
+          },
+          {
+            "item": "amemaru:attendant_cord",
+            "count": 2
+          }
+        ],
+        "offering": "amemaru:crown_shard",
+        "start": "灯を守れ！ %s秒、灯のそばに記憶喰いを寄せつけるな",
+        "done": "%sを守りきった！ 灯の光に、庭で遊んでいた子どもたちの笑い声が、少しだけ戻った",
+        "failed": "%sの灯が、記憶喰いに食べられてしまった……"
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "_comment": "記憶喰い（10階の雑魚。Phase 0-A 9章の10階「記憶喰い（倒されると周囲のプレイヤーの強化を消す）」。enemy/throne/MemoryEater.java）。噛みつき（bite。連携支援と障壁を食べる。食べるたびに eat_power 強くなる。eat_max まで）。倒されると弾け、まわり（burst_radius）の人の強化をすべて消す。HPが swell を切ると腹がふくらみ、弾ける範囲の白い輪が見える。数値は【補完】",
+  "name": "記憶喰い",
+  "floor": 10,
+  "level": 42,
+  "description": "白く透きとおった、ふくらんだ体に大きな口。腹の中で、食べた記憶の欠片が光っている。倒すと、腹の中の光がまわりへ弾ける。――そのとき、近くにいた人の「強さ」も、いっしょに食べられてしまう。",
+  "stats": {
+    "hp": 2400,
+    "attack": 248,
+    "defense": 14,
+    "move_speed": 0.27,
+    "follow_range": 24,
+    "aggro_range": 12
+  },
+  "exp": 80,
+  "skills": {
+    "bite": {
+      "power": 1.0,
+      "windup": 0.7,
+      "cooldown": 2.2,
+      "range": 2.4,
+      "angle": 90
+    }
+  },
+  "behavior": {
+    "burst_radius": 5.0,
+    "swell": 0.3,
+    "eat_power": 0.1,
+    "eat_max": 5.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/memory_eater",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_violet",
+        "chance": 0.3
+      },
+      {
+        "item": "amemaru:crown_shard",
+        "chance": 0.8
+      }
+    ]
+  },
+  "lost": true
+}

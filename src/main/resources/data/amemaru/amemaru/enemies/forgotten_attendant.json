@@ -1,0 +1,52 @@
+{
+  "_comment": "忘却の侍従（10階の雑魚。Phase 0-A 9章の10階）。女王に仕えつづける侍従の残響（enemy/throne/ForgottenAttendant.java）。手燭の一振り（lantern。前の扇。凍える）と、忘却の礼（bow。前の細い扇。当たるとロスト状態「忘却」：behavior.forget_seconds 秒、スキル枠をひとつ忘れる。仲間のそばでしゃがんで3秒の結び直しか、ヒーラーのほどく技で思い出す。女王の忘却の刻印の予習）。数値は【補完】",
+  "name": "忘却の侍従",
+  "floor": 10,
+  "level": 42,
+  "description": "白と銀のお仕着せの、侍従の残響。手に、消えかけた銀の手燭。来る人ごとに、うやうやしく礼をして、ささやく。――お忘れなさいませ。陛下が、そうお望みです。",
+  "stats": {
+    "hp": 3000,
+    "attack": 262,
+    "defense": 26,
+    "move_speed": 0.24,
+    "follow_range": 24,
+    "aggro_range": 12
+  },
+  "exp": 86,
+  "skills": {
+    "lantern": {
+      "power": 1.1,
+      "windup": 0.8,
+      "cooldown": 2.6,
+      "range": 2.6,
+      "angle": 100
+    },
+    "bow": {
+      "power": 0.8,
+      "windup": 1.1,
+      "cooldown": 9.0,
+      "range": 4.0,
+      "angle": 70
+    }
+  },
+  "behavior": {
+    "forget_seconds": 6.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/forgotten_attendant",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_violet",
+        "chance": 0.3
+      },
+      {
+        "item": "amemaru:crown_shard",
+        "chance": 0.8
+      }
+    ]
+  }
+}
