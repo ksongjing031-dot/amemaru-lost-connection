@@ -248,7 +248,28 @@
         1,
         1
       ],
-      "activation": 44
+      "activation": 44,
+      "daily": [
+        {},
+        {
+          "center": [
+            262,
+            31,
+            482
+          ]
+        },
+        {
+          "center": [
+            330,
+            31,
+            474
+          ],
+          "group": [
+            1,
+            1
+          ]
+        }
+      ]
     },
     {
       "id": "bailey_cavalry_e",
@@ -265,7 +286,28 @@
         1,
         1
       ],
-      "activation": 44
+      "activation": 44,
+      "daily": [
+        {},
+        {
+          "center": [
+            500,
+            31,
+            480
+          ]
+        },
+        {
+          "center": [
+            440,
+            31,
+            476
+          ],
+          "group": [
+            1,
+            1
+          ]
+        }
+      ]
     },
     {
       "id": "stables_cavalry",
@@ -333,7 +375,28 @@
         1,
         1
       ],
-      "activation": 44
+      "activation": 44,
+      "daily": [
+        {},
+        {
+          "center": [
+            80,
+            31,
+            400
+          ]
+        },
+        {
+          "center": [
+            130,
+            31,
+            352
+          ],
+          "group": [
+            1,
+            1
+          ]
+        }
+      ]
     },
     {
       "id": "train_cavalry_s",
@@ -350,7 +413,28 @@
         1,
         1
       ],
-      "activation": 44
+      "activation": 44,
+      "daily": [
+        {},
+        {
+          "center": [
+            90,
+            31,
+            470
+          ]
+        },
+        {
+          "center": [
+            140,
+            31,
+            530
+          ],
+          "group": [
+            1,
+            1
+          ]
+        }
+      ]
     },
     {
       "id": "train_guards",
@@ -384,7 +468,28 @@
         1,
         2
       ],
-      "activation": 36
+      "activation": 36,
+      "daily": [
+        {},
+        {
+          "center": [
+            640,
+            31,
+            400
+          ]
+        },
+        {
+          "center": [
+            700,
+            31,
+            420
+          ],
+          "group": [
+            1,
+            1
+          ]
+        }
+      ]
     },
     {
       "id": "garden_hounds_s",
@@ -401,7 +506,28 @@
         2,
         3
       ],
-      "activation": 40
+      "activation": 40,
+      "daily": [
+        {},
+        {
+          "center": [
+            700,
+            31,
+            540
+          ]
+        },
+        {
+          "center": [
+            620,
+            31,
+            470
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
     },
     {
       "id": "garden_hounds_n",
@@ -1044,7 +1170,25 @@
         67,
         232
       ],
-      "loot": "amemaru:chests/floor9_castle"
+      "loot": "amemaru:chests/floor9_deep"
+    },
+    {
+      "pos": [
+        521,
+        31,
+        283
+      ],
+      "loot": "amemaru:chests/floor9_choice_medicine",
+      "choice": "passage_hidden"
+    },
+    {
+      "pos": [
+        521,
+        31,
+        291
+      ],
+      "loot": "amemaru:chests/floor9_choice_tools",
+      "choice": "passage_hidden"
     }
   ],
   "environment": {
@@ -1464,6 +1608,43 @@
         253
       ],
       "open_seconds": 20
+    },
+    "passage": {
+      "name": "女王の抜け道",
+      "doors": [
+        {
+          "box": [
+            519,
+            41,
+            267,
+            520,
+            43,
+            268
+          ],
+          "block": "minecraft:bookshelf",
+          "latch": [
+            518,
+            42,
+            266
+          ]
+        },
+        {
+          "box": [
+            524,
+            31,
+            294,
+            525,
+            33,
+            294
+          ],
+          "block": "minecraft:stone_bricks",
+          "latch": [
+            523,
+            32,
+            293
+          ]
+        }
+      ]
     }
   },
   "relics": [
@@ -1774,6 +1955,186 @@
         48,
         231
       ]
+    },
+    {
+      "id": "passage",
+      "box": [
+        521,
+        30,
+        281,
+        528,
+        35,
+        293
+      ]
     }
-  ]
+  ],
+  "route": {
+    "rest_spots": [
+      {
+        "id": "ante_hearth",
+        "name": "前廊の暖炉",
+        "pos": [
+          377,
+          41,
+          281
+        ],
+        "radius": 5.0
+      }
+    ],
+    "tablets": [
+      {
+        "pos": [
+          379,
+          42,
+          234
+        ],
+        "title": "近衛の碑",
+        "text": "盾の誓い。近衛長のそばの部下は、光の鎖で守られる。鎖は、離せば切れる。名乗りの呼び声に引かれた部下は、集えの号令に応じない。影を縫われた部下は動けず、鎖が細くなる。足を払われた部下は膝をつき、その間は鎖が切れる\n近衛の行進は、止めるか、やり過ごすか。構えの間に隊列の半分を崩せば行進は止まり、近衛長は膝をつく。崩せなければ、帯の外へ逃れよ"
+      },
+      {
+        "pos": [
+          527,
+          32,
+          288
+        ],
+        "title": "近衛長の覚え書き",
+        "text": "部下には、わたしから十二歩より離れるなと教えた。離れた者は、わたしの盾では守れない。名乗りを上げる者に引かれた者は、わたしが呼んでも戻らぬ。影を縫われた者は、六歩離れただけで守れなくなる。膝をついた者の誓いは、立つまで途切れる\n陛下の抜け道は、書斎の書棚の奥から、この控えの間を通って、東の庭園へ続く。陛下が庭へ出られるときは、わたしがこの戸の前に立った。……いまも、立っている気がする"
+      }
+    ],
+    "chases": [
+      {
+        "id": "seal_thief",
+        "name": "封蝋をくわえた霜の猟犬",
+        "enemy": "amemaru:frost_hound",
+        "variant": "amemaru:frost_hound_carrier",
+        "spots": [
+          [
+            631,
+            31,
+            529
+          ],
+          [
+            675,
+            31,
+            529
+          ],
+          [
+            653,
+            31,
+            463
+          ]
+        ],
+        "den": [
+          592,
+          31,
+          530
+        ],
+        "activation": 44,
+        "notice": 12,
+        "respawn_seconds": 240,
+        "exp": 160,
+        "items": [
+          {
+            "item": "amemaru:hound_collar",
+            "count": 2
+          },
+          {
+            "item": "amemaru:lace_scrap",
+            "count": 2
+          },
+          {
+            "item": "amemaru:royal_seal",
+            "count": 1
+          }
+        ],
+        "escaped": "%sは、外庭の古い犬小屋へ逃げこんだ……",
+        "caught": "%sに追いついた！ くわえていた封蝋に、誰かの名前の頭文字が残っていた"
+      }
+    ],
+    "defenses": [
+      {
+        "id": "garden_lamp",
+        "name": "庭園の灯の守り",
+        "altar": [
+          666,
+          31,
+          485
+        ],
+        "radius": 26,
+        "reach": 7,
+        "seconds": 60,
+        "hp": 100,
+        "wear": 2.5,
+        "cooldown_seconds": 30,
+        "waves": [
+          {
+            "at": 0,
+            "enemy": "amemaru:frost_hound",
+            "count": 2
+          },
+          {
+            "at": 10,
+            "enemy": "amemaru:forgotten_maid",
+            "count": 1
+          },
+          {
+            "at": 20,
+            "enemy": "amemaru:ice_cavalry",
+            "count": 1
+          },
+          {
+            "at": 30,
+            "enemy": "amemaru:frost_hound",
+            "count": 2
+          },
+          {
+            "at": 40,
+            "enemy": "amemaru:shelf_wraith",
+            "count": 2
+          },
+          {
+            "at": 45,
+            "enemy": "amemaru:forgotten_maid",
+            "count": 1
+          }
+        ],
+        "spawns": [
+          [
+            631,
+            31,
+            485
+          ],
+          [
+            697,
+            31,
+            485
+          ],
+          [
+            666,
+            31,
+            463
+          ]
+        ],
+        "exp": 240,
+        "items": [
+          {
+            "item": "amemaru:castle_ice",
+            "count": 2
+          },
+          {
+            "item": "amemaru:guard_ice",
+            "count": 2
+          },
+          {
+            "item": "amemaru:lace_scrap",
+            "count": 2
+          }
+        ],
+        "offering": "amemaru:royal_seal",
+        "start": "灯を守れ！ %s秒、灯のそばに敵を寄せつけるな",
+        "done": "%sを守りきった！ 灯の光が、凍った子どもたちの像の顔を照らした",
+        "failed": "%sの灯が、凍える風に消されてしまった……"
+      }
+    ]
+  }
 }

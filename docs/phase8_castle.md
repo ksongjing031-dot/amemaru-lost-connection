@@ -175,3 +175,10 @@ HP 140000（2人のときの基準）・Lv42。曲「近衛の誓い」（ト短
 | `tools/artgen/make_castle_models.py`・`make_castle_things.py` | 9階の敵とボスのモデル・仕掛けのブロック・肖像画・持ち物・像の肌・近衛の誓盾 |
 | `tools/datagen/build_floor_accessories.py`・`tools/artgen/make_floor_accessory_art.py` | 9階のアクセサリー（`docs/gear/accessories_f9_sheet.png`） |
 | `tools/audio/boss_music.py` | 曲「近衛の誓い」 |
+
+## 11月30日：道中とボスの改善
+
+ゲーム体験改善の追加指示書（改善計画 B-7 の9階・B-2）で、女王の書斎の先の「女王の抜け道」（内がわの留め金でだけ開く近道）と
+「近衛長の控えの間」（隠し部屋・選ぶ宝箱）・綴じ手の綴じ糸（つながりを離すと弱る）・部下を引き離す手段（呼び声・縫い止め・足払い）・
+近衛の行進を止めるか、やり過ごすか・前廊の暖炉・近衛の碑・できごと（防衛の「庭園の灯の守り」・追跡の「封蝋をくわえた霜の猟犬」）・
+日替わり、を足しました。くわしくは [`docs/phase8_1130_floor9.md`](phase8_1130_floor9.md)。

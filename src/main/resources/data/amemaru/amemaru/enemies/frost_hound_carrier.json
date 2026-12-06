@@ -1,0 +1,32 @@
+{
+  "_comment": "封蝋をくわえた霜の猟犬（11月30日。ゲーム体験改善の9階の追跡のできごと【提案】）。霜の猟犬の見た目を借りる。だれも襲わない（attack 0・aggro_range 0・技なし）。人が気づく距離に入るか傷つくと、外庭の古い犬小屋へ走って逃げ、ときどき止まって封蝋をくわえ直す。巣に着く前に倒すと、ごほうび。数値は【補完】。",
+  "name": "封蝋をくわえた霜の猟犬",
+  "model": "amemaru:frost_hound",
+  "floor": 9,
+  "level": 36,
+  "lost": false,
+  "bestiary": false,
+  "description": "王家の赤い封蝋をくわえて走る、痩せた霜の猟犬。封蝋には、まだ誰かの名前の頭文字が残っている。",
+  "stats": {
+    "hp": 2000,
+    "attack": 0,
+    "defense": 12,
+    "move_speed": 0.3,
+    "follow_range": 18,
+    "aggro_range": 0
+  },
+  "exp": 55,
+  "skills": {},
+  "behavior": {
+    "scale": 1.1
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/frost_hound",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 3.0
+      }
+    ]
+  }
+}

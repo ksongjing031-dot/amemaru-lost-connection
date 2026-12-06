@@ -62,6 +62,10 @@ public class FrozenGuard extends AmemaruMob {
     private int rallyTicks;
     @Nullable
     private Vec3 rallyAt;
+    /** 11月30日：アーチャーの縫い止めで縫いとめられている終わり（ゲーム時刻）。 */
+    private long pinnedUntil;
+    /** 11月30日：ローグの足払いで膝をついている終わり（ゲーム時刻）。 */
+    private long trippedUntil;
 
     public FrozenGuard(EntityType<? extends FrozenGuard> type, Level level) {
         super(type, level);
@@ -113,18 +117,102 @@ public class FrozenGuard extends AmemaruMob {
         return oathBoss;
     }
 
-    /** 近衛長に呼ばれる（集え・行進の隊列）：人を追うのをやめて、{@code at} へ走る（{@code ticks} の間）。 */
-    public void rallyTo(Vec3 at, int ticks) {
+    /**
+     * 近衛長に呼ばれる（集え・行進の隊列）：人を追うのをやめて、{@code at} へ走る（{@code ticks} の間）。11月30日：呼び声に引かれて
+     * いる・縫いとめられている・膝をついている部下は、呼ばれても応じない（応じたら true）【提案】。
+     */
+    public boolean rallyTo(Vec3 at, int ticks) {
+        if (held()) {
+            return false;
+        }
         rallyAt = at;
         rallyTicks = Math.max(rallyTicks, ticks);
         setDormant(false);
         clearTelegraph();
         getNavigation().moveTo(at.x, at.y, at.z, 1.5);
+        return true;
     }
 
     /** 呼ばれて走っているか。 */
     public boolean rallying() {
         return rallyTicks > 0;
+    }
+
+    // ---------------------------------------------------------------- 11月30日：部下を引き離す手段（呼び声・縫い止め・足払い）【提案】
+
+    /** ナイトの呼び声に引かれているか（引かれている間は、近衛長に呼ばれても応じない）。 */
+    public boolean called() {
+        return jp.amemaru.lostconnection.combat.TauntService.taunterOf(this, level().getGameTime()) != null;
+    }
+
+    /** アーチャーの縫い止めで、縫いとめられているか（動けず、呼ばれても応じない。誓いの鎖が細くなる）。 */
+    public boolean pinned() {
+        return pinnedUntil > level().getGameTime();
+    }
+
+    /** ローグの足払いで、膝をついているか（その間は、誓いの鎖が切れる）。 */
+    public boolean tripped() {
+        return trippedUntil > level().getGameTime();
+    }
+
+    /** 呼び声・縫い止め・足払いのどれかで、近衛長のもとへ戻れないか。 */
+    public boolean held() {
+        return called() || pinned() || tripped();
+    }
+
+    /** 縫いとめる（自動テスト・管理者からも）。{@code ticks} の間、動けない。 */
+    public void pin(int ticks) {
+        pinnedUntil = Math.max(pinnedUntil, level().getGameTime() + ticks);
+        rallyTicks = 0;
+        getNavigation().stop();
+        jp.amemaru.lostconnection.combat.AfflictionService.root(this, ticks, null);
+        if (level() instanceof ServerLevel level) {
+            level.sendParticles(ParticleTypes.ENCHANTED_HIT, getX(), getY() + 0.2, getZ(), 16, 0.4, 0.1, 0.4, 0.05);
+        }
+    }
+
+    /** 膝をつかせる（自動テスト・管理者からも）。{@code ticks} の間、動けず、誓いの鎖が切れる。 */
+    public void trip(int ticks) {
+        trippedUntil = Math.max(trippedUntil, level().getGameTime() + ticks);
+        rallyTicks = 0;
+        clearTelegraph();
+        getNavigation().stop();
+        jp.amemaru.lostconnection.combat.AfflictionService.root(this, ticks, null);
+        if (level() instanceof ServerLevel level) {
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState()), getX(), getY() + 0.3, getZ(),
+                    24, 0.4, 0.2, 0.4, 0.05);
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.8F, 0.6F);
+        }
+    }
+
+    @Override
+    public void onPlayerSkill(net.minecraft.resources.ResourceLocation skill, ServerPlayer caster) {
+        if (oathBoss == null || !(level() instanceof ServerLevel level)) {
+            return;
+        }
+        EnemyDef def = def();
+        String path = skill.getPath();
+        String kind = null;
+        if (path.equals("archer/pinning_arrow")) {
+            pin((int) Math.round((def == null ? 5.0 : def.behavior("pin_seconds", 5.0)) * 20));
+            kind = "pin";
+        } else if (path.equals("rogue/hamstring")) {
+            trip((int) Math.round((def == null ? 3.0 : def.behavior("trip_seconds", 3.0)) * 20));
+            kind = "trip";
+        }
+        if (kind != null && level.getEntity(oathBoss) instanceof jp.amemaru.lostconnection.enemy.boss.Valgrim boss && boss.isAlive()) {
+            boss.onGuardHeld(this, kind);
+        }
+    }
+
+    @Override
+    public void onTaunted(ServerPlayer taunter) {
+        super.onTaunted(taunter);
+        rallyTicks = 0;
+        if (oathBoss != null && level() instanceof ServerLevel level
+                && level.getEntity(oathBoss) instanceof jp.amemaru.lostconnection.enemy.boss.Valgrim boss && boss.isAlive()) {
+            boss.onGuardHeld(this, "call");
+        }
     }
 
     /** 近衛長の部下は、離れても戻らない（近衛長が呼び戻す）。 */
@@ -153,23 +241,23 @@ public class FrozenGuard extends AmemaruMob {
         goalSelector.addGoal(1, new EnemyMeleeGoal(this, "thrust", "skill_thrust", TELEGRAPH_CONE, 0.95, SoundEvents.TRIDENT_THROW) {
             @Override
             public boolean canUse() {
-                return !dormant() && waking <= 0 && rallyTicks <= 0 && ready("thrust") && super.canUse();
+                return !dormant() && waking <= 0 && rallyTicks <= 0 && trippedUntil <= level().getGameTime() && ready("thrust") && super.canUse();
             }
 
             @Override
             public boolean canContinueToUse() {
-                return rallyTicks <= 0 && super.canContinueToUse();
+                return rallyTicks <= 0 && trippedUntil <= level().getGameTime() && super.canContinueToUse();
             }
         });
         goalSelector.addGoal(2, new EnemyMeleeGoal(this, "bash", "attack", TELEGRAPH_CONE, 0.95, SoundEvents.SHIELD_BLOCK) {
             @Override
             public boolean canUse() {
-                return !dormant() && waking <= 0 && rallyTicks <= 0 && super.canUse();
+                return !dormant() && waking <= 0 && rallyTicks <= 0 && trippedUntil <= level().getGameTime() && super.canUse();
             }
 
             @Override
             public boolean canContinueToUse() {
-                return rallyTicks <= 0 && super.canContinueToUse();
+                return rallyTicks <= 0 && trippedUntil <= level().getGameTime() && super.canContinueToUse();
             }
         });
     }

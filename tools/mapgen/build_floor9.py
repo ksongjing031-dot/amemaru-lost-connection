@@ -153,6 +153,9 @@ class Floor:
         self.exit_circle = None
         self.boss_marks = {}
         self.lights = 0
+        self.route = {}          # 11月30日：道中の置き場所（route_json へ）
+        self.chest_loot = {}     # 11月30日：宝箱の番号 → 中身の決まり（ないものは CHEST_LOOT）
+        self.chest_choice = {}   # 11月30日：宝箱の番号 → 選ぶ宝箱の組
 
     def idx(self, state):
         i = self.index.get(state)
@@ -246,6 +249,7 @@ def wall_sign(f, x, y, z, facing, lines):
 def chest(f, x, y, z, facing, guardian=""):
     f.put(x, y, z, block("amemaru:tower_chest", facing=facing), thing(len(f.chests), ""))
     f.chests.append(((x, y, z), guardian))
+    return len(f.chests) - 1
 
 
 def waypoint(f, wid, name, x, y, z, yaw):
@@ -2021,6 +2025,249 @@ def finalize(f):
             f.put(x, y, z, block(name, waterlogged=False, **sides), nbt)
 
 
+# ================================================================ 11月30日：道中（ゲーム体験改善の9階）【提案】
+
+REST_HEARTH = (377, 281)                 # 前廊の暖炉（休み処）：西の壁のくぼみのたき火
+GUARD_TABLET = (379, 234)                # 近衛の碑（本線）：肖像の回廊の、近衛の回廊の封印の西
+PASS = (521, 264, 529, 294)              # 女王の抜け道の控え壁（東の壁の外。x0, z0, x1, z1）。中は段と近衛長の控えの間
+PASS_STAIR_X = (521, 524)                # 段と踊り場の幅（x0, x1）
+PASS_LANDING_Z = (265, 270)              # 書斎の高さの踊り場（z0, z1）。そのあと南へ1つずつ下りる（z271〜280）
+PASS_ROOM = (521, 281, 528, 293)         # 近衛長の控えの間（隠し部屋。x0, z0, x1, z1。床 G）
+PASS_INNER = [519, F2 + 1, 267, 520, F2 + 3, 268]   # 書斎の東の壁の、書棚に見せた戸（内がわの留め金で開く）
+PASS_OUTER = [524, G + 1, 294, 525, G + 3, 294]     # 控えの間の南の戸（外の地面へ。内がわの留め金で開く）
+PASS_INNER_LATCH = (518, F2 + 2, 266)    # 書斎の中の留め金（東の壁に）
+PASS_OUTER_LATCH = (523, G + 2, 293)     # 控えの間の中の留め金（南の壁に）
+PASS_GOAL = (524, G + 1, 297)            # 南の戸の外（東の壁ぞいの地面）
+GARDEN_LAMP = (666, 485)                 # 庭園の灯（右クリックで防衛のできごと）
+LAMP_SPAWNS = [(631, 485), (697, 485), (666, 463)]
+HOUND_DEN = (592, 530)                   # 古い犬小屋の前（追跡のできごとの巣。外庭の東の門の内がわ、犬舎と外庭の壁のあいだ）
+HOUND_SPOTS = [(631, 529), (675, 529), (653, 463)]
+DEEP_CHEST = (252, TOP + 1, 232)         # 北西の塔の上の宝箱（奥の宝箱）
+DEEP_LOOT = "amemaru:chests/floor9_deep"
+CHOICE_LOOT = ("amemaru:chests/floor9_choice_medicine", "amemaru:chests/floor9_choice_tools")
+GUARD_TEXT = ("盾の誓い。近衛長のそばの部下は、光の鎖で守られる。鎖は、離せば切れる。名乗りの呼び声に引かれた部下は、集えの号令に応じない。"
+              "影を縫われた部下は動けず、鎖が細くなる。足を払われた部下は膝をつき、その間は鎖が切れる\n"
+              "近衛の行進は、止めるか、やり過ごすか。構えの間に隊列の半分を崩せば行進は止まり、近衛長は膝をつく。崩せなければ、帯の外へ逃れよ")
+NOTES_TEXT = ("部下には、わたしから十二歩より離れるなと教えた。離れた者は、わたしの盾では守れない。名乗りを上げる者に引かれた者は、"
+              "わたしが呼んでも戻らぬ。影を縫われた者は、六歩離れただけで守れなくなる。膝をついた者の誓いは、立つまで途切れる\n"
+              "陛下の抜け道は、書斎の書棚の奥から、この控えの間を通って、東の庭園へ続く。陛下が庭へ出られるときは、わたしがこの戸の前に"
+              "立った。……いまも、立っている気がする")
+
+
+def rest_hearth(f):
+    """前廊の暖炉（休み処）：前廊の西の壁のくぼみに、たき火。上に石の棚とろうそく"""
+    x, z = REST_HEARTH
+    for dz in (-1, 0, 1):
+        for y in range(F2 + 1, F2 + 4):
+            f.put(x, y, z + dz, block("polished_blackstone_bricks"))
+    f.put(x, F2 + 1, z, block("campfire", lit=True, signal_fire=False, waterlogged=False, facing="east"))
+    f.put(x, F2 + 2, z, None)
+    for dz in (-1, 0, 1):
+        f.put(x + 1, F2 + 3, z + dz, slab("polished_blackstone_brick", "top"))
+    f.put(x + 1, F2 + 4, z - 1, candle(2, True, "white"))
+    f.put(x + 1, F2 + 4, z + 1, candle(3, True, "white"))
+    f.route["fire"] = (x, F2 + 1, z)
+
+
+def guard_tablet(f):
+    """近衛の碑（本線。肖像の回廊の、近衛の回廊の封印の西）：盾の誓いをほどく手と、近衛の行進の手がかり"""
+    tx, tz = GUARD_TABLET
+    f.put(tx, F2 + 1, tz, block("chiseled_stone_bricks"))
+    f.put(tx, F2 + 2, tz, block("chiseled_stone_bricks"))
+    f.put(tx, F2 + 3, tz, lantern())
+    f.route["tablet"] = (tx, F2 + 2, tz)
+    sign(f, tx, F2 + 1, tz + 1, 0, ["近衛の碑", "", "近づくと読める", ""])
+
+
+def queen_passage(f):
+    """女王の抜け道（近道）：女王の書斎の東の壁の書棚の戸 → 東の壁の外の、控え壁に見せた小屋の中の段 → 近衛長の控えの間
+    （隠し部屋・選ぶ宝箱・覚え書き） → 南の戸 → 東の壁ぞいの地面（使用人の通用口の小道から、東の王家の庭園へ）。
+    戸は、どちらも内がわの留め金でだけ開き、進行日が変わるまで開いたまま"""
+    x0, z0, x1, z1 = PASS
+    sx0, sx1 = PASS_STAIR_X
+    lz0, lz1 = PASS_LANDING_Z
+    rx0, rz0, rx1, rz1 = PASS_ROOM
+    top = F2 + 5
+    # 控え壁（地面の下から、書斎の天井の高さまで積む。上は石の半ブロック）
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            for y in range(G - 3, top + 1):
+                f.put(x, y, z, stone(x, y, z, salt=90))
+            edge = x in (x0, x1) or z in (z0, z1)
+            f.put(x, top + 1, z, slab("stone_brick") if edge else block("stone_bricks"))
+            f.put(x, top + 2, z, snow_layer(1) if not edge else None)
+            f.reserved[x, z] = True
+    # 踊り場（書斎と同じ高さ）と、南へ1つずつ下りる段（頭の上はいつも3つ以上あける）
+    for x in range(sx0, sx1 + 1):
+        for z in range(lz0, lz1 + 1):
+            f.put(x, F2, z, block("polished_andesite"))
+            for y in range(F2 + 1, top - 1):
+                f.put(x, y, z, None)
+        for k in range(1, F2 - G + 1):
+            z = lz1 + k
+            fy = F2 - k
+            f.put(x, fy, z, stairs("stone_brick", "north"))
+            for y in range(fy + 1, top - 1):
+                f.put(x, y, z, None)
+    f.put(sx0 + 1, top - 2, lz0 + 1, lantern(hanging=True))
+    f.put(sx0 + 2, top - 2, lz1 + 5, lantern(hanging=True))
+    # 近衛長の控えの間（床は板。高さ4）
+    for x in range(rx0, rx1 + 1):
+        for z in range(rz0, rz1 + 1):
+            f.put(x, G, z, block("spruce_planks") if (x + z) % 4 else block("stripped_spruce_log", axis="z"))
+            for y in range(G + 1, G + 5):
+                f.put(x, y, z, None)
+    for (lx, lz) in ((rx0 + 2, rz0 + 3), (rx1 - 2, rz1 - 3)):
+        f.put(lx, G + 4, lz, lantern(hanging=True))
+    # 東の壁の矢狭間（外から、中の灯がうっすら見える）
+    for z in (rz0 + 4, rz1 - 3):
+        for y in (G + 2, G + 3):
+            f.put(x1, y, z, block("light_blue_stained_glass"))
+    # 近衛長の腰かけ・青い旗・樽
+    for z in (rz0 + 1, rz0 + 2):
+        f.put(rx1, G + 1, z, stairs("spruce", "east"))
+    banner(f, rx1, G + 3, rz0 + 8, "west", "blue")
+    f.put(rx1, G + 1, rz1, block("barrel", facing="up", open=False))
+    # 覚え書きの石（東の壁ぞいのまん中）
+    bx, bz = rx1 - 1, (rz0 + rz1) // 2 + 1
+    f.put(bx, G + 1, bz, block("chiseled_stone_bricks"))
+    f.put(bx, G + 2, bz, block("chiseled_stone_bricks"))
+    f.put(bx, G + 3, bz, candle(3, True, "white"))
+    f.route["notes"] = (bx, G + 2, bz)
+    # 選ぶ宝箱（どちらか1つだけ開く）：近衛の薬箱と道具箱（西の壁ぞい）
+    for k, z in enumerate((rz0 + 2, rz1 - 2)):
+        index = chest(f, rx0, G + 1, z, "east")
+        f.chest_loot[index] = CHOICE_LOOT[k]
+        f.chest_choice[index] = "passage_hidden"
+    # 戸（閉じた形）と、内がわの留め金
+    for (box, mat) in ((PASS_INNER, "bookshelf"), (PASS_OUTER, "stone_bricks")):
+        for x in range(box[0], box[3] + 1):
+            for y in range(box[1], box[4] + 1):
+                for z in range(box[2], box[5] + 1):
+                    f.put(x, y, z, block(mat))
+    lx, ly, lz = PASS_INNER_LATCH
+    f.put(lx, ly, lz, block("amemaru:study_latch", facing="west"), thing(0, "passage"))
+    lx, ly, lz = PASS_OUTER_LATCH
+    f.put(lx, ly, lz, block("amemaru:study_latch", facing="north"), thing(1, "passage"))
+    # 戸の外の地面（東の壁ぞい）は、あけておく
+    gx, gy, gz = PASS_GOAL
+    for x in range(PASS_OUTER[0] - 1, PASS_OUTER[3] + 2):
+        for z in range(z1 + 1, gz + 2):
+            for y in range(G + 1, G + 4):
+                f.put(x, y, z, None)
+            f.reserved[x, z] = True
+    f.story_zones.append({"id": "passage", "box": [rx0, G, rz0, rx1, G + 5, rz1]})
+
+
+def garden_lamp(f):
+    """庭園の灯（王家の庭園の池の北の小道の辻。右クリックで防衛のできごと「庭園の灯の守り」）"""
+    lx, lz = GARDEN_LAMP
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            f.put(lx + dx, G, lz + dz, block("polished_diorite" if dx or dz else "chiseled_quartz_block"))
+            for yy in range(G + 1, G + 5):
+                f.put(lx + dx, yy, lz + dz, None)
+            f.reserved[lx + dx, lz + dz] = True
+    f.put(lx, G + 1, lz, block("calcite"))
+    f.put(lx, G + 2, lz, block("polished_diorite_wall", up=True, north="none", south="none", east="none", west="none",
+                               waterlogged=False))
+    f.put(lx, G + 3, lz, lantern())
+    f.route["lamp"] = (lx, G + 1, lz)
+    sign(f, lx, G + 1, lz + 2, 0, ["庭園の灯", "", "右クリックで", "灯を守る"])
+    for (x, z) in LAMP_SPAWNS:
+        for yy in range(G + 1, G + 4):
+            f.put(x, yy, z, None)
+        f.reserved[x, z] = True
+
+
+def hound_den(f):
+    """古い犬小屋（追跡のできごとの巣）：外庭の東の門の内がわ。口は西。前の地面が巣（猟犬が着くと、小屋へ消える）"""
+    dx, dz = HOUND_DEN
+    hx0, hx1 = dx + 2, dx + 5
+    for x in range(hx0, hx1 + 1):
+        for z in range(dz - 2, dz + 3):
+            edge = x == hx1 or z in (dz - 2, dz + 2)
+            f.put(x, G, z, block("spruce_planks"))
+            for y in (G + 1, G + 2):
+                f.put(x, y, z, block("spruce_planks") if edge else None)
+            f.put(x, G + 3, z, slab("spruce"))
+            f.reserved[x, z] = True
+    f.put(hx0 + 1, G + 1, dz + 1, block("hay_block", axis="x"))
+    f.put(hx0, G + 1, dz - 1, block("cauldron"))
+    for yy in range(G + 1, G + 4):
+        f.put(dx, yy, dz, None)
+    f.route["den"] = (dx, G + 1, dz)
+    for (x, z) in HOUND_SPOTS:
+        for yy in range(G + 1, G + 4):
+            f.put(x, yy, z, None)
+        f.reserved[x, z] = True
+
+
+def deep_chest(f):
+    """北西の塔の上の宝箱を、奥の宝箱の中身に（撤退か前進か）。両わきに青い灯（城壁の上から見える）"""
+    for i, (p, g) in enumerate(f.chests):
+        if tuple(p) == DEEP_CHEST:
+            f.chest_loot[i] = DEEP_LOOT
+            x, y, z = p
+            for (lx, lz) in ((x + 2, z - 2), (x + 2, z + 2)):
+                f.put(lx, y, lz, block("polished_andesite_wall", up=True, north="none", south="none", east="none", west="none",
+                                       waterlogged=False))
+                f.put(lx, y + 1, lz, lantern())
+            return
+    raise SystemExit("北西の塔の上の宝箱が見つかりません")
+
+
+def route_features(f):
+    """9階の道中（11月30日）：前廊の暖炉・近衛の碑・女王の抜け道と近衛長の控えの間・庭園の灯・古い犬小屋・奥の宝箱"""
+    rest_hearth(f)
+    guard_tablet(f)
+    queen_passage(f)
+    garden_lamp(f)
+    hound_den(f)
+    deep_chest(f)
+
+
+def route_json(f):
+    """11月30日：道中の定義（floors/floor9.json の route。tower/FloorRoute.java）【提案】"""
+    fx, fy, fz = f.route["fire"]
+    dx, dy, dz = f.route["den"]
+    ax, ay, az = f.route["lamp"]
+    return {
+        "rest_spots": [{"id": "ante_hearth", "name": "前廊の暖炉", "pos": [fx, fy, fz], "radius": 5.0}],
+        "tablets": [
+            {"pos": list(f.route["tablet"]), "title": "近衛の碑", "text": GUARD_TEXT},
+            {"pos": list(f.route["notes"]), "title": "近衛長の覚え書き", "text": NOTES_TEXT},
+        ],
+        "chases": [{
+            "id": "seal_thief", "name": "封蝋をくわえた霜の猟犬", "enemy": "amemaru:frost_hound",
+            "variant": "amemaru:frost_hound_carrier", "spots": [[x, G + 1, z] for (x, z) in HOUND_SPOTS],
+            "den": [dx, dy, dz], "activation": 44, "notice": 12, "respawn_seconds": 240, "exp": 160,
+            "items": [{"item": "amemaru:hound_collar", "count": 2}, {"item": "amemaru:lace_scrap", "count": 2},
+                      {"item": "amemaru:royal_seal", "count": 1}],
+            "escaped": "%sは、外庭の古い犬小屋へ逃げこんだ……",
+            "caught": "%sに追いついた！ くわえていた封蝋に、誰かの名前の頭文字が残っていた",
+        }],
+        "defenses": [{
+            "id": "garden_lamp", "name": "庭園の灯の守り", "altar": [ax, ay, az], "radius": 26, "reach": 7, "seconds": 60,
+            "hp": 100, "wear": 2.5, "cooldown_seconds": 30,
+            "waves": [{"at": 0, "enemy": "amemaru:frost_hound", "count": 2},
+                      {"at": 10, "enemy": "amemaru:forgotten_maid", "count": 1},
+                      {"at": 20, "enemy": "amemaru:ice_cavalry", "count": 1},
+                      {"at": 30, "enemy": "amemaru:frost_hound", "count": 2},
+                      {"at": 40, "enemy": "amemaru:shelf_wraith", "count": 2},
+                      {"at": 45, "enemy": "amemaru:forgotten_maid", "count": 1}],
+            "spawns": [[x, G + 1, z] for (x, z) in LAMP_SPAWNS],
+            "exp": 240,
+            "items": [{"item": "amemaru:castle_ice", "count": 2}, {"item": "amemaru:guard_ice", "count": 2},
+                      {"item": "amemaru:lace_scrap", "count": 2}],
+            "offering": "amemaru:royal_seal",
+            "start": "灯を守れ！ %s秒、灯のそばに敵を寄せつけるな",
+            "done": "%sを守りきった！ 灯の光が、凍った子どもたちの像の顔を照らした",
+            "failed": "%sの灯が、凍える風に消されてしまった……",
+        }],
+    }
+
+
 # ================================================================ 敵の出る所
 
 SPAWNS = [
@@ -2085,11 +2332,36 @@ SPAWNS = [
 ]
 
 
+# 11月30日：日替わり（進行日ごとに、3通りから選ぶ。1つ目はもとのまま。外の広い所の6か所）【補完】
+DAILY = {
+    "bailey_cavalry_w": [{}, {"center": (262, 482)}, {"center": (330, 474), "group": [1, 1]}],
+    "bailey_cavalry_e": [{}, {"center": (500, 480)}, {"center": (440, 476), "group": [1, 1]}],
+    "garden_hounds_s": [{}, {"center": (700, 540)}, {"center": (620, 470), "group": [2, 2]}],
+    "garden_maids": [{}, {"center": (640, 400)}, {"center": (700, 420), "group": [1, 1]}],
+    "train_cavalry_n": [{}, {"center": (80, 400)}, {"center": (130, 352), "group": [1, 1]}],
+    "train_cavalry_s": [{}, {"center": (90, 470)}, {"center": (140, 530), "group": [1, 1]}],
+}
+
+
 def spawn_zones():
     out = []
     for (id_, enemy, x, y, z, radius, max_, respawn, group, activation) in SPAWNS:
-        out.append({"id": id_, "enemy": "amemaru:" + enemy, "center": [x, y, z], "radius": radius, "max": max_,
-                    "respawn_seconds": respawn, "group": list(group), "activation": activation})
+        zone = {"id": id_, "enemy": "amemaru:" + enemy, "center": [x, y, z], "radius": radius, "max": max_,
+                "respawn_seconds": respawn, "group": list(group), "activation": activation}
+        daily = DAILY.get(id_)
+        if daily:
+            # 11月30日：日替わり（書いていない項目は、もとのまま。湧く数の上限は増やさない）
+            days = []
+            for d in daily:
+                e = {}
+                if "center" in d:
+                    e["center"] = [d["center"][0], y, d["center"][1]]
+                for k in ("group", "max", "radius", "respawn_seconds"):
+                    if k in d:
+                        e[k] = d[k]
+                days.append(e)
+            zone["daily"] = days
+        out.append(zone)
     return out
 
 
@@ -2144,7 +2416,9 @@ def floor_json(f):
         "pillars_done": "王家の名が、肖像画に戻った。近衛の回廊の封印が、静かにほどけていく……",
         "spawns": spawn_zones(),
         "guardians": f.guardians,
-        "chests": [dict({"pos": list(p), "loot": CHEST_LOOT}, **({"guardian": g} if g else {})) for p, g in f.chests],
+        "chests": [dict({"pos": list(p), "loot": f.chest_loot.get(i, CHEST_LOOT)}, **({"guardian": g} if g else {}),
+                        **({"choice": f.chest_choice[i]} if i in f.chest_choice else {}))
+                   for i, (p, g) in enumerate(f.chests)],
         # 凍った王城（青みがかった灰の霧・オーロラの空・雪）。堀へ落ちると、ともした中継の灯か入口へ戻される
         "environment": {"fog": [30, 180], "fog_color": "#B9C2D6", "sky": "aurora", "weather": "snow"},
         "abyss_y": G - 10,
@@ -2160,10 +2434,15 @@ def floor_json(f):
             "queen": {"pos": list(qpos), "facing": qfacing, "door": {"box": f.queen_door, "block": "minecraft:calcite"},
                       "latch": list(f.latch), "names": ["イゼルナ", "いぜるな", "izeruna", "izerna"],
                       "area": [qpos[0] - 10, qpos[1] - 2, qpos[2] - 9, qpos[0] + 1, qpos[1] + 4, qpos[2] + 9], "open_seconds": 20},
+            # 11月30日：女王の抜け道（書斎の書棚の戸と、控えの間の南の戸。どちらも内がわの留め金でだけ開く）
+            "passage": {"name": "女王の抜け道", "doors": [
+                {"box": PASS_INNER, "block": "minecraft:bookshelf", "latch": list(PASS_INNER_LATCH)},
+                {"box": PASS_OUTER, "block": "minecraft:stone_bricks", "latch": list(PASS_OUTER_LATCH)}]},
         },
         "relics": f.relics,
         "boss_marks": f.boss_marks,
         "story_zones": f.story_zones,
+        "route": route_json(f),
     }
 
 
@@ -2246,6 +2525,7 @@ def build():
     towers(f)
     guard_corridor(f)
     arena(f)
+    route_features(f)
     finalize(f)
     return f
 

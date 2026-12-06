@@ -503,6 +503,10 @@ public final class SkillExecutor {
                     }
                 }
             }
+            // 11月30日：敵に、どのスキルが当たったかを知らせる（9階の近衛長の部下の縫い止め・足払い）
+            if (enemy && caster != null && target instanceof jp.amemaru.lostconnection.enemy.AmemaruMob mob && mob.isAlive()) {
+                mob.onPlayerSkill(skill.id(), caster);
+            }
             if (skill.link() == LinkType.SUPPORT && caster != null && target instanceof ServerPlayer ally && ally != caster) {
                 grantSupport(caster, ally, now);
             }

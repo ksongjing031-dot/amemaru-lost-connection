@@ -273,7 +273,10 @@ public final class StoryCommands {
                                             return 1;
                                         }))
                                 .then(Commands.literal("queen")
-                                        .executes(ctx -> openQueen(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"))))))
+                                        .executes(ctx -> openQueen(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"))))
+                                // 11月30日：女王の抜け道の隠し戸を、すべて開ける（確かめ用・CIの写真）
+                                .then(Commands.literal("passage")
+                                        .executes(ctx -> openPassage(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"))))))
                 .then(Commands.literal("passphrase")
                         .then(Commands.argument("floor", IntegerArgumentType.integer(1, 99)).suggests(FLOORS)
                                 .then(Commands.literal("done")
@@ -348,6 +351,18 @@ public final class StoryCommands {
         jp.amemaru.lostconnection.tower.castle.LineageService.openQueenDoor(source.getServer(), def, null);
         AdminCommands.log(source, "floor lineage " + floor + " queen");
         source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.lineage_queen", floor), true);
+        return 1;
+    }
+
+    private static int openPassage(CommandSourceStack source, int floor) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        if (def == null || def.features().lineage() == null || def.features().lineage().passage() == null) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_lineage", floor));
+            return 0;
+        }
+        jp.amemaru.lostconnection.tower.castle.LineageService.openPassage(source.getServer(), def, -1, null);
+        AdminCommands.log(source, "floor lineage " + floor + " passage");
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.lineage_passage", floor), true);
         return 1;
     }
 

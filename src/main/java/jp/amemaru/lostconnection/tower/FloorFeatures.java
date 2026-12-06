@@ -53,7 +53,8 @@ import java.util.List;
  *       {@code portraits}・名前の札の台 {@code plates}（肖像画のない札は、まぎらわしい札）・手がかり {@code clues}・女王の肖像
  *       {@code queen}（札はない。最後の組のあと、{@code area} の中で {@code names} のどれかをチャットで言うと、{@code door} が
  *       {@code open_seconds} 秒開く。内がわの留め金 {@code latch}）。封印の条件 {@code lineage}：肖像画がすべて戻った（みんな。
- *       その日のうち）。働きは {@code tower.castle.LineageService}</li>
+ *       その日のうち）。11月30日：抜け道 {@code passage}（女王の書斎の先の「女王の抜け道」。隠し戸 {@code doors} は、それぞれの
+ *       内がわの留め金 {@code latch} でだけ開き、進行日が変わるまで開いたまま＝近道）。働きは {@code tower.castle.LineageService}</li>
  *   <li>{@code route}：道中の仕組み（11月30日。草むら・休み処・2つ目からの石板・救助と追跡のできごと）。{@link FloorRoute}・
  *       働きは {@link RouteService}</li>
  * </ul>
@@ -120,9 +121,17 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                                 AABB area, int openSeconds) {
     }
 
-    /** 王家の系譜（9階）。 */
+    /** 11月30日：抜け道の隠し戸（9階の女王の抜け道）。{@code latch}：内がわの留め金。開けると、進行日が変わるまで開いたまま。 */
+    public record PassageDoor(Door door, BlockPos latch) {
+    }
+
+    /** 11月30日：抜け道（9階の女王の書斎の先「女王の抜け道」【提案】）。隠し戸は、どれも内がわの留め金でだけ開く（近道）。 */
+    public record Passage(String name, List<PassageDoor> doors) {
+    }
+
+    /** 王家の系譜（9階）。11月30日：{@code passage}（女王の抜け道）。 */
     public record Lineage(List<LineageGroup> groups, List<Portrait> portraits, List<NamePlate> plates, List<LineageClue> clues,
-                          @Nullable QueenPortrait queen) {
+                          @Nullable QueenPortrait queen, @Nullable Passage passage) {
         @Nullable
         public Portrait portrait(String id) {
             for (Portrait portrait : portraits) {
@@ -824,7 +833,17 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                     "west")), door, FloorDef.blockPos(Json.array(q, "latch"), "lineage.queen.latch"), List.copyOf(names),
                     box(Json.array(q, "area"), "lineage.queen.area"), Json.optionalInt(q, "open_seconds", 20, 3, 300));
         }
-        return new Lineage(List.copyOf(groups), List.copyOf(portraits), List.copyOf(plates), List.copyOf(clues), queen);
+        Passage passage = null;
+        JsonObject pa = Json.optionalObject(l, "passage");
+        if (pa != null) {
+            List<PassageDoor> doors = new ArrayList<>();
+            for (JsonElement element : Json.array(pa, "doors")) {
+                JsonObject d = Json.asObject(element, "lineage.passage.doors");
+                doors.add(new PassageDoor(door(d, "lineage.passage.doors"), FloorDef.blockPos(Json.array(d, "latch"), "lineage.passage.doors.latch")));
+            }
+            passage = new Passage(Json.optionalString(pa, "name", ""), List.copyOf(doors));
+        }
+        return new Lineage(List.copyOf(groups), List.copyOf(portraits), List.copyOf(plates), List.copyOf(clues), queen, passage);
     }
 
     private static net.minecraft.core.Direction facing(String text) {

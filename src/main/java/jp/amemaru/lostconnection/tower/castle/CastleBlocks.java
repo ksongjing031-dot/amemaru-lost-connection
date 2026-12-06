@@ -28,7 +28,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  *   <li>{@link PlateStand}：名前の札の台。右クリックで、その札をもらう</li>
  *   <li>{@link Clue}：建国の碑・系譜の書。触れると、王家の人の名前と、肖像画に描かれた物が分かる</li>
  *   <li>{@link Letter}：女王の書簡（物語の品。4階の騎士団の遺品と同じ）</li>
- *   <li>{@link Latch}：女王の書斎の内がわの留め金（隠し扉を内から開ける）</li>
+ *   <li>{@link Latch}：女王の書斎の内がわの留め金（隠し扉を内から開ける）。11月30日：組 {@code passage} の留め金は、女王の抜け道の
+ *       隠し戸を開ける</li>
  * </ul>
  */
 public final class CastleBlocks {
@@ -178,6 +179,11 @@ public final class CastleBlocks {
 
         @Override
         protected void act(ServerPlayer player, FloorThingBlockEntity thing, BlockPos pos, BlockState state) {
+            // 11月30日：女王の抜け道の隠し戸の留め金（組 passage。番号が隠し戸）
+            if ("passage".equals(thing.group())) {
+                LineageService.usePassageLatch(player, thing.floor(), thing.index(), pos);
+                return;
+            }
             LineageService.useLatch(player, thing.floor(), pos);
         }
     }
