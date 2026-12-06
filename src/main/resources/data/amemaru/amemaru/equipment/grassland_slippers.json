@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 1,
+  "series": "草原シリーズ（法衣）",
+  "rarity": "common",
+  "required_level": 3,
+  "jobs": [
+    "amemaru:wizard",
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 1,
+    "mp": 5
+  },
+  "durability": 160,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:tsunomofu_fluff",
+      "count": 1
+    }
+  ],
+  "description": "やわらかな革の布靴。甲に、ツノモフの毛の玉。"
+}

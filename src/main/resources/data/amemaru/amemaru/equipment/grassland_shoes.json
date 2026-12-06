@@ -1,0 +1,26 @@
+{
+  "slot": "feet",
+  "generation": 1,
+  "series": "草原シリーズ（軽装）",
+  "rarity": "common",
+  "required_level": 3,
+  "jobs": [
+    "amemaru:archer",
+    "amemaru:rogue",
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 1,
+    "hp": 2,
+    "speed": 1
+  },
+  "durability": 170,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:chipped_fang",
+      "count": 1
+    }
+  ],
+  "description": "足首に草の紐を巻いた、軽い革の靴。草原を音もなく歩ける。"
+}

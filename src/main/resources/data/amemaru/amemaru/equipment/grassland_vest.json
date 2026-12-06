@@ -1,0 +1,29 @@
+{
+  "slot": "chest",
+  "generation": 1,
+  "series": "草原シリーズ（軽装）",
+  "rarity": "common",
+  "required_level": 3,
+  "jobs": [
+    "amemaru:archer",
+    "amemaru:rogue",
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 2,
+    "hp": 9
+  },
+  "durability": 200,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:chipped_fang",
+      "count": 1
+    },
+    {
+      "item": "amemaru:tsunomofu_fluff",
+      "count": 1
+    }
+  ],
+  "description": "草の色の上着に、前の開いた革の胴着。首まわりに、ツノモフの毛の襟。胸に、欠けた牙の首飾り。"
+}

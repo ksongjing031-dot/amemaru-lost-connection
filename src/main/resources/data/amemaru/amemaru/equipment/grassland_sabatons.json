@@ -1,0 +1,23 @@
+{
+  "slot": "feet",
+  "generation": 1,
+  "series": "草原シリーズ（重鎧）",
+  "rarity": "common",
+  "required_level": 3,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 1,
+    "hp": 5
+  },
+  "durability": 190,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:chipped_fang",
+      "count": 1
+    }
+  ],
+  "description": "つま先に苔鉄をかぶせた革の靴。口に、ツノモフの白い毛のふち。"
+}
