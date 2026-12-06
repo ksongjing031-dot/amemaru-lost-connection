@@ -849,6 +849,14 @@ public final class FloorRealPlayGameTests {
                 check(helper, LightMazeService.solved(server, n, maze.id()), maze.name() + "：鏡を解き方の向きにしたのに、解けたことになりません");
                 check(helper, tower.getBlockState(def.world(maze.target())).getValue(IceForestBlocks.LIT), maze.name() + "：解けても、受け石が灯りません");
                 check(helper, maze.door() == null || tower.getBlockState(def.world(maze.door().min())).isAir(), maze.name() + "：解けても、氷の門が開きません");
+                if (maze.summon() != null) {
+                    // 11月30日：鏡の近道の庭（封印の条件に数えない）：解けると写し身が出る。テストでは消しておく
+                    Vec3 target = Vec3.atCenterOf(def.world(maze.target()));
+                    List<jp.amemaru.lostconnection.enemy.AmemaruMob> summoned = tower.getEntitiesOfClass(jp.amemaru.lostconnection.enemy.AmemaruMob.class,
+                            new net.minecraft.world.phys.AABB(target, target).inflate(16.0), m -> m.isAlive() && m.isTransient());
+                    check(helper, !summoned.isEmpty(), maze.name() + "：解けても、敵が出ません");
+                    summoned.forEach(net.minecraft.world.entity.Entity::discard);
+                }
                 // 解けたあとは、鏡は回らない
                 BlockPos first = def.world(maze.mirrors().get(0).pos());
                 boolean before = tower.getBlockState(first).getValue(IceForestBlocks.SLASH);
@@ -1215,6 +1223,9 @@ public final class FloorRealPlayGameTests {
             } else if (def.number() == 6) {
                 // 6階：猟師の雪室から、掘り道を抜けて、北西の山の斜面の下の林へ歩いて出られる
                 hiddenRoomOpen(helper, tower, def, "猟師の覚え書き", def.world(new BlockPos(45, 17, 155)));
+            } else if (def.number() == 7) {
+                // 7階：滝守りの隠れ間から、氷の滝の割れ目を抜けて、凍った滝の前の氷の上へ歩いて出られる
+                hiddenRoomOpen(helper, tower, def, "滝守りの覚え書き", def.world(new BlockPos(594, 17, 432)));
             }
             for (jp.amemaru.lostconnection.enemy.AmemaruMob mob : spawned) {
                 startY.add(mob.getY());

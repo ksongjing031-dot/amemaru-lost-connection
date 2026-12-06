@@ -36,7 +36,8 @@ import java.util.List;
  *   <li>{@code light_mazes}：7階「氷の森林」の光の迷路（Phase 0-A 9章の7階「氷の鏡を動かして光を導く迷路」。11月25日）。光の泉
  *       {@code source} から {@code direction} へ伸びる光が、氷の鏡（右クリックで「／」と「＼」が入れ替わる）で折れ、受け石
  *       {@code target} に届くと、{@code door} の箱が開く（みんなで同じ。その日のうち）。封印の条件 {@code lights}：光の迷路を
- *       すべて解いた</li>
+ *       すべて解いた。11月30日：{@code optional} の迷路（近道）は、封印の条件に数えない。{@code summon} があると、解けたときに
+ *       敵が出る（鏡の近道の庭の写し身）</li>
  *   <li>{@code passphrase}：合言葉の扉（7階。同じ表の「最奥の合言葉の扉は、パーティ全員が同じ合言葉をチャットに打つと開く」）。
  *       {@code area} の中にいるパーティの全員が、{@code seconds} 秒のうちに同じ言葉をチャットに打つと、その人たちは封印を通れる
  *       （封印の条件 {@code passphrase}。人ごと）</li>
@@ -180,7 +181,22 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
 
     /** 光の迷路（7階）。 */
     public record LightMaze(String id, String name, BlockPos source, net.minecraft.core.Direction direction, BlockPos target,
-                            List<Mirror> mirrors, @Nullable Door door) {
+                            List<Mirror> mirrors, @Nullable Door door, boolean optional, @Nullable Summon summon) {
+    }
+
+    /** 解けたときに出る敵（11月30日。7階の鏡の近道の庭の写し身【提案】）。{@code text} は知らせのことば。 */
+    public record Summon(net.minecraft.resources.ResourceLocation enemy, int count, List<BlockPos> spots, String text) {
+    }
+
+    /** 封印の条件に数える光の迷路（{@code optional} でないもの）。 */
+    public List<LightMaze> requiredMazes() {
+        List<LightMaze> list = new ArrayList<>();
+        for (LightMaze maze : lightMazes) {
+            if (!maze.optional()) {
+                list.add(maze);
+            }
+        }
+        return list;
     }
 
     /** 合言葉の扉（7階）。{@code area}：扉の前の、合言葉を言う所。 */
@@ -682,9 +698,22 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
             if (mirrors.isEmpty() || mirrors.size() > 32) {
                 throw new DefinitionException("「light_mazes.mirrors」は1〜32にしてください");
             }
+            Summon summon = null;
+            JsonObject so = Json.optionalObject(m, "summon");
+            if (so != null) {
+                List<BlockPos> spots = new ArrayList<>();
+                for (JsonElement se : Json.array(so, "spots")) {
+                    spots.add(FloorDef.blockPos(se.getAsJsonArray(), "light_mazes.summon.spots"));
+                }
+                if (spots.isEmpty()) {
+                    throw new DefinitionException("「light_mazes.summon.spots」が空です");
+                }
+                summon = new Summon(Json.id(so, "enemy"), Json.optionalInt(so, "count", 1, 1, 8), List.copyOf(spots),
+                        Json.optionalString(so, "text", ""));
+            }
             mazes.add(new LightMaze(Json.string(m, "id"), Json.optionalString(m, "name", ""), FloorDef.blockPos(Json.array(m, "source"),
                     "light_mazes.source"), dir, FloorDef.blockPos(Json.array(m, "target"), "light_mazes.target"), List.copyOf(mirrors),
-                    door(Json.optionalObject(m, "door"), "light_mazes.door")));
+                    door(Json.optionalObject(m, "door"), "light_mazes.door"), Json.optionalBoolean(m, "optional", false), summon));
         }
         if (requires(seal, SEAL_LIGHTS) && mazes.isEmpty()) {
             throw new DefinitionException("「seal_requires」が lights なのに、「light_mazes」がありません");

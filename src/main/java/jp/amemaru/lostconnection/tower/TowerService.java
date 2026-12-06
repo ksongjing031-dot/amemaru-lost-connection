@@ -174,6 +174,42 @@ public final class TowerService {
         }
     }
 
+    /** 11月30日：ボスの部屋のプリズム（boss_marks.prisms）を右クリックしたとき、向きを変える（しゃがむと逆回り。7階）。 */
+    @SubscribeEvent
+    public static void onRightClickPrism(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND
+                || !player.level().dimension().equals(FloorDefs.TOWER)) {
+            return;
+        }
+        FloorDef def = FloorDefs.floorAt(player.level(), player.position());
+        if (def == null || def.features().bossMarks("prisms").isEmpty()) {
+            return;
+        }
+        FloorRuntime runtime = runtime(def.number());
+        BossRoom room = runtime == null ? null : runtime.bossRoom();
+        if (room == null || !(room.boss() instanceof jp.amemaru.lostconnection.enemy.boss.Reflecta boss)) {
+            return;
+        }
+        List<BlockPos> prisms = boss.prisms();
+        for (int i = 0; i < prisms.size(); i++) {
+            BlockPos p = prisms.get(i);
+            if (event.getPos().equals(p) || event.getPos().equals(p.below())) {
+                if (!room.fighting()) {
+                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.amemaru.reflecta.prism_idle")
+                            .withStyle(net.minecraft.ChatFormatting.GRAY), true);
+                } else if (boss.turnPrism(i, player.isShiftKeyDown())) {
+                    player.level().playSound(null, p, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE,
+                            net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.2F);
+                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.amemaru.reflecta.prism_turned",
+                            Math.round(boss.prismYaw(i))).withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE), true);
+                }
+                event.setCanceled(true);
+                event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+                return;
+            }
+        }
+    }
+
     /** 石板を右クリックしたとき（何度でも読める）。 */
     @SubscribeEvent
     public static void onRightClickBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {

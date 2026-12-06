@@ -103,7 +103,12 @@ public final class IceForestGameTests {
         FloorFeatures fx = def.features();
         check(helper, fx.requires(FloorFeatures.SEAL_LIGHTS) && fx.requires(FloorFeatures.SEAL_GUARDIANS)
                 && fx.requires(FloorFeatures.SEAL_PASSPHRASE), "7階の封印の条件が「光の迷路＋名のある魔物＋合言葉」ではありません");
-        check(helper, fx.lightMazes().size() == 3, "光の迷路が3つではありません：" + fx.lightMazes().size());
+        // 11月30日：封印の条件に数える迷路が3つ（入口・西・東）と、数えない近道の庭が1つ（解くと崖2の真ん中の門が開き、写し身が出る）
+        check(helper, fx.requiredMazes().size() == 3, "封印の条件に数える光の迷路が3つではありません：" + fx.requiredMazes().size());
+        check(helper, fx.lightMazes().size() == 4, "光の迷路が4つ（近道の庭を入れて）ではありません：" + fx.lightMazes().size());
+        FloorFeatures.LightMaze shortcut = fx.lightMaze("shortcut");
+        check(helper, shortcut != null && shortcut.optional() && shortcut.summon() != null
+                && AmemaruMod.id("mimic").equals(shortcut.summon().enemy()), "鏡の近道の庭が、写し身の出る数えない迷路になっていません");
         for (FloorFeatures.LightMaze maze : fx.lightMazes()) {
             check(helper, maze.mirrors().size() >= 3, maze.name() + "の鏡が少なすぎます：" + maze.mirrors().size());
             check(helper, maze.door() != null, maze.name() + "に、光で開く門がありません");
