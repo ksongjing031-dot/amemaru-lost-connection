@@ -131,8 +131,12 @@ public final class ParlorSim {
         return !res.bonusStarted().isEmpty();
     }
 
-    /** 目押し：その図柄が中段に止まる押し所（図柄の2コマ手前）のうち、本当に中段に止まる所を選ぶ（遊ぶ人は、どの7をねらうかを覚える）。 */
-    static int aimPress(SlotSpec spec, SlotEngine.State st, int reel, char want, SplittableRandom rnd) {
+    /**
+     * 目押し：その図柄の2コマ手前を押す所のうち、図柄が、もう止まったリールの図柄と同じ有効ラインにかかって枠の中に止まる所を選ぶ
+     * （遊ぶ人は、どの7をねらうかを覚える）。12月6日：有効ラインが5本（中段・上段・下段・斜め2本）になったので、中段だけでなく枠の中。
+     */
+    static int aimPress(SlotSpec spec, SlotEngine.State st, int reel, String pattern, SplittableRandom rnd) {
+        char want = pattern.charAt(reel);
         String strip = spec.reel(reel);
         java.util.List<Integer> good = new java.util.ArrayList<>();
         for (int i = 0; i < strip.length(); i++) {
@@ -151,7 +155,9 @@ public final class ParlorSim {
             g.stops = st.game.stops;
             copy.game = g;
             int at = SlotEngine.stop(spec, copy, reel, press);
-            if (ReelControl.symbolAt(spec, reel, at, 1) == want) {
+            int[] pos = st.game.pos.clone();
+            pos[reel] = at;
+            if (onLine(spec, pos, pattern)) {
                 good.add(press);
             }
         }
@@ -159,6 +165,20 @@ public final class ParlorSim {
             return rnd.nextInt(strip.length());
         }
         return good.get(rnd.nextInt(good.size()));
+    }
+
+    /** 止まったリールの図柄が、どれかの有効ラインで、その形（の止まった所の分）になっているか。 */
+    static boolean onLine(SlotSpec spec, int[] pos, String pattern) {
+        for (int[] line : spec.lines()) {
+            boolean ok = true;
+            for (int r = 0; r < 3 && ok; r++) {
+                ok = pos[r] < 0 || ReelControl.symbolAt(spec, r, pos[r], line[r]) == pattern.charAt(r);
+            }
+            if (ok) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // ================================================================ スロット：機械割
@@ -256,7 +276,7 @@ public final class ParlorSim {
             }
         }
         for (int r = 0; r < 3; r++) {
-            int press = bonus == null ? rnd.nextInt(spec.reelLength()) : aimPress(spec, st, r, bonus.pattern().charAt(r), rnd);
+            int press = bonus == null ? rnd.nextInt(spec.reelLength()) : aimPress(spec, st, r, bonus.pattern(), rnd);
             SlotEngine.stop(spec, st, r, press);
         }
     }

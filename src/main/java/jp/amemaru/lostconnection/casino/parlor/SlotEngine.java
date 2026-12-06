@@ -250,29 +250,33 @@ public final class SlotEngine {
 
     // ================================================================ 止めボタン
 
-    /** そのゲームでねらう組（なければ −1）と、そろってよい組のビット（{goal, allowed}）。 */
+    /**
+     * そのゲームでねらう組（なければ −1）と、そろってよい組のビットと、押し順ベルの正解の押し順（ORDERS の番号。ここまでの押し順が
+     * 正解のときだけ。ほかは −1）（{goal, allowed, order}）。
+     */
     static int[] goal(SlotSpec spec, State st, Game g) {
         SlotSpec.Role role = spec.role(g.role);
         if (role != null) {
+            int group = spec.groupOf(role);
             if (role.kind() == SlotSpec.RoleKind.ORDER) {
                 // 押し順ベル：ここまでの押し順が正解と同じなら、そろえる
                 for (int i = 0; i < g.stops; i++) {
-                    if (g.stopOrder[i] != ORDERS[g.order][i]) {
-                        return new int[]{-1, 0};
+                    if (g.order < 0 || g.stopOrder[i] != ORDERS[g.order][i]) {
+                        return new int[]{-1, 0, -1};
                     }
                 }
+                return new int[]{group, 1 << group, g.order};
             }
-            int group = spec.groupOf(role);
-            return new int[]{group, 1 << group};
+            return new int[]{group, 1 << group, -1};
         }
         if (!st.carried.isEmpty() && st.bonus.isEmpty()) {
             SlotSpec.Role bonusRole = bonusRole(spec, st.carried);
             if (bonusRole != null) {
                 int group = spec.groupOf(bonusRole);
-                return new int[]{group, 1 << group};
+                return new int[]{group, 1 << group, -1};
             }
         }
-        return new int[]{-1, 0};
+        return new int[]{-1, 0, -1};
     }
 
     static SlotSpec.Role bonusRole(SlotSpec spec, String bonus) {
@@ -298,7 +302,7 @@ public final class SlotEngine {
         int[] aim = goal(spec, st, g);
         g.pressed[reel] = ReelControl.mod(press, spec.reelLength());
         int[] pos = g.pos.clone();
-        int at = ReelControl.stop(spec, pos, reel, press, aim[0], aim[1]);
+        int at = ReelControl.stop(spec, pos, reel, press, aim[0], aim[1], aim[2] >= 0 ? ORDERS[aim[2]] : null);
         g.pos[reel] = at;
         return at;
     }

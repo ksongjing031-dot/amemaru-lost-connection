@@ -45,8 +45,9 @@ SYMBOLS_AT = [
     {"id": "S", "name": "スイカ", "color": "#40B050"},
     {"id": "X", "name": "星", "color": "#F4F0E0"},
 ]
-# 有効ラインは中段の1本（中段1ライン。チェリーだけは左のリールの上段・中段・下段のどこでも）
-LINE1 = [[1, 1, 1]]
+# 有効ライン（リールごとの段。0 上・1 中・2 下）。はじめは中段の1本。12月5日のご要望で斜め2本（左上から右下・左下から右上）、
+# 12月6日のご要望で上段と下段を足して5本（チェリーは前と同じく、左のリールの決まった段に出れば揃い）
+LINES = [[1, 1, 1], [0, 0, 0], [2, 2, 2], [0, 1, 2], [2, 1, 0]]
 
 # リールの並び（上から下へ21コマ）
 REELS_A = [
@@ -54,8 +55,10 @@ REELS_A = [
     "R7GLRGCBRGKGR7GLRKGBG",
     "7GKRLGBRCG7RGLGRBGKRG",
 ]
+# AT の左のリールは、12月6日に、星（X）と最後のベル（L）を入れかえた（5本のラインで、右や中から押して左を最後に止めても、
+# 共通ベルと押し順ベル（正解の押し順）が必ず揃い、引いていない役はどの押し方でも揃わないように。tools/balance/ParlorSim.java で確かめた）
 REELS_AT = [
-    "RLBRLLCRRLRRSSLLRXC7L",
+    "RLBRLLCRRLRRSSLLRLC7X",
     "7LRSLRBLRSLRXLRSLRCLR",
     "7RLSRLBRLSRLXRLSRLBRL",
 ]
@@ -63,7 +66,7 @@ REELS_AT = [
 S_KNOT = {
     "kind": "slot", "type": "a", "name": "ノットランプ", "spec": "Aタイプ（告知ランプ）",
     "bet": 3, "wait_ms": 3200, "rpm": 60,
-    "symbols": SYMBOLS_A, "reels": REELS_A, "lines": LINE1,
+    "symbols": SYMBOLS_A, "reels": REELS_A, "lines": LINES,
     "roles": [
         {"id": "big", "type": "bonus", "pattern": "777", "bonus": "big", "p": [273.1, 270.8, 268.6, 259.0, 252.1, 245.5]},
         {"id": "reg", "type": "bonus", "pattern": "77B", "bonus": "reg", "p": [431.2, 399.6, 358.1, 331.0, 301.2, 268.6]},
@@ -96,7 +99,7 @@ AT_ROLES = [
 S_STAR = {
     "kind": "slot", "type": "at", "name": "星詠みの塔", "spec": "AT（押し順ナビ・CZ・上乗せ・天井）",
     "bet": 3, "wait_ms": 3200, "rpm": 60,
-    "symbols": SYMBOLS_AT, "reels": REELS_AT, "lines": LINE1,
+    "symbols": SYMBOLS_AT, "reels": REELS_AT, "lines": LINES,
     "roles": AT_ROLES,
     "at": {
         "ceiling": 800, "initial": 50, "cz_games": 10,
@@ -115,7 +118,7 @@ S_STAR = {
 S_MOON = {
     "kind": "slot", "type": "at", "name": "月影の大鐘", "spec": "AT（荒い・天井600）",
     "bet": 3, "wait_ms": 3200, "rpm": 60,
-    "symbols": SYMBOLS_AT, "reels": REELS_AT, "lines": LINE1,
+    "symbols": SYMBOLS_AT, "reels": REELS_AT, "lines": LINES,
     "roles": AT_ROLES,
     "at": {
         "ceiling": 600, "initial": 30, "cz_games": 8,
