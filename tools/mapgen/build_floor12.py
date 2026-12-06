@@ -677,6 +677,11 @@ def arena(f):
                 f.reserved[x, z] = True
         f.put(vx, top + 1, vz, block("amemaru:coolant_valve", facing="north"))
         valves.append([vx, top + 1, vz])
+        # 12月5日：台は高さ2で、上がれず弁に触れなかった。北の側に、1段の踏み台（幅3）を足す（東と西の側は、
+        # ふちを回る運搬帯がすぐそばを通るので、ふさがない）
+        for x in range(vx - 1, vx + 2):
+            f.put(x, AF + 1, vz - 3, block("polished_blackstone"))
+            f.reserved[x, vz - 3] = True
     furnaces = []
     for (fx, fz) in ((384, 46), (432, 46)):
         for dx in range(-3, 4):

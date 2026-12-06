@@ -564,6 +564,11 @@ def house(f, hid, x0, z0, w, d, door, kind, stories):
                         f.put(x, y, z, None)
     # 煙突（暖かい家だけ煙が出る）
     cxh, czh = (x0 + 1, (z0 + z1) // 2) if along_x else ((x0 + x1) // 2, z0 + 1)
+    # 12月5日：西や北に戸口のある家では、煙突が戸口のすぐ内がわに立ち、戸をふさいでいた（パン屋のかまどに入れなかった）。
+    # 戸口の内がわのマスやそのとなりに当たるときは、反対の壁ぎわへ移す
+    inside = (dx - ox, dz - oz)
+    if abs(cxh - inside[0]) + abs(czh - inside[1]) <= 1:
+        cxh, czh = (x1 - 1, (z0 + z1) // 2) if along_x else ((x0 + x1) // 2, z1 - 1)
     ridge_y = top + 1 + last_k
     for y in range(y0 + 1, ridge_y + 3):
         f.put(cxh, y, czh, block("bricks" if warm else "cobblestone"))
