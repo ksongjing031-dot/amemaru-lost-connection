@@ -5,7 +5,7 @@
   "column": 3,
   "type": "active",
   "name": "魔力集中",
-  "description": "息を整え、魔力をひとところに集める。しばらく自分の与えるダメージが上がる。",
+  "description": "息を整え、魔力をひとところに集める。しばらく自分の与えるダメージが上がり、詠唱が短くなる。",
   "max_rank": 5,
   "rank_costs": [
     1,
@@ -37,6 +37,13 @@
       "duration_per_rank": 0.5,
       "value": 15,
       "value_per_rank": 2.0
+    },
+    {
+      "type": "buff",
+      "buff": "quick_chant",
+      "duration": 10,
+      "duration_per_rank": 0.5,
+      "value": 20
     }
   ],
   "animation": "wizard_light_veil",

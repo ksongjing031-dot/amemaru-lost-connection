@@ -62,6 +62,11 @@ public final class EnemyCombat {
                 mob.noteCombat();
                 // 11月25日：当たったときの、敵ごとの追加の効き目（6階の霜の敵の凍えなど）
                 mob.onStruck(player, coefficient);
+                // 11月30日（魔法の詠唱の設計 B-4）：ボスの強い一撃（強攻撃・吹き飛ばし・打ち上げ）は、途切れる詠唱を途切れさせる
+                if (mob instanceof jp.amemaru.lostconnection.enemy.boss.AmemaruBoss
+                        && coefficient + 1.0E-6 >= jp.amemaru.lostconnection.job.SkillService.STRONG_HIT_POWER) {
+                    jp.amemaru.lostconnection.job.SkillService.onStrongHit(player);
+                }
             }
             return hit;
         } finally {

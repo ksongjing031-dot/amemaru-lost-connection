@@ -83,7 +83,15 @@ public final class AttackLockService {
         if (!applies(lock, skill)) {
             return;
         }
-        apply(player, charge ? lock.chargeLevel() : lock.chantLevel(), ticks + CAST_SLACK);
+        apply(player, chantLevel(lock, skill, charge), ticks + CAST_SLACK);
+    }
+
+    /** 詠唱・溜めの間の足の遅さの段階。11月30日：スキルの定義の {@code cast_lock}（短い詠唱は歩ける）があれば、それを使う。 */
+    public static int chantLevel(JobDef.AttackLock lock, SkillDef skill, boolean charge) {
+        if (charge) {
+            return lock.chargeLevel();
+        }
+        return skill.castLock() >= 0 ? skill.castLock() : lock.chantLevel();
     }
 
     /**
@@ -93,7 +101,7 @@ public final class AttackLockService {
     public static void endCast(ServerPlayer player, @Nullable ResourceLocation skillId, boolean charge) {
         SkillDef skill = skillId == null ? null : SkillRegistry.get().skill(skillId);
         JobDef.AttackLock lock = skill == null ? null : rule(skill);
-        if (lock == null || !applies(lock, skill) || (charge ? lock.chargeLevel() : lock.chantLevel()) <= 0) {
+        if (lock == null || !applies(lock, skill) || chantLevel(lock, skill, charge) <= 0) {
             return;
         }
         player.removeEffect(ModEffects.ATTACK_LOCK.get());

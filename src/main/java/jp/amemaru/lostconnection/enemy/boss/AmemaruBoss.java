@@ -382,6 +382,16 @@ public abstract class AmemaruBoss extends AmemaruMob {
         return entityData.get(DATA_STATUS_SECONDS);
     }
 
+    /**
+     * 11月30日：ボスの攻めどき（崩れ・構えを崩された・膝をついた＝様子が {@code open} で始まる。8階の湖主の {@code dazed}）は、隙。
+     * 長い詠唱の魔法が大きく当たる。
+     */
+    @Override
+    public boolean inOpening() {
+        String now = status();
+        return now.startsWith("open") || now.equals("dazed");
+    }
+
     protected void setStatus(String key, int seconds) {
         if (!key.equals(entityData.get(DATA_STATUS))) {
             entityData.set(DATA_STATUS, key);

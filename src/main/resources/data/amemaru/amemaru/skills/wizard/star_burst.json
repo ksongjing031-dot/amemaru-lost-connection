@@ -35,11 +35,14 @@
     {
       "type": "detonate",
       "stat": "magic",
-      "base": 0.8,
-      "per_stack": 0.6,
+      "base": 0.9,
+      "per_stack": 0.68,
       "per_stack_per_rank": 0.075
     }
   ],
   "animation": "wizard_star_burst",
-  "sound": "amemaru:skill.wizard.star_burst"
+  "sound": "amemaru:skill.wizard.star_burst",
+  "cast": 0.5,
+  "cast_lock": 0,
+  "cast_animation": "wizard_chant_short"
 }

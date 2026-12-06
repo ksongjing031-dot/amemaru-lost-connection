@@ -41,10 +41,13 @@
     {
       "type": "damage",
       "stat": "magic",
-      "coefficient": 1.5,
+      "coefficient": 1.7,
       "coefficient_per_rank": 0.1
     }
   ],
   "animation": "wizard_chain_lightning",
-  "sound": "amemaru:skill.wizard.chain_lightning"
+  "sound": "amemaru:skill.wizard.chain_lightning",
+  "cast": 0.6,
+  "cast_lock": 0,
+  "cast_animation": "wizard_chant_short"
 }

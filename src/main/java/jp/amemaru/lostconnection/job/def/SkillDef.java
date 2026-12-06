@@ -88,6 +88,12 @@ public final class SkillDef {
     private final Ranked cooldown;
     private final Ranked cast;
     private final double castSupportMultiplier;
+    /** 11月30日（魔法の詠唱の設計 B-4）：ボスの強い一撃で途切れる詠唱か（長い詠唱と奥義。ウィザードだけ）。 */
+    private final boolean interruptible;
+    /** 11月30日：詠唱の間の足の遅さの段階（0〜3。負なら職業の決まり {@code chant_level}）。短い詠唱は歩ける（2）。 */
+    private final int castLock;
+    /** 11月30日：隙（崩れ・凍結・よろめき）の敵に当たったときのダメージの倍率（1なら変わらない）。 */
+    private final double openingMultiplier;
     private final LinkType link;
     private final DeliveryDef delivery;
     private final List<EffectDef> effects;
@@ -137,6 +143,9 @@ public final class SkillDef {
         this.cooldown = b.cooldown;
         this.cast = b.cast;
         this.castSupportMultiplier = b.castSupportMultiplier;
+        this.interruptible = b.interruptible;
+        this.castLock = b.castLock;
+        this.openingMultiplier = b.openingMultiplier;
         this.link = b.link;
         this.delivery = b.delivery;
         this.effects = b.effects;
@@ -193,6 +202,12 @@ public final class SkillDef {
             b.cast = Ranked.readOptional(json, "cast", 0.0, 0.0, 30.0);
             b.cast.checkRange("cast", b.maxRank, 0.0, 30.0);
             b.castSupportMultiplier = Json.optionalDouble(json, "cast_support_multiplier", 1.0, 0.05, 1.0);
+            b.interruptible = Json.optionalBoolean(json, "interruptible", false);
+            b.castLock = Json.optionalInt(json, "cast_lock", -1, -1, 3);
+            b.openingMultiplier = Json.optionalDouble(json, "opening_multiplier", 1.0, 1.0, 5.0);
+            if (b.interruptible && b.cast.at(1) <= 0) {
+                throw new DefinitionException("途切れる詠唱（interruptible）は、詠唱（cast）のあるスキルにだけ書けます");
+            }
             b.link = LinkType.byId(Json.optionalString(json, "link", "none"));
             b.delivery = DeliveryDef.parse(Json.object(json, "delivery"), b.maxRank);
             b.effects = EffectDef.parseList(Json.optionalArray(json, "effects"), b.maxRank, false);
@@ -231,6 +246,9 @@ public final class SkillDef {
             b.cooldown = Ranked.ZERO;
             b.cast = Ranked.ZERO;
             b.castSupportMultiplier = 1.0;
+            b.interruptible = false;
+            b.castLock = -1;
+            b.openingMultiplier = 1.0;
             b.link = LinkType.NONE;
             b.delivery = DeliveryDef.NONE;
             b.effects = List.of();
@@ -408,6 +426,39 @@ public final class SkillDef {
         return castSupportMultiplier;
     }
 
+    /** 11月30日：長い詠唱とみなす詠唱の秒（これより長い詠唱が「長詠唱」。短いものは「短詠唱」）。 */
+    public static final double LONG_CAST_SECONDS = 1.5;
+
+    /** 11月30日：詠唱の種類（魔法の詠唱の設計 B-4）。 */
+    public enum CastKind { NONE, SHORT, LONG, ULTIMATE }
+
+    /** 詠唱の種類（詠唱がない・短詠唱・長詠唱・奥義）。溜めのスキルは NONE。 */
+    public CastKind castKind(int rank) {
+        double seconds = cast(rank);
+        if (seconds <= 0) {
+            return CastKind.NONE;
+        }
+        if (ultimate) {
+            return CastKind.ULTIMATE;
+        }
+        return seconds + 1.0E-6 >= LONG_CAST_SECONDS ? CastKind.LONG : CastKind.SHORT;
+    }
+
+    /** ボスの強い一撃で途切れる詠唱か。 */
+    public boolean interruptible() {
+        return interruptible;
+    }
+
+    /** 詠唱の間の足の遅さの段階（負なら職業の決まり）。 */
+    public int castLock() {
+        return castLock;
+    }
+
+    /** 隙の敵に当たったときのダメージの倍率。 */
+    public double openingMultiplier() {
+        return openingMultiplier;
+    }
+
     public LinkType link() {
         return link;
     }
@@ -556,6 +607,9 @@ public final class SkillDef {
         Ranked cooldown;
         Ranked cast;
         double castSupportMultiplier;
+        boolean interruptible;
+        int castLock;
+        double openingMultiplier;
         LinkType link;
         DeliveryDef delivery;
         List<EffectDef> effects;

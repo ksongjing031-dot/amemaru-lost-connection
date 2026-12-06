@@ -325,7 +325,8 @@ SKILLS = []
 
 def active(job, sid, school, row, col, name, desc, *, mp, cd, delivery, effects, cdpr=0, link="none", gauge_cost=0, cast=0,
            charge=None, full=None, tags=(), combo=None, anim=None, cast_anim=None, charge_anim=None, sound=None, cast_sound=None,
-           impact_sound=None, requires=None, mppr=0, castpr=0, support_cast=None):
+           impact_sound=None, requires=None, mppr=0, castpr=0, support_cast=None, interruptible=False, cast_lock=None,
+           opening=None):
     skill = {
         "id": f"{job}/{sid}",
         "job": job,
@@ -350,6 +351,13 @@ def active(job, sid, school, row, col, name, desc, *, mp, cd, delivery, effects,
         skill.update(ranked("cast", (cast, castpr) if castpr else cast))
         if support_cast:
             skill["cast_support_multiplier"] = support_cast
+        # 11月30日（魔法の詠唱の設計 B-4）：長い詠唱は強い一撃で途切れる・短い詠唱は歩ける
+        if interruptible:
+            skill["interruptible"] = True
+        if cast_lock is not None:
+            skill["cast_lock"] = cast_lock
+    if opening:
+        skill["opening_multiplier"] = opening
     if link != "none":
         skill["link"] = link
     if charge:

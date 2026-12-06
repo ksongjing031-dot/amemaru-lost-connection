@@ -26,6 +26,10 @@
   },
   "cooldown": 13,
   "cooldown_per_rank": -0.25,
+  "cast": 1.5,
+  "cast_support_multiplier": 0.75,
+  "interruptible": true,
+  "opening_multiplier": 1.5,
   "delivery": {
     "type": "line",
     "range": 20,
@@ -35,11 +39,17 @@
     {
       "type": "damage",
       "stat": "magic",
-      "coefficient": 2.0,
+      "coefficient": 2.8,
       "coefficient_per_rank": 0.15,
       "pierce": 30
+    },
+    {
+      "type": "status",
+      "effect": "amemaru:stagger",
+      "duration": 1.0
     }
   ],
   "animation": "wizard_thunderbolt",
+  "cast_animation": "wizard_chant_long",
   "sound": "amemaru:skill.wizard.light_lance"
 }

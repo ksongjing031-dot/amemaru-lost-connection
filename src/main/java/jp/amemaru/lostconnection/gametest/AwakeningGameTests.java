@@ -133,11 +133,16 @@ public final class AwakeningGameTests {
 
         FakePlayer wizard = fake(helper, "echo_wizard");
         PlayerData wizardData = setup(wizard, "wizard", 30);
+        // 11月30日（魔法の詠唱の設計 B-4）：もう一度響くのは、長い詠唱（1.5秒から）と溜めだけ（ダメージの40%）。短い詠唱の彗星は響かない
+        SkillDef meteor = skill("wizard/meteor_shower");
         SkillDef comet = skill("wizard/comet");
         SkillDef bolt = skill("wizard/lamp_bolt");
-        SkillContext cast = new SkillContext(wizard, wizardData.getStats(), comet, 0, 1);
-        SkillService.armEcho(cast, wizardData, comet, 1, false, 0.0);
-        check(helper, Math.abs(cast.awakenEcho - 50.0) < EPSILON, "大魔導で、詠唱のある彗星に二重詠唱（50%）がつきません：" + cast.awakenEcho);
+        SkillContext cast = new SkillContext(wizard, wizardData.getStats(), meteor, 0, 1);
+        SkillService.armEcho(cast, wizardData, meteor, 1, false, 0.0);
+        check(helper, Math.abs(cast.awakenEcho - 40.0) < EPSILON, "大魔導で、長い詠唱の流星群に二重詠唱（40%）がつきません：" + cast.awakenEcho);
+        SkillContext shortCast = new SkillContext(wizard, wizardData.getStats(), comet, 0, 1);
+        SkillService.armEcho(shortCast, wizardData, comet, 1, false, 0.0);
+        check(helper, shortCast.awakenEcho == 0.0, "短い詠唱の彗星に、二重詠唱がつきました");
         SkillContext instant = new SkillContext(wizard, wizardData.getStats(), bolt, 0, 1);
         SkillService.armEcho(instant, wizardData, bolt, 1, false, 0.0);
         check(helper, instant.awakenEcho == 0.0, "詠唱のない灯火弾に、二重詠唱がつきました");

@@ -16,6 +16,9 @@
 - 近接職の通常の攻撃は、武器の速さで、いつも全力（籠手 2.6回/秒・短剣 2.4・剣 1.6・大剣 1.0）。弓は通常の射撃（1.3回/秒）
 - ローグの背後からは半分の割合で当たることにする。会心は確率×会心ダメージの平均
 - 覚醒（job の awakenings）は、そのレベルで効くものを入れる
+- 11月30日（ウィザードの魔法の詠唱）：隙の敵に大きく当たる魔法（opening_multiplier）は、的が隙（崩れ・凍結・よろめき）に
+  いる割合を OPENING_SHARE とみて平均する。強い一撃で途切れる魔法（interruptible）は、INTERRUPT_SHARE の割合で途切れて
+  当たらないとみる
 """
 import glob
 import json
@@ -32,6 +35,8 @@ MELEE_BASIC = {"knight", "rogue", "monk"}
 TIERS = [(1, "apprentice"), (10, "ancient_stone"), (24, "frost_silver")]
 SECONDS = 120.0
 TICK = 0.05
+OPENING_SHARE = 0.25
+INTERRUPT_SHARE = 0.1
 
 
 def load(path):
@@ -140,6 +145,10 @@ def skill_damage(s, st, defense, job):
     charge = s.get("charge")
     if charge:
         total *= charge.get("max_multiplier", 1.0)
+    # 11月30日：隙の敵に大きく（的が隙にいる割合で平均）・強い一撃で途切れる（その割合は当たらない）
+    total *= 1 + (s.get("opening_multiplier", 1.0) - 1) * OPENING_SHARE
+    if s.get("interruptible"):
+        total *= 1 - INTERRUPT_SHARE
     return total
 
 
@@ -233,6 +242,9 @@ def simulate(job, level, defense):
                 extra = 0.0
                 if s.get("cast") or s.get("charge"):
                     extra = max(extra, awake_echo(jd, level, "cast"))
+                # 11月30日：長い詠唱（1.5秒から）か溜め（ウィザードの大魔導）
+                if (s.get("cast") or 0) >= 1.5 - 1e-6 or s.get("charge"):
+                    extra = max(extra, awake_echo(jd, level, "long_cast"))
                 if s.get("charge"):
                     extra = max(extra, awake_echo(jd, level, "charge_full"))
                 if s.get("cost", {}).get("gauge", 0) > 0:
