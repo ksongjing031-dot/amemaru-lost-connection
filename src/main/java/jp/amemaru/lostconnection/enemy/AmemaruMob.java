@@ -847,6 +847,15 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
             if (isReturning()) {
                 tickReturn();
             }
+            // 12月5日：レアモンスターは、金色にきらめく（ふちの光は湧いたときに付ける）
+            if (tickCount % 6 == 0 && EnemyDefs.isRare(def())) {
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.WAX_ON, getX(), getY() + getBbHeight() * 0.6, getZ(), 2,
+                        getBbWidth() * 0.5, getBbHeight() * 0.4, getBbWidth() * 0.5, 0.0);
+                if (tickCount % 24 == 0) {
+                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, getX(), getY() + getBbHeight() + 0.2, getZ(), 1,
+                            0.2, 0.1, 0.2, 0.01);
+                }
+            }
         }
     }
 

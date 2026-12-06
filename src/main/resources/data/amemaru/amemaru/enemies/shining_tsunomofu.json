@@ -1,0 +1,33 @@
+{
+  "_comment": "レアモンスター（12月5日のご要望「何個かの層にレアモンスターを追加する。ドロップなしで、倒した時の経験値を高くする」）。見た目はツノモフ（model）。1階でツノモフが湧くとき、2%（behavior.rare_chance）で代わりに出る（tower/FloorSpawner.java）。ふちが光り、金色にきらめく。湧いたら近くの人に知らせる。ドロップなし（ふつう・レア・階の中だけのドロップも出さない。loot/DropService.java）。経験値はもとの敵の20倍、HPと防御は1.5倍、足は1.15倍。数値は【補完】",
+  "name": "きらめくツノモフ",
+  "model": "amemaru:tsunomofu",
+  "floor": 1,
+  "level": 3,
+  "description": "毛の先まで金色にきらめくツノモフ。めったに姿を見せず、群れの中にまぎれていても、ひと目でそれと分かる。倒しても何も落とさないが、身にまとった光は、倒した者の糧になる。",
+  "stats": {
+    "hp": 375,
+    "attack": 26,
+    "defense": 6,
+    "move_speed": 0.265,
+    "follow_range": 16,
+    "aggro_range": 0
+  },
+  "exp": 160,
+  "skills": {
+    "headbutt": {
+      "power": 1.0,
+      "windup": 0.5,
+      "cooldown": 1.6,
+      "range": 2.0,
+      "angle": 100
+    }
+  },
+  "behavior": {
+    "herd_radius": 12,
+    "rare_chance": 0.02
+  },
+  "drops": {
+    "rare": []
+  }
+}

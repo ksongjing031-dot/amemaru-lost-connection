@@ -205,7 +205,8 @@ public final class EquipmentGameTests {
         // ボス「同期体の集合コーラス」と、応援の隔離兵器・レンズを抱えた警報ドローン・コーラスの分かれた体（どれも図鑑には載せない）で134
         // 12月1日（15階）：雑魚3種（断絶の刃・無垢の歩哨・観測装置の暴走体）と名のある魔物2体（白鋏の処刑人形・主観測機）、ボス
         // 「断絶の執行者」と、孤立の檻・星図を抱えた観測装置（どちらも図鑑には載せない）で142
-        check(helper, EnemyDefs.all().size() == 142, "敵の定義が142ではありません：" + EnemyDefs.all().keySet());
+        // 12月5日：レアモンスター6体（きらめくツノモフ・澱みスライム・霜狼・霜の猟犬・溶鉄スライム・欠落の塊。図鑑に載せる）で148
+        check(helper, EnemyDefs.all().size() == 148, "敵の定義が148ではありません：" + EnemyDefs.all().keySet());
         EnemyDef alpha = EnemyDefs.get(AmemaruMod.id("tsunomofu_alpha"));
         check(helper, alpha != null && AmemaruMod.id("tsunomofu").equals(alpha.entity()) && alpha.behavior().getOrDefault("scale", 1.0) > 1.0,
                 "群れの長が、ツノモフの見た目を借りる大きな個体になっていません");
@@ -1280,6 +1281,59 @@ public final class EquipmentGameTests {
             for (LootItemEntity drop : helper.getLevel().getEntitiesOfClass(LootItemEntity.class, area)) {
                 drop.discard();
             }
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 12月5日のご要望「何個かの層にレアモンスター（ドロップなし・倒した時の経験値を高く）」：6つの階の「きらめく」個体。見た目はもとの敵、
+     * ドロップなし、経験値はもとの敵の20倍、分かれない。その階でもとの敵が湧くとき、2%で入れかわる（数えて確かめる）。倒すと
+     * 経験値が入り、ドロップは1つも出ない。
+     */
+    @GameTest(template = EMPTY)
+    public static void rareEnemiesGiveExpWithoutDrops(GameTestHelper helper) {
+        String[][] pairs = {{"tsunomofu", "shining_tsunomofu"}, {"yodomi_slime", "shining_yodomi_slime"}, {"frost_wolf", "shining_frost_wolf"},
+                {"frost_hound", "shining_frost_hound"}, {"molten_slime", "shining_molten_slime"}, {"lacuna_mass", "shining_lacuna_mass"}};
+        for (String[] pair : pairs) {
+            EnemyDef base = EnemyDefs.get(id(pair[0]));
+            EnemyDef rare = EnemyDefs.get(id(pair[1]));
+            check(helper, base != null && rare != null, pair[1] + "：レアモンスターの定義がありません");
+            check(helper, rare.entity().equals(id(pair[0])) && rare.floor() == base.floor(), pair[1] + "：見た目か階が、もとの敵と違います");
+            check(helper, rare.lootTable() == null && rare.rare().isEmpty(), pair[1] + "：ドロップがあります");
+            check(helper, rare.exp() >= base.exp() * 10, pair[1] + "：経験値が高くありません：" + rare.exp());
+            check(helper, rare.behavior("split", 0.0) == 0.0, pair[1] + "：倒すと分かれます");
+            check(helper, EnemyDefs.isRare(rare) && !EnemyDefs.isRare(base) && EnemyDefs.rareFor(id(pair[0]), base.floor()).contains(rare)
+                    && EnemyDefs.rareFor(id(pair[0]), base.floor() + 1).isEmpty(), pair[1] + "：その階のもとの敵の代わりに出ません");
+        }
+        net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(1205L);
+        int rolled = 0;
+        for (int i = 0; i < 10000; i++) {
+            if (jp.amemaru.lostconnection.tower.FloorSpawner.rollRare(id("tsunomofu"), 1, random) != null) {
+                rolled++;
+            }
+        }
+        check(helper, rolled >= 100 && rolled <= 320, "きらめくツノモフの出る割合が2%ほどではありません：" + rolled + "/10000");
+        check(helper, jp.amemaru.lostconnection.tower.FloorSpawner.rollRare(id("crystal_bee"), 1, random) == null, "レアのない敵にレアが出ました");
+
+        FakePlayer hunter = fake(helper, "rare_hunter");
+        PlayerData data = data(hunter);
+        hunter.getInventory().clearContent();
+        LevelService.setLevel(hunter, data, 1);
+        AmemaruMob mob = helper.spawnWithNoFreeWill(ModEntities.TSUNOMOFU.get(), new BlockPos(1, 1, 1));
+        mob.setVariant(id("shining_tsunomofu"));
+        AABB area = new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(16.0);
+        try {
+            check(helper, mob.def() != null && id("shining_tsunomofu").equals(mob.def().id()), "きらめくツノモフになりません");
+            mob.onDamagedBy(hunter, 40.0);
+            for (int i = 0; i < 5; i++) {
+                DropService.onEnemyDeath(mob, hunter.damageSources().playerAttack(hunter));
+            }
+            check(helper, data.getLevel() > 1, "きらめくツノモフを倒しても、経験値が入りません：Lv" + data.getLevel());
+            List<LootItemEntity> drops = helper.getLevel().getEntitiesOfClass(LootItemEntity.class, area,
+                    d -> hunter.getUUID().equals(d.owner()));
+            check(helper, drops.isEmpty(), "きらめくツノモフからドロップが出ました：" + drops.size());
+        } finally {
+            mob.discard();
         }
         helper.succeed();
     }
