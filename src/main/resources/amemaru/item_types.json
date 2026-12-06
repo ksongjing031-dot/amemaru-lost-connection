@@ -1530,6 +1530,42 @@
     {
       "id": "lullaby_charm",
       "slot": "charm"
+    },
+    {
+      "id": "scorch_steel_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "scorch_steel_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "magma_core_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "circuit_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "furnace_fire_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "gear_clasp",
+      "slot": "clasp",
+      "model": "geckolib"
+    },
+    {
+      "id": "foreman_pawl",
+      "slot": "charm"
+    },
+    {
+      "id": "flame_throat_charm",
+      "slot": "charm"
     }
   ],
   "materials": [

@@ -80,7 +80,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "amemaru:aurora_ice_battle_ring",
+          "name": "amemaru:scorch_steel_battle_ring",
           "weight": 3,
           "functions": [
             {
@@ -90,7 +90,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "amemaru:aurora_ice_wisdom_ring",
+          "name": "amemaru:scorch_steel_wisdom_ring",
           "weight": 3,
           "functions": [
             {
@@ -100,7 +100,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "amemaru:memory_vial_necklace",
+          "name": "amemaru:magma_core_necklace",
           "weight": 2,
           "functions": [
             {
@@ -110,7 +110,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "amemaru:frost_bloom_bracelet",
+          "name": "amemaru:circuit_bracelet",
           "weight": 2,
           "functions": [
             {
@@ -120,7 +120,17 @@
         },
         {
           "type": "minecraft:item",
-          "name": "amemaru:white_doll_charm",
+          "name": "amemaru:furnace_fire_charm",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "amemaru:roll_accessory"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:gear_clasp",
           "weight": 2,
           "functions": [
             {

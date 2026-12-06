@@ -147,6 +147,9 @@ FIXED = {
     "amemaru:glutton_stone": 4600,
     # 12月1日：11階のボスのレア「掘削の拳」（4%。1回14分 → 350分 × 33）【補完】
     "amemaru:drill_fist": 11600,
+    # 12月1日：11階の名のある魔物のレアのお守り（5%）【補完】
+    "amemaru:foreman_pawl": 4800,
+    "amemaru:flame_throat_charm": 5000,
 }
 # 表にない物：レアリティごとの基準額（×（1＋0.035×装備レベル）はゲームの中で計算する。11月24日にレベルの上限を上げたため 0.08 から）【補完】
 RARITY_BASE = {"common": 30, "uncommon": 100, "rare": 400, "epic": 1600, "legendary": 6000, "unique": 20000}

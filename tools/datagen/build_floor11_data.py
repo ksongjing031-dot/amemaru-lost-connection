@@ -89,6 +89,7 @@ ENEMIES["drill_golem_foreman"] = enemy(
     OrderedDict([("front_taken", 0.6), ("back_taken", 1.3), ("front_angle", 60), ("back_angle", 60), ("stuck_seconds", 3.0),
                  ("scale", 1.4)]),
     "drill_golem", [{"item": "amemaru:magma_core", "chance": 40.0}, {"item": "amemaru:drill_tip", "chance": 60.0},
+                    {"item": "amemaru:foreman_pawl", "chance": 5.0},
                     {"item": "amemaru:crystal_fruit_crimson", "chance": 6.0}], model="amemaru:drill_golem")
 ENEMIES["lava_lizard"] = enemy(
     "溶岩トカゲ（11階の雑魚。Phase 0-A 9章の11階。enemy/mine/LavaLizard.java）。かみつき（bite。前の扇。熱が少したまる）と溶岩の唾"
@@ -134,6 +135,7 @@ ENEMIES["fire_bat_elder"] = enemy(
     ]),
     OrderedDict([("keep_distance", 7), ("hover_height", 4.5), ("heat", 8.0), ("scale", 1.8)]),
     "fire_bat", [{"item": "amemaru:magma_core", "chance": 40.0}, {"item": "amemaru:ember_wing", "chance": 60.0},
+                 {"item": "amemaru:flame_throat_charm", "chance": 5.0},
                  {"item": "amemaru:crystal_fruit_amber", "chance": 6.0}], model="amemaru:fire_bat")
 ENEMIES["miner_echo"] = enemy(
     "坑夫の残響（11階の雑魚。Phase 0-A 9章の11階「坑夫の残響（手を止めずに掘る亡霊。近づくと『ここで、なにを掘ってたんだっけ』）」。"
@@ -235,9 +237,9 @@ def e(item, weight, lo=1, hi=1, roll=False):
     return x
 
 
-# 11階のアクセサリーは、次の組（11階のアクセサリー）で足す。それまでは10階の品が、選ぶ宝箱・奥の宝箱に入る
-F11_ACCESSORIES = ["amemaru:aurora_ice_battle_ring", "amemaru:aurora_ice_wisdom_ring", "amemaru:memory_vial_necklace",
-                   "amemaru:frost_bloom_bracelet", "amemaru:white_doll_charm"]
+# 11階のアクセサリー（12月1日。tools/datagen/build_floor_accessories.py。Phase 0-A 21章の第3章の一覧）。選ぶ宝箱・奥の宝箱に入る
+F11_ACCESSORIES = ["amemaru:scorch_steel_battle_ring", "amemaru:scorch_steel_wisdom_ring", "amemaru:magma_core_necklace",
+                   "amemaru:circuit_bracelet", "amemaru:furnace_fire_charm", "amemaru:gear_clasp"]
 
 
 def chest_table():

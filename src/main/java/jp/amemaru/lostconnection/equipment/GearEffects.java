@@ -146,6 +146,24 @@ public final class GearEffects {
     /** 防御を無視する割合の上限（%）。 */
     public static final double ARMOR_PIERCE_CAP = 60.0;
 
+    /** 12月1日：熱のたまり方を減らす割合（0〜0.8。11階の名のある魔物のレアのお守り「炎呑みの喉袋」）。 */
+    public static double heatResist(ServerPlayer player) {
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (data == null) {
+            return 0.0;
+        }
+        double sum = 0.0;
+        for (SpecialEffect effect : active(player, data)) {
+            if (effect.type() == SpecialEffect.Type.HEAT_RESIST) {
+                sum += effect.percent();
+            }
+        }
+        return Math.min(HEAT_RESIST_CAP, sum) / 100.0;
+    }
+
+    /** 熱のたまり方を減らす割合の上限（%）。 */
+    public static final double HEAT_RESIST_CAP = 80.0;
+
     /** 攻撃が当たった後（追加ダメージ・吸収）。 */
     public static void afterHit(ServerPlayer attacker, LivingEntity target, double dealt, boolean skill, DamageSource source) {
         if (procActive || dealt <= 0) {
