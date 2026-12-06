@@ -9,6 +9,9 @@
   4. 西の丘の台地には、巻き道を通らないと上がれない（巻き道をふさぐと、台地へ行けない）
   5. 光る苔の洞の中に、暗い所（空の光も灯りも届かない、湧ける床）がない
   6. 砂利・砂の下が空いていない（置いたときに落ちない）
+  7. 11月30日（道中）：道標のたき火・石板・二・古い祈り場（つるの向こう）・ツノモフの柵・狼の巣穴へ歩いて行ける。東の岩場の上へは
+     上がれない（石くれの切り通しと川べりの回り道で抜ける）。はぐれた子の出る所から柵の中へ、光を帯びた狼の出る所から巣穴へ
+     歩いて行ける（できごとの敵が迷わない）
 """
 import math
 import os
@@ -133,6 +136,13 @@ def main():
     targets += [("古代の宝箱 %d" % (i + 1), c) for i, c in enumerate(f.chests)]
     sx = min(c[0] for c in seal)
     targets.append(("広間の封印の前", (B.HALL[0], B.BOSS_FLOOR + 1, B.GATE_Z + 2)))
+    # 11月30日：道中
+    targets.append(("道標のたき火", (B.FIRE[0], B.BOSS_FLOOR + 1, B.FIRE[1])))
+    targets.append(("道標の石板・二", (B.TABLET2[0], B.BOSS_FLOOR + 1, B.TABLET2[1])))
+    targets.append(("祈り手の覚え書き", f.prayer_tablet))
+    px0, py0, pz0, px1, py1, pz1 = f.pen_box
+    targets.append(("ツノモフの柵", ((px0 + px1) // 2, py0 + 1, (pz0 + pz1) // 2)))
+    targets.append(("狼の巣穴", f.den))
     sanctum_targets = {"石柱の核 2", "古代の宝箱 %d" % (f.chests.index(next(c for c in f.chests if B.SANCTUM[0] < c[0] < B.SANCTUM[2]
                                                                     and B.SANCTUM[1] < c[2] < B.SANCTUM[3])) + 1)}
     for name, t in targets:
@@ -175,6 +185,25 @@ def main():
     print("巻き道をふさいだとき、台地に立てる所:", len(plateau))
     if plateau:
         problems.append("巻き道を通らずに、西の丘の台地へ上がれる：%s" % (plateau[:3],))
+    # 11月30日：東の岩場の上へは上がれない（切り通しの崖・まわりの崖は2段以上）
+    on_ridge = [(x, y, z) for (x, y, z) in seen if f.ridge[x, z] and y > f.top(x, z)]
+    print("東の岩場の上に立てる所:", len(on_ridge))
+    if on_ridge:
+        problems.append("東の岩場の上へ上がれてしまう：%s" % (on_ridge[:3],))
+    # はぐれた子の出る所から柵の中へ・光を帯びた狼の出る所から巣穴へ（敵も人と同じ歩き方で数える）
+    for (name, spots, inside) in (("はぐれた子", f.kid_spots,
+                                    lambda q: px0 <= q[0] <= px1 and pz0 <= q[2] <= pz1 and py0 <= q[1] <= py1),
+                                   ("光を帯びた狼", f.wolf_spots,
+                                    lambda q: abs(q[0] - f.den[0]) <= 1 and abs(q[2] - f.den[2]) <= 1 and abs(q[1] - f.den[1]) <= 2)):
+        for spot in spots:
+            if not w.standable(*spot):
+                problems.append("%s の出る所に立てない：%s" % (name, spot))
+                continue
+            region = w.reach(spot, limit=600_000)
+            ok = any(inside(q) for q in region)
+            print("  %s %s から %s" % (name, spot, "行ける" if ok else "行けない"))
+            if not ok:
+                problems.append("%s の出る所 %s から、行く先へ歩いて行けない" % (name, spot))
     # 湧く所：真ん中と巡回の点に立てて、巡回の点どうしが歩いてつながる
     data = B.floor_json(cores, seal, f)
     for zone in data["spawns"]:
@@ -188,6 +217,12 @@ def main():
             lost = [p for p in pts[2:] if p not in region]
             if lost:
                 problems.append("湧く所 %s の巡回の点へ歩いて行けない：%s" % (zone["id"], lost))
+        # 11月30日：日替わりの湧き方の点にも立てる
+        for k, option in enumerate(zone.get("daily", [])):
+            opts = ([tuple(int(v) for v in option["center"])] if "center" in option else []) + [tuple(p) for p in option.get("route", [])]
+            bad = [p for p in opts if not w.standable(*p) and not w.in_water(*p)]
+            if bad:
+                problems.append("湧く所 %s の日替わり %d の立てない点：%s" % (zone["id"], k + 1, bad))
     for g in data.get("guardians", []):
         gp = (int(g["pos"][0]), int(g["pos"][1]), int(g["pos"][2]))
         if not w.standable(*gp) or gp not in seen:
@@ -213,7 +248,7 @@ def main():
 
 
 EMIT = {"lantern": 15, "sea_lantern": 15, "glow_lichen": 7, "amemaru:tower_pillar": 0, "amemaru:tower_switch": 2,
-        "amemaru:tower_chest": 3, "amemaru:tower_gate": 6}
+        "amemaru:tower_chest": 3, "amemaru:tower_gate": 6, "candle": 9, "campfire": 15}
 
 
 def cave_dark_spots(f):
