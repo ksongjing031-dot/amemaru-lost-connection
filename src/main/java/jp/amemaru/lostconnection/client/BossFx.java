@@ -122,6 +122,8 @@ public final class BossFx {
     private static float heart;
     private static int heartIn;
     private static double lastHp = -1.0;
+    /** 12月6日：前の tick の最大HP（最大HPが下がってHPが収まった分を、打たれた分に数えないため）。 */
+    private static double lastMaxHp = -1.0;
     private static float danger;
     private static float dangerShown;
     private static int lastDangerSecond = -1;
@@ -251,6 +253,7 @@ public final class BossFx {
         heart = 0.0F;
         dangerShown = 0.0F;
         lastHp = -1.0;
+        lastMaxHp = -1.0;
     }
 
     private static boolean effects() {
@@ -487,8 +490,14 @@ public final class BossFx {
         double hp = state.hp();
         if (!fighting || max <= 0.0) {
             lastHp = -1.0;
+            lastMaxHp = -1.0;
             heartIn = 0;
             return;
+        }
+        if (lastHp >= 0.0 && lastMaxHp > max) {
+            // 12月6日のご要望「武器を持ち替えるときに最大体力が変わるせいで、画面がダメージを受けたときの揺れになる」：
+            // 最大HPの少ない武器に持ち替えると、HPが新しい最大に収まって減る。その分は打たれたのではないので、揺らさない
+            lastHp = Math.min(lastHp, max);
         }
         if (lastHp >= 0.0 && lastHp - hp >= max * 0.15 && effects()) {
             float lost = (float) Math.min(1.0, (lastHp - hp) / max);
@@ -496,6 +505,7 @@ public final class BossFx {
             FxWorld.shake(mc.player.position(), 6 + (int) (lost * 10.0F), 0.5F + lost * 1.5F);
         }
         lastHp = hp;
+        lastMaxHp = max;
         double ratio = hp / max;
         if (hp > 0.0 && ratio <= 0.3 && effects()) {
             if (--heartIn <= 0) {
