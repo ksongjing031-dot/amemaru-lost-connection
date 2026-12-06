@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "星見シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 15,
+    "hp": 75,
+    "crit": 2
+  },
+  "durability": 540,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:severed_thread",
+      "count": 2
+    }
+  ],
+  "description": "灰色の布の胴着。肩から胸へ、青緑の回路の線と、黒い回路石の留め具。"
+}

@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 3,
+  "series": "星見シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 8,
+    "hp": 48,
+    "speed": 1
+  },
+  "durability": 480,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:severed_thread",
+      "count": 1
+    }
+  ],
+  "description": "すねに白い板の当ての、黒い細袴。"
+}

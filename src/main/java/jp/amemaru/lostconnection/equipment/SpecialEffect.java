@@ -56,6 +56,12 @@ import java.util.Locale;
  *   <li>{@code seal_hold}：14階の封印盤（4つの封印と、ボスの全員同期の儀）を構えたとき、構えが続く時間 +{@code percent}%
  *       （いくつあっても 100% まで。14階の名のある魔物のレアのお守り「同じ日付の名札」【補完】。12月1日。働きは
  *       {@code tower.lab.BulkheadService#arm}・{@code enemy.boss.Chorus#armConsole}）</li>
+ *   <li>{@code lost_bane}：ロストの魔物（敵の定義の {@code lost}。図鑑で白く光る敵。15階の白の眷属・ロストの軍勢など）に与えるダメージ
+ *       +{@code percent}%（15階のボスのレア「断ち鋏の双剣」。Phase 0-A 20章「短剣：ロスト状態の敵に大ダメージ」。12月1日。働きは
+ *       {@link GearEffects#outgoingMultiplier}）</li>
+ *   <li>{@code quick_retie}：結び直しにかかる時間 −{@code percent}%（ロスト状態の結び直しと、15階の断ち切りの結び直し。ふたりのどちらかが
+ *       持っていれば効く。いくつあっても 50% まで。15階のボスのレア「結び直しの外套」。Phase 0-A 20章「防具：結び直しの時間が半分」。
+ *       12月1日。働きは {@code combat.CutService#retieTicks}・{@code combat.LostService#retieNeedTicks}）</li>
  * </ul>
  *
  * <p>{@code source} は効く攻撃の種類（{@code any}：すべて、{@code melee}：近接攻撃だけ、{@code skill}：スキルだけ）。</p>
@@ -91,7 +97,11 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         // 12月1日：同じ敵を狙う味方1人ごとに与えるダメージ +%（14階のボスのレア「同期の弓」。threshold は秒）
         SHARED_AIM("shared_aim"),
         // 12月1日：14階の封印盤の構えが続く時間 +%（14階のレアのお守り「同じ日付の名札」）
-        SEAL_HOLD("seal_hold");
+        SEAL_HOLD("seal_hold"),
+        // 12月1日：ロストの魔物に与えるダメージ +%（15階のボスのレア「断ち鋏の双剣」）
+        LOST_BANE("lost_bane"),
+        // 12月1日：結び直しにかかる時間 −%（15階のボスのレア「結び直しの外套」）
+        QUICK_RETIE("quick_retie");
 
         private final String id;
 
@@ -112,7 +122,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
             throw new DefinitionException("特殊効果の種類「" + id + "」はありません（extra_damage・execute・heal_on_hit・"
                     + "damage_reduction・regen・move_speed・heal_ward・ally_power・party_ward・cold_resist・double_hit・lost_resist・"
                     + "warning_ear・oath_guard・kindred_power・armor_pierce・heat_resist・link_finisher・forge_rhythm・record_sight・key_carry・"
-                    + "twin_resonance・shared_aim・seal_hold のどれかにしてください）");
+                    + "twin_resonance・shared_aim・seal_hold・lost_bane・quick_retie のどれかにしてください）");
         }
     }
 

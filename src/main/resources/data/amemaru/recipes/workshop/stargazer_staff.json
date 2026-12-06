@@ -1,0 +1,31 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "weapon",
+  "mastery": 6,
+  "mastery_exp": 44,
+  "ingredients": [
+    {
+      "item": "amemaru:severed_thread",
+      "count": 4
+    },
+    {
+      "item": "amemaru:observer_lens",
+      "count": 2
+    },
+    {
+      "item": "amemaru:circuit_stone",
+      "count": 2
+    },
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:crystal_filigree",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:stargazer_staff"
+  }
+}

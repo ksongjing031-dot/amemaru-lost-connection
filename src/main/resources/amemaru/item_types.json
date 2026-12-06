@@ -612,6 +612,46 @@
       "id": "concentric_greatsword",
       "kind": "greatsword",
       "model": "geckolib"
+    },
+    {
+      "id": "stargazer_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "stargazer_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "stargazer_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "stargazer_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "stargazer_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "stargazer_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "stargazer_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
+    },
+    {
+      "id": "severing_shears",
+      "kind": "daggers",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -662,6 +702,9 @@
     },
     {
       "id": "halo_shield"
+    },
+    {
+      "id": "stargazer_shield"
     }
   ],
   "armor": [
@@ -1488,6 +1531,66 @@
         "chest": "halo_monk_gi",
         "legs": "halo_monk_hakama",
         "feet": "halo_monk_sandals"
+      }
+    },
+    {
+      "series": "stargazer_knight",
+      "pieces": {
+        "head": "stargazer_knight_helm",
+        "chest": "stargazer_knight_cuirass",
+        "legs": "stargazer_knight_greaves",
+        "feet": "stargazer_knight_sabatons"
+      }
+    },
+    {
+      "series": "stargazer_wizard",
+      "pieces": {
+        "head": "stargazer_wizard_hat",
+        "chest": "stargazer_wizard_robe",
+        "legs": "stargazer_wizard_legwear",
+        "feet": "stargazer_wizard_shoes"
+      }
+    },
+    {
+      "series": "stargazer_healer",
+      "pieces": {
+        "head": "stargazer_healer_hood",
+        "chest": "stargazer_healer_robe",
+        "legs": "stargazer_healer_legwear",
+        "feet": "stargazer_healer_shoes"
+      }
+    },
+    {
+      "series": "stargazer_archer",
+      "pieces": {
+        "head": "stargazer_archer_cap",
+        "chest": "stargazer_archer_jerkin",
+        "legs": "stargazer_archer_leggings",
+        "feet": "stargazer_archer_boots"
+      }
+    },
+    {
+      "series": "stargazer_rogue",
+      "pieces": {
+        "head": "stargazer_rogue_mask",
+        "chest": "stargazer_rogue_garb",
+        "legs": "stargazer_rogue_leggings",
+        "feet": "stargazer_rogue_tabi"
+      }
+    },
+    {
+      "series": "stargazer_monk",
+      "pieces": {
+        "head": "stargazer_monk_headband",
+        "chest": "stargazer_monk_gi",
+        "legs": "stargazer_monk_hakama",
+        "feet": "stargazer_monk_sandals"
+      }
+    },
+    {
+      "series": "retie_mantle",
+      "pieces": {
+        "chest": "retie_mantle"
       }
     }
   ],

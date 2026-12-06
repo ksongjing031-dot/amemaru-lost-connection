@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 5,
+  "mastery_exp": 37,
+  "ingredients": [
+    {
+      "item": "amemaru:sentry_prism",
+      "count": 5
+    },
+    {
+      "item": "amemaru:circuit_stone",
+      "count": 1
+    },
+    {
+      "item": "amemaru:observer_lens",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:stargazer_knight_greaves"
+  }
+}

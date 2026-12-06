@@ -107,6 +107,16 @@
     "pity": true,
     "rare": [
       {
+        "item": "amemaru:severing_shears",
+        "chance": 3,
+        "rarity": "epic"
+      },
+      {
+        "item": "amemaru:retie_mantle",
+        "chance": 3,
+        "rarity": "epic"
+      },
+      {
         "item": "amemaru:executor_shard",
         "chance": 100,
         "count": 2,
