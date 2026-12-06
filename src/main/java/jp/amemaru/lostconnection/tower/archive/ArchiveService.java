@@ -145,8 +145,13 @@ public final class ArchiveService {
         MinecraftServer server = player.server;
         Data data = Data.get(server);
         if (data.rebuilt(floor, recordId) || !data.collect(floor, recordId, index)) {
-            player.displayClientMessage(Component.translatable("message.amemaru.archive.taken", record.name())
+            player.displayClientMessage(Component.translatable("message.amemaru.archive.taken", record.name(), index + 1)
                     .withStyle(ChatFormatting.GRAY), true);
+            // 12月5日：光ったまま残っていた欠片（読みこまれていなかった所）なら、ここで光を消す
+            ServerLevel here = towerOf(player.serverLevel());
+            if (here != null) {
+                reconcile(here, def);
+            }
             return false;
         }
         ServerLevel level = player.serverLevel();
@@ -157,7 +162,8 @@ public final class ArchiveService {
         int have = collectedCount(data, floor, record);
         int all = record.fragments().size();
         for (ServerPlayer p : onFloor(server, def)) {
-            p.displayClientMessage(Component.translatable("message.amemaru.archive.fragment", player.getDisplayName(), record.name(), have, all)
+            p.displayClientMessage(Component.translatable("message.amemaru.archive.fragment", player.getDisplayName(), record.name(), index + 1,
+                    have, all)
                     .withStyle(style -> style.withColor(record.color())), false);
             if (have >= all) {
                 p.displayClientMessage(Component.translatable("message.amemaru.archive.complete", record.name())
@@ -172,6 +178,24 @@ public final class ArchiveService {
         }
         syncFloor(server, def);
         return true;
+    }
+
+    /** 拾った欠片の番号（1つ目が bit 0）。HUD の点を、拾った欠片の所だけ光らせる（12月5日）。 */
+    static int gotBits(Data data, int floor, FloorFeatures.ArchiveRecord record) {
+        int bits = 0;
+        for (int i = 0; i < record.fragments().size() && i < 31; i++) {
+            if (data.collected(floor, record.id(), i)) {
+                bits |= 1 << i;
+            }
+        }
+        return bits;
+    }
+
+    /** 拾った欠片の番号（自動テストから）。 */
+    public static int gotBits(MinecraftServer server, FloorDef def, String recordId) {
+        FloorFeatures.Archive archive = def.features().archive();
+        FloorFeatures.ArchiveRecord record = archive == null ? null : archive.record(recordId);
+        return record == null ? 0 : gotBits(Data.get(server), def.number(), record);
     }
 
     private static int collectedCount(Data data, int floor, FloorFeatures.ArchiveRecord record) {
@@ -564,7 +588,8 @@ public final class ArchiveService {
         if (now % 100 == 0) {
             for (FloorDef def : FloorDefs.all()) {
                 FloorFeatures.Archive archive = def.features().archive();
-                if (archive != null && tower.isLoaded(def.world(archive.terminal()))) {
+                // 12月5日：再構成台から遠い所（台の辺りが読みこまれていない）にいる人のまわりの欠片も、光を合わせる
+                if (archive != null && (tower.isLoaded(def.world(archive.terminal())) || !onFloor(event.getServer(), def).isEmpty())) {
                     reconcile(tower, def);
                 }
             }
@@ -609,6 +634,7 @@ public final class ArchiveService {
             one.putInt("color", record.color());
             one.putInt("have", collectedCount(data, def.number(), record));
             one.putInt("all", record.fragments().size());
+            one.putInt("got", gotBits(data, def.number(), record));
             one.putBoolean("rebuilt", data.rebuilt(def.number(), record.id()));
             list.add(one);
         }
