@@ -104,6 +104,9 @@ def load(floor):
     for sw in d.get("switches", []):
         (a0, b0, c0), (a1, b1, c1) = sw["gate"]
         boxes.append([a0, b0, c0, a1, b1, c1])
+    # 12月6日（17階）：つぼみの門（助け合いの花で開く）
+    for g in (d.get("garden") or {}).get("gates", []):
+        boxes.append(g["door"]["box"])
     (a0, b0, c0), (a1, b1, c1) = d["boss_room"]["seal"]
     boxes.append([a0, b0, c0, a1, b1, c1])
     for x0, y0, z0, x1, y1, z1 in boxes:

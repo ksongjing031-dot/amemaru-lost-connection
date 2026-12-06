@@ -1657,5 +1657,13 @@
         "stream": true
       }
     ]
+  },
+  "music.boss.hanamori": {
+    "sounds": [
+      {
+        "name": "amemaru:music/boss_hanamori",
+        "stream": true
+      }
+    ]
   }
 }

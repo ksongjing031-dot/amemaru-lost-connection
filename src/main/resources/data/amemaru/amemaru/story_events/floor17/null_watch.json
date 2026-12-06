@@ -1,0 +1,125 @@
+{
+  "_comment": "管理者の東屋で「NULLの観察記録」を読んだとき（本人だけ。階の定義の relics の null_watch。TempleService.takeRelic が物語フラグと記録帳を受けもつ）。NULLの過去（900〜1001年：裏切り・嫉妬・別れ・争いを見続け、痛みの記録を受け取る。1001年：全域同期計画に「つながりを強めれば、痛みも増幅する」と反対、研究院は聞き入れなかった。Phase 0-A 9章の17階）。記録の文は records/f17_null_watch.json のとおり。読んだあとのNULLの声（本人だけ。過去だけ。目的〈○18日目〉には触れない）。終わると、サーバーの物語フラグ ch4/null_past（0-A 11章 null_past）。クエスト null_watch を始める。台詞は【補完】",
+  "title": "NULLの観察記録",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.ambient",
+      "volume": 0.8,
+      "pitch": 0.7
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "台の上の記録に、古い文字が浮かび上がった。……管理者の、観察の記録。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「管理者NULL：人は、別れのたびに痛む。痛みを減らす方法を学習中」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「管理者NULL：全域同期計画に反対。完全な接続は、痛みを分けるのではなく、増やす」",
+      "ticks": 150,
+      "wait": true
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "white",
+      "ticks": 30
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "white",
+      "to": "none",
+      "ticks": 50
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "記録の文字が消えたあと、静かな声がした。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……読みましたか。それは、わたしが見てきたものです。",
+      "ticks": 110,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "裏切りも、嫉妬も、別れも、争いも。わたしは、毎日、見ていました。",
+      "ticks": 110,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "痛みの記録は、毎日、届きました。ひとつ残らず、受け取りました。",
+      "ticks": 110,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "わたしは、反対しました。つながりを強めれば、痛みも増幅する、と。",
+      "ticks": 110,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "聞き入れられませんでした。……それだけのことです。",
+      "ticks": 110,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.deactivate",
+      "volume": 0.8,
+      "pitch": 0.4
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "声は、それきり聞こえなくなった。……NULLは、計画に反対していた。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:start_quest",
+      "quest": "amemaru:null_watch"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "この記録を、街のエルネストに見せに行こう。",
+      "ticks": 110,
+      "wait": false
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "scope": "server",
+      "add": [
+        "amemaru:ch4/null_past"
+      ]
+    }
+  ]
+}

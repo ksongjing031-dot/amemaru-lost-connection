@@ -1,0 +1,37 @@
+{
+  "_comment": "蝶の温室（本人だけ。一人一度）。記憶喰いの蝶・追跡【補完】",
+  "title": "蝶の温室",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 17,
+    "zone": "greenhouse"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/garden_greenhouse_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い枠のガラスの温室。中は、花と、たくさんの蝶。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "蝶が花にとまるたび、花の色が少しずつ薄くなっていく。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/garden_greenhouse_seen"
+      ]
+    }
+  ]
+}

@@ -89,7 +89,9 @@ public final class BossFx {
             Map.entry("chorus", 0x9AD8FF),
             Map.entry("executor", 0xF4F6FA),
             // 12月6日：16階の天門の双翼（白金の光）
-            Map.entry("heaven_wing", 0xFFE6A8));
+            Map.entry("heaven_wing", 0xFFE6A8),
+            // 12月6日：17階の庭守りの人形ハナモリ（花の桃色）
+            Map.entry("hanamori", 0xFFB6D6));
 
     // 今の戦い
     private static int bossEntity = -1;

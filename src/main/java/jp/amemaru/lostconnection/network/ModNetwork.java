@@ -520,6 +520,12 @@ public final class ModNetwork {
                 .decoder(jp.amemaru.lostconnection.network.s2c.QuietHealthS2C::decode)
                 .consumerMainThread(jp.amemaru.lostconnection.network.s2c.QuietHealthS2C::handle)
                 .add();
+        // 12月6日（17階）：つぼみの門と記憶の花・白い花の野のようす
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.GardenS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.GardenS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.GardenS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.GardenS2C::handle)
+                .add();
     }
 
     /** 1人のプレイヤーに送る。 */

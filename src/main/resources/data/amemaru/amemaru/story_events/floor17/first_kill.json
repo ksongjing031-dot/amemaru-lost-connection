@@ -1,0 +1,74 @@
+{
+  "_comment": "17階のボスの初撃破（倒したパーティの画面だけ。サーバー全体には知らせが出る）。ハナモリの最期の言葉。円庭の北西に、次の階への円。物語フラグ ch4/hanamori_down（サーバー全体）。18階のことは、遠い鐘の音だけ。台詞は【補完】",
+  "title": "庭守りの人形",
+  "trigger": {
+    "type": "amemaru:floor_first_kill",
+    "floor": 17
+  },
+  "scope": "party",
+  "once": true,
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "white",
+      "ticks": 30
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "white",
+      "to": "none",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:title",
+      "title": "記憶の庭園　踏破",
+      "subtitle": "第4章　忘却された神域",
+      "ticks": 110
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「……刈りきれませんでした。こんなに、たくさん」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "人形の手から、鋏が落ちた。帽子の花が、ひとひらずつ散っていく。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「咲かせておきましょう。……痛くても、あなたたちの記憶ですから」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "円庭の北西で、次の階への円が光った。遠くで、鐘の音がした気がする。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "scope": "server",
+      "add": [
+        "amemaru:ch4/hanamori_down"
+      ]
+    }
+  ]
+}

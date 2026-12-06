@@ -1,0 +1,41 @@
+{
+  "_comment": "庭師の道具小屋で「庭師のメモ」を読んだとき（本人だけ。階の定義の relics の gardener。TempleService.takeRelic が物語フラグと記録帳を受けもつ）。記録の文は records/f17_gardener.json のとおり（隠し称号「白い花を摘まなかった人」のヒント）。台詞は【補完】",
+  "title": "庭師のメモ",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:item.book.page_turn",
+      "volume": 1.0,
+      "pitch": 0.9
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "古い書きつけ。丁寧な、庭師の字。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「この庭の花は、触れると誰かの記憶を見せる。見たくない記憶もある」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「白い花には触れないでおくれ。あれは、まだ咲いている途中の記憶だから」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「最後まで触れずに通り抜けた人には、庭がそっと礼を言うだろう」",
+      "ticks": 130,
+      "wait": false
+    }
+  ]
+}

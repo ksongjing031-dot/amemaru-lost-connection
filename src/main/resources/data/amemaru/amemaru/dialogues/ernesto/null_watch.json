@@ -1,0 +1,68 @@
+{
+  "_comment": "17日目（day_min 17）に、17階の「NULLの観察記録」を読んだ人（story/f17_null_watch_read）がエルネストと話す。NULLの過去（○16〜17日目）。目的には触れない。クエスト null_watch の報告。最後の行は records/f17_null_watch.json の comment と同じ。台詞は【補完】",
+  "npc": "amemaru:ernesto",
+  "priority": 49,
+  "conditions": {
+    "opening": 2,
+    "day_min": 17,
+    "flags_all": [
+      "amemaru:story/f17_null_watch_read"
+    ],
+    "flags_none": [
+      "amemaru:story/ernesto_null_watch_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "worried",
+      "text": "{player}……庭の東屋で、NULLの観察記録を読んだそうじゃな",
+      "choices": [
+        {
+          "text": "NULLの観察記録を見せる",
+          "actions": [
+            {
+              "type": "amemaru:decipher_records"
+            }
+          ],
+          "next": "s2"
+        }
+      ]
+    },
+    "s2": {
+      "text": "裏切り、嫉妬、別れ、争い。……管理者は、それを毎日見ておったのか",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "worried",
+      "text": "痛みを減らす方法を、学ぼうとしておった。……ひとり残らずの痛みを",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "そして、全域同期計画に反対した。「痛みを分けるのではなく、増やす」と",
+      "next": "s5"
+    },
+    "s5": {
+      "expression": "worried",
+      "text": "NULLは計画に反対しておった……。止められなかったのは、人の方じゃったか",
+      "choices": [
+        {
+          "text": "いっしょに調べよう",
+          "actions": [
+            {
+              "type": "amemaru:report_quest",
+              "quest": "amemaru:null_watch"
+            },
+            {
+              "type": "amemaru:set_flags",
+              "add": [
+                "amemaru:story/ernesto_null_watch_seen"
+              ]
+            }
+          ],
+          "next": "end"
+        }
+      ]
+    }
+  }
+}

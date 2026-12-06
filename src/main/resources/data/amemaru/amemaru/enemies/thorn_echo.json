@@ -1,0 +1,47 @@
+{
+  "_comment": "棘の残響（17階の雑魚。Phase 0-A 9章の17階「棘の残響」。enemy/garden/ThornEcho.java）。踏みにじられた花壇の記憶が、棘の茂みになって動き出したもの。棘の鞭（lash。前の線）。棘の檻（cage：ひとりの足もとに円の印。円の中の人を seconds 秒閉じこめる。仲間がそばでしゃがむとほどける〈記憶の庭園では、記憶の花が咲く〉・清め・時間）。数値は【補完】",
+  "name": "棘の残響",
+  "floor": 17,
+  "level": 70,
+  "description": "黒ずんだ薔薇の蔓が、人の形に絡まったもの。踏みにじられた花壇の記憶が、棘になって動き出したという。",
+  "stats": {
+    "hp": 8800,
+    "attack": 410,
+    "defense": 42,
+    "move_speed": 0.18,
+    "follow_range": 24,
+    "aggro_range": 14
+  },
+  "exp": 160,
+  "skills": {
+    "lash": {
+      "power": 1.1,
+      "windup": 0.9,
+      "cooldown": 3.0,
+      "range": 6.0,
+      "width": 1.4
+    },
+    "cage": {
+      "power": 0.6,
+      "windup": 1.2,
+      "cooldown": 14.0,
+      "range": 12.0,
+      "radius": 1.6,
+      "seconds": 5.0
+    }
+  },
+  "behavior": {},
+  "drops": {
+    "loot_table": "amemaru:entities/thorn_echo",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 0.3
+      }
+    ]
+  }
+}

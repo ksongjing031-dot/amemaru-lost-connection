@@ -1,0 +1,33 @@
+{
+  "_comment": "記憶の花びらを運ぶ蝶（17階の追跡のできごと【提案】）。記憶喰いの蝶の見た目を借りる。だれも襲わない（attack 0・aggro_range 0・技なし）。人が気づく距離に入るか傷つくと、温室の花びらの寝床（巣）へ飛んで逃げる。巣に着く前に倒すと、ごほうび。数値は【補完】",
+  "name": "記憶の花びらを運ぶ蝶",
+  "model": "amemaru:memory_moth",
+  "floor": 17,
+  "level": 69,
+  "description": "記憶の花びらを、一枚かかえて運ぶ蝶。人の気配を感じると、温室の奥の寝床へ逃げていく。",
+  "stats": {
+    "hp": 3400,
+    "attack": 0,
+    "defense": 20,
+    "move_speed": 0.36,
+    "follow_range": 18,
+    "aggro_range": 0
+  },
+  "exp": 75,
+  "skills": {},
+  "behavior": {
+    "keep_distance": 4,
+    "hover_height": 2.0,
+    "scale": 1.1
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/memory_moth",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 3.0
+      }
+    ]
+  },
+  "bestiary": false
+}

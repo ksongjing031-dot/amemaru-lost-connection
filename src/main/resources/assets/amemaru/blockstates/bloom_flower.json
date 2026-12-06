@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "color=0": {
+      "model": "amemaru:block/bloom_flower_0"
+    },
+    "color=1": {
+      "model": "amemaru:block/bloom_flower_1"
+    },
+    "color=2": {
+      "model": "amemaru:block/bloom_flower_2"
+    },
+    "color=3": {
+      "model": "amemaru:block/bloom_flower_3"
+    }
+  }
+}

@@ -264,6 +264,8 @@ public final class LostService {
                 .withStyle(ChatFormatting.GOLD), true);
         AmemaruMod.LOGGER.info("[amemaru] {} retied with {} ({} lost state(s) cleared)", player.getGameProfile().getName(),
                 partner.getGameProfile().getName(), n);
+        // 12月6日（17階）：記憶の庭園では、結び直すと記憶の花が咲く
+        jp.amemaru.lostconnection.tower.garden.GardenService.onHelp(player, partner, jp.amemaru.lostconnection.tower.garden.GardenService.RETIE);
         // 11月30日：鏡像獣リフレクタとの戦いの間なら、そばの写し身の正体が見える（7階）
         jp.amemaru.lostconnection.enemy.boss.Reflecta.onRetied(level, player, partner);
         // 12月1日：結び直した覚え（執行者シリーズの武器「結び手の刃」。ふたりとも）

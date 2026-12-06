@@ -1,0 +1,29 @@
+{
+  "_comment": "17日目（17階）：管理者の東屋で「NULLの観察記録」を読み、エルネストと話す（記録を読むと始まる。エルネストの会話 ernesto/null_watch で報告）【補完】",
+  "name": "NULLの観察記録",
+  "kind": "story",
+  "giver": "amemaru:ernesto",
+  "report": "amemaru:ernesto",
+  "board": false,
+  "description": "17階の記憶の庭園、思い出の花壇の北西の管理者の東屋で「NULLの観察記録」を読もう。読んだら、街のギルドの資料室にいるエルネストと話そう。",
+  "requires": {},
+  "objectives": [
+    {
+      "type": "record",
+      "count": 1,
+      "floor": 17,
+      "label": "17階の古代記録を読む"
+    }
+  ],
+  "rewards": {
+    "knots": 1400,
+    "exp": 2200,
+    "affinity": {
+      "amemaru:ernesto": 40
+    },
+    "flags": [
+      "amemaru:story/null_watch_reported"
+    ]
+  },
+  "order": 165
+}

@@ -42,6 +42,8 @@ public final class GuildHooks {
 
     /** 連携技が成立した（連携に加わった人。称号「連携の糸」の数）。 */
     public static void onLink(ServerLevel level, List<UUID> players) {
+        // 12月6日（17階）：記憶の庭園では、違う人どうしの連携技で記憶の花が咲く
+        jp.amemaru.lostconnection.tower.garden.GardenService.onLink(level, players);
         for (UUID uuid : new HashSet<>(players)) {
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(uuid);
             PlayerData data = player == null ? null : PlayerDataCapability.get(player).orElse(null);
@@ -69,6 +71,9 @@ public final class GuildHooks {
         TitleService.check(reviver);
         // Phase 7 その1：仲間の蘇生（同じ相手は1日3回）
         ConnectionService.award(reviver, ConnectionActions.REVIVE, downed.getUUID());
+        // 12月6日（17階）：記憶の庭園では、仲間を起こすと記憶の花が咲く
+        jp.amemaru.lostconnection.tower.garden.GardenService.onHelp(reviver, downed,
+                jp.amemaru.lostconnection.tower.garden.GardenService.REVIVE);
     }
 
     /** パーティに入った（縁帳：入った人と、もういた仲間のそれぞれ。称号「はじめまして」の系統）。 */

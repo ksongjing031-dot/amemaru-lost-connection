@@ -70,6 +70,10 @@ public final class HealService {
         }
         double healed = heal(target, data, amount);
         double overheal = Math.max(0.0, amount - healed);
+        if (caster != null && caster != target && healed >= 1.0) {
+            // 12月6日（17階）：記憶の庭園では、仲間の傷を癒やすと記憶の花が咲く（満タンの人への回復は数えない）
+            jp.amemaru.lostconnection.tower.garden.GardenService.onHelp(caster, target, jp.amemaru.lostconnection.tower.garden.GardenService.HEAL);
+        }
         if (caster != null && casterData != null) {
             // 4階のレア「祈り手の鈴」：回復した味方の防御が、少しのあいだ上がる（11月24日）
             double ward = jp.amemaru.lostconnection.equipment.GearEffects.healWard(caster, casterData);
