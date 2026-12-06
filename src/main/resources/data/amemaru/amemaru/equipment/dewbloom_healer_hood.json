@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 4,
+  "series": "露花シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 68,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 9,
+    "mp": 67,
+    "heal_power": 1
+  },
+  "durability": 580,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_petal",
+      "count": 1
+    }
+  ],
+  "description": "白い花びらを織ったクリーム色の頭巾。額に鈴蘭の小枝。"
+}

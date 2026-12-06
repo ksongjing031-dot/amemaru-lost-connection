@@ -1,0 +1,26 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "露花シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 68,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 104
+  },
+  "durability": 1000,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:shear_shard",
+      "count": 2
+    },
+    {
+      "item": "amemaru:white_petal",
+      "count": 1
+    }
+  ],
+  "description": "庭の藤棚の格子を写した、幅の広い両手剣。青銅の格子の刃から、藤の花の房が下がって揺れる。振るうと、房から光る花びらが散る。"
+}

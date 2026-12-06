@@ -1,0 +1,23 @@
+{
+  "slot": "legs",
+  "generation": 4,
+  "series": "露花シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 68,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 16,
+    "hp": 81
+  },
+  "durability": 930,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:shear_shard",
+      "count": 1
+    }
+  ],
+  "description": "緑の七宝の脚甲。膝に青銅の葉。"
+}

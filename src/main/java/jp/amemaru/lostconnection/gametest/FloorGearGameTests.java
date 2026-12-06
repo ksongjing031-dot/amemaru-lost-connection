@@ -60,6 +60,7 @@ public final class FloorGearGameTests {
         map.put(14, List.of("halo_"));
         map.put(15, List.of("stargazer_"));
         map.put(16, List.of("skyglow_"));
+        map.put(17, List.of("dewbloom_"));
         return map;
     }
 
@@ -305,6 +306,31 @@ public final class FloorGearGameTests {
                 "双翼の外套が、胴に着る防具（見た目は twin_wing_mantle）になっていません");
         check(helper, ProductionRules.current().cap(4) == 10, "第4章の熟練度の上限が10ではありません：" + ProductionRules.current().cap(4));
         check(helper, floors().keySet().containsAll(List.of(11, 12, 13, 14, 15, 16)), "11〜16階が、階ごとの装備の表にありません：" + floors().keySet());
+        helper.succeed();
+    }
+
+    /**
+     * 12月7日：17階の露花シリーズ（Lv68・第4世代）。武器は職業ごとに一段豪華な形（GeckoLib）。17階のボスのレア「庭守りの剪定鋏」
+     * （モンクの籠手。GeckoLib で描く。攻撃のたびに少し回復）は、工房では作れず、庭守りの人形ハナモリが3%で落とす（Phase 0-A 21章）。
+     */
+    @GameTest(template = EMPTY)
+    public static void dewbloomSeriesIsComplete(GameTestHelper helper) {
+        checkSeries(helper, "dewbloom", 68, 4);
+        for (String w : List.of("sword", "greatsword", "staff", "bell_staff", "bow", "daggers", "gauntlets", "keeper_shears")) {
+            String name = w.equals("keeper_shears") ? w : "dewbloom_" + w;
+            Item item = ForgeRegistries.ITEMS.getValue(AmemaruMod.id(name));
+            check(helper, item instanceof jp.amemaru.lostconnection.item.GeoWeaponItem,
+                    name + " が、GeckoLib で描く武器（回る・揺れる・咲く部品のある形）になっていません");
+        }
+        List<WorkshopRecipe> recipes = helper.getLevel().getServer().getRecipeManager().getAllRecipesFor(ModRecipes.WORKSHOP_TYPE.get());
+        check(helper, recipes.stream().noneMatch(r -> r.getId().getPath().endsWith("keeper_shears")), "庭守りの剪定鋏を工房で作れます（ボスのレア）");
+        jp.amemaru.lostconnection.enemy.EnemyDef boss = jp.amemaru.lostconnection.enemy.EnemyDefs.get(AmemaruMod.id("hanamori"));
+        check(helper, boss != null && boss.rare().stream().anyMatch(r -> r.item().equals(AmemaruMod.id("keeper_shears"))
+                && Math.abs(r.chance() - 3.0) < 1.0e-6), "庭守りの人形ハナモリが、庭守りの剪定鋏を3%で落としません");
+        Item shears = ForgeRegistries.ITEMS.getValue(AmemaruMod.id("keeper_shears"));
+        TagKey<Item> monk = TagKey.create(Registries.ITEM, AmemaruMod.id("weapons/monk"));
+        check(helper, shears != null && shears.builtInRegistryHolder().is(monk), "庭守りの剪定鋏が、モンクの武器のタグに入っていません");
+        check(helper, floors().keySet().containsAll(List.of(11, 12, 13, 14, 15, 16, 17)), "11〜17階が、階ごとの装備の表にありません：" + floors().keySet());
         helper.succeed();
     }
 

@@ -139,7 +139,8 @@ public final class EquipmentGameTests {
         // 12月1日：15階の「星見シリーズ」（32）で553、15階のボスのレア「断ち鋏の双剣」「結び直しの外套」で555
         // 12月1日：15階のボスのレアのシリーズ「執行者シリーズ」（職業ごとの武器6と防具一式24）で585、15階の祈願の★5「星結びの弓」で586
         // 12月6日：16階の「天輝シリーズ」（32）で618、16階のボスのレア「双翼の外套」で619、16階の祈願の★5「風見の鈴杖」で620
-        check(helper, gear.equipment().size() == 620, "装備の定義が620ではありません：" + gear.equipment().size());
+        // 12月7日：17階の「露花シリーズ」（32）で652、17階のボスのレア「庭守りの剪定鋏」で653
+        check(helper, gear.equipment().size() == 653, "装備の定義が653ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
@@ -253,8 +254,9 @@ public final class EquipmentGameTests {
         // 12月1日：11階の「灼鋼シリーズ」の32で373。11階のアクセサリー（作る6つ）で379。12階の「鍛鉄シリーズ」の32で411、
         // 12階のアクセサリー（作る6つ）で417。13階の「白磁シリーズ」の32で449。13階のアクセサリー（作る6つ）で455。
         // 14階の「蒼環シリーズ」の32で487。14階のアクセサリー（作る6つ）で493。15階の「星見シリーズ」の32で525。
-        // 15階のアクセサリー（作る6つ）で531。12月6日：16階の「天輝シリーズ」の32で563。16階のアクセサリー（作る6つ）で569
-        check(helper, recipes.size() == 569, "工房のレシピが569ではありません：" + recipes.size());
+        // 15階のアクセサリー（作る6つ）で531。12月6日：16階の「天輝シリーズ」の32で563。16階のアクセサリー（作る6つ）で569。
+        // 12月7日：17階の「露花シリーズ」の32で601
+        check(helper, recipes.size() == 601, "工房のレシピが601ではありません：" + recipes.size());
         for (WorkshopRecipe recipe : recipes) {
             check(helper, recipe.workshop().makes(recipe.result()), recipe.getId() + " の品が、その工房で作る品ではありません");
             check(helper, !recipe.ingredients().isEmpty(), recipe.getId() + " に素材がありません");
@@ -783,6 +785,51 @@ public final class EquipmentGameTests {
             player.fallDistance = 0.0F;
             player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
             LevelService.recompute(player, data);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 12月7日：17階のボスのレア「庭守りの剪定鋏」（Phase 0-A 21章「拳装備：攻撃のたびに少し回復」）：モンクが持つと、攻撃が当たる
+     * たびに（100%）、与えたダメージの4%だけHPが回復する（特殊効果 heal_on_hit。近接もスキルも）。HPはいっぱいをこえない。
+     * 壊れると効かない。
+     */
+    @GameTest(template = EMPTY)
+    public static void gearKeeperShearsHealOnHit(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "keepershears");
+        PlayerData data = knight(player, 72);
+        JobService.setJobForced(player, data, job("monk"));
+        LevelService.recompute(player, data);
+        EquipmentDef def = gearDef("keeper_shears");
+        check(helper, def.rare() && def.rarity() == Rarity.EPIC && def.generation() == 4 && def.requiredLevel() == 72
+                && def.jobs().equals(List.of(id("monk"))), "庭守りの剪定鋏が、エピック・第4世代・Lv72・モンクのレアではありません");
+        SpecialEffect heal = def.effects().stream().filter(e -> e.type() == SpecialEffect.Type.HEAL_ON_HIT).findFirst().orElse(null);
+        check(helper, heal != null && heal.chance() == 100.0 && heal.percent() == 4.0 && heal.source() == SpecialEffect.Source.ANY,
+                "庭守りの剪定鋏の「攻撃のたびに少し回復」が、100%・4%・近接もスキルもではありません");
+        check(helper, heal.describe().getString().contains("与えたダメージの4%だけHPが回復"), "説明文がありません：" + heal.describe().getString());
+        ItemStack shears = rolled("keeper_shears", Rarity.EPIC, 1.0, 0);
+        equip(player, data, shears, ItemStack.EMPTY);
+        net.minecraft.world.entity.monster.Zombie target = EntityType.ZOMBIE.create(helper.getLevel());
+        check(helper, target != null, "的のゾンビを作れません");
+        target.moveTo(player.getX() + 1.0, player.getY(), player.getZ());
+        try {
+            double max = data.getStats().maxHp();
+            check(helper, max > 200.0, "HPが少なすぎます：" + max);
+            data.setHp(max - 100.0);
+            GearEffects.afterHit(player, target, 500.0, false, player.damageSources().playerAttack(player));
+            check(helper, Math.abs(data.getHp() - (max - 80.0)) < 0.01, "近接で500当てても、20（4%）回復しません：" + (data.getHp() - (max - 100.0)));
+            GearEffects.afterHit(player, target, 250.0, true, player.damageSources().playerAttack(player));
+            check(helper, Math.abs(data.getHp() - (max - 70.0)) < 0.01, "スキルで250当てても、10（4%）回復しません：" + (data.getHp() - (max - 80.0)));
+            GearEffects.afterHit(player, target, 5000.0, false, player.damageSources().playerAttack(player));
+            check(helper, Math.abs(data.getHp() - max) < 0.01, "回復で、HPがいっぱいをこえました：" + data.getHp() + " / " + max);
+            data.setHp(max - 100.0);
+            GearData.setDurability(shears, def, 0);
+            GearEffects.afterHit(player, target, 500.0, false, player.damageSources().playerAttack(player));
+            check(helper, Math.abs(data.getHp() - (max - 100.0)) < 0.01, "壊れた庭守りの剪定鋏で、回復しました");
+        } finally {
+            target.discard();
+            equip(player, data, ItemStack.EMPTY, ItemStack.EMPTY);
+            data.setHp(data.getStats().maxHp());
         }
         helper.succeed();
     }

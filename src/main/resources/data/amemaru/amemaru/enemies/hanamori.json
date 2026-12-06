@@ -158,6 +158,11 @@
     "pity": true,
     "rare": [
       {
+        "item": "amemaru:keeper_shears",
+        "chance": 3,
+        "rarity": "epic"
+      },
+      {
         "item": "amemaru:keeper_blossom",
         "chance": 100,
         "count": 2,

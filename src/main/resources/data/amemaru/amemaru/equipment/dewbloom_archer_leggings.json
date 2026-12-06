@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 4,
+  "series": "露花シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 68,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 14,
+    "hp": 60,
+    "speed": 1
+  },
+  "durability": 510,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_petal",
+      "count": 1
+    }
+  ],
+  "description": "膝に青銅の当ての、緑の脚絆。"
+}

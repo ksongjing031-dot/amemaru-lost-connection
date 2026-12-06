@@ -1,0 +1,31 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "weapon",
+  "mastery": 7,
+  "mastery_exp": 50,
+  "ingredients": [
+    {
+      "item": "amemaru:echo_thorn",
+      "count": 4
+    },
+    {
+      "item": "amemaru:shear_shard",
+      "count": 2
+    },
+    {
+      "item": "amemaru:moth_scale",
+      "count": 1
+    },
+    {
+      "item": "amemaru:keeper_blossom",
+      "count": 1
+    },
+    {
+      "item": "amemaru:crystal_filigree",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:dewbloom_daggers"
+  }
+}

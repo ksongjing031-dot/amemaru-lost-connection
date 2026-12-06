@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "露花シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 68,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 16,
+    "hp": 102,
+    "speed": 1
+  },
+  "durability": 610,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_petal",
+      "count": 2
+    }
+  ],
+  "description": "クリーム色の道着に、庭師の緑の前掛け。前掛けのポケットに、小さな剪定鋏。"
+}

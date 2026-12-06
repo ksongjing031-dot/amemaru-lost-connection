@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "露花シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 68,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 14,
+    "mp": 102,
+    "hp": 51,
+    "heal_power": 3
+  },
+  "durability": 650,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_petal",
+      "count": 2
+    }
+  ],
+  "description": "白い花びらを織ったクリーム色の法衣。葉の緑の帯と、胸に鈴蘭の留め具。"
+}

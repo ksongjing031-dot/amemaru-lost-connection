@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "露花シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 68,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 16,
+    "hp": 84,
+    "crit": 2
+  },
+  "durability": 580,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_petal",
+      "count": 2
+    }
+  ],
+  "description": "緑の胴着に、花びらを重ねた肩掛け。胸に青銅の葉の留め具。"
+}

@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 6,
+  "mastery_exp": 37,
+  "ingredients": [
+    {
+      "item": "amemaru:white_petal",
+      "count": 3
+    },
+    {
+      "item": "amemaru:memory_dew",
+      "count": 1
+    },
+    {
+      "item": "amemaru:moth_scale",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:dewbloom_healer_hood"
+  }
+}

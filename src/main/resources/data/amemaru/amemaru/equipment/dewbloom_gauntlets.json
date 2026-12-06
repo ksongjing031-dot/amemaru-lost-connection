@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "露花シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 68,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "attack": 60,
+    "hp": 102
+  },
+  "durability": 910,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:shear_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:white_petal",
+      "count": 1
+    }
+  ],
+  "description": "手の甲に大きな牡丹のつぼみをいただいた、青銅と七宝の籠手。拳を振るうたびに、つぼみがひらいて、また閉じる。"
+}

@@ -1,0 +1,28 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "露花シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 68,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "magic": 74,
+    "mp": 186,
+    "heal_power": 16
+  },
+  "durability": 910,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:shear_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:white_petal",
+      "count": 1
+    }
+  ],
+  "description": "鈴蘭の茎を写した、ゆるく曲がった鈴杖。茎の先に白い鈴蘭の花が五つ下がり、鈴の代わりに澄んだ音で鳴る。花の中に露が灯る。"
+}
