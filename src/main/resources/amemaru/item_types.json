@@ -1999,6 +1999,42 @@
     {
       "id": "preservation_charm",
       "slot": "charm"
+    },
+    {
+      "id": "halo_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "halo_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "subject_tag_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "sync_thread_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "alarm_lamp_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "seal_dial_clasp",
+      "slot": "clasp",
+      "model": "geckolib"
+    },
+    {
+      "id": "same_date_tag",
+      "slot": "charm"
+    },
+    {
+      "id": "lacuna_core_charm",
+      "slot": "charm"
     }
   ],
   "materials": [

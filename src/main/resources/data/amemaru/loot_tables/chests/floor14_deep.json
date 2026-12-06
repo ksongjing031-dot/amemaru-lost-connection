@@ -104,7 +104,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "amemaru:porcelain_battle_ring",
+          "name": "amemaru:halo_battle_ring",
           "weight": 3,
           "functions": [
             {
@@ -114,7 +114,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "amemaru:porcelain_wisdom_ring",
+          "name": "amemaru:halo_wisdom_ring",
           "weight": 3,
           "functions": [
             {
@@ -124,7 +124,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "amemaru:lens_necklace",
+          "name": "amemaru:subject_tag_necklace",
           "weight": 2,
           "functions": [
             {
@@ -134,7 +134,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "amemaru:signal_bracelet",
+          "name": "amemaru:sync_thread_bracelet",
           "weight": 2,
           "functions": [
             {
@@ -144,7 +144,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "amemaru:index_card_charm",
+          "name": "amemaru:alarm_lamp_charm",
           "weight": 2,
           "functions": [
             {
@@ -154,7 +154,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "amemaru:record_clasp",
+          "name": "amemaru:seal_dial_clasp",
           "weight": 2,
           "functions": [
             {

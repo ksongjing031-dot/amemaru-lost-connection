@@ -387,6 +387,25 @@ public final class GearEffects {
                 net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 1.6F);
     }
 
+    // ---------------------------------------------------------------- 封印盤の構え（12月1日。14階のレアのお守り「同じ日付の名札」）
+
+    /**
+     * 14階の封印盤（4つの封印・ボスの全員同期の儀）を構えたとき、構えが続く時間の上がる割合（%。0〜100。いくつあっても 100% まで）。
+     */
+    public static double sealHold(ServerPlayer player) {
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (data == null) {
+            return 0.0;
+        }
+        double sum = 0.0;
+        for (SpecialEffect effect : active(player, data)) {
+            if (effect.type() == SpecialEffect.Type.SEAL_HOLD) {
+                sum += effect.percent();
+            }
+        }
+        return Math.min(100.0, sum);
+    }
+
     /** 自動テスト：双打の覚えを消す。 */
     public static void resetTwin() {
         RECENT_HITS.clear();

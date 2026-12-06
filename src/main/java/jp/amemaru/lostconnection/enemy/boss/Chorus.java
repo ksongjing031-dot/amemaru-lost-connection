@@ -835,6 +835,10 @@ public class Chorus extends AmemaruBoss {
         int n = targets(level).size();
         double hold = alone() ? s.param("solo_hold", 25.0) : n <= 2 ? s.param("hold_2", 14.0) : n == 3 ? s.param("hold_3", 9.0)
                 : s.param("hold", 6.0);
+        if (player != null) {
+            // 12月1日：14階のレアのお守り「同じ日付の名札」を持つ人が構えると、構えが長く続く
+            hold *= 1.0 + jp.amemaru.lostconnection.equipment.GearEffects.sealHold(player) / 100.0;
+        }
         long now = level.getGameTime();
         armedUntil[index] = now + ticks(hold);
         List<BlockPos> blocks = consoleBlocks();
@@ -907,6 +911,11 @@ public class Chorus extends AmemaruBoss {
     }
 
     /** 自動テスト：儀の時間が切れたことにする（間に合わなかった：全員同期）。 */
+    /** 自動テスト：封印盤 {@code index} の構えが切れるまでの tick（構えていなければ 0 以下）。 */
+    public long testArmedLeft(ServerLevel level, int index) {
+        return index < 0 || index >= armedUntil.length ? 0L : armedUntil[index] - level.getGameTime();
+    }
+
     public void testFailRite(ServerLevel level) {
         if (rite) {
             failRite(level);

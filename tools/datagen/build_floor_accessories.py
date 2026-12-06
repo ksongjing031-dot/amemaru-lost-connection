@@ -84,6 +84,8 @@ def effect_text(effect):
         return "双つの炉の拍の幅 +%s%%（拍に合わせやすい）" % fmt(effect["percent"])
     if kind == "key_carry":
         return "大記録庫で認証鍵を運ぶときの足の重さ −%s%%" % fmt(effect["percent"])
+    if kind == "seal_hold":
+        return "14階の封印盤の構えが続く時間 +%s%%" % fmt(effect["percent"])
     raise ValueError(kind)
 
 
@@ -393,6 +395,37 @@ ACCESSORIES = [
      [{"type": "lost_resist", "percent": 25}],
      "飼育区画のいちばん奥の檻に下がっていた、いくつもの番号が重ねて書かれた札。持つ者の輪郭を、白く薄れさせない。"
      "13階の名のある魔物が落とす。"),
+    # 14階「封印された実験区画」（12月1日）：11〜13階と同じ6つの枠（闘環・智環・首飾り・腕輪・お守り・留め具）を、14階の実験区画の物
+    # （隔壁の鋼板と黄と黒の縞・同期の糸と同期回路の線・警報灯のレンズ・被験者の名札・封印盤）で作る【補完】。素材は
+    # tools/datagen/build_floor14_data.py（被験者の名札・隔壁の鋼板・同期の糸・警報灯のレンズ・欠落の粉・同期回路の線・同期核のかけら）。
+    # 防具職人の「台座布」を1つ使う。熟練度は11〜13階と同じ5。レアのお守りは、同期体の二重唱（胸の名札）と欠落の母塊（まん中の芯）が
+    # 落とす。同じ日付の名札は、14階の封印盤（4つの封印・ボスの儀）の構えを長くする新しい効き目
+    ("halo_battle_ring", "蒼環の闘環", "ring", ["attack"], 14, "uncommon", False,
+     ing(("bulkhead_plate", 3), ("sync_coil", 2), ("chorus_core_shard", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "隔壁の鋼を細く打ち延ばした指輪。内側に、黄と黒の縞を一筋だけ刻んである。拳を握ると、縞が指に食いこんで、気が引きしまる。"),
+    ("halo_wisdom_ring", "蒼環の智環", "ring", ["magic"], 14, "uncommon", False,
+     ing(("sync_thread", 2), ("sync_coil", 2), ("chorus_core_shard", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "同期回路の線を細い輪にして、同期の糸を巻いた指輪。魔力を通すと、糸がかすかに蒼く脈を打つ。"),
+    ("subject_tag_necklace", "名札の首飾り", "necklace", None, 14, "uncommon", True,
+     ing(("subject_tag", 2), ("bulkhead_plate", 1), ("chorus_core_shard", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "実験区画の寝台に残っていた、番号だけの名札を、細い鋼の鎖に通した首飾り。裏に小さく書かれた名前を、忘れないように身につける。"),
+    ("sync_thread_bracelet", "同期の糸の腕輪", "bracelet", None, 14, "uncommon", True,
+     ing(("sync_thread", 3), ("sync_coil", 1), ("lacuna_dust", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "同期の糸を三本より合わせて編んだ腕輪。手首に巻くと、遠くの誰かの鼓動が、かすかに伝わってくる気がする。"),
+    ("alarm_lamp_charm", "警報灯のお守り", "charm", None, 14, "uncommon", True,
+     ing(("alarm_lens", 2), ("bulkhead_plate", 1), ("sync_thread", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "警報ドローンの赤いレンズを、鋼の小さな枠にはめて腰に下げるお守り。危ないものが近づくと、赤い光が強くなる気がする。"),
+    ("seal_dial_clasp", "封印盤の留め具", "clasp", None, 14, "uncommon", True,
+     ing(("bulkhead_plate", 2), ("sync_coil", 1), ("echo_fragment", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "封印盤を小さく写した、丸い鋼の留め具。四つの蒼い印のまわりに、黄と黒の縞。胸と肩の上で、黒い帯を留める。"),
+    ("same_date_tag", "同じ日付の名札", "charm", None, 14, "rare", False, None, 0, 0,
+     [{"type": "seal_hold", "percent": 30}],
+     "同期体の二重唱の二人の胸に下がっていた、同じ日付が刻まれた二枚の名札。持つ者が構えた封印盤は、もうひとりが支えている"
+     "ように、構えが長く続く。14階の名のある魔物が落とす。"),
+    ("lacuna_core_charm", "欠落の芯", "charm", None, 14, "rare", False, None, 0, 0,
+     [{"type": "lost_resist", "percent": 30}],
+     "欠落の母塊のまん中に沈んでいた、白く透けた小さな芯。握ると、手のひらの輪郭が、かえってくっきり見える。持つ者を、"
+     "白い空白に呑ませない。14階の名のある魔物が落とす。"),
 ]
 
 # 1階の品（Phase 3 からある）：階の印と、効き目の説明だけ足す
@@ -498,6 +531,8 @@ def main():
     lang["effect.amemaru.forge_rhythm"] = "双つの炉の拍の幅 +%s%%（拍に合わせやすい）"
     # 12月1日：特殊効果 key_carry（13階のレアのお守り「統括機の認証札」。大記録庫で認証鍵を運ぶ足の重さが軽くなる）
     lang["effect.amemaru.key_carry"] = "大記録庫で認証鍵を運ぶときの足の重さ −%s%%"
+    # 12月1日：特殊効果 seal_hold（14階のレアのお守り「同じ日付の名札」。封印盤の構えが長く続く）
+    lang["effect.amemaru.seal_hold"] = "14階の封印盤の構えが続く時間 +%s%%"
     write_json(manifest_path, manifest)
     add_lang(lang)
     print("素材", len(MATERIALS), "アクセサリー", len(ACCESSORIES))

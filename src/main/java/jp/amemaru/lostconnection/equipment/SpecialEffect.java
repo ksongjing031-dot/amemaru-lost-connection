@@ -53,6 +53,9 @@ import java.util.Locale;
  *   <li>{@code shared_aim}：同じ敵を {@code threshold} 秒のうちに攻撃した、ほかの味方1人ごとに、その敵に与えるダメージ +{@code percent}%
  *       （3人まで。秒は5秒まで。14階のボスのレア「同期の弓」。Phase 0-A 20章「弓：同じ敵を狙う味方がいると攻撃+」。12月1日。
  *       働きは {@link GearEffects#outgoingMultiplier}）</li>
+ *   <li>{@code seal_hold}：14階の封印盤（4つの封印と、ボスの全員同期の儀）を構えたとき、構えが続く時間 +{@code percent}%
+ *       （いくつあっても 100% まで。14階の名のある魔物のレアのお守り「同じ日付の名札」【補完】。12月1日。働きは
+ *       {@code tower.lab.BulkheadService#arm}・{@code enemy.boss.Chorus#armConsole}）</li>
  * </ul>
  *
  * <p>{@code source} は効く攻撃の種類（{@code any}：すべて、{@code melee}：近接攻撃だけ、{@code skill}：スキルだけ）。</p>
@@ -86,7 +89,9 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         // 12月1日：固有スキル「双打」（23章のユニーク「結び打ちの剣『ふたつ名』」。threshold は秒）
         TWIN_RESONANCE("twin_resonance"),
         // 12月1日：同じ敵を狙う味方1人ごとに与えるダメージ +%（14階のボスのレア「同期の弓」。threshold は秒）
-        SHARED_AIM("shared_aim");
+        SHARED_AIM("shared_aim"),
+        // 12月1日：14階の封印盤の構えが続く時間 +%（14階のレアのお守り「同じ日付の名札」）
+        SEAL_HOLD("seal_hold");
 
         private final String id;
 
@@ -107,7 +112,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
             throw new DefinitionException("特殊効果の種類「" + id + "」はありません（extra_damage・execute・heal_on_hit・"
                     + "damage_reduction・regen・move_speed・heal_ward・ally_power・party_ward・cold_resist・double_hit・lost_resist・"
                     + "warning_ear・oath_guard・kindred_power・armor_pierce・heat_resist・link_finisher・forge_rhythm・record_sight・key_carry・"
-                    + "twin_resonance・shared_aim のどれかにしてください）");
+                    + "twin_resonance・shared_aim・seal_hold のどれかにしてください）");
         }
     }
 
