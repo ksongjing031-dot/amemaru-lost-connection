@@ -1,0 +1,56 @@
+{
+  "_comment": "鋳型の騎士長（12階の名のある魔物。鋳型の間の奥、騎士長の間の宝箱の守り手）。大きな鋳型の騎士。summon（鋳型から騎士を count 体鋳出す。cooldown 秒ごと。鋳出した騎士は鋳型に戻らない）。騎士長は鋳型に戻らない。数値は【補完】",
+  "name": "鋳型の騎士長",
+  "model": "amemaru:mold_knight",
+  "floor": 12,
+  "level": 52,
+  "description": "鋳型の間を治める、大きな鋳型の騎士。肩に古い工房の紋章。剣を掲げると、まわりの鋳型から騎士が鋳出される。盾の裏には、すり減った文字で「工房を守れ」とだけ刻まれている。",
+  "stats": {
+    "hp": 34000,
+    "attack": 330,
+    "defense": 46,
+    "move_speed": 0.24,
+    "follow_range": 28,
+    "aggro_range": 16
+  },
+  "exp": 780,
+  "skills": {
+    "slash": {
+      "power": 1.35,
+      "windup": 0.9,
+      "cooldown": 2.2,
+      "range": 3.2,
+      "angle": 110
+    },
+    "summon": {
+      "power": 0.0,
+      "windup": 1.5,
+      "cooldown": 18.0,
+      "range": 22.0,
+      "count": 2
+    }
+  },
+  "behavior": {
+    "front_taken": 0.5,
+    "front_angle": 70,
+    "recast_seconds": 0.0,
+    "scale": 1.4
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/mold_knight",
+    "rare": [
+      {
+        "item": "amemaru:forge_heart_shard",
+        "chance": 40.0
+      },
+      {
+        "item": "amemaru:mold_shard",
+        "chance": 60.0
+      },
+      {
+        "item": "amemaru:crystal_fruit_crimson",
+        "chance": 6.0
+      }
+    ]
+  }
+}

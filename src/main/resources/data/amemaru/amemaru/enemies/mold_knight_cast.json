@@ -1,0 +1,32 @@
+{
+  "_comment": "鋳型の騎士長が鋳出した騎士（図鑑には出さない）。鋳型に戻らない（MoldKnight.CAST）。落とし物はない。数値は【補完】",
+  "name": "鋳出されたばかりの騎士",
+  "model": "amemaru:mold_knight",
+  "floor": 12,
+  "level": 49,
+  "description": "鋳型の騎士長が、鋳型から鋳出した騎士。急いで鋳られたせいか、鉄がまだ赤い。",
+  "stats": {
+    "hp": 3200,
+    "attack": 300,
+    "defense": 34,
+    "move_speed": 0.26,
+    "follow_range": 24,
+    "aggro_range": 16
+  },
+  "exp": 40,
+  "skills": {
+    "slash": {
+      "power": 1.0,
+      "windup": 0.9,
+      "cooldown": 2.6,
+      "range": 2.6,
+      "angle": 100
+    }
+  },
+  "behavior": {
+    "front_taken": 0.5,
+    "front_angle": 70,
+    "recast_seconds": 0.0
+  },
+  "bestiary": false
+}

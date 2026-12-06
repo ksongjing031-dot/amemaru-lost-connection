@@ -1,0 +1,61 @@
+{
+  "_comment": "結びの炉のそばに初めて来たとき（場所 bond_forge。本人だけ。一人一度）：同じ動きを繰り返すエミルの残響に出会う（Phase 0-A 9章の12階の物語「結びの炉のそばで、同じ動きを繰り返すエミルの残響に出会う」）。残響そのものは、tower/forge/ForgeService が金床のそばに置くNPC（npcs/echo_emil.json。いつまでも槌と彫刻刀の動きをくり返す）。物語フラグ ch3/emil_echo_met。台詞は【補完】",
+  "title": "結びの炉",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 12,
+    "zone": "bond_forge"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:ch3/emil_echo_met"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.anvil.place",
+      "volume": 0.5,
+      "pitch": 1.5
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "右の炉の金床のそばに、人の影がある。小さな槌を振り下ろし、彫刻刀の先で、何かを刻んでいる。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……同じ動きだ。打って、刻んで、また打つ。いつも同じところで手が止まり、また始めからくり返している。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "影「……あと、ひと打ち。……あと、ひと打ち」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "顔は白く抜けていて、見えない。金床の上の鉄には、髪の毛ほどに細い線が、何本も刻まれている。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "結びの炉は、ふいごと金床を、ふたりで打つ炉だ。この影のそばで、炉を打ってみよう。",
+      "ticks": 130,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:ch3/emil_echo_met"
+      ]
+    }
+  ]
+}

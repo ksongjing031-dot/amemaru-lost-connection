@@ -426,7 +426,7 @@ public final class CiScreenshots {
      * 遠くへ移ると、まわりの形を作り直すのに時間がかかる（上からと斜めは長めに待つ）。
      */
     private static final String[][] CITY_SHOTS = joinShots(cityShots1(), cityShots2(), cityShots3(), cityShots4(), cityShots5(),
-            cityShots6(), cityShots7(), cityShots8(), cityShotsEnd());
+            cityShots6(), cityShots7(), cityShots8(), cityShots9(), cityShotsEnd());
 
     /** 写真の台本を、いくつかに分けて作る（11月30日：ひとつの配列では、メソッドの大きさの上限（64KB）を超えたので）。 */
     private static String[][] joinShots(String[][]... parts) {
@@ -3886,6 +3886,201 @@ public final class CiScreenshots {
             {"await_idle", null, "0"},
             {"cmd", null, "5", "effect clear @p"},
             {"cmd", null, "5", "amemaru admin floor heat @p 0"},
+        };
+    }
+
+    private static String[][] cityShots9() {
+        return new String[][]{
+            // ---- 12月1日：12階「溶岩の工房」。はじまりの場面・鋳造場の門・溶岩の運河と熱の帯・練習の炉（双つの炉の拍の帯・物置の戸が
+            // 開く）・運搬帯の回廊・自動槌の列・冷却塔・白い工房・結びの炉の間・12階の敵と名のある魔物・エミルの残響（出会い・
+            // ドランの再会・金槌を置いて消える）・大扉・大金床の間と炉心の巨人（大槌・なぎ払い・溶滓の雨・鎧を冷やす・炉心が開く・
+            // 双打・大金床の律動・冷却の弁・炉の火柱・炉心の暴走・大技）・踏破
+            {"view", null, "5", "first"},
+            {"cmd", null, "10", "gamemode creative @p"},
+            {"p5_build_floor", null, "20", "12"},
+            {"await_floor", null, "0"},
+            {"cmd", null, "10", "gamemode adventure @p"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "10", "amemaru admin floor forge 12 reset"},
+            {"cmd", null, "10", "amemaru admin floor tp 12 enter @p"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "100", "phase8_f12_title"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "20", "amemaru admin floor tp 12 entrance @p"},
+            {"snap", null, "60", "phase8_f12_entrance"},
+            // 練習の炉：ひとりなので、ふいごはひとりでに動く。金床を拍に合わせて打つと、上に拍の帯（光の玉・鍵の目盛り）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f12:452.5,41,743.5} 180 25"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:spark_sprite,distance=..48]"},
+            {"p8_forge", null, "10", "practice:5"},
+            {"snap", null, "10", "phase8_f12_forge_hud"},
+            {"p8_forge", null, "10", "practice:3"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f12:468.5,41,748.5} 0 5"},
+            {"snap", null, "30", "phase8_f12_practice_open"},
+            // 溶岩の運河（南から北を見る）。熱がたまると、HPの帯の上に熱の帯。火の粉が舞う
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f12:408.5,41,700.5} 180 6"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:molten_slime,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:spark_sprite,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:forge_hound,distance=..48]"},
+            {"cmd", null, "5", "amemaru admin floor heat @p 85"},
+            {"snap", null, "30", "phase8_f12_canal_heat"},
+            {"cmd", null, "5", "amemaru admin floor heat @p 0"},
+            // 運搬帯の回廊（南の回廊。帯は西へ流れる）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f12:230.5,41,767.5} 90 18"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:mold_knight,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:molten_slime,distance=..48]"},
+            {"snap", null, "30", "phase8_f12_belts"},
+            // 自動槌の列（両わきの槌が、決まった拍で前を打つ）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f12:408.5,41,548.5} 180 8"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:auto_hammer {f12:386.5,41,520.5} {Rotation:[-90f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:auto_hammer {f12:430.5,41,520.5} {Rotation:[90f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:auto_hammer {f12:386.5,41,500.5} {Rotation:[-90f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:auto_hammer {f12:430.5,41,500.5} {Rotation:[90f,0f]}"},
+            {"cmd", null, "30", "execute in amemaru:tower run tp @p {f12:408.5,41,532.5} 180 8"},
+            {"snap", null, "20", "phase8_f12_hammers"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:auto_hammer,distance=..60]"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            // 冷却塔（冷たい水盤と、冷却材のタンク。休み処）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f12:584.5,41,736.5} -143 12"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:spark_sprite,distance=..48]"},
+            {"snap", null, "30", "phase8_f12_cooling"},
+            // 白い工房（ロストの侵食：目的を忘れて動き続ける機械）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f12:150.5,41,330.5} 180 5"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:auto_hammer,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:mold_knight,distance=..60]"},
+            {"snap", null, "30", "phase8_f12_white"},
+            // 結びの炉の間（物語の場面）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f12:408.5,41,396.5} 180 4"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "60", "phase8_f12_bond"},
+            {"await_idle", null, "0"},
+            // 12階の敵（結びの炉の間の南に並べ、南から見る）と、名のある魔物（鋳型の騎士長・灼牙の番犬）
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:auto_hammer {f12:392.5,41,370.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:molten_slime {f12:398.5,41,370.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:mold_knight {f12:404.5,41,370.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:spark_sprite {f12:410.5,43,370.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:forge_hound {f12:416.5,41,370.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f12:404.5,41,384.5} 180 6"},
+            {"snap", null, "30", "phase8_f12_enemies"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:auto_hammer,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:molten_slime,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:mold_knight,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:spark_sprite,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:forge_hound,distance=..60]"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:mold_knight {f12:398.5,41,368.5} "
+                    + "{NoAI:1b,Rotation:[20f,0f],Amemaru:{variant:\"amemaru:mold_knight_captain\"}}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:forge_hound {f12:412.5,41,368.5} "
+                    + "{NoAI:1b,Rotation:[-20f,0f],Amemaru:{variant:\"amemaru:forge_hound_alpha\"}}"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f12:405.5,41,384.5} 180 4"},
+            {"snap", null, "30", "phase8_f12_named"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:mold_knight,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:forge_hound,distance=..60]"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            // 結びの炉のそば：同じ動きを繰り返すエミルの残響に出会う（物語の場面）。残響の近くから
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f12:412.5,41,314.5} -135 8"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "120", "phase8_f12_meet"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f12:418.5,41,309.5} -139 12"},
+            {"snap", null, "20", "phase8_f12_echo"},
+            // ドランの再会（街で金槌を見せたあとの場面。見るだけの再生）
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f12:414.5,41,313.5} -135 6"},
+            {"cmd", null, "5", "amemaru admin story replay amemaru:floor12/reunion @p"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "220", "phase8_f12_reunion"},
+            {"await_idle", null, "0"},
+            // 結びの炉を鍛え上げる：残響の手が止まり、金槌を置いて消える（物語の場面）
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f12:414.5,41,313.5} -135 6"},
+            {"cmd", null, "5", "amemaru admin floor forge 12 furnace bond"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "160", "phase8_f12_emil_hammer"},
+            {"await_idle", null, "0"},
+            // 結びの炉の間の大扉（閉じている）と、西と東の鍵で開いた大扉
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f12:408.5,41,254.5} 180 4"},
+            {"snap", null, "30", "phase8_f12_gate_closed"},
+            {"cmd", null, "40", "amemaru admin floor forge 12 solve"},
+            {"snap", null, "30", "phase8_f12_gate_open"},
+            // 大金床の間：炉心の巨人フォージハート（燃える鎧・胸の炉心・大槌。ボスは1.5倍の大きさ）
+            {"cmd", null, "5", "amemaru admin floor guardians 12 done @p"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f12:408.5,41,230.5} 180 4"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f12:408.5,31,128.5} 180 6"},
+            {"await_intro", null, "0", "phase8_f12_boss_intro"},
+            {"p8_bossfx", null, "0", "f12"},
+            {"cmd", null, "5", "amemaru admin boss party manual"},
+            {"cmd", null, "2", "effect give @p minecraft:slow_falling 300 0 true"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f12:408.5,45,112.5} 180 16"},
+            {"snap", null, "20", "phase8_f12_boss"},
+            // 大槌（前の扇）
+            {"cmd", null, "2", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f12:408.5,31,84.5} 180 0"},
+            {"cmd", null, "0", "amemaru admin boss skill 12 hammer"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:forgeheart,limit=1] run tp @p ~8 ~8 ~16 facing entity @e[type=amemaru:forgeheart,limit=1] feet"},
+            {"await_mark", null, "5", "phase8_f12_boss_hammer"},
+            {"cmd", null, "40", "amemaru admin debug vitals @a 100 100"},
+            // なぎ払い（広い扇）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f12:408.5,31,86.5} 180 0"},
+            {"cmd", null, "0", "amemaru admin boss skill 12 sweep"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:forgeheart,limit=1] run tp @p ~10 ~10 ~12 facing entity @e[type=amemaru:forgeheart,limit=1] feet"},
+            {"await_mark", null, "5", "phase8_f12_boss_sweep"},
+            {"cmd", null, "40", "amemaru admin debug vitals @a 100 100"},
+            // 溶滓の雨（みんなの足もと）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f12:408.5,31,100.5} 180 20"},
+            {"cmd", null, "0", "amemaru admin boss skill 12 slag"},
+            {"await_ground", null, "0", "phase8_f12_boss_slag"},
+            {"cmd", null, "60", "amemaru admin debug vitals @a 100 100"},
+            // 燃える鎧を2つ冷やす（冷えた鎧は黒く、赤い光が消える）。正面から
+            {"cmd", null, "5", "amemaru admin boss skill 12 cool"},
+            {"cmd", null, "5", "amemaru admin boss skill 12 cool"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:forgeheart,limit=1] run tp @p ^ ^5 ^13 facing entity @e[type=amemaru:forgeheart,limit=1] feet"},
+            {"snap", null, "20", "phase8_f12_boss_cooled"},
+            // すべて冷やすと胸の扉が開き、炉心が見える（双打の攻めどき）
+            {"cmd", null, "5", "amemaru admin boss skill 12 open"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:forgeheart,limit=1] run tp @p ^ ^5 ^13 facing entity @e[type=amemaru:forgeheart,limit=1] feet"},
+            {"snap", null, "20", "phase8_f12_boss_core_open"},
+            // 双打：炉心にひびが入り、巨人がよろめく
+            {"cmd", null, "5", "amemaru admin boss skill 12 twin"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:forgeheart,limit=1] run tp @p ^ ^5 ^13 facing entity @e[type=amemaru:forgeheart,limit=1] feet"},
+            {"snap", null, "20", "phase8_f12_boss_cracked"},
+            {"cmd", null, "200", "amemaru admin debug vitals @a 100 100"},
+            // 大金床の律動（大金床から、拍ごとに衝撃の波）：南の高い所から
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f12:408.5,48,132.5} 180 28"},
+            {"cmd", null, "0", "amemaru admin boss skill 12 rhythm"},
+            {"snap", null, "52", "phase8_f12_boss_rhythm"},
+            {"cmd", null, "60", "amemaru admin debug vitals @a 100 100"},
+            // 第2段階：タンクが空になる。西の冷却の弁（台の上）
+            {"cmd", null, "5", "amemaru admin boss hp 12 69"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f12:361.5,33,88.5} 90 22"},
+            {"snap", null, "20", "phase8_f12_boss_valves"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            // 第3段階：炉の暴走。炉の火柱（みんなの足もと）
+            {"cmd", null, "5", "amemaru admin boss hp 12 39"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f12:408.5,31,104.5} 180 15"},
+            {"cmd", null, "0", "amemaru admin boss skill 12 flare"},
+            {"await_ground", null, "0", "phase8_f12_boss_flare"},
+            {"cmd", null, "60", "amemaru admin debug vitals @a 100 100"},
+            // 炉心の暴走（冷却材のタンクのそばの金の円）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f12:381.5,31,124.5} -150 8"},
+            {"cmd", null, "0", "amemaru admin boss skill 12 meltdown"},
+            {"await_ground", null, "20", "phase8_f12_boss_meltdown"},
+            {"cmd", null, "120", "amemaru admin debug vitals @a 100 100"},
+            // 大技（冷却の霧 ― 金の円へ）：巨人を大金床の間のまん中へ戻し、真上から
+            {"cmd", null, "2", "execute in amemaru:tower run tp @e[type=amemaru:forgeheart] {f12:408.5,31,88.5}"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f12:408.5,31,100.5} 180 12"},
+            {"cmd", null, "0", "amemaru admin boss skill 12 nova_safe"},
+            {"cmd", null, "1", "execute in amemaru:tower run tp @p {f12:408.5,57,92.5} 180 90"},
+            {"await_ground", null, "30", "phase8_f12_boss_nova"},
+            {"cmd", null, "120", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f12:408.5,31,128.5} 180 6"},
+            {"cmd", null, "2", "effect clear @p minecraft:slow_falling"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "5", "amemaru admin boss party auto"},
+            {"cmd", null, "5", "kill @e[type=amemaru:forgeheart]"},
+            {"snap_keep", null, "100", "phase8_f12_boss_defeated"},
+            {"snap_keep", null, "120", "phase8_f12_boss_title"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "5", "effect clear @p"},
+            {"cmd", null, "5", "amemaru admin floor heat @p 0"},
+            {"cmd", null, "5", "amemaru admin floor forge 12 reset"},
         };
     }
 

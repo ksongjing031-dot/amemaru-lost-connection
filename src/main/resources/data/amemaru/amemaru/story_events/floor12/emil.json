@@ -1,0 +1,85 @@
+{
+  "_comment": "結びの炉を鍛え上げたとき（打った人だけ。一人一度。ForgeService が物語の場所 forge_emil として流す）：残響の手が止まり、小さな金槌を金床に置いて消える（23章「鍛冶の金槌『エミルの一打』：エミルが最後まで握っていた金槌。12階で残響から託される」の物語の品。ユニークの品そのものは、14日目に剣を打った武器職人が受け取る）。エミルの金槌（emil_hammer）を渡し、クエスト emil_hammer（ドランに見せる）を始める。物語フラグ ch3/emil_hammer。エミルはドランのことを忘れている（確定）ので、名前は出さず「あいつ」と言う。台詞は【補完】",
+  "title": "あと、ひと打ち",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 12,
+    "zone": "forge_emil"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:ch3/emil_hammer"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 20
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "鍵が鍛え上がった瞬間、影の手が、ぴたりと止まった。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "影はゆっくりと顔を上げ、ふいごと金床のそばに立つ者を、かわるがわる見た。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "影「……ああ。そうだ。……ふたりで、打つんだった」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "影は、握っていた小さな金槌を、そっと金床の上に置いた。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "影「……あいつに、渡して……くれ。……あと、ひと打ち、だって」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.resonate",
+      "volume": 1.0,
+      "pitch": 0.6
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "そう言うと、影は白く薄れて、消えていった。金床の上に、金槌だけが残っている。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:give_item",
+      "item": "amemaru:emil_hammer"
+    },
+    {
+      "type": "amemaru:start_quest",
+      "quest": "amemaru:emil_hammer"
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:ch3/emil_hammer"
+      ]
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "金槌の柄に、細い線で二つの名前が彫られている。「エミル」と「ドラン」。……街の鍛冶屋に、見せに行こう。",
+      "ticks": 150,
+      "wait": false
+    }
+  ]
+}

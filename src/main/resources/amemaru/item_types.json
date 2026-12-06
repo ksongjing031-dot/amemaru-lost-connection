@@ -1959,6 +1959,42 @@
     {
       "id": "wish_tag_mine",
       "rarity": "epic"
+    },
+    {
+      "id": "forged_ingot",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "hammer_pin",
+      "rarity": "common"
+    },
+    {
+      "id": "molten_drop",
+      "rarity": "common"
+    },
+    {
+      "id": "mold_shard",
+      "rarity": "common"
+    },
+    {
+      "id": "spark_ember",
+      "rarity": "common"
+    },
+    {
+      "id": "hound_fang",
+      "rarity": "common"
+    },
+    {
+      "id": "coolant_gel",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "forge_heart_shard",
+      "rarity": "rare"
+    },
+    {
+      "id": "emil_hammer",
+      "rarity": "rare"
     }
   ],
   "fruits": [

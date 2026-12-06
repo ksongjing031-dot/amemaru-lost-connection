@@ -1,0 +1,37 @@
+{
+  "_comment": "大金床の間（本人だけ。一人一度）。ボスの前の物語【補完】",
+  "title": "大金床の間",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 12,
+    "zone": "arena"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/forge_arena_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "円い大広間のまん中に、巨大な金床がすえられている。四隅に、冷却材のタンク。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "金床のそばで、黒鉄の巨人が、胸の炉心を燃やしながら、ゆっくりと身を起こした。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/forge_arena_seen"
+      ]
+    }
+  ]
+}

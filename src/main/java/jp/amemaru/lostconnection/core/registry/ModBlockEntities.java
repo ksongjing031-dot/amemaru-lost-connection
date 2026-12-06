@@ -39,7 +39,9 @@ public final class ModBlockEntities {
                     ModBlocks.LINEAGE_BOOK.get(), ModBlocks.QUEEN_LETTER.get(), ModBlocks.STUDY_LATCH.get(),
                     // 11月30日：10階の記憶の灯・温もりの灯の台・玉座の座・通信の装置
                     ModBlocks.MEMORY_LAMP.get(), ModBlocks.WARMTH_BRAZIER.get(), ModBlocks.THRONE_SEAT.get(),
-                    ModBlocks.NULL_RELAY.get(), ModBlocks.TRACK_LEVER.get()).build(null));
+                    ModBlocks.NULL_RELAY.get(), ModBlocks.TRACK_LEVER.get(),
+                    // 12月1日：12階の双つの炉のふいごと金床
+                    ModBlocks.FORGE_BELLOWS.get(), ModBlocks.FORGE_ANVIL.get()).build(null));
 
     /** 6階の凍った村人の氷像（どの姿・格好・向き・記憶か。11月25日）。 */
     @SuppressWarnings("DataFlowIssue")

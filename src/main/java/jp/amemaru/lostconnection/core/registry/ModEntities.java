@@ -387,6 +387,43 @@ public final class ModEntities {
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.GrandBorer>of(jp.amemaru.lostconnection.enemy.boss.GrandBorer::new, MobCategory.MONSTER)
                     .sized(3.0F, 3.4F).clientTrackingRange(20).updateInterval(1).build(AmemaruMod.id("grand_borer").toString()));
 
+    // ---------------------------------------------------------------- 12月1日：12階「溶岩の工房」
+    /** 自動槌（動かない。拍で前を打ち、打った直後は弱い）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.forge.AutoHammer>> AUTO_HAMMER =
+            ENTITIES.register("auto_hammer", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.forge.AutoHammer>of(jp.amemaru.lostconnection.enemy.forge.AutoHammer::new, MobCategory.MONSTER)
+                    .sized(1.4F, 2.6F).fireImmune().clientTrackingRange(10).build(AmemaruMod.id("auto_hammer").toString()));
+    /** 溶鉄スライム（溶鉄の跡。冷やすと固まる。倒すと2つに分かれる）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.forge.MoltenSlime>> MOLTEN_SLIME =
+            ENTITIES.register("molten_slime", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.forge.MoltenSlime>of(jp.amemaru.lostconnection.enemy.forge.MoltenSlime::new, MobCategory.MONSTER)
+                    .sized(1.3F, 1.1F).fireImmune().clientTrackingRange(10).build(AmemaruMod.id("molten_slime").toString()));
+    /** 鋳型の騎士（盾。初めて倒れると鋳型に戻る）。鋳型の騎士長も同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.forge.MoldKnight>> MOLD_KNIGHT =
+            ENTITIES.register("mold_knight", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.forge.MoldKnight>of(jp.amemaru.lostconnection.enemy.forge.MoldKnight::new, MobCategory.MONSTER)
+                    .sized(0.8F, 2.3F).fireImmune().clientTrackingRange(10).build(AmemaruMod.id("mold_knight").toString()));
+    /** 火花の精（飛ぶ。火花の針。倒れると爆ぜて熱）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.forge.SparkSprite>> SPARK_SPRITE =
+            ENTITIES.register("spark_sprite", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.forge.SparkSprite>of(jp.amemaru.lostconnection.enemy.forge.SparkSprite::new, MobCategory.MONSTER)
+                    .sized(0.7F, 0.7F).fireImmune().clientTrackingRange(10).build(AmemaruMod.id("spark_sprite").toString()));
+    /** 炉の番犬（跳びかかる・噛む・遠吠え）。灼牙の番犬・地金をくわえた番犬も同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.forge.ForgeHound>> FORGE_HOUND =
+            ENTITIES.register("forge_hound", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.forge.ForgeHound>of(jp.amemaru.lostconnection.enemy.forge.ForgeHound::new, MobCategory.MONSTER)
+                    .sized(1.0F, 1.1F).fireImmune().clientTrackingRange(10).build(AmemaruMod.id("forge_hound").toString()));
+    /** 12階のボス、炉心の巨人フォージハート（とても大きい）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.Forgeheart>> FORGEHEART =
+            ENTITIES.register("forgeheart", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.Forgeheart>of(jp.amemaru.lostconnection.enemy.boss.Forgeheart::new, MobCategory.MONSTER)
+                    .sized(2.8F, 4.4F).fireImmune().clientTrackingRange(20).updateInterval(2).build(AmemaruMod.id("forgeheart").toString()));
+    /** 冷却材の瓶（投げると割れて、まわりを冷やす）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.tower.forge.CoolantFlask>> COOLANT_FLASK =
+            ENTITIES.register("coolant_flask", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.tower.forge.CoolantFlask>of(jp.amemaru.lostconnection.tower.forge.CoolantFlask::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F).clientTrackingRange(6).updateInterval(5).noSave().build(AmemaruMod.id("coolant_flask").toString()));
+
     // ---------------------------------------------------------------- 11月30日：街の襲撃（ロストの軍勢）
     /** 白抜けの兵（柱か大結晶へ歩き、叩く。近くの人を斬る）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.raid.LostSoldier>> LOST_SOLDIER =
@@ -541,5 +578,16 @@ public final class ModEntities {
         event.put(BURST_ROCK.get(), AmemaruMob.createAttributes().add(
                 net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 1.0).build());
         event.put(GRAND_BORER.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
+        // 12月1日：12階
+        event.put(AUTO_HAMMER.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 1.0).build());
+        event.put(MOLTEN_SLIME.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.5).build());
+        event.put(MOLD_KNIGHT.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.6).build());
+        event.put(SPARK_SPRITE.get(), CrystalBee.createBeeAttributes().build());
+        event.put(FORGE_HOUND.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.2).build());
+        event.put(FORGEHEART.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
     }
 }

@@ -50,12 +50,14 @@ public final class BossImpactFx {
             // 11月30日：10階の女王（氷と、オーロラの紫）
             Map.entry("forgotten_queen", new Theme(0x6C8EB4, 0xC6B4EA, 0xF2F8FC, Material.ICE)),
             // 11月30日：11階の掘削機兵（溶岩の赤橙と、真鍮の火花）
-            Map.entry("grand_borer", new Theme(0x8A3A14, 0xFF8A3A, 0xFFE2A0, Material.EARTH)));
+            Map.entry("grand_borer", new Theme(0x8A3A14, 0xFF8A3A, 0xFFE2A0, Material.EARTH)),
+            // 12月1日：12階の炉心の巨人（溶けた鉄と、金床の火花）
+            Map.entry("forgeheart", new Theme(0x5A2A14, 0xFF7A2A, 0xFFE6B0, Material.EARTH)));
 
     /** 固有のギミックをしくじったときの、大きな一撃（衝撃を大きく）。 */
     private static final java.util.Set<String> BIG = java.util.Set.of("veldhorn:earth_roar", "hydram:flood", "cantare:echo",
             "ancient_guardian:judge", "ancient_guardian:sever", "ordo:gaze", "mune:wave", "valgrim:march",
-            "forgotten_queen:oblivion", "grand_borer:meltdown");
+            "forgotten_queen:oblivion", "grand_borer:meltdown", "forgeheart:meltdown");
 
     private BossImpactFx() {
     }

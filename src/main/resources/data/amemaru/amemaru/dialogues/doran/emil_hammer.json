@@ -1,0 +1,84 @@
+{
+  "_comment": "12日目（day_min 12）に、エミルの金槌（ch3/emil_hammer）を持ってきた人がドランと話す。ドランは金槌を預かり（クエスト emil_hammer の報告）、残響に会わせろと言う（ch3/doran_follows。次に結びの炉の間に入ると、再会の場面 floor12/reunion）。過去は、まだここでは語らない（工房で、残響の前で語る）。台詞は【補完】",
+  "npc": "amemaru:doran",
+  "priority": 47,
+  "conditions": {
+    "opening": 2,
+    "day_min": 12,
+    "flags_all": [
+      "amemaru:ch3/emil_hammer"
+    ],
+    "flags_none": [
+      "amemaru:story/doran_emil_hammer_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "おう、戻ったか。……おい。その手に持ってるのは、なんだ",
+      "choices": [
+        {
+          "text": "結びの炉の影が、置いていった",
+          "next": "s2"
+        },
+        {
+          "text": "柄に、二つの名前が彫られている",
+          "next": "s2"
+        }
+      ]
+    },
+    "s2": {
+      "text": "……見せろ",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "……エミルの金槌だ。間違いねぇ。この柄の傷は、オレが若ぇころにつけたもんだ",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "結びの炉のそばで、同じ動きをくり返す影、だと？ ……そいつは、何をしてた",
+      "choices": [
+        {
+          "text": "小さな槌で打って、彫刻刀で刻んでいた",
+          "next": "a1"
+        },
+        {
+          "text": "「あと、ひと打ち」と言っていた",
+          "next": "a2"
+        }
+      ]
+    },
+    "a1": {
+      "text": "……打って、刻んで、また打つ。……あいつの手だ。あいつの手の動きだ",
+      "next": "s5"
+    },
+    "a2": {
+      "text": "…………あの野郎。20年たっても、まだそこで止まってやがるのか",
+      "next": "s5"
+    },
+    "s5": {
+      "text": "金槌は、オレが預かる。……それから、頼みがある",
+      "next": "s6"
+    },
+    "s6": {
+      "text": "オレを、結びの炉の間まで連れてけ。灯の転移なら、オレの足でも行ける。……会って、確かめてぇ",
+      "next": "s7"
+    },
+    "s7": {
+      "text": "支度をしてくる。おまえが結びの炉の間に着いたら、オレもすぐ行く"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:report_quest",
+      "quest": "amemaru:emil_hammer"
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/doran_emil_hammer_seen",
+        "amemaru:ch3/doran_follows"
+      ]
+    }
+  ]
+}

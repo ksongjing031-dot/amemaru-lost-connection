@@ -1,0 +1,37 @@
+{
+  "_comment": "工房長の書斎（本人だけ。一人一度）。古代記録「工房長の手記」の石板【補完】",
+  "title": "工房長の書斎",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 12,
+    "zone": "study"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/forge_study_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "小さな書斎。机の上に、すすけた帳面と、職人の名前を書いた札が並んでいる。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "札の多くには、二つの名前が並んで書かれていた。……ふたりで一組の職人だったのだろうか。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/forge_study_seen"
+      ]
+    }
+  ]
+}

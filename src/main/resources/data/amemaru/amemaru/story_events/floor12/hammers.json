@@ -1,0 +1,37 @@
+{
+  "_comment": "自動槌の列（本人だけ。一人一度）。決まった拍で空の金床を打つ槌の腕【補完】",
+  "title": "自動槌の列",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 12,
+    "zone": "hammers"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/forge_hammers_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "天井から下がった黒い槌の腕が、決まった拍で、空の金床を打ちつづけている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "打った直後、腕が下りきる一瞬がある。……拍を読めば、抜けられそうだ。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/forge_hammers_seen"
+      ]
+    }
+  ]
+}

@@ -57,11 +57,20 @@ public final class BossHpBar {
             Map.entry("valgrim", new int[]{0xEAF4FF, 0x9CC8FF, 0x5A80DC, 0x3C5A9E}),
             Map.entry("forgotten_queen", new int[]{0xF2F8FC, 0xC6B4EA, 0x96F0CE, 0x8CAACC, 0x6C8EB4}),
             // 11月30日：11階の掘削機兵（赤橙の炉・真鍮・黒曜石・青い回路）
-            Map.entry("grand_borer", new int[]{0xFFB458, 0xE25A14, 0xCCA04C, 0x4496D4, 0x8A6A44}));
+            Map.entry("grand_borer", new int[]{0xFFB458, 0xE25A14, 0xCCA04C, 0x4496D4, 0x8A6A44}),
+            // 12月1日：12階の炉心の巨人（燃える鎧の赤・溶けた鉄の金・冷却材の青・黒鉄）
+            Map.entry("forgeheart", new int[]{0xFF7A2A, 0xFFC24A, 0xD23A14, 0x6CC8F0, 0x5A524A}));
     private static final int[] DEFAULT_PALETTE = {0xE0C89A, 0xB8A27A, 0x9C8A6A, 0x8A7A5E};
 
     /** 減った分の、遅れて縮む明るい帯（バーごと）。 */
     private static final Map<UUID, Trail> TRAILS = new HashMap<>();
+
+    /**
+     * ボスの種類ごとの枠の絵（12月1日【補完】：枠の絵のないボスは、黒と紫の「絵がない」模様にならないよう、{@code default} の枠を使う。
+     * あるかどうかは、はじめに一度だけ資源から調べる）。
+     */
+    private static final Map<String, ResourceLocation> FRAMES = new HashMap<>();
+    private static final ResourceLocation DEFAULT_FRAME = AmemaruMod.id("textures/gui/boss_bar/default.png");
 
     private BossHpBar() {
     }
@@ -104,6 +113,17 @@ public final class BossHpBar {
         StoryHud.noteBossBar(top + TEX_H + 2);
     }
 
+    /** ボスの種類の枠の絵（資源にない時は {@link #DEFAULT_FRAME}）。 */
+    static ResourceLocation frame(Minecraft minecraft, String key) {
+        if (key == null || key.isEmpty()) {
+            return DEFAULT_FRAME;
+        }
+        return FRAMES.computeIfAbsent(key, k -> {
+            ResourceLocation id = AmemaruMod.id("textures/gui/boss_bar/" + k + ".png");
+            return minecraft.getResourceManager().getResource(id).isPresent() ? id : DEFAULT_FRAME;
+        });
+    }
+
     /** 帯を描く（{@code top}：枠の上の端。名前はその上）。 */
     static void draw(GuiGraphics graphics, int x, int top, Info info, float progress, UUID id) {
         Minecraft minecraft = Minecraft.getInstance();
@@ -116,9 +136,8 @@ public final class BossHpBar {
         float within = p <= 0.0F ? 0.0F : Math.min(1.0F, p * bars - index);
         int[] colors = colors(info.key(), bars);
 
-        // 枠（ボスごとの絵）
-        ResourceLocation frame = AmemaruMod.id("textures/gui/boss_bar/" + (info.key().isEmpty() ? "default" : info.key()) + ".png");
-        graphics.blit(frame, x, top, 0, 0, TEX_W, TEX_H, TEX_W, TEX_H);
+        // 枠（ボスごとの絵。ない時は default）
+        graphics.blit(frame(minecraft, info.key()), x, top, 0, 0, TEX_W, TEX_H, TEX_W, TEX_H);
 
         int fx = x + FILL_X;
         int fy = top + FILL_Y;

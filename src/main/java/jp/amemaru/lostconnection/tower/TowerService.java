@@ -573,6 +573,11 @@ public final class TowerService {
                 && !jp.amemaru.lostconnection.tower.mine.TrackService.allDelivered(player.server, def)) {
             return false;
         }
+        // 12月1日（12階）：双つの炉で鍵を鍛え、大金床の間の大扉が開いたら（みんな。その日のうち）
+        if (features.requires(FloorFeatures.SEAL_FORGE)
+                && !jp.amemaru.lostconnection.tower.forge.ForgeService.allOpen(player.server, def)) {
+            return false;
+        }
         if (!features.requires(FloorFeatures.SEAL_PILLARS) || def.pillars().isEmpty()) {
             return true;
         }
@@ -862,6 +867,11 @@ public final class TowerService {
                 && !jp.amemaru.lostconnection.tower.mine.TrackService.allDelivered(player.server, def)) {
             int[] tracks = jp.amemaru.lostconnection.tower.mine.TrackService.count(player.server, def);
             return Component.translatable("message.amemaru.seal.tracks", tracks[0], tracks[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_FORGE)
+                && !jp.amemaru.lostconnection.tower.forge.ForgeService.allOpen(player.server, def)) {
+            int[] forged = jp.amemaru.lostconnection.tower.forge.ForgeService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.forge", forged[0], forged[1]);
         }
         if (features.requires(FloorFeatures.SEAL_GUARDIANS)) {
             int done = guardiansDefeated(player, def);

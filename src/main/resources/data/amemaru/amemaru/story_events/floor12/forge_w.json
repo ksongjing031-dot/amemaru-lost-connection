@@ -1,0 +1,37 @@
+{
+  "_comment": "西の炉（本人だけ。一人一度）。双つの炉の手引き【補完】",
+  "title": "西の炉",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 12,
+    "zone": "forge_w"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/forge_forge_w_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "大きな炉が、口を開けて待っている。脇に、ふいごと金床。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ひとりがふいごを、ひとりが金床を。炉の光の拍に合わせて、同時に打てば、鍵が鍛え上がる。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/forge_forge_w_seen"
+      ]
+    }
+  ]
+}

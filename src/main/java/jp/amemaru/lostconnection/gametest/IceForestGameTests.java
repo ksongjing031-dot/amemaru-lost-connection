@@ -217,7 +217,11 @@ public final class IceForestGameTests {
         FakePlayer player = fake(helper, "resist");
         PlayerData data = ready(player);
         player.removeAllEffects();
-        check(helper, LostService.resist(player) < EPSILON, "何も付けていないのに、ロスト耐性があります：" + LostService.resist(player));
+        // 12月1日：つながりの結晶の輝きの段階（3で +3%）は、みんなのステータスに入る（クライアントのCIでは、写真の段取りで段階が
+        // 上がったあとにテストが動く）。その分を「何も付けていない」ときの耐性として数える
+        double base = jp.amemaru.lostconnection.connection.ConnectionService.lostResistBonus(helper.getLevel().getServer());
+        check(helper, Math.abs(LostService.resist(player) - base) < EPSILON,
+                "何も付けていないのに、ロスト耐性があります：" + LostService.resist(player) + "（輝きの段階の分 " + base + "）");
         AccessoryDef lamp = AccessoryDefs.get(ModItems.MANIFEST.get("blizzard_lamp_charm").get());
         check(helper, lamp != null && lamp.floor() == 7 && lamp.effects().stream().anyMatch(e -> e.type() == SpecialEffect.Type.LOST_RESIST
                 && Math.abs(e.percent() - 20.0) < EPSILON), "吹雪の灯の効き目が「ロスト耐性 +20%」ではありません");
@@ -230,7 +234,8 @@ public final class IceForestGameTests {
             charm.getStacks().setStackInSlot(0, stack);
             LevelService.recompute(player, data);
             double resist = LostService.resist(player);
-            check(helper, resist >= 20.0 - EPSILON && resist <= LostService.MAX_RESIST + EPSILON, "吹雪の灯で、ロスト耐性が20%以上になりません：" + resist);
+            check(helper, resist >= Math.min(LostService.MAX_RESIST, base + 20.0) - EPSILON && resist <= LostService.MAX_RESIST + EPSILON,
+                    "吹雪の灯で、ロスト耐性が20%以上ふえません：" + resist + "（輝きの段階の分 " + base + "）");
             LostService.inflict(player, ModEffects.LOST_FADE.get(), 200);
             int length = player.getEffect(ModEffects.LOST_FADE.get()).getDuration();
             int expect = (int) Math.round(200 * (1.0 - resist / 100.0));

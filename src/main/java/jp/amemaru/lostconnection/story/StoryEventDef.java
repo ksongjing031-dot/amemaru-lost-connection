@@ -33,8 +33,12 @@ public record StoryEventDef(ResourceLocation id, String title, String triggerTyp
     public static final Set<String> CLIENT_STEPS = Set.of("amemaru:fade", "amemaru:wait", "amemaru:subtitle", "amemaru:title",
             "amemaru:sound", "amemaru:camera", "amemaru:actor", "amemaru:actor_move", "amemaru:actor_look", "amemaru:actor_remove",
             "amemaru:particles", "amemaru:hud");
-    /** 物語の処理の手順（見終えたときにサーバーが行う）。 */
-    public static final Set<String> SERVER_STEPS = Set.of("amemaru:set_flags", "amemaru:open_dialogue", "amemaru:guide");
+    /**
+     * 物語の処理の手順（見終えたときにサーバーが行う）。12月1日：品を渡す {@code amemaru:give_item}（{@code item}・{@code count}）と、
+     * クエストを始める {@code amemaru:start_quest}（{@code quest}）も、場面の手順に書ける（12階のエミルの金槌・ドランの「二人打ち」）。
+     */
+    public static final Set<String> SERVER_STEPS = Set.of("amemaru:set_flags", "amemaru:open_dialogue", "amemaru:guide",
+            "amemaru:give_item", "amemaru:start_quest");
     private static final Set<String> TRIGGERS = Set.of("first_login", "floor_first_kill", "floor_enter", "floor_zone", "admin",
             "raid_start", "raid_held", "raid_failed");
     private static final Set<String> SCOPES = Set.of("player", "party", "all");

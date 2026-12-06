@@ -120,6 +120,9 @@ public final class SoloCommands {
         if (features.requires(FloorFeatures.SEAL_TRACKS)) {
             run(source, "amemaru admin floor tracks " + floor + " solve", done, FloorFeatures.SEAL_TRACKS);
         }
+        if (features.requires(FloorFeatures.SEAL_FORGE)) {
+            run(source, "amemaru admin floor forge " + floor + " solve", done, FloorFeatures.SEAL_FORGE);
+        }
         if (features.requires(FloorFeatures.SEAL_GUARDIANS)) {
             run(source, "amemaru admin floor guardians " + floor + " done @s", done, FloorFeatures.SEAL_GUARDIANS);
         }
@@ -173,6 +176,9 @@ public final class SoloCommands {
         }
         if (features.tracks() != null) {
             run(source, "amemaru admin floor tracks " + floor + " reset", done, FloorFeatures.SEAL_TRACKS);
+        }
+        if (features.forge() != null) {
+            run(source, "amemaru admin floor forge " + floor + " reset", done, FloorFeatures.SEAL_FORGE);
         }
         run(source, "amemaru admin floor guardians " + floor + " reset @s", done, FloorFeatures.SEAL_GUARDIANS);
         run(source, "amemaru admin floor alert " + floor + " clear", new ArrayList<>(), "");
