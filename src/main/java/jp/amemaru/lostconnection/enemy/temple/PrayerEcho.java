@@ -39,6 +39,10 @@ import java.util.Map;
  *   <li>嘆きの声：近くの相手に、まわりへ広がる声（円）</li>
  *   <li>宙に浮いて動く（落ちない）。体は弱い</li>
  *   <li>祈りの導き手（名のある魔物）：歌が速く、よく治す</li>
+ *   <li>11月30日（ゲーム体験改善の4階「祈りの導き手（支え役）を先に倒すかどうか」【提案】）：守りの歌（{@code behavior.guard_song}）。
+ *       歌っている間、まわりの神殿の仲間（自分のほか）の受けるダメージが {@code guard_song} 倍。仲間が傷ついていなくても、戦いが
+ *       始まると歌う。歌は、大きな傷か、鈴の音（ヒーラーの鈴の技。{@link BellSound}）で止まる（ボスの「鈴の音で歌の一節を打ち消す」の予習）</li>
+ *   <li>11月30日：どの祈り手の残響も、鈴の音で歌が止まる</li>
  * </ul>
  */
 public class PrayerEcho extends AmemaruMob {
@@ -101,16 +105,90 @@ public class PrayerEcho extends AmemaruMob {
             EnemyDef def = def();
             double limit = getEnemyMaxHp() * (def == null ? 0.12 : def.behavior("interrupt", 0.12));
             if (hurtWhileSinging >= limit && level() instanceof ServerLevel level) {
-                // 歌が止まる
-                singing = -1;
-                clearTelegraph();
-                clearBusy();
-                startCooldown("hymn", hymn().cooldownTicks() / 2);
-                level.playSound(null, getX(), getY(), getZ(), SoundEvents.ALLAY_HURT, SoundSource.HOSTILE, 1.4F, 0.6F);
-                level.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 1.0, getZ(), 12, 0.3, 0.4, 0.3, 0.02);
+                interrupt(level);
             }
         }
     }
+
+    /** 歌が止まる（大きな傷・鈴の音）。守りの歌なら、仲間の守りも消える。 */
+    private void interrupt(ServerLevel level) {
+        singing = -1;
+        clearTelegraph();
+        clearBusy();
+        startCooldown("hymn", hymn().cooldownTicks() / 2);
+        releaseGuard(level);
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.ALLAY_HURT, SoundSource.HOSTILE, 1.4F, 0.6F);
+        level.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 1.0, getZ(), 12, 0.3, 0.4, 0.3, 0.02);
+    }
+
+    /**
+     * 11月30日：鈴の音（ヒーラーの鈴の技。{@link BellSound}）が届いた。歌っていれば止まる。止めたら true。
+     */
+    public boolean onBell(ServerLevel level, @javax.annotation.Nullable net.minecraft.server.level.ServerPlayer by) {
+        if (singing < 0) {
+            return false;
+        }
+        interrupt(level);
+        level.sendParticles(ParticleTypes.NOTE, getX(), getY() + getBbHeight() + 0.3, getZ(), 6, 0.5, 0.3, 0.5, 0.6);
+        if (by != null) {
+            by.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.amemaru.prayer_echo.bell")
+                    .withStyle(net.minecraft.ChatFormatting.AQUA), true);
+        }
+        return true;
+    }
+
+    /** 自動テスト：歌い始める（{@code ticks} の間。守りの歌なら、まわりの仲間を守る）。 */
+    public void testStartSong(int ticks) {
+        singing = ticks;
+        hurtWhileSinging = 0.0;
+        if (level() instanceof ServerLevel level) {
+            guardAllies(level, 15);
+        }
+    }
+
+    /** 守りの歌の倍率（祈りの導き手。ないときは 0）。 */
+    public double guardSong() {
+        EnemyDef def = def();
+        return def == null ? 0.0 : def.behavior("guard_song", 0.0);
+    }
+
+    /** 神殿の仲間か（治す・守る相手）。 */
+    private static boolean templeAlly(AmemaruMob ally) {
+        return ally instanceof SilentStatue || ally instanceof PrayerEcho || ally instanceof CrystalBeetle || ally instanceof BrokenBeast;
+    }
+
+    /** 守りの歌：まわりの神殿の仲間（自分のほか）を、少しの間守る。守った数を返す（自動テストからも）。 */
+    public int guardAllies(ServerLevel level, int ticks) {
+        double value = guardSong();
+        if (value <= 0.0) {
+            return 0;
+        }
+        EnemyDef.Skill skill = hymn();
+        int guarded = 0;
+        for (AmemaruMob ally : level.getEntitiesOfClass(AmemaruMob.class, getBoundingBox().inflate(skill.range()))) {
+            if (ally == this || !ally.isAlive() || !templeAlly(ally) || ally.distanceTo(this) > skill.range()) {
+                continue;
+            }
+            ally.applySongGuard(value, ticks);
+            guarded++;
+            level.sendParticles(ParticleTypes.ENCHANT, ally.getX(), ally.getY() + ally.getBbHeight() + 0.2, ally.getZ(), 6, 0.3, 0.3, 0.3, 0.4);
+        }
+        return guarded;
+    }
+
+    private void releaseGuard(ServerLevel level) {
+        if (guardSong() <= 0.0) {
+            return;
+        }
+        for (AmemaruMob ally : level.getEntitiesOfClass(AmemaruMob.class, getBoundingBox().inflate(hymn().range() + 2.0))) {
+            if (ally != this) {
+                ally.clearSongGuard();
+            }
+        }
+    }
+
+    /** 守りの歌のことを、そばの人に一度だけ知らせる。 */
+    private static final java.util.Set<java.util.UUID> TOLD_GUARD = new java.util.HashSet<>();
 
     /** 歌い終えた：まわりの神殿の敵を治す。自動テストからも呼べる（治した数を返す）。 */
     public int finishHymn(ServerLevel level) {
@@ -154,10 +232,10 @@ public class PrayerEcho extends AmemaruMob {
                 return false;
             }
             EnemyDef.Skill skill = hymn();
-            // まわりに、傷ついた神殿の仲間がいるときだけ歌う（自分も入る）
+            // まわりに、傷ついた神殿の仲間がいるときだけ歌う（自分も入る）。11月30日：守りの歌は、仲間がいれば傷がなくても歌う
+            boolean guard = guardSong() > 0.0;
             for (AmemaruMob ally : level.getEntitiesOfClass(AmemaruMob.class, getBoundingBox().inflate(skill.range()))) {
-                if (ally.isAlive() && ally.getEnemyHp() < ally.getEnemyMaxHp() * 0.85
-                        && (ally instanceof SilentStatue || ally instanceof PrayerEcho || ally instanceof CrystalBeetle || ally instanceof BrokenBeast)) {
+                if (ally.isAlive() && templeAlly(ally) && (ally.getEnemyHp() < ally.getEnemyMaxHp() * 0.85 || guard && ally != PrayerEcho.this)) {
                     return true;
                 }
             }
@@ -184,6 +262,16 @@ public class PrayerEcho extends AmemaruMob {
             playAction("skill_hymn");
             setTelegraph(TELEGRAPH_ALERT, singing, getYRot(), (float) skill.range());
             level().playSound(null, getX(), getY(), getZ(), SoundEvents.ALLAY_AMBIENT_WITH_ITEM, SoundSource.HOSTILE, 1.6F, 0.7F);
+            if (guardSong() > 0.0 && level() instanceof ServerLevel level) {
+                guardAllies(level, 15);
+                for (net.minecraft.server.level.ServerPlayer p : level.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class,
+                        getBoundingBox().inflate(24.0))) {
+                    if (TOLD_GUARD.add(p.getUUID())) {
+                        p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.amemaru.prayer_echo.guard",
+                                guardSong()).withStyle(net.minecraft.ChatFormatting.GOLD), true);
+                    }
+                }
+            }
         }
 
         @Override
@@ -201,6 +289,10 @@ public class PrayerEcho extends AmemaruMob {
             if (!(level() instanceof ServerLevel level)) {
                 return;
             }
+            if (singing % 10 == 0 && guardSong() > 0.0) {
+                // 11月30日：守りの歌（歌っている間、仲間を守り続ける）
+                guardAllies(level, 15);
+            }
             if (singing % 8 == 0) {
                 level.playSound(null, getX(), getY(), getZ(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.HOSTILE, 1.0F,
                         0.8F + random.nextFloat() * 0.6F);
@@ -211,6 +303,11 @@ public class PrayerEcho extends AmemaruMob {
             }
             clearTelegraph();
             finishHymn(level);
+            // 11月30日：守りの歌は、歌い終えたあとも behavior.guard_seconds 秒、仲間を守る（歌を止めれば守れない）
+            if (guardSong() > 0.0) {
+                EnemyDef def = def();
+                guardAllies(level, (int) Math.round((def == null ? 6.0 : def.behavior("guard_seconds", 6.0)) * 20));
+            }
             startCooldown("hymn", hymn().cooldownTicks());
             singing = -1;
         }

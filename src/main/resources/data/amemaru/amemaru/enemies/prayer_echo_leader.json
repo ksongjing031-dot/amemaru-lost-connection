@@ -1,5 +1,5 @@
 {
-  "_comment": "祈りの導き手（4階の名のある魔物。祈りの間の奥の院の守り手。祈り手の残響の大きいもの。歌が速く、よく治す）。数値は【補完】",
+  "_comment": "祈りの導き手（4階の名のある魔物。祈りの間の奥の院の守り手。祈り手の残響の大きいもの。歌が速く、よく治す）。数値は【補完】 11月30日（ゲーム体験改善の4階「祈りの導き手（支え役）を先に倒すかどうか」【提案】）：守りの歌（behavior.guard_song）。歌っている間と歌い終えてから guard_seconds 秒、まわりの神殿の仲間（自分のほか）の受けるダメージが guard_song 倍。大きな傷（interrupt）か、鈴の音（ヒーラーの鈴の技）で歌が止まる。",
   "name": "祈りの導き手",
   "model": "amemaru:prayer_echo",
   "floor": 4,
@@ -30,7 +30,9 @@
   },
   "behavior": {
     "interrupt": 0.06,
-    "scale": 1.35
+    "scale": 1.35,
+    "guard_song": 0.5,
+    "guard_seconds": 6
   },
   "drops": {
     "loot_table": "amemaru:entities/prayer_echo",

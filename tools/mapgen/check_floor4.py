@@ -9,6 +9,8 @@
   2. 扉をすべて開けたとき：すべての宝箱・中継の灯・守り手・壁画のパネルの前・鈴の石と音の床・古代記録の碑文・封印の前まで行ける
   3. 封印を通れば、ボスの部屋の中・4つの音の床・出口の円・次の階への円まで行ける
   4. 落ちると世界の外（台地の下の何もない所）へ出てしまう穴がない
+  5. 11月30日（道中）：扉を開けていないとき、巡礼者のたき火・歌い手の石板・欠けた壁画の額の前・かけら3つ・番獣の世話係の部屋
+     （覚え書きと選ぶ宝箱）・結晶甲虫の出る所と巣・結晶の祭壇と敵の出る所へ歩いて行ける
 """
 import math
 import os
@@ -22,7 +24,7 @@ import build_floor4 as B  # noqa: E402
 
 # 当たり判定のないもの（見えない灯・看板・草・苔のじゅうたん・花・音の床は板として立てる）
 PASSABLE = {"light", "birch_sign", "grass", "fern", "oxeye_daisy", "azure_bluet", "lily_of_the_valley", "moss_carpet",
-            "white_carpet", "white_banner"}
+            "white_carpet", "white_banner", "vine"}
 DIRS = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}
 
 
@@ -134,6 +136,24 @@ def main():
     for m in data["murals"]:
         if m["id"] in ("first", "second"):
             must.append(("壁画 " + m["id"] + " の前", front(m["panels"][0]["pos"], "south")))
+    # 11月30日：道中
+    route = data["route"]
+    must += [("巡礼者のたき火", route["rest_spots"][0]["pos"]), ("欠けた壁画の額の前", front(route["fragments"]["frame"], "east"))]
+    for t in route["tablets"]:
+        must.append(("石板 " + t["title"], t["pos"]))
+    for k, p in enumerate(route["fragments"]["pieces"]):
+        if "pos" in p:
+            must.append(("かけら %d" % k, p["pos"]))
+    for k, p in enumerate(route["chases"][0]["spots"]):
+        must.append(("結晶甲虫の出る所 %d" % k, p))
+    must.append(("結晶甲虫の巣", route["chases"][0]["den"]))
+    d = route["defenses"][0]
+    must.append(("結晶の祭壇", d["altar"]))
+    for k, p in enumerate(d["spawns"]):
+        must.append(("祭壇の敵の出る所 %d" % k, p))
+    for i, c in enumerate(data["chests"]):
+        if c.get("choice") or c["loot"].endswith("floor4_deep"):
+            must.append(("宝箱 %d（%s）" % (i, c.get("choice", "奥")), c["pos"]))
     for name, pos in must:
         if not near(seen, tuple(pos)):
             problems.append("（扉を開けていないとき）行けない：" + name + " " + str(pos))

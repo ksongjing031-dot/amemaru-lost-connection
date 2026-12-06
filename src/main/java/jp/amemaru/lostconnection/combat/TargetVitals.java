@@ -81,6 +81,8 @@ public final class TargetVitals {
         }
         if (entity instanceof AmemaruMob mob) {
             multiplier *= mob.damageTakenMultiplier(attacker, magic);
+            // 11月30日：4階の祈りの導き手の守りの歌に守られている間
+            multiplier *= mob.songGuard();
         }
         return multiplier;
     }
