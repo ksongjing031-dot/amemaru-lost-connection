@@ -48,6 +48,7 @@ import java.util.UUID;
 /**
  * 12階「溶岩の工房」（12月1日。Phase 8 その11）：階の定義（熱・双つの炉・封印）、拍の数え方と、ふたりで打つ・ひとりで打つ鍵、
  * 運搬帯と冷却材の瓶、敵（自動槌・溶鉄スライム・鋳型の騎士・火花の精・炉の番犬）、ボス（燃える鎧・双打・段階）、物語と素材。
+ * 12月1日：12階のアクセサリーと、拍の幅を広げるお守り・12階の祈願。
  */
 @GameTestHolder(AmemaruMod.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -359,7 +360,8 @@ public final class ForgeGameTests {
                 floor12++;
             }
         }
-        check(helper, floor12 == 8, "12階のアクセサリーが8（作る6つ・レアのお守り2つ）ではありません：" + floor12);
+        // 12月1日：12階の祈願の★4（ガチャ限のアクセサリー2つ）で10
+        check(helper, floor12 == 10, "12階のアクセサリーが10（作る6つ・レアのお守り2つ・祈願の2つ）ではありません：" + floor12);
         jp.amemaru.lostconnection.accessory.AccessoryDef clappers = accessory("cast_iron_clappers");
         check(helper, clappers != null && clappers.rarity() == jp.amemaru.lostconnection.equipment.Rarity.RARE && clappers.effects().stream()
                         .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.FORGE_RHYTHM
@@ -447,6 +449,93 @@ public final class ForgeGameTests {
             ForgeService.testSolo(null);
             ForgeService.resetSessions();
             ForgeService.onDayChanged(server);
+        }
+        helper.succeed();
+    }
+
+    // ---------------------------------------------------------------- 12階の祈願（12月1日）
+
+    /**
+     * 12階の祈願「工房の祈願」：祈願札・★5「双炉の拳甲」（モンク・Lv54・いつも上限・本人専用・GeckoLib の豪華な形・
+     * 二重の当たりと連携の追撃・固有スキル「結びの双打」（踏みこむ。連携の追撃））・★4（相槌の指輪と水盤のお守り・結晶果）・
+     * ★3（12階の素材）。
+     */
+    @GameTest(template = EMPTY)
+    public static void floor12Wish(GameTestHelper helper) {
+        jp.amemaru.lostconnection.gacha.GachaRules.Banner banner = jp.amemaru.lostconnection.gacha.GachaRules.current().bannerOfFloor(12);
+        check(helper, banner != null && "forge".equals(banner.id()) && banner.token().equals(AmemaruMod.id("wish_tag_forge"))
+                && ForgeRegistries.ITEMS.containsKey(banner.token()), "12階の祈願（工房の祈願と祈願札）がありません");
+        check(helper, banner.pool(5).size() == 1 && banner.pool(5).get(0).item().equals(AmemaruMod.id("twin_forge_fists")),
+                "12階の祈願の★5が、双炉の拳甲ではありません");
+        jp.amemaru.lostconnection.equipment.EquipmentDef weapon =
+                jp.amemaru.lostconnection.equipment.EquipmentDefs.server().get(AmemaruMod.id("twin_forge_fists"));
+        check(helper, weapon != null && weapon.rarity() == jp.amemaru.lostconnection.equipment.Rarity.UNIQUE && weapon.fixed()
+                        && weapon.binding() == jp.amemaru.lostconnection.equipment.EquipmentDef.Binding.BOUND
+                        && weapon.requiredLevel() == 54 && weapon.jobs().contains(AmemaruMod.id("monk")),
+                "双炉の拳甲が、Lv54・モンクの、いつも上限・本人専用のユニーク武器ではありません");
+        check(helper, weapon.effects().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.DOUBLE_HIT)
+                        && weapon.effects().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.LINK_FINISHER
+                        && Math.abs(e.percent() - 10.0) < EPSILON),
+                "双炉の拳甲の特殊効果が、二重の当たりと連携の追撃 +10% ではありません");
+        check(helper, ForgeRegistries.ITEMS.getValue(AmemaruMod.id("twin_forge_fists")) instanceof jp.amemaru.lostconnection.item.GeoWeaponItem,
+                "双炉の拳甲が、GeckoLib で描く武器になっていません（11階からの豪華な形）");
+        jp.amemaru.lostconnection.equipment.UniqueSkillDef skill =
+                jp.amemaru.lostconnection.equipment.UniqueSkills.forItem(AmemaruMod.id("twin_forge_fists"));
+        check(helper, skill != null && "unique_twin_forge".equals(skill.skill().fx())
+                        && skill.skill().delivery().type() == jp.amemaru.lostconnection.job.def.DeliveryDef.Type.DASH
+                        && skill.skill().link() == jp.amemaru.lostconnection.job.def.LinkType.FINISHER,
+                "双炉の拳甲の固有スキル「結びの双打」（踏みこむ・連携の追撃）がありません");
+        int accessories = 0;
+        for (jp.amemaru.lostconnection.gacha.GachaRules.Entry entry : banner.pool(4)) {
+            jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory(entry.item().getPath());
+            if (def != null) {
+                accessories++;
+                check(helper, def.floor() == 12 && def.rarity() == jp.amemaru.lostconnection.equipment.Rarity.LEGENDARY,
+                        entry.item() + " が、12階のレジェンダリーではありません");
+            }
+        }
+        check(helper, accessories == 2, "12階の祈願の★4のアクセサリーが2つ（相槌の指輪と水盤のお守り）ではありません：" + accessories);
+        jp.amemaru.lostconnection.accessory.AccessoryDef ring = accessory("aizuchi_ring");
+        check(helper, ring != null && ring.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.LINK_FINISHER),
+                "相槌の指輪に、連携の追撃の効き目がありません");
+        jp.amemaru.lostconnection.accessory.AccessoryDef basin = accessory("basin_water_charm");
+        check(helper, basin != null && basin.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.HEAT_RESIST
+                                && Math.abs(e.percent() - 25.0) < EPSILON),
+                "水盤のお守りの効き目が「熱がたまりにくい 25%」ではありません");
+        check(helper, banner.pool(3).stream().anyMatch(e -> e.item().equals(AmemaruMod.id("forged_ingot"))),
+                "12階の祈願の★3に、12階の素材（鍛鉄の地金）がありません");
+        helper.succeed();
+    }
+
+    /** 相槌の指輪（指輪の枠）を着けると、連携の追撃が +6%（1.06倍）になり、外すと戻る。 */
+    @GameTest(template = EMPTY)
+    public static void aizuchiRingLinkFinisher(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "aizuchi");
+        top.theillusivec4.curios.api.type.capability.ICuriosItemHandler handler =
+                top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).resolve().orElse(null);
+        check(helper, handler != null, "Curios の持ち物がありません");
+        top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler rings =
+                handler.getCurios().get(jp.amemaru.lostconnection.accessory.AccessorySlot.RING.curiosId());
+        check(helper, rings != null, "指輪の枠がありません");
+        jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory("aizuchi_ring");
+        check(helper, def != null, "相槌の指輪の定義がありません");
+        try {
+            rings.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+            double before = jp.amemaru.lostconnection.equipment.GearEffects.linkFinisher(player);
+            check(helper, Math.abs(before - 1.0) < EPSILON, "何も着けていないのに、連携の追撃が上がっています：" + before);
+            ItemStack stack = new ItemStack(jp.amemaru.lostconnection.core.registry.ModItems.MANIFEST.get("aizuchi_ring").get());
+            jp.amemaru.lostconnection.accessory.AccessoryRoller.roll(stack, def, jp.amemaru.lostconnection.accessory.AccessoryRules.current(),
+                    net.minecraft.util.RandomSource.create(12L), false, null, 1);
+            rings.getStacks().setStackInSlot(0, stack);
+            double with = jp.amemaru.lostconnection.equipment.GearEffects.linkFinisher(player);
+            check(helper, Math.abs(with - 1.06) < EPSILON, "相槌の指輪で、連携の追撃が1.06倍になりません：" + with);
+            rings.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+            double after = jp.amemaru.lostconnection.equipment.GearEffects.linkFinisher(player);
+            check(helper, Math.abs(after - 1.0) < EPSILON, "相槌の指輪を外しても、連携の追撃が戻りません：" + after);
+        } finally {
+            rings.getStacks().setStackInSlot(0, ItemStack.EMPTY);
         }
         helper.succeed();
     }

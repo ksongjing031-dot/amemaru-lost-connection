@@ -1223,6 +1223,114 @@
           }
         ]
       }
+    },
+    {
+      "id": "forge",
+      "floor": 12,
+      "name": "工房の祈願",
+      "text": "炉心の巨人フォージハートの記憶を引く。★5は「双炉の拳甲」（モンク）。",
+      "token": "amemaru:wish_tag_forge",
+      "color": "#E85A3C",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:twin_forge_fists"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:aizuchi_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:basin_water_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_gold",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_azure",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:forged_ingot",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:hammer_pin",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:molten_drop",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:mold_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
     }
   ]
 }

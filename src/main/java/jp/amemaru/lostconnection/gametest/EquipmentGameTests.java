@@ -129,8 +129,8 @@ public final class EquipmentGameTests {
         // 11月30日：階ごとの装備。1階の防具「草原シリーズ」（重鎧・法衣・軽装の12）で186、4階の「祈り石シリーズ」（32）で218、5階の「真鍮シリーズ」（32）で250、7階の「氷角シリーズ」（32）で282、8階の「静氷シリーズ」（32）で314、9階の「近衛氷シリーズ」（32）で346、10階の「オーロラ氷シリーズ」（32）で378
         // 11月30日：10階の祈願の★5、ガチャ限のユニーク武器「忘れじの鈴杖」で379
         // 12月1日：11階の「灼鋼シリーズ」（32）で411、11階のボスのレア「掘削の拳」で412、11階の祈願の★5「炉心の双刃」で413
-        // 12月1日：12階の「鍛鉄シリーズ」（32）で445、12階のボスのレア「炉心の槌剣」で446
-        check(helper, gear.equipment().size() == 446, "装備の定義が446ではありません：" + gear.equipment().size());
+        // 12月1日：12階の「鍛鉄シリーズ」（32）で445、12階のボスのレア「炉心の槌剣」で446、12階の祈願の★5「双炉の拳甲」で447
+        check(helper, gear.equipment().size() == 447, "装備の定義が447ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
@@ -149,8 +149,9 @@ public final class EquipmentGameTests {
         // 10階の祈願の★4、ガチャ限のアクセサリー（記憶灯の指輪と子守歌のお守り）の2で87
         // 12月1日：11階のアクセサリー（作る6つ〈第3章の一覧。歯車の留め具を含む〉と、名のある魔物2体が落とすレアのお守り2つ）の8で95。
         // 11階の祈願の★4、ガチャ限のアクセサリー（掘削刃の指輪と転轍のお守り）の2で97
-        // 12月1日：12階のアクセサリー（作る6つと、名のある魔物2体が落とすレアのお守り2つ）の8で105
-        check(helper, AccessoryDefs.all().size() == 105, "アクセサリーの定義が105ではありません：" + AccessoryDefs.all().size());
+        // 12月1日：12階のアクセサリー（作る6つと、名のある魔物2体が落とすレアのお守り2つ）の8で105。
+        // 12階の祈願の★4、ガチャ限のアクセサリー（相槌の指輪と水盤のお守り）の2で107
+        check(helper, AccessoryDefs.all().size() == 107, "アクセサリーの定義が107ではありません：" + AccessoryDefs.all().size());
         for (RegistryObject<Item> item : ModItems.MANIFEST.category(ItemManifest.Category.ACCESSORY)) {
             check(helper, AccessoryDefs.get(item.get()) != null, "アクセサリーの定義がありません：" + item.getId());
         }

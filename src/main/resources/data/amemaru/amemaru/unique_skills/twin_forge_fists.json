@@ -1,0 +1,48 @@
+{
+  "_comment": "ユニーク武器の固有スキル（11月28日【補完】。tools/datagen/build_unique_skills.py）",
+  "item": "amemaru:twin_forge_fists",
+  "name": "結びの双打",
+  "description": "甲の上の二つの炉の火を両の拳に移し、前へ踏みこんで、左右の拳を同時に打ちこむ。打たれた敵の鎧にはひびが入り、少し遅れて、拳の跡から青と赤の二つの炉の火が噴き上がる。仲間の起点の技のあとに当てると、連携の追撃になる。",
+  "color": "#E85A3C",
+  "cost": {
+    "mp": 26
+  },
+  "cooldown": 40,
+  "link": "finisher",
+  "delivery": {
+    "type": "dash",
+    "distance": 5,
+    "width": 1.8
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "stat": "attack",
+      "coefficient": 1.4,
+      "hits": 2,
+      "hit_interval": 2
+    },
+    {
+      "type": "status",
+      "effect": "amemaru:armor_break",
+      "duration": 6
+    },
+    {
+      "type": "status",
+      "effect": "amemaru:stagger",
+      "duration": 1.2
+    },
+    {
+      "type": "damage",
+      "stat": "attack",
+      "coefficient": 1.0,
+      "delay": 12
+    }
+  ],
+  "tags": [
+    "fist"
+  ],
+  "animation": "monk_dash_punch",
+  "sound": "amemaru:skill.monk.back_strike",
+  "fx": "unique_twin_forge"
+}

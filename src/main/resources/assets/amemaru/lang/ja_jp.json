@@ -4579,5 +4579,14 @@
   "item.amemaru.searing_fang_collar": "灼牙の首輪",
   "item.amemaru.searing_fang_collar.desc": "灼牙の番犬の首にあった、「第一炉　番犬」と刻まれた真鍮の札の下がる鉄の首輪。外しても、まだほんのり熱い。持つ者の足を、群れの先頭を走る番犬のように速くする。12階の名のある魔物が落とす。（12階の品）",
   "item.amemaru.searing_fang_collar.effect": "移動の速さ +6%",
-  "effect.amemaru.forge_rhythm": "双つの炉の拍の幅 +%s%%（拍に合わせやすい）"
+  "effect.amemaru.forge_rhythm": "双つの炉の拍の幅 +%s%%（拍に合わせやすい）",
+  "item.amemaru.wish_tag_forge": "工房の祈願札",
+  "item.amemaru.wish_tag_forge.desc": "炉心の巨人の記憶が、鍛鉄のふちの札になったもの。12階のボス（炉心の巨人フォージハート）を2回目から倒すと手に入る。塔の入口の祈願所で「工房の祈願」を1回引ける。",
+  "item.amemaru.twin_forge_fists": "双炉の拳甲",
+  "item.amemaru.aizuchi_ring": "相槌の指輪",
+  "item.amemaru.aizuchi_ring.desc": "親方と相方が、かわるがわる打つ槌の音を、鍛鉄の輪に刻んだ指輪。仲間の一打に、次の一打がぴたりと合う。（12階の祈願の品）",
+  "item.amemaru.aizuchi_ring.effect": "連携が決まった追撃のダメージ +6%",
+  "item.amemaru.basin_water_charm": "水盤のお守り",
+  "item.amemaru.basin_water_charm.desc": "冷却塔の水盤の冷たい水を、銅の小さな盃に封じたお守り。熱が寄ってくると、盃の水が静かに揺れて、熱を散らす。（12階の祈願の品）",
+  "item.amemaru.basin_water_charm.effect": "熱がたまりにくい（熱のたまり方 −25%。冷えるのは変わらない）"
 }
