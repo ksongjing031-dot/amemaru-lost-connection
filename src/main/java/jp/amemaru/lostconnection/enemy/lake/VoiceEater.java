@@ -30,12 +30,144 @@ import java.util.Map;
  *
  * <p>名のある魔物「千声喰い」（voice_eater_elder）は、静寂の届く所が広く、ときどき大きく息を吸いこんで、まわりの人を引き寄せる
  * （技 inhale。地面の円の予兆のあと、seconds 秒引き寄せ、最後にかみつく）。</p>
+ *
+ * <p>11月30日（ゲーム体験改善の8階の中ボス【提案】）：声の洞の<b>鳴り石</b>（2つ。鐘の組 {@code grotto}）のうち、違う2つを
+ * {@code inhale.choke_window} 秒のうちに鳴らすと、千声喰いは音に<b>むせて</b>、{@code choke_daze} 秒動けず（静寂を広げず、
+ * 受けるダメージ {@code choke_taken} 倍）、まわりの人の静寂がほどける（ボスの「静寂の帳を鳴り石で破る」の予習）。
+ * {@code choke_cooldown} 秒に1回。かまれた静寂は、ヒーラーの静寂払いでもほどける。</p>
+ *
+ * <p>11月30日（8階の追跡のできごと「声石を抱えた声喰い」【提案】）：巣があると、だれも狙わず、人が気づく距離に来るか傷つくと、巣へ
+ * 飛んで逃げる（{@link jp.amemaru.lostconnection.enemy.ai.DenFlight}）。</p>
  */
-public class VoiceEater extends CrystalBee {
+public class VoiceEater extends CrystalBee implements jp.amemaru.lostconnection.enemy.DenRunner {
     private int inhaleTicks;
+    /** 11月30日：鳴り石でむせて動けない間（この tick まで）・次にむせる時・鳴った鳴り石と時。 */
+    private int chokeUntil;
+    private int chokeReady;
+    private final java.util.Map<net.minecraft.core.BlockPos, Integer> stoneRings = new java.util.LinkedHashMap<>();
+    /** 巣へ飛んで逃げる動き。動きの登録は親の作り始めに呼ばれるので、初めて使うときに作る（初めの値を書かない）。 */
+    private jp.amemaru.lostconnection.enemy.ai.DenFlight flight;
 
     public VoiceEater(EntityType<? extends VoiceEater> type, Level level) {
         super(type, level);
+    }
+
+    // ---------------------------------------------------------------- 11月30日：追跡のできごと
+
+    private jp.amemaru.lostconnection.enemy.ai.DenFlight flight() {
+        if (flight == null) {
+            flight = new jp.amemaru.lostconnection.enemy.ai.DenFlight(this, 60, 25, ParticleTypes.SCULK_SOUL, SoundEvents.SCULK_CLICKING);
+        }
+        return flight;
+    }
+
+    @Override
+    public void setDen(@javax.annotation.Nullable net.minecraft.core.BlockPos den, double notice) {
+        flight().setDen(den, notice);
+    }
+
+    @Override
+    @javax.annotation.Nullable
+    public net.minecraft.core.BlockPos den() {
+        return flight().den();
+    }
+
+    @Override
+    public boolean running() {
+        return flight().running();
+    }
+
+    @Override
+    public void setTarget(@javax.annotation.Nullable LivingEntity target) {
+        // 逃げる声喰いは、だれも狙わない
+        if (target != null && flight().blocksTarget()) {
+            return;
+        }
+        super.setTarget(target);
+    }
+
+    @Override
+    protected boolean usesLeash() {
+        return flight().den() == null && super.usesLeash();
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (flight().den() != null && level() instanceof ServerLevel level) {
+            jp.amemaru.lostconnection.tower.RouteService.onChaseKilled(level, this, source);
+        }
+    }
+
+    // ---------------------------------------------------------------- 11月30日：声の洞の鳴り石（千声喰いがむせる）
+
+    /** 鳴り石でむせて、動けないか。 */
+    public boolean choked() {
+        return chokeUntil > tickCount;
+    }
+
+    @Override
+    public double damageTakenMultiplier(@javax.annotation.Nullable net.minecraft.world.entity.Entity attacker) {
+        return choked() ? inhale().param("choke_taken", 1.3) : super.damageTakenMultiplier(attacker);
+    }
+
+    /** 声の洞の鳴り石が鳴った（BellService から）：そばの千声喰いへ伝える。 */
+    public static void ringGrottoStone(ServerPlayer player, net.minecraft.core.BlockPos pos) {
+        for (VoiceEater eater : player.serverLevel().getEntitiesOfClass(VoiceEater.class, new AABB(pos).inflate(40.0))) {
+            if (eater.isAlive() && eater.hasInhale()) {
+                eater.onStone(player, pos);
+                return;
+            }
+        }
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.amemaru.voice_eater.stone_quiet")
+                .withStyle(net.minecraft.ChatFormatting.GRAY), true);
+    }
+
+    /** 鳴り石が鳴った。違う2つが窓のうちに鳴ると、むせる。むせたら true。 */
+    public boolean onStone(ServerPlayer player, net.minecraft.core.BlockPos pos) {
+        if (!(level() instanceof ServerLevel level)) {
+            return false;
+        }
+        EnemyDef.Skill skill = inhale();
+        if (choked() || tickCount < chokeReady) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.amemaru.voice_eater.stone_rest")
+                    .withStyle(net.minecraft.ChatFormatting.GRAY), true);
+            return false;
+        }
+        int window = (int) Math.round(jp.amemaru.lostconnection.tower.SoloTest.seconds(skill.param("choke_window", 3.0),
+                jp.amemaru.lostconnection.tower.SoloTest.VEIL_SECONDS, false) * 20);
+        stoneRings.entrySet().removeIf(e -> tickCount - e.getValue() > window);
+        stoneRings.put(pos.immutable(), tickCount);
+        if (stoneRings.size() < 2) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.amemaru.voice_eater.stone_one", window / 20)
+                    .withStyle(net.minecraft.ChatFormatting.AQUA), true);
+            return false;
+        }
+        choke(level);
+        return true;
+    }
+
+    /** 音にむせる：動けず、静寂を広げず、多く受ける。まわりの人の静寂がほどける（管理者・自動テストからも）。 */
+    public void choke(ServerLevel level) {
+        EnemyDef.Skill skill = inhale();
+        stoneRings.clear();
+        inhaleTicks = 0;
+        int daze = (int) Math.round(skill.param("choke_daze", 6.0) * 20);
+        chokeUntil = tickCount + daze;
+        chokeReady = chokeUntil + (int) Math.round(skill.param("choke_cooldown", 20.0) * 20);
+        setBusy(daze);
+        getNavigation().stop();
+        clearTelegraph();
+        playAction("skill_inhale");
+        for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(16.0))) {
+            if (player.hasEffect(ModEffects.LOST_SILENCE.get())) {
+                player.removeEffect(ModEffects.LOST_SILENCE.get());
+            }
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.amemaru.voice_eater.choked")
+                    .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+        }
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 1.6F, 1.2F);
+        level.sendParticles(ParticleTypes.NOTE, getX(), getY() + 1.5, getZ(), 12, 1.0, 0.6, 1.0, 0.8);
     }
 
     @Override
@@ -46,6 +178,7 @@ public class VoiceEater extends CrystalBee {
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        goalSelector.addGoal(0, flight().goal());
         goalSelector.addGoal(1, new InhaleGoal());
     }
 
@@ -75,7 +208,16 @@ public class VoiceEater extends CrystalBee {
         if (!(level() instanceof ServerLevel level) || !isAlive()) {
             return;
         }
-        if (tickCount % 20 == 0) {
+        if (choked()) {
+            // 11月30日：むせている間は、静寂を広げず、動かない
+            getNavigation().stop();
+            setDeltaMovement(getDeltaMovement().multiply(0.2, 0.2, 0.2));
+            if (tickCount % 8 == 0) {
+                level.sendParticles(ParticleTypes.NOTE, getX(), getY() + 1.2, getZ(), 2, 0.6, 0.3, 0.6, 0.5);
+            }
+            return;
+        }
+        if (tickCount % 20 == 0 && den() == null) {
             silenceAround(level);
         }
         if (inhaleTicks > 0) {
@@ -157,7 +299,7 @@ public class VoiceEater extends CrystalBee {
         @Override
         public boolean canUse() {
             LivingEntity target = getTarget();
-            if (target == null || !hasInhale() || isBusy() || inhaleTicks > 0 || !ready("inhale")) {
+            if (target == null || !hasInhale() || isBusy() || choked() || inhaleTicks > 0 || !ready("inhale")) {
                 return false;
             }
             return distanceTo(target) <= inhale().range();

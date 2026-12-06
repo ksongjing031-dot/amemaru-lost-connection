@@ -96,6 +96,7 @@ SHADOWS = [(250, 520, 25, 42), (474, 482, 200, 38), (300, 396, 330, 34), (440, 3
 FISHERS = (432, 506)
 WEST_LAIR = (58, 420)               # 西の葦原（霜冠）
 EAST_LAIR = (688, 425)              # 東の声の洞（千声喰い）
+THIN_FIELD = (530, 522, 78, 40)     # 11月30日：薄氷の原（だ円：x, z, 半径x, 半径z。南東の湖）
 
 
 class Rand:
@@ -197,6 +198,9 @@ class Floor:
         self.tree_count = 0
         self.shaft = None
         self.lights = 0
+        self.route = {}          # 11月30日：道中の置き場所（route_json へ）
+        self.chest_loot = {}     # 11月30日：宝箱の番号 → 中身の決まり（ないものは CHEST_LOOT）
+        self.chest_choice = {}   # 11月30日：宝箱の番号 → 選ぶ宝箱の組
 
     def idx(self, state):
         i = self.index.get(state)
@@ -243,6 +247,7 @@ def sign(f, x, y, z, rotation, lines):
 def chest(f, x, y, z, facing, guardian=""):
     f.put(x, y, z, block("amemaru:tower_chest", facing=facing), thing(len(f.chests), ""))
     f.chests.append(((x, y, z), guardian))
+    return len(f.chests) - 1
 
 
 def waypoint(f, wid, name, x, y, z, yaw):
@@ -487,6 +492,10 @@ def lake_surface(f):
     for (tx, tz, rx, rz) in THIN:
         d = ((X - tx) / rx) ** 2 + ((Z - tz) / rz) ** 2 + 0.15 * smooth_noise(n, 6, tx)
         thin |= d < 1.0
+    # 11月30日：薄氷の原（南東の大きな薄氷。まっすぐ渡れば近いが、固まって渡ると割れる）
+    tx, tz, rx, rz = THIN_FIELD
+    d = ((X - tx) / rx) ** 2 + ((Z - tz) / rz) ** 2 + 0.08 * smooth_noise(n, 9, tz)
+    thin |= d < 1.0
     arena_thin = np.zeros((n, n), dtype=bool)
     for (tx, tz, rx, rz) in ARENA_THIN:
         d = ((X - tx) / rx) ** 2 + ((Z - tz) / rz) ** 2 + 0.2 * smooth_noise(n, 5, tz)
@@ -1219,15 +1228,271 @@ SPAWNS = [
 def spawn_zones(f):
     def zone(id_, enemy, cx, cz, radius, max_, respawn, group, activation=44, air=0):
         y = max(f.top(cx, cz), GROUND) + 1 + air
-        return {"id": id_, "enemy": "amemaru:" + enemy, "center": [cx, y, cz], "radius": radius, "max": max_,
-                "respawn_seconds": respawn, "group": list(group), "activation": activation}
+        z = {"id": id_, "enemy": "amemaru:" + enemy, "center": [cx, y, cz], "radius": radius, "max": max_,
+             "respawn_seconds": respawn, "group": list(group), "activation": activation}
+        daily = DAILY.get(id_)
+        if daily:
+            # 11月30日：日替わり（書いていない項目は、もとのまま。湧く数の上限は増やさない）
+            days = []
+            for d in daily:
+                e = {}
+                if "center" in d:
+                    e["center"] = [d["center"][0], max(f.top(*d["center"]), GROUND) + 1 + air, d["center"][1]]
+                for k in ("group", "max", "radius", "respawn_seconds"):
+                    if k in d:
+                        e[k] = d[k]
+                days.append(e)
+            z["daily"] = days
+        return z
     return [zone(*z) for z in SPAWNS]
 
 
 def keep_spawns_clear(f):
-    for z in SPAWNS:
-        cx, cz = z[2], z[3]
+    centers = [(z[2], z[3]) for z in SPAWNS]
+    for days in DAILY.values():
+        centers += [d["center"] for d in days if "center" in d]
+    for (cx, cz) in centers:
         f.reserved[max(0, cx - 3):cx + 4, max(0, cz - 3):cz + 4] = True
+
+
+# 11月30日：日替わり（進行日ごとに、3通りから選ぶ。1つ目はもとのまま）【補完】
+DAILY = {
+    "shore_cranes": [{}, {"center": (352, 668)}, {"center": (318, 684), "group": [3, 3]}],
+    "south_fish": [{}, {"center": (300, 520)}, {"center": (356, 562), "group": [2, 2]}],
+    "stele_eaters": [{}, {"center": (330, 470)}, {"center": (392, 470), "group": [2, 2]}],
+    "west_wraiths": [{}, {"center": (182, 362)}, {"center": (140, 440), "group": [2, 2]}],
+    "east_wraiths": [{}, {"center": (582, 362)}, {"center": (544, 448), "group": [2, 2]}],
+    "north_fish": [{}, {"center": (320, 332)}, {"center": (402, 330), "group": [2, 2]}],
+}
+
+
+# ================================================================ 11月30日：道中（ゲーム体験改善の8階）【提案】
+
+FIELD_SIGN = (392, 592)                  # 薄氷の原の立て札（石橋の北の岸）
+REST_FIRE = (355, 433)                   # 碑の島のたき火（湖の鐘の碑の島の西）
+KEEPER_TABLET = (355, 171)               # 鳴り石の碑（湖心の南の岸の口。ボスの部屋の手前）
+CELLAR = (274, 668, 282, 675)            # 舟守りの床下の部屋（x0, z0, x1, z1。床 y19）
+CELLAR_FLOOR = GROUND - 5
+CELLAR_STAIRS = (276, 661, 665)          # 舟小屋の中の西の列から南へ下りる段（x, z0, z1。そのあと床下の通り道）
+CELLAR_GOAL = (278, 659)                 # 舟小屋の戸口の外
+FISHER_LAMP = (432, 518)                 # 釣り人たちの灯（右クリックで防衛のできごと）
+LAMP_SPAWNS = [(408, 500), (452, 496), (432, 540)]
+EATER_DEN = (601, 333)                   # 声喰いの巣（北東の小島）
+EATER_SPOTS = [(520, 404), (540, 384), (500, 382)]
+GROTTO_STONES = [(680, 419), (680, 431)]  # 声の洞の鳴り石（千声喰いをむせさせる）
+DEEP_CHEST = (566, 27, 548)              # 薄氷の原の小島の宝箱（奥の宝箱）
+DEEP_LOOT = "amemaru:chests/floor8_deep"
+CHOICE_LOOT = ("amemaru:chests/floor8_choice_medicine", "amemaru:chests/floor8_choice_tools")
+KEEPER_TEXT = ("湖主が口を開けたら、静寂の帳が来る。帳の中では、四つの鳴り石のうち違う二つを、続けて鳴らせ。"
+               "鈴を鳴らす癒し手に静けさを払われた者は、帳が消えるまで、もう音を失わない\n"
+               "帳の外で鳴り石を鳴らせば、湖主は氷の上へ浮かんでくる。だが、次の静けさも、そのぶん早く来る")
+CELLAR_TEXT = ("薄氷は、何人も固まって渡ると割れる。間をあけるか、身をかがめて、そっと渡れ。急ぐなら、離れて走れ\n"
+               "声の洞の千声喰いは、洞の二つの鳴り石を続けて鳴らすと、音にむせて動けなくなる。"
+               "静けさに耳をふさがれたら、鈴を鳴らす癒し手を頼れ")
+
+
+def field_sign(f):
+    """薄氷の原の立て札（石橋の北の岸。人は南の石橋から来る）"""
+    x, z = FIELD_SIGN
+    sign(f, x, f.top(x, z) + 1, z, 0, ["薄氷の原", "固まって渡ると割れる", "間をあけるか", "しゃがんでそっと"])
+
+
+def stele_fire(f):
+    """碑の島のたき火（休み処）：湖の鐘の碑の島の西"""
+    fx, fz = REST_FIRE
+    fy = f.top(fx, fz) + 1
+    f.put(fx, fy, fz, block("campfire", lit=True, signal_fire=False, waterlogged=False, facing="south"))
+    for (x, z, axis) in ((fx - 2, fz, "z"), (fx - 2, fz + 1, "z"), (fx, fz + 2, "x"), (fx + 1, fz + 2, "x")):
+        y = f.top(x, z) + 1
+        f.put(x, y, z, block("stripped_spruce_log", axis=axis))
+        f.put(x, y + 1, z, None)
+    f.route["fire"] = (fx, fy, fz)
+
+
+def keeper_tablet(f):
+    """鳴り石の碑（本線。湖心の南の岸の口。ボスの部屋の手前）：静寂の帳と鳴り石・静寂払い・呼び上げの手がかり"""
+    tx, tz = KEEPER_TABLET
+    f.put(tx, GROUND + 1, tz, block("chiseled_stone_bricks"))
+    f.put(tx, GROUND + 2, tz, block("chiseled_stone_bricks"))
+    f.put(tx, GROUND + 3, tz, block("amethyst_cluster", facing="up", waterlogged=False))
+    f.route["tablet"] = (tx, GROUND + 2, tz)
+    sign(f, tx, GROUND + 1, tz + 1, 0, ["鳴り石の碑", "", "近づくと読める", ""])
+
+
+def boat_cellar(f):
+    """舟守りの床下の部屋（隠し部屋）：入江の朽ちた舟小屋の奥の床から、段を下りた地下の部屋"""
+    x0, z0, x1, z1 = CELLAR
+    y = CELLAR_FLOOR
+    sx, sz0, sz1 = CELLAR_STAIRS
+    # 地面は浅いので（下は空）、まず部屋と段のまわりを石でうめる
+    for x in range(min(x0, sx) - 1, max(x1, sx) + 2):
+        for z in range(sz0 - 1, z1 + 2):
+            for yy in range(y - 1, GROUND):
+                if f.v[x, yy, z] == 0:
+                    f.put(x, yy, z, block("stone"))
+    # 部屋（床は板。高さ4。天井と上の地面はそのまま）
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            f.put(x, y, z, block("spruce_planks") if (x + z) % 4 else block("stripped_spruce_log", axis="x"))
+            for yy in range(y + 1, y + 5):
+                f.put(x, yy, z, None)
+            f.reserved[x, z] = True
+    # 段（舟小屋の中の西の列を、戸口の側から奥へ1つずつ下る。いちばん上の段は床と同じ高さ。頭の上は3つあける。
+    # 小屋の外の地面には穴をあけない：奥の壁の下で、もう地面より低い）
+    for k, z in enumerate(range(sz0, sz1 + 1)):
+        fy = GROUND - k
+        f.put(sx, fy, z, block("spruce_stairs", facing="north", half="bottom", shape="straight", waterlogged=False))
+        for yy in range(fy + 1, fy + 4):
+            f.put(sx, yy, z, None)
+        f.reserved[sx, z] = True
+    # 床下の通り道（段の下から、部屋の北の口まで）
+    for z in range(sz1 + 1, z0):
+        f.put(sx, y, z, block("spruce_planks"))
+        for yy in range(y + 1, y + 4):
+            f.put(sx, yy, z, None)
+        f.reserved[sx, z] = True
+    for (lx, lz) in ((x0 + 1, z0 + 1), (x1 - 1, z0 + 1), (x0 + 1, z1 - 1), (x1 - 1, z1 - 1)):
+        f.put(lx, y + 4, lz, lantern(hanging=True))
+    # 舟守りの道具（樽・櫂の束・網）
+    f.put(x0, y + 1, z1, block("barrel", facing="up", open=False))
+    f.put(x1, y + 1, z1, block("barrel", facing="up", open=False))
+    f.put(x1, y + 1, z1 - 1, block("cobweb"))
+    for z in (z0 + 3, z0 + 4):
+        f.put(x0, y + 1, z, block("stripped_spruce_log", axis="y"))
+    # 覚え書きの石（南のまん中）
+    bx, bz = (x0 + x1) // 2, z1
+    f.put(bx, y + 1, bz, block("chiseled_stone_bricks"))
+    f.put(bx, y + 2, bz, block("chiseled_stone_bricks"))
+    f.put(bx - 1, y + 1, bz, block("candle", candles=3, lit=True, waterlogged=False))
+    f.route["notes"] = (bx, y + 2, bz)
+    # 選ぶ宝箱（どちらか1つだけ開く）：舟守りの薬箱と道具箱
+    for k, (x, facing) in enumerate(((x0 + 1, "east"), (x1 - 1, "west"))):
+        index = chest(f, x, y + 1, z0 + 1, facing)
+        f.chest_loot[index] = CHOICE_LOOT[k]
+        f.chest_choice[index] = "cellar_hidden"
+
+
+def fisher_lamp(f):
+    """釣り人たちの灯（凍った釣り人たちの南。右クリックで防衛のできごと「釣り人たちの灯の守り」）"""
+    lx, lz = FISHER_LAMP
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            f.put(lx + dx, GROUND, lz + dz, block("polished_diorite" if dx or dz else "chiseled_quartz_block"))
+            for yy in range(GROUND + 1, GROUND + 5):
+                f.put(lx + dx, yy, lz + dz, None)
+            f.reserved[lx + dx, lz + dz] = True
+    f.put(lx, GROUND + 1, lz, block("calcite"))
+    f.put(lx, GROUND + 2, lz, block("polished_diorite_wall", up=True, north="none", south="none", east="none", west="none",
+                                    waterlogged=False))
+    f.put(lx, GROUND + 3, lz, lantern())
+    f.route["lamp"] = (lx, GROUND + 1, lz)
+    sign(f, lx, GROUND + 1, lz + 2, 0, ["釣り人たちの灯", "", "右クリックで", "灯を守る"])
+    for (x, z) in LAMP_SPAWNS:
+        for yy in range(GROUND + 1, GROUND + 4):
+            f.put(x, yy, z, None)
+        if f.kind[x, z] != 0:
+            f.put(x, GROUND, z, LAKE_ICE)
+        f.reserved[x, z] = True
+
+
+def eater_den(f):
+    """声喰いの巣：北東の小島の、声石と結晶の山。声喰いの出る所の上は払う"""
+    dx, dz = EATER_DEN
+    y = f.top(dx, dz) + 1
+    for yy in range(y, y + 3):
+        f.put(dx, yy, dz, None)
+    for (x, z) in ((dx - 1, dz - 1), (dx + 1, dz + 1), (dx - 1, dz + 1)):
+        f.put(x, f.top(x, z) + 1, z, block("sculk"))
+    f.put(dx + 1, f.top(dx + 1, dz - 1) + 1, dz - 1, block("light_blue_stained_glass"))
+    f.route["den"] = (dx, y, dz)
+    for (x, z) in EATER_SPOTS:
+        for yy in range(GROUND + 1, GROUND + 4):
+            f.put(x, yy, z, None)
+        if f.kind[x, z] != 0:
+            f.put(x, GROUND, z, LAKE_ICE)
+        f.reserved[x, z] = True
+
+
+def grotto_stones(f):
+    """声の洞の鳴り石（2つ）：違う2つを続けて鳴らすと、千声喰いが音にむせる（ボスの鳴り石の予習）"""
+    for k, (x, z) in enumerate(GROTTO_STONES):
+        for dx in range(-1, 2):
+            for dz in range(-1, 2):
+                f.put(x + dx, GROUND, z + dz, block("polished_andesite"))
+                f.put(x + dx, GROUND + 1, z + dz, None)
+        f.put(x, GROUND + 1, z, block("amemaru:lake_bell", facing="east", lit=False), thing(k, "grotto"))
+    x, z = GROTTO_STONES[0]
+    sign(f, x + 2, GROUND + 1, (GROTTO_STONES[0][1] + GROTTO_STONES[1][1]) // 2, 4, ["声の洞の鳴り石", "違う2つを続けて", "鳴らすと、千声喰いが", "音にむせる"])
+
+
+def deep_chest(f):
+    """薄氷の原の小島の宝箱を、奥の宝箱の中身に（撤退か前進か）。そばに灯（薄氷の向こうから見える）"""
+    for i, (p, g) in enumerate(f.chests):
+        if tuple(p) == DEEP_CHEST:
+            f.chest_loot[i] = DEEP_LOOT
+            x, y, z = p
+            for (lx, lz) in ((x + 2, z - 2), (x - 2, z + 2)):
+                ly = f.top(lx, lz) + 1
+                if f.kind[lx, lz] == 0:
+                    f.put(lx, ly, lz, block("calcite"))
+                    f.put(lx, ly + 1, lz, lantern())
+                    f.reserved[lx, lz] = True
+            return
+    raise SystemExit("薄氷の原の小島の宝箱が見つかりません")
+
+
+def route_features(f):
+    """8階の道中（11月30日）：薄氷の原の立て札・碑の島のたき火・鳴り石の碑・舟守りの床下の部屋・釣り人たちの灯・声喰いの巣・
+    声の洞の鳴り石・奥の宝箱"""
+    field_sign(f)
+    stele_fire(f)
+    keeper_tablet(f)
+    boat_cellar(f)
+    fisher_lamp(f)
+    eater_den(f)
+    grotto_stones(f)
+    deep_chest(f)
+
+
+def route_json(f):
+    """11月30日：道中の定義（floors/floor8.json の route。tower/FloorRoute.java）【提案】"""
+    fx, fy, fz = f.route["fire"]
+    dx, dy, dz = f.route["den"]
+    ax, ay, az = f.route["lamp"]
+    return {
+        "rest_spots": [{"id": "stele_fire", "name": "碑の島のたき火", "pos": [fx, fy, fz], "radius": 5.0}],
+        "tablets": [
+            {"pos": list(f.route["tablet"]), "title": "鳴り石の碑", "text": KEEPER_TEXT},
+            {"pos": list(f.route["notes"]), "title": "舟守りの覚え書き", "text": CELLAR_TEXT},
+        ],
+        "chases": [{
+            "id": "voice_thief", "name": "声石を抱えた声喰い", "enemy": "amemaru:voice_eater",
+            "variant": "amemaru:voice_eater_carrier", "spots": [[x, max(f.top(x, z), GROUND) + 1, z] for (x, z) in EATER_SPOTS],
+            "den": [dx, dy, dz], "activation": 44, "notice": 12, "respawn_seconds": 240, "exp": 150,
+            "items": [{"item": "amemaru:voice_stone", "count": 2}, {"item": "amemaru:mist_thread", "count": 2},
+                      {"item": "amemaru:lake_pearl", "count": 1}],
+            "escaped": "%sは、北東の小島の巣へ逃げこんだ……",
+            "caught": "%sに追いついた！ 抱えていた声石から、だれかの歌声がこぼれた",
+        }],
+        "defenses": [{
+            "id": "fisher_lamp", "name": "釣り人たちの灯の守り", "altar": [ax, ay, az], "radius": 26, "reach": 7, "seconds": 60,
+            "hp": 100, "wear": 2.5, "cooldown_seconds": 30,
+            "waves": [{"at": 0, "enemy": "amemaru:frost_crane", "count": 2},
+                      {"at": 10, "enemy": "amemaru:voice_eater", "count": 1},
+                      {"at": 20, "enemy": "amemaru:fog_wraith", "count": 2},
+                      {"at": 30, "enemy": "amemaru:frost_crane", "count": 2},
+                      {"at": 40, "enemy": "amemaru:voice_eater", "count": 1},
+                      {"at": 45, "enemy": "amemaru:fog_wraith", "count": 1}],
+            "spawns": [[x, max(f.top(x, z), GROUND) + 1, z] for (x, z) in LAMP_SPAWNS],
+            "exp": 230,
+            "items": [{"item": "amemaru:silent_ice", "count": 2}, {"item": "amemaru:crane_plume", "count": 2},
+                      {"item": "amemaru:mist_thread", "count": 2}],
+            "offering": "amemaru:voice_stone",
+            "start": "灯を守れ！ %s秒、灯のそばに敵を寄せつけるな",
+            "done": "%sを守りきった！ 灯の光が、凍った釣り人たちの顔を照らした",
+            "failed": "%sの灯が、霧に消されてしまった……",
+        }],
+    }
 
 
 def floor_json(f):
@@ -1275,7 +1540,9 @@ def floor_json(f):
                    "text": "沈黙は、争いを止めた。だが、歌も止めた。祠の守り手より。湖に音が戻る日まで、この石板を沈めておく。"},
         "spawns": spawn_zones(f),
         "guardians": f.guardians,
-        "chests": [dict({"pos": list(p), "loot": CHEST_LOOT}, **({"guardian": g} if g else {})) for p, g in f.chests],
+        "chests": [dict({"pos": list(p), "loot": f.chest_loot.get(i, CHEST_LOOT)}, **({"guardian": g} if g else {}),
+                        **({"choice": f.chest_choice[i]} if i in f.chest_choice else {}))
+                   for i, (p, g) in enumerate(f.chests)],
         # 音のない湖（灰青の霧）。湖の鐘を鳴らすまで、階じゅうの音が消えている
         "environment": {"fog": [24, 140], "fog_color": "#AEB9C4", "silent": True},
         "waypoints": f.waypoints,
@@ -1289,6 +1556,7 @@ def floor_json(f):
                            for mid, name, pos in f.memories],
         "boss_marks": {"arena_bells": [[x, GROUND + 1, z] for (x, z) in ARENA_BELLS], "arena_center": [[cx, GROUND, cz]]},
         "story_zones": f.story_zones,
+        "route": route_json(f),
     }
 
 
@@ -1357,6 +1625,7 @@ def build():
     scatter_chests(f)
     waypoints(f)
     path_lamps(f)
+    route_features(f)
     keep_spawns_clear(f)
     f.tree_count = trees(f)
     finalize(f)

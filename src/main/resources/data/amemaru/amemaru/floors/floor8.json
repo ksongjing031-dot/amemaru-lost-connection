@@ -121,7 +121,28 @@
         2,
         3
       ],
-      "activation": 44
+      "activation": 44,
+      "daily": [
+        {},
+        {
+          "center": [
+            352,
+            26,
+            668
+          ]
+        },
+        {
+          "center": [
+            318,
+            28,
+            684
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
     },
     {
       "id": "cove_cranes",
@@ -155,7 +176,28 @@
         1,
         2
       ],
-      "activation": 30
+      "activation": 30,
+      "daily": [
+        {},
+        {
+          "center": [
+            300,
+            25,
+            520
+          ]
+        },
+        {
+          "center": [
+            356,
+            25,
+            562
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
     },
     {
       "id": "south_fish_e",
@@ -240,7 +282,28 @@
         1,
         2
       ],
-      "activation": 36
+      "activation": 36,
+      "daily": [
+        {},
+        {
+          "center": [
+            330,
+            26,
+            470
+          ]
+        },
+        {
+          "center": [
+            392,
+            26,
+            470
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
     },
     {
       "id": "stele_fish_w",
@@ -308,7 +371,28 @@
         1,
         2
       ],
-      "activation": 40
+      "activation": 40,
+      "daily": [
+        {},
+        {
+          "center": [
+            182,
+            26,
+            362
+          ]
+        },
+        {
+          "center": [
+            140,
+            26,
+            440
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
     },
     {
       "id": "marsh_cranes",
@@ -393,7 +477,28 @@
         1,
         2
       ],
-      "activation": 40
+      "activation": 40,
+      "daily": [
+        {},
+        {
+          "center": [
+            582,
+            26,
+            362
+          ]
+        },
+        {
+          "center": [
+            544,
+            26,
+            448
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
     },
     {
       "id": "flower_eaters",
@@ -444,7 +549,28 @@
         1,
         2
       ],
-      "activation": 30
+      "activation": 30,
+      "daily": [
+        {},
+        {
+          "center": [
+            320,
+            25,
+            332
+          ]
+        },
+        {
+          "center": [
+            402,
+            25,
+            330
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
     },
     {
       "id": "crane_isle_eaters",
@@ -633,7 +759,7 @@
         27,
         548
       ],
-      "loot": "amemaru:chests/floor8_lake"
+      "loot": "amemaru:chests/floor8_deep"
     },
     {
       "pos": [
@@ -706,6 +832,24 @@
         690
       ],
       "loot": "amemaru:chests/floor8_lake"
+    },
+    {
+      "pos": [
+        275,
+        20,
+        669
+      ],
+      "loot": "amemaru:chests/floor8_choice_medicine",
+      "choice": "cellar_hidden"
+    },
+    {
+      "pos": [
+        281,
+        20,
+        669
+      ],
+      "loot": "amemaru:chests/floor8_choice_tools",
+      "choice": "cellar_hidden"
     }
   ],
   "environment": {
@@ -1163,5 +1307,174 @@
         513
       ]
     }
-  ]
+  ],
+  "route": {
+    "rest_spots": [
+      {
+        "id": "stele_fire",
+        "name": "碑の島のたき火",
+        "pos": [
+          355,
+          28,
+          433
+        ],
+        "radius": 5.0
+      }
+    ],
+    "tablets": [
+      {
+        "pos": [
+          355,
+          26,
+          171
+        ],
+        "title": "鳴り石の碑",
+        "text": "湖主が口を開けたら、静寂の帳が来る。帳の中では、四つの鳴り石のうち違う二つを、続けて鳴らせ。鈴を鳴らす癒し手に静けさを払われた者は、帳が消えるまで、もう音を失わない\n帳の外で鳴り石を鳴らせば、湖主は氷の上へ浮かんでくる。だが、次の静けさも、そのぶん早く来る"
+      },
+      {
+        "pos": [
+          278,
+          21,
+          675
+        ],
+        "title": "舟守りの覚え書き",
+        "text": "薄氷は、何人も固まって渡ると割れる。間をあけるか、身をかがめて、そっと渡れ。急ぐなら、離れて走れ\n声の洞の千声喰いは、洞の二つの鳴り石を続けて鳴らすと、音にむせて動けなくなる。静けさに耳をふさがれたら、鈴を鳴らす癒し手を頼れ"
+      }
+    ],
+    "chases": [
+      {
+        "id": "voice_thief",
+        "name": "声石を抱えた声喰い",
+        "enemy": "amemaru:voice_eater",
+        "variant": "amemaru:voice_eater_carrier",
+        "spots": [
+          [
+            520,
+            25,
+            404
+          ],
+          [
+            540,
+            25,
+            384
+          ],
+          [
+            500,
+            25,
+            382
+          ]
+        ],
+        "den": [
+          601,
+          25,
+          333
+        ],
+        "activation": 44,
+        "notice": 12,
+        "respawn_seconds": 240,
+        "exp": 150,
+        "items": [
+          {
+            "item": "amemaru:voice_stone",
+            "count": 2
+          },
+          {
+            "item": "amemaru:mist_thread",
+            "count": 2
+          },
+          {
+            "item": "amemaru:lake_pearl",
+            "count": 1
+          }
+        ],
+        "escaped": "%sは、北東の小島の巣へ逃げこんだ……",
+        "caught": "%sに追いついた！ 抱えていた声石から、だれかの歌声がこぼれた"
+      }
+    ],
+    "defenses": [
+      {
+        "id": "fisher_lamp",
+        "name": "釣り人たちの灯の守り",
+        "altar": [
+          432,
+          25,
+          518
+        ],
+        "radius": 26,
+        "reach": 7,
+        "seconds": 60,
+        "hp": 100,
+        "wear": 2.5,
+        "cooldown_seconds": 30,
+        "waves": [
+          {
+            "at": 0,
+            "enemy": "amemaru:frost_crane",
+            "count": 2
+          },
+          {
+            "at": 10,
+            "enemy": "amemaru:voice_eater",
+            "count": 1
+          },
+          {
+            "at": 20,
+            "enemy": "amemaru:fog_wraith",
+            "count": 2
+          },
+          {
+            "at": 30,
+            "enemy": "amemaru:frost_crane",
+            "count": 2
+          },
+          {
+            "at": 40,
+            "enemy": "amemaru:voice_eater",
+            "count": 1
+          },
+          {
+            "at": 45,
+            "enemy": "amemaru:fog_wraith",
+            "count": 1
+          }
+        ],
+        "spawns": [
+          [
+            408,
+            25,
+            500
+          ],
+          [
+            452,
+            25,
+            496
+          ],
+          [
+            432,
+            25,
+            540
+          ]
+        ],
+        "exp": 230,
+        "items": [
+          {
+            "item": "amemaru:silent_ice",
+            "count": 2
+          },
+          {
+            "item": "amemaru:crane_plume",
+            "count": 2
+          },
+          {
+            "item": "amemaru:mist_thread",
+            "count": 2
+          }
+        ],
+        "offering": "amemaru:voice_stone",
+        "start": "灯を守れ！ %s秒、灯のそばに敵を寄せつけるな",
+        "done": "%sを守りきった！ 灯の光が、凍った釣り人たちの顔を照らした",
+        "failed": "%sの灯が、霧に消されてしまった……"
+      }
+    ]
+  }
 }

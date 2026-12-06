@@ -61,6 +61,8 @@ import java.util.Set;
 public final class BellService {
     /** 湖心の鳴り石の組の名前（ボスが使う。歌の碑はない）。 */
     public static final String ARENA = "arena";
+    /** 11月30日：東の声の洞の鳴り石（千声喰いをむせさせる。{@link jp.amemaru.lostconnection.enemy.lake.VoiceEater}）。 */
+    public static final String GROTTO = "grotto";
 
     private BellService() {
     }
@@ -283,6 +285,10 @@ public final class BellService {
         ripple(level, pos, false);
         if (ARENA.equals(groupId)) {
             jp.amemaru.lostconnection.enemy.boss.Mune.ringArenaBell(player, pos);
+            return;
+        }
+        if (GROTTO.equals(groupId)) {
+            jp.amemaru.lostconnection.enemy.lake.VoiceEater.ringGrottoStone(player, pos);
             return;
         }
         FloorDef def = FloorDefs.byNumber(floor);
