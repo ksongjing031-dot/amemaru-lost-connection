@@ -652,6 +652,36 @@
       "id": "severing_shears",
       "kind": "daggers",
       "model": "geckolib"
+    },
+    {
+      "id": "executor_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "executor_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "executor_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "executor_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "executor_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "executor_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -1591,6 +1621,60 @@
       "series": "retie_mantle",
       "pieces": {
         "chest": "retie_mantle"
+      }
+    },
+    {
+      "series": "executor_knight",
+      "pieces": {
+        "head": "executor_knight_helm",
+        "chest": "executor_knight_mantle",
+        "legs": "executor_knight_greaves",
+        "feet": "executor_knight_sabatons"
+      }
+    },
+    {
+      "series": "executor_wizard",
+      "pieces": {
+        "head": "executor_wizard_hat",
+        "chest": "executor_wizard_mantle",
+        "legs": "executor_wizard_legwear",
+        "feet": "executor_wizard_shoes"
+      }
+    },
+    {
+      "series": "executor_healer",
+      "pieces": {
+        "head": "executor_healer_hood",
+        "chest": "executor_healer_mantle",
+        "legs": "executor_healer_legwear",
+        "feet": "executor_healer_shoes"
+      }
+    },
+    {
+      "series": "executor_archer",
+      "pieces": {
+        "head": "executor_archer_cap",
+        "chest": "executor_archer_mantle",
+        "legs": "executor_archer_leggings",
+        "feet": "executor_archer_boots"
+      }
+    },
+    {
+      "series": "executor_rogue",
+      "pieces": {
+        "head": "executor_rogue_mask",
+        "chest": "executor_rogue_mantle",
+        "legs": "executor_rogue_leggings",
+        "feet": "executor_rogue_tabi"
+      }
+    },
+    {
+      "series": "executor_monk",
+      "pieces": {
+        "head": "executor_monk_headband",
+        "chest": "executor_monk_mantle",
+        "legs": "executor_monk_hakama",
+        "feet": "executor_monk_sandals"
       }
     }
   ],

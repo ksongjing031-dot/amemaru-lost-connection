@@ -382,6 +382,66 @@ public final class NexusGameTests {
     }
 
     /**
+     * 執行者シリーズ（12月1日。0-A 21章「15階のレア」）：職業ごとに武器1（結び手の刃）と防具一式4（糸衣に孤の守り・一式の効果）。
+     * 武器4%・防具3%。自分の職業の品だけを引く。武器は GeckoLib で描く武器。
+     */
+    @GameTest(template = EMPTY, batch = "nexus_boss")
+    public static void executorGearIsPerJob(GameTestHelper helper) {
+        EnemyDef boss = EnemyDefs.get(AmemaruMod.id("executor"));
+        check(helper, boss != null, "断絶の執行者の定義がありません");
+        long matched = boss.rare().stream().filter(EnemyDef.RareDrop::jobMatch).count();
+        check(helper, matched == 30, "執行者シリーズ（職業ごとの武器1と防具一式4）が30ではありません：" + matched);
+        for (String job : List.of("knight", "wizard", "healer", "archer", "rogue", "monk")) {
+            int weapons = 0;
+            int mantles = 0;
+            java.util.Set<jp.amemaru.lostconnection.equipment.GearSlot> armor =
+                    java.util.EnumSet.noneOf(jp.amemaru.lostconnection.equipment.GearSlot.class);
+            for (EnemyDef.RareDrop rare : boss.rare()) {
+                jp.amemaru.lostconnection.equipment.EquipmentDef gear = jp.amemaru.lostconnection.equipment.EquipmentDefs.server().get(rare.item());
+                if (!rare.jobMatch() || gear == null || !gear.jobs().contains(AmemaruMod.id(job))) {
+                    continue;
+                }
+                check(helper, gear.rare() && gear.requiredLevel() == 64 && gear.generation() == 3,
+                        rare.item() + " が、Lv64・第3世代のレア（エピック）ではありません");
+                if (gear.slot() == jp.amemaru.lostconnection.equipment.GearSlot.WEAPON) {
+                    check(helper, Math.abs(rare.chance() - 4.0) < 1.0e-6, rare.item() + " の確率が4%ではありません");
+                    check(helper, ForgeRegistries.ITEMS.getValue(rare.item()) instanceof jp.amemaru.lostconnection.item.GeoWeaponItem,
+                            rare.item() + " が、GeckoLib で描く武器になっていません");
+                    weapons += gear.effects().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.RETIE_EDGE)
+                            ? 1 : 0;
+                    continue;
+                }
+                check(helper, Math.abs(rare.chance() - 3.0) < 1.0e-6, rare.item() + " の確率が3%ではありません");
+                check(helper, gear.setEffects().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.DAMAGE_REDUCTION),
+                        rare.item() + " に、一式の効果（被ダメージ減）がありません");
+                check(helper, ForgeRegistries.ITEMS.getValue(rare.item()) instanceof jp.amemaru.lostconnection.item.AmemaruArmorItem piece
+                        && piece.series().equals("executor_" + job), rare.item() + " が、執行者シリーズの防具として登録されていません");
+                armor.add(gear.slot());
+                if (gear.slot() == jp.amemaru.lostconnection.equipment.GearSlot.CHEST
+                        && gear.effects().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.LONE_GUARD)) {
+                    mantles++;
+                }
+            }
+            check(helper, weapons == 1 && mantles == 1 && armor.size() == 4,
+                    job + " の執行者シリーズが、武器1（結び手の刃）と防具一式（頭・糸衣〈孤の守り〉・脚・足）ではありません");
+        }
+        // 断ち鋏の双剣・結び直しの外套（20章）も、ひきつづき3%（職業を問わず引く）
+        for (String rare : List.of("severing_shears", "retie_mantle")) {
+            check(helper, boss.rare().stream().anyMatch(r -> r.item().equals(AmemaruMod.id(rare)) && !r.jobMatch()
+                    && Math.abs(r.chance() - 3.0) < 1.0e-6), rare + " が、3%で落ちません");
+        }
+        FakePlayer player = fake(helper, "exec_gear_job");
+        PlayerData data = PlayerDataCapability.get(player).orElseThrow(() -> new GameTestAssertException("プレイヤーデータが付いていません"));
+        net.minecraft.resources.ResourceLocation before = data.getCombatJob();
+        data.setCombatJob(AmemaruMod.id("rogue"));
+        check(helper, jp.amemaru.lostconnection.loot.DropService.forJob(AmemaruMod.id("executor_daggers"), data)
+                        && !jp.amemaru.lostconnection.loot.DropService.forJob(AmemaruMod.id("executor_staff"), data),
+                "ローグが、ローグの執行者シリーズだけを引くようになっていません");
+        data.setCombatJob(before);
+        helper.succeed();
+    }
+
+    /**
      * 追跡のできごと「星図を抱えた観測装置」（12月1日）：観測装置の暴走体は、巣へ逃げる敵（DenRunner）。だれも狙わず、だれもいないと
      * 逃げださない。傷つくと、巣（休み台）へ飛んで逃げる（14階のレンズを抱えた警報ドローンと同じ）。
      */

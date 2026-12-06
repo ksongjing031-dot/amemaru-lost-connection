@@ -1,0 +1,35 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "執行者シリーズ（ローグ）",
+  "rarity": "epic",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "attack": 61,
+    "crit": 5
+  },
+  "durability": 880,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "retie_edge",
+      "threshold": 10,
+      "percent": 15
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:severed_thread",
+      "count": 2
+    }
+  ],
+  "description": "割れた白い仮面のかけらを研いだ、二本ひと組の刃。刃の面に、目の切れ目が一つずつ残っている。"
+}

@@ -1,0 +1,42 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "執行者シリーズ（モンク）",
+  "rarity": "epic",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 16,
+    "hp": 103,
+    "speed": 2
+  },
+  "durability": 590,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "lone_guard",
+      "threshold": 6,
+      "percent": 10
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:severed_thread",
+      "count": 2
+    }
+  ],
+  "set_effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ],
+  "description": "白い道着に、黒い切れ目の帯と、結び目を並べた糸のたすき。"
+}

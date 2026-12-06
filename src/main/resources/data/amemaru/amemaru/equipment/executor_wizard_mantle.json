@@ -1,0 +1,42 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "執行者シリーズ（ウィザード）",
+  "rarity": "epic",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 14,
+    "mp": 135,
+    "magic": 14
+  },
+  "durability": 620,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "lone_guard",
+      "threshold": 6,
+      "percent": 10
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:severed_thread",
+      "count": 2
+    }
+  ],
+  "set_effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ],
+  "description": "糸の束を幾重にも垂らした灰色の長衣。すそで、ほどけた糸が一本ずつ結び直されている。"
+}
