@@ -35,17 +35,20 @@ import java.util.Random;
  *       全文が読めて古代記録に残る。追跡のできごとの {@code fragment} で、捕まえたときに渡すかけらもある</li>
  *   <li>{@code alarms}：警報の区画（11月30日。5階の「監視の大眼に見つかると警報」から）。区画の中で監視眼に見つかると、警報が鳴って
  *       敵が駆けつける（回避の区画）</li>
+ *   <li>{@code scatter}：群れが散る（11月30日。6階の「霜狼の群れ長を倒すと群れが散る」から）。名のある魔物 {@code guardian} が倒れると、
+ *       階の {@code enemy} が逃げ去り、{@code seconds} 秒の間、その敵の湧く所から出ない</li>
  * </ul>
  */
 public record FloorRoute(double hideInGrass, List<RestSpot> restSpots, List<FloorDef.Tablet> tablets, List<Rescue> rescues,
                          List<Chase> chases, List<Timed> timed, List<Defense> defenses, @javax.annotation.Nullable Fragments fragments,
-                         List<Alarm> alarms) {
+                         List<Alarm> alarms, @javax.annotation.Nullable Scatter scatter) {
     /** 休み処：打たれてから、この秒で戦いの外の回復が始まる（ふつうは config の outOfCombatSeconds＝8秒）。 */
     public static final int REST_QUIET_SECONDS = 3;
     /** 休み処：戦いの外の回復の倍率。 */
     public static final double REST_REGEN = 2.0;
 
-    public static final FloorRoute NONE = new FloorRoute(1.0, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), null, List.of());
+    public static final FloorRoute NONE = new FloorRoute(1.0, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), null, List.of(),
+            null);
 
     /** 休み処。 */
     public record RestSpot(String id, String name, BlockPos pos, double radius) {
@@ -124,9 +127,13 @@ public record FloorRoute(double hideInGrass, List<RestSpot> restSpots, List<Floo
                         List<ResourceLocation> by, int points, String text) {
     }
 
+    /** 群れが散る（11月30日。6階【提案】）。{@code text} は知らせのことば。 */
+    public record Scatter(String guardian, ResourceLocation enemy, int seconds, String text) {
+    }
+
     public boolean active() {
         return hideInGrass < 1.0 || !restSpots.isEmpty() || !tablets.isEmpty() || !rescues.isEmpty() || !chases.isEmpty()
-                || !timed.isEmpty() || !defenses.isEmpty() || fragments != null || !alarms.isEmpty();
+                || !timed.isEmpty() || !defenses.isEmpty() || fragments != null || !alarms.isEmpty() || scatter != null;
     }
 
     /** 進行日で選ぶ（同じ日・同じ階・同じ名前なら、いつでも誰にも同じ）。{@code size} が 0 なら 0。 */
@@ -277,8 +284,14 @@ public record FloorRoute(double hideInGrass, List<RestSpot> restSpots, List<Floo
                     Json.optionalInt(a, "count", 1, 1, 8), List.copyOf(points), Json.optionalInt(a, "cooldown_seconds", 90, 5, 3600),
                     List.copyOf(by), Json.optionalInt(a, "points", 2, 1, 16), Json.optionalString(a, "text", "")));
         }
+        Scatter scatter = null;
+        JsonObject sc = Json.optionalObject(json, "scatter");
+        if (sc != null) {
+            scatter = new Scatter(Json.string(sc, "guardian"), Json.id(sc, "enemy"), Json.optionalInt(sc, "seconds", 300, 10, 3600),
+                    Json.optionalString(sc, "text", ""));
+        }
         return new FloorRoute(hide, List.copyOf(rests), List.copyOf(tablets), List.copyOf(rescues), List.copyOf(chases),
-                List.copyOf(timed), List.copyOf(defenses), fragments, List.copyOf(alarms));
+                List.copyOf(timed), List.copyOf(defenses), fragments, List.copyOf(alarms), scatter);
     }
 
     private static List<BlockPos> spots(JsonObject json, String name) {

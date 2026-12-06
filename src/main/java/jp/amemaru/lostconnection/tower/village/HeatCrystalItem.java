@@ -33,6 +33,20 @@ public class HeatCrystalItem extends Item {
         return true;
     }
 
+    /** 11月30日：しゃがんで右クリックすると、見ている向きの仲間へ投げ渡す（{@link VillageService#throwCrystal}）。 */
+    @Override
+    public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, net.minecraft.world.entity.player.Player player,
+                                                                     net.minecraft.world.InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!player.isShiftKeyDown()) {
+            return net.minecraft.world.InteractionResultHolder.pass(stack);
+        }
+        if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+            VillageService.throwCrystal(server, hand, memory);
+        }
+        return net.minecraft.world.InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable(memory ? "tooltip.amemaru.memory_crystal" : "tooltip.amemaru.heat_crystal")
@@ -43,5 +57,6 @@ public class HeatCrystalItem extends Item {
             lines.add(Component.translatable("tooltip.amemaru.heat_crystal.left", Math.max(0, left)).withStyle(ChatFormatting.YELLOW));
         }
         lines.add(Component.translatable("tooltip.amemaru.carry_slow").withStyle(ChatFormatting.RED));
+        lines.add(Component.translatable("tooltip.amemaru.carry_throw").withStyle(ChatFormatting.AQUA));
     }
 }

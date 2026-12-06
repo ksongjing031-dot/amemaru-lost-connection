@@ -1,0 +1,33 @@
+{
+  "_comment": "記憶のかけらをくわえた凍て鳥（11月30日。ゲーム体験改善の6階の追跡のできごと【提案】）。凍て鳥の見た目を借りる。だれも襲わない（attack 0・aggro_range 0・技なし）。人が気づく距離に入るか傷つくと、凍った池の上の巣へ飛んで逃げ、ときどき止まってかけらをくわえ直す。巣に着く前に倒すと、ごほうび。数値は【補完】。",
+  "name": "記憶のかけらをくわえた凍て鳥",
+  "model": "amemaru:frost_bird",
+  "floor": 6,
+  "level": 25,
+  "lost": false,
+  "bestiary": false,
+  "description": "淡く光る氷のかけらをくちばしにくわえた凍て鳥。かけらの中に、村のだれかの笑い声が閉じこめられている。",
+  "stats": {
+    "hp": 1400,
+    "attack": 0,
+    "defense": 8,
+    "move_speed": 0.22,
+    "follow_range": 18,
+    "aggro_range": 0
+  },
+  "exp": 40,
+  "skills": {},
+  "behavior": {
+    "scale": 1.1,
+    "hover_height": 3.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/frost_bird",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 3.0
+      }
+    ]
+  }
+}

@@ -56,7 +56,8 @@ import java.util.UUID;
  *   <li>3つ受け取ると、思い出して戦いをやめ、ひざをつく（撃破扱い）。それまでは、HPが {@code memory.floor} より下がらない
  *       （「まだ……倒れるわけには……」）</li>
  *   <li>技：杖の薙ぎ払い（sweep。前の扇）・氷柱の道（icicle。線。凍える）・吹雪（blizzard。まわりの円。第2段階から）・
- *       疑いの眼差し（gaze。見ている方の扇。家や泉の陰＝目との間にブロックがあれば無事。入ると凍りつく）・
+ *       疑いの眼差し（gaze。見ている方の扇。家や泉の陰＝目との間にブロックがあれば無事。入ると凍りつく。11月30日：手前で見られた人の
+ *       陰にいる人も無事＝あえて見られて仲間をかばう。{@link jp.amemaru.lostconnection.enemy.village.GazeRule}）・
  *       霜狼を呼ぶ（call）。第1段階（HP 100〜70%）・第2段階（70〜35%）・第3段階（35%〜）で間が短くなる</li>
  * </ul>
  */
@@ -729,12 +730,30 @@ public class Ordo extends AmemaruBoss {
         double half = gaze.param("angle", 70.0) / 2.0;
         int freeze = (int) Math.round(gaze.param("freeze_seconds", 2.0) * 20);
         Vec3 eye = getEyePosition();
+        // 11月30日：見られた人のうち、手前の人の陰にいる人は凍らない（あえて見られて、仲間をかばう。GazeRule）
+        List<ServerPlayer> seen = new ArrayList<>();
         for (ServerPlayer player : targets(level)) {
             if (player.distanceTo(this) > gaze.range() + 0.6 || !inFront(player.position(), half)) {
                 continue;
             }
             if (hidden(level, eye, player)) {
                 player.displayClientMessage(Component.translatable("boss.amemaru.ordo.hidden").withStyle(ChatFormatting.GREEN), true);
+                continue;
+            }
+            seen.add(player);
+        }
+        List<ServerPlayer> exposed = jp.amemaru.lostconnection.enemy.village.GazeRule.exposed(eye, seen, p -> p.position().add(0.0, 0.9, 0.0));
+        if (exposed.size() < seen.size() && !exposed.isEmpty()) {
+            // いちばん手前で見られた人が、眼差しを引き付ける（オルドはしばらく、その人を狙う）
+            ServerPlayer drawn = exposed.get(0);
+            addThreat(drawn, gaze.param("draw_threat", 400.0));
+            drawn.displayClientMessage(Component.translatable("boss.amemaru.ordo.drawn").withStyle(ChatFormatting.GOLD), false);
+            tipOnce("gaze_draw");
+        }
+        for (ServerPlayer player : seen) {
+            if (!exposed.contains(player)) {
+                player.displayClientMessage(Component.translatable("boss.amemaru.ordo.shielded").withStyle(ChatFormatting.GREEN), true);
+                level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 8, 0.3, 0.5, 0.3, 0.02);
                 continue;
             }
             if (EnemyCombat.strike(this, player, gaze.power(), null)) {

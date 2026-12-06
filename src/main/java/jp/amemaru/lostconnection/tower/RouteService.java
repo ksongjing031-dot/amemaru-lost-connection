@@ -308,6 +308,7 @@ public final class RouteService {
         DEFENSES.clear();
         FRAME_TOLD.clear();
         ALARM_READY.clear();
+        SCATTERED.clear();
     }
 
     // ================================================================ かけら（11月30日。4階の「欠けた壁画」から）
@@ -475,6 +476,68 @@ public final class RouteService {
     /** 自動テスト：警報の区画の、次に鳴らせる時を忘れる。 */
     public static void resetAlarms() {
         ALARM_READY.clear();
+    }
+
+    // ================================================================ 群れが散る（11月30日。6階から）
+
+    /** 群れが散っている間（階の番号 → ゲームの時）。 */
+    private static final Map<Integer, Long> SCATTERED = new HashMap<>();
+
+    /**
+     * 名のある魔物が倒れた（{@link AmemaruMob#die}）。階の {@code route.scatter} の守り手なら、階の群れの敵を逃げ去らせ、決まった秒数の間、
+     * その敵の湧く所から出さない。逃げ去った数を返す（散らなかったら -1）。
+     */
+    public static int onGuardianDied(ServerLevel level, AmemaruMob mob, String guardianId) {
+        FloorDef def = FloorDefs.floorAt(level, mob.position());
+        if (def == null) {
+            return -1;
+        }
+        FloorRoute.Scatter scatter = def.features().route().scatter();
+        if (scatter == null || !scatter.guardian().equals(guardianId)) {
+            return -1;
+        }
+        SCATTERED.put(def.number(), level.getGameTime() + scatter.seconds() * 20L);
+        int fled = 0;
+        Vec3 center = def.originVec().add(def.sizeX() / 2.0, 0.0, def.sizeZ() / 2.0);
+        net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(def.originVec(),
+                def.originVec().add(def.sizeX(), def.sizeY(), def.sizeZ()));
+        for (AmemaruMob other : level.getEntitiesOfClass(AmemaruMob.class, box)) {
+            if (other == mob || !other.isAlive() || other.guardianId() != null) {
+                continue;
+            }
+            ResourceLocation type = ForgeRegistries.ENTITY_TYPES.getKey(other.getType());
+            if (!scatter.enemy().equals(type)) {
+                continue;
+            }
+            level.sendParticles(ParticleTypes.POOF, other.getX(), other.getY() + 0.6, other.getZ(), 10, 0.4, 0.4, 0.4, 0.02);
+            other.discard();
+            fled++;
+        }
+        level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.WOLF_HOWL, SoundSource.HOSTILE, 3.0F, 0.7F);
+        Component text = scatter.text().isEmpty() ? Component.translatable("message.amemaru.route.scatter", scatter.seconds() / 60)
+                : Component.literal(scatter.text());
+        for (ServerPlayer player : level.players()) {
+            if (def.contains(player.position())) {
+                player.sendSystemMessage(text.copy().withStyle(ChatFormatting.AQUA));
+            }
+        }
+        AmemaruMod.LOGGER.info("[amemaru] Pack scattered on floor {} ({} fled, {} s) around {}", def.number(), fled, scatter.seconds(), center);
+        return fled;
+    }
+
+    /** その階で、その敵の群れが散っている間か（湧く所から出さない）。 */
+    public static boolean scattered(ServerLevel level, FloorDef def, ResourceLocation enemy) {
+        FloorRoute.Scatter scatter = def.features().route().scatter();
+        if (scatter == null || !scatter.enemy().equals(enemy)) {
+            return false;
+        }
+        Long until = SCATTERED.get(def.number());
+        return until != null && level.getGameTime() < until;
+    }
+
+    /** 自動テスト：群れが散っているのを忘れる。 */
+    public static void resetScatter() {
+        SCATTERED.clear();
     }
 
     // ================================================================ 防衛のできごと（11月30日。4階から）
