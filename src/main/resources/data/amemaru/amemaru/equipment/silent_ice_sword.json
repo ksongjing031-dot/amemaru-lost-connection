@@ -1,0 +1,26 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "静氷シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 35
+  },
+  "durability": 620,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:silent_ice",
+      "count": 1
+    },
+    {
+      "item": "amemaru:fish_scale",
+      "count": 1
+    }
+  ],
+  "description": "音を吸う静氷を研いだ片手剣。丸い鍔のまん中に声石。振っても、風を切る音がしない。"
+}

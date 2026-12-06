@@ -1,0 +1,23 @@
+{
+  "slot": "legs",
+  "generation": 2,
+  "series": "静氷シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 9,
+    "hp": 43
+  },
+  "durability": 630,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:silent_ice",
+      "count": 1
+    }
+  ],
+  "description": "膝に大魚の鱗を重ねた、静氷の脚甲。"
+}

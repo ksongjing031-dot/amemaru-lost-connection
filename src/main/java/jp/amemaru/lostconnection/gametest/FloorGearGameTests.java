@@ -51,6 +51,7 @@ public final class FloorGearGameTests {
         map.put(5, List.of("brass_"));
         map.put(6, List.of("frost_silver_"));
         map.put(7, List.of("ice_antler_"));
+        map.put(8, List.of("silent_ice_"));
         return map;
     }
 
@@ -122,6 +123,13 @@ public final class FloorGearGameTests {
     @GameTest(template = EMPTY)
     public static void iceAntlerSeriesIsComplete(GameTestHelper helper) {
         checkSeries(helper, "ice_antler", 28, 2);
+        helper.succeed();
+    }
+
+    /** 8階の静氷シリーズ（Lv32・第2世代）。 */
+    @GameTest(template = EMPTY)
+    public static void silentIceSeriesIsComplete(GameTestHelper helper) {
+        checkSeries(helper, "silent_ice", 32, 2);
         helper.succeed();
     }
 

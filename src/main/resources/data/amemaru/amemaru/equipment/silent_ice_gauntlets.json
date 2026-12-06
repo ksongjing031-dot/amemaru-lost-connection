@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "静氷シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "attack": 32,
+    "hp": 55
+  },
+  "durability": 620,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:silent_ice",
+      "count": 1
+    },
+    {
+      "item": "amemaru:fish_scale",
+      "count": 1
+    }
+  ],
+  "description": "大魚の白い鱗を重ねた籠手。拳は静氷、甲に声石。"
+}
