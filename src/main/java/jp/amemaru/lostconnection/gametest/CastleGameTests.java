@@ -93,6 +93,22 @@ public final class CastleGameTests {
         for (FloorFeatures.Portrait portrait : lineage.portraits()) {
             check(helper, lineage.plate(portrait.id()) != null, "肖像画 " + portrait.id() + " の札がありません");
         }
+        // 12月6日：手がかり（建国の碑・系譜の書）・肖像画・組の文が、言葉のキーのまま出ないこと（前は手がかりのキーが碑と書の
+        // ブロックの名前で、触れると「lineage.amemaru.clue.founding.title」と出ていた）
+        net.minecraft.locale.Language language = net.minecraft.locale.Language.getInstance();
+        for (FloorFeatures.LineageClue clue : lineage.clues()) {
+            check(helper, language.has("lineage.amemaru.clue." + clue.id() + ".title") && language.has("lineage.amemaru.clue." + clue.id()),
+                    "手がかり " + clue.id() + " の題か文がありません（言葉のキーのまま出ます）");
+        }
+        for (FloorFeatures.Portrait portrait : lineage.portraits()) {
+            for (String part : new String[]{"name", "blank", "named"}) {
+                check(helper, language.has("lineage.amemaru.portrait." + portrait.id() + "." + part),
+                        "肖像画 " + portrait.id() + " の " + part + " の文がありません");
+            }
+        }
+        for (FloorFeatures.LineageGroup group : lineage.groups()) {
+            check(helper, language.has("message.amemaru.lineage.group_done." + group.id()), "組 " + group.id() + " のそろった知らせがありません");
+        }
         check(helper, lineage.groups().stream().filter(g -> g.door() != null).count() == 2, "組の扉（大階段の氷の門・回廊の扉）が2つではありません");
         for (FloorFeatures.LineageGroup group : lineage.groups()) {
             check(helper, !group.guards().isEmpty(), group.name() + "：札を間違えたときの近衛兵の場所がありません");
