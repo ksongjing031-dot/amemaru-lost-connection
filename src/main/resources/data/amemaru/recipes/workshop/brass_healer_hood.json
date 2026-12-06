@@ -1,0 +1,23 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 3,
+  "mastery_exp": 20,
+  "ingredients": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 3
+    },
+    {
+      "item": "amemaru:sentinel_plate",
+      "count": 1
+    },
+    {
+      "item": "amemaru:watcher_lens",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:brass_healer_hood"
+  }
+}

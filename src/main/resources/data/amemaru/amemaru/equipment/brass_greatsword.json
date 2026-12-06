@@ -1,0 +1,26 @@
+{
+  "slot": "weapon",
+  "generation": 1,
+  "series": "真鍮シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 21,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 40
+  },
+  "durability": 600,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sentinel_plate",
+      "count": 2
+    },
+    {
+      "item": "amemaru:drone_spring",
+      "count": 1
+    }
+  ],
+  "description": "幅の広い鋼の刃に、真鍮の継ぎ目の板を重ねた両手剣。鍔の両はしにぜんまい、柄頭に翠の核片。"
+}

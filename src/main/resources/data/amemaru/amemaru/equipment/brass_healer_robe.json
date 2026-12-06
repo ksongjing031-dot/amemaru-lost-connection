@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 1,
+  "series": "真鍮シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 21,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 5,
+    "mp": 39,
+    "hp": 19,
+    "heal_power": 2
+  },
+  "durability": 390,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 2
+    }
+  ],
+  "description": "白い修繕の上衣。真鍮のボタンが二列に並び、腰の道具帯に小袋とぜんまい。"
+}

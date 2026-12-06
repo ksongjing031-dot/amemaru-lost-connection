@@ -1,0 +1,23 @@
+{
+  "slot": "chest",
+  "generation": 1,
+  "series": "真鍮シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 21,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 8,
+    "hp": 39
+  },
+  "durability": 600,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sentinel_plate",
+      "count": 2
+    }
+  ],
+  "description": "鋼の胴に、鋲を打った真鍮の胸板と翠の核片。肩には防衛兵の盾のような、四角い真鍮の大板。"
+}

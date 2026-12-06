@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 1,
+  "series": "真鍮シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 21,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 2,
+    "mp": 32,
+    "magic": 3
+  },
+  "durability": 350,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 1
+    }
+  ],
+  "description": "炭色の頭巾。真鍮の鉢巻きと、右の目にかける真鍮の片眼鏡。"
+}

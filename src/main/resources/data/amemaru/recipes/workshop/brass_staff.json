@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "weapon",
+  "mastery": 3,
+  "mastery_exp": 28,
+  "ingredients": [
+    {
+      "item": "amemaru:sentinel_plate",
+      "count": 3
+    },
+    {
+      "item": "amemaru:drone_spring",
+      "count": 2
+    },
+    {
+      "item": "amemaru:watcher_lens",
+      "count": 1
+    },
+    {
+      "item": "amemaru:jade_core_shard",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:brass_staff"
+  }
+}
