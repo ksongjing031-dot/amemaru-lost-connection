@@ -1,0 +1,35 @@
+{
+  "slot": "legs",
+  "generation": 2,
+  "series": "女王シリーズ（ウィザード）",
+  "rarity": "epic",
+  "required_level": 42,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 5,
+    "mp": 58,
+    "magic": 4
+  },
+  "durability": 440,
+  "binding": "on_equip",
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crown_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:aurora_ice",
+      "count": 1
+    }
+  ],
+  "set_effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ],
+  "description": "すそが鐘の形に広がる、白い長い下衣。"
+}

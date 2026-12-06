@@ -35,6 +35,9 @@ import java.util.Locale;
  *       11月25日。働きはクライアントの {@code client.LakeSoundFilter}。{@code percent} は使わないが、100 と書く）</li>
  *   <li>{@code oath_guard}：{@code threshold} ブロック以内の味方が敵から受けるダメージの {@code percent}% を、代わりに受ける（自分の
  *       強化で軽くして受ける。9階のボスのレア「近衛の誓盾」。Phase 0-A 20章「近くの味方の被ダメージを少し肩代わり」。11月28日）</li>
+ *   <li>{@code kindred_power}：{@code threshold} ブロック以内の、<b>違うパーティ</b>（またはパーティなし）の味方1人ごとに、与えるダメージ
+ *       +{@code percent}%（5人まで。10階のボスのレア「女王シリーズ」の武器「記憶の絆」。10階の記憶の灯の「ひとりの記憶は凍っても、
+ *       ふたりの記憶は凍らない」から【補完】。11月30日）</li>
  * </ul>
  *
  * <p>{@code source} は効く攻撃の種類（{@code any}：すべて、{@code melee}：近接攻撃だけ、{@code skill}：スキルだけ）。</p>
@@ -54,7 +57,8 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         DOUBLE_HIT("double_hit"),
         LOST_RESIST("lost_resist"),
         WARNING_EAR("warning_ear"),
-        OATH_GUARD("oath_guard");
+        OATH_GUARD("oath_guard"),
+        KINDRED_POWER("kindred_power");
 
         private final String id;
 
@@ -74,7 +78,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
             }
             throw new DefinitionException("特殊効果の種類「" + id + "」はありません（extra_damage・execute・heal_on_hit・"
                     + "damage_reduction・regen・move_speed・heal_ward・ally_power・party_ward・cold_resist・double_hit・lost_resist・"
-                    + "warning_ear・oath_guard のどれかにしてください）");
+                    + "warning_ear・oath_guard・kindred_power のどれかにしてください）");
         }
     }
 
@@ -117,7 +121,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         if (type == Type.EXECUTE && threshold <= 0) {
             throw new DefinitionException(where + "：execute には「threshold」（HPの割合）が要ります");
         }
-        if ((type == Type.ALLY_POWER || type == Type.PARTY_WARD || type == Type.OATH_GUARD) && threshold <= 0) {
+        if ((type == Type.ALLY_POWER || type == Type.PARTY_WARD || type == Type.OATH_GUARD || type == Type.KINDRED_POWER) && threshold <= 0) {
             throw new DefinitionException(where + "：" + type.id() + " には「threshold」（味方を数える距離）が要ります");
         }
         return new SpecialEffect(type, chance, percent, threshold, source);
@@ -129,7 +133,8 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         if (type == Type.EXTRA_DAMAGE || type == Type.HEAL_ON_HIT || type == Type.DOUBLE_HIT) {
             return Component.translatable(key + (source == Source.ANY ? "" : "." + source.id), number(chance), number(percent));
         }
-        if (type == Type.EXECUTE || type == Type.ALLY_POWER || type == Type.PARTY_WARD || type == Type.OATH_GUARD) {
+        if (type == Type.EXECUTE || type == Type.ALLY_POWER || type == Type.PARTY_WARD || type == Type.OATH_GUARD
+                || type == Type.KINDRED_POWER) {
             return Component.translatable(key, number(threshold), number(percent));
         }
         return Component.translatable(key, number(percent));

@@ -1,0 +1,35 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "女王シリーズ（ローグ）",
+  "rarity": "epic",
+  "required_level": 42,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "attack": 42,
+    "crit": 5
+  },
+  "durability": 690,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "kindred_power",
+      "threshold": 10,
+      "percent": 4
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crown_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:aurora_ice",
+      "count": 2
+    }
+  ],
+  "description": "細く薄い、二本ひと組の氷の刃。柄の紫の結晶は、女王の侍従が胸に下げていたもの。刃は音もなく、記憶の糸だけを断つ。"
+}

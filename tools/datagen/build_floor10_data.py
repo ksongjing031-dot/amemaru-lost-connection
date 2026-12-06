@@ -143,7 +143,9 @@ ENEMIES["memory_eater_carrier"] = enemy(
 
 
 def queen_rare():
-    return [{"item": "amemaru:crown_shard", "chance": 100, "count": 2, "pity": False},
+    # 11月30日：女王シリーズ（10階のレア。職業ごと。武器4%・防具は各3%。自分の今の戦闘職の品だけ。tools/datagen/build_gear_queen.py）
+    import build_gear_queen
+    return build_gear_queen.rare_drops() + [{"item": "amemaru:crown_shard", "chance": 100, "count": 2, "pity": False},
             {"item": "amemaru:crystal_fruit_white", "chance": 20, "pity": False},
             {"item": "amemaru:crystal_fruit_violet", "chance": 20, "pity": False},
             {"item": "amemaru:crystal_fruit_azure", "chance": 15, "pity": False}]

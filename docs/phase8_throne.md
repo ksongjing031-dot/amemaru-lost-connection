@@ -6,7 +6,8 @@
 （レイドの役割・2つの知らせ・人数で増える仕掛け・戻りやすさ）で作りました。
 
 あとに残したもの【提案】：女王シリーズ（10階のレアの装備）・10階のアクセサリー（作る5つと名のある魔物のレアのお守り）・10階の祈願・
-9日目の夜の襲撃（15章）。どれも、この階のあとに1つずつ作ります。
+9日目の夜の襲撃（15章）。どれも、この階のあとに1つずつ作ります。女王シリーズは11月30日にできました（下の「品」と
+[`docs/gear/queen.md`](gear/queen.md)）。
 
 ## 0-A の10階と女王（確定）
 
@@ -159,6 +160,7 @@ HP 300000（6人のときの基準。**レイド**：18人まで入れる。人�
 | 素材 | オーロラの霜氷・侍従の銀紐・氷華の花びら・記憶の欠片・冠のかけら（女王が必ず2つ。名のある魔物も） |
 | 仕掛けの品 | 温もりの灯（台で手に取る。60秒） |
 | ユニーク | イゼルナの雫（22章） |
+| レアの装備 | **女王シリーズ**（11月30日。0-A 20章「霜銀シリーズ → 女王シリーズ（10階のレア）」）。6職業の武器と防具一式（頭・霜衣・脚・足）の30品・エピック・Lv42から。女王だけが落とし、武器4%・防具は各3%（天井あり）、自分の今の職業の品だけ。武器の「記憶の絆」（10ブロック以内の違うパーティかパーティなしの味方1人ごとに与えるダメージ +4%、5人まで）・霜衣のロスト耐性 +20%・一式の効果（受けるダメージ −5%）。くわしくは [`docs/gear/queen.md`](gear/queen.md) |
 
 ## 見た目【補完】
 
@@ -183,13 +185,15 @@ HP 300000（6人のときの基準。**レイド**：18人まで入れる。人�
   扉を見て、ひとりで扉の灯に8秒立ち（扉が開く）、広場の灯を順にともし（組の灯はしばらくだけ・3つで大門が開く）、温もりの灯を取り、
   玉座の座に書簡を届け、通信の装置（女王の前は動かない）を触り、封印が開くまで
 - `GuildGameTests`（記録55）・`EquipmentGameTests`（アクセサリー78・敵90）の数を足した
+- 女王シリーズ：`ThroneGameTests.queenGearIsPerJob`・`kindredPowerCountsOtherParties`（`EquipmentGameTests` の装備の数は174）
 
 ## CI の写真
 
 `phase8_f10_title`・`entrance`・`lamp_unlit`・`lamp_lit`・`town`・`blank_wall`・`princess`・`garden`・`bud_bloom`・`cloister`・
 `brazier`・`lantern`・`plaza`・`enemies`・`named`・`gate_closed`・`gate_open`・`forecourt`・`queen_stele`・`boss_intro`・`boss`・
 `boss_fan`・`boss_lance`・`boss_mark`・`boss_blizzard`・`boss_oblivion`・`boss_crown`・`boss_statue`・`boss_attendants`・`boss_nova`・
-`boss_defeated`・`boss_title`・`null_relay`・`izelna_drop`・`izelna_drop_back`・`gard_names`
+`boss_defeated`・`boss_title`・`null_relay`・`izelna_drop`・`izelna_drop_back`・`gard_names`、女王シリーズの
+`phase8_f10_queen_knight`・`wizard`・`healer`・`archer`・`rogue`・`monk`・`queen_set_tooltip`
 
 ## つくったファイル
 
@@ -197,6 +201,8 @@ HP 300000（6人のときの基準。**レイド**：18人まで入れる。人�
 | --- | --- |
 | `tools/mapgen/build_floor10.py`・`check_floor10.py` | 地形と区画・階の定義（`floors/floor10.json`）・歩ける道の確かめ・地図の絵 |
 | `tools/datagen/build_floor10_data.py` | 敵・落とし物・宝箱・物語・会話・記録・イゼルナの雫・素材と温もりの灯・言葉 |
+| `tools/datagen/build_gear_queen.py`・`tools/artgen/make_queen_gear.py`・`queen_icons.py` | 女王シリーズの30品（数値・落とし物・言葉）と、防具と武器の見た目・持ち物の絵・確認画像 |
+| `equipment/SpecialEffect.java`・`GearEffects.java` | 新しい特殊効果「記憶の絆」（`kindred_power`。違うパーティの味方の数を `GearEffects.kindredNear` で数える） |
 | `tower/throne/ThroneBlocks.java`・`MemoryLampService.java`・`WarmthService.java`・`WarmthLanternItem.java`・`ThroneService.java` | 記憶の灯・温もりの灯の台・玉座の座・通信の装置と、記憶の灯・氷像と温もりの灯・書簡とイゼルナの雫の仕組み |
 | `tower/FloorFeatures.java` | 階の定義の `memory_lamps`（決まり・灯・組・台）と封印 `lamps`。遺品の `requires`（物語の印がそろうまで動かない） |
 | `combat/LostService.java`・`core/registry/ModEffects.java` | ロスト状態「忘却」（スキル枠・全忘却） |

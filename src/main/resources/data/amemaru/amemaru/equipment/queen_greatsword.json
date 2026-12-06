@@ -1,0 +1,34 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "女王シリーズ（ナイト）",
+  "rarity": "epic",
+  "required_level": 42,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 72
+  },
+  "durability": 750,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "kindred_power",
+      "threshold": 10,
+      "percent": 4
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crown_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:aurora_ice",
+      "count": 2
+    }
+  ],
+  "description": "女王の冠と同じ氷で鍛えた両手剣。鍔は小さな冠の形で、柄頭の紫の結晶の中に、だれかの小さな影が見える。知らない人と肩を並べて振るうと、刃のオーロラが明るくなる。"
+}

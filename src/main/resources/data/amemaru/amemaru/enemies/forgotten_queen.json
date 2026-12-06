@@ -173,6 +173,186 @@
     "pity": true,
     "rare": [
       {
+        "item": "amemaru:queen_greatsword",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_staff",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_bell_staff",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_bow",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_daggers",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_gauntlets",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_knight_helm",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_knight_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_knight_greaves",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_knight_sabatons",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_wizard_hat",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_wizard_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_wizard_legwear",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_wizard_shoes",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_healer_hood",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_healer_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_healer_legwear",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_healer_shoes",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_archer_cap",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_archer_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_archer_leggings",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_archer_boots",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_rogue_mask",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_rogue_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_rogue_leggings",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_rogue_tabi",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_monk_headband",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_monk_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_monk_hakama",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_monk_sandals",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
         "item": "amemaru:crown_shard",
         "chance": 100,
         "count": 2,
