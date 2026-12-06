@@ -1,0 +1,31 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 6,
+  "mastery_exp": 40,
+  "ingredients": [
+    {
+      "item": "amemaru:sync_thread",
+      "count": 5
+    },
+    {
+      "item": "amemaru:alarm_lens",
+      "count": 1
+    },
+    {
+      "item": "amemaru:bulkhead_plate",
+      "count": 1
+    },
+    {
+      "item": "amemaru:chorus_core_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:halo_archer_jerkin"
+  }
+}

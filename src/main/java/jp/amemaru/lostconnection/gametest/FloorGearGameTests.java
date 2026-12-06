@@ -57,6 +57,7 @@ public final class FloorGearGameTests {
         map.put(11, List.of("scorch_steel_"));
         map.put(12, List.of("forged_iron_"));
         map.put(13, List.of("porcelain_"));
+        map.put(14, List.of("halo_"));
         return map;
     }
 
@@ -218,6 +219,31 @@ public final class FloorGearGameTests {
         check(helper, glasses instanceof jp.amemaru.lostconnection.item.AmemaruArmorItem armor && "recorder_glasses".equals(armor.series())
                 && armor.getEquipmentSlot() == net.minecraft.world.entity.EquipmentSlot.HEAD, "記録者の眼鏡が、頭にかける防具（見た目は recorder_glasses）になっていません");
         check(helper, floors().keySet().containsAll(List.of(11, 12, 13)), "11〜13階が、階ごとの装備の表にありません：" + floors().keySet());
+        helper.succeed();
+    }
+
+    /**
+     * 12月1日：14階の蒼環シリーズ（Lv56・第3世代）。武器は職業ごとに一段豪華な形（GeckoLib）。14階のボスのレア「同期の弓」は、
+     * 工房では作れず、同期体の集合コーラスが3%で落とす（アーチャーの弓。GeckoLib で描く）。
+     */
+    @GameTest(template = EMPTY)
+    public static void haloSeriesIsComplete(GameTestHelper helper) {
+        checkSeries(helper, "halo", 56, 3);
+        for (String w : List.of("sword", "greatsword", "staff", "bell_staff", "bow", "daggers", "gauntlets", "sync_bow")) {
+            String name = w.equals("sync_bow") ? w : "halo_" + w;
+            Item item = ForgeRegistries.ITEMS.getValue(AmemaruMod.id(name));
+            check(helper, item instanceof jp.amemaru.lostconnection.item.GeoWeaponItem,
+                    name + " が、GeckoLib で描く武器（回る・浮かぶ部品のある形）になっていません");
+        }
+        List<WorkshopRecipe> recipes = helper.getLevel().getServer().getRecipeManager().getAllRecipesFor(ModRecipes.WORKSHOP_TYPE.get());
+        check(helper, recipes.stream().noneMatch(r -> r.getId().getPath().endsWith("sync_bow")), "同期の弓を工房で作れます（ボスのレア）");
+        jp.amemaru.lostconnection.enemy.EnemyDef boss = jp.amemaru.lostconnection.enemy.EnemyDefs.get(AmemaruMod.id("chorus"));
+        check(helper, boss != null && boss.rare().stream().anyMatch(r -> r.item().equals(AmemaruMod.id("sync_bow"))
+                && Math.abs(r.chance() - 3.0) < 1.0e-6), "同期体の集合コーラスが、同期の弓を3%で落としません");
+        Item bow = ForgeRegistries.ITEMS.getValue(AmemaruMod.id("sync_bow"));
+        TagKey<Item> archer = TagKey.create(Registries.ITEM, AmemaruMod.id("weapons/archer"));
+        check(helper, bow != null && bow.builtInRegistryHolder().is(archer), "同期の弓が、アーチャーの武器のタグに入っていません");
+        check(helper, floors().keySet().containsAll(List.of(11, 12, 13, 14)), "11〜14階が、階ごとの装備の表にありません：" + floors().keySet());
         helper.succeed();
     }
 

@@ -1,0 +1,31 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "weapon",
+  "mastery": 6,
+  "mastery_exp": 42,
+  "ingredients": [
+    {
+      "item": "amemaru:bulkhead_plate",
+      "count": 4
+    },
+    {
+      "item": "amemaru:lacuna_dust",
+      "count": 3
+    },
+    {
+      "item": "amemaru:sync_coil",
+      "count": 1
+    },
+    {
+      "item": "amemaru:chorus_core_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:crystal_filigree",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:halo_gauntlets"
+  }
+}

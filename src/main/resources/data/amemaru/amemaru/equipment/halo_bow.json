@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "蒼環シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 56,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "attack": 51,
+    "crit": 8
+  },
+  "durability": 810,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:bulkhead_plate",
+      "count": 1
+    },
+    {
+      "item": "amemaru:sync_coil",
+      "count": 1
+    }
+  ],
+  "description": "隔壁の鋼の腕の、黄と黒の縞の弓。腕の先の二つの赤い警報灯が、かわるがわる灯る。弦は蒼く光る同期の糸。"
+}

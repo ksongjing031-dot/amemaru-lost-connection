@@ -132,7 +132,8 @@ public final class EquipmentGameTests {
         // 12月1日：12階の「鍛鉄シリーズ」（32）で445、12階のボスのレア「炉心の槌剣」で446、12階の祈願の★5「双炉の拳甲」で447
         // 12月1日：13階の「白磁シリーズ」（32）で479、13階のボスのレア「記録者の眼鏡」で480、13階の祈願の★5「索環の大魔導書」で481
         // 12月1日：14日目の二人打ちで打ち上がる23章のユニーク「結び打ちの剣『ふたつ名』」（6つの形）で487
-        check(helper, gear.equipment().size() == 487, "装備の定義が487ではありません：" + gear.equipment().size());
+        // 12月1日：14階の「蒼環シリーズ」（32）で519、14階のボスのレア「同期の弓」で520
+        check(helper, gear.equipment().size() == 520, "装備の定義が520ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
@@ -231,8 +232,9 @@ public final class EquipmentGameTests {
         // 11月28日：9階のアクセサリー（作る品）の5が増えた
         // 11月30日：10階のアクセサリー（作る品）の5が増えて137。1階の防具「草原シリーズ」の12が増えて149、4階の「祈り石シリーズ」の32で181、5階の「真鍮シリーズ」の32で213、7階の「氷角シリーズ」の32で245、8階の「静氷シリーズ」の32で277、9階の「近衛氷シリーズ」の32で309、10階の「オーロラ氷シリーズ」の32で341
         // 12月1日：11階の「灼鋼シリーズ」の32で373。11階のアクセサリー（作る6つ）で379。12階の「鍛鉄シリーズ」の32で411、
-        // 12階のアクセサリー（作る6つ）で417。13階の「白磁シリーズ」の32で449。13階のアクセサリー（作る6つ）で455
-        check(helper, recipes.size() == 455, "工房のレシピが455ではありません：" + recipes.size());
+        // 12階のアクセサリー（作る6つ）で417。13階の「白磁シリーズ」の32で449。13階のアクセサリー（作る6つ）で455。
+        // 14階の「蒼環シリーズ」の32で487
+        check(helper, recipes.size() == 487, "工房のレシピが487ではありません：" + recipes.size());
         for (WorkshopRecipe recipe : recipes) {
             check(helper, recipe.workshop().makes(recipe.result()), recipe.getId() + " の品が、その工房で作る品ではありません");
             check(helper, !recipe.ingredients().isEmpty(), recipe.getId() + " に素材がありません");
@@ -553,6 +555,66 @@ public final class EquipmentGameTests {
         check(helper, GearEffects.recordSight(player) == 0.0, "壊れた記録者の眼鏡で、記録の在りかが効いています");
         player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
         LevelService.recompute(player, data);
+        helper.succeed();
+    }
+
+    /**
+     * 12月1日：特殊効果「同期の照準」（14階のボスのレア「同期の弓」。Phase 0-A 20章「弓：同じ敵を狙う味方がいると攻撃+」）：
+     * 同じ敵を5秒のうちに攻撃した、ほかの味方1人ごとに、その敵に与えるダメージ +8%（3人まで。近接もスキルも）。自分の一撃・
+     * ほかの敵への一撃・5秒より前の一撃は数えない。レベルが足りない・壊れると効かない。
+     */
+    @GameTest(template = EMPTY)
+    public static void gearSharedAimEffect(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "sharedaim");
+        PlayerData data = knight(player, 60);
+        JobService.setJobForced(player, data, job("archer"));
+        EquipmentDef def = gearDef("sync_bow");
+        check(helper, def.rare() && def.rarity() == Rarity.EPIC && def.generation() == 3 && def.requiredLevel() == 60
+                && def.jobs().equals(List.of(id("archer"))) && def.slot() == GearSlot.WEAPON,
+                "同期の弓が、エピック・第3世代・Lv60・アーチャーの武器ではありません");
+        SpecialEffect aim = def.effects().stream().filter(e -> e.type() == SpecialEffect.Type.SHARED_AIM).findFirst().orElse(null);
+        check(helper, aim != null && aim.percent() == 8.0 && Math.abs(aim.threshold() - 5.0) < EPSILON,
+                "同期の弓の「同期の照準」が、5秒・+8%ではありません");
+        check(helper, aim.describe().getString().contains("同じ敵を5秒のうちに攻撃した味方1人ごとに、その敵に与えるダメージ +8%（3人まで）"),
+                "説明文がありません：" + aim.describe().getString());
+        ItemStack bow = rolled("sync_bow", Rarity.EPIC, 1.0, 0);
+        equip(player, data, bow, ItemStack.EMPTY);
+        FakePlayer[] allies = {fake(helper, "sharedaim_a"), fake(helper, "sharedaim_b"), fake(helper, "sharedaim_c"),
+                fake(helper, "sharedaim_d")};
+        AmemaruMob mob = helper.spawnWithNoFreeWill(ModEntities.TSUNOMOFU.get(), new BlockPos(1, 1, 1));
+        AmemaruMob other = helper.spawnWithNoFreeWill(ModEntities.TSUNOMOFU.get(), new BlockPos(3, 1, 3));
+        try {
+            long now = helper.getLevel().getGameTime();
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.0) < EPSILON, "味方がいないのに、同期の照準が効いています");
+            GearEffects.rememberHit(player, mob, 10.0, now);
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.0) < EPSILON, "自分の一撃で、同期の照準が効いています");
+            GearEffects.rememberHit(allies[0], mob, 10.0, now);
+            double one = GearEffects.outgoingMultiplier(player, mob, false);
+            check(helper, Math.abs(one - 1.08) < EPSILON, "同じ敵を攻撃した味方1人で、+8% になりません：" + one);
+            GearEffects.rememberHit(allies[1], mob, 10.0, now - 20);
+            double two = GearEffects.outgoingMultiplier(player, mob, false);
+            check(helper, Math.abs(two - 1.16) < EPSILON, "同じ敵を攻撃した味方2人（1秒前の一撃も）で、+16% になりません：" + two);
+            GearEffects.rememberHit(allies[2], other, 10.0, now);
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.16) < EPSILON, "ほかの敵を攻撃した味方を数えています");
+            GearEffects.rememberHit(allies[2], mob, 10.0, now - 101);
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.16) < EPSILON, "5秒より前に攻撃した味方を数えています");
+            GearEffects.rememberHit(allies[2], mob, 10.0, now);
+            GearEffects.rememberHit(allies[3], mob, 10.0, now);
+            double four = GearEffects.outgoingMultiplier(player, mob, false);
+            check(helper, Math.abs(four - 1.24) < EPSILON, "同じ敵を攻撃した味方4人で、3人分の +24% になりません：" + four);
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, true) - 1.24) < EPSILON, "スキルの攻撃に、同期の照準が効いていません");
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, other, false) - 1.08) < EPSILON,
+                    "ほかの敵への攻撃で、その敵を攻撃した味方1人の +8% になりません");
+            LevelService.setLevel(player, data, 59);
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.0) < EPSILON, "レベルが足りないのに、同期の照準が効いています");
+            LevelService.setLevel(player, data, 60);
+            GearData.setDurability(bow, def, 0);
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.0) < EPSILON, "壊れた同期の弓で、同期の照準が効いています");
+        } finally {
+            mob.discard();
+            other.discard();
+        }
+        equip(player, data, ItemStack.EMPTY, ItemStack.EMPTY);
         helper.succeed();
     }
 

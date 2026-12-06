@@ -1,0 +1,31 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 6,
+  "mastery_exp": 42,
+  "ingredients": [
+    {
+      "item": "amemaru:bulkhead_plate",
+      "count": 6
+    },
+    {
+      "item": "amemaru:alarm_lens",
+      "count": 2
+    },
+    {
+      "item": "amemaru:sync_coil",
+      "count": 1
+    },
+    {
+      "item": "amemaru:chorus_core_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:halo_shield"
+  }
+}
