@@ -1,0 +1,44 @@
+{
+  "_comment": "ユニーク武器の固有スキル（11月28日【補完】。tools/datagen/build_unique_skills.py）",
+  "item": "amemaru:core_fire_daggers",
+  "name": "炉心の火走り",
+  "description": "双刃を交差させて振り抜くと、刃の炉心から溶けた鉄が、線路のように一直線に地を走る。線の上の敵をすべて三度斬って守りを溶かし、少し遅れて、線にそって火の粉が爆ぜる。",
+  "color": "#F28C38",
+  "cost": {
+    "mp": 26
+  },
+  "cooldown": 40,
+  "delivery": {
+    "type": "line",
+    "flat": true,
+    "range": 12,
+    "width": 2.4
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "stat": "attack",
+      "coefficient": 0.95,
+      "hits": 3,
+      "hit_interval": 3,
+      "pierce": 30
+    },
+    {
+      "type": "status",
+      "effect": "amemaru:armor_break",
+      "duration": 6
+    },
+    {
+      "type": "damage",
+      "stat": "attack",
+      "coefficient": 1.0,
+      "delay": 14
+    }
+  ],
+  "tags": [
+    "blade"
+  ],
+  "animation": "rogue_cross",
+  "sound": "amemaru:skill.rogue.phantom_blades",
+  "fx": "unique_core_fire"
+}

@@ -24,7 +24,7 @@ import javax.annotation.Nullable;
  * <ul>
  *   <li>固有スキル：使った瞬間、武器が目を覚ます合図（足もとに武器の色の星の陣・手もとの光・星の輪）のあと、武器ごとの演出
  *       （大地の角・千年樹の根と花・水門の水柱・聖歌の波・翠の誓環・雪灯の拳・鏡の写し身・湖の波紋・近衛の氷槍（11月29日）・
- *       記憶の灯（11月30日））。</li>
+ *       記憶の灯（11月30日）・炉心の火走り（12月1日））。</li>
  *   <li>特殊効果（{@link GearFxS2C}）：追加ダメージの衝撃の輪・二重の当たりの写しの刃・吸収の光の流れ・処刑の環・
  *       認証の盾と足もとの環。</li>
  * </ul>
@@ -45,6 +45,10 @@ public final class UniqueSkillFx {
     private static final int MEMORY = 0xFFF0C8;
     /** オーロラの緑（忘れじの鈴杖の帯）。 */
     private static final int AURORA_GREEN = 0x5ED8B2;
+    /** 溶けた鉄の白い芯（12月1日：炉心の双刃）。 */
+    private static final int MOLTEN = 0xFFE6B0;
+    /** 煤の灰色（炉心の火走りの煙）。 */
+    private static final int SOOT = 0x5A524A;
 
     private UniqueSkillFx() {
     }
@@ -263,6 +267,40 @@ public final class UniqueSkillFx {
                         Fx.fountain(level, ModParticles.STAR.get(), chest, 6, color, 0.16F, 30, 0.2, 0.35);
                     }
                 }
+            }
+            case "unique_core_fire" -> {
+                // 炉心の双刃（12月1日）：手もとで双刃が交差して炉の色に光り（X の二つの斬撃）、刃の炉心から溶けた鉄が線路のように
+                // 一直線に地を走る（赤橙の帯と白い芯）。線の上の敵に火花。少し遅れて（2つ目の当たりと同じ 0.7 秒）、線にそって
+                // 近い順に火の粉が噴き上がり、煤の煙が残る
+                Vec3 dir = to.subtract(from);
+                double length = Math.max(1.0, dir.length());
+                float yaw = SkillFx.yawOf(dir);
+                for (int k = 0; k < 2; k++) {
+                    float tilt = k == 0 ? 40.0F : -40.0F;
+                    FxWorld.add(new FxWorld.Slash(Anchor.entity(id, new Vec3(0.0, 1.1, 0.0)), yaw, tilt, 1.5F, 0.5F, -70.0F, 70.0F, 9,
+                            3, k == 0 ? color : MOLTEN));
+                }
+                FxWorld.add(new FxWorld.Flare(Anchor.entity(id, new Vec3(0.0, 1.0, 0.0)), 2.0F, MOLTEN, 8, FxTextures.GLOW, 0.0F, 1));
+                Vec3 start = from.add(dir.scale(Math.min(1.0, 0.8 / length)));
+                FxWorld.add(new FxWorld.GroundCut(start, to, Math.max(1.0F, radius * 0.8F), color, 40, 8));
+                FxWorld.add(new FxWorld.GroundCut(start, to, Math.max(0.4F, radius * 0.25F), MOLTEN, 30, 7));
+                Fx.line(level, ModParticles.SPARK.get(), start.add(0.0, 0.2, 0.0), to.add(0.0, 0.2, 0.0), (int) Math.min(40.0, length * 3.0),
+                        color, 0.1F, 16, 0.12);
+                SkillFx.hitSparks(level, targets, color, 12);
+                int count = Math.max(3, (int) (length / 1.6));
+                for (int i = 1; i <= count; i++) {
+                    Vec3 spot = groundBelow(level, from.add(dir.scale(i / (double) count)));
+                    if (spot == null) {
+                        continue;   // 下に地面がない所には出さない
+                    }
+                    int tint = i % 2 == 0 ? MOLTEN : color;
+                    FxWorld.later(12 + i, () -> {
+                        FxWorld.add(new FxWorld.Pillar(Anchor.at(spot), 0.45F, 1.8F, tint, 12));
+                        Fx.fountain(level, ModParticles.SPARK.get(), spot.add(0.0, 0.2, 0.0), 8, tint, 0.1F, 16, 0.45, 0.35);
+                        Fx.fountain(level, ModParticles.SMOKE.get(), spot.add(0.0, 0.4, 0.0), 3, SOOT, 0.3F, 30, 0.08, 0.05);
+                    });
+                }
+                FxWorld.shake(from, 6, 0.7F);
             }
             default -> {
                 Fx.burst(level, ModParticles.STAR.get(), to, 16, color, 0.25F, 14, 0.25);

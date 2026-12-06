@@ -2020,6 +2020,12 @@ public final class CiScreenshots {
             {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:never_forget_bell"},
             {"p6_front", null, "10"},
             {"snap", null, "20", "p8g_unique_never_forget_bell"},
+            // 12月1日：11階の祈願の★5「炉心の双刃」（ローグ。11階からの豪華な形：GeckoLib で、溝を流れる溶けた鉄・脈を打つ炉心・
+            // めぐる火の粉の輪。左手にも同じ形）
+            {"cmd", null, "3", "amemaru admin job set @p amemaru:rogue"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:core_fire_daggers"},
+            {"p6_front", null, "10"},
+            {"snap", null, "20", "p8g_unique_core_fire_daggers"},
             // 11月28日「ユニーク武器には特殊スキルを」：固有スキル（Y）。60ブロック上の空に床を作り、訓練人形を前に置いて、
             // 8本（11月29日から9本）それぞれの技を後ろから撮る（武器の色の星の陣・技の演出・右下のスキル枠のとなりの固有スキルの枠）
             {"view", null, "3", "third"},
@@ -2083,6 +2089,15 @@ public final class CiScreenshots {
             {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
             {"p8u_use", null, "10"},
             {"snap", null, "1", "p8u_never_forget"},
+            // 12月1日：炉心の双刃の「炉心の火走り」（X の斬撃と、溶けた鉄が一直線に地を走る。少し遅れて、線にそって火の粉が噴き上がる）。
+            // 双刃は Lv50 から
+            {"cmd", null, "5", "amemaru admin level set @p 52"},
+            {"cmd", null, "3", "amemaru admin job set @p amemaru:rogue"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:core_fire_daggers"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"p8u_use", null, "6"},
+            {"snap", null, "1", "p8u_core_fire"},
+            {"snap", null, "9", "p8u_core_fire_burst"},
             {"cmd", null, "5", "amemaru admin level set @p 40"},
             // 一人称：右下の固有スキルの枠（クールダウンの影と秒・Yのキー）と、手に持った大剣の説明文（固有スキルの段）
             {"cmd", null, "3", "amemaru admin job set @p amemaru:knight"},
@@ -2120,6 +2135,11 @@ public final class CiScreenshots {
             {"cmd", null, "5", "amemaru admin gacha tokens @p throne 10"},
             {"cmd", null, "20", "amemaru admin gacha open @p throne"},
             {"snap", null, "30", "p8g_banner_throne"},
+            // 12月1日：11階の祈願（左の祈願の札が11になっても枠に収まる・★5の炉心の双刃・★4の掘削刃の指輪と転轍のお守り）
+            {"screen", null, "10", "hold"},
+            {"cmd", null, "5", "amemaru admin gacha tokens @p mine 10"},
+            {"cmd", null, "20", "amemaru admin gacha open @p mine"},
+            {"snap", null, "30", "p8g_banner_mine"},
             {"screen", null, "10", "hold"},
             {"cmd", null, "40", "amemaru admin city tp plaza @p"},
             // 第七の門鍵（お守りの枠）：左の腰に下がる翠の立方体と、まわりを回る細い環。広場の台に腰が隠れないよう、

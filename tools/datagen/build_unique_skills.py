@@ -4,10 +4,10 @@
 
 11月28日のご指示：「ユニーク武器や装備には特殊効果や特殊スキルをつけましょう」
 決め方【補完】：
-  - 祈願（ガチャ）の★5のユニーク武器（10本。9階の1本は11月29日、10階の1本は11月30日）に、1つずつ「固有スキル」をつける。その武器を手に持っているときだけ、
+  - 祈願（ガチャ）の★5のユニーク武器（11本。9階の1本は11月29日、10階の1本は11月30日、11階の1本は12月1日）に、1つずつ「固有スキル」をつける。その武器を手に持っているときだけ、
     固有スキルのキー（初期値：Y）で使える。スキルツリーにも段階にも入らない（武器そのものの技）
   - 強さは、職業のスキル（2〜3倍・クールダウン5〜20秒）と奥義（6〜7倍・90秒）のあいだ。3〜4倍の力と、武器の階の
-    ボスの記憶にちなんだ働き（打ち上げ・根・水・聖歌・誓環・凍結・写し身・波紋・氷槍・記憶の灯）。クールダウンは35〜50秒
+    ボスの記憶にちなんだ働き（打ち上げ・根・水・聖歌・誓環・凍結・写し身・波紋・氷槍・記憶の灯・炉心の火走り）。クールダウンは35〜50秒
   - 色は、その階の祈願の色（tools/datagen/build_gacha.py の BANNERS）。演出は client/UniqueSkillFx.java
   - 詠唱と溜めはない（押した瞬間に出る）。武器の特殊効果（今までのもの）は、そのまま残す
 
@@ -210,6 +210,27 @@ SKILLS = [
         "animation": "healer_lantern",
         "sound": "amemaru:skill.healer.purifying_chime",
         "fx": "unique_never_forget",
+    },
+    {
+        # 12月1日【補完】：11階の祈願の★5。掘削機兵の大掘進（一直線に掘り進む）と、坑道の線路を走る荷車にちなむ。
+        # 炉心の熱で守りを溶かす（刃の当たりは防御の30%を無視し、守りを砕く）
+        "item": "amemaru:core_fire_daggers",
+        "name": "炉心の火走り",
+        "description": "双刃を交差させて振り抜くと、刃の炉心から溶けた鉄が、線路のように一直線に地を走る。線の上の敵をすべて三度斬って"
+                       "守りを溶かし、少し遅れて、線にそって火の粉が爆ぜる。",
+        "color": "#F28C38",
+        "cost": {"mp": 26},
+        "cooldown": 40,
+        "delivery": {"type": "line", "flat": True, "range": 12, "width": 2.4},
+        "effects": [
+            {"type": "damage", "stat": "attack", "coefficient": 0.95, "hits": 3, "hit_interval": 3, "pierce": 30},
+            {"type": "status", "effect": "amemaru:armor_break", "duration": 6},
+            {"type": "damage", "stat": "attack", "coefficient": 1.0, "delay": 14},
+        ],
+        "tags": ["blade"],
+        "animation": "rogue_cross",
+        "sound": "amemaru:skill.rogue.phantom_blades",
+        "fx": "unique_core_fire",
     },
 ]
 

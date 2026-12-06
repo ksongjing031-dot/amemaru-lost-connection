@@ -1,0 +1,13 @@
+{
+  "_comment": "転轍のお守り（11階の祈願の★4。ガチャ限のアクセサリー。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "charm",
+  "generation": 3,
+  "floor": 11,
+  "rarity": "legendary",
+  "effects": [
+    {
+      "type": "move_speed",
+      "percent": 8
+    }
+  ]
+}
