@@ -136,6 +136,8 @@ ENEMIES["mold_knight_captain"] = enemy(
     ]),
     OrderedDict([("front_taken", 0.5), ("front_angle", 70), ("recast_seconds", 0.0), ("scale", 1.4)]),
     "mold_knight", [{"item": "amemaru:forge_heart_shard", "chance": 40.0}, {"item": "amemaru:mold_shard", "chance": 60.0},
+                    # 12月1日：12階のレアのお守り「鋳鉄の拍子木」（5%。tools/datagen/build_floor_accessories.py）
+                    {"item": "amemaru:cast_iron_clappers", "chance": 5.0},
                     {"item": "amemaru:crystal_fruit_crimson", "chance": 6.0}], model="amemaru:mold_knight")
 ENEMIES["spark_sprite"] = enemy(
     "火花の精（12階の雑魚。Phase 0-A 9章の12階「火花の精」。enemy/forge/SparkSprite.java）。空に浮き、火花の針を飛ばす（needle。"
@@ -180,6 +182,8 @@ ENEMIES["forge_hound_alpha"] = enemy(
     ]),
     OrderedDict([("heat", 8.0), ("scale", 1.6)]),
     "forge_hound", [{"item": "amemaru:forge_heart_shard", "chance": 40.0}, {"item": "amemaru:hound_fang", "chance": 60.0},
+                    # 12月1日：12階のレアのお守り「灼牙の首輪」（5%。tools/datagen/build_floor_accessories.py）
+                    {"item": "amemaru:searing_fang_collar", "chance": 5.0},
                     {"item": "amemaru:crystal_fruit_amber", "chance": 6.0}], model="amemaru:forge_hound")
 ENEMIES["forge_hound_carrier"] = enemy(
     "鍛鉄の地金をくわえた炉の番犬（12階の追跡のできごと【提案】）。炉の番犬の見た目を借りる。だれも襲わない（attack 0・aggro_range 0・"
@@ -252,11 +256,21 @@ LOOT = {
 }
 
 
-def e(item, weight, lo=1, hi=1):
+def e(item, weight, lo=1, hi=1, roll=False):
     x = OrderedDict([("type", "minecraft:item"), ("name", item), ("weight", weight)])
+    fns = []
     if hi > 1 or lo > 1:
-        x["functions"] = [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}}]
+        fns.append({"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}})
+    if roll:
+        fns.append({"function": "amemaru:roll_accessory"})
+    if fns:
+        x["functions"] = fns
     return x
+
+
+# 12階のアクセサリー（12月1日。tools/datagen/build_floor_accessories.py）。選ぶ宝箱（道具箱）・奥の宝箱に入る（11階と同じ）
+F12_ACCESSORIES = ["amemaru:forged_iron_battle_ring", "amemaru:forged_iron_wisdom_ring", "amemaru:twin_hammer_necklace",
+                   "amemaru:coolant_bracelet", "amemaru:bellows_charm", "amemaru:mold_clasp"]
 
 
 def chest_table():
@@ -286,6 +300,8 @@ def deep_table():
              "entries": [e("amemaru:forged_ingot", 18, 2, 4), e("amemaru:hammer_pin", 14, 2, 4), e("amemaru:mold_shard", 14, 2, 4),
                          e("amemaru:coolant_gel", 12, 1, 3), e("amemaru:polishing_powder", 8, 1, 3), e("amemaru:echo_fragment", 6)]},
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "amemaru:forge_heart_shard"}]},
+            {"rolls": 1, "entries": [e(a, 3 if "ring" in a else 2, roll=True) for a in F12_ACCESSORIES],
+             "conditions": [{"condition": "minecraft:random_chance", "chance": 0.5}]},
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "amemaru:clear_echo"}],
              "conditions": [{"condition": "minecraft:random_chance", "chance": 0.35}]},
         ],
@@ -313,6 +329,8 @@ def choice_tools():
             {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 5},
              "entries": [e("amemaru:forged_ingot", 20, 3, 5), e("amemaru:hammer_pin", 16, 3, 5), e("amemaru:mold_shard", 14, 2, 4),
                          e("amemaru:coolant_gel", 10, 1, 2), e("amemaru:echo_fragment", 8)]},
+            {"rolls": 1, "entries": [e(a, 3 if "ring" in a else 2, roll=True) for a in F12_ACCESSORIES],
+             "conditions": [{"condition": "minecraft:random_chance", "chance": 0.4}]},
         ],
     }
 

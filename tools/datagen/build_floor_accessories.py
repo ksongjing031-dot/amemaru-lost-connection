@@ -80,6 +80,8 @@ def effect_text(effect):
         return "%sブロック以内の味方1人ごとに、与えるダメージ +%s%%（5人まで）" % (fmt(effect["threshold"]), fmt(effect["percent"]))
     if kind == "heat_resist":
         return "熱がたまりにくい（熱のたまり方 −%s%%。冷えるのは変わらない）" % fmt(effect["percent"])
+    if kind == "forge_rhythm":
+        return "双つの炉の拍の幅 +%s%%（拍に合わせやすい）" % fmt(effect["percent"])
     raise ValueError(kind)
 
 
@@ -326,6 +328,38 @@ ACCESSORIES = [
      [{"type": "heat_resist", "percent": 30}],
      "炎呑みの大コウモリが、溶岩の川の熱を呑みこんでいた喉の袋。中はいつもぬるい。持つ者の体に、熱がたまりにくくなる。"
      "11階の名のある魔物が落とす。"),
+    # 12階「溶岩の工房」（12月1日）：Phase 0-A 21章の第3章の一覧は11階で使ったので、12階の品は【補完】。11階と同じ6つの枠
+    # （闘環・智環・首飾り・腕輪・お守り・留め具）を、12階の工房の物（二人打ちの槌・冷却材・ふいご・鋳型）で作る。素材は
+    # tools/datagen/build_floor12_data.py（鍛鉄の地金・槌の留め金・溶鉄のしずく・鋳型のかけら・火花の結晶・番犬の灼牙・冷却材の
+    # ゲル・炉心のかけら）。防具職人の「台座布」を1つ使う。熟練度は11階と同じ5。レアのお守りは、鋳型の騎士長（騎士を鋳出す
+    # 拍）と灼牙の番犬（足の速い番犬の群れ）が落とす。鋳鉄の拍子木は、12階の仕掛け「双つの炉」の拍の幅を広くする新しい効き目
+    ("forged_iron_battle_ring", "鍛鉄の闘環", "ring", ["attack"], 12, "uncommon", False,
+     ing(("forged_ingot", 3), ("hammer_pin", 2), ("forge_heart_shard", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "鍛鉄の地金を叩き延ばした、槌目の残る太い指輪。拳を握ると、輪の内側で、打った回数を数えるような小さな音がする。"),
+    ("forged_iron_wisdom_ring", "鍛鉄の智環", "ring", ["magic"], 12, "uncommon", False,
+     ing(("forged_ingot", 3), ("coolant_gel", 1), ("forge_heart_shard", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "細い鍛鉄の輪に、冷却材のしずくを閉じこめたガラス玉をはめた指輪。魔力を通すと、玉の中の青が、ゆっくり渦を巻く。"),
+    ("twin_hammer_necklace", "双槌の首飾り", "necklace", None, 12, "uncommon", True,
+     ing(("hammer_pin", 2), ("forged_ingot", 2), ("forge_heart_shard", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "二本の小さな槌を、柄で交わらせて革紐で下げた首飾り。工房の職人が「二人打ち」の相棒と分け合った印だという。"),
+    ("coolant_bracelet", "冷却の腕輪", "bracelet", None, 12, "uncommon", True,
+     ing(("coolant_gel", 2), ("forged_ingot", 2), ("molten_drop", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "銅の帯に、冷却材の小瓶をはめこんだ腕輪。腕の熱を吸って、瓶の青がほんの少しだけ明るくなる。"),
+    ("bellows_charm", "ふいごのお守り", "charm", None, 12, "uncommon", True,
+     ing(("spark_ember", 2), ("forged_ingot", 1), ("hound_fang", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "手のひらほどの、銅の板と革のふいごのお守り。腰で揺れるたびに、小さく息を吐く。炉の火を絶やさないように、という願い。"),
+    ("mold_clasp", "鋳型の留め具", "clasp", None, 12, "uncommon", True,
+     ing(("mold_shard", 2), ("forged_ingot", 2), ("echo_fragment", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "鋳型のかけらに鉄を流して作った、鋳鉄の留め具。胸と肩の上で帯を留める。表の模様は、型の中で逆さに刻まれていたもの。"),
+    ("cast_iron_clappers", "鋳鉄の拍子木", "charm", None, 12, "rare", False, None, 0, 0,
+     [{"type": "forge_rhythm", "percent": 60}],
+     "鋳型の騎士長の胸の中で、騎士を鋳出す拍を刻んでいた、二枚の鋳鉄の板。打ち合わせると、澄んだ音が拍を教えてくれる。"
+     "双つの炉の拍に合わせやすくなる。12階の名のある魔物が落とす。"),
+    ("searing_fang_collar", "灼牙の首輪", "charm", None, 12, "rare", False, None, 0, 0,
+     [{"type": "move_speed", "percent": 6}],
+     "灼牙の番犬の首にあった、「第一炉　番犬」と刻まれた真鍮の札の下がる鉄の首輪。外しても、まだほんのり熱い。"
+     "持つ者の足を、群れの先頭を走る番犬のように速くする。"
+     "12階の名のある魔物が落とす。"),
 ]
 
 # 1階の品（Phase 3 からある）：階の印と、効き目の説明だけ足す
@@ -427,6 +461,8 @@ def main():
             lang["item.amemaru." + aid + ".effect"] = "・".join(effect_text(e) for e in data["effects"])
     # 12月1日：特殊効果 heat_resist の説明文の1行（SpecialEffect.describe() が使う。11階のレアのお守り「炎呑みの喉袋」）
     lang["effect.amemaru.heat_resist"] = "熱がたまりにくい（熱のたまり方 −%s%%。冷えるのは変わらない）"
+    # 12月1日：特殊効果 forge_rhythm（12階のレアのお守り「鋳鉄の拍子木」。双つの炉の拍の幅が広くなる）
+    lang["effect.amemaru.forge_rhythm"] = "双つの炉の拍の幅 +%s%%（拍に合わせやすい）"
     write_json(manifest_path, manifest)
     add_lang(lang)
     print("素材", len(MATERIALS), "アクセサリー", len(ACCESSORIES))
