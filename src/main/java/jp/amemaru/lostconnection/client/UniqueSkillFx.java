@@ -24,7 +24,7 @@ import javax.annotation.Nullable;
  * <ul>
  *   <li>固有スキル：使った瞬間、武器が目を覚ます合図（足もとに武器の色の星の陣・手もとの光・星の輪）のあと、武器ごとの演出
  *       （大地の角・千年樹の根と花・水門の水柱・聖歌の波・翠の誓環・雪灯の拳・鏡の写し身・湖の波紋・近衛の氷槍（11月29日）・
- *       記憶の灯（11月30日）・炉心の火走り・結びの双打・全頁照合（12月1日））。</li>
+ *       記憶の灯（11月30日）・炉心の火走り・結びの双打・全頁照合・同心の環（12月1日））。</li>
  *   <li>特殊効果（{@link GearFxS2C}）：追加ダメージの衝撃の輪・二重の当たりの写しの刃・吸収の光の流れ・処刑の環・
  *       認証の盾と足もとの環。</li>
  * </ul>
@@ -53,6 +53,10 @@ public final class UniqueSkillFx {
     private static final int BELLOWS_BLUE = 0x9ADFFF;
     /** 光の札の白（12月1日：索環の大魔導書。札の色は武器の色の青と、この白）。 */
     private static final int PAGE_WHITE = 0xE6F4FF;
+    /** 同期の白（12月1日：同心の大剣。輪の色は武器の色の蒼と、この白）。 */
+    private static final int SYNC_WHITE = 0xE6FFFB;
+    /** 同心の環の、輪が脈を打つ間（tick。陣の効く間の1秒と同じ）。 */
+    private static final int CONCENTRIC_BEAT = 20;
 
     private UniqueSkillFx() {
     }
@@ -353,6 +357,43 @@ public final class UniqueSkillFx {
                     }
                     FxWorld.shake(at, 7, 0.8F);
                 });
+            }
+            case "unique_concentric" -> {
+                // 同心の大剣（12月1日）：大剣を地に突き立てると、鍔の三つの輪が、大きさの違う三つの蒼い輪になって足もとから
+                // 広がる（内から外へ、少しずつ遅れて）。輪が届いた仲間と持ち主のあいだに、細い同期の糸が張られ、仲間（自分も）の
+                // 胸に盾の印。そのあと（障壁と同じ 8 秒）、持ち主の足もとに、逆向きに回る三重の輪がついてまわり、陣が敵を打つ
+                // 1秒ごとに、外へ脈を打つ
+                int life = ticks > 0 ? ticks : 160;
+                float wave = Math.max(2.0F, radius);
+                float zone = Math.max(2.0F, radius * 0.75F);
+                for (int k = 0; k < 3; k++) {
+                    int ring = k;
+                    FxWorld.later(1 + k * 3, () -> FxWorld.add(new FxWorld.Shockwave(from, 0.4F, wave * (0.6F + 0.2F * ring), 16,
+                            ring == 1 ? SYNC_WHITE : color, 1.2F, 0.85F)));
+                }
+                FxWorld.add(new FxWorld.Flare(Anchor.center(id, new Vec3(0.0, 0.4, 0.0)), 2.6F, SYNC_WHITE, 10, FxTextures.GLOW, 0.0F, 2));
+                Fx.burst(level, ModParticles.GLOW.get(), from.add(0.0, 0.3, 0.0), 14, color, 0.18F, 16, 0.4);
+                for (int k = 0; k < 3; k++) {
+                    FxWorld.add(new FxWorld.Sigil(Anchor.entity(id, new Vec3(0.0, 0.03 + 0.01 * k, 0.0)), zone * (0.45F + 0.275F * k),
+                            FxTextures.RING, k == 1 ? SYNC_WHITE : color, life, k % 2 == 0 ? 0.03F : -0.04F, 8, 0.5F));
+                }
+                int[] beat = {0};
+                FxWorld.add(new FxWorld.Emitter(Anchor.entity(id, Vec3.ZERO), life, p -> {
+                    if (++beat[0] % CONCENTRIC_BEAT == 0) {
+                        FxWorld.add(new FxWorld.Shockwave(p, zone * 0.3F, zone, 10, color, 0.6F, 0.6F));
+                        Fx.ring(level, ModParticles.GLOW.get(), p.add(0.0, 0.3, 0.0), zone, 12, color, 0.16F, 12, 0.02, 0.04);
+                    }
+                }));
+                int link = Math.min(life, 40);
+                for (int target : targets) {
+                    if (target != id) {
+                        FxWorld.add(new FxWorld.Beam(Anchor.center(id, new Vec3(0.0, 0.2, 0.0)), Anchor.center(target, new Vec3(0.0, 0.2, 0.0)),
+                                0.06F, FxTextures.BEAM, color, link, 1.0F, 0.6F));
+                    }
+                    FxWorld.add(new FxWorld.Flare(Anchor.center(target, new Vec3(0.0, 0.5, 0.0)), 1.4F, SYNC_WHITE, 20, FxTextures.SHIELD,
+                            0.0F, 4));
+                }
+                FxWorld.shake(from, 6, 0.6F);
             }
             default -> {
                 Fx.burst(level, ModParticles.STAR.get(), to, 16, color, 0.25F, 14, 0.25);

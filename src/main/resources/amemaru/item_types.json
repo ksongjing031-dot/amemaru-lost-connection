@@ -607,6 +607,11 @@
       "id": "sync_bow",
       "kind": "bow",
       "model": "geckolib"
+    },
+    {
+      "id": "concentric_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -2035,6 +2040,14 @@
     {
       "id": "lacuna_core_charm",
       "slot": "charm"
+    },
+    {
+      "id": "unison_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "named_blank_charm",
+      "slot": "charm"
     }
   ],
   "materials": [
@@ -2515,6 +2528,10 @@
     {
       "id": "chorus_core_shard",
       "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_lab",
+      "rarity": "epic"
     }
   ],
   "fruits": [

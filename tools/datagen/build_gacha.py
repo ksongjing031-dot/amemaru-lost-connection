@@ -56,6 +56,10 @@ BANNERS = [
     # 12月1日：13階（装備・アクセサリーのあとで足す祈願）。色は記録管理機の目の青（13階のボスの体力の帯と同じ）
     (13, "archive", "記録庫の祈願", "#7EC8FF", "wish_tag_archive", "記録庫の祈願札", "記録管理機の記憶が、白磁のふちの札になったもの",
      "記録管理機アーキビスト"),
+    # 12月1日：14階（装備・アクセサリーのあとで足す祈願）。色は同期の糸の蒼（ボスの体力の帯の淡い青は13階の記録庫の青に近いので、
+    # 見分けがつくよう、蒼環シリーズの光る青緑に寄せた）
+    (14, "lab", "実験区画の祈願", "#6EDCCB", "wish_tag_lab", "実験区画の祈願札", "同期体の集合の記憶が、隔壁の鋼のふちの札になったもの",
+     "同期体の集合コーラス"),
 ]
 
 # ★5：ガチャ限のユニーク武器
@@ -131,10 +135,20 @@ UNIQUES = [
      [{"type": "extra_damage", "chance": 25, "percent": 40}, {"type": "ally_power", "threshold": 8, "percent": 3}],
      "記録管理機アーキビストの胸で回っていた索引の環を、白い磁器の表紙の大きな魔導書に移したもの。開くと、千の頁が光の札になって"
      "舞い上がり、持ち主のまわりを環になってめぐる。ときどき、札がもう一枚、敵を打つ。仲間がそばにいるほど、頁はよく響く。"),
+    # 12月1日【補完】：14階はナイト（1〜13階でナイトの★5は1階と5階の2本だけで、いちばん長く出ていない。14階のボスのレアが弓
+    # 〈アーチャー〉なので、ナイトに）。同期体の集合の胸で、三つの輪が重なって回っていた「同期の核」を、鍔に抱いた大剣。14階の
+    # 「全員が全員の痛みを感じた」実験を、持ち主の側へ写して、仲間の痛みを少し代わりに受け（oath_guard）、仲間の輪を守る（party_ward）。
+    # 11月30日のご指示で GeckoLib の豪華な形（鍔の核のまわりを、三つの輪が別々の向きに回り、ときどき同じ向きにそろう。
+    # tools/artgen/make_gacha_concentric.py）。数は、ほかの階と同じく「その階の工房の品（蒼環の隔壁大剣・攻撃88）の約1.06倍」
+    # （いつも上限で攻撃130）
+    (14, "concentric_greatsword", "同心の大剣", "greatsword", "knight", 62, {"attack": 93}, 1000,
+     [{"type": "oath_guard", "threshold": 8, "percent": 8}, {"type": "party_ward", "threshold": 8, "percent": 4}],
+     "同期体の集合の胸で、三つの輪が重なって回っていた同期の核を、鍔に抱いた大剣。三つの輪はばらばらに回り、ときどき、ひとつの輪の"
+     "ように重なる。持ち主は、そばの仲間の痛みを少し代わりに受け、仲間の輪を守る。……痛みを分け合うのは、ひとりで抱えるためではない。"),
 ]
 KIND_TO_ITEM = {"gauntlets": "fist"}   # item_types.json の kind（籠手は fist）
 # GeckoLib で描くユニーク武器（12月1日：11階から。item_types.json に "model": "geckolib" を書く）
-GEO_UNIQUES = {"core_fire_daggers", "twin_forge_fists", "index_ring_tome"}
+GEO_UNIQUES = {"core_fire_daggers", "twin_forge_fists", "index_ring_tome", "concentric_greatsword"}
 
 # ★4：ガチャ限のアクセサリー（指輪とお守り。体には出さない）
 # (階, ID, 名前, 枠, 特殊効果, 説明)
@@ -199,12 +213,18 @@ ACCESSORIES = [
     (13, "preservation_charm", "保全の札", "charm", {"type": "damage_reduction", "percent": 5},
      "記録庫の棚に一枚ずつ下がっていた、「保全」と刻まれた白い磁器の札。記録を傷つけないための札だったが、持つ者の身も、"
      "少しだけ守る。"),
+    # 12月1日【補完】：14階。同じ敵を狙う仲間（ボスのレア「同期の弓」と同じ働きを、指輪の小ささで。半分の +4%）と、欠落の白
+    # （ロストの発生地点。ロスト耐性）
+    (14, "unison_ring", "斉唱の指輪", "ring", {"type": "shared_aim", "percent": 4, "threshold": 5},
+     "同期体の頭の上の蒼い輪を、小さく写した指輪。仲間と同じ敵を狙うと、輪がかすかに鳴り、ひとつの声のように重なる。"),
+    (14, "named_blank_charm", "名書きの白札", "charm", {"type": "lost_resist", "percent": 20},
+     "欠落の白に、自分の名前を書きこんだ札。書いた名前だけは、白い空白にも消せない。"),
 ]
 
 # ★4の結晶果（階ごとに2つ）と、★3（その階の素材・結晶の欠片・薬）
 FRUITS = {1: ("crimson", "jade"), 2: ("azure", "jade"), 3: ("amber", "azure"), 4: ("white", "azure"), 5: ("gold", "violet"),
           6: ("crimson", "white"), 7: ("violet", "gold"), 8: ("azure", "amber"), 9: ("gold", "white"), 10: ("violet", "jade"),
-          11: ("crimson", "amber"), 12: ("gold", "azure"), 13: ("azure", "violet")}
+          11: ("crimson", "amber"), 12: ("gold", "azure"), 13: ("azure", "violet"), 14: ("azure", "white")}
 MATERIALS = {
     1: ["ancient_stone", "moss_iron", "tsunomofu_fluff", "bee_stinger", "chipped_fang"],
     2: ["old_bark", "glowcap", "wisp_wick", "shade_tail", "moss_iron"],
@@ -219,6 +239,7 @@ MATERIALS = {
     11: ["scorch_ore", "drill_tip", "lava_scale", "ember_wing"],
     12: ["forged_ingot", "hammer_pin", "molten_drop", "mold_shard"],
     13: ["research_paper", "warden_plate", "chimera_hide", "ghost_ink"],
+    14: ["subject_tag", "bulkhead_plate", "sync_thread", "alarm_lens"],
 }
 
 
@@ -261,6 +282,8 @@ def effect_text(effect):
         return "連携が決まった追撃のダメージ +%s%%" % p
     if kind == "record_sight":
         return "まだ読んでいない古代記録のある所が、光って見える（%sブロックのうち）" % fmt(effect["threshold"])
+    if kind == "shared_aim":
+        return "同じ敵を%s秒のうちに攻撃した味方1人ごとに、その敵に与えるダメージ +%s%%（3人まで）" % (fmt(effect["threshold"]), p)
     raise ValueError(kind)
 
 

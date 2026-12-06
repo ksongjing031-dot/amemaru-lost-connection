@@ -1,0 +1,56 @@
+{
+  "_comment": "ユニーク武器の固有スキル（11月28日【補完】。tools/datagen/build_unique_skills.py）",
+  "item": "amemaru:concentric_greatsword",
+  "name": "同心の環",
+  "description": "大剣を地に突き立てると、鍔の三つの輪が広がり、まわりの仲間（自分も）と心をそろえる。仲間を障壁で包み、悪い状態をひとつほどき、しばらく仲間の受けるダメージの一部を代わりに受ける。輪は自分についてまわり、近くの敵を打って、その攻撃を弱める。",
+  "color": "#6EDCCB",
+  "cost": {
+    "mp": 36
+  },
+  "cooldown": 50,
+  "delivery": {
+    "type": "around",
+    "radius": 8,
+    "affects": "allies",
+    "include_self": true
+  },
+  "effects": [
+    {
+      "type": "barrier",
+      "stat": "defense",
+      "coefficient": 3.0,
+      "duration": 8
+    },
+    {
+      "type": "cleanse",
+      "count": 1
+    },
+    {
+      "type": "shield_bond",
+      "duration": 8,
+      "share": 25
+    },
+    {
+      "type": "zone",
+      "radius": 6,
+      "duration": 8,
+      "interval": 1.0,
+      "follow": true,
+      "effects": [
+        {
+          "type": "damage",
+          "stat": "attack",
+          "coefficient": 0.45
+        },
+        {
+          "type": "weaken",
+          "value": 15,
+          "duration": 1.5
+        }
+      ]
+    }
+  ],
+  "animation": "knight_unfallen_castle",
+  "sound": "amemaru:skill.knight.unfallen_castle",
+  "fx": "unique_concentric"
+}
