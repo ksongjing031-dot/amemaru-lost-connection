@@ -1,0 +1,50 @@
+{
+  "_comment": "庭師人形（17階の雑魚。Phase 0-A 9章の17階「庭師人形」。enemy/garden/GardenDoll.java）。記憶の庭園の手入れをつづける白い陶器の人形。刈りこみ（shears。前の扇）。踏みこみ刈り（lunge：少し離れた人へ線の印。予兆のあとで線の上を踏みこむ。width）。数値は【補完】",
+  "name": "庭師人形",
+  "floor": 17,
+  "level": 69,
+  "description": "白い陶器の顔に、緑の前掛け。大きな剪定鋏をかかえた人形。主のいない庭を、今日も手入れしている。",
+  "stats": {
+    "hp": 7000,
+    "attack": 404,
+    "defense": 34,
+    "move_speed": 0.3,
+    "follow_range": 26,
+    "aggro_range": 16
+  },
+  "exp": 155,
+  "skills": {
+    "shears": {
+      "power": 1.15,
+      "windup": 0.85,
+      "cooldown": 2.6,
+      "range": 3.4,
+      "angle": 100
+    },
+    "lunge": {
+      "power": 1.3,
+      "windup": 1.1,
+      "cooldown": 8.0,
+      "range": 9.0,
+      "width": 1.6
+    }
+  },
+  "behavior": {},
+  "drops": {
+    "loot_table": "amemaru:entities/garden_doll",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 0.3
+      },
+      {
+        "item": "amemaru:keeper_blossom",
+        "chance": 0.6
+      }
+    ]
+  }
+}

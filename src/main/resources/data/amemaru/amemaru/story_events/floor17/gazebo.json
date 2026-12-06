@@ -1,0 +1,37 @@
+{
+  "_comment": "管理者の東屋（本人だけ。一人一度）。NULLの観察記録（古代記録）【補完】",
+  "title": "管理者の東屋",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 17,
+    "zone": "gazebo"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/garden_gazebo_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い石の東屋。ここからは、庭のすべてが見渡せる。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "まん中の台に、古い記録が残されている。……管理者の記録だ。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/garden_gazebo_seen"
+      ]
+    }
+  ]
+}

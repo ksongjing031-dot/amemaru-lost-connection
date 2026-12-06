@@ -426,7 +426,7 @@ public final class CiScreenshots {
      * 遠くへ移ると、まわりの形を作り直すのに時間がかかる（上からと斜めは長めに待つ）。
      */
     private static final String[][] CITY_SHOTS = joinShots(cityShots1(), cityShots2(), cityShots3(), cityShots4(), cityShots5(),
-            cityShots6(), cityShots7(), cityShots8(), cityShots9(), cityShots10(), cityShots11(), cityShots12(), cityShots13(), cityShotsEnd());
+            cityShots6(), cityShots7(), cityShots8(), cityShots9(), cityShots10(), cityShots11(), cityShots12(), cityShots13(), cityShots14(), cityShotsEnd());
 
     /** 写真の台本を、いくつかに分けて作る（11月30日：ひとつの配列では、メソッドの大きさの上限（64KB）を超えたので）。 */
     private static String[][] joinShots(String[][]... parts) {
@@ -5561,6 +5561,181 @@ public final class CiScreenshots {
             {"cmd", null, "5", "amemaru admin floor gate 16 close"},
             {"cmd", null, "5", "amemaru admin floor bridges 16 reset"},
             {"cmd", null, "5", "amemaru admin floor guardians 16 reset @p"},
+        };
+    }
+
+    private static String[][] cityShots14() {
+        return new String[][]{
+            // ---- 12月6日：17階「記憶の庭園」。はじまりの場面・花門の降り口・はじめの小径とつぼみの門（右上の記憶の花の欄）・水盤・
+            // 助け合いで咲いた花と開いた門・噴水の広場・古い人々の花畑・思い出の花壇（ノアの場面）・管理者の東屋（NULLの観察記録と、
+            // NULLの過去の声）・白い花の野・蝶の温室・大つぼみの門（閉じている・開いた）・17階の敵と名のある魔物・庭守りの円庭と
+            // 庭守りの人形ハナモリ（刈りこみ・生け垣・剪定〈守りの花のまわりの円〉・白い風〈刈られた花〉・また咲いた花・二つ刈り・
+            // 白い種まき・最後の剪定・大技）・踏破
+            {"view", null, "5", "first"},
+            {"cmd", null, "10", "gamemode creative @p"},
+            {"p5_build_floor", null, "20", "17"},
+            {"await_floor", null, "0"},
+            {"cmd", null, "10", "gamemode adventure @p"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "10", "amemaru admin floor blooms 17 reset"},
+            {"cmd", null, "10", "amemaru admin floor tp 17 enter @p"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "100", "phase8_f17_title"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "20", "amemaru admin floor tp 17 entrance @p"},
+            {"snap", null, "60", "phase8_f17_entrance"},
+            // はじめの小径：つぼみの門（固く閉じた花びらの扉）と水盤。右上に記憶の花の欄（今日の花 0）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f17:432.5,41,742.5} 180 4"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:garden_doll,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:memory_moth,distance=..64]"},
+            {"snap", null, "30", "phase8_f17_first_gate"},
+            // 助け合いで咲いた花（門のそばに並ぶ）と、開いた門
+            {"cmd", null, "5", "amemaru admin floor blooms 17 bloom first 3"},
+            {"snap", null, "60", "phase8_f17_first_gate_open"},
+            // 噴水の広場
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f17:432.5,41,660.5} 180 8"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:garden_doll,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:memory_moth,distance=..64]"},
+            {"snap", null, "30", "phase8_f17_hub"},
+            // 古い人々の花畑（西の門の先）
+            {"cmd", null, "5", "amemaru admin floor blooms 17 bloom west 4"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f17:232.5,41,548.5} 0 10"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:garden_doll,distance=..80]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:thorn_echo,distance=..80]"},
+            {"snap", null, "30", "phase8_f17_fields"},
+            // 思い出の花壇（塔を登った人たちの金の花。何も咲いていない土がひとつ）と、ノアの場面
+            {"cmd", null, "5", "amemaru admin floor blooms 17 bloom north 5"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f17:432.5,44,508.5} 180 18"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:garden_doll,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:memory_moth,distance=..64]"},
+            {"snap", null, "30", "phase8_f17_flowerbed"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f17:432.5,41,466.5} 180 8"},
+            {"cmd", null, "5", "amemaru admin story replay amemaru:floor17/flowerbed @p"},
+            {"snap", null, "420", "phase8_f17_flowerbed_noa"},
+            {"snap", null, "330", "phase8_f17_flowerbed_noa_soil"},
+            {"await_idle", null, "0"},
+            // 管理者の東屋：NULLの観察記録と、NULLの過去の声
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f17:283.5,41,416.5} 180 14"},
+            {"snap", null, "30", "phase8_f17_gazebo"},
+            {"cmd", null, "5", "amemaru admin story replay amemaru:floor17/null_watch @p"},
+            {"snap", null, "380", "phase8_f17_null_watch"},
+            {"snap", null, "330", "phase8_f17_null_past"},
+            {"await_idle", null, "0"},
+            // 白い花の野（色も、香りも、声もない。ロストの侵食）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f17:600.5,41,370.5} 90 4"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:white_bloom,distance=..64]"},
+            {"snap", null, "60", "phase8_f17_white_field"},
+            {"cmd", null, "5", "effect clear @p"},
+            // 蝶の温室（東の門の先）
+            {"cmd", null, "5", "amemaru admin floor blooms 17 bloom east 4"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f17:700.5,41,602.5} 180 6"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:memory_moth,distance=..64]"},
+            {"snap", null, "30", "phase8_f17_greenhouse"},
+            // 大つぼみの門（閉じている）。庭じゅうの花がそろうと開く
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f17:432.5,41,236.5} 180 -6"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:thorn_echo,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:garden_doll,distance=..64]"},
+            {"snap", null, "30", "phase8_f17_great_gate"},
+            {"cmd", null, "5", "amemaru admin floor blooms 17 solve"},
+            {"snap", null, "60", "phase8_f17_great_gate_open"},
+            // 17階の敵と、名のある魔物（庭師頭・大翅の記憶喰い・古い棘の残響）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f17:432.5,41,250.5} 180 6"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:garden_doll,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:thorn_echo,distance=..48]"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:garden_doll {f17:427.5,41,242.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:memory_moth {f17:432.5,43,242.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:thorn_echo {f17:437.5,41,242.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:white_bloom {f17:441.5,41,243.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"snap", null, "40", "phase8_f17_enemies"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:garden_doll,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:memory_moth,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:thorn_echo,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:white_bloom,distance=..48]"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:garden_doll {f17:424.5,41,240.5} {NoAI:1b,Rotation:[0f,0f],Amemaru:{variant:\"amemaru:head_gardener\"}}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:memory_moth {f17:432.5,44,236.5} {NoAI:1b,Rotation:[0f,0f],Amemaru:{variant:\"amemaru:great_moth\"}}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:thorn_echo {f17:441.5,41,240.5} {NoAI:1b,Rotation:[0f,0f],Amemaru:{variant:\"amemaru:old_thorn\"}}"},
+            {"snap", null, "40", "phase8_f17_named"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:garden_doll,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:memory_moth,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:thorn_echo,distance=..48]"},
+            // 庭守りの円庭：庭守りの人形ハナモリ（つばの広い帽子・大きな剪定鋏。まわりに金の守りの花6本）
+            {"cmd", null, "5", "amemaru admin floor guardians 17 done @p"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f17:432.5,41,190.5} 180 4"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f17:432.5,41,160.5} 180 6"},
+            {"await_intro", null, "0", "phase8_f17_boss_intro"},
+            {"p8_bossfx", null, "0", "f17"},
+            {"cmd", null, "5", "amemaru admin boss party manual"},
+            {"cmd", null, "2", "effect give @p minecraft:slow_falling 300 0 true"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f17:432.5,49,160.5} 180 14"},
+            {"snap", null, "20", "phase8_f17_boss"},
+            // 刈りこみ（前の扇）
+            {"cmd", null, "2", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f17:432.5,41,104.5} 180 0"},
+            {"cmd", null, "0", "amemaru admin boss skill 17 snip"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:hanamori,limit=1] run tp @p ~8 ~8 ~14 facing entity @e[type=amemaru:hanamori,limit=1] feet"},
+            {"await_mark", null, "5", "phase8_f17_boss_snip"},
+            {"cmd", null, "40", "amemaru admin debug vitals @a 100 100"},
+            // 生け垣（輪の内か外へ）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f17:432.5,41,118.5} 180 0"},
+            {"cmd", null, "0", "amemaru admin boss skill 17 hedge"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:hanamori,limit=1] run tp @p ~12 ~14 ~16 facing entity @e[type=amemaru:hanamori,limit=1] feet"},
+            {"await_mark", null, "3", "phase8_f17_boss_hedge"},
+            {"cmd", null, "60", "amemaru admin debug vitals @a 100 100"},
+            // 剪定：守りの花のそばへ跳び、花のまわりに円（だれかが立てば守られる）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f17:432.5,58,128.5} 180 50"},
+            {"cmd", null, "0", "amemaru admin boss skill 17 prune"},
+            {"snap", null, "30", "phase8_f17_boss_prune"},
+            {"cmd", null, "120", "amemaru admin debug vitals @a 100 100"},
+            // 白い風：だれもいない花が刈られる（切り株と、散った白い花びら。円庭の全員に「忘却」）
+            {"cmd", null, "0", "amemaru admin boss skill 17 cut"},
+            {"snap", null, "20", "phase8_f17_boss_wither"},
+            {"cmd", null, "40", "effect clear @p"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            {"snap", null, "20", "phase8_f17_boss_stump"},
+            // 助け合いで、刈られた花がまた咲く
+            {"cmd", null, "0", "amemaru admin boss skill 17 regrow"},
+            {"snap", null, "30", "phase8_f17_boss_regrow"},
+            // 第2段階（65%から）：帽子の花が満開。二つ刈り・白い種まき
+            {"cmd", null, "5", "amemaru admin boss hp 17 60"},
+            {"cmd", null, "60", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f17:432.5,58,128.5} 180 50"},
+            {"cmd", null, "0", "amemaru admin boss skill 17 twin"},
+            {"snap", null, "40", "phase8_f17_boss_twin"},
+            {"cmd", null, "140", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "5", "effect clear @p"},
+            {"cmd", null, "0", "amemaru admin boss skill 17 seeds"},
+            {"snap", null, "60", "phase8_f17_boss_seeds"},
+            {"cmd", null, "5", "kill @e[type=amemaru:white_bloom]"},
+            {"cmd", null, "5", "amemaru admin boss skill 17 regrow"},
+            // 第3段階（30%から）：帽子の花が白く枯れる。最後の剪定（残った花をすべて）
+            {"cmd", null, "5", "amemaru admin boss hp 17 25"},
+            {"cmd", null, "60", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f17:432.5,62,128.5} 180 55"},
+            {"cmd", null, "0", "amemaru admin boss skill 17 final"},
+            {"snap", null, "40", "phase8_f17_boss_final"},
+            {"cmd", null, "160", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "5", "effect clear @p"},
+            // 大技（離れろ）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f17:432.5,41,130.5} 180 12"},
+            {"cmd", null, "0", "amemaru admin boss skill 17 nova_out"},
+            {"cmd", null, "1", "execute in amemaru:tower run tp @p {f17:432.5,70,140.5} 180 70"},
+            {"await_ground", null, "30", "phase8_f17_boss_nova"},
+            {"cmd", null, "120", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f17:432.5,41,150.5} 180 6"},
+            {"cmd", null, "2", "effect clear @p minecraft:slow_falling"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "5", "amemaru admin boss party auto"},
+            {"cmd", null, "5", "kill @e[type=amemaru:white_bloom]"},
+            {"cmd", null, "5", "kill @e[type=amemaru:hanamori]"},
+            {"snap_keep", null, "100", "phase8_f17_boss_defeated"},
+            {"snap_keep", null, "120", "phase8_f17_boss_title"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "5", "effect clear @p"},
+            {"cmd", null, "5", "amemaru admin flag remove amemaru:ch4/hanamori_down"},
+            {"cmd", null, "5", "amemaru admin floor blooms 17 null_past off"},
+            {"cmd", null, "5", "amemaru admin floor blooms 17 reset"},
+            {"cmd", null, "5", "amemaru admin floor guardians 17 reset @p"},
         };
     }
 

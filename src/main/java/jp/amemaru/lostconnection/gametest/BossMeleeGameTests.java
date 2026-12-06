@@ -397,14 +397,15 @@ public final class BossMeleeGameTests {
     // ---------------------------------------------------------------- ボス戦の曲と演出（11月25日）
 
     /**
-     * 1〜16階のボスに、それぞれの曲（sounds.json の {@code music.boss.<ボス>} と、Mod に入った Ogg のファイル）があり、HPの帯に
+     * 1〜17階のボスに、それぞれの曲（sounds.json の {@code music.boss.<ボス>} と、Mod に入った Ogg のファイル）があり、HPの帯に
      * 「曲を流す」印が立っている。戦いの様子と段階は、クライアントへ送る値に写る（部屋のないボスは「戦っていない」）。
      */
     @GameTest(template = EMPTY, timeoutTicks = 100)
     public static void bossMusicAndFightSync(GameTestHelper helper) {
         // 11月30日：11階の掘削機兵（灼熱の掘削）。12月1日：12階の炉心の巨人（双つの炉）・13階の記録管理機（記録を読む目）・
-        // 14階の同期体の集合（ひとつの声）・15階の断絶の執行者（断ち切りの刻）。12月6日：16階の天門の双翼（双翼の誓い）
-        for (int floor = 1; floor <= 16; floor++) {
+        // 14階の同期体の集合（ひとつの声）・15階の断絶の執行者（断ち切りの刻）。12月6日：16階の天門の双翼（双翼の誓い）・
+        // 17階の庭守りの人形ハナモリ（花守りの剪定）
+        for (int floor = 1; floor <= 17; floor++) {
             jp.amemaru.lostconnection.tower.FloorDef def = jp.amemaru.lostconnection.tower.FloorDefs.byNumber(floor);
             check(helper, def != null && def.bossRoom() != null, floor + "階のボスの部屋がありません");
             String id = def.bossRoom().boss().getPath();

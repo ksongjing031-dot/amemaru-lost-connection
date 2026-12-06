@@ -1,0 +1,26 @@
+{
+  "_comment": "大つぼみの門が開いたとき（階にいる人みな。tower/garden/GardenService が物語の場所 great として流す。その日に一度）【補完】",
+  "title": "大つぼみの門",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 17,
+    "zone": "great"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.activate",
+      "volume": 1.0,
+      "pitch": 1.3
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "庭じゅうの花が、いっせいに揺れた。……大つぼみの門が、ゆっくりと開いていく。",
+      "ticks": 130,
+      "wait": false
+    }
+  ]
+}

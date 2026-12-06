@@ -39,6 +39,11 @@
   （掛け合い）。竪琴の分散和音と、4小節ごとに吹き抜ける風。なかほどは天風と呼び戻しの歌：太鼓が半分の速さに落ち、合唱がゆっくり
   「呼び戻しの歌」を歌い、笛がこだまで追う。片方の翼が墜ちたように金管が黙り、風と合唱だけが残る。やがてティンパニがせり上がり、
   金管が戻る（蘇り）。終わりは比翼：二つの翼が同じ旋律を、ずれずに重ねて（金管と笛を同じ拍で）、弦の刻みとティンパニ（12月6日）
+- 17階 庭守りの人形ハナモリ「花守りの剪定」：ホ短調・3拍子・150（庭の円舞曲）。オルゴールの鈴が庭の円舞曲を弾き、1拍めごとに庭師の
+  鋏の「ちょきん」（高い金属の短い打撃）。はじく弦の「ずん・ちゃっ・ちゃっ」と、竪琴。なかほどは剪定：オルゴールの旋律の音が、
+  ところどころ鋏の音に切り取られて抜け（だんだん多く）、合唱が低く「おー」と記憶を歌う。白い風（24小節）で和音が白く褪せる。
+  28小節から、笛が切り取られた音を拾い直し、ティンパニがせり上がる（助け合いで花がまた咲く）。終わりは「咲かせておきましょう」：
+  金管が旋律をはっきり歌い、オルゴールが1オクターブ上で重なる。弦の刻みと太鼓。鋏は鳴りつづけるが、もう旋律は切れない（12月6日）
 - 13階 記録管理機アーキビスト「記録を読む目」：嬰ヘ短調・4拍子・128。16分の分散和音（記録を一枚ずつ読む機械）と、時計の刻み
   （拍子木と金属の針）。なかほどは全削除の秒読み：鐘が4小節ごとに3・2・1と数を落とし、合唱と走る弦がせり上がる。終わりは金管の
   「索引の動機」を合唱が受け、分散和音が戻る（12月1日）
@@ -77,6 +82,7 @@ TITLES = {
     "chorus": "ひとつの声",
     "executor": "断ち切りの刻",
     "heaven_wing": "双翼の誓い",
+    "hanamori": "花守りの剪定",
 }
 
 
@@ -1661,6 +1667,138 @@ def heaven_wing():
     return song, S.reverb_ir(2.8, 0.03, 6800.0, seed=67)
 
 
+def hanamori():
+    """17階の庭守りの人形ハナモリ（12月6日）：記憶の庭園の円庭。ホ短調・3拍子・150。Aは庭の円舞曲：オルゴールの鈴の旋律、1拍めごとの
+    鋏の「ちょきん」、はじく弦の「ずん・ちゃっ・ちゃっ」、竪琴。Bは剪定：オルゴールの旋律の音が、鋏の音に切り取られて抜ける（16〜23小節は
+    3音に1つ、24〜27小節は2音に1つ）。合唱が低く記憶を歌う。24小節で白い風が吹き、和音が白く褪せる（明るさを落とす）。28〜31小節は、
+    切り取られた音を笛が拾い直し（助け合いで花がまた咲く）、ティンパニとタムがせり上がる。Cは「咲かせておきましょう」：金管が旋律を
+    はっきり歌い、オルゴールが1オクターブ上で重なる。弦の刻み・太鼓・ティンパニ。鋏は鳴りつづけるが、旋律はもう切れない"""
+    song = S.Song(150, 48, beats_per_bar=3, seed=171)
+    rng = song.rng
+    song.bus("box", -19.0, 0.6)
+    song.bus("pluck", -23.0, 0.35)
+    song.bus("bass", -21.0, 0.25)
+    song.bus("snip", -20.5, 0.3)                                    # 庭師の鋏の「ちょきん」
+    song.bus("shaker", -29.0, 0.3)
+    song.bus("harp", -24.5, 0.45, echo_beats=0.75, echo_fb=0.3)
+    song.bus("pad", -27.0, 0.55)
+    song.bus("choir", -21.0, 0.6)
+    song.bus("strings", -23.0, 0.45)
+    song.bus("flute", -21.0, 0.45, echo_beats=1.0, echo_fb=0.25)    # 拾い直す笛
+    song.bus("brass", -20.5, 0.35)
+    song.bus("ost", -24.0, 0.3)
+    song.bus("taiko", -21.0, 0.35)
+    song.bus("timp", -19.0, 0.4)
+    song.bus("toms", -22.0, 0.3)
+    song.bus("riser", -27.0, 0.45)
+
+    names = (["Em", "Em", "C", "C", "Am", "Am", "B", "B", "Em", "Em", "G", "D", "C", "Am", "B", "B"]
+             + ["C", "C", "G", "G", "Am", "Am", "Em", "Em", "C", "D", "G", "Em", "Am", "C", "B", "B"]
+             + ["Em", "C", "Am", "B", "Em", "C", "D", "B", "C", "D", "Em", "Em", "Am", "C", "B", "B"])
+    voice = {"Em": "E3 G3 B3 E4", "C": "C3 E3 G3 C4", "Am": "A2 C3 E3 A3", "B": "B2 D#3 F#3 B3", "G": "G2 B2 D3 G3",
+             "D": "D3 F#3 A3 D4"}
+    low = {"Em": "E2", "C": "C2", "Am": "A1", "B": "B1", "G": "G1", "D": "D2"}
+    arp = {"Em": "E4 G4 B4 E5", "C": "C4 E4 G4 C5", "Am": "A3 C4 E4 A4", "B": "B3 D#4 F#4 B4", "G": "G3 B3 D4 G4",
+           "D": "D4 F#4 A4 D5"}
+    ost = {"Em": "E4 G4 B4", "C": "E4 G4 C5", "Am": "E4 A4 C5", "B": "D#4 F#4 B4", "G": "D4 G4 B4", "D": "D4 F#4 A4"}
+    snips = [S.metal_hit(rng, 1750.0 + 140.0 * k, 0.16, 8.5) for k in range(3)]
+    shakes = [S.shaker(rng, 0.06) for _ in range(4)]
+    drum = [S.taiko(rng, 84.0, 0.9, 0.7) for _ in range(2)]
+    pick = lambda xs: (lambda: xs[int(rng.integers(len(xs)))])  # noqa: E731
+    harp = lambda f, on: S.pluck(f, on, bright=1.1, decay=2.4)  # noqa: E731
+
+    def snip(t, pan=0.0, gain=1.0):
+        song.put("snip", t, pick(snips)(), pan=pan, gain=gain)
+        song.put("pluck", t, S.pluck(S.freq("E6"), 0.08, bright=1.6, decay=9.0), pan=pan, gain=0.35 * gain)
+
+    for bar in range(48):
+        sec = bar // 16
+        name = names[bar]
+        chord = triad(voice[name])
+        white = sec == 1 and 24 <= bar < 28        # 白い風：和音が褪せる
+        regrow = sec == 1 and bar >= 28            # 花がまた咲く：せり上がる
+        r = S.freq(low[name])
+        # 3拍子：1拍めに低い音、2・3拍めに、はじく弦の和音
+        song.put("bass", song.beat(bar), S.bass(r, song.dur(1.0), rng, bright=520.0, kind="sine", sub=0.7))
+        for k in (1, 2):
+            for f in chord[1:]:
+                song.put("pluck", song.beat(bar, k), S.pluck(f * 2.0, song.dur(0.5), bright=0.9, decay=5.0), pan=0.15 * (1 if k == 1 else -1),
+                         gain=0.45 if not white else 0.3)
+        # 鋏の「ちょきん」（1拍め。Cは3拍めにも軽く）
+        snip(song.beat(bar), pan=-0.25 if bar % 2 else 0.25, gain=0.9 if sec != 1 else 0.75)
+        if sec == 2:
+            snip(song.beat(bar, 2), pan=0.3 if bar % 2 else -0.3, gain=0.45)
+        if sec != 1 or regrow:
+            song.pattern("shaker", pick(shakes), "xox", [bar], steps_per_bar=3, pan=0.35, humanize=0.005, gain=0.8 if sec == 0 else 1.0)
+        # 竪琴（Aは2小節に1つ、Cは毎小節）
+        if (sec == 0 and bar % 2 == 1) or sec == 2 or regrow:
+            arpeggio(song, "harp", bar, arp[name], [0, 1, 2, 3, 2, 1], 0.5, harp, pan=0.0, pan_walk=0.35, gain=0.8)
+        song.put("pad", song.beat(bar), S.pad(chord, song.dur(3.0) * 0.98, bright=600.0 if white else 1500.0))
+        # 合唱（B。2小節ずつ、低く「おー」）
+        if sec == 1 and bar % 2 == 0:
+            song.put("choir", song.beat(bar), S.choir(chord[:3], song.dur(6) * 0.97, vowel="o", a=0.5, r=1.0), gain=0.75 if not white else 0.55)
+        if sec == 1:
+            song.put("strings", song.beat(bar), S.strings(chord, song.dur(3.0) * 0.98, a=0.4, bright=1800.0 if white else 2400.0), gain=0.6)
+        if white and bar == 24:
+            song.put("riser", song.beat(bar), S.riser(rng, song.dur(9), 4200.0), gain=1.1)
+        if regrow:
+            hits = 3 * (bar - 27)
+            for k in range(hits):
+                song.put("toms", song.beat(bar, k * (3.0 / hits)), S.tom(rng, 130.0 - 12.0 * (k % 3), 0.35), pan=-0.3 if k % 2 else 0.3,
+                         gain=0.45 + 0.05 * k)
+            song.put("timp", song.beat(bar), S.timpani(rng, r * 2, 1.4), gain=0.7 + 0.1 * (bar - 28))
+        # C：弦の刻み・太鼓・ティンパニ
+        if sec == 2:
+            arpeggio(song, "ost", bar, ost[name], [0, 1, 2, 1, 2, 1], 0.5, S.staccato_strings, pan=0.3)
+            song.put("taiko", song.beat(bar), pick(drum)(), pan=-0.1)
+            if bar % 2 == 1:
+                song.put("taiko", song.beat(bar, 2), pick(drum)(), pan=0.1, gain=0.6)
+            if bar % 4 == 0:
+                song.put("timp", song.beat(bar), S.timpani(rng, r * 2))
+        if sec == 0 and bar % 8 == 7:
+            song.put("riser", song.beat(bar), S.riser(rng, song.dur(3), 6000.0), gain=0.7)
+        if bar in (46, 47):
+            for k in range(12):
+                song.put("timp", song.beat(bar, k * 0.25), S.timpani(rng, S.freq("B1") * 2, 0.6), gain=0.35 + 0.05 * k + 0.3 * (bar - 46))
+        if bar == 46:
+            song.put("riser", song.beat(bar), S.riser(rng, song.dur(6), 6500.0))
+
+    box = lambda f, on: S.bell(f, 1.6, index=2.2, ratio=4.0)  # noqa: E731
+    melody_a = ("B5:1 E6:1 F#6:1 | G6:2 F#6:1 | E6:1 G6:1 C7:1 | B6:3 | A6:1 G6:1 F#6:1 | E6:2 C6:1 | B5:1 D#6:1 F#6:1 | B5:3 |"
+                " B5:1 E6:1 F#6:1 | G6:2 A6:1 | B6:2 G6:1 | A6:1 F#6:1 D6:1 | E6:2 C6:1 | C6:1 E6:1 A6:1 | F#6:2 D#6:1 | B5:3")
+    melody_b = ("G5:1 C6:1 E6:1 | E6:2 D6:1 | D6:1 G6:1 B6:1 | B6:2 A6:1 | A6:1 E6:1 C6:1 | C6:2 B5:1 | B5:1 E6:1 G6:1 | G6:3 |"
+                " G6:1 E6:1 C6:1 | D6:1 F#6:1 A6:1 | B6:2 G6:1 | E6:3 | A5:1 C6:1 E6:1 | G6:2 E6:1 | D#6:1 F#6:1 A6:1 | B6:3")
+    melody_c = ("E6:1 G6:1 B6:1 | C7:2 B6:1 | A6:1 G6:1 E6:1 | F#6:3 | E6:1 G6:1 B6:1 | E6:2 G6:1 | F#6:1 A6:1 D7:1 | B6:3 |"
+                " C7:2 B6:1 | A6:2 F#6:1 | G6:1 F#6:1 E6:1 | B6:3 | C7:1 B6:1 A6:1 | G6:2 E6:1 | D#6:1 F#6:1 B6:1 | B5:3")
+    play(song, "box", 0, melody_a, box, pan=0.25)
+    # B：剪定。オルゴールの音が鋏に切り取られて抜ける（16〜23小節は3音に1つ、24〜27小節は2音に1つ）。28〜31小節は笛が拾い直す
+    t = song.beat(16)
+    k = 0
+    for n, beats in line(melody_b):
+        if n is not None:
+            f = S.freq(S.midi(n))
+            if t < song.beat(24):
+                cut = k % 3 == 2
+            elif t < song.beat(28):
+                cut = k % 2 == 1
+            else:
+                cut = False
+            if cut:
+                snip(t, pan=0.35, gain=0.6)
+            else:
+                song.put("box", t, box(f, song.dur(beats) * 0.92), pan=0.25, gain=0.8)
+            if t >= song.beat(28):
+                song.put("flute", t, S.flute(f * 0.5, song.dur(beats) * 0.85, rng), pan=-0.35, gain=0.9)
+            k += 1
+        t += song.dur(beats)
+    # C：咲かせておきましょう。金管が旋律を歌い、オルゴールが1オクターブ上で重なる
+    play(song, "box", 32, melody_c, box, pan=0.2)
+    play(song, "brass", 32, melody_c, lambda f, on: S.brass([f, f * 1.5], on, bright=2400.0), pan=-0.1, gain=0.85, octave=-1)
+    for bar in range(32, 48, 2):
+        song.put("choir", song.beat(bar), S.choir(triad(voice[names[bar]])[1:3], song.dur(5.6), vowel="a", a=0.4, r=0.8), gain=0.5)
+    return song, S.reverb_ir(3.0, 0.03, 6800.0, seed=71)
+
+
 def hsh_drop(k, bars):
     """名を奪う：旋律の k 番めの音が抜けるか（前の半分は少しずつ、後ろの半分はほとんど抜ける。決まった並び）"""
     pattern = [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1,
@@ -1685,6 +1823,7 @@ SONGS = {
     "chorus": chorus,
     "executor": executor,
     "heaven_wing": heaven_wing,
+    "hanamori": hanamori,
 }
 
 

@@ -1,0 +1,52 @@
+{
+  "_comment": "初めて17階に入ったとき（本人だけ）。記憶が花として咲く庭園・つぼみの門（Phase 0-A 9章の17階）。台詞は【補完】",
+  "title": "記憶の庭園",
+  "trigger": {
+    "type": "amemaru:floor_enter",
+    "floor": 17
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.chime",
+      "volume": 0.8,
+      "pitch": 1.2
+    },
+    {
+      "type": "amemaru:title",
+      "title": "第4章　忘却された神域",
+      "subtitle": "17階　記憶の庭園",
+      "ticks": 110
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "雲の上に、庭が浮かんでいる。花の香りが、風に乗って届く。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "花のひとつに手を近づけると、知らない誰かの声が、かすかに聞こえた。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "咲いているのは、花ではない。……だれかの記憶だ。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "道の先は、大きなつぼみの門でふさがれている。",
+      "ticks": 120,
+      "wait": false
+    }
+  ]
+}

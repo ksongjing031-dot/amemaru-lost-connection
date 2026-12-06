@@ -1,0 +1,38 @@
+{
+  "_comment": "白い花（17階の雑魚。Phase 0-A 9章の17階「白い花（触れると「忘却」状態）」・ロストの侵食「白い花が記憶を消していく」。enemy/garden/WhiteBloom.java）。記憶を吸いつくして真っ白になった、背の高い花。動かない。白い吐息（breath：まわりの小さな円。当たると「忘却」）。素手や刃でそばから打つ（touch_reach のうち）と、白い花に触れたことになる（「忘却」。隠し称号「白い花を摘まなかった人」をもう取れない）。数値は【補完】",
+  "name": "白い花",
+  "floor": 17,
+  "level": 70,
+  "description": "記憶を吸いつくして、真っ白になった花。風もないのに、ゆっくり揺れている。触れた者の記憶を、ひとつ持っていく。",
+  "stats": {
+    "hp": 4200,
+    "attack": 380,
+    "defense": 20,
+    "move_speed": 0.0,
+    "follow_range": 12,
+    "aggro_range": 8
+  },
+  "exp": 120,
+  "skills": {
+    "breath": {
+      "power": 0.9,
+      "windup": 1.2,
+      "cooldown": 6.0,
+      "range": 2.6
+    }
+  },
+  "behavior": {
+    "oblivion_seconds": 6.0,
+    "touch_reach": 4.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/white_bloom",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.8
+      }
+    ]
+  },
+  "lost": true
+}

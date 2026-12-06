@@ -1,0 +1,180 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.white_bloom.idle": {
+   "loop": true,
+   "animation_length": 4.0,
+   "bones": {
+    "stem": {
+     "rotation": {
+      "0": [
+       0,
+       0,
+       -3
+      ],
+      "2": [
+       0,
+       0,
+       3
+      ],
+      "4": [
+       0,
+       0,
+       -3
+      ]
+     }
+    },
+    "flower": {
+     "rotation": {
+      "0": [
+       0,
+       0,
+       0
+      ],
+      "4": [
+       0,
+       60,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "animation.white_bloom.walk": {
+   "loop": true,
+   "animation_length": 4.0,
+   "bones": {
+    "stem": {
+     "rotation": {
+      "0": [
+       0,
+       0,
+       -3
+      ],
+      "2": [
+       0,
+       0,
+       3
+      ],
+      "4": [
+       0,
+       0,
+       -3
+      ]
+     }
+    }
+   }
+  },
+  "animation.white_bloom.attack": {
+   "animation_length": 1.0,
+   "bones": {
+    "flower": {
+     "scale": {
+      "0": [
+       1,
+       1,
+       1
+      ],
+      "0.6": [
+       1.3,
+       1,
+       1.3
+      ],
+      "1": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   }
+  },
+  "animation.white_bloom.skill_breath": {
+   "animation_length": 1.4,
+   "bones": {
+    "stem": {
+     "rotation": {
+      "0": [
+       0,
+       0,
+       0
+      ],
+      "0.9": [
+       20,
+       0,
+       0
+      ],
+      "1.1": [
+       -15,
+       0,
+       0
+      ],
+      "1.4": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "flower": {
+     "scale": {
+      "0": [
+       1,
+       1,
+       1
+      ],
+      "0.9": [
+       0.8,
+       1,
+       0.8
+      ],
+      "1.1": [
+       1.5,
+       1,
+       1.5
+      ],
+      "1.4": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   }
+  },
+  "animation.white_bloom.death": {
+   "animation_length": 1.6,
+   "bones": {
+    "stem": {
+     "rotation": {
+      "0": [
+       0,
+       0,
+       0
+      ],
+      "1.4": [
+       70,
+       0,
+       0
+      ]
+     }
+    },
+    "flower": {
+     "scale": {
+      "0": [
+       1,
+       1,
+       1
+      ],
+      "1.4": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

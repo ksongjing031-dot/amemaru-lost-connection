@@ -299,9 +299,9 @@ public final class VeldhornGameTests {
     public static void bossesGrowWithRooms(GameTestHelper helper) {
         double base = jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.BOSS_SCALE;
         double raid = jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.RAID_SCALE;
-        double[] scale = new double[17];
-        boolean[] raids = new boolean[17];
-        for (int floor = 1; floor <= 16; floor++) {
+        double[] scale = new double[18];
+        boolean[] raids = new boolean[18];
+        for (int floor = 1; floor <= 17; floor++) {
             jp.amemaru.lostconnection.tower.FloorDef def = jp.amemaru.lostconnection.tower.FloorDefs.byNumber(floor);
             check(helper, def != null && def.bossRoom() != null, floor + "階のボスの部屋がありません");
             EnemyDef boss = EnemyDefs.get(def.bossRoom().boss());

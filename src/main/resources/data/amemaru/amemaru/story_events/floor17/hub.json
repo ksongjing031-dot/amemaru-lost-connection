@@ -1,0 +1,37 @@
+{
+  "_comment": "噴水の広場（本人だけ。一人一度）。噴水・中継の灯・防衛の台【補完】",
+  "title": "噴水の広場",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 17,
+    "zone": "hub"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/garden_hub_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い石の広場のまん中で、噴水が澄んだ音を立てている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "広場から、西と東と北へ道が分かれている。北の道は、またつぼみの門。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/garden_hub_seen"
+      ]
+    }
+  ]
+}

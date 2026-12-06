@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "cut=false": {
+      "model": "amemaru:block/guard_flower"
+    },
+    "cut=true": {
+      "model": "amemaru:block/guard_flower_cut"
+    }
+  }
+}

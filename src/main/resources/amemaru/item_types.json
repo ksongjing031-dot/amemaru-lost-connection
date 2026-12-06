@@ -2971,6 +2971,30 @@
     {
       "id": "wish_tag_sky",
       "rarity": "epic"
+    },
+    {
+      "id": "shear_shard",
+      "rarity": "common"
+    },
+    {
+      "id": "moth_scale",
+      "rarity": "common"
+    },
+    {
+      "id": "echo_thorn",
+      "rarity": "common"
+    },
+    {
+      "id": "white_petal",
+      "rarity": "common"
+    },
+    {
+      "id": "memory_dew",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "keeper_blossom",
+      "rarity": "rare"
     }
   ],
   "fruits": [
