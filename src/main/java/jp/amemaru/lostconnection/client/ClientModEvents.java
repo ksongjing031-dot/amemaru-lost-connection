@@ -117,6 +117,8 @@ public final class ClientModEvents {
         event.registerAboveAll("duel", DuelHud.OVERLAY);
         // Phase 7 その2：釣りの糸の張り（画面の真ん中の下）と、釣り大会（上の真ん中）
         event.registerAboveAll("fishing", ClientFishing.OVERLAY);
+        // 11月30日：街の襲撃（上の真ん中）
+        event.registerAboveAll("raid", ClientRaid.OVERLAY);
     }
 
     @SubscribeEvent
@@ -198,6 +200,12 @@ public final class ClientModEvents {
         event.registerEntityRenderer(ModEntities.ICE_BUD.get(), context -> new AmemaruMobRenderer<>(context, "ice_bud", 0.4F, true));
         event.registerEntityRenderer(ModEntities.MEMORY_EATER.get(), context -> new AmemaruMobRenderer<>(context, "memory_eater", 0.5F, true));
         event.registerEntityRenderer(ModEntities.FORGOTTEN_QUEEN.get(), context -> new AmemaruMobRenderer<>(context, "forgotten_queen", 1.2F, true));
+        // 11月30日：街の襲撃（ロストの軍勢。霧の体は半透明）
+        event.registerEntityRenderer(ModEntities.LOST_SOLDIER.get(), context -> new AmemaruMobRenderer<>(context, "lost_soldier", 0.5F, true));
+        event.registerEntityRenderer(ModEntities.LAMP_SNUFFER.get(), context -> new AmemaruMobRenderer<>(context, "lamp_snuffer", 0.3F, true));
+        event.registerEntityRenderer(ModEntities.PILLAR_GNAWER.get(), context -> new AmemaruMobRenderer<>(context, "pillar_gnawer", 0.9F, true));
+        event.registerEntityRenderer(ModEntities.MIST_ARCHER.get(), context -> new AmemaruMobRenderer<>(context, "mist_archer", 0.5F, true));
+        event.registerEntityRenderer(ModEntities.LOST_HERALD.get(), context -> new AmemaruMobRenderer<>(context, "lost_herald", 0.7F, true));
         event.registerEntityRenderer(ModEntities.YODOMI_SLIME.get(), context -> new AmemaruMobRenderer<>(context, "yodomi_slime", 0.6F));
         event.registerEntityRenderer(ModEntities.SOUJIKIHEI.get(), context -> new AmemaruMobRenderer<>(context, "soujikihei", 0.7F));
         event.registerEntityRenderer(ModEntities.KIBA_NAMAZU.get(), context -> new AmemaruMobRenderer<>(context, "kiba_namazu", 0.6F));

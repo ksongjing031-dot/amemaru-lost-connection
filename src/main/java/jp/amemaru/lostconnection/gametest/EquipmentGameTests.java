@@ -173,7 +173,8 @@ public final class EquipmentGameTests {
         // 11月30日（9階の道中）：できごとの「封蝋をくわえた霜の猟犬」と、綴じ手の呼ぶ「綴じられた頁」（どちらも図鑑には載せない）で82
         // 11月30日（10階）：雑魚3種（忘却の侍従・氷華のつぼみ・記憶喰い）と名のある魔物2体（侍従長・大食らい）、ボス「忘却の女王」と、
         // その呼ぶ侍従・できごとの「冠のかけらを抱えた記憶喰い」（どちらも図鑑には載せない）で90
-        check(helper, EnemyDefs.all().size() == 90, "敵の定義が90ではありません：" + EnemyDefs.all().keySet());
+        // 11月30日：街の襲撃のロストの軍勢（5）
+        check(helper, EnemyDefs.all().size() == 95, "敵の定義が95ではありません：" + EnemyDefs.all().keySet());
         EnemyDef alpha = EnemyDefs.get(AmemaruMod.id("tsunomofu_alpha"));
         check(helper, alpha != null && AmemaruMod.id("tsunomofu").equals(alpha.entity()) && alpha.behavior().getOrDefault("scale", 1.0) > 1.0,
                 "群れの長が、ツノモフの見た目を借りる大きな個体になっていません");

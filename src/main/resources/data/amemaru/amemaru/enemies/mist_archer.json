@@ -1,0 +1,31 @@
+{
+  "_comment": "霧の射手（街の襲撃のロストの軍勢【提案】）。外の軍勢にまじって来て、北門の外や塔の道の決まった所で待ち、近づく人（aggro_range）を遠くから射る（shot。弦が白く光る予兆のあとに霧の矢。speed は矢の速さ）。近づかれると keep_distance まで下がる。数値は【補完】。enemy/raid/MistArcher.java",
+  "name": "霧の射手",
+  "floor": 0,
+  "level": 36,
+  "lost": true,
+  "description": "やせた白い影が、白い霧の弓を引く。弦が白く光ったら、矢が来る。――近づけば、霧はほどけやすい。",
+  "stats": {
+    "hp": 1100,
+    "attack": 170,
+    "defense": 12,
+    "move_speed": 0.23,
+    "follow_range": 32,
+    "aggro_range": 16
+  },
+  "exp": 40,
+  "skills": {
+    "shot": {
+      "power": 0.9,
+      "windup": 1.0,
+      "cooldown": 3.2,
+      "range": 18.0,
+      "speed": 1.1
+    }
+  },
+  "behavior": {
+    "keep_distance": 9.0,
+    "pillar_wear": 0.5,
+    "crystal_wear": 1.0
+  }
+}

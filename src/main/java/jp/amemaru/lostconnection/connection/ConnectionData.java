@@ -41,6 +41,11 @@ public final class ConnectionData extends SavedData {
     private final long[] byCategory = new long[ConnectionCategory.values().length];
     private int stageReached = 1;
     private int starsReached;
+    /**
+     * 街の襲撃に失敗した日（{@code ConnectionService#today()} の形。空なら、なし）。その日のうちは、大結晶の輝きが一段下がる
+     * （Phase 0-A 15章「失敗したら：大結晶の輝きが一晩だけ一段下がる（翌朝戻る）」。翌朝＝1日の切り替えの時刻）。
+     */
+    private String dimDay = "";
     private final Map<Integer, Long> reachedAt = new HashMap<>();
     private final LinkedHashMap<String, Set<UUID>> active = new LinkedHashMap<>();
     private final Map<UUID, Contributor> contributors = new LinkedHashMap<>();
@@ -127,6 +132,17 @@ public final class ConnectionData extends SavedData {
 
     void setStarsReached(int stars) {
         starsReached = Math.max(0, stars);
+        setDirty();
+    }
+
+    /** 輝きが一段下がっている日（空なら、なし）。 */
+    public String dimDay() {
+        return dimDay;
+    }
+
+    /** 街の襲撃に失敗した：その日のうち、輝きを一段下げる（空にすると戻す）。 */
+    public void setDimDay(String day) {
+        dimDay = day == null ? "" : day;
         setDirty();
     }
 
@@ -277,6 +293,7 @@ public final class ConnectionData extends SavedData {
         tag.put("categories", new LongArrayTag(byCategory.clone()));
         tag.putInt("stage", stageReached);
         tag.putInt("stars", starsReached);
+        tag.putString("dimDay", dimDay);
         CompoundTag at = new CompoundTag();
         reachedAt.forEach((stage, when) -> at.putLong(String.valueOf(stage), when));
         tag.put("reachedAt", at);
@@ -345,6 +362,7 @@ public final class ConnectionData extends SavedData {
         System.arraycopy(cats, 0, data.byCategory, 0, Math.min(cats.length, data.byCategory.length));
         data.stageReached = Math.max(1, tag.getInt("stage"));
         data.starsReached = tag.getInt("stars");
+        data.dimDay = tag.getString("dimDay");
         CompoundTag at = tag.getCompound("reachedAt");
         for (String key : at.getAllKeys()) {
             try {

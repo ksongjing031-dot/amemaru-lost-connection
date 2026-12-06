@@ -535,24 +535,53 @@ def facing_of(dx, dz):
 
 
 # ================================================================ 結界の柱（8本）
+# 11月30日【補完】：ねらいの場所が施設の足もとにあたって建たなかった柱（北西・北東・南東のほかの5本）の、代わりの場所。
+# ねらいのそばの、街並みの空き地（草地）。街の襲撃（Phase 8）で8本とも使うため。家などをすべて置いたあとに建てる（ほかの
+# 家の場所を動かさないように）。場所は tools/mapgen/raid_points.py が確かめる
+PILLAR_FALLBACK = {(-62, 62): (-61, 68), (8, -62): (-8, -62), (62, 8): (51, 8), (-8, 62): (-20, 50), (-62, -8): (-62, -24)}
+
+
 def barrier_pillars(t):
     """環状路の4つの角（外の斜め）と、大通りとの4つの交差点の脇。古代の白い石の柱に、結晶の頭"""
     spots = [(-62, -62), (62, -62), (62, 62), (-62, 62), (8, -62), (62, 8), (-8, 62), (-62, -8)]
+    t.skipped_pillars = []
     for (x, z) in spots:
         if (x, z) in t.foot:
+            t.skipped_pillars.append((x, z))
             continue
+        pillar(t, x, z)
+
+
+def late_pillars(t):
+    """施設の足もとにあたって建たなかった柱を、代わりの場所に建てる（家・木などをすべて置いたあと）"""
+    for spot in t.skipped_pillars:
+        x, z = PILLAR_FALLBACK[spot]
         for dx in (-1, 0, 1):
             for dz in (-1, 0, 1):
-                t.put(x + dx, 1, z + dz, block("polished_diorite") if (dx or dz) else block("chiseled_quartz_block"))
-                t.used.add((x + dx, z + dz))
-        for y in range(2, 7):
-            t.put(x, y, z, block("quartz_pillar", axis="y") if y not in (2, 6) else block("chiseled_quartz_block"))
-        for (dx, dz, f) in ((1, 0, "west"), (-1, 0, "east"), (0, 1, "north"), (0, -1, "south")):
-            t.put(x + dx, 2, z + dz, stairs("quartz", f))
-        t.put(x, 7, z, block("light_blue_stained_glass"))
-        t.put(x, 8, z, block("sea_lantern"))
-        t.put(x, 9, z, block("light_blue_stained_glass"))
-        t.put(x, 10, z, block("end_rod", facing="up"))
+                px, pz = x + dx, z + dz
+                if (px, pz) in t.foot or cc.road_at(px, pz) is not None or t.surface.get((px, pz)) != "lot":
+                    raise SystemExit("柱の代わりの場所 %s があいていない：(%d, %d)" % ((x, z), px, pz))
+                for y in range(1, 11):
+                    st = t.get(px, y, pz)
+                    if st is not None and st[0] not in ("air", "light"):
+                        raise SystemExit("柱の代わりの場所 %s の (%d, %d, %d) に %s" % ((x, z), px, y, pz, st[0]))
+        pillar(t, x, z)
+
+
+def pillar(t, x, z):
+    """結界の柱1本（3×3の台・石英の柱・色ガラスとシーランタンの頭・光の棒）。真ん中が (x, z)"""
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            t.put(x + dx, 1, z + dz, block("polished_diorite") if (dx or dz) else block("chiseled_quartz_block"))
+            t.used.add((x + dx, z + dz))
+    for y in range(2, 7):
+        t.put(x, y, z, block("quartz_pillar", axis="y") if y not in (2, 6) else block("chiseled_quartz_block"))
+    for (dx, dz, f) in ((1, 0, "west"), (-1, 0, "east"), (0, 1, "north"), (0, -1, "south")):
+        t.put(x + dx, 2, z + dz, stairs("quartz", f))
+    t.put(x, 7, z, block("light_blue_stained_glass"))
+    t.put(x, 8, z, block("sea_lantern"))
+    t.put(x, 9, z, block("light_blue_stained_glass"))
+    t.put(x, 10, z, block("end_rod", facing="up"))
 
 
 # ================================================================ 家（2階＋屋根裏。内装なし）
@@ -1296,6 +1325,7 @@ def build():
     street_lamps(t)
     yards(t)
     tower_walls(t)
+    late_pillars(t)
     t.finalize()
     filled = fill_dark(t)
     return t, houses, wh, filled

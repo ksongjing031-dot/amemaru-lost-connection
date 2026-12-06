@@ -83,6 +83,9 @@ public final class ServerEvents {
         // Phase 7 その4：共同事業
         event.addListener(jp.amemaru.lostconnection.town.ProjectDefs.loader());
         event.addListener(jp.amemaru.lostconnection.town.RestaurantRules.loader());
+        // 11月30日：街の襲撃（events/ と、街の場所 raid_city/）
+        event.addListener(jp.amemaru.lostconnection.raid.RaidDefs.loader());
+        event.addListener(jp.amemaru.lostconnection.raid.RaidCity.loader());
     }
 
     @SubscribeEvent

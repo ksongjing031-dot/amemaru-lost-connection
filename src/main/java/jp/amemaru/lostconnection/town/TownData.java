@@ -71,6 +71,12 @@ public final class TownData extends SavedData {
     }
 
     private final Map<String, Project> projects = new LinkedHashMap<>();
+    /**
+     * 街の襲撃の記録（Phase 0-B 4.2「結界の耐久を TownData に持つ」。Phase 8。中身は {@code raid/TownRaidEvent} が決める：
+     * 襲撃の最中か・消した灯と折れた柱の頭と置いた箱の場所（サーバーが止まっても元に戻すため）・回ごとの数・結果の歴史・
+     * いない間に渡す記念品）。
+     */
+    private CompoundTag raid = new CompoundTag();
 
     public static TownData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(TownData::load, TownData::new, NAME);
@@ -133,6 +139,16 @@ public final class TownData extends SavedData {
         return list;
     }
 
+    /** 街の襲撃の記録（書きかえたら {@link #setRaid}）。 */
+    public CompoundTag raid() {
+        return raid.copy();
+    }
+
+    public void setRaid(CompoundTag value) {
+        raid = value.copy();
+        setDirty();
+    }
+
     @Override
     public CompoundTag save(CompoundTag tag) {
         CompoundTag all = new CompoundTag();
@@ -156,6 +172,7 @@ public final class TownData extends SavedData {
             all.put(id, one);
         });
         tag.put("projects", all);
+        tag.put("raid", raid.copy());
         return tag;
     }
 
@@ -178,6 +195,7 @@ public final class TownData extends SavedData {
             }
             data.projects.put(id, p);
         }
+        data.raid = tag.getCompound("raid").copy();
         return data;
     }
 }

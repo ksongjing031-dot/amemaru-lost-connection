@@ -137,7 +137,7 @@ public record DialogueDef(ResourceLocation id, ResourceLocation npc, int priorit
     }
 
     /** 文字数（{player} は数えない）。 */
-    static int length(String text) {
+    public static int length(String text) {
         return text.replace("{player}", "").codePointCount(0, text.replace("{player}", "").length());
     }
 }

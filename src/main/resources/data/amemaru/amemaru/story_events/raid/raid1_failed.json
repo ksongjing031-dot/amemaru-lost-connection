@@ -1,0 +1,39 @@
+{
+  "_comment": "1回目の街の襲撃で結界が破られた（街と塔前広場にいる人の画面。敵を霧に戻したあと。襲撃の結果の画面は隠さない）。重い罰は与えない（大結晶の輝きが一晩だけ一段下がる）。物語の印 ch2/raid1_done・ch2/raid1_failed は襲撃の定義が立てる。台詞は【補完】",
+  "title": "白霧の夜　破られた結界",
+  "trigger": {
+    "type": "amemaru:raid_failed",
+    "raid": "amemaru:town_raid_1"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "結界の光が細くなり、霧は朝の光にほどけて消えた。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "大結晶の輝きは、ひと晩だけ弱まっている。けれど、街の灯は、まだ誰も消していない。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「……立っていた者がいた。それで十分だ。次は、守りきる」",
+      "ticks": 120,
+      "wait": false
+    }
+  ]
+}

@@ -209,6 +209,23 @@ public final class ModItems {
             new ForgeSpawnEggItem(ModEntities.MEMORY_EATER, 0xF6F4FA, 0xB89CE8, new Item.Properties()));
     public static final RegistryObject<Item> FORGOTTEN_QUEEN_SPAWN_EGG = ITEMS.register("forgotten_queen_spawn_egg", () ->
             new ForgeSpawnEggItem(ModEntities.FORGOTTEN_QUEEN, 0xEAF2FA, 0x7AE0B8, new Item.Properties()));
+    // 11月30日：街の襲撃（ロストの軍勢）
+    public static final RegistryObject<Item> LOST_SOLDIER_SPAWN_EGG = ITEMS.register("lost_soldier_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.LOST_SOLDIER, 0xE8ECF2, 0x6A7080, new Item.Properties()));
+    public static final RegistryObject<Item> LAMP_SNUFFER_SPAWN_EGG = ITEMS.register("lamp_snuffer_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.LAMP_SNUFFER, 0xF4F6FA, 0x4A4E5C, new Item.Properties()));
+    public static final RegistryObject<Item> PILLAR_GNAWER_SPAWN_EGG = ITEMS.register("pillar_gnawer_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.PILLAR_GNAWER, 0xD8DCE4, 0x5A5F6E, new Item.Properties()));
+    public static final RegistryObject<Item> MIST_ARCHER_SPAWN_EGG = ITEMS.register("mist_archer_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.MIST_ARCHER, 0xECEFF4, 0x8A96A8, new Item.Properties()));
+    public static final RegistryObject<Item> LOST_HERALD_SPAWN_EGG = ITEMS.register("lost_herald_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.LOST_HERALD, 0xF6F7FA, 0xA8B4C8, new Item.Properties()));
+    /** 補給の荷（街の襲撃。補給所で受け取り、前線の箱へ入れる。襲撃が終わると消える）。 */
+    public static final RegistryObject<Item> SUPPLY_PACK = ITEMS.register("supply_pack", () ->
+            new jp.amemaru.lostconnection.raid.SupplyPackItem(new Item.Properties().stacksTo(1)));
+    /** 襲撃の記章（街の襲撃の記念品。何回目・守りきったかを刻む）。 */
+    public static final RegistryObject<Item> RAID_BADGE = ITEMS.register("raid_badge", () ->
+            new jp.amemaru.lostconnection.raid.RaidBadgeItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     // 11月24日：5階の結び台
     public static final RegistryObject<Item> BINDING_DAIS = ITEMS.register("binding_dais", () ->
             new BlockItem(ModBlocks.BINDING_DAIS.get(), new Item.Properties().rarity(Rarity.RARE)));

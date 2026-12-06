@@ -355,6 +355,33 @@ public final class ModEntities {
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.ForgottenQueen>of(jp.amemaru.lostconnection.enemy.boss.ForgottenQueen::new, MobCategory.MONSTER)
                     .sized(1.2F, 3.4F).clientTrackingRange(20).updateInterval(2).build(AmemaruMod.id("forgotten_queen").toString()));
 
+    // ---------------------------------------------------------------- 11月30日：街の襲撃（ロストの軍勢）
+    /** 白抜けの兵（柱か大結晶へ歩き、叩く。近くの人を斬る）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.raid.LostSoldier>> LOST_SOLDIER =
+            ENTITIES.register("lost_soldier", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.raid.LostSoldier>of(jp.amemaru.lostconnection.enemy.raid.LostSoldier::new, MobCategory.MONSTER)
+                    .sized(0.7F, 2.0F).clientTrackingRange(10).build(AmemaruMod.id("lost_soldier").toString()));
+    /** 灯消し（飛んで、ともった結晶灯を消してまわる。人は襲わない）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.raid.LampSnuffer>> LAMP_SNUFFER =
+            ENTITIES.register("lamp_snuffer", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.raid.LampSnuffer>of(jp.amemaru.lostconnection.enemy.raid.LampSnuffer::new, MobCategory.MONSTER)
+                    .sized(0.6F, 0.9F).clientTrackingRange(10).build(AmemaruMod.id("lamp_snuffer").toString()));
+    /** 柱かじり（人を追わず、柱をかじる。大かじりは崩せる構え）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.raid.PillarGnawer>> PILLAR_GNAWER =
+            ENTITIES.register("pillar_gnawer", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.raid.PillarGnawer>of(jp.amemaru.lostconnection.enemy.raid.PillarGnawer::new, MobCategory.MONSTER)
+                    .sized(1.6F, 1.5F).clientTrackingRange(10).build(AmemaruMod.id("pillar_gnawer").toString()));
+    /** 霧の射手（北門の外などで待ち、近づく人を遠くから射る）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.raid.MistArcher>> MIST_ARCHER =
+            ENTITIES.register("mist_archer", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.raid.MistArcher>of(jp.amemaru.lostconnection.enemy.raid.MistArcher::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F).clientTrackingRange(10).build(AmemaruMod.id("mist_archer").toString()));
+    /** 白い角笛の旗手（最後の波の頭。角笛で軍勢を奮い立たせる。倒すと外の軍勢が散る）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.raid.LostHerald>> LOST_HERALD =
+            ENTITIES.register("lost_herald", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.raid.LostHerald>of(jp.amemaru.lostconnection.enemy.raid.LostHerald::new, MobCategory.MONSTER)
+                    .sized(0.8F, 2.4F).clientTrackingRange(14).build(AmemaruMod.id("lost_herald").toString()));
+
     /** 1階のボス、草原の主ヴェルドホーン（Phase 0-A 9章）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.Veldhorn>> VELDHORN = ENTITIES.register("veldhorn", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.Veldhorn>of(jp.amemaru.lostconnection.enemy.boss.Veldhorn::new,
@@ -453,5 +480,14 @@ public final class ModEntities {
         event.put(MEMORY_EATER.get(), AmemaruMob.createAttributes().add(
                 net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.4).build());
         event.put(FORGOTTEN_QUEEN.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
+        // 11月30日：街の襲撃
+        event.put(LOST_SOLDIER.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.3).build());
+        event.put(LAMP_SNUFFER.get(), CrystalBee.createBeeAttributes().build());
+        event.put(PILLAR_GNAWER.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 1.0).build());
+        event.put(MIST_ARCHER.get(), AmemaruMob.createAttributes().build());
+        event.put(LOST_HERALD.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.9).build());
     }
 }

@@ -1,0 +1,35 @@
+{
+  "_comment": "柱かじり（街の襲撃のロストの軍勢【提案】）。人は追わず、いちばん近い結界の柱へ歩いてかじり続ける（pillar_wear）。そばに立つ人を払う（swipe。まわり全部）。大かじり（big_bite_interval 秒ごと）は崩せる構え（溜め big_bite_windup 秒。最大HPの big_bite_break を削るか、よろめきで止まり、stagger_seconds 秒よろける。受けるダメージ ×stagger_taken）。止められないと柱を big_bite 削る。数値は【補完】。enemy/raid/PillarGnawer.java",
+  "name": "柱かじり",
+  "floor": 0,
+  "level": 37,
+  "lost": true,
+  "description": "白い石のような霧の体の、背の低い大きな獣。幅の広いあごで、結界の柱をかじる。――大きく口を開けたら、止めるときだ。",
+  "stats": {
+    "hp": 6000,
+    "attack": 220,
+    "defense": 45,
+    "move_speed": 0.17,
+    "follow_range": 48,
+    "aggro_range": 0
+  },
+  "exp": 160,
+  "skills": {
+    "swipe": {
+      "power": 1.1,
+      "windup": 1.0,
+      "cooldown": 6.0,
+      "range": 3.2
+    }
+  },
+  "behavior": {
+    "pillar_wear": 3.0,
+    "crystal_wear": 5.0,
+    "big_bite": 25.0,
+    "big_bite_interval": 14.0,
+    "big_bite_windup": 2.5,
+    "big_bite_break": 0.06,
+    "stagger_seconds": 4.0,
+    "stagger_taken": 1.5
+  }
+}

@@ -23,6 +23,8 @@ public class CrystalNeedleRenderer extends EntityRenderer<CrystalNeedle> {
     private static final ResourceLocation TEXTURE = AmemaruMod.id("textures/entity/crystal_needle.png");
     /** 11月28日：9階の書架霊の頁（{@code textures/entity/page_shard.png}、16×16）。 */
     private static final ResourceLocation PAGE = AmemaruMod.id("textures/entity/page_shard.png");
+    /** 11月30日：街の襲撃の霧の射手の矢（{@code textures/entity/mist_arrow.png}、16×16。白い霧の尾を引く矢）。 */
+    private static final ResourceLocation MIST = AmemaruMod.id("textures/entity/mist_arrow.png");
 
     public CrystalNeedleRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -43,7 +45,7 @@ public class CrystalNeedleRenderer extends EntityRenderer<CrystalNeedle> {
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) - 90.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot())));
-        VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucentEmissive(TEXTURE));
+        VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucentEmissive(getTextureLocation(entity)));
         for (int i = 0; i < 2; i++) {
             poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
             PoseStack.Pose pose = poseStack.last();
@@ -97,6 +99,6 @@ public class CrystalNeedleRenderer extends EntityRenderer<CrystalNeedle> {
 
     @Override
     public ResourceLocation getTextureLocation(CrystalNeedle entity) {
-        return entity.style() == CrystalNeedle.STYLE_PAGE ? PAGE : TEXTURE;
+        return entity.style() == CrystalNeedle.STYLE_PAGE ? PAGE : entity.style() == CrystalNeedle.STYLE_MIST ? MIST : TEXTURE;
     }
 }
