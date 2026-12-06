@@ -19,6 +19,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.util.FakePlayer;
@@ -27,6 +28,8 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -120,6 +123,175 @@ public final class MarketGameTests {
             clear(server, seller, buyer);
         }
         helper.succeed();
+    }
+
+    /**
+     * 12月5日のご要望「品物との交換」：苔鉄5個（相場200）を古代石20個（相場200）と交換で出品する。求める品に装備・同じ品・4種類・
+     * 相場の幅（50〜200%）の外は断る。買う人の持ち物に足りなければ断り、そろえば取って、品は受け取り箱へ。売り手は「受け取る」で
+     * 求めた品を持ち物に受け取る。手数料は出品のときの2%だけ。
+     */
+    @GameTest(template = EMPTY)
+    public static void marketBarterListBuyCollect(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerConfig.overrideForTest(ServerConfig.MARKET_OPEN_DAY, 1);
+        FakePlayer seller = fake(helper, "mkt_bseller");
+        FakePlayer buyer = fake(helper, "mkt_bbuyer");
+        try {
+            MarketData market = MarketData.get(server);
+            clear(server, seller, buyer);
+            PlayerData sd = data(helper, seller);
+            Wallet.set(seller, sd, 100, "gametest");
+            boolean free = MarketService.freeListingDay(server);
+            Item moss = item("moss_iron");
+            Item stone = item("ancient_stone");
+            seller.getInventory().items.set(0, new ItemStack(moss, 5));
+            long mossRef = MarketService.reference(server, new ItemStack(moss));
+            long stoneRef = MarketService.reference(server, new ItemStack(stone));
+            int stones = (int) Math.max(1, Math.round(mossRef * 5.0 / stoneRef));
+            check(helper, MarketService.listBarter(seller, EXCHANGE, 0, 5, "amemaru:moss_iron",
+                    List.of(new MarketData.Need(AmemaruMod.id("ancient_stone_sword"), 1))) == MarketService.Result.BARTER_ITEM,
+                    "装備を求める品にできました");
+            check(helper, MarketService.listBarter(seller, EXCHANGE, 0, 5, "amemaru:moss_iron",
+                    List.of(new MarketData.Need(AmemaruMod.id("moss_iron"), 5))) == MarketService.Result.BARTER_ITEM,
+                    "出す品と同じ品を求められました");
+            check(helper, MarketService.listBarter(seller, EXCHANGE, 0, 5, "amemaru:moss_iron",
+                    List.of(new MarketData.Need(AmemaruMod.id("ancient_stone"), 1), new MarketData.Need(AmemaruMod.id("antidote"), 1),
+                            new MarketData.Need(AmemaruMod.id("aurora_ice"), 1), new MarketData.Need(AmemaruMod.id("alarm_lens"), 1)))
+                    == MarketService.Result.BARTER_ITEM, "求める品を4種類にできました");
+            check(helper, MarketService.listBarter(seller, EXCHANGE, 0, 5, "amemaru:moss_iron",
+                    List.of(new MarketData.Need(AmemaruMod.id("ancient_stone"), stones * 3))) == MarketService.Result.BARTER_RANGE,
+                    "相場の200%を超える交換で出品できました");
+            check(helper, MarketService.listBarter(seller, EXCHANGE, 0, 5, "amemaru:moss_iron",
+                    List.of(new MarketData.Need(AmemaruMod.id("ancient_stone"), stones))) == MarketService.Result.OK,
+                    "苔鉄を古代石との交換で出品できません");
+            long fee = free ? 0 : Math.max(1, (long) Math.ceil(mossRef * 5 * 0.02));
+            check(helper, sd.getKnots() == 100 - fee && seller.getInventory().items.get(0).isEmpty(),
+                    "交換の出品の手数料（2%）か、持ち物から品が抜けていません：" + sd.getKnots());
+            MarketData.Listing listing = market.listingsOf(seller.getUUID()).get(0);
+            check(helper, listing.isBarter() && listing.unitPrice == 0 && listing.barter.get(0).count() == stones, "交換の出品になっていません");
+
+            check(helper, MarketService.buy(buyer, EXCHANGE, listing.id, 0, 0) == MarketService.Result.MISSING, "求める品がないのに買えました");
+            buyer.getInventory().items.set(3, new ItemStack(stone, Math.min(64, stones)));
+            if (stones > 64) {
+                buyer.getInventory().items.set(4, new ItemStack(stone, stones - 64));
+            }
+            buyer.getInventory().items.set(5, new ItemStack(stone, 2));
+            check(helper, MarketService.buy(buyer, EXCHANGE, listing.id, 0, 0) == MarketService.Result.OK, "求める品がそろっているのに買えません");
+            check(helper, MarketService.barterCount(buyer.getInventory(), stone) == 2, "求める品が、ちょうどの数だけ取られていません");
+            StorageData.Box box = StorageData.get(server).peek(buyer.getUUID());
+            check(helper, box != null && box.received().stream().anyMatch(st -> st.is(moss) && st.getCount() == 5), "交換した品が受け取り箱に届いていません");
+            check(helper, market.owed(seller.getUUID()).size() == 1 && market.owed(seller.getUUID()).get(0).count() == stones,
+                    "売り手の受け取る品になっていません");
+            check(helper, market.proceeds(seller.getUUID()) == 0, "交換なのにノットの売上が入りました");
+
+            check(helper, MarketService.collect(seller, EXCHANGE) == MarketService.Result.OK
+                    && MarketService.barterCount(seller.getInventory(), stone) == stones && market.owed(seller.getUUID()).isEmpty(),
+                    "交換の品を受け取れません");
+            check(helper, MarketService.collect(seller, EXCHANGE) == MarketService.Result.NOTHING, "交換の品を2回受け取れました");
+            check(helper, market.history(seller.getUUID()).get(0).kind() == MarketData.Kind.BARTER_COLLECTED
+                    && market.history(buyer.getUUID()).get(0).kind() == MarketData.Kind.BARTER_BOUGHT, "交換の履歴が残っていません");
+        } finally {
+            ServerConfig.overrideForTest(ServerConfig.MARKET_OPEN_DAY, null);
+            clear(server, seller, buyer);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 12月5日のご要望「フィルター機能を細かく（名前・ステータス・通貨・レアリティ・役職）」：古代石の剣（ナイト・攻撃）・古代石の杖
+     * （ウィザード・魔力）をノットで、苔鉄を交換で出品し、通貨・役職・ステータス・レアリティ・分類の木（武器の種類）で絞る。ほしい物は
+     * その品の出品だけ。
+     */
+    @GameTest(template = EMPTY)
+    public static void marketFiltersAndWishes(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerConfig.overrideForTest(ServerConfig.MARKET_OPEN_DAY, 1);
+        FakePlayer seller = fake(helper, "mkt_fseller");
+        FakePlayer viewer = fake(helper, "mkt_fviewer");
+        try {
+            MarketData market = MarketData.get(server);
+            clear(server, seller, viewer);
+            Wallet.set(seller, data(helper, seller), 1000, "gametest");
+            Item sword = item("ancient_stone_sword");
+            Item staff = item("ancient_stone_staff");
+            Item moss = item("moss_iron");
+            seller.getInventory().items.set(0, new ItemStack(sword));
+            seller.getInventory().items.set(1, new ItemStack(staff));
+            seller.getInventory().items.set(2, new ItemStack(moss, 5));
+            long swordRef = MarketService.reference(server, new ItemStack(sword));
+            long staffRef = MarketService.reference(server, new ItemStack(staff));
+            check(helper, MarketService.list(seller, EXCHANGE, 0, 1, swordRef, "amemaru:ancient_stone_sword") == MarketService.Result.OK
+                    && MarketService.list(seller, EXCHANGE, 1, 1, staffRef, "amemaru:ancient_stone_staff") == MarketService.Result.OK,
+                    "剣と杖を出品できません");
+            long mossValue = MarketService.reference(server, new ItemStack(moss)) * 5;
+            long stoneRef = MarketService.reference(server, new ItemStack(item("ancient_stone")));
+            check(helper, MarketService.listBarter(seller, EXCHANGE, 2, 5, "amemaru:moss_iron", List.of(new MarketData.Need(
+                    AmemaruMod.id("ancient_stone"), (int) Math.max(1, Math.round((double) mossValue / stoneRef))))) == MarketService.Result.OK,
+                    "苔鉄を交換で出品できません");
+            long swordId = -1;
+            long staffId = -1;
+            long mossId = -1;
+            for (MarketData.Listing l : market.listingsOf(seller.getUUID())) {
+                if (l.item.is(sword)) {
+                    swordId = l.id;
+                } else if (l.item.is(staff)) {
+                    staffId = l.id;
+                } else if (l.item.is(moss)) {
+                    mossId = l.id;
+                }
+            }
+            Set<ResourceLocation> ids = Set.of(AmemaruMod.id("ancient_stone_sword"), AmemaruMod.id("ancient_stone_staff"),
+                    AmemaruMod.id("moss_iron"));
+            MarketService.Filter all = MarketService.Filter.of(MarketService.Category.ALL);
+            check(helper, shows(server, viewer, all, ids, swordId, staffId, mossId), "絞らないのに、出品が出ません");
+            MarketService.Filter barter = new MarketService.Filter(MarketService.Category.ALL, -1, MarketService.Currency.BARTER, 0, 0, 0, null, null, 0, false);
+            check(helper, shows(server, viewer, barter, ids, mossId) && !shows(server, viewer, barter, ids, swordId), "通貨（交換）で絞れません");
+            MarketService.Filter knots = new MarketService.Filter(MarketService.Category.ALL, -1, MarketService.Currency.KNOTS, 0, 0, 0, null, null, 0, false);
+            check(helper, shows(server, viewer, knots, ids, swordId, staffId) && !shows(server, viewer, knots, ids, mossId), "通貨（ノット）で絞れません");
+            MarketService.Filter knight = new MarketService.Filter(MarketService.Category.ALL, -1, MarketService.Currency.ALL, 0, 0, 0,
+                    AmemaruMod.id("knight"), null, 0, false);
+            check(helper, shows(server, viewer, knight, ids, swordId) && !shows(server, viewer, knight, ids, staffId)
+                    && !shows(server, viewer, knight, ids, mossId), "役職（ナイト）で絞れません");
+            MarketService.Filter attack = new MarketService.Filter(MarketService.Category.ALL, -1, MarketService.Currency.ALL, 0, 0, 0, null,
+                    jp.amemaru.lostconnection.player.StatType.ATTACK, 1.0, false);
+            check(helper, shows(server, viewer, attack, ids, swordId) && !shows(server, viewer, attack, ids, staffId), "ステータス（攻撃）で絞れません");
+            MarketService.Filter legendary = new MarketService.Filter(MarketService.Category.ALL, -1, MarketService.Currency.ALL, 0, 0,
+                    1 << jp.amemaru.lostconnection.equipment.Rarity.LEGENDARY.ordinal(), null, null, 0, false);
+            MarketService.Filter common = new MarketService.Filter(MarketService.Category.ALL, -1, MarketService.Currency.ALL, 0, 0,
+                    1 << jp.amemaru.lostconnection.equipment.Rarity.COMMON.ordinal(), null, null, 0, false);
+            check(helper, shows(server, viewer, common, ids, swordId, staffId) && !shows(server, viewer, legendary, ids, swordId),
+                    "レアリティで絞れません");
+            MarketService.Filter swords = new MarketService.Filter(MarketService.Category.WEAPON,
+                    jp.amemaru.lostconnection.item.WeaponKind.SWORD.ordinal(), MarketService.Currency.ALL, 0, 0, 0, null, null, 0, false);
+            check(helper, shows(server, viewer, swords, ids, swordId) && !shows(server, viewer, swords, ids, staffId), "分類の木（片手剣）で絞れません");
+            jp.amemaru.lostconnection.network.s2c.MarketPageS2C page = MarketService.page(server, viewer.getUUID(), knots, MarketService.Sort.CHEAP, 0,
+                    ids, 0, 32);
+            int weaponNode = MarketService.TREE.indexOf(new MarketService.Node(MarketService.Category.WEAPON, -1, 0, "screen.amemaru.market.category.weapon"));
+            check(helper, weaponNode >= 0 && page.counts()[weaponNode] >= 2, "分類の木の件数（武器）が数えられていません");
+
+            check(helper, MarketService.wish(viewer, EXCHANGE, "amemaru:ancient_stone_sword") == MarketService.Result.OK
+                    && market.wishes(viewer.getUUID()).contains("amemaru:ancient_stone_sword"), "ほしい物に足せません");
+            MarketService.Filter wish = new MarketService.Filter(MarketService.Category.ALL, -1, MarketService.Currency.ALL, 0, 0, 0, null, null, 0, true);
+            check(helper, shows(server, viewer, wish, null, swordId) && !shows(server, viewer, wish, null, staffId), "ほしい物で絞れません");
+            MarketService.wish(viewer, EXCHANGE, "amemaru:ancient_stone_sword");
+            check(helper, market.wishes(viewer.getUUID()).isEmpty(), "ほしい物からはずせません");
+        } finally {
+            ServerConfig.overrideForTest(ServerConfig.MARKET_OPEN_DAY, null);
+            clear(server, seller, viewer);
+        }
+        helper.succeed();
+    }
+
+    /** 絞りこみの一覧（32行）に、その出品がみな出るか。 */
+    private static boolean shows(MinecraftServer server, ServerPlayer viewer, MarketService.Filter filter, @javax.annotation.Nullable Set<ResourceLocation> ids,
+                                 long... listingIds) {
+        jp.amemaru.lostconnection.network.s2c.MarketPageS2C page = MarketService.page(server, viewer.getUUID(), filter, MarketService.Sort.NEWEST, 0, ids, 0, 32);
+        for (long id : listingIds) {
+            if (page.rows().stream().noneMatch(r -> r.id() == id)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -257,6 +429,10 @@ public final class MarketGameTests {
                 market.remove(listing.id);
             }
             market.takeProceeds(id);
+            market.setOwed(id, List.of());
+            for (String wish : market.wishes(id)) {
+                market.toggleWish(id, wish);
+            }
             int num = market.stallOf(id);
             if (num > 0) {
                 market.setStall(num, null);

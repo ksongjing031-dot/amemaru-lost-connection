@@ -492,6 +492,22 @@ public final class ModNetwork {
                 .decoder(jp.amemaru.lostconnection.network.s2c.NexusS2C::decode)
                 .consumerMainThread(jp.amemaru.lostconnection.network.s2c.NexusS2C::handle)
                 .add();
+        // 12月5日：取引所の絞りこみ・品物との交換
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.MarketQueryC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.MarketQueryC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.MarketQueryC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.MarketQueryC2S::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.MarketBarterC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.MarketBarterC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.MarketBarterC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.MarketBarterC2S::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.MarketValueS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.MarketValueS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.MarketValueS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.MarketValueS2C::handle)
+                .add();
     }
 
     /** 1人のプレイヤーに送る。 */
