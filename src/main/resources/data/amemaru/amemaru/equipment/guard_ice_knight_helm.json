@@ -1,0 +1,23 @@
+{
+  "slot": "head",
+  "generation": 2,
+  "series": "近衛氷シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 8,
+    "hp": 35
+  },
+  "durability": 660,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:guard_ice",
+      "count": 1
+    }
+  ],
+  "description": "近衛の氷の兜。頭の上に銀の飾り立て、うしろに長い青い馬の毛の房。"
+}

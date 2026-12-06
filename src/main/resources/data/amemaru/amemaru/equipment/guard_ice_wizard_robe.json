@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "近衛氷シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 8,
+    "mp": 79,
+    "magic": 8
+  },
+  "durability": 460,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:lace_scrap",
+      "count": 2
+    }
+  ],
+  "description": "高い襟の、青い司書の上着。胸に白いレースのタイと銀のボタン。腰から、名前の消えた頁が下がる。"
+}

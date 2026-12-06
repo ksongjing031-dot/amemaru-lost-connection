@@ -1,0 +1,23 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "近衛氷シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 12,
+    "hp": 60
+  },
+  "durability": 710,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:guard_ice",
+      "count": 2
+    }
+  ],
+  "description": "近衛の氷の胴鎧に、雪の花の印の青い陣羽織。肩に銀の房の肩章。"
+}

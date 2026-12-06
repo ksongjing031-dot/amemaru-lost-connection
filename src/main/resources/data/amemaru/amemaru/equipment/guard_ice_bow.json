@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "近衛氷シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "attack": 35,
+    "crit": 5
+  },
+  "durability": 650,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:guard_ice",
+      "count": 1
+    },
+    {
+      "item": "amemaru:castle_ice",
+      "count": 1
+    }
+  ],
+  "description": "青い漆の弓。両の弭は、青い首輪をつけた猟犬の頭。握りに、名前の消えた銀の名札。"
+}

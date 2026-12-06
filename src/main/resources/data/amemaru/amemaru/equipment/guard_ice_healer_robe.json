@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "近衛氷シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 8,
+    "mp": 60,
+    "hp": 30,
+    "heal_power": 3
+  },
+  "durability": 460,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:lace_scrap",
+      "count": 2
+    }
+  ],
+  "description": "青い服に、レースのふちの白い前掛け。ふくらんだ袖と、胸の封蝋の留め具。"
+}

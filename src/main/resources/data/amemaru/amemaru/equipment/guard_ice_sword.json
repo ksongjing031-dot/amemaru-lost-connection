@@ -1,0 +1,26 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "近衛氷シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 38
+  },
+  "durability": 650,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:guard_ice",
+      "count": 1
+    },
+    {
+      "item": "amemaru:castle_ice",
+      "count": 1
+    }
+  ],
+  "description": "近衛の氷を細く研いだ剣。手を包む銀の籠の鍔と、王家の封蝋の柄頭。"
+}

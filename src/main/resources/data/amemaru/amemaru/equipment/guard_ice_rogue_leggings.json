@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 2,
+  "series": "近衛氷シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 5,
+    "hp": 31,
+    "speed": 1
+  },
+  "durability": 370,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:hound_collar",
+      "count": 1
+    }
+  ],
+  "description": "腿に銀の飾り結びのある、青い騎兵の脚衣。"
+}
