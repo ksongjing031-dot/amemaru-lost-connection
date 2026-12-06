@@ -1,0 +1,74 @@
+{
+  "_comment": "13階のボスの初撃破（倒したパーティの画面だけ。サーバー全体には知らせが出る）。記録を守りつづけた管理機の最期。物語フラグ ch3/archivist_down（サーバー全体）。台詞は【補完】",
+  "title": "記録管理機アーキビスト",
+  "trigger": {
+    "type": "amemaru:floor_first_kill",
+    "floor": 13
+  },
+  "scope": "party",
+  "once": true,
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "black",
+      "ticks": 30
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "black",
+      "to": "none",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:title",
+      "title": "崩壊した研究都市　踏破",
+      "subtitle": "第3章　灼熱の深層",
+      "ticks": 110
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "青いレンズの目が、ゆっくりと暗くなった。管理機は、書架の輪のまん中で動きを止めた。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "最後に、管理機の板に、一行だけ文字が流れた。「記録を、保存しますか」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……誰に向けた問いだったのだろう。都市の記録を、ずっとひとりで守ってきた管理機だった。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "大記録庫の北で、次の階への円が、青く光りはじめた。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "scope": "server",
+      "add": [
+        "amemaru:ch3/archivist_down"
+      ]
+    }
+  ]
+}

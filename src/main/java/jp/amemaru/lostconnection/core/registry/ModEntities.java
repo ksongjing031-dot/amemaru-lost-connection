@@ -423,6 +423,28 @@ public final class ModEntities {
             ENTITIES.register("coolant_flask", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.tower.forge.CoolantFlask>of(jp.amemaru.lostconnection.tower.forge.CoolantFlask::new, MobCategory.MISC)
                     .sized(0.25F, 0.25F).clientTrackingRange(6).updateInterval(5).noSave().build(AmemaruMod.id("coolant_flask").toString()));
+    // ---------------------------------------------------------------- 12月1日：13階「崩壊した研究都市」
+    /** 警備機兵ウォーデン（盾の正面は硬く、背中の核は弱い。拘束の警棒）。警備統括機・応援の機兵も同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.archive.Warden>> WARDEN = ENTITIES.register("warden", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.archive.Warden>of(jp.amemaru.lostconnection.enemy.archive.Warden::new, MobCategory.MONSTER)
+                    .sized(0.9F, 2.4F).clientTrackingRange(10).build(AmemaruMod.id("warden").toString()));
+    /** 失敗作（白くちらつく間は手ごたえがない。爪で薄れ）。融けあった失敗作も同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.archive.FailedChimera>> FAILED_CHIMERA = ENTITIES.register("failed_chimera", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.archive.FailedChimera>of(jp.amemaru.lostconnection.enemy.archive.FailedChimera::new, MobCategory.MONSTER)
+                    .sized(1.2F, 1.4F).clientTrackingRange(10).build(AmemaruMod.id("failed_chimera").toString()));
+    /** ログゴースト（浮かぶ。光の文字で静寂。最後の言葉をくり返す）。記録の写しを抱えたログゴーストも同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.archive.LogGhost>> LOG_GHOST = ENTITIES.register("log_ghost", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.archive.LogGhost>of(jp.amemaru.lostconnection.enemy.archive.LogGhost::new, MobCategory.MONSTER)
+                    .sized(0.7F, 1.9F).clientTrackingRange(10).build(AmemaruMod.id("log_ghost").toString()));
+    /** 浮遊観測球（浮かぶ。光の針。照らした人を、まわりの敵が狙う）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.archive.ObserverOrb>> OBSERVER_ORB = ENTITIES.register("observer_orb", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.archive.ObserverOrb>of(jp.amemaru.lostconnection.enemy.archive.ObserverOrb::new, MobCategory.MONSTER)
+                    .sized(0.8F, 0.8F).clientTrackingRange(10).build(AmemaruMod.id("observer_orb").toString()));
+    /** 13階のボス、記録管理機アーキビスト（とても大きい）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.Archivist>> ARCHIVIST =
+            ENTITIES.register("archivist", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.Archivist>of(jp.amemaru.lostconnection.enemy.boss.Archivist::new, MobCategory.MONSTER)
+                    .sized(3.0F, 4.2F).fireImmune().clientTrackingRange(20).updateInterval(2).build(AmemaruMod.id("archivist").toString()));
 
     // ---------------------------------------------------------------- 11月30日：街の襲撃（ロストの軍勢）
     /** 白抜けの兵（柱か大結晶へ歩き、叩く。近くの人を斬る）。 */
@@ -589,5 +611,13 @@ public final class ModEntities {
         event.put(FORGE_HOUND.get(), AmemaruMob.createAttributes().add(
                 net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.2).build());
         event.put(FORGEHEART.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
+        // 12月1日：13階
+        event.put(WARDEN.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.7).build());
+        event.put(FAILED_CHIMERA.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.3).build());
+        event.put(LOG_GHOST.get(), CrystalBee.createBeeAttributes().build());
+        event.put(OBSERVER_ORB.get(), CrystalBee.createBeeAttributes().build());
+        event.put(ARCHIVIST.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
     }
 }

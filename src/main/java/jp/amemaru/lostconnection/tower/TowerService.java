@@ -578,6 +578,11 @@ public final class TowerService {
                 && !jp.amemaru.lostconnection.tower.forge.ForgeService.allOpen(player.server, def)) {
             return false;
         }
+        // 12月1日（13階）：記録を再構成し、記録庫の大扉が開いたら（みんな。その日のうち）
+        if (features.requires(FloorFeatures.SEAL_ARCHIVE)
+                && !jp.amemaru.lostconnection.tower.archive.ArchiveService.allOpen(player.server, def)) {
+            return false;
+        }
         if (!features.requires(FloorFeatures.SEAL_PILLARS) || def.pillars().isEmpty()) {
             return true;
         }
@@ -872,6 +877,11 @@ public final class TowerService {
                 && !jp.amemaru.lostconnection.tower.forge.ForgeService.allOpen(player.server, def)) {
             int[] forged = jp.amemaru.lostconnection.tower.forge.ForgeService.count(player.server, def);
             return Component.translatable("message.amemaru.seal.forge", forged[0], forged[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_ARCHIVE)
+                && !jp.amemaru.lostconnection.tower.archive.ArchiveService.allOpen(player.server, def)) {
+            int[] rebuilt = jp.amemaru.lostconnection.tower.archive.ArchiveService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.archive", rebuilt[0], rebuilt[1]);
         }
         if (features.requires(FloorFeatures.SEAL_GUARDIANS)) {
             int done = guardiansDefeated(player, def);

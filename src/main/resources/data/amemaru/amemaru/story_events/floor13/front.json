@@ -1,0 +1,37 @@
+{
+  "_comment": "記録庫の前室（本人だけ。一人一度）。記録庫の大扉と三つの錠・休み処【補完】",
+  "title": "記録庫の前室",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 13,
+    "zone": "front"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/city_front_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "記録庫の大扉。扉の上に、三つの錠が並んでいる。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "三つの記録を再構成すれば、錠は光る。……扉の向こうから、低い駆動の音が聞こえる。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/city_front_seen"
+      ]
+    }
+  ]
+}

@@ -77,7 +77,8 @@ public final class GuildGameTests {
                 "古代記録の定義が読めません（" + RecordDefs.all().size() + "）：" + RecordDefs.loader().errors());
         // 11月25日：6階の「記憶を取り戻す」クエスト3つ（バルド・ジゼル・ペトラ）で33
         // 12月1日（12階）：「エミルの金槌」と「二人打ち」（ドラン）で36
-        check(helper, QuestDefs.loader().errors().isEmpty() && QuestDefs.all().size() == 36,
+        // 12月1日（13階）：「研究都市の記録」（エルネスト）で37
+        check(helper, QuestDefs.loader().errors().isEmpty() && QuestDefs.all().size() == 37,
                 "クエストの定義が読めません（" + QuestDefs.all().size() + "）：" + QuestDefs.loader().errors());
         check(helper, DialogueDefs.loader().errors().isEmpty(), "会話の定義に問題があります：" + DialogueDefs.loader().errors());
         for (String name : new String[]{"lilia", "gard", "doran", "serena", "ernesto", "noa"}) {

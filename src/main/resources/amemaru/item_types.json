@@ -2145,6 +2145,34 @@
     {
       "id": "wish_tag_forge",
       "rarity": "epic"
+    },
+    {
+      "id": "research_paper",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "warden_plate",
+      "rarity": "common"
+    },
+    {
+      "id": "chimera_hide",
+      "rarity": "common"
+    },
+    {
+      "id": "ghost_ink",
+      "rarity": "common"
+    },
+    {
+      "id": "lens_shard",
+      "rarity": "common"
+    },
+    {
+      "id": "signal_crystal",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "archive_core_shard",
+      "rarity": "rare"
     }
   ],
   "fruits": [

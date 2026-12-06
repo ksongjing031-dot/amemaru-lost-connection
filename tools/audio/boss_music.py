@@ -31,6 +31,9 @@
 - 11階 掘削機兵グランドボーラー「灼熱の掘削」：ハ短調（和声的短音階）・4拍子・144。金床の打撃（16分の機械の刻み）と、低く唸る掘削の
   ベース。はじめは金管の太い動機（掘れ・掘れ）を、金床がこだまのように追う。なかほどは溶岩が満ちるように、低いパッドと合唱が
   ゆっくり上がり、蒸気の噴き出す音。終わりは太鼓と金管と弦の刻みで、動機をはっきりと（11月30日）
+- 13階 記録管理機アーキビスト「記録を読む目」：嬰ヘ短調・4拍子・128。16分の分散和音（記録を一枚ずつ読む機械）と、時計の刻み
+  （拍子木と金属の針）。なかほどは全削除の秒読み：鐘が4小節ごとに3・2・1と数を落とし、合唱と走る弦がせり上がる。終わりは金管の
+  「索引の動機」を合唱が受け、分散和音が戻る（12月1日）
 """
 
 import json
@@ -62,6 +65,7 @@ TITLES = {
     "forgotten_queen": "忘却の玉座",
     "grand_borer": "灼熱の掘削",
     "forgeheart": "双つの炉",
+    "archivist": "記録を読む目",
 }
 
 
@@ -1208,6 +1212,118 @@ def forgeheart():
     return song, S.reverb_ir(2.4, 0.025, 6000.0, seed=47)
 
 
+def archivist():
+    """13階の記録管理機（12月1日）：大記録庫。16分の分散和音（記録を一枚ずつ読む機械）と、時計の刻み（拍子木と金属の針）。
+    嬰ヘ短調・4拍子・128。Bは全削除の秒読み：鐘が4小節ごとに3・2・1と数を落とし、合唱と走る弦がせり上がる。
+    終わりは金管の「索引の動機」を合唱が受け、分散和音が戻る"""
+    song = S.Song(128, 48, seed=131)
+    rng = song.rng
+    song.bus("kick", -15.5, 0.05)
+    song.bus("snare", -19.0, 0.22)
+    song.bus("hats", -27.5, 0.12)
+    song.bus("tick", -24.0, 0.2)          # 拍子木（時計の刻み）
+    song.bus("needle", -27.0, 0.25)       # 金属の針（裏拍）
+    song.bus("bass", -18.5, 0.03)
+    song.bus("pad", -25.0, 0.5)
+    song.bus("arp", -24.0, 0.3, echo_beats=0.75, echo_fb=0.3)   # 読みとりの分散和音
+    song.bus("bell", -21.0, 0.6)
+    song.bus("choir", -22.0, 0.6)
+    song.bus("strings", -22.0, 0.4)
+    song.bus("ost", -24.5, 0.3)
+    song.bus("brass", -19.5, 0.35)
+    song.bus("timp", -19.0, 0.4)
+    song.bus("riser", -27.0, 0.4)
+
+    names_a = ["F#m", "F#m", "D", "E", "F#m", "F#m", "Bm", "C#", "F#m", "A", "D", "C#", "Bm", "D", "C#", "C#"]
+    names_b = ["D", "D", "Bm", "Bm", "F#m", "F#m", "G", "C#", "D", "E", "F#m", "D", "Bm", "G", "C#", "C#"]
+    names = names_a + names_b + names_a
+    root = {"F#m": "F#1", "D": "D2", "E": "E2", "Bm": "B1", "C#": "C#2", "A": "A1", "G": "G1"}
+    voice = {"F#m": "F#3 C#4 F#4 A4", "D": "D3 A3 D4 F#4", "E": "E3 B3 E4 G#4", "Bm": "B2 F#3 B3 D4",
+             "C#": "C#3 G#3 C#4 E#4", "A": "A2 E3 A3 C#4", "G": "G2 D3 G3 B3"}
+    arp = {"F#m": "F#4 A4 C#5 F#5", "D": "F#4 A4 D5 F#5", "E": "G#4 B4 E5 G#5", "Bm": "F#4 B4 D5 F#5",
+           "C#": "G#4 C#5 E#5 G#5", "A": "E4 A4 C#5 E5", "G": "G4 B4 D5 G5"}
+    kick = [S.kick(rng, 1.1, 0.45, 46.0) for _ in range(3)]
+    snare = [S.snare(rng, 230.0, 0.28, 1.2) for _ in range(3)]
+    hats = [S.hat(rng) for _ in range(4)]
+    pick = lambda xs: (lambda: xs[int(rng.integers(len(xs)))])  # noqa: E731
+
+    for bar in range(48):
+        sec = bar // 16
+        name = names[bar]
+        chord = triad(voice[name])
+        count = sec == 1
+        # 太鼓（Bは秒読み：太鼓は軽く、拍子木が前に出る）
+        if not count:
+            song.pattern("kick", pick(kick), "x.....x...x....." if sec == 0 else "x.....x.x.x...x.", [bar])
+            song.pattern("snare", pick(snare), "....x.......x...", [bar])
+            song.pattern("hats", pick(hats), "x.x.x.x.x.x.x.x.", [bar], humanize=0.003, accent=2)
+        else:
+            song.pattern("kick", pick(kick), "x.......x.......", [bar])
+            if bar % 4 == 3:
+                song.pattern("snare", pick(snare), "........x.x.xxxx", [bar], gain=0.7)
+        # 時計の刻み：拍子木は表の拍、金属の針は裏拍（Bは、拍子木が拍ごとに強く鳴る）
+        for beat in range(4):
+            song.put("tick", song.beat(bar, beat), S.woodblock(rng, 1250.0 if beat == 0 else 980.0, 0.1),
+                     pan=-0.35, gain=(1.0 if count else 0.7) * (1.15 if beat == 0 else 1.0))
+            song.put("needle", song.beat(bar, beat + 0.5), S.metal_hit(rng, 2400.0, 0.18, 3.0), pan=0.4, gain=0.6)
+        # 読みとりの分散和音（16分。Bの秒読みの間は、半分の小節だけ）
+        notes = arp[name].split()
+        steps = 16 if not count else (16 if bar % 2 == 0 else 8)
+        for k in range(steps):
+            f = S.freq(notes[(k * 3 + bar) % 4] if k % 4 else notes[0])
+            song.put("arp", song.beat(bar, k * 0.25), S.arp_synth(f, song.dur(0.22), bright=3600.0),
+                     pan=-0.3 if k % 2 == 0 else 0.3, gain=0.75 if k % 4 else 0.95)
+        # 秒読みの鐘：4小節ごとに、3つ・2つ・1つと数を落とす（Bのはじめの12小節）。最後の4小節は鐘がそろって鳴る
+        if count and bar % 4 == 0 and bar < 28:
+            n = 3 - (bar - 16) // 4
+            for k in range(n):
+                song.put("bell", song.beat(bar, k * 1.0), S.bell(S.freq("C#5"), 2.4), gain=0.9)
+        if count and bar == 28:
+            for k in range(4):
+                song.put("bell", song.beat(bar, k * 1.0), S.bell(S.freq("F#4") * (1.0 if k % 2 == 0 else 1.5), 2.8), gain=1.0)
+        if bar % 8 == 7:
+            song.put("riser", song.beat(bar), S.riser(rng, song.dur(4), 6500.0))
+        # ベース（8分。Bは長くうねる）
+        r = S.freq(root[name])
+        if not count:
+            for step in range(8):
+                f = r * (2.0 if step in (3, 7) else 1.0)
+                song.put("bass", song.beat(bar, step * 0.5), S.bass(f, song.dur(0.42), kind="saw", bright=820.0, sub=0.7),
+                         gain=1.0 if step % 2 == 0 else 0.8)
+        else:
+            song.put("bass", song.beat(bar), S.bass(r, song.dur(3.9), kind="saw", bright=460.0, sub=0.9, r=0.5))
+        # 和音
+        song.put("pad", song.beat(bar), S.pad(chord, song.dur(4) * 0.98, bright=1200.0 + (600.0 if count else 0.0)))
+        if count and bar % 2 == 0:
+            song.put("choir", song.beat(bar), S.choir(chord[1:], song.dur(7.6), vowel="o", a=0.4, r=0.8), pan=-0.1,
+                     gain=0.55 + 0.03 * (bar - 16))
+        if count:
+            o = voice[name].split()[1:]
+            for k in range(8):
+                song.put("ost", song.beat(bar, k * 0.5), S.staccato_strings(S.freq(o[k % 3]) * 2, song.dur(0.3)),
+                         pan=-0.25 if k % 2 == 0 else 0.25, gain=0.55 + 0.02 * (bar - 16))
+        if sec == 2:
+            song.put("strings", song.beat(bar), S.strings(chord, song.dur(4) * 0.98, a=0.08, bright=3000.0), gain=0.8)
+        if sec == 2 and bar % 2 == 0:
+            song.put("timp", song.beat(bar), S.timpani(rng, r * 2, 1.6))
+        if bar in (46, 47):
+            for k in range(16):
+                song.put("timp", song.beat(bar, k * 0.25), S.timpani(rng, S.freq("C#2") * 2, 0.5), gain=0.25 + 0.03 * k)
+        if bar == 46:
+            song.put("riser", song.beat(bar), S.riser(rng, song.dur(8), 7000.0))
+
+    # 索引の動機（金管）：同じ音を三つ並べてから上へ（記録を一枚ずつめくる）。二つ目の句は下へ戻る
+    motif = ("F#4:.5 F#4:.5 F#4:.5 A4:.5 C#5:2 | B4:1 A4:1 G#4:2 | F#4:.5 F#4:.5 F#4:.5 A4:.5 D5:2 | C#5:3 r:1 |"
+             " D5:1 C#5:1 B4:1 A4:1 | G#4:1 A4:1 B4:2 | A4:1 B4:1 C#5:1 E#4:1 | F#4:3 r:1 |"
+             " A5:1.5 G#5:.5 F#5:1 C#5:1 | D5:1.5 C#5:.5 B4:2 | C#5:1 D5:1 E5:1 F#5:1 | E#5:4 |"
+             " F#5:1 E5:1 D5:1 C#5:1 | B4:1 C#5:1 D5:1 B4:1 | G#4:1 B4:1 D5:1 E#5:1 | F#5:4")
+    horn = lambda f, on: S.brass([f, f * 1.5], on, bright=2100.0, a=0.04)  # noqa: E731
+    play(song, "brass", 0, motif, horn, pan=-0.15, gain=0.72, octave=-1)
+    play(song, "choir", 16, motif, lambda f, on: S.choir([f], on, vowel="a", a=0.2, r=0.6), pan=0.05, gain=1.05, octave=-1)
+    play(song, "brass", 32, motif, lambda f, on: S.brass([f, f * 2], on, bright=2700.0), pan=-0.1, gain=0.88, octave=-1)
+    return song, S.reverb_ir(2.6, 0.03, 6500.0, seed=53)
+
+
 SONGS = {
     "veldhorn": veldhorn,
     "old_ward": old_ward,
@@ -1221,6 +1337,7 @@ SONGS = {
     "forgotten_queen": forgotten_queen,
     "grand_borer": grand_borer,
     "forgeheart": forgeheart,
+    "archivist": archivist,
 }
 
 

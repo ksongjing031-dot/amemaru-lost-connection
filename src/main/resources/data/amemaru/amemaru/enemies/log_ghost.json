@@ -1,0 +1,50 @@
+{
+  "_comment": "ログゴースト（13階の雑魚。Phase 0-A 9章の13階「ログゴースト（最後の言葉を繰り返す研究者の残響）」。enemy/archive/LogGhost.java）。宙に浮き、光の文字を撃つ（needle。1階の結晶蜂と同じ動き。当たると silence_chance の確率でロスト状態「静寂」silence_seconds 秒）。まわり speak_range に人がいると、ときどき最後の言葉をくり返す（言葉 message.amemaru.log_ghost.line0〜5）。数値は【補完】",
+  "name": "ログゴースト",
+  "floor": 13,
+  "level": 52,
+  "description": "白衣の研究者の残響。足はなく、胸の前に抱えた光の板に、文字が流れつづけている。近くに人がいると、最後の言葉を、何度でもくり返す。",
+  "stats": {
+    "hp": 2600,
+    "attack": 320,
+    "defense": 18,
+    "move_speed": 0.28,
+    "follow_range": 24,
+    "aggro_range": 14
+  },
+  "exp": 94,
+  "skills": {
+    "needle": {
+      "power": 0.95,
+      "windup": 0.8,
+      "cooldown": 2.6,
+      "range": 12.0,
+      "speed": 0.9
+    }
+  },
+  "behavior": {
+    "keep_distance": 6,
+    "hover_height": 1.2,
+    "silence_chance": 0.3,
+    "silence_seconds": 5.0,
+    "speak_range": 12.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/log_ghost",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_violet",
+        "chance": 0.3
+      },
+      {
+        "item": "amemaru:archive_core_shard",
+        "chance": 0.8
+      }
+    ]
+  },
+  "lost": true
+}

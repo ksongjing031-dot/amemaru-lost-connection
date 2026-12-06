@@ -101,6 +101,11 @@ public record SyncStoryS2C(int opening, boolean openingPending, Map<Integer, Int
                     bits |= jp.amemaru.lostconnection.tower.forge.ForgeService.forgedBits(player.server, def) << total;
                     total += features.forge().required().size();
                 }
+                if (features.requires(jp.amemaru.lostconnection.tower.FloorFeatures.SEAL_ARCHIVE) && features.archive() != null) {
+                    // 12月1日（13階）：再構成した記録（みんなで同じ。その日のうち）
+                    bits |= jp.amemaru.lostconnection.tower.archive.ArchiveService.rebuiltBits(player.server, def) << total;
+                    total += features.archive().records().size();
+                }
                 if (features.requires(jp.amemaru.lostconnection.tower.FloorFeatures.SEAL_PASSPHRASE)) {
                     // 11月25日（7階）：合言葉がそろった印（人ごと）
                     if (data.getStory().has(jp.amemaru.lostconnection.tower.iceforest.PassphraseService.flag(def.number()))) {
