@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "灼鋼シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 44,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 11,
+    "hp": 58,
+    "crit": 2
+  },
+  "durability": 460,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:lava_scale",
+      "count": 2
+    }
+  ],
+  "description": "溶岩トカゲの鱗を重ねた胴着。背の矢筒に、赤橙の羽根の矢。"
+}

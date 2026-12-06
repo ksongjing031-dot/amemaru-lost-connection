@@ -407,6 +407,46 @@
     {
       "id": "never_forget_bell",
       "kind": "bell_staff"
+    },
+    {
+      "id": "scorch_steel_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "scorch_steel_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "scorch_steel_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "scorch_steel_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "scorch_steel_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "scorch_steel_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "scorch_steel_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
+    },
+    {
+      "id": "drill_fist",
+      "kind": "fist",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -445,6 +485,9 @@
     },
     {
       "id": "aurora_ice_shield"
+    },
+    {
+      "id": "scorch_steel_shield"
     }
   ],
   "armor": [
@@ -1049,6 +1092,60 @@
         "chest": "aurora_ice_monk_gi",
         "legs": "aurora_ice_monk_hakama",
         "feet": "aurora_ice_monk_sandals"
+      }
+    },
+    {
+      "series": "scorch_steel_knight",
+      "pieces": {
+        "head": "scorch_steel_knight_helm",
+        "chest": "scorch_steel_knight_cuirass",
+        "legs": "scorch_steel_knight_greaves",
+        "feet": "scorch_steel_knight_sabatons"
+      }
+    },
+    {
+      "series": "scorch_steel_wizard",
+      "pieces": {
+        "head": "scorch_steel_wizard_hat",
+        "chest": "scorch_steel_wizard_robe",
+        "legs": "scorch_steel_wizard_legwear",
+        "feet": "scorch_steel_wizard_shoes"
+      }
+    },
+    {
+      "series": "scorch_steel_healer",
+      "pieces": {
+        "head": "scorch_steel_healer_hood",
+        "chest": "scorch_steel_healer_robe",
+        "legs": "scorch_steel_healer_legwear",
+        "feet": "scorch_steel_healer_shoes"
+      }
+    },
+    {
+      "series": "scorch_steel_archer",
+      "pieces": {
+        "head": "scorch_steel_archer_cap",
+        "chest": "scorch_steel_archer_jerkin",
+        "legs": "scorch_steel_archer_leggings",
+        "feet": "scorch_steel_archer_boots"
+      }
+    },
+    {
+      "series": "scorch_steel_rogue",
+      "pieces": {
+        "head": "scorch_steel_rogue_mask",
+        "chest": "scorch_steel_rogue_garb",
+        "legs": "scorch_steel_rogue_leggings",
+        "feet": "scorch_steel_rogue_tabi"
+      }
+    },
+    {
+      "series": "scorch_steel_monk",
+      "pieces": {
+        "head": "scorch_steel_monk_headband",
+        "chest": "scorch_steel_monk_gi",
+        "legs": "scorch_steel_monk_hakama",
+        "feet": "scorch_steel_monk_sandals"
       }
     }
   ],

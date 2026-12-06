@@ -80,7 +80,7 @@ def all_ids(prefix):
 def build(spec):
     """spec（dict）：
     prefix・series（「祈り石シリーズ」）・level・generation・factor・base（もとのシリーズの頭の名前：ryumon か frost_silver）・
-    durability（倍率）・names（後ろの名前 → 名前）・descriptions（後ろの名前 → 説明）・
+    weapon_model（なくてよい。"geckolib" なら武器を GeckoLib で描く。11階から）・durability（倍率）・names（後ろの名前 → 名前）・descriptions（後ろの名前 → 説明）・
     recipe(suffix, job, slot) → (材料, 熟練度, 経験)・repair(suffix, job, slot) → 材料
     """
     prefix = spec["prefix"]
@@ -114,12 +114,19 @@ def build(spec):
         lang["item.amemaru." + item] = spec["names"][suffix]
         return stats
 
+    # 11月30日：11階からの武器は、職業ごとに一段豪華な形（GeckoLib で描く。回る・浮かぶ部品がある）。spec の weapon_model
+    model = spec.get("weapon_model")
     for suffix, kind, job in WEAPON_SLOTS:
         item = prefix + "_" + suffix
         one(item, suffix, "weapon", job, "weapon")
         tags.setdefault(job, []).append("amemaru:" + item)
+        entry = OrderedDict([("id", item), ("kind", kind)])
+        if model:
+            entry["model"] = model
         if item not in weapon_known:
-            manifest["weapons"].append({"id": item, "kind": kind})
+            manifest["weapons"].append(entry)
+        else:
+            manifest["weapons"] = [entry if w["id"] == item else w for w in manifest["weapons"]]
     item = prefix + "_shield"
     one(item, "shield", "offhand", "knight", "armor")
     if item not in shield_known:

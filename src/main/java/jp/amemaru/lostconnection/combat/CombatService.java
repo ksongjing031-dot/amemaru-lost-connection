@@ -124,6 +124,10 @@ public final class CombatService {
         // 結晶の加護（その階のボスへの与ダメージ。Phase 5）
         power *= TargetVitals.takenMultiplier(target, owner, ctx.currentMagic);
         double defense = TargetVitals.defense(target) * (1.0 - Math.max(0.0, Math.min(100.0, ctx.currentPierce)) / 100.0);
+        // 12月1日：装備の「防御を一部無視」（11階のボスのレア「掘削の拳」）
+        if (owner instanceof ServerPlayer player) {
+            defense *= 1.0 - GearEffects.armorPierce(player, true);
+        }
         DamageCalculator.Result result = DamageCalculator.compute(power, critChance, critDamage, defense,
                 ServerConfig.DAMAGE_VARIANCE.get(), ctx.random());
         DamageSource source = ModDamageTypes.skill(ctx.level, direct != null ? direct : owner, owner);
@@ -170,7 +174,8 @@ public final class CombatService {
         power *= offense.multiplier();
         power *= TargetVitals.takenMultiplier(target, attacker);
         DamageCalculator.Result result = DamageCalculator.compute(power, data.getStats().get(StatType.CRIT) + offense.critBonus(),
-                data.getStats().get(StatType.CRIT_DAMAGE) + offense.critDamageBonus(), TargetVitals.defense(target),
+                data.getStats().get(StatType.CRIT_DAMAGE) + offense.critDamageBonus(),
+                TargetVitals.defense(target) * (1.0 - GearEffects.armorPierce(attacker, false)),
                 ServerConfig.DAMAGE_VARIANCE.get(), attacker.getRandom());
         DamageSource source = ModDamageTypes.skill(attacker.level(), direct != null ? direct : attacker, attacker);
         double dealt = applyDamage(target, result.amount(), result.crit(), source);
@@ -420,7 +425,8 @@ public final class CombatService {
         power *= offense.multiplier();
         power *= TargetVitals.takenMultiplier(target, attacker);
         DamageCalculator.Result result = DamageCalculator.compute(power, data.getStats().get(StatType.CRIT) + offense.critBonus(),
-                data.getStats().get(StatType.CRIT_DAMAGE) + offense.critDamageBonus(), TargetVitals.defense(target),
+                data.getStats().get(StatType.CRIT_DAMAGE) + offense.critDamageBonus(),
+                TargetVitals.defense(target) * (1.0 - GearEffects.armorPierce(attacker, false)),
                 ServerConfig.DAMAGE_VARIANCE.get(), attacker.getRandom());
         double dealt = resolveOnTarget(event, target, result.amount());
         data.markCombat(now);

@@ -1,0 +1,31 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 6,
+  "mastery_exp": 36,
+  "ingredients": [
+    {
+      "item": "amemaru:ember_wing",
+      "count": 5
+    },
+    {
+      "item": "amemaru:scorch_ore",
+      "count": 1
+    },
+    {
+      "item": "amemaru:faded_lamp",
+      "count": 1
+    },
+    {
+      "item": "amemaru:magma_core",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:scorch_steel_wizard_robe"
+  }
+}

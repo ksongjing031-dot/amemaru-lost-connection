@@ -1,0 +1,27 @@
+{
+  "slot": "offhand",
+  "generation": 3,
+  "series": "灼鋼シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 44,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 16,
+    "hp": 58
+  },
+  "durability": 830,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:scorch_ore",
+      "count": 2
+    },
+    {
+      "item": "amemaru:drill_tip",
+      "count": 1
+    }
+  ],
+  "description": "黒曜石の板を真鍮の帯で留めた、灼鋼の盾。まん中に溶岩の核。"
+}

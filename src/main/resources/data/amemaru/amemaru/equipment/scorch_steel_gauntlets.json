@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "灼鋼シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 44,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "attack": 42,
+    "hp": 70
+  },
+  "durability": 720,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:scorch_ore",
+      "count": 1
+    },
+    {
+      "item": "amemaru:drill_tip",
+      "count": 1
+    }
+  ],
+  "description": "黒曜石の拳の板をはめた、灼鋼の籠手。手首のまわりを、赤橙に光る数珠がめぐる。"
+}
