@@ -608,12 +608,13 @@ def greenhouse(f):
     tablet(f, "green_tablet", 600, 612, "温室の札")
     i = chest(f, x0 + 10, G + 1, z1 - 10, "north")
     f.chest_loot[i] = CHEST_LOOT
-    # 花びらの寝床（追跡のできごとの巣。北東のすみ）
+    # 花びらの寝床（追跡のできごとの巣。北東のすみ）。12月7日：巣の上に立てるよう、まん中は桃色の羊毛を一段積んで、花びらはその上
     nx, nz = gx1 - 6, gz0 + 6
     for dx in range(-2, 3):
         for dz in range(-2, 3):
             f.put(nx + dx, G, nz + dz, block("pink_wool"))
-    f.put(nx, G + 1, nz, block("pink_petals", facing="north", flower_amount=4))
+    f.put(nx, G + 1, nz, block("pink_wool"))
+    f.put(nx, G + 2, nz, block("pink_petals", facing="north", flower_amount=4))
     f.reserved[nx, nz] = True
     f.route["green_den"] = (nx, G + 2, nz)
     # 温室のつぼみの門（北）
@@ -994,7 +995,7 @@ def route_json(f):
         "chases": [{
             "id": "petal_bearer", "name": "記憶の花びらを運ぶ蝶", "enemy": "amemaru:memory_moth",
             "variant": "amemaru:petal_bearer",
-            "spots": [[600, G + 3, 650], [660, G + 3, 670], [720, G + 3, 620]],
+            "spots": [[600, G + 1, 650], [660, G + 1, 670], [720, G + 1, 620]],
             "den": list(f.route["green_den"]), "activation": 40, "notice": 12, "respawn_seconds": 240, "exp": 340,
             "items": [{"item": "amemaru:moth_scale", "count": 3}, {"item": "amemaru:memory_dew", "count": 1}],
             "escaped": "%sは、温室の奥の花びらの寝床へ、ひらひらと逃げこんでいった……",
