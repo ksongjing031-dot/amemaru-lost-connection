@@ -66,6 +66,7 @@ TITLES = {
     "grand_borer": "灼熱の掘削",
     "forgeheart": "双つの炉",
     "archivist": "記録を読む目",
+    "chorus": "ひとつの声",
 }
 
 
@@ -1324,6 +1325,99 @@ def archivist():
     return song, S.reverb_ir(2.6, 0.03, 6500.0, seed=53)
 
 
+def chorus():
+    """14階の同期体の集合（12月1日）：同期実験場。たくさんの声がひとつの旋律を同時に歌う合唱と、心臓の鼓動のような太鼓（どん・どん）、
+    同期の脈を打つ分散和音、遠い警報の鐘。ホ短調・4拍子・116。Bは分裂：声が二つに分かれて、半小節ずれて追いかけあう（輪唱）。
+    Cは全員同期の儀：声がひとつに戻り、警報の鐘と金管がせり上がる。終わりは、ひとつの声が細くほどけていく"""
+    song = S.Song(116, 48, seed=141)
+    rng = song.rng
+    song.bus("kick", -14.5, 0.06)
+    song.bus("snare", -20.0, 0.25)
+    song.bus("hats", -28.0, 0.12)
+    song.bus("bass", -18.5, 0.03)
+    song.bus("pad", -24.5, 0.55)
+    song.bus("arp", -25.0, 0.35, echo_beats=0.75, echo_fb=0.35)   # 同期の脈
+    song.bus("choir", -20.5, 0.65)
+    song.bus("choir2", -22.5, 0.65)                                # 分かれた声（輪唱）
+    song.bus("bell", -22.0, 0.6)
+    song.bus("strings", -22.5, 0.45)
+    song.bus("brass", -20.0, 0.35)
+    song.bus("timp", -19.0, 0.4)
+    song.bus("riser", -27.0, 0.4)
+
+    names_a = ["Em", "Em", "C", "D", "Em", "Em", "Am", "B", "Em", "G", "C", "B", "Am", "C", "B", "B"]
+    names_b = ["C", "C", "Am", "Am", "Em", "Em", "F", "B", "C", "D", "Em", "C", "Am", "F", "B", "B"]
+    names = names_a + names_b + names_a
+    root = {"Em": "E1", "C": "C2", "D": "D2", "Am": "A1", "B": "B1", "G": "G1", "F": "F1"}
+    voice = {"Em": "E3 B3 E4 G4", "C": "C3 G3 C4 E4", "D": "D3 A3 D4 F#4", "Am": "A2 E3 A3 C4", "B": "B2 F#3 B3 D#4",
+             "G": "G2 D3 G3 B3", "F": "F2 C3 F3 A3"}
+    arp = {"Em": "E4 G4 B4 E5", "C": "E4 G4 C5 E5", "D": "F#4 A4 D5 F#5", "Am": "E4 A4 C5 E5", "B": "F#4 B4 D#5 F#5",
+           "G": "G4 B4 D5 G5", "F": "F4 A4 C5 F5"}
+    kick = [S.kick(rng, 1.15, 0.5, 44.0) for _ in range(3)]
+    snare = [S.snare(rng, 210.0, 0.3, 1.1) for _ in range(3)]
+    hats = [S.hat(rng) for _ in range(4)]
+    pick = lambda xs: (lambda: xs[int(rng.integers(len(xs)))])  # noqa: E731
+
+    for bar in range(48):
+        sec = bar // 16
+        name = names[bar]
+        chord = triad(voice[name])
+        split = sec == 1
+        # 心臓の鼓動（どん・どん）。Cは、鼓動が速くなる
+        heart = "x..x............" if sec == 0 else "x..x....x..x...." if split else "x..x..x.x..x..x."
+        song.pattern("kick", pick(kick), heart, [bar])
+        if sec != 0 or bar % 2 == 1:
+            song.pattern("snare", pick(snare), "....x.......x..." if sec != 2 else "....x.......x.x.", [bar], gain=0.8)
+        if sec != 0:
+            song.pattern("hats", pick(hats), "x.x.x.x.x.x.x.x.", [bar], humanize=0.003, accent=2)
+        # 同期の脈（8分の分散和音。Bは左右に分かれて、ずれる）
+        notes = arp[name].split()
+        for k in range(8):
+            f = S.freq(notes[(k + bar) % 4])
+            pan = (-0.45 if k % 2 == 0 else 0.45) if split else (-0.15 if k % 2 == 0 else 0.15)
+            song.put("arp", song.beat(bar, k * 0.5 + (0.25 if split and k % 2 else 0.0)), S.arp_synth(f, song.dur(0.4), bright=3000.0),
+                     pan=pan, gain=0.8 if k % 4 else 1.0)
+        # ベース
+        r = S.freq(root[name])
+        for step in range(4):
+            song.put("bass", song.beat(bar, step), S.bass(r * (2.0 if step == 3 else 1.0), song.dur(0.9), kind="saw", bright=620.0, sub=0.8),
+                     gain=1.0 if step == 0 else 0.8)
+        # 和音と、たくさんの声の「う」（Aはそろって、Bは二つに分かれて左右から）
+        song.put("pad", song.beat(bar), S.pad(chord, song.dur(4) * 0.98, bright=1300.0 + (500.0 if sec == 2 else 0.0)))
+        if bar % 2 == 0:
+            if split:
+                song.put("choir", song.beat(bar), S.choir(chord[1:], song.dur(7.6), vowel="u", a=0.5, r=0.8), pan=-0.4, gain=0.6)
+                song.put("choir2", song.beat(bar, 2.0), S.choir(chord[:3], song.dur(7.0), vowel="u", a=0.5, r=0.8), pan=0.4, gain=0.55)
+            else:
+                song.put("choir", song.beat(bar), S.choir(chord[1:], song.dur(7.6), vowel="u", a=0.5, r=0.8), pan=0.0,
+                         gain=0.55 if sec == 0 else 0.75)
+        # 遠い警報の鐘（Cは2小節ごと。高い音と、その半音上がぶつかる）
+        if sec == 2 and bar % 2 == 0:
+            song.put("bell", song.beat(bar), S.bell(S.freq("B5"), 2.2), gain=0.7, pan=-0.3)
+            song.put("bell", song.beat(bar, 0.5), S.bell(S.freq("C6"), 2.0), gain=0.6, pan=0.3)
+        if sec == 2:
+            song.put("strings", song.beat(bar), S.strings(chord, song.dur(4) * 0.98, a=0.1, bright=3200.0), gain=0.8)
+            if bar % 2 == 0:
+                song.put("timp", song.beat(bar), S.timpani(rng, r * 2, 1.6))
+        if bar % 8 == 7:
+            song.put("riser", song.beat(bar), S.riser(rng, song.dur(4), 6000.0))
+        if bar in (46, 47):
+            for k in range(16):
+                song.put("timp", song.beat(bar, k * 0.25), S.timpani(rng, S.freq("B1") * 2, 0.5), gain=0.25 + 0.03 * k)
+
+    # ひとつの声の旋律（同じ音で始まり、上へ伸びて、ため息のように下りる）。Bは半小節おくれて、もうひとつの声が追う（輪唱）
+    motif = ("E4:1 E4:1 G4:1 B4:1 | A4:1.5 G4:.5 F#4:2 | E4:1 G4:1 B4:1 E5:1 | D#5:3 r:1 |"
+             " C5:1 B4:1 A4:1 G4:1 | F#4:1 G4:1 A4:2 | B4:1 A4:1 G4:1 F#4:1 | E4:3 r:1 |"
+             " G4:1 B4:1 E5:1.5 D5:.5 | C5:1.5 B4:.5 A4:2 | B4:1 C5:1 D#5:1 F#5:1 | E5:4 |"
+             " D5:1 C5:1 B4:1 A4:1 | G4:1 A4:1 B4:1 G4:1 | F#4:1 A4:1 C5:1 D#5:1 | E5:4")
+    play(song, "choir", 0, motif, lambda f, on: S.choir([f, f * 2], on, vowel="a", a=0.15, r=0.5), pan=0.0, gain=0.95, octave=-1)
+    play(song, "choir", 16, motif, lambda f, on: S.choir([f], on, vowel="a", a=0.15, r=0.5), pan=-0.35, gain=0.95, octave=-1)
+    play(song, "choir2", 16.5, motif, lambda f, on: S.choir([f], on, vowel="o", a=0.15, r=0.5), pan=0.35, gain=0.9, octave=-1)
+    play(song, "choir", 32, motif, lambda f, on: S.choir([f, f * 2], on, vowel="a", a=0.12, r=0.5), pan=0.0, gain=1.05, octave=-1)
+    play(song, "brass", 32, motif, lambda f, on: S.brass([f, f * 1.5], on, bright=2400.0), pan=-0.1, gain=0.7, octave=-1)
+    return song, S.reverb_ir(3.0, 0.03, 6000.0, seed=59)
+
+
 SONGS = {
     "veldhorn": veldhorn,
     "old_ward": old_ward,
@@ -1338,6 +1432,7 @@ SONGS = {
     "grand_borer": grand_borer,
     "forgeheart": forgeheart,
     "archivist": archivist,
+    "chorus": chorus,
 }
 
 

@@ -84,7 +84,9 @@ public final class BossFx {
             // 12月1日：12階の炉心の巨人（溶けた鉄の金）
             Map.entry("forgeheart", 0xFFC24A),
             // 12月1日：13階の記録管理機（レンズの青）
-            Map.entry("archivist", 0x7EC8FF));
+            Map.entry("archivist", 0x7EC8FF),
+            // 12月1日：14階の同期体の集合（同期の青と、残響の白）
+            Map.entry("chorus", 0x9AD8FF));
 
     // 今の戦い
     private static int bossEntity = -1;

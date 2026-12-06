@@ -73,12 +73,12 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                             List<Hearth> hearths, List<MemoryStatue> memoryStatues, List<LightMaze> lightMazes,
                             @Nullable Passphrase passphrase, List<BellGroup> bells, @Nullable Lake lake, @Nullable Lineage lineage,
                             FloorRoute route, @Nullable MemoryLamps memoryLamps, @Nullable Heat heat, @Nullable Tracks tracks,
-                            @Nullable Forge forge, @Nullable Archive archive) {
+                            @Nullable Forge forge, @Nullable Archive archive, @Nullable Bulkhead bulkhead) {
     /** 奈落のない階の {@link #abyssY}。 */
     public static final int NO_ABYSS = Integer.MIN_VALUE;
     public static final FloorFeatures NONE = new FloorFeatures(null, List.of(), List.of(), null, "pillars", List.of(), List.of(),
             List.of(), List.of(), List.of(), List.of(), java.util.Map.<String, List<BlockPos>>of(), NO_ABYSS, List.of(), List.of(),
-            List.of(), null, List.of(), null, null, FloorRoute.NONE, null, null, null, null, null);
+            List.of(), null, List.of(), null, null, FloorRoute.NONE, null, null, null, null, null, null);
     /** 11月25日（6階）：記憶の氷像がすべて溶けた（みんなで同じ。その日のうち）。 */
     public static final String SEAL_STATUES = "statues";
     /** 11月25日（7階）：光の迷路をすべて解いた（みんなで同じ。その日のうち）。 */
@@ -115,6 +115,44 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
     public static final String SEAL_FORGE = "forge";
     /** 12月1日（13階）：記録の再構成で、門（gates）がすべて開いた（みんなで同じ。その日のうち）。 */
     public static final String SEAL_ARCHIVE = "archive";
+    /** 12月1日（14階）：4つの封印盤をほぼ同時に解き、第一隔壁が開いた（みんなで同じ。その日のうち）。 */
+    public static final String SEAL_BULKHEAD = "bulkhead";
+
+    /**
+     * 14階「封印された実験区画」の4つの封印（12月1日。Phase 0-A 9章の14階「4か所の封印を、制限時間内にほぼ同時に解除する」）【補完】。
+     * 封印盤 {@code consoles}（ブロックの所）を右クリックすると「構え」になり、{@code hold} 秒（階にいる人の数で決まる。
+     * {@code hold[人数-1]}、多いときは最後の数）のあいだ構えたまま。すべての封印盤が同時に構えになると、封印が解け、隔壁
+     * {@code gate} が開く（みんなで同じ。その日のうち）。錠 {@code locks}（封印盤と同じ並び）は、構えで橙・解けると緑に光る。
+     * 構えのまま時間が切れた封印盤があると警報が鳴る：構えはすべて戻り、{@code lockSeconds} 秒は構えられず、構えていた封印盤のそばに
+     * {@code alarmEnemy}（個体 {@code alarmVariant}）が {@code alarmCount} 体ずつ駆けつける。{@code vents}：ロストの発生地点（中にいると {@code ventSeconds} 秒ごとに、
+     * ロスト状態「乱れ」{@code ventTicks} tick）。働きは {@code tower.lab.BulkheadService}。
+     */
+    public record Bulkhead(String name, List<BulkheadConsole> consoles, int[] hold, int lockSeconds,
+                           @Nullable net.minecraft.resources.ResourceLocation alarmEnemy,
+                           @Nullable net.minecraft.resources.ResourceLocation alarmVariant, int alarmCount, Door gate, List<BlockPos> locks,
+                           List<AABB> vents, int ventSeconds, int ventTicks) {
+        @Nullable
+        public BulkheadConsole console(String id) {
+            for (BulkheadConsole c : consoles) {
+                if (c.id().equals(id)) {
+                    return c;
+                }
+            }
+            return null;
+        }
+
+        /** 階にいる人の数で決まる、構えの秒。 */
+        public int holdSeconds(int players) {
+            if (hold.length == 0) {
+                return 15;
+            }
+            return hold[Math.max(0, Math.min(hold.length - 1, players - 1))];
+        }
+    }
+
+    /** 封印盤（{@code where}：どの棟か。知らせに出す）。 */
+    public record BulkheadConsole(String id, String name, BlockPos pos, String where) {
+    }
 
     /**
      * 13階「崩壊した研究都市」の記録の再構成（12月1日。Phase 0-A 9章の13階「都市中に散った記録の欠片を、パーティで手分けして集める」）
@@ -774,8 +812,8 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                     && !token.equals(SEAL_FLOODGATES) && !token.equals(SEAL_MURALS) && !token.equals(SEAL_STATUES)
                     && !token.equals(SEAL_LIGHTS) && !token.equals(SEAL_PASSPHRASE) && !token.equals(SEAL_BELLS)
                     && !token.equals(SEAL_LINEAGE) && !token.equals(SEAL_LAMPS) && !token.equals(SEAL_TRACKS) && !token.equals(SEAL_FORGE)
-                    && !token.equals(SEAL_ARCHIVE)) {
-                throw new DefinitionException("「seal_requires」は pillars・lost_woods・guardians・floodgates・murals・statues・lights・passphrase・bells・lineage・lamps・tracks・forge・archive を"
+                    && !token.equals(SEAL_ARCHIVE) && !token.equals(SEAL_BULKHEAD)) {
+                throw new DefinitionException("「seal_requires」は pillars・lost_woods・guardians・floodgates・murals・statues・lights・passphrase・bells・lineage・lamps・tracks・forge・archive・bulkhead を"
                         + " + でつないだものにしてください（今は "
                         + seal + "）");
             }
@@ -1021,10 +1059,67 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
         if (requires(seal, SEAL_ARCHIVE) && (archive == null || archive.gates().isEmpty())) {
             throw new DefinitionException("「seal_requires」が archive なのに、「archive」に門（gates）がありません");
         }
+        Bulkhead bulkhead = bulkhead(Json.optionalObject(json, "bulkhead"));
+        if (requires(seal, SEAL_BULKHEAD) && (bulkhead == null || bulkhead.consoles().isEmpty())) {
+            throw new DefinitionException("「seal_requires」が bulkhead なのに、「bulkhead」に封印盤（consoles）がありません");
+        }
         return new FloorFeatures(env, List.copyOf(woods), List.copyOf(waypoints), travel, seal, List.copyOf(zones), List.copyOf(gates),
                 List.copyOf(sections), List.copyOf(murals), List.copyOf(songs), List.copyOf(relics), java.util.Map.copyOf(marks), abyss,
                 List.copyOf(hearths), List.copyOf(statues), List.copyOf(mazes), passphrase, List.copyOf(bellGroups), lake, lineage,
-                FloorRoute.parse(json), lamps, heat, tracks, forge, archive);
+                FloorRoute.parse(json), lamps, heat, tracks, forge, archive, bulkhead);
+    }
+
+    /** 14階の4つの封印を読む（なければ null）。 */
+    @Nullable
+    private static Bulkhead bulkhead(@Nullable JsonObject b) {
+        if (b == null) {
+            return null;
+        }
+        List<BulkheadConsole> consoles = new ArrayList<>();
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (JsonElement element : Json.array(b, "consoles")) {
+            JsonObject o = Json.asObject(element, "bulkhead.consoles");
+            String id = Json.string(o, "id");
+            if (!ids.add(id)) {
+                throw new DefinitionException("「bulkhead.consoles」の id「" + id + "」が重なっています");
+            }
+            consoles.add(new BulkheadConsole(id, Json.optionalString(o, "name", id),
+                    FloorDef.blockPos(Json.array(o, "pos"), "bulkhead.consoles.pos"), Json.optionalString(o, "where", "")));
+        }
+        if (consoles.isEmpty() || consoles.size() > 8) {
+            throw new DefinitionException("「bulkhead.consoles」は1〜8にしてください（今は " + consoles.size() + "）");
+        }
+        JsonArray holdArray = Json.optionalArray(b, "hold");
+        int[] hold = new int[holdArray.size()];
+        for (int i = 0; i < hold.length; i++) {
+            hold[i] = holdArray.get(i).getAsInt();
+            if (hold[i] < 1) {
+                throw new DefinitionException("「bulkhead.hold」は1以上の秒にしてください");
+            }
+        }
+        List<BlockPos> locks = new ArrayList<>();
+        for (JsonElement e : Json.optionalArray(b, "locks")) {
+            locks.add(FloorDef.blockPos(e.getAsJsonArray(), "bulkhead.locks"));
+        }
+        if (!locks.isEmpty() && locks.size() != consoles.size()) {
+            throw new DefinitionException("「bulkhead.locks」は封印盤と同じ数にしてください（封印盤 " + consoles.size() + "・錠 " + locks.size() + "）");
+        }
+        List<AABB> vents = new ArrayList<>();
+        for (JsonElement e : Json.optionalArray(b, "vents")) {
+            JsonArray box = e.getAsJsonArray();
+            if (box.size() != 6) {
+                throw new DefinitionException("「bulkhead.vents」は [x0, y0, z0, x1, y1, z1] の6つの数にしてください");
+            }
+            vents.add(new AABB(box.get(0).getAsInt(), box.get(1).getAsInt(), box.get(2).getAsInt(), box.get(3).getAsInt() + 1,
+                    box.get(4).getAsInt() + 1, box.get(5).getAsInt() + 1));
+        }
+        JsonObject alarm = Json.optionalObject(b, "alarm");
+        net.minecraft.resources.ResourceLocation alarmEnemy = alarm == null ? null : Json.id(alarm, "enemy");
+        net.minecraft.resources.ResourceLocation alarmVariant = alarm == null ? null : Json.optionalId(alarm, "variant");
+        int alarmCount = alarm == null ? 0 : Json.optionalInt(alarm, "count", 1, 0, 8);
+        return new Bulkhead(Json.optionalString(b, "name", ""), List.copyOf(consoles), hold, Json.optionalInt(b, "lock_seconds", 10, 0, 600),
+                alarmEnemy, alarmVariant, alarmCount, door(Json.object(b, "gate"), "bulkhead.gate"), List.copyOf(locks), List.copyOf(vents),
+                Json.optionalInt(b, "vent_seconds", 12, 1, 600), Json.optionalInt(b, "vent_ticks", 160, 1, 6000));
     }
 
     /** 13階の記録の再構成を読む（なければ null）。 */

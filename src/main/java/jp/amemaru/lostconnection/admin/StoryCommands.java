@@ -337,6 +337,22 @@ public final class StoryCommands {
                                         .then(Commands.argument("record", StringArgumentType.word())
                                                 .executes(ctx -> gatherArchive(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"),
                                                         StringArgumentType.getString(ctx, "record")))))))
+                // 12月1日（14階）：4つの封印を解いたことにする・朝に戻す・ひとつの封印盤を構えたことにする（確かめ用）
+                .then(Commands.literal("seals")
+                        .then(Commands.argument("floor", IntegerArgumentType.integer(1, 99)).suggests(FLOORS)
+                                .then(Commands.literal("solve")
+                                        .executes(ctx -> solveSeals(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"))))
+                                .then(Commands.literal("reset")
+                                        .executes(ctx -> {
+                                            jp.amemaru.lostconnection.tower.lab.BulkheadService.onDayChanged(ctx.getSource().getServer());
+                                            AdminCommands.log(ctx.getSource(), "floor seals reset");
+                                            ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.floor.seals_reset"), true);
+                                            return 1;
+                                        }))
+                                .then(Commands.literal("arm")
+                                        .then(Commands.argument("console", StringArgumentType.word())
+                                                .executes(ctx -> armSeal(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"),
+                                                        StringArgumentType.getString(ctx, "console")))))))
                 // 11月30日（11階）：熱を決める（確かめ用）
                 .then(Commands.literal("heat")
                         .then(Commands.argument("targets", EntityArgument.players())
@@ -454,6 +470,32 @@ public final class StoryCommands {
         int[] count = jp.amemaru.lostconnection.tower.archive.ArchiveService.count(source.getServer(), def);
         AdminCommands.log(source, "floor archive " + floor + " solve");
         source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.archive_solved", floor, count[0], count[1]), true);
+        return 1;
+    }
+
+    /** 14階の4つの封印を、解いたことにする（第一隔壁が開く）。 */
+    private static int solveSeals(CommandSourceStack source, int floor) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        if (def == null || def.features().bulkhead() == null) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_seals", floor));
+            return 0;
+        }
+        jp.amemaru.lostconnection.tower.lab.BulkheadService.solve(source.getServer(), def);
+        AdminCommands.log(source, "floor seals " + floor + " solve");
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.seals_solved", floor), true);
+        return 1;
+    }
+
+    /** 14階のひとつの封印盤を、構えたことにする（4つ目なら封印が解ける）。 */
+    private static int armSeal(CommandSourceStack source, int floor, String console) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        if (def == null || def.features().bulkhead() == null
+                || !jp.amemaru.lostconnection.tower.lab.BulkheadService.armAdmin(source.getServer(), def, console)) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_console", console));
+            return 0;
+        }
+        AdminCommands.log(source, "floor seals " + floor + " arm " + console);
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.console_armed", console), true);
         return 1;
     }
 

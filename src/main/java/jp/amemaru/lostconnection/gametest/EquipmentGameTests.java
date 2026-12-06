@@ -191,7 +191,9 @@ public final class EquipmentGameTests {
         // 12月1日（13階）：雑魚4種（警備機兵ウォーデン・失敗作・ログゴースト・浮遊観測球）と名のある魔物2体（警備統括機・融けあった
         // 失敗作）、ボス「記録管理機アーキビスト」と、統括機の集める応援の機兵・できごとの「記録の写しを抱えたログゴースト」
         // （どちらも図鑑には載せない）で124
-        check(helper, EnemyDefs.all().size() == 124, "敵の定義が124ではありません：" + EnemyDefs.all().keySet());
+        // 12月1日（14階）：雑魚4種（隔離兵器・同期体ユニゾン・警報ドローン・欠落の塊）と名のある魔物2体（同期体の二重唱・欠落の母塊）、
+        // ボス「同期体の集合コーラス」と、応援の隔離兵器・レンズを抱えた警報ドローン・コーラスの分かれた体（どれも図鑑には載せない）で134
+        check(helper, EnemyDefs.all().size() == 134, "敵の定義が134ではありません：" + EnemyDefs.all().keySet());
         EnemyDef alpha = EnemyDefs.get(AmemaruMod.id("tsunomofu_alpha"));
         check(helper, alpha != null && AmemaruMod.id("tsunomofu").equals(alpha.entity()) && alpha.behavior().getOrDefault("scale", 1.0) > 1.0,
                 "群れの長が、ツノモフの見た目を借りる大きな個体になっていません");

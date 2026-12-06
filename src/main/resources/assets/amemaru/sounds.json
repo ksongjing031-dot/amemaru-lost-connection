@@ -1633,5 +1633,13 @@
         "stream": true
       }
     ]
+  },
+  "music.boss.chorus": {
+    "sounds": [
+      {
+        "name": "amemaru:music/boss_chorus",
+        "stream": true
+      }
+    ]
   }
 }

@@ -1,0 +1,98 @@
+{
+  "_comment": "14日目（day_min 14）に、14階の「同期実験・最終日の記録」を読んだ人（ch3/severance_truth）がエルネストと話す。大断絶の原因が全域同期の実験だったことが分かり、青ざめる（0-A 8章のエルネスト「13〜14日目 大断絶の真相に青ざめる」。0-A 11章の表「大断絶の原因（全域同期実験）△13日目→○14日目」）。NULLは悲鳴を受け止めたことだけ（0-A 3章の年表の14階の行）。NULLの過去（優しかった頃・実験への反対）と目的は言わない。「わしの四十年は……」は15日目。クエスト lab_record の報告。物語フラグ ch3/ernesto_truth。台詞は【補完】",
+  "npc": "amemaru:ernesto",
+  "priority": 47,
+  "conditions": {
+    "opening": 2,
+    "day_min": 14,
+    "flags_all": [
+      "amemaru:ch3/severance_truth"
+    ],
+    "flags_none": [
+      "amemaru:story/ernesto_severance_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "worried",
+      "text": "{player}か。……昨日から、ろくに眠れておらんのじゃ。あの計画書の日付が、頭から離れんでのう",
+      "choices": [
+        {
+          "text": "14階で、実験の最終日の記録を見つけた",
+          "actions": [
+            {
+              "type": "amemaru:decipher_records"
+            }
+          ],
+          "next": "s2"
+        }
+      ]
+    },
+    "s2": {
+      "expression": "worried",
+      "text": "最終日の……。見せてくれ。……古い暦の日付じゃ。これは——",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "worried",
+      "text": "大断絶の年と、同じ日付じゃ。……仮説などでは、なかった",
+      "next": "s4"
+    },
+    "s4": {
+      "expression": "worried",
+      "text": "「回路が、悲鳴で満ちた」。全員の心をひとつにつないだ瞬間、全員が、全員の痛みを、同時に感じたのじゃ",
+      "next": "s5"
+    },
+    "s5": {
+      "expression": "worried",
+      "text": "それで、回路が焼き切れた。記憶は届かなくなり、魔力はめぐらなくなり、文明は崩れた。……それが、大断絶じゃ",
+      "choices": [
+        {
+          "text": "NULLの記録もあった",
+          "next": "s6"
+        },
+        {
+          "text": "みんな、つながりたかっただけなのに",
+          "next": "a1"
+        }
+      ]
+    },
+    "a1": {
+      "expression": "worried",
+      "text": "……そうじゃ。誤解も孤独もない世界を、本気で夢見ておった。善意の計画ほど、止めにくいものはない",
+      "next": "s6"
+    },
+    "s6": {
+      "expression": "worried",
+      "text": "「つながりは、痛みを増幅する」。……NULLは、その悲鳴を、すべて受け止めたのじゃな。ひとりで",
+      "next": "s7"
+    },
+    "s7": {
+      "expression": "worried",
+      "text": "わしは、古代の者たちの夢に、ずっと胸を躍らせてきた。じゃが、その夢の行き着いた先が、これか……",
+      "next": "s8"
+    },
+    "s8": {
+      "expression": "worried",
+      "text": "……すまん、{player}。年寄りの顔色など、気にせんでくれ。わしは、まだ読む。読まねばならん",
+      "next": "s9"
+    },
+    "s9": {
+      "text": "この記録は、資料室で大事に預かる。次の階の記録も、持ってきてくれんか。……頼んだぞ"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:report_quest",
+      "quest": "amemaru:lab_record"
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/ernesto_severance_seen",
+        "amemaru:ch3/ernesto_truth"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "_comment": "レンズを抱えた警報ドローン（14階の追跡のできごと【提案】）。警報ドローンの見た目を借りる。だれも襲わない（attack 0・aggro_range 0・技なし）。人が気づく距離に入るか傷つくと、動力棟の北西の充電台（巣）へ飛んで逃げる。巣に着く前に倒すと、ごほうび。数値は【補完】",
+  "name": "レンズを抱えた警報ドローン",
+  "model": "amemaru:alarm_drone",
+  "floor": 14,
+  "level": 56,
+  "description": "割れていない警報灯のレンズを抱えた警報ドローン。人の気配を感じると、充電台へ逃げていく。",
+  "stats": {
+    "hp": 2600,
+    "attack": 0,
+    "defense": 18,
+    "move_speed": 0.36,
+    "follow_range": 18,
+    "aggro_range": 0
+  },
+  "exp": 60,
+  "skills": {},
+  "behavior": {
+    "keep_distance": 4,
+    "hover_height": 2.0,
+    "scale": 1.1
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/alarm_drone",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 3.0
+      }
+    ]
+  },
+  "bestiary": false
+}

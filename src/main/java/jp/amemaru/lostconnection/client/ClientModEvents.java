@@ -126,6 +126,8 @@ public final class ClientModEvents {
         event.registerAboveAll("forge_beat", ClientForge.HUD);
         // 12月1日（13階）：記録の再構成（記録ごとの欠片の数）
         event.registerAboveAll("archive_records", ClientArchive.HUD);
+        // 12月1日（14階）：4つの封印（封印盤ごとの構えの残り）
+        event.registerAboveAll("lab_seals", ClientLab.HUD);
     }
 
     @SubscribeEvent
@@ -236,6 +238,13 @@ public final class ClientModEvents {
         event.registerEntityRenderer(ModEntities.LOG_GHOST.get(), context -> new AmemaruMobRenderer<>(context, "log_ghost", 0.3F, true));
         event.registerEntityRenderer(ModEntities.OBSERVER_ORB.get(), context -> new AmemaruMobRenderer<>(context, "observer_orb", 0.3F, true));
         event.registerEntityRenderer(ModEntities.ARCHIVIST.get(), context -> new AmemaruMobRenderer<>(context, "archivist", 2.2F, true));
+        // 12月1日：14階「封印された実験区画」の敵とボス（分かれた体は、ボスと同じ形）
+        event.registerEntityRenderer(ModEntities.ISOLATOR.get(), context -> new AmemaruMobRenderer<>(context, "isolator", 0.7F));
+        event.registerEntityRenderer(ModEntities.UNISON.get(), context -> new AmemaruMobRenderer<>(context, "unison", 0.4F, true));
+        event.registerEntityRenderer(ModEntities.ALARM_DRONE.get(), context -> new AmemaruMobRenderer<>(context, "alarm_drone", 0.4F, true));
+        event.registerEntityRenderer(ModEntities.LACUNA_MASS.get(), context -> new AmemaruMobRenderer<>(context, "lacuna_mass", 0.6F, true));
+        event.registerEntityRenderer(ModEntities.CHORUS.get(), context -> new AmemaruMobRenderer<>(context, "chorus", 2.2F, true));
+        event.registerEntityRenderer(ModEntities.CHORUS_PART.get(), context -> new AmemaruMobRenderer<>(context, "chorus", 1.6F, true));
         event.registerEntityRenderer(ModEntities.YODOMI_SLIME.get(), context -> new AmemaruMobRenderer<>(context, "yodomi_slime", 0.6F));
         event.registerEntityRenderer(ModEntities.SOUJIKIHEI.get(), context -> new AmemaruMobRenderer<>(context, "soujikihei", 0.7F));
         event.registerEntityRenderer(ModEntities.KIBA_NAMAZU.get(), context -> new AmemaruMobRenderer<>(context, "kiba_namazu", 0.6F));

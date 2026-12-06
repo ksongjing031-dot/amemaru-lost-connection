@@ -59,11 +59,23 @@ public final class PartyHud {
         int y = Y;
         bottom = 0;
         if (state.inParty()) {
+            java.util.List<PartyStateS2C.Member> rows = new java.util.ArrayList<>();
             for (PartyStateS2C.Member member : state.members()) {
-                if (member.id().equals(self)) {
-                    continue;
+                if (!member.id().equals(self)) {
+                    rows.add(member);
                 }
+            }
+            // 12月1日（14階）：ロスト状態「乱れ」の間は、並びが入れ替わり（1.5秒ごと）、ノイズが走る（Phase 0-A 13章の表。並びで
+            // 仲間を覚えていると、誰のHPが減っているのか分からなくなる。名前を読んで確かめる）
+            boolean disorder = LostClientEvents.disordered();
+            if (disorder && rows.size() > 1 && minecraft.level != null) {
+                java.util.Collections.shuffle(rows, new java.util.Random(minecraft.level.getGameTime() / 30L * 31L + 7L));
+            }
+            for (PartyStateS2C.Member member : rows) {
                 drawMember(graphics, font, member, y);
+                if (disorder) {
+                    noise(graphics, y);
+                }
                 y += ROW;
             }
         }
@@ -80,6 +92,20 @@ public final class PartyHud {
             y += 15;
         }
         bottom = y > Y ? y : 0;
+    }
+
+    private static final java.util.Random NOISE = new java.util.Random();
+
+    /** 「乱れ」のノイズ：欄を横切る、ちらつく白い線（絵のたびに変わる）。 */
+    private static void noise(GuiGraphics graphics, int y) {
+        int lines = 2 + NOISE.nextInt(3);
+        for (int i = 0; i < lines; i++) {
+            int ly = y - 2 + NOISE.nextInt(ROW - 3);
+            int x0 = X - 2 + NOISE.nextInt(WIDTH / 2);
+            int w = 12 + NOISE.nextInt(WIDTH - 12);
+            int alpha = 0x60 + NOISE.nextInt(0x80);
+            graphics.fill(x0, ly, Math.min(X - 2 + WIDTH, x0 + w), ly + 1, alpha << 24 | 0xE8EEF5);
+        }
     }
 
     /** パーティの枠（と誘い）の下の端（出していなければ0。戦い方の手がかりを、その下に出すため。11月24日）。 */

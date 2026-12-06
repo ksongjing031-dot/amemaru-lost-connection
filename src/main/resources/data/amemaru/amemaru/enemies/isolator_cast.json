@@ -1,0 +1,42 @@
+{
+  "_comment": "警報で駆けつけた隔離兵器（図鑑には出さない。警報ドローンの警報・4つの封印の警報で出る。AlarmDrone.CAST）。落とし物はない。数値は【補完】",
+  "name": "応援の隔離兵器",
+  "model": "amemaru:isolator",
+  "floor": 14,
+  "level": 57,
+  "description": "警報を聞いて駆けつけた隔離兵器。塗りが新しく、壁の発生器はまだ温まっていない。",
+  "stats": {
+    "hp": 3600,
+    "attack": 340,
+    "defense": 40,
+    "move_speed": 0.22,
+    "follow_range": 24,
+    "aggro_range": 16
+  },
+  "exp": 40,
+  "skills": {
+    "swipe": {
+      "power": 1.0,
+      "windup": 0.9,
+      "cooldown": 2.8,
+      "range": 2.8,
+      "angle": 110
+    },
+    "wall": {
+      "power": 0.0,
+      "windup": 1.8,
+      "cooldown": 18.0,
+      "range": 14.0
+    }
+  },
+  "behavior": {
+    "wall_range": 12.0,
+    "wall_apart": 12.0,
+    "wall_length": 7.0,
+    "wall_height": 4.0,
+    "wall_seconds": 6.0,
+    "ally_range": 5.0,
+    "isolated_taken": 1.15
+  },
+  "bestiary": false
+}
