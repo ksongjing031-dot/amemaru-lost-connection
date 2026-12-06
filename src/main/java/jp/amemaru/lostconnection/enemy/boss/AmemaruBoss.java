@@ -105,10 +105,42 @@ public abstract class AmemaruBoss extends AmemaruMob {
                 && helper.level() == bound.level() && helper.distanceTo(bound) <= range;
     }
 
-    /** ボスは大きく、レイドのボスはさらに大きく（11月30日。{@link #BOSS_SCALE}・{@link #RAID_SCALE}）。 */
+    /** 部屋の広さの目安：1階のボスの部屋（戦いの場）の半径（12月6日）。 */
+    public static final double ROOM_RADIUS_BASE = 30.0;
+    /** 部屋が1階より広がった割合のうち、体の大きさに入れる分（12月6日。半分）。 */
+    public static final double ROOM_GROWTH = 0.5;
+    /** 部屋に合わせて大きくするときの上限（倍。12月6日）。 */
+    public static final double ROOM_RATIO_MAX = 1.6;
+
+    /**
+     * ボスは大きく、レイドのボスはさらに大きく（11月30日。{@link #BOSS_SCALE}・{@link #RAID_SCALE}）。部屋のボスは、部屋の広さに
+     * 合わせてさらに大きくする（12月6日。{@link #roomScale}）。部屋のないボス（自動テストで出したものなど）は今までどおり。
+     */
     @Override
     protected double defaultScale(EnemyDef def) {
-        return def.raid() ? RAID_SCALE : BOSS_SCALE;
+        double base = def.raid() ? RAID_SCALE : BOSS_SCALE;
+        return room == null ? base : roomScale(base, room.def().arenaRadius());
+    }
+
+    /**
+     * 12月6日のご要望「階層を進むごとにボス部屋も大きくなっているので、ボスの大きさも上げる」【補完】：部屋のボスの大きさ。部屋
+     * （その階の戦いの場）の半径が1階（{@value #ROOM_RADIUS_BASE}）より広がった割合の半分だけ大きくする（半径57の部屋なら
+     * 1.45倍で、1.5倍のボスは約2.2倍）。部屋が1階より狭くても小さくはしない。{@link #ROOM_RATIO_MAX} 倍まで（見た目と当たりは、
+     * 敵ぜんぶで {@link AmemaruMob#MAX_SCALE} 倍まで）。広がった割合をそのまま使わないのは、部屋の柱や段で動けない所が増えるから
+     * （11階の大空洞は、ボスの体が入る所が 2.2倍で約6割、2.85倍では約4.5割。8階の湖主は、氷の下に収まる高さまで）。
+     */
+    public static double roomScale(double base, double arenaRadius) {
+        double grown = Math.max(0.0, arenaRadius / ROOM_RADIUS_BASE - 1.0) * ROOM_GROWTH;
+        return Math.min(AmemaruMob.MAX_SCALE, base * Math.min(ROOM_RATIO_MAX, 1.0 + grown));
+    }
+
+    /**
+     * 12月6日【補完】：ボスは、壁や柱にかかっても息が詰まる傷を受けない（部屋に合わせて大きくした体が、突進や押し合いで壁や
+     * 天井にかかったとき。このModの敵は、バニラの傷を最大の体力の割合で独自のHPから引くので、かかったままだと数秒で倒れてしまう）。
+     */
+    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        return source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL) || super.isInvulnerableTo(source);
     }
 
     @Override

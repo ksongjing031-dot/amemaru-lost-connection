@@ -289,6 +289,60 @@ public final class VeldhornGameTests {
         }).thenSucceed();
     }
 
+    /**
+     * 12月6日のご要望「階層を進むごとにボス部屋も大きくなっているので、ボスの大きさも上げる」：部屋のボスは、部屋（戦いの場）の
+     * 半径が1階より広がった割合の半分だけ大きくなる（{@code AmemaruBoss#roomScale}）。1〜4階（部屋は半径30まで）は今までどおり
+     * 1.5倍、11〜14階（半径57）は約2.2倍。レイドのボスは、となりの階のボスより大きい。部屋のないボスは今までどおり。
+     * 部屋に入れたボスは、見た目も当たりもその大きさになる。ボスは壁にかかっても息が詰まらない。
+     */
+    @GameTest(template = EMPTY)
+    public static void bossesGrowWithRooms(GameTestHelper helper) {
+        double base = jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.BOSS_SCALE;
+        double raid = jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.RAID_SCALE;
+        double[] scale = new double[17];
+        boolean[] raids = new boolean[17];
+        for (int floor = 1; floor <= 16; floor++) {
+            jp.amemaru.lostconnection.tower.FloorDef def = jp.amemaru.lostconnection.tower.FloorDefs.byNumber(floor);
+            check(helper, def != null && def.bossRoom() != null, floor + "階のボスの部屋がありません");
+            EnemyDef boss = EnemyDefs.get(def.bossRoom().boss());
+            check(helper, boss != null, floor + "階のボスの定義がありません");
+            double b = boss.raid() ? raid : base;
+            double r = def.bossRoom().arenaRadius();
+            scale[floor] = jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.roomScale(b, r);
+            raids[floor] = boss.raid();
+            double expected = Math.min(4.0, b * Math.min(1.6, 1.0 + Math.max(0.0, r / 30.0 - 1.0) * 0.5));
+            check(helper, Math.abs(scale[floor] - expected) < 1.0E-9, floor + "階のボスの大きさの決まりが違います：" + scale[floor]);
+            check(helper, scale[floor] >= b - 1.0E-9, floor + "階のボスが、今までより小さくなりました：" + scale[floor]);
+            if (r <= 30.0) {
+                check(helper, Math.abs(scale[floor] - b) < 1.0E-9, floor + "階（部屋は1階より広くない）のボスの大きさが変わりました");
+            }
+        }
+        check(helper, Math.abs(scale[1] - 1.5) < 1.0E-9 && scale[11] > 2.1 && scale[11] < 2.3 && scale[16] > 2.0,
+                "1階・11階・16階のボスの大きさが違います：" + scale[1] + " / " + scale[11] + " / " + scale[16]);
+        check(helper, raids[10] && raids[15] && scale[10] > scale[9] && scale[10] > scale[11] && scale[15] > scale[14] && scale[15] > scale[16],
+                "レイドのボスが、となりの階のボスより大きくありません");
+        // 部屋に入れたボス（13階の記録官）と、部屋のないボス
+        jp.amemaru.lostconnection.tower.FloorDef f13 = jp.amemaru.lostconnection.tower.FloorDefs.byNumber(13);
+        jp.amemaru.lostconnection.enemy.boss.Archivist inRoom = ModEntities.ARCHIVIST.get().create(helper.getLevel());
+        jp.amemaru.lostconnection.enemy.boss.Archivist alone = ModEntities.ARCHIVIST.get().create(helper.getLevel());
+        check(helper, inRoom != null && alone != null, "記録官を作れません");
+        inRoom.setRoom(new jp.amemaru.lostconnection.tower.BossRoom(f13, f13.bossRoom()));
+        inRoom.setHpMultiplier(1.0);
+        alone.setHpMultiplier(1.0);
+        float wide = (float) scale[13];
+        check(helper, Math.abs(inRoom.modelScale() - wide) < 1.0E-3F && Math.abs(inRoom.getBbWidth() - 3.0F * wide) < 0.01F
+                        && Math.abs(inRoom.getBbHeight() - 4.2F * wide) < 0.01F,
+                "部屋に入れた記録官の大きさが違います：" + inRoom.modelScale() + "（" + inRoom.getBbWidth() + "×" + inRoom.getBbHeight() + "）");
+        check(helper, Math.abs(alone.modelScale() - (float) base) < 1.0E-3F, "部屋のない記録官の大きさが変わりました：" + alone.modelScale());
+        // 壁にかかっても息が詰まらない（ほかの傷は今までどおり）
+        check(helper, inRoom.isInvulnerableTo(inRoom.damageSources().inWall()) && !inRoom.isInvulnerableTo(inRoom.damageSources().generic()),
+                "ボスが壁にかかったときの傷の決まりが違います");
+        inRoom.setRoom(null);
+        inRoom.discard();
+        alone.discard();
+        helper.succeed();
+    }
+
     // ---------------------------------------------------------------- 道具
 
     private static Veldhorn spawn(GameTestHelper helper) {
