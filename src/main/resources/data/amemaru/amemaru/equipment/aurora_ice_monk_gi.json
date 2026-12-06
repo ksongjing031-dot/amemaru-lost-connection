@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "オーロラ氷シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 40,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 10,
+    "hp": 65,
+    "speed": 1
+  },
+  "durability": 460,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:attendant_cord",
+      "count": 2
+    }
+  ],
+  "description": "緑の帯の道着に、夜の色の打ち合わせ。首に記憶の欠片の数珠。"
+}

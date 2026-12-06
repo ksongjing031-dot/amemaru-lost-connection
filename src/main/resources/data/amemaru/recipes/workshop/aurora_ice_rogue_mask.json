@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 4,
+  "mastery_exp": 24,
+  "ingredients": [
+    {
+      "item": "amemaru:attendant_cord",
+      "count": 3
+    },
+    {
+      "item": "amemaru:memory_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:aurora_ice",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:aurora_ice_rogue_mask"
+  }
+}
