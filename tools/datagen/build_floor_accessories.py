@@ -86,6 +86,8 @@ def effect_text(effect):
         return "大記録庫で認証鍵を運ぶときの足の重さ −%s%%" % fmt(effect["percent"])
     if kind == "seal_hold":
         return "14階の封印盤の構えが続く時間 +%s%%" % fmt(effect["percent"])
+    if kind == "bond_keep":
+        return "断絶の執行者の全断絶のあと、結び直してできた絆が続く時間 +%s%%" % fmt(effect["percent"])
     raise ValueError(kind)
 
 
@@ -426,6 +428,37 @@ ACCESSORIES = [
      [{"type": "lost_resist", "percent": 30}],
      "欠落の母塊のまん中に沈んでいた、白く透けた小さな芯。握ると、手のひらの輪郭が、かえってくっきり見える。持つ者を、"
      "白い空白に呑ませない。14階の名のある魔物が落とす。"),
+    # 15階「召喚装置の中枢」（12月1日）：11〜14階と同じ6つの枠（闘環・智環・首飾り・腕輪・お守り・留め具）を、15階の中枢の物
+    # （回路石の黒い岩・観測レンズ・無垢の多面体・断たれた糸と結び目・異界観測環・七つの星）で作る【補完】。素材は
+    # tools/datagen/build_floor15_data.py（断たれた糸・無垢の多面体・観測レンズ・回路石・執行者の鋏のかけら）。防具職人の
+    # 「台座布」を1つ使う。熟練度は11〜14階と同じ5。レアのお守りは、白鋏の処刑人形（鋏の要の糸留め）と主観測機（曇りのない瞳）が
+    # 落とす。白鋏の糸留めは、15階のボスの全断絶のあとの絆を長く続かせる新しい効き目
+    ("stargazer_battle_ring", "星見の闘環", "ring", ["attack"], 15, "uncommon", False,
+     ing(("circuit_stone", 2), ("sentry_prism", 2), ("executor_shard", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "回路石を削り出した黒い指輪に、無垢の多面体の白い小さな面をひとつはめたもの。拳を握ると、回路の線がかすかに熱をもつ。"),
+    ("stargazer_wisdom_ring", "星見の智環", "ring", ["magic"], 15, "uncommon", False,
+     ing(("observer_lens", 2), ("circuit_stone", 2), ("executor_shard", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "観測レンズの小さなかけらを、細い回路の線で留めた指輪。のぞくと、ここにない星がひとつ見える気がする。"),
+    ("prism_necklace", "多面体の首飾り", "necklace", None, 15, "uncommon", True,
+     ing(("sentry_prism", 2), ("severed_thread", 1), ("executor_shard", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "無垢の歩哨の白い多面体を小さく磨いて、結び直した糸に下げた首飾り。どの面にも、持ち主の顔が小さく映る。"),
+    ("retied_thread_bracelet", "結び直しの腕輪", "bracelet", None, 15, "uncommon", True,
+     ing(("severed_thread", 3), ("circuit_stone", 1), ("observer_lens", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "断たれた糸を、結び目をいくつも作って結び直した腕輪。結び目の数だけ、誰かと手をつないだ覚えがある。"),
+    ("orrery_charm", "観測環のお守り", "charm", None, 15, "uncommon", True,
+     ing(("observer_lens", 1), ("circuit_stone", 2), ("severed_thread", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "異界観測環を小さく写した、二つの輪が交わるお守り。まん中に観測レンズ。腰に下げると、輪がゆっくり回る気がする。"),
+    ("seven_star_clasp", "七つ星の留め具", "clasp", None, 15, "uncommon", True,
+     ing(("circuit_stone", 2), ("sentry_prism", 1), ("echo_fragment", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "回路石の黒い丸い板に、七つの小さな星を打った留め具。胸と肩の上で、夜空の色の帯を留める。"),
+    ("shear_knot_charm", "白鋏の糸留め", "charm", None, 15, "rare", False, None, 0, 0,
+     [{"type": "bond_keep", "percent": 50}],
+     "白鋏の処刑人形の鋏の要に、からみついていた糸を、結び目ごと切り取ったもの。断絶の執行者の全断絶のあとに結び直した絆が、"
+     "長く続く。15階の名のある魔物が落とす。"),
+    ("prime_lens_charm", "主観測機の瞳", "charm", None, 15, "rare", False, None, 0, 0,
+     [{"type": "lost_resist", "percent": 30}],
+     "主観測機の中心にひとつだけあった、曇りのないレンズ。のぞきこむと、白い影になった仲間の顔が、少しだけ見える。持つ者を、"
+     "名を奪う白さに呑ませない。15階の名のある魔物が落とす。"),
 ]
 
 # 1階の品（Phase 3 からある）：階の印と、効き目の説明だけ足す
@@ -533,6 +566,8 @@ def main():
     lang["effect.amemaru.key_carry"] = "大記録庫で認証鍵を運ぶときの足の重さ −%s%%"
     # 12月1日：特殊効果 seal_hold（14階のレアのお守り「同じ日付の名札」。封印盤の構えが長く続く）
     lang["effect.amemaru.seal_hold"] = "14階の封印盤の構えが続く時間 +%s%%"
+    # 12月1日：特殊効果 bond_keep（15階のレアのお守り「白鋏の糸留め」。全断絶のあとの絆が長く続く）
+    lang["effect.amemaru.bond_keep"] = "断絶の執行者の全断絶のあと、結び直してできた絆が続く時間 +%s%%"
     write_json(manifest_path, manifest)
     add_lang(lang)
     print("素材", len(MATERIALS), "アクセサリー", len(ACCESSORIES))

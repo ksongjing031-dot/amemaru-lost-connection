@@ -31,6 +31,7 @@
                         封印盤。名札の首飾り・同期の糸の腕輪・警報灯のお守り・封印盤の留め具。レアは同じ日付の名札と、欠落の芯
                         （12月1日【補完】）
 """
+import math
 import os
 import sys
 
@@ -113,6 +114,14 @@ LOCAL = {
     "f14alarm": ramp("#3A0A0A", "#5A1010", "#7E1818", "#A42424", "#C83A32", "#E2604E", "#F49A84"),
     "f14thread": ramp("#0E3B3A", "#145250", "#1B6B67", "#248680", "#31A29A", "#4CBDB3", "#7DD8CE"),
     "f14tag": ramp("#8C8A80", "#A6A398", "#BDBAAF", "#D0CDC2", "#E0DDD3", "#ECEAE2", "#F7F6F1"),
+    # 15階（12月1日。星見シリーズと同じ色）
+    "f15rock": ramp("#0C0F13", "#13181D", "#1B2128", "#242C34", "#2F3842", "#3D4752", "#4E5965"),
+    "f15prism": ramp("#6C747E", "#868E98", "#A0A8B1", "#BAC1C9", "#D2D8DE", "#E6EAEE", "#F8FAFB"),
+    "f15circuit": ramp("#0B3A35", "#11504A", "#186760", "#21807A", "#2E9A92", "#47B4AA", "#73CEC4"),
+    "f15lens": ramp("#082A2C", "#0D3C40", "#145256", "#1D6A6E", "#2A8588", "#43A3A4", "#78C6C4"),
+    "f15thread": ramp("#7E868F", "#98A0A9", "#B2B9C1", "#C9CFD6", "#DCE1E6", "#ECEFF2", "#F9FAFB"),
+    "f15night": ramp("#0A0E1E", "#10162A", "#171F38", "#202A48", "#2B375A", "#38466E", "#485884"),
+    "f15star": ramp("#8A7A52", "#A8966A", "#C4B184", "#DACAA0", "#EADDBC", "#F5EDD6", "#FFFAEE"),
 }
 
 
@@ -494,6 +503,48 @@ class FloorAccessoryPainter(AccessoryPainter):
         if c.el.tags.get("number") and abs(float(c.n[2])) > 0.6 and c.W >= 2 and c.H >= 2 and c.j == c.H // 2 and c.i == 0:
             return pick(LOCAL["f14ink"], 2.6)
         return pick(LOCAL["f14tag"], tone)
+
+    # ---- 15階（12月1日） ----
+    def paint_f15rock(self, c):
+        """回路石：わずかに青い黒い岩。tags circuit で、外の面に青緑の回路の線（アンコモンなので光らない。塗った色）"""
+        tone = 3.4 + self.bevel(c, up=1.3, down=1.0) + (self.tex(c, 151) - 0.5) * 0.3
+        if c.el.tags.get("circuit") and c.face.d not in ("up", "down") and c.W >= 2 and c.H >= 2 and (c.i + 2 * c.j) % 3 == 0:
+            return pick(LOCAL["f15circuit"], 4.4)
+        return pick(LOCAL["f15rock"], tone)
+
+    def paint_f15prism(self, c):
+        """無垢の多面体の白：面ごとの明るさの差がはっきりした白（小さな品なので、面のまん中を少しだけ暗く）"""
+        d = c.edge_dist()
+        tone = 4.7 + self.bevel(c, up=1.1, down=1.3) + (self.tex(c, 152) - 0.5) * 0.12
+        if min(d.values()) >= 1 and c.W > 2 and c.H > 2:
+            tone -= 0.25
+        return pick(LOCAL["f15prism"], tone)
+
+    def paint_f15circuit(self, c):
+        tone = 4.0 + self.bevel(c, up=1.0, down=0.8) + (self.tex(c, 153) - 0.5) * 0.3
+        return pick(LOCAL["f15circuit"], tone)
+
+    def paint_f15lens(self, c):
+        """観測レンズ（光らない。塗った色）：ふちが暗く、まん中が明るい。左上につや"""
+        d = c.edge_dist()
+        inner = min(d["left"], d["right"], d["top"], d["bottom"])
+        tone = 2.8 + inner * 1.2 + self.bevel(c, up=0.8, down=0.6) + (1.4 if (c.i, c.j) == (0, 0) and c.W > 1 else 0.0)
+        return pick(LOCAL["f15lens"], tone)
+
+    def paint_f15thread(self, c):
+        """結び直した白い糸：tags knots で、ところどころ青緑の結び目"""
+        tone = 4.5 + self.bevel(c, up=0.9, down=0.8) + (self.tex(c, 154) - 0.5) * 0.3
+        if c.el.tags.get("knots") and c.face.d not in ("up", "down") and (c.i + c.j * 2 + self.eid(c)) % 4 == 0:
+            return pick(LOCAL["f15circuit"], 4.6)
+        return pick(LOCAL["f15thread"], tone)
+
+    def paint_f15night(self, c):
+        tone = 3.2 + self.bevel(c, up=1.0, down=0.8) + (self.tex(c, 155) - 0.5) * 0.3
+        return pick(LOCAL["f15night"], tone)
+
+    def paint_f15star(self, c):
+        tone = 4.8 + self.bevel(c, up=0.8, down=0.6) + (self.tex(c, 156) - 0.5) * 0.3
+        return pick(LOCAL["f15star"], tone)
 
     # ---- 11階（12月1日） ----
     def paint_scorch(self, c):
@@ -1153,6 +1204,68 @@ def build_seal_dial_clasp():
     return g
 
 
+# ---------------------------------------------------------------- 15階（12月1日）
+
+def build_prism_necklace():
+    g = new_accessory("prism_necklace")
+    B = "armorBody"
+    # 結び直した白い糸の紐（ところどころ青緑の結び目）と、回路石の小さな留め輪
+    neck_cord(g, "f15thread", inflate=-0.28)
+    gcube(g, B, "bail", (-0.5, 21.7, -2.8), (1, 1, 1), "f15rock", inflate=-0.12)
+    # 無垢の多面体（白い板を、45度ずらして重ねた八角の形。胸の右上の留め具と重ならない高さ）と、まん中の結び目
+    gcube(g, B, "prism", (-1.0, 18.6, -3.0), (2, 2, 1), "f15prism", inflate=0.02)
+    gcube(g, B, "prism_rot", (-1.0, 18.6, -3.0), (2, 2, 1), "f15prism", inflate=-0.1, rot=(0, 0, 45), pivot=(0.0, 19.6, -2.5))
+    gcube(g, B, "facet", (-0.5, 19.1, -3.25), (1, 1, 1), "f15prism", inflate=-0.2)
+    gcube(g, B, "knot", (-0.5, 20.8, -2.95), (1, 1, 1), "f15circuit", inflate=-0.22)
+    return g
+
+
+def build_retied_thread_bracelet():
+    g = new_accessory("retied_thread_bracelet")
+    A = wrist_band(g, "f15thread", inflate=0.12, tags={"knots": True})
+    y0 = 14.5
+    # 外に、回路石の小さな結び玉と、結び直した糸の短い端（二本）
+    gcube(g, A, "knot", (8.45, y0 + 0.2, -0.75), (1, 2, 2), "f15rock", inflate=-0.12, tags={"circuit": True})
+    for k, z in enumerate((-0.4, 0.4)):
+        gcube(g, A, f"end_{k}", (8.55, y0 - 1.0 + 0.3 * k, z - 0.5), (1, 2, 1), "f15thread", inflate=-0.35)
+    gcube(g, A, "tie", (8.6, y0 - 0.4, -0.5), (1, 1, 1), "f15circuit", inflate=-0.3)
+    return g
+
+
+def build_orrery_charm():
+    g = new_accessory("orrery_charm")
+    B = hip_cord(g, "f15thread", "f15rock")
+    x, y, z = -4.5, 7.6, -0.5
+    # 二つの輪が交わる小さな観測環（前を向く輪と、横を向く輪。白い多面体の細い板を8つずつ）と、まん中の観測レンズ
+    for k in range(8):
+        a = 45 * k
+        r = math.radians(a)
+        gcube(g, B, f"ring_a_{k}", (x + math.cos(r) * 1.3 - 0.5, y + math.sin(r) * 1.3 - 0.5, z - 0.5), (1, 1, 1), "f15prism",
+              inflate=-0.3, rot=(0, 0, a), pivot=(x + math.cos(r) * 1.3, y + math.sin(r) * 1.3, z))
+        gcube(g, B, f"ring_b_{k}", (x - 0.5, y + math.sin(r) * 1.3 - 0.5, z + math.cos(r) * 1.3 - 0.5), (1, 1, 1), "f15rock",
+              inflate=-0.3, rot=(-a, 0, 0), pivot=(x, y + math.sin(r) * 1.3, z + math.cos(r) * 1.3))
+    gcube(g, B, "lens", (x - 0.5, y - 0.5, z - 0.5), (1, 1, 1), "f15lens", inflate=0.05)
+    gcube(g, B, "hang", (x - 0.5, y + 1.3, z - 0.5), (1, 1, 1), "f15rock", inflate=-0.25)
+    return g
+
+
+def build_seven_star_clasp():
+    g = new_accessory("seven_star_clasp")
+    B = "armorBody"
+    # 胸の右上の、回路石の黒い丸い板（八角に近い）に、七つの小さな星（白に少し金）。肩の上を回る、夜空の色の短い帯
+    # （11〜14階の留め具と同じ場所。首飾りと同時に着けても重ならない大きさ）
+    x0, y0 = 1.65, 19.4
+    gcube(g, B, "disk", (x0, y0, -2.95), (2, 2, 1), "f15rock", inflate=0.15, tags={"circuit": True})
+    gcube(g, B, "disk_rot", (x0, y0, -2.9), (2, 2, 1), "f15rock", inflate=0.0, rot=(0, 0, 45), pivot=(x0 + 1.0, y0 + 1.0, -2.4))
+    for k, (dx, dy) in enumerate(((0.1, 1.5), (0.8, 1.7), (1.5, 1.4), (1.7, 0.7), (1.2, 0.1), (0.4, 0.3), (0.9, 0.9))):
+        gcube(g, B, f"star_{k}", (x0 + dx - 0.5, y0 + dy - 0.5, -3.45), (1, 1, 1), "f15star", inflate=-0.27)
+    sx = x0 + 0.5
+    gcube(g, B, "strap_front", (sx, 21.2, -2.55), (1, 3, 1), "f15night", inflate=-0.1)
+    gcube(g, B, "strap_top", (sx, 24.0, -2.4), (1, 1, 5), "f15night", inflate=-0.1)
+    gcube(g, B, "strap_back", (sx, 21.0, 1.55), (1, 3, 1), "f15night", inflate=-0.1)
+    return g
+
+
 BUILDERS = [build_glowcap_necklace, build_rootknot_bracelet, build_wisp_charm,
             build_clearwater_necklace, build_cogwheel_bracelet, build_whisker_charm,
             build_chime_necklace, build_mural_bracelet, build_mane_charm,
@@ -1165,7 +1278,8 @@ BUILDERS = [build_glowcap_necklace, build_rootknot_bracelet, build_wisp_charm,
             build_magma_core_necklace, build_circuit_bracelet, build_furnace_fire_charm, build_gear_clasp,
             build_twin_hammer_necklace, build_coolant_bracelet, build_bellows_charm, build_mold_clasp,
             build_lens_necklace, build_signal_bracelet, build_index_card_charm, build_record_clasp,
-            build_subject_tag_necklace, build_sync_thread_bracelet, build_alarm_lamp_charm, build_seal_dial_clasp]
+            build_subject_tag_necklace, build_sync_thread_bracelet, build_alarm_lamp_charm, build_seal_dial_clasp,
+            build_prism_necklace, build_retied_thread_bracelet, build_orrery_charm, build_seven_star_clasp]
 
 
 # ---------------------------------------------------------------- 持ち物の絵（16×16。enhance_icons.py で 32×32 にする）
@@ -3150,6 +3264,127 @@ ICONS["lacuna_core_charm"] = ([
     "................",
 ], {"k": "#171A1E", "s": "#6B747D", "v": "#9AA0B4", "W": "#CDD1DE", "O": "#F6F8FA"})
 
+# 15階（12月1日）：回路石の黒い輪（闘環は白い多面体の面、智環は観測レンズ）・多面体の首飾り・結び直しの腕輪・観測環のお守り・
+# 七つ星の留め具・白鋏の糸留め・主観測機の瞳
+ring("stargazer_battle_ring", RING_GEM, {"B": "#3D4752", "b": "#242C34", "d": "#0C0F13", "S": "#47B4AA", "G": "#F8FAFB",
+                                         "g": "#A0A8B1"})
+ring("stargazer_wisdom_ring", RING_GEM, {"B": "#3D4752", "b": "#242C34", "d": "#0C0F13", "S": "#47B4AA", "G": "#78C6C4",
+                                         "g": "#145256"})
+
+ICONS["prism_necklace"] = ([
+    "................",
+    "....tTtCtTtT....",
+    "...T........t...",
+    "..t..........C..",
+    "..T..........t..",
+    "...C........T...",
+    "....tT....Tt....",
+    "......tCTt......",
+    "......kkkk......",
+    "......pWWp......",
+    ".....pWWWWp.....",
+    ".....WWvWWW.....",
+    ".....pWWWWp.....",
+    "......pWWp......",
+    "................",
+    "................",
+], {"t": "#B2B9C1", "T": "#ECEFF2", "C": "#47B4AA", "k": "#242C34", "p": "#A0A8B1", "W": "#F8FAFB", "v": "#D2D8DE"})
+
+ICONS["retied_thread_bracelet"] = ([
+    "................",
+    "................",
+    "....tTCTtTCT....",
+    "...T........t...",
+    "..C..........T..",
+    "..T..........C..",
+    "..t..........T..",
+    "...T........C...",
+    "....tTtTCTtT....",
+    "......kKKk......",
+    "......KCck......",
+    ".......TT.......",
+    "......t..T......",
+    "......T..t......",
+    "................",
+    "................",
+], {"t": "#B2B9C1", "T": "#ECEFF2", "C": "#47B4AA", "c": "#186760", "k": "#13181D", "K": "#3D4752"})
+
+ICONS["orrery_charm"] = ([
+    "................",
+    ".......tt.......",
+    "......t..t......",
+    ".......tt.......",
+    ".......kk.......",
+    ".....WWkkWW.....",
+    "....W..kk..W....",
+    "...W.kkLLkk.W...",
+    "...W.kLllLk.W...",
+    "...W.kkLLkk.W...",
+    "....W..kk..W....",
+    ".....WWkkWW.....",
+    ".......kk.......",
+    "................",
+    "................",
+    "................",
+], {"t": "#B2B9C1", "k": "#2F3842", "W": "#E6EAEE", "L": "#43A3A4", "l": "#145256"})
+
+ICONS["seven_star_clasp"] = ([
+    "................",
+    "...........nn...",
+    "..........nNn...",
+    ".........nNn....",
+    "........nNn.....",
+    "....kkkkkNn.....",
+    "...kKKYKKk......",
+    "..kKYKKKYKk.....",
+    "..kKKKYKKKk.....",
+    "..kYKKKKKYk.....",
+    "..kKKYKKKKk.....",
+    "...kKKKKKk......",
+    "....kkkkk.......",
+    "................",
+    "................",
+    "................",
+], {"k": "#0C0F13", "K": "#2F3842", "Y": "#F5EDD6", "n": "#171F38", "N": "#38466E"})
+
+ICONS["shear_knot_charm"] = ([
+    "................",
+    ".......tt.......",
+    "......t..t......",
+    ".......tt.......",
+    "....S...........",
+    "....SS..........",
+    ".....SS.........",
+    "......SCC.......",
+    "......CCCt......",
+    ".......CC.t.....",
+    "........t..t....",
+    ".......t....t...",
+    "......t.........",
+    "................",
+    "................",
+    "................",
+], {"t": "#C9CFD6", "S": "#E0E5EA", "C": "#47B4AA"})
+
+ICONS["prime_lens_charm"] = ([
+    "................",
+    ".......tt.......",
+    "......t..t......",
+    ".......tt.......",
+    ".......kk.......",
+    ".....kkkkkk.....",
+    "....kLLLLLLk....",
+    "...kLlWLLLlLk...",
+    "...kLLLllLLLk...",
+    "...kLLlllLLLk...",
+    "...kLlLllLlLk...",
+    "....kLLLLLLk....",
+    ".....kkkkkk.....",
+    "................",
+    "................",
+    "................",
+], {"t": "#B2B9C1", "k": "#13181D", "L": "#43A3A4", "l": "#145256", "W": "#E6FFFF"})
+
 ICON_NAMES = list(ICONS.keys())
 
 
@@ -3208,6 +3443,10 @@ NOTES = {
     "sync_thread_bracelet": ("同期の糸の腕輪（14階）", "同期の糸をより合わせた蒼い輪\n外に鋼の結び目と、三本の糸の端"),
     "alarm_lamp_charm": ("警報灯のお守り（14階）", "黒い紐に、鋼の小さな枠の赤い警報灯\n（光らない）と、黄と黒の縞の台"),
     "seal_dial_clasp": ("封印盤の留め具（14階）", "胸の右上の、黄と黒の縞の縁の封印盤\n（蒼い印）と、肩の上を回る黒い帯"),
+    "prism_necklace": ("多面体の首飾り（15階）", "結び直した白い糸の紐（青緑の結び目）に\n八角の白い多面体（光らない）"),
+    "retied_thread_bracelet": ("結び直しの腕輪（15階）", "結び目をいくつも作った白い糸の輪\n外に回路石の結び玉と、二本の糸の端"),
+    "orrery_charm": ("観測環のお守り（15階）", "白い糸の紐に、二つの輪が交わる小さな観測環\n（白い輪と黒い輪・まん中に観測レンズ）"),
+    "seven_star_clasp": ("七つ星の留め具（15階）", "胸の右上の、回路石の黒い丸い板と七つの星\n肩の上を回る、夜空の色の帯"),
     "frost_bloom_bracelet": ("氷華の腕輪（10階）", "霜銀の細い輪の外に、氷華を一輪\n（青白い5枚の花びらと紫のしべ）"),
     "white_doll_charm": ("白布の人形（10階）", "侍従の銀紐に、白い布の顔のない人形\n（首に銀紐の一列。顔は持ち主が描く）"),
     "glowcap_necklace": ("光茸の首飾り（2階）", "葉影の尾の黒緑の紐に、光茸のかさを3つ\n（まん中が大きい。淡い青緑に白い斑）"),
@@ -3270,7 +3509,7 @@ def sheets(repo, out, accs):
     chest = AA.PIECE_BONES["chest"] + AA.PIECE_BONES["legs"]
     floors = [("2階", accs[0:3]), ("3階", accs[3:6]), ("4階", accs[6:9]), ("5階", accs[9:12]), ("6階", accs[12:15]),
               ("7階", accs[15:18]), ("8階", accs[18:21]), ("9階", accs[21:24]), ("10階", accs[24:27]), ("11階", accs[27:31]),
-              ("12階", accs[31:35]), ("13階", accs[35:39]), ("14階", accs[39:43])]
+              ("12階", accs[31:35]), ("13階", accs[35:39]), ("14階", accs[39:43]), ("15階", accs[43:47])]
     for label, group in floors:
         rows = []
         for g, frames in group:

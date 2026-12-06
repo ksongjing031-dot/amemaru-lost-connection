@@ -50,6 +50,10 @@
         "chance": 60.0
       },
       {
+        "item": "amemaru:prime_lens_charm",
+        "chance": 5.0
+      },
+      {
         "item": "amemaru:crystal_fruit_azure",
         "chance": 6.0
       }

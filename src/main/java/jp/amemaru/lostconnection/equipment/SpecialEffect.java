@@ -68,6 +68,9 @@ import java.util.Locale;
  *   <li>{@code lone_guard}：まわり {@code threshold} ブロックに味方（ほかのプレイヤー）がいないとき、受けるダメージ −{@code percent}%
  *       （いくつあっても1つ分。執行者シリーズの糸衣（胴）「孤の守り」【補完】。15階の「孤立」に抗う。12月1日。働きは
  *       {@link GearEffects#incomingMultiplier}・{@link GearEffects#loneGuard}）</li>
+ *   <li>{@code bond_keep}：15階のボス「断絶の執行者」の全断絶のあとに結び直してできた絆（臨時の強化）が続く時間 +{@code percent}%
+ *       （いくつあっても 100% まで。15階の名のある魔物のレアのお守り「白鋏の糸留め」【補完】。12月1日。働きは
+ *       {@code enemy.boss.Executor#onRetied}・{@link GearEffects#bondKeep}）</li>
  * </ul>
  *
  * <p>{@code source} は効く攻撃の種類（{@code any}：すべて、{@code melee}：近接攻撃だけ、{@code skill}：スキルだけ）。</p>
@@ -111,7 +114,9 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         // 12月1日：結び直してから threshold 秒、与えるダメージ +%（執行者シリーズの武器）
         RETIE_EDGE("retie_edge"),
         // 12月1日：まわり threshold ブロックに味方がいないとき、受けるダメージ −%（執行者シリーズの糸衣）
-        LONE_GUARD("lone_guard");
+        LONE_GUARD("lone_guard"),
+        // 12月1日：全断絶のあとの絆が続く時間 +%（15階のレアのお守り「白鋏の糸留め」）
+        BOND_KEEP("bond_keep");
 
         private final String id;
 
@@ -132,7 +137,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
             throw new DefinitionException("特殊効果の種類「" + id + "」はありません（extra_damage・execute・heal_on_hit・"
                     + "damage_reduction・regen・move_speed・heal_ward・ally_power・party_ward・cold_resist・double_hit・lost_resist・"
                     + "warning_ear・oath_guard・kindred_power・armor_pierce・heat_resist・link_finisher・forge_rhythm・record_sight・key_carry・"
-                    + "twin_resonance・shared_aim・seal_hold・lost_bane・quick_retie・retie_edge・lone_guard のどれかにしてください）");
+                    + "twin_resonance・shared_aim・seal_hold・lost_bane・quick_retie・retie_edge・lone_guard・bond_keep のどれかにしてください）");
         }
     }
 

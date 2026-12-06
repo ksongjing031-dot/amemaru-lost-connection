@@ -382,6 +382,116 @@ public final class NexusGameTests {
     }
 
     /**
+     * 15階のアクセサリー（12月1日）：作る6つ（第3世代・アンコモン・熟練度5・台座布）と、名のある魔物のレアのお守り2つ（5%）。
+     * 白鋏の糸留めは、執行者の全断絶のあとの絆を長く続かせる。選ぶ宝箱（道具箱）と奥の宝箱に、15階の品が入る（14階の品ではなく）。
+     */
+    @GameTest(template = EMPTY, batch = "nexus_gates")
+    public static void floor15Accessories(GameTestHelper helper) {
+        int floor15 = 0;
+        for (net.minecraft.world.item.Item item : ForgeRegistries.ITEMS.getValues()) {
+            jp.amemaru.lostconnection.accessory.AccessoryDef def = jp.amemaru.lostconnection.accessory.AccessoryDefs.get(item);
+            if (def != null && def.floor() == 15) {
+                floor15++;
+            }
+        }
+        check(helper, floor15 == 8, "15階のアクセサリーが8（作る6つ・レアのお守り2つ）ではありません：" + floor15);
+        jp.amemaru.lostconnection.accessory.AccessoryDef knot = accessory("shear_knot_charm");
+        check(helper, knot != null && knot.rarity() == jp.amemaru.lostconnection.equipment.Rarity.RARE && knot.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.BOND_KEEP
+                                && Math.abs(e.percent() - 50.0) < 1.0e-6),
+                "白鋏の糸留めの効き目が「絆が続く時間 +50%」ではありません");
+        check(helper, knot.effects().get(0).describe().getString().contains("結び直してできた絆が続く時間 +50%"),
+                "白鋏の糸留めの説明文がありません：" + knot.effects().get(0).describe().getString());
+        jp.amemaru.lostconnection.accessory.AccessoryDef lens = accessory("prime_lens_charm");
+        check(helper, lens != null && lens.rarity() == jp.amemaru.lostconnection.equipment.Rarity.RARE && lens.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.LOST_RESIST
+                                && Math.abs(e.percent() - 30.0) < 1.0e-6),
+                "主観測機の瞳の効き目が「ロスト耐性 +30%」ではありません");
+        String[][] named = {{"shear_puppet", "shear_knot_charm"}, {"prime_observer", "prime_lens_charm"}};
+        for (String[] pair : named) {
+            EnemyDef def = EnemyDefs.get(AmemaruMod.id(pair[0]));
+            check(helper, def != null && def.rare().stream()
+                            .anyMatch(r -> r.item().getPath().equals(pair[1]) && Math.abs(r.chance() - 5.0) < 1.0e-6),
+                    pair[0] + "（名のある魔物）が、レアのお守り " + pair[1] + " を5%で落としません");
+        }
+        List<jp.amemaru.lostconnection.workshop.WorkshopRecipe> recipes = helper.getLevel().getServer().getRecipeManager()
+                .getAllRecipesFor(jp.amemaru.lostconnection.workshop.ModRecipes.WORKSHOP_TYPE.get());
+        String[] crafted = {"stargazer_battle_ring", "stargazer_wisdom_ring", "prism_necklace", "retied_thread_bracelet", "orrery_charm",
+                "seven_star_clasp"};
+        for (String name : crafted) {
+            check(helper, recipes.stream().anyMatch(r -> r.getId().getPath().endsWith(name)), name + " のレシピがありません");
+            jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory(name);
+            check(helper, def != null && def.floor() == 15 && def.generation() == 3
+                            && def.rarity() == jp.amemaru.lostconnection.equipment.Rarity.UNCOMMON,
+                    name + " が、15階（第3世代）のアンコモンのアクセサリーではありません");
+        }
+        jp.amemaru.lostconnection.accessory.AccessoryDef clasp = accessory("seven_star_clasp");
+        check(helper, clasp != null && clasp.slot() == jp.amemaru.lostconnection.accessory.AccessorySlot.CLASP,
+                "七つ星の留め具が、留め具の枠のアクセサリーではありません");
+        for (String table : new String[]{"chests/floor15_choice_tools", "chests/floor15_deep"}) {
+            String text = resourceText(helper, AmemaruMod.id("loot_tables/" + table + ".json"));
+            check(helper, text.contains("amemaru:prism_necklace") && text.contains("amemaru:seven_star_clasp")
+                    && !text.contains("amemaru:subject_tag_necklace"), table + " に15階のアクセサリーが入っていません（14階の品のまま）");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 白鋏の糸留め（12月1日。15階のレアのお守り）：お守りの枠に付けると、執行者の全断絶のあとに結び直してできた絆が 1.5 倍続く
+     * （30秒が45秒）。外すと、もとの長さに戻る。
+     */
+    @GameTest(template = EMPTY, batch = "nexus_boss")
+    public static void bondKeepCharm(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "bond_charm");
+        top.theillusivec4.curios.api.type.capability.ICuriosItemHandler handler =
+                top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).resolve().orElse(null);
+        check(helper, handler != null, "Curios の持ち物がありません");
+        top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler charm =
+                handler.getCurios().get(jp.amemaru.lostconnection.accessory.AccessorySlot.CHARM.curiosId());
+        check(helper, charm != null, "お守りの枠がありません");
+        jp.amemaru.lostconnection.accessory.AccessoryDef knot = accessory("shear_knot_charm");
+        check(helper, knot != null, "白鋏の糸留めの定義がありません");
+        try {
+            charm.getStacks().setStackInSlot(0, net.minecraft.world.item.ItemStack.EMPTY);
+            check(helper, jp.amemaru.lostconnection.equipment.GearEffects.bondKeep(player) < 1.0e-6 && Executor.bondTicks(600, player) == 600,
+                    "何も付けていないのに、絆が長く続きます");
+            net.minecraft.world.item.ItemStack stack =
+                    new net.minecraft.world.item.ItemStack(jp.amemaru.lostconnection.core.registry.ModItems.MANIFEST.get("shear_knot_charm").get());
+            jp.amemaru.lostconnection.accessory.AccessoryRoller.roll(stack, knot, jp.amemaru.lostconnection.accessory.AccessoryRules.current(),
+                    net.minecraft.util.RandomSource.create(15L), false, null, 1);
+            charm.getStacks().setStackInSlot(0, stack);
+            check(helper, Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.bondKeep(player) - 50.0) < 1.0e-6,
+                    "白鋏の糸留めで、絆が +50% になりません：" + jp.amemaru.lostconnection.equipment.GearEffects.bondKeep(player));
+            check(helper, Executor.bondTicks(600, player) == 900, "白鋏の糸留めを付けた絆が、45秒続きません：" + Executor.bondTicks(600, player));
+            charm.getStacks().setStackInSlot(0, net.minecraft.world.item.ItemStack.EMPTY);
+            check(helper, Executor.bondTicks(600, player) == 600, "糸留めを外しても、絆が長いままです");
+        } finally {
+            charm.getStacks().setStackInSlot(0, net.minecraft.world.item.ItemStack.EMPTY);
+        }
+        helper.succeed();
+    }
+
+    private static jp.amemaru.lostconnection.accessory.AccessoryDef accessory(String name) {
+        net.minecraft.world.item.Item item = ForgeRegistries.ITEMS.getValue(AmemaruMod.id(name));
+        return item == null ? null : jp.amemaru.lostconnection.accessory.AccessoryDefs.get(item);
+    }
+
+    private static String resourceText(GameTestHelper helper, net.minecraft.resources.ResourceLocation id) {
+        try {
+            java.util.Optional<net.minecraft.server.packs.resources.Resource> resource =
+                    helper.getLevel().getServer().getResourceManager().getResource(id);
+            if (resource.isEmpty()) {
+                return "";
+            }
+            try (java.io.InputStream in = resource.get().open()) {
+                return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            }
+        } catch (java.io.IOException e) {
+            return "";
+        }
+    }
+
+    /**
      * 執行者シリーズ（12月1日。0-A 21章「15階のレア」）：職業ごとに武器1（結び手の刃）と防具一式4（糸衣に孤の守り・一式の効果）。
      * 武器4%・防具3%。自分の職業の品だけを引く。武器は GeckoLib で描く武器。
      */
