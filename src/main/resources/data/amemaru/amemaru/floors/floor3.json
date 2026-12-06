@@ -4,7 +4,10 @@
   "chapter": 1,
   "name": "古代の水路",
   "chapter_title": "第1章　失われた古代領域",
-  "recommended_level": [10, 17],
+  "recommended_level": [
+    10,
+    17
+  ],
   "origin": [
     12048,
     60,
@@ -118,7 +121,28 @@
         4,
         6
       ],
-      "activation": 48
+      "activation": 48,
+      "daily": [
+        {},
+        {
+          "center": [
+            252,
+            27,
+            410
+          ]
+        },
+        {
+          "center": [
+            230,
+            27,
+            372
+          ],
+          "group": [
+            3,
+            5
+          ]
+        }
+      ]
     },
     {
       "id": "canal_rats_north",
@@ -191,6 +215,57 @@
           27,
           312
         ]
+      ],
+      "daily": [
+        {},
+        {
+          "center": [
+            254,
+            27,
+            340
+          ],
+          "route": [
+            [
+              254,
+              27,
+              312
+            ],
+            [
+              254,
+              27,
+              340
+            ],
+            [
+              254,
+              27,
+              370
+            ]
+          ]
+        },
+        {
+          "center": [
+            254,
+            27,
+            400
+          ],
+          "route": [
+            [
+              254,
+              27,
+              424
+            ],
+            [
+              254,
+              27,
+              400
+            ],
+            [
+              254,
+              27,
+              372
+            ]
+          ]
+        }
       ]
     },
     {
@@ -242,7 +317,30 @@
         1,
         2
       ],
-      "activation": 44
+      "activation": 44,
+      "daily": [
+        {},
+        {
+          "center": [
+            95,
+            27,
+            230
+          ]
+        },
+        {
+          "enemy": "amemaru:suimon_nezumi",
+          "center": [
+            70,
+            27,
+            214
+          ],
+          "group": [
+            2,
+            3
+          ],
+          "respawn_seconds": 60
+        }
+      ]
     },
     {
       "id": "cistern_slimes_b",
@@ -456,7 +554,28 @@
         4,
         6
       ],
-      "activation": 48
+      "activation": 48,
+      "daily": [
+        {},
+        {
+          "center": [
+            380,
+            27,
+            214
+          ]
+        },
+        {
+          "center": [
+            420,
+            27,
+            306
+          ],
+          "group": [
+            3,
+            5
+          ]
+        }
+      ]
     },
     {
       "id": "east_slimes",
@@ -630,7 +749,24 @@
         1,
         2
       ],
-      "activation": 40
+      "activation": 40,
+      "daily": [
+        {},
+        {
+          "center": [
+            264,
+            15,
+            146
+          ]
+        },
+        {
+          "center": [
+            200,
+            15,
+            206
+          ]
+        }
+      ]
     },
     {
       "id": "sunken_slimes_b",
@@ -790,7 +926,7 @@
       "id": "gallery_cleaner_w",
       "enemy": "amemaru:soujikihei",
       "center": [
-        190,
+        196,
         27,
         96
       ],
@@ -804,12 +940,12 @@
       "activation": 40,
       "route": [
         [
-          170,
+          184,
           27,
           96
         ],
         [
-          195,
+          200,
           27,
           96
         ],
@@ -869,7 +1005,28 @@
         3,
         5
       ],
-      "activation": 40
+      "activation": 40,
+      "daily": [
+        {},
+        {
+          "center": [
+            276,
+            27,
+            82
+          ]
+        },
+        {
+          "center": [
+            312,
+            27,
+            98
+          ],
+          "group": [
+            2,
+            4
+          ]
+        }
+      ]
     }
   ],
   "guardians": [
@@ -1036,6 +1193,32 @@
         101
       ],
       "loot": "amemaru:chests/floor3_ancient"
+    },
+    {
+      "pos": [
+        134,
+        27,
+        112
+      ],
+      "loot": "amemaru:chests/floor3_vault"
+    },
+    {
+      "pos": [
+        408,
+        27,
+        330
+      ],
+      "loot": "amemaru:chests/floor3_choice_medicine",
+      "choice": "wheel_hidden"
+    },
+    {
+      "pos": [
+        408,
+        27,
+        336
+      ],
+      "loot": "amemaru:chests/floor3_choice_tools",
+      "choice": "wheel_hidden"
     }
   ],
   "environment": {
@@ -1203,6 +1386,45 @@
       ],
       "low": 14,
       "high": 15
+    },
+    {
+      "id": "conduit",
+      "box": [
+        150,
+        26,
+        106,
+        153,
+        30,
+        255
+      ],
+      "low": 26,
+      "high": 30
+    },
+    {
+      "id": "vault",
+      "box": [
+        126,
+        26,
+        100,
+        142,
+        31,
+        114
+      ],
+      "low": 26,
+      "high": 31
+    },
+    {
+      "id": "vault_hall",
+      "box": [
+        132,
+        26,
+        97,
+        134,
+        29,
+        99
+      ],
+      "low": 26,
+      "high": 29
     }
   ],
   "floodgates": [
@@ -1308,6 +1530,73 @@
       "drains": [
         "arena"
       ]
+    },
+    {
+      "id": "conduit",
+      "name": "管理局の点検路の水門",
+      "valves": [
+        [
+          155,
+          27,
+          257
+        ],
+        [
+          155,
+          27,
+          104
+        ]
+      ],
+      "drains": [
+        "conduit"
+      ],
+      "doors": [
+        {
+          "box": [
+            150,
+            27,
+            105,
+            153,
+            30,
+            105
+          ],
+          "block": "minecraft:waxed_oxidized_cut_copper"
+        },
+        {
+          "box": [
+            150,
+            27,
+            256,
+            153,
+            30,
+            256
+          ],
+          "block": "minecraft:waxed_oxidized_cut_copper"
+        }
+      ],
+      "single": true,
+      "seconds": 45,
+      "floods": [
+        "vault",
+        "vault_hall"
+      ],
+      "closes": [
+        {
+          "box": [
+            132,
+            27,
+            96,
+            134,
+            29,
+            96
+          ],
+          "block": "minecraft:waxed_oxidized_cut_copper"
+        }
+      ],
+      "flood_exit": [
+        133,
+        27,
+        91
+      ]
     }
   ],
   "story_zones": [
@@ -1322,5 +1611,124 @@
         88
       ]
     }
-  ]
+  ],
+  "route": {
+    "rest_spots": [
+      {
+        "id": "keeper_fire",
+        "name": "水路番のたき火",
+        "pos": [
+          160,
+          27,
+          84
+        ],
+        "radius": 5.0
+      }
+    ],
+    "tablets": [
+      {
+        "pos": [
+          150,
+          28,
+          96
+        ],
+        "title": "大水門の石板",
+        "text": "番人の大砲は、青銅の堤を砕く。大水の前に立つ堤を、砲の線に入れるな。狙われた者は、堤を背にするか、線から退け\n胸の炉心が水の外へ出ると、番人は水の技を失う。長い詠唱は、そのときに"
+      },
+      {
+        "pos": [
+          401,
+          28,
+          338
+        ],
+        "title": "水車番の覚え書き",
+        "text": "排水の弁は東と西に一つずつ。二人で同時に回さねば、水は引かぬ。弁のそばの者を、ネズミどもが狙う。盾を持つ者が、弁を回す者を守れ\n監督機兵の噴射は、左右の止め弁を同時に叩けば止まる。番人の排水の弁も、同じ理屈だ"
+      }
+    ],
+    "chases": [
+      {
+        "id": "key_rat",
+        "name": "鍵をくわえた水門ネズミ",
+        "enemy": "amemaru:suimon_nezumi",
+        "variant": "amemaru:suimon_nezumi_key",
+        "spots": [
+          [
+            356,
+            27,
+            236
+          ],
+          [
+            388,
+            27,
+            228
+          ],
+          [
+            444,
+            27,
+            244
+          ]
+        ],
+        "den": [
+          420,
+          27,
+          197
+        ],
+        "activation": 44,
+        "notice": 12,
+        "respawn_seconds": 240,
+        "exp": 120,
+        "items": [
+          {
+            "item": "amemaru:gnawed_cog",
+            "count": 3
+          },
+          {
+            "item": "amemaru:waterway_bronze",
+            "count": 1
+          }
+        ],
+        "escaped": "%sは、巣穴に逃げこんだ……",
+        "caught": "%sに追いついた！ くわえていた古い鍵の飾りを取り返した"
+      }
+    ],
+    "timed": [
+      {
+        "id": "conduit_run",
+        "name": "管理局の点検路",
+        "gate": "conduit",
+        "ends": [
+          [
+            149,
+            27,
+            257,
+            154,
+            29,
+            259
+          ],
+          [
+            149,
+            27,
+            102,
+            154,
+            29,
+            104
+          ]
+        ],
+        "exp": 100,
+        "items": [
+          {
+            "item": "amemaru:murky_gel",
+            "count": 2
+          },
+          {
+            "item": "amemaru:echo_fragment",
+            "count": 1
+          }
+        ],
+        "start": "点検路を走れ！ 水が戻るまで、あと%s秒",
+        "done": "%sを、水が戻る前に抜けた！",
+        "failed": "%sに水が戻ってきた……"
+      }
+    ]
+  }
 }

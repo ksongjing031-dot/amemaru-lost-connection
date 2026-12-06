@@ -1423,6 +1423,33 @@ public final class CiScreenshots {
             {"snap", null, "80", "phase8_f3_cistern"},
             {"cmd", null, "60", "amemaru admin floor tp 3 waypoint3 @p"},
             {"snap", null, "80", "phase8_f3_waterwheel"},
+            // 11月30日（3階の道中）：水車番の隠し部屋（東の水車の間の南の壁、木箱のかげの割れ目の奥。覚え書きと選ぶ宝箱）・
+            // 鍵をくわえた水門ネズミ（人に気づくと、北の壁の巣穴へ逃げる）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f3:400.5,27,311.5} 0 8"},
+            {"snap", null, "40", "phase8_f3_hidden_mouth"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f3:401.5,27,328.5} 0 12"},
+            {"snap", null, "40", "phase8_f3_hidden_room"},
+            {"cmd", null, "60", "execute in amemaru:tower run tp @p {f3:401.5,27,335.5} 0 16"},
+            {"snap_keep", null, "10", "phase8_f3_hidden_notes"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f3:420.5,27,218.5} 180 10"},
+            {"cmd", null, "20", "execute in amemaru:tower positioned {f3:420.5,27,209.5} run amemaru admin route 3 summon key_rat"},
+            {"snap_keep", null, "10", "phase8_f3_key_rat"},
+            // 管理局の金庫（まだ乾いている）→ 点検路の南のハンドルを回す（45秒だけ水が引く。金庫が沈む）→ 点検路の中・沈んだ金庫の扉
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f3:134.5,27,101.5} 0 18"},
+            {"snap", null, "40", "phase8_f3_vault"},
+            {"p8_valve", null, "20", "conduit:0"},
+            {"snap_keep", null, "10", "phase8_f3_conduit_valve"},
+            {"cmd", null, "30", "execute in amemaru:tower run tp @p {f3:151.5,27,258.5} 180 4"},
+            {"snap_keep", null, "10", "phase8_f3_conduit_run"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f3:133.5,27,90.5} 0 10"},
+            {"snap_keep", null, "10", "phase8_f3_vault_sunk"},
+            // 大水門の前の回廊の西：水路番のたき火（休み処）・大水門の石板（近づくと読める）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f3:166.5,27,92.5} 143 12"},
+            {"snap", null, "40", "phase8_f3_fire"},
+            {"cmd", null, "60", "execute in amemaru:tower run tp @p {f3:152.5,27,96.5} 90 6"},
+            {"snap_keep", null, "10", "phase8_f3_gate_tablet"},
+            {"await_idle", null, "0"},
             // 水門①：西のハンドルを回す（「もう片方を待っている」）→ 東のハンドルも3秒のうちに回す → 開く
             {"cmd", null, "40", "amemaru admin floor floodgate 3 reset"},
             {"p8_valve", null, "20", "first:0"},
@@ -1457,6 +1484,9 @@ public final class CiScreenshots {
             {"cmd", null, "60", "execute in amemaru:tower run tp @p {f3:240.5,15,60.5} 180 -10"},
             {"cmd", null, "20", "execute in amemaru:tower run tp @p {f3:240.5,15,54.5} 180 -12"},
             {"snap", null, "60", "phase8_f3_boss"},
+            // 11月30日：大放水の前に、青銅の堤を先に立てる（水の大砲の線にかかると崩れる）
+            {"cmd", null, "0", "amemaru admin boss skill 3 dikes"},
+            {"snap", null, "30", "phase8_f3_boss_dikes"},
             // 水の大砲（線）
             {"cmd", null, "2", "execute in amemaru:tower run tp @p {f3:240.5,15,60.5} 180 16"},
             {"cmd", null, "0", "amemaru admin boss skill 3 cannon"},

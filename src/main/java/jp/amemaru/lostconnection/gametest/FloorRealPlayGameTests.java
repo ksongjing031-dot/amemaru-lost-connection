@@ -60,6 +60,7 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import javax.annotation.Nullable;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -205,7 +206,7 @@ public final class FloorRealPlayGameTests {
             veldhornArena(helper, seq, tower, def);
         }
         if (def.features().route().active()) {
-            // 11月30日：道中（1階・2階）
+            // 11月30日：道中（1階・2階・3階）
             routeOnFloor(helper, seq, tower, def);
         }
         switch (floor) {
@@ -584,7 +585,8 @@ public final class FloorRealPlayGameTests {
             MinecraftServer server = tower.getServer();
             List<FloorFeatures.Floodgate> left = new ArrayList<>();
             for (FloorFeatures.Floodgate gate : def.features().floodgates()) {
-                if (!FloorFeatures.DRAIN.equals(gate.id())) {
+                // 11月30日：ひとりで回せる水門は、あとで別に確かめる
+                if (gate.sealed()) {
                     left.add(gate);
                 }
             }
@@ -605,6 +607,21 @@ public final class FloorRealPlayGameTests {
                 }
             }
             check(helper, left.isEmpty(), "開けられない水門があります（先の水門の指定）：" + left.size());
+            // 11月30日：ひとりで回せる水門は、ハンドル1つで開き、閉じると水が戻る
+            for (FloorFeatures.Floodgate gate : def.features().floodgates()) {
+                if (!gate.single()) {
+                    continue;
+                }
+                use(helper, tower, player, def.world(gate.valves().get(0)), "ハンドル " + gate.id() + "#0");
+                check(helper, FloodgateService.isOpen(server, def.number(), gate.id()), gate.id() + "：ひとりで回せる水門が、ハンドル1つで開きません");
+                check(helper, gate.floods().isEmpty() || FloodgateService.Data.get(server).used(def.number(), gate.id()),
+                        gate.id() + "：開いたのに、ほかの区画が沈んだ印がつきません");
+                if (gate.seconds() > 0) {
+                    check(helper, FloodgateService.closingIn(server, def.number(), gate.id()) > 0, gate.id() + "：決まった秒数で閉じる予定がありません");
+                    FloodgateService.close(server, def, gate);
+                    check(helper, !FloodgateService.isOpen(server, def.number(), gate.id()), gate.id() + "：閉じても、水門が開いたままです");
+                }
+            }
         });
     }
 
@@ -1109,7 +1126,7 @@ public final class FloorRealPlayGameTests {
     private static void routeOnFloor(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def) {
         jp.amemaru.lostconnection.tower.FloorRoute route = def.features().route();
         java.util.List<jp.amemaru.lostconnection.enemy.AmemaruMob> spawned = new java.util.ArrayList<>();
-        double[] startY = new double[2];
+        java.util.List<Double> startY = new java.util.ArrayList<>();
         seq.thenExecute(() -> {
             BlockPos fire = def.world(route.restSpots().get(0).pos());
             check(helper, tower.getBlockState(fire).is(net.minecraft.world.level.block.Blocks.CAMPFIRE), "道標のたき火がありません " + fire);
@@ -1118,37 +1135,73 @@ public final class FloorRealPlayGameTests {
                 check(helper, tower.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.CHISELED_STONE_BRICKS),
                         "石板「" + tablet.title() + "」の彫りの石がありません " + pos);
             }
-            jp.amemaru.lostconnection.tower.FloorRoute.Rescue rescue = route.rescues().get(0);
-            net.minecraft.world.phys.AABB pen = rescue.pen();
-            BlockPos corner = def.world(BlockPos.containing(pen.minX - 1, pen.minY, pen.minZ + 1));
-            boolean fence = false;
-            for (int dy = 0; dy <= 5; dy++) {
-                fence |= tower.getBlockState(corner.above(dy)).is(net.minecraft.tags.BlockTags.FENCES);
+            java.util.List<BlockPos> stands = new java.util.ArrayList<>();
+            // 救助（1階・2階）：連れていく先の柵
+            jp.amemaru.lostconnection.tower.FloorRoute.Rescue rescue = route.rescues().isEmpty() ? null : route.rescues().get(0);
+            if (rescue != null) {
+                net.minecraft.world.phys.AABB pen = rescue.pen();
+                BlockPos corner = def.world(BlockPos.containing(pen.minX - 1, pen.minY, pen.minZ + 1));
+                boolean fence = false;
+                for (int dy = 0; dy <= 5; dy++) {
+                    fence |= tower.getBlockState(corner.above(dy)).is(net.minecraft.tags.BlockTags.FENCES);
+                }
+                check(helper, fence, "できごとの柵がありません " + corner);
+                stands.addAll(rescue.spots());
             }
-            check(helper, fence, "できごとの柵がありません " + corner);
-            java.util.List<BlockPos> stands = new java.util.ArrayList<>(rescue.spots());
-            stands.addAll(route.chases().get(0).spots());
-            stands.add(route.chases().get(0).den());
+            for (jp.amemaru.lostconnection.tower.FloorRoute.Chase chase : route.chases()) {
+                stands.addAll(chase.spots());
+                stands.add(chase.den());
+            }
+            // 時間つき（3階から）：ひとりで回せて、決まった秒数で閉じる水門。両はしの箱の足もとに立てる（水門が閉じているとき）
+            for (jp.amemaru.lostconnection.tower.FloorRoute.Timed timed : route.timed()) {
+                FloorFeatures.Floodgate gate = null;
+                for (FloorFeatures.Floodgate g : def.features().floodgates()) {
+                    if (g.id().equals(timed.gate())) {
+                        gate = g;
+                    }
+                }
+                check(helper, gate != null && gate.single() && gate.seconds() > 0,
+                        "時間つきのできごと " + timed.id() + " の水門が、ひとりで回せて決まった秒数で閉じる水門ではありません");
+                for (net.minecraft.world.phys.AABB end : timed.ends()) {
+                    boolean stand = false;
+                    for (int x = (int) Math.floor(end.minX); x < end.maxX && !stand; x++) {
+                        for (int z = (int) Math.floor(end.minZ); z < end.maxZ && !stand; z++) {
+                            BlockPos feet = def.world(new BlockPos(x, (int) Math.floor(end.minY), z));
+                            stand = walkable(tower, feet);
+                        }
+                    }
+                    check(helper, stand, "時間つきのできごと " + timed.id() + " のはしの箱に立てる所がありません " + end);
+                }
+            }
             for (BlockPos local : stands) {
                 BlockPos feet = def.world(local);
                 check(helper, tower.getBlockState(feet).getCollisionShape(tower, feet).isEmpty()
                         && tower.getBlockState(feet.above()).getCollisionShape(tower, feet.above()).isEmpty()
                         && !tower.getBlockState(feet.below()).getCollisionShape(tower, feet.below()).isEmpty(), "できごとの所に立てません " + local);
             }
-            spawned.add(jp.amemaru.lostconnection.tower.RouteService.spawnNow(tower, def, rescue.id(), null));
-            spawned.add(jp.amemaru.lostconnection.tower.RouteService.spawnNow(tower, def, route.chases().get(0).id(), null));
-            check(helper, spawned.get(0) instanceof jp.amemaru.lostconnection.enemy.RescueKid kid && kid.isKid(), "救助の子が出ません");
-            check(helper, spawned.get(1) instanceof jp.amemaru.lostconnection.enemy.DenRunner runner && runner.den() != null,
-                    "追跡の敵が出ません");
-            if (def.number() == 2) {
-                hiddenRoomOpen(helper, tower, def);
+            if (rescue != null) {
+                jp.amemaru.lostconnection.enemy.AmemaruMob kid = jp.amemaru.lostconnection.tower.RouteService.spawnNow(tower, def, rescue.id(), null);
+                check(helper, kid instanceof jp.amemaru.lostconnection.enemy.RescueKid r && r.isKid(), "救助の子が出ません");
+                spawned.add(kid);
             }
-            startY[0] = spawned.get(0).getY();
-            startY[1] = spawned.get(1).getY();
+            for (jp.amemaru.lostconnection.tower.FloorRoute.Chase chase : route.chases()) {
+                jp.amemaru.lostconnection.enemy.AmemaruMob runner = jp.amemaru.lostconnection.tower.RouteService.spawnNow(tower, def, chase.id(), null);
+                check(helper, runner instanceof jp.amemaru.lostconnection.enemy.DenRunner r && r.den() != null, "追跡の敵が出ません：" + chase.id());
+                spawned.add(runner);
+            }
+            if (def.number() == 2) {
+                hiddenRoomOpen(helper, tower, def, "森番の覚え書き", null);
+            } else if (def.number() == 3) {
+                // 3階：水車番の隠し部屋から、割れ目を抜けて、東の水車の間（木箱の山の北）へ歩いて出られる
+                hiddenRoomOpen(helper, tower, def, "水車番の覚え書き", def.world(new BlockPos(400, 27, 316)));
+            }
+            for (jp.amemaru.lostconnection.enemy.AmemaruMob mob : spawned) {
+                startY.add(mob.getY());
+            }
         }).thenIdle(20).thenExecute(() -> {
-            for (int i = 0; i < 2; i++) {
+            for (int i = 0; i < spawned.size(); i++) {
                 jp.amemaru.lostconnection.enemy.AmemaruMob mob = spawned.get(i);
-                check(helper, mob.isAlive() && mob.getY() > startY[i] - 1.5, "できごとの敵が、床に立たずに落ちました：" + mob.getY());
+                check(helper, mob.isAlive() && mob.getY() > startY.get(i) - 1.5, "できごとの敵が、床に立たずに落ちました：" + mob.getY());
                 mob.discard();
             }
             jp.amemaru.lostconnection.tower.RouteService.clear(tower, def);
@@ -1156,34 +1209,41 @@ public final class FloorRealPlayGameTests {
     }
 
     /**
-     * 2階の森番の隠し部屋：覚え書きの石の前から、谷の底へ、足と頭の空いた道がつながっている（古い管の口のつると根は通れる）。
-     * 選ぶ宝箱2つが、部屋の中にある。
+     * 隠し部屋：覚え書きの石の前から、外へ足と頭の空いた道がつながっている（古い管の口のつると根は通れる）。選ぶ宝箱2つが、部屋の中にある。
+     * {@code goal} がなければ、空の見える所（2階：谷の底）に出られるか。あれば、そこから2ブロックのうちに着けるか（3階：東の水車の間）。
      */
-    private static void hiddenRoomOpen(GameTestHelper helper, ServerLevel tower, FloorDef def) {
+    private static void hiddenRoomOpen(GameTestHelper helper, ServerLevel tower, FloorDef def, String title, @Nullable BlockPos goal) {
         FloorDef.Tablet notes = null;
         for (FloorDef.Tablet tablet : def.features().route().tablets()) {
-            if ("森番の覚え書き".equals(tablet.title())) {
+            if (title.equals(tablet.title())) {
                 notes = tablet;
             }
         }
-        check(helper, notes != null, "森番の覚え書きの石板がありません");
+        check(helper, notes != null, title + "の石板がありません");
         BlockPos stone = def.world(notes.pos());
-        // 石の前（部屋の中）から歩ける所を広げ、谷の底（空が見える所）に出られるか
+        // 石の前（部屋の中）から歩ける所を広げ、外に出られるか
         java.util.Set<BlockPos> seen = new java.util.HashSet<>();
         java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
-        for (Direction d : Direction.Plane.HORIZONTAL) {
-            BlockPos feet = stone.below().relative(d);
-            if (walkable(tower, feet)) {
-                queue.add(feet);
-                seen.add(feet);
+        for (int down = 1; down <= 2 && queue.isEmpty(); down++) {
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                BlockPos feet = stone.below(down).relative(d);
+                if (walkable(tower, feet)) {
+                    queue.add(feet);
+                    seen.add(feet);
+                }
             }
         }
         boolean out = false;
         while (!queue.isEmpty() && seen.size() < 4000 && !out) {
             BlockPos at = queue.poll();
-            // 上に何もない（葉のほか）：谷の底に出た（光の計算を待たないよう、高さの地図で見る）
-            if (tower.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ())
+            if (goal != null) {
+                if (at.distSqr(goal) <= 2.0 * 2.0) {
+                    out = true;
+                    break;
+                }
+            } else if (tower.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ())
                     <= at.getY()) {
+                // 上に何もない（葉のほか）：谷の底に出た（光の計算を待たないよう、高さの地図で見る）
                 out = true;
                 break;
             }
@@ -1197,7 +1257,7 @@ public final class FloorRealPlayGameTests {
                 }
             }
         }
-        check(helper, out, "森番の隠し部屋から、谷の底へ歩いて出られません（" + seen.size() + "マス）");
+        check(helper, out, title + "の隠し部屋から、外へ歩いて出られません（" + seen.size() + "マス）");
         int chests = 0;
         for (FloorDef.ChestDef chest : def.extras().chests()) {
             if (!chest.choice().isEmpty()) {

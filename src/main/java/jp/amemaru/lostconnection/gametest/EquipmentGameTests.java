@@ -159,7 +159,8 @@ public final class EquipmentGameTests {
         // 11月30日：1階のボスが呼ぶ「鈴つきの若い長」（図鑑には載せない）で69
         // 11月30日（1階の道中）：できごとの「はぐれたツノモフの子」と「光を帯びた狼」（どちらも図鑑には載せない）で71
         // 11月30日（2階の道中）：「灯を運ぶ迷い灯」と、できごとの「帰り道を忘れた子ギツネ」（どちらも図鑑には載せない）で73
-        check(helper, EnemyDefs.all().size() == 73, "敵の定義が73ではありません：" + EnemyDefs.all().keySet());
+        // 11月30日（3階の道中）：できごとの「鍵をくわえた水門ネズミ」（図鑑には載せない）で74
+        check(helper, EnemyDefs.all().size() == 74, "敵の定義が74ではありません：" + EnemyDefs.all().keySet());
         EnemyDef alpha = EnemyDefs.get(AmemaruMod.id("tsunomofu_alpha"));
         check(helper, alpha != null && AmemaruMod.id("tsunomofu").equals(alpha.entity()) && alpha.behavior().getOrDefault("scale", 1.0) > 1.0,
                 "群れの長が、ツノモフの見た目を借りる大きな個体になっていません");

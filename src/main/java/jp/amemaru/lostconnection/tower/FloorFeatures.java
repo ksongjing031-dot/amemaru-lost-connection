@@ -300,8 +300,23 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
      * 変える」）。{@code valves} の2つのハンドルを、決まった秒数のうちに両方回すと開き、{@code drains} の水の区画の水が引く。
      * {@code after} は、先に開いていないと回せない水門（水の底のハンドルを、泳いで回せないように。なければ ""）【補完】。
      * {@code doors} は、開くと上がる扉（水門の扉。水を引いたあとで消え、閉じるとき水を戻す前に戻る）。
+     *
+     * <p>11月30日（ゲーム体験改善の3階「どの水路を抜くかで、開く道と沈む道が変わる」【提案】）：</p>
+     * <ul>
+     *   <li>{@code single}：ひとりで回せる水門（{@code valves} のどちらか1つを回すと開く）。封印の条件には数えない</li>
+     *   <li>{@code seconds}：開いてから、この秒数で閉じる（水が戻る。0 なら、その日のうちは開いたまま）。閉じるとき、引いた水の
+     *       区画の中にいる人は、いちばん近いハンドルの前へ押し戻される</li>
+     *   <li>{@code floods}・{@code closes}：開くと、この水の区画に水を入れ、この扉を閉じる（近道を開けると、宝の部屋が沈む）。
+     *       一度開くと、その日のうちは戻らない（進行日が変わると、水を引いて扉を上げる）</li>
+     *   <li>{@code flood_exit}：沈める区画の中にいた人を押し出す所（扉の外。なければ、いちばん近いハンドルの前）【補完】</li>
+     * </ul>
      */
-    public record Floodgate(String id, String name, List<BlockPos> valves, List<String> drains, String after, List<Door> doors) {
+    public record Floodgate(String id, String name, List<BlockPos> valves, List<String> drains, String after, List<Door> doors,
+                            boolean single, int seconds, List<String> floods, List<Door> closes, @Nullable BlockPos floodExit) {
+        /** 封印の条件（floodgates）に数える水門か（ボスの部屋の排水と、ひとりで回せる水門は数えない）。 */
+        public boolean sealed() {
+            return !DRAIN.equals(id) && !single;
+        }
     }
 
     /** 水門の扉（{@code min}〜{@code max} の箱を、{@code block} のブロックでふさぐ。階の座標）。 */
@@ -310,6 +325,25 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
 
     /** 水の区画。{@code min}〜{@code max}（階の座標）の中の、高さ {@code low} より上・{@code high} までの水を、引く・戻す。 */
     public record WaterSection(String id, BlockPos min, BlockPos max, int low, int high) {
+    }
+
+    /** 水門の扉の一覧（{@code doors}・{@code closes}）を読む。 */
+    private static List<Door> doorList(JsonObject g, String key) {
+        List<Door> doors = new ArrayList<>();
+        for (JsonElement d : Json.optionalArray(g, key)) {
+            JsonObject door = Json.asObject(d, "floodgates." + key);
+            JsonArray b = Json.array(door, "box");
+            if (b.size() != 6) {
+                throw new DefinitionException("「floodgates." + key + ".box」は [x0, y0, z0, x1, y1, z1] の6つの数にしてください");
+            }
+            int[] v = new int[6];
+            for (int i = 0; i < 6; i++) {
+                v[i] = (int) Math.floor(Json.asNumber(b.get(i), "floodgates." + key + ".box"));
+            }
+            doors.add(new Door(new BlockPos(Math.min(v[0], v[3]), Math.min(v[1], v[4]), Math.min(v[2], v[5])),
+                    new BlockPos(Math.max(v[0], v[3]), Math.max(v[1], v[4]), Math.max(v[2], v[5])), Json.id(door, "block")));
+        }
+        return List.copyOf(doors);
     }
 
     @Nullable
@@ -530,22 +564,20 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                 }
                 drains.add(id);
             }
-            List<Door> doors = new ArrayList<>();
-            for (JsonElement d : Json.optionalArray(g, "doors")) {
-                JsonObject door = Json.asObject(d, "floodgates.doors");
-                JsonArray b = Json.array(door, "box");
-                if (b.size() != 6) {
-                    throw new DefinitionException("「floodgates.doors.box」は [x0, y0, z0, x1, y1, z1] の6つの数にしてください");
+            List<Door> doors = doorList(g, "doors");
+            // 11月30日：開くと水を入れる区画（floods）と、閉じる扉（closes）
+            List<String> floods = new ArrayList<>();
+            for (JsonElement d : Json.optionalArray(g, "floods")) {
+                String id = d.getAsString();
+                if (sections.stream().noneMatch(section -> section.id().equals(id))) {
+                    throw new DefinitionException("「floodgates.floods」の " + id + " が「water_sections」にありません");
                 }
-                int[] v = new int[6];
-                for (int i = 0; i < 6; i++) {
-                    v[i] = (int) Math.floor(Json.asNumber(b.get(i), "floodgates.doors.box"));
-                }
-                doors.add(new Door(new BlockPos(Math.min(v[0], v[3]), Math.min(v[1], v[4]), Math.min(v[2], v[5])),
-                        new BlockPos(Math.max(v[0], v[3]), Math.max(v[1], v[4]), Math.max(v[2], v[5])), Json.id(door, "block")));
+                floods.add(id);
             }
             gates.add(new Floodgate(Json.string(g, "id"), Json.optionalString(g, "name", ""), List.copyOf(valves), List.copyOf(drains),
-                    Json.optionalString(g, "after", ""), List.copyOf(doors)));
+                    Json.optionalString(g, "after", ""), List.copyOf(doors), Json.optionalBoolean(g, "single", false),
+                    Json.optionalInt(g, "seconds", 0, 0, 3600), List.copyOf(floods), doorList(g, "closes"),
+                    g.has("flood_exit") ? FloorDef.blockPos(Json.array(g, "flood_exit"), "floodgates.flood_exit") : null));
         }
         for (Floodgate gate : gates) {
             if (!gate.after().isEmpty() && gates.stream().noneMatch(other -> other.id().equals(gate.after()))) {

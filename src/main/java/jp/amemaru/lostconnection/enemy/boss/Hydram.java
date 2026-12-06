@@ -54,10 +54,18 @@ import java.util.UUID;
  * <p>11月25日のご指示「ボスそれぞれの固有のギミックを追加する」【提案】：<b>大放水</b>。HP65%と30%で、大水門をひらく構え
  * （{@code skills.flood.windup} 秒）。番人のまわりに青銅の堤（{@code walls} 枚）がせり上がり、構えが終わると部屋じゅうを
  * 大水が走る。番人から見て堤のかげにいる人は無事、見えている人は押し流される（{@code power}）。堤は少しあとで崩れる。</p>
+ * <p>11月30日（ゲーム体験改善の3階。改善計画 Stage B-7【提案】）：</p>
+ * <ul>
+ *   <li>堤は大放水の少し前（HPが大放水の {@code flood.lead} 上）にせり上がり、大放水まで立っている。水の大砲が堤に当たると、
+ *       その堤は崩れて（大放水のかげが減る）、堤の向こうの人には当たらない。狙われた人は、堤を盾にするか（安全だが、かげが減る）、
+ *       線から外れるか（堤を残す）を選ぶ</li>
+ *   <li>水が引いている（炉心がむき出しの）間は、水の大砲と渦を使わない（水がない）。長い詠唱は、この25秒に合わせる</li>
+ *   <li>HP60%で呼ぶ水門ネズミは、排水のハンドルのそばの人をねらう（ハンドルを回す人を、ナイトが守る）</li>
+ * </ul>
  * 数値は敵の定義（{@code enemies/hydram.json}）の技で変えられる。
  */
 public class Hydram extends AmemaruBoss implements Drains.Listener {
-    public static final List<String> SKILLS = List.of("cannon", "sweep", "whirl", "call", "drain", "refill", "flood");
+    public static final List<String> SKILLS = List.of("cannon", "sweep", "whirl", "call", "drain", "refill", "flood", "dikes");
     private static final EntityDataAccessor<Boolean> DATA_DRAINED = SynchedEntityData.defineId(Hydram.class, EntityDataSerializers.BOOLEAN);
 
     private enum Action { NONE, CANNON, SWEEP, WHIRL, CALL, STAGGER, RECOVER, FLOOD }
@@ -83,8 +91,14 @@ public class Hydram extends AmemaruBoss implements Drains.Listener {
     private int exposed;
     /** 大放水（11月25日）：出した回数（HP65%・30%）・堤のブロック・堤が崩れるまで */
     private int floodsDone;
-    private final TempBlocks dikes = new TempBlocks();
+    /** 11月30日：堤（1枚ずつ。水の大砲で1枚ずつ崩れる）と、どの大放水のために立てたか（-1 は立てていない） */
+    private final List<Dike> dikes = new ArrayList<>();
+    private int dikesFor = -1;
     private int dikeTicks;
+
+    /** 青銅の堤の1枚（ブロック・真ん中・かげの逃げこむ所）。 */
+    private record Dike(TempBlocks blocks, Vec3 center, Vec3 safe) {
+    }
     /** 大放水の、堤のかげ（逃げこむ所。金の円と、金の光の粒）。 */
     private final List<Vec3> floodSafeSpots = new ArrayList<>();
     private static final net.minecraft.core.particles.DustParticleOptions SAFE_GOLD =
@@ -217,7 +231,7 @@ public class Hydram extends AmemaruBoss implements Drains.Listener {
         floodsDone = 0;
         dikeTicks = 0;
         if (level() instanceof ServerLevel level) {
-            dikes.restore(level);
+            restoreDikes(level);
         }
         discardSummoned();
     }
@@ -252,7 +266,7 @@ public class Hydram extends AmemaruBoss implements Drains.Listener {
         }
         tickWater(level);
         if (dikeTicks > 0 && --dikeTicks == 0) {
-            dikes.restore(level);
+            restoreDikes(level);
             level.playSound(null, getX(), getY(), getZ(), SoundEvents.COPPER_BREAK, SoundSource.HOSTILE, 1.6F, 0.6F);
         }
         switch (action) {
@@ -345,6 +359,8 @@ public class Hydram extends AmemaruBoss implements Drains.Listener {
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_SPLASH, SoundSource.HOSTILE, 2.0F, 0.5F);
         line("boss.amemaru.hydram.line.drained");
         tipOnce("open");
+        // 11月30日：水が引いている間は、水の大砲と渦が来ない（長い詠唱を合わせる）
+        tipOnce("no_water");
         for (ServerPlayer player : room.participants()) {
             player.displayClientMessage(Component.translatable("boss.amemaru.hydram.drained", Math.round(seconds))
                     .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
@@ -428,6 +444,12 @@ public class Hydram extends AmemaruBoss implements Drains.Listener {
         // 大放水：HP65%と30%で1回ずつ（水が引いている間は出さない。11月25日）
         EnemyDef.Skill flood = floodSkill();
         double ratio = getEnemyHp() / getEnemyMaxHp();
+        // 11月30日：大放水の少し前に、堤を前もって立てる
+        double lead = flood.param("lead", 0.07);
+        if (dikesFor != floodsDone && floodsDone < 2 && ratio <= (floodsDone == 0 ? flood.param("first_at", 0.65)
+                : flood.param("second_at", 0.3)) + lead) {
+            raiseDikesAhead(level, flood);
+        }
         if (!drained() && (floodsDone == 0 && ratio <= flood.param("first_at", 0.65)
                 || floodsDone == 1 && ratio <= flood.param("second_at", 0.3))) {
             floodsDone++;
@@ -452,11 +474,12 @@ public class Hydram extends AmemaruBoss implements Drains.Listener {
             options.add(Action.SWEEP);
             options.add(Action.SWEEP);
         }
-        if (far != null && ready("cannon")) {
+        // 11月30日：水が引いている（炉心がむき出しの）間は、水の大砲と渦を使わない（水がない）
+        if (far != null && ready("cannon") && !drained()) {
             options.add(Action.CANNON);
             options.add(Action.CANNON);
         }
-        if (ready("whirl")) {
+        if (ready("whirl") && !drained()) {
             options.add(Action.WHIRL);
         }
         if (options.isEmpty()) {
@@ -491,7 +514,21 @@ public class Hydram extends AmemaruBoss implements Drains.Listener {
         setCast("flood", timer);
         line("boss.amemaru.hydram.line.flood");
         tipOnce("flood");
-        raiseDikes(level, flood);
+        if (dikesFor != floodsDone - 1) {
+            // 前もって立てていない（HPが一度に大きく減った・管理者のコマンド）：今立てる
+            raiseDikes(level, flood);
+        }
+        dikesFor = -1;
+        floodSafeSpots.clear();
+        for (Dike dike : dikes) {
+            jp.amemaru.lostconnection.entity.GroundMarker.place(level, dike.safe(), 1.7F, timer,
+                    jp.amemaru.lostconnection.entity.GroundMarker.KIND_SAFE);
+            floodSafeSpots.add(dike.safe());
+        }
+        if (dikes.isEmpty()) {
+            // 11月30日：水の大砲で堤がみな崩れていた（かげがない）
+            line("boss.amemaru.hydram.line.no_dikes");
+        }
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.CONDUIT_ACTIVATE, SoundSource.HOSTILE, 2.0F, 0.5F);
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_DOOR_OPEN, SoundSource.HOSTILE, 2.0F, 0.4F);
         setStatus("flood", (timer + 19) / 20);
@@ -499,7 +536,7 @@ public class Hydram extends AmemaruBoss implements Drains.Listener {
 
     /** 番人のまわりに、青銅の堤をせり上げる（輪の上に、外を向いた幅3・高さ3の壁）。 */
     private void raiseDikes(ServerLevel level, EnemyDef.Skill flood) {
-        dikes.restore(level);
+        restoreDikes(level);
         floodSafeSpots.clear();
         int count = Math.max(3, (int) flood.param("walls", 4.0));
         double radius = flood.param("wall_radius", 7.0);
@@ -514,21 +551,106 @@ public class Hydram extends AmemaruBoss implements Drains.Listener {
             // 輪に沿った向き（番人を向く向きと直角）に、3ブロック並べる
             double tx = -Math.sin(a);
             double tz = Math.cos(a);
+            // 11月30日：堤ごとに分ける（水の大砲で1枚ずつ崩れる）。持ち主つき（番人が消えても、あとで元に戻る）
+            TempBlocks wall = new TempBlocks(this);
             for (int k = -1; k <= 1; k++) {
                 BlockPos base = BlockPos.containing(cx + tx * k, floorY, cz + tz * k);
                 for (int h = 0; h < 3; h++) {
-                    dikes.place(level, base.above(h), h == 2 ? top : bronze);
+                    wall.place(level, base.above(h), h == 2 ? top : bronze);
                 }
             }
             level.sendParticles(ParticleTypes.SPLASH, cx, floorY + 0.5, cz, 30, 1.2, 0.3, 1.2, 0.2);
-            // 11月25日（CIの写真で見て足した）：堤のかげ（番人から見て堤の向こう）に、金の円で逃げこむ所を示す
+            // 11月25日（CIの写真で見て足した）：堤のかげ（番人から見て堤の向こう）に、金の円で逃げこむ所を示す（大放水のときに置く）
             Vec3 safe = new Vec3(getX() + Math.cos(a) * (radius + 2.2), floorY, getZ() + Math.sin(a) * (radius + 2.2));
-            jp.amemaru.lostconnection.entity.GroundMarker.place(level, safe, 1.7F, timer,
-                    jp.amemaru.lostconnection.entity.GroundMarker.KIND_SAFE);
-            floodSafeSpots.add(safe);
+            dikes.add(new Dike(wall, new Vec3(cx, floorY, cz), safe));
         }
         dikeTicks = 0;
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.PISTON_EXTEND, SoundSource.HOSTILE, 2.0F, 0.5F);
+    }
+
+    /** 11月30日：大放水の少し前に、堤を前もって立てる（水の大砲で崩れるので、狙われた人の立ち位置に判断が生まれる）。 */
+    private void raiseDikesAhead(ServerLevel level, EnemyDef.Skill flood) {
+        raiseDikes(level, flood);
+        dikesFor = floodsDone;
+        line("boss.amemaru.hydram.line.dikes");
+        tipOnce("dikes");
+    }
+
+    /** 堤をすべて元に戻す。 */
+    private void restoreDikes(ServerLevel level) {
+        for (Dike dike : dikes) {
+            dike.blocks().restore(level);
+        }
+        dikes.clear();
+    }
+
+    /**
+     * 11月30日：水の大砲の線にかかる、いちばん手前の堤（なければ null）。{@code half}：大砲の幅の半分。
+     */
+    @Nullable
+    private Dike dikeOnLine(Vec3 dir, double length, double half) {
+        Dike best = null;
+        double bestAlong = Double.MAX_VALUE;
+        for (Dike dike : dikes) {
+            Vec3 rel = dike.center().subtract(position()).multiply(1.0, 0.0, 1.0);
+            double along = rel.dot(dir);
+            double side = rel.subtract(dir.scale(along)).length();
+            if (along > 0.0 && along <= length && side <= half + 1.5 && along < bestAlong) {
+                best = dike;
+                bestAlong = along;
+            }
+        }
+        return best;
+    }
+
+    /** 11月30日：水の大砲の届く長さ。線にかかる、いちばん手前の堤があれば、堤を崩して、その手前まで。 */
+    private double cannonReach(ServerLevel level, Vec3 dir, double length, double half) {
+        Dike blocking = dikeOnLine(dir, length, half);
+        if (blocking == null) {
+            return length + 0.6;
+        }
+        double reach = blocking.center().subtract(position()).multiply(1.0, 0.0, 1.0).dot(dir) - 0.5;
+        breakDike(level, blocking);
+        return reach;
+    }
+
+    /** 自動テスト：{@code toward}（世界の座標）の向きへ水の大砲を撃ったときに届く長さ（線にかかる堤は崩れる）。 */
+    public double testCannonReach(Vec3 toward) {
+        if (!(level() instanceof ServerLevel level)) {
+            return 0.0;
+        }
+        Vec3 dir = toward.subtract(position()).multiply(1.0, 0.0, 1.0);
+        if (dir.lengthSqr() < 1.0E-4) {
+            return 0.0;
+        }
+        EnemyDef.Skill cannon = cannonSkill();
+        return cannonReach(level, dir.normalize(), cannon.range(), cannon.param("width", 2.6) / 2.0 + 0.4);
+    }
+
+    /** 自動テスト：立っている堤の真ん中（世界の座標）。 */
+    public List<Vec3> dikeCenters() {
+        List<Vec3> out = new ArrayList<>();
+        for (Dike dike : dikes) {
+            out.add(dike.center());
+        }
+        return out;
+    }
+
+    /** 堤が水の大砲で崩れた。 */
+    private void breakDike(ServerLevel level, Dike dike) {
+        dike.blocks().restore(level);
+        dikes.remove(dike);
+        level.sendParticles(ParticleTypes.EXPLOSION, dike.center().x, dike.center().y + 1.5, dike.center().z, 3, 0.8, 0.6, 0.8, 0.0);
+        level.sendParticles(ParticleTypes.SPLASH, dike.center().x, dike.center().y + 1.5, dike.center().z, 40, 1.0, 1.0, 1.0, 0.3);
+        level.playSound(null, dike.center().x, dike.center().y, dike.center().z, SoundEvents.COPPER_BREAK, SoundSource.HOSTILE, 2.0F, 0.6F);
+        level.playSound(null, dike.center().x, dike.center().y, dike.center().z, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.8F, 0.6F);
+        BossRoom room = room();
+        if (room != null) {
+            for (ServerPlayer player : room.participants()) {
+                player.displayClientMessage(Component.translatable("boss.amemaru.hydram.dike_broken", dikes.size())
+                        .withStyle(ChatFormatting.GOLD), true);
+            }
+        }
     }
 
     private void tickFlood(ServerLevel level) {
@@ -596,6 +718,15 @@ public class Hydram extends AmemaruBoss implements Drains.Listener {
 
     /** 自動テスト：堤のブロックの数。 */
     public int dikeBlocks() {
+        int total = 0;
+        for (Dike dike : dikes) {
+            total += dike.blocks().size();
+        }
+        return total;
+    }
+
+    /** 自動テスト：立っている堤の枚数。 */
+    public int dikeCount() {
         return dikes.size();
     }
 
@@ -672,11 +803,13 @@ public class Hydram extends AmemaruBoss implements Drains.Listener {
         EnemyDef.Skill cannon = cannonSkill();
         double half = cannon.param("width", 2.6) / 2.0 + 0.4;
         double push = cannon.param("push", 1.4);
+        // 11月30日：線にかかる堤があれば、堤が崩れて、堤の向こうの人には当たらない
+        double reach = cannonReach(level, cannonDir, cannonLength, half);
         for (ServerPlayer player : targets(level)) {
             Vec3 rel = player.position().subtract(position()).multiply(1.0, 0.0, 1.0);
             double along = rel.dot(cannonDir);
             double side = rel.subtract(cannonDir.scale(along)).length();
-            if (along >= 0.0 && along <= cannonLength + 0.6 && side <= half && Math.abs(player.getY() - getY()) < 3.5
+            if (along >= 0.0 && along <= reach && side <= half && Math.abs(player.getY() - getY()) < 3.5
                     && EnemyCombat.strike(this, player, cannon.power(), null)) {
                 player.push(cannonDir.x * push, 0.3, cannonDir.z * push);
                 player.hurtMarked = true;
@@ -859,6 +992,20 @@ public class Hydram extends AmemaruBoss implements Drains.Listener {
         int count = Math.min((int) call.param("max", 6.0), (int) call.param("count", 2.0) + participants);
         List<ServerPlayer> players = targets(level);
         Vec3 center = room == null ? position() : room.arenaCenter();
+        // 11月30日：排水のハンドルのそば（10ブロック）の人を、先にねらう（ハンドルを回す人を、ナイトが守る）
+        List<ServerPlayer> handlers = new ArrayList<>();
+        if (room != null) {
+            FloorFeatures.Floodgate gate = room.floor().features().floodgate(FloorFeatures.DRAIN);
+            if (gate != null) {
+                for (ServerPlayer player : players) {
+                    for (BlockPos valve : gate.valves()) {
+                        if (player.position().distanceTo(Vec3.atCenterOf(room.floor().world(valve))) <= 10.0 && !handlers.contains(player)) {
+                            handlers.add(player);
+                        }
+                    }
+                }
+            }
+        }
         for (int i = 0; i < count; i++) {
             SuimonNezumi rat = ModEntities.SUIMON_NEZUMI.get().create(level);
             if (rat == null) {
@@ -873,7 +1020,9 @@ public class Hydram extends AmemaruBoss implements Drains.Listener {
             rat.setHome(BlockPos.containing(rat.position()));
             rat.setTransient(true);
             level.addFreshEntity(rat);
-            if (!players.isEmpty()) {
+            if (!handlers.isEmpty()) {
+                rat.addThreat(handlers.get(i % handlers.size()), 1.0);
+            } else if (!players.isEmpty()) {
                 rat.addThreat(players.get(random.nextInt(players.size())), 1.0);
             }
             summoned.add(rat.getUUID());
@@ -945,7 +1094,11 @@ public class Hydram extends AmemaruBoss implements Drains.Listener {
                 }
                 refill(level);
             }
-            case "flood" -> startFlood(level, floodSkill());
+            case "flood" -> {
+                dikesFor = -99;
+                startFlood(level, floodSkill());
+            }
+            case "dikes" -> raiseDikesAhead(level, floodSkill());
             default -> {
                 return false;
             }
@@ -973,7 +1126,7 @@ public class Hydram extends AmemaruBoss implements Drains.Listener {
         discardSummoned();
         setStatus("", 0);
         if (level() instanceof ServerLevel level) {
-            dikes.restore(level);
+            restoreDikes(level);
         }
         super.die(source);
     }
@@ -983,7 +1136,7 @@ public class Hydram extends AmemaruBoss implements Drains.Listener {
         discardSummoned();
         // 11月25日：大放水の青銅の堤を戻す
         if (level() instanceof ServerLevel level) {
-            dikes.restore(level);
+            restoreDikes(level);
         }
         super.remove(reason);
     }

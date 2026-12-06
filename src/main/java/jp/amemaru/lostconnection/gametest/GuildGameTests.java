@@ -65,14 +65,14 @@ public final class GuildGameTests {
     }
 
     /**
-     * 定義：称号65（Phase 7 その3のカジノの景品の称号2つを含む）・古代記録38（塔の中34・記憶魚4。11月30日に1階の道標の石板・二と
+     * 定義：称号65（Phase 7 その3のカジノの景品の称号2つを含む）・古代記録40（塔の中36・記憶魚4。11月30日に1階の道標の石板・二と
      * 草原の祈り手の覚え書きで36、2階の森番の石板と森番の覚え書きで38）・クエスト28が、問題なく読める。ノアとエルネストがいて、親密度と現れる日がある。会話も読める。
      */
     @GameTest(template = EMPTY)
     public static void guildDefinitionsLoad(GameTestHelper helper) {
         check(helper, TitleDefs.loader().errors().isEmpty() && TitleDefs.all().size() == 65,
                 "称号の定義が読めません（" + TitleDefs.all().size() + "）：" + TitleDefs.loader().errors());
-        check(helper, RecordDefs.loader().errors().isEmpty() && RecordDefs.all().size() == 38,
+        check(helper, RecordDefs.loader().errors().isEmpty() && RecordDefs.all().size() == 40,
                 "古代記録の定義が読めません（" + RecordDefs.all().size() + "）：" + RecordDefs.loader().errors());
         // 11月25日：6階の「記憶を取り戻す」クエスト3つ（バルド・ジゼル・ペトラ）で33
         check(helper, QuestDefs.loader().errors().isEmpty() && QuestDefs.all().size() == 34,
@@ -200,8 +200,8 @@ public final class GuildGameTests {
 
     /**
      * 古代記録：見つけると「未解読」（2回目は増えない）・収集率・エルネストに渡すと解読（記録帳がなければ渡す）・記録帳の中身
-     * （塔の34の記録、1階に3つ（11月30日に道標の石板・二と草原の祈り手の覚え書きを足した）・2階に3つ（11月30日に森番の石板と
-     * 森番の覚え書きを足した）・15階に8つ。ほかに塔の外の記憶魚の記憶が4つ）・階を決めた「記録を見つける」クエストは、受ける前に
+     * （塔の36の記録、1階に3つ（11月30日に道標の石板・二と草原の祈り手の覚え書きを足した）・2階に3つ（11月30日に森番の石板と
+     * 森番の覚え書きを足した）・3階に3つ（11月30日に大水門の石板と水車番の覚え書きを足した）・15階に8つ。ほかに塔の外の記憶魚の記憶が4つ）・階を決めた「記録を見つける」クエストは、受ける前に
      * 見つけた分も数える。
      */
     @GameTest(template = EMPTY)
@@ -215,16 +215,16 @@ public final class GuildGameTests {
             check(helper, RecordService.find(player, tablet) && !RecordService.find(player, tablet), "記録が見つからないか、2回見つかりました");
             GuildData.RecordEntry entry = data.getGuild().record(tablet);
             check(helper, entry != null && !entry.deciphered(), "見つけた記録が「未解読」になっていません");
-            check(helper, RecordService.percent(data) == 2, "34のうち1つで、収集率が2%（切り捨て）ではありません：" + RecordService.percent(data));
+            check(helper, RecordService.percent(data) == 2, "36のうち1つで、収集率が2%（切り捨て）ではありません：" + RecordService.percent(data));
             check(helper, RecordService.decipher(player) == 1 && data.getGuild().record(tablet).deciphered(), "解読できません");
             check(helper, data.getGuild().hasRecordBook() && player.getInventory().countItem(ModItems.RECORD_BOOK.get()) == 1,
                     "解読のときに、記録帳が渡りません");
             CompoundTag book = RecordService.bookTag(player, data);
             int[] total = book.getIntArray("total");
             int[] found = book.getIntArray("found");
-            // 塔の34の記録と、塔の外（階 0）の記憶魚の4つの記憶（Phase 7 その2）。11月30日：1階は3つ・2階は3つ
-            check(helper, book.getList("entries", Tag.TAG_COMPOUND).size() == 38 && total[0] == 4 && total[1] == 3 && found[1] == 1
-                    && total[2] == 3 && total[15] == 8 && total[20] == 0, "記録帳の中身（数）が違います");
+            // 塔の36の記録と、塔の外（階 0）の記憶魚の4つの記憶（Phase 7 その2）。11月30日：1階は3つ・2階は3つ・3階は3つ
+            check(helper, book.getList("entries", Tag.TAG_COMPOUND).size() == 40 && total[0] == 4 && total[1] == 3 && found[1] == 1
+                    && total[2] == 3 && total[3] == 3 && total[15] == 8 && total[20] == 0, "記録帳の中身（数）が違います");
             boolean read = false;
             for (Tag tag : book.getList("entries", Tag.TAG_COMPOUND)) {
                 CompoundTag one = (CompoundTag) tag;
