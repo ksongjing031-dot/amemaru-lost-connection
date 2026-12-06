@@ -282,6 +282,9 @@ class Walk:
                         break
                     continue
                 if ty == y + 1:
+                    # 塀・柵・板ガラスの上（高さ1.5）へは、跳んでも上がれない（12月5日）
+                    if self.cls[nx, y, nz] == TALL:
+                        continue
                     if head_up and self.body[nx, y + 1, nz] and y + 2 < Y and self.body[nx, y + 2, nz]:
                         best = k
                         break

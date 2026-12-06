@@ -612,6 +612,17 @@ def observatory(f):
         for y in range(G + 1, G + 12):
             f.put(x, y, OBS_DOOR_Z, block("white_concrete"))
         f.reserved[x, OBS_DOOR_Z] = True
+    # 12月5日：細い道（z75〜76）の両わきは暗がりで、白い岩壁が消えると、壁の両はし（暗がりへ1つ出した所）から奈落へ落ちた。
+    # 両わきに床を1つずつ足し（壁の両はしの下も床になる）、そのそとに中枢の台のふちと同じ青い硝子の欄干を付ける
+    for z in (OBS_DOOR_Z - 1, OBS_DOOR_Z):
+        for x in (rx0 - 1, rx1 + 1, rx0 - 2, rx1 + 2):
+            f.put(x, G, z, block("smooth_quartz"))
+        f.put(rx0 - 2, G + 1, z, block("light_blue_stained_glass_pane", north=True, south=True, east=z == OBS_DOOR_Z, west=False,
+                                       waterlogged=False))
+        f.put(rx1 + 2, G + 1, z, block("light_blue_stained_glass_pane", north=True, south=True, east=False, west=z == OBS_DOOR_Z,
+                                       waterlogged=False))
+        f.reserved[rx0 - 2, z] = True
+        f.reserved[rx1 + 2, z] = True
     f.observatory = {"reveal": {"box": list(reveal), "block": "minecraft:white_concrete"},
                      "door": {"box": list(door), "block": "minecraft:white_stained_glass"},
                      "recess": list(recess), "noah": [336.5, G + 1, z0 + 4.5, 180.0]}
@@ -894,6 +905,9 @@ def build():
     landing(f)
     bridge_rails(f)
     finalize(f)
+    # 12月5日：歩ける所の直し（落ちると出られない穴・意図しない奈落の縁・階の外へ出られる所。fixes/floor15.json）
+    from mapgen import fixes  # noqa: PLC0415
+    fixes.apply(f, 15)
     return f
 
 

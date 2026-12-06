@@ -1350,9 +1350,11 @@ def arena(f):
     steps_up(f, 449, 88, 1, 0, top)
     steps_up(f, 408, 129, 0, 1, top)
     steps_up(f, 367, 88, -1, 0, top)
+    # 12月5日：土手は幅3なので、段は土手の内がわのふちの外に置く（前は土手の中に重なって段にならず、輪の内がわが高さ2の
+    # 土手に囲まれて上がれなかった）
     for (sx, sz, dx, dz) in ((390, 52, 0, 1), (426, 52, 0, 1), (444, 70, -1, 0), (444, 106, -1, 0), (426, 124, 0, -1),
                              (390, 124, 0, -1), (372, 106, 1, 0), (372, 70, 1, 0)):
-        steps_up(f, sx, sz, dx, dz, top)
+        steps_up(f, sx + dx, sz + dz, dx, dz, top)
     # 島（4つ。溶岩が満ちても乾いている高い所）
     islands = [(390, 70), (426, 70), (390, 106), (426, 106)]
     for (ix, iz) in islands:
@@ -1362,7 +1364,7 @@ def arena(f):
                     for yy in range(AF + 1, top + 1):
                         f.put(x, yy, z, block("basalt", axis="y") if yy < top else block("smooth_basalt"))
                     f.reserved[x, z] = True
-        steps_up(f, ix, iz + 5, 0, 1, top)
+        steps_up(f, ix, iz + 4, 0, 1, top)      # 島のふち（iz+4）のすぐ外に段（前は1マス離れていて上がれなかった）
     # 冷たい風穴（輪の四つの角。熱が冷える）
     vents = []
     for (vx, vz) in ((372, 52), (444, 52), (444, 124), (372, 124)):
@@ -1384,8 +1386,8 @@ def arena(f):
                 for yy in range(AF + 1, top + 1):
                     f.put(x, yy, z, block("polished_blackstone_bricks") if yy == top else block("blackstone"))
                 f.reserved[x, z] = True
-    steps_up(f, 400, 46, 0, 1, top)
-    steps_up(f, 416, 46, 0, 1, top)
+    steps_up(f, 400, 45, 0, 1, top)          # 段のふち（z=45）のすぐ外に段（前は1マス離れていて上がれなかった）
+    steps_up(f, 416, 45, 0, 1, top)
     exc, ezc = 398, 40
     for (qx, qz) in ((exc, ezc), (exc + NEXT_DX, ezc)):
         for x in range(qx - 2, qx + 3):
@@ -1748,6 +1750,9 @@ def build():
     entrance(f)
     connections(f)
     finalize(f)
+    # 12月5日：歩ける所の直し（落ちると出られない穴・意図しない奈落の縁・階の外へ出られる所。fixes/floor11.json）
+    from mapgen import fixes  # noqa: PLC0415
+    fixes.apply(f, 11)
     return f
 
 

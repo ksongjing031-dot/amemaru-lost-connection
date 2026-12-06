@@ -344,7 +344,13 @@ public final class LabGameTests {
         ServerLevel level = helper.getLevel();
         FakePlayer player = fake(helper, "alarm");
         AlarmDrone drone = spawn(helper, ModEntities.ALARM_DRONE.get().create(level), new Vec3(1.5, 2.0, 1.5));
-        helper.runAfterDelay(2, () -> {
+        // 12月5日：応援はドローンのまわり3ブロックに出る。テストの置き場所しだいで、となりの読みこまれていない区画に出て、
+        // 数えられない（「2 体ではありません：1」）ことがあった。まわりの区画を読みこんだままにしてから鳴らす
+        Vec3 lo = drone.position().add(-10.0, 0.0, -10.0);
+        Vec3 hi = drone.position().add(10.0, 0.0, 10.0);
+        List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(level, lo, hi);
+        helper.startSequence().thenIdle(2).thenWaitUntil(() -> check(helper, ChunkHold.ready(level, lo, hi), "応援の出る所の区画が、読みこまれません"))
+                .thenExecute(() -> {
             EnemyDef def = drone.def();
             check(helper, def != null && def.floor() == 14 && def.skills().containsKey("alarm"), "警報ドローンの定義がないか、警報の技がありません");
             // 南（+z）を向かせる
@@ -369,8 +375,8 @@ public final class LabGameTests {
                 i.discard();
             }
             drone.discard();
-            helper.succeed();
-        });
+            ChunkHold.release(level, held);
+        }).thenSucceed();
     }
 
     /**

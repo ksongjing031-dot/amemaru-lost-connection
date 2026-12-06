@@ -2755,6 +2755,9 @@ def build():
     vegetation(f)
     grass_patches(f)
     f.finalize()
+    # 12月5日：歩ける所の直し（落ちると出られない穴・意図しない奈落の縁・階の外へ出られる所。fixes/floor1.json）
+    from mapgen import fixes  # noqa: PLC0415
+    fixes.apply(f, 1)
     return f, cores, hall_seal
 
 
