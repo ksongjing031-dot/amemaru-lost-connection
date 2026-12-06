@@ -352,13 +352,86 @@ public final class StoryEventManager {
     /** 大結晶の記憶の石に触れた：見直せるイベントの一覧を送る。 */
     public static void openReplayList(ServerPlayer player) {
         REPLAY_WINDOW.put(player.getUUID(), player.server.overworld().getGameTime() + REPLAY_WINDOW_TICKS);
-        List<ReplayListS2C.Entry> entries = new ArrayList<>();
-        for (StoryEventDef def : all()) {
-            if (canReplay(player, def)) {
-                entries.add(new ReplayListS2C.Entry(def.id(), def.title()));
+        ModNetwork.sendTo(player, replayList(player));
+    }
+
+    /**
+     * 記憶の再生の一覧。12月6日のご要望「過去に見たムービーなどを見ようとしても画面からはみ出ていて見れないものがある」：前は、読みこんだ
+     * 順（ばらばら）のまま1列に並べて送り、画面も1列に全部を描いていたので、16階までで180ほどになると画面の上下からはみ出して選べなかった。
+     * 今は、組（はじまり・1階〜・街）に分け、組の中は本人が見た順（本人は見ていない、サーバーで起きたものは、その組の最後に、IDの順）で送る。
+     * 画面は、組を左に並べ、選んだ組の出来事を右に、ホイールで送って出す（{@code ReplayScreen}）。
+     */
+    public static ReplayListS2C replayList(ServerPlayer player) {
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        Map<ResourceLocation, Integer> seenAt = new HashMap<>();
+        if (data != null) {
+            for (ResourceLocation id : data.getStory().seenEvents()) {
+                seenAt.putIfAbsent(id, seenAt.size());
             }
         }
-        ModNetwork.sendTo(player, new ReplayListS2C(List.copyOf(entries)));
+        List<StoryEventDef> defs = new ArrayList<>();
+        for (StoryEventDef def : all()) {
+            if (canReplay(player, def)) {
+                defs.add(def);
+            }
+        }
+        defs.sort(java.util.Comparator.comparingInt((StoryEventDef def) -> replayGroupOrder(replayGroup(def.id())))
+                .thenComparingInt(def -> seenAt.getOrDefault(def.id(), Integer.MAX_VALUE))
+                .thenComparing(def -> def.id().toString()));
+        List<ReplayListS2C.Entry> entries = new ArrayList<>();
+        int focus = -1;
+        int latest = -1;
+        for (StoryEventDef def : defs) {
+            int at = seenAt.getOrDefault(def.id(), -1);
+            if (at > latest) {
+                latest = at;
+                focus = entries.size();
+            }
+            entries.add(new ReplayListS2C.Entry(def.id(), def.title(), replayGroup(def.id())));
+        }
+        return new ReplayListS2C(List.copyOf(entries), focus);
+    }
+
+    /**
+     * 記憶の再生の組。イベントのIDのはじめの区切りで決める（{@code floor16/enter} → {@code floor16}・{@code ch1/opening} → {@code ch1}）。
+     * 街の出来事と街の襲撃（{@code town/…}・{@code raid/…}）は {@code town}。それ以外は {@code other}。
+     */
+    public static String replayGroup(ResourceLocation id) {
+        String path = id.getPath();
+        int slash = path.indexOf('/');
+        String head = slash < 0 ? "" : path.substring(0, slash);
+        if (head.equals("town") || head.equals("raid")) {
+            return "town";
+        }
+        if (head.equals("ch1") || replayFloor(head) > 0) {
+            return head;
+        }
+        return "other";
+    }
+
+    /** 組の並び（はじまり → 1階 → … → 街 → そのほか）。 */
+    public static int replayGroupOrder(String group) {
+        if (group.equals("ch1")) {
+            return 0;
+        }
+        int floor = replayFloor(group);
+        if (floor > 0) {
+            return floor;
+        }
+        return group.equals("town") ? 10_000 : 20_000;
+    }
+
+    /** 組が階なら、その階（{@code floor16} → 16）。階でなければ 0。 */
+    public static int replayFloor(String group) {
+        if (!group.startsWith("floor") || group.length() <= 5 || group.length() > 8) {
+            return 0;
+        }
+        for (int i = 5; i < group.length(); i++) {
+            if (!Character.isDigit(group.charAt(i))) {
+                return 0;
+            }
+        }
+        return Integer.parseInt(group.substring(5));
     }
 
     private static boolean canReplay(ServerPlayer player, StoryEventDef def) {
