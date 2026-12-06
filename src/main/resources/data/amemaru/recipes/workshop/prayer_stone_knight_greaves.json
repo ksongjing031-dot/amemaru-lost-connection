@@ -1,0 +1,23 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 2,
+  "mastery_exp": 20,
+  "ingredients": [
+    {
+      "item": "amemaru:statue_shard",
+      "count": 5
+    },
+    {
+      "item": "amemaru:beetle_shell",
+      "count": 1
+    },
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:prayer_stone_knight_greaves"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 1,
+  "series": "祈り石シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 6,
+    "hp": 35,
+    "speed": 1
+  },
+  "durability": 350,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 2
+    }
+  ],
+  "description": "白い道着に、葡萄色の帯。首に歌声の結晶の大きな数珠。肩に金のたてがみのふさ。"
+}

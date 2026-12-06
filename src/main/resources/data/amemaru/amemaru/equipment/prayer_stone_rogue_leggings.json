@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 1,
+  "series": "祈り石シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 18,
+    "speed": 1
+  },
+  "durability": 280,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 1
+    }
+  ],
+  "description": "すねに白い布を巻いた、葡萄色の脚絆。"
+}

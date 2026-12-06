@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 1,
+  "series": "祈り石シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 2,
+    "hp": 17,
+    "crit": 1
+  },
+  "durability": 300,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 1
+    }
+  ],
+  "description": "額に、アーチを彫った祈り石の板。うしろに金のたてがみの房が下がる。"
+}

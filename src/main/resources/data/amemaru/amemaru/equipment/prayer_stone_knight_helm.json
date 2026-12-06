@@ -1,0 +1,23 @@
+{
+  "slot": "head",
+  "generation": 1,
+  "series": "祈り石シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 5,
+    "hp": 21
+  },
+  "durability": 520,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:statue_shard",
+      "count": 1
+    }
+  ],
+  "description": "祈り石の兜。頭の上に、耳から耳へ渡る金のアーチ。うしろに聖獣のたてがみの房が流れる。"
+}

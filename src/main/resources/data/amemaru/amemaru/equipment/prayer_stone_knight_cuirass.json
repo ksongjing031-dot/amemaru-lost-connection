@@ -1,0 +1,23 @@
+{
+  "slot": "chest",
+  "generation": 1,
+  "series": "祈り石シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 7,
+    "hp": 35
+  },
+  "durability": 560,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:statue_shard",
+      "count": 2
+    }
+  ],
+  "description": "胸にアーチの窓を彫った祈り石の鎧。肩は鐘の形に丸く、腰に壁画の帯の垂れ。"
+}

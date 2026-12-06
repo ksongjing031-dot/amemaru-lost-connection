@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 3,
+  "mastery_exp": 24,
+  "ingredients": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 5
+    },
+    {
+      "item": "amemaru:beetle_shell",
+      "count": 1
+    },
+    {
+      "item": "amemaru:statue_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:prayer_stone",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:prayer_stone_archer_jerkin"
+  }
+}

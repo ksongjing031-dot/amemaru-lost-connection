@@ -8,12 +8,16 @@ import jp.amemaru.lostconnection.equipment.Rarity;
 import jp.amemaru.lostconnection.workshop.ModRecipes;
 import jp.amemaru.lostconnection.workshop.WorkshopRecipe;
 import jp.amemaru.lostconnection.workshop.WorkshopType;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
@@ -42,6 +46,7 @@ public final class FloorGearGameTests {
         map.put(1, List.of("apprentice_", "grassland_"));
         map.put(2, List.of("ancient_stone_"));
         map.put(3, List.of("ryumon_"));
+        map.put(4, List.of("prayer_stone_"));
         map.put(6, List.of("frost_silver_"));
         return map;
     }
@@ -94,6 +99,61 @@ public final class FloorGearGameTests {
             }
         }
         helper.succeed();
+    }
+
+    /** 4階の祈り石シリーズ（Lv18・第1世代）。 */
+    @GameTest(template = EMPTY)
+    public static void prayerStoneSeriesIsComplete(GameTestHelper helper) {
+        checkSeries(helper, "prayer_stone", 18, 1);
+        helper.succeed();
+    }
+
+    /**
+     * 階ごとの工房のシリーズ（6職業の武器7・盾1・防具一式24。tools/datagen/floor_gear.py）：決まったレベル・コモン・世代で、
+     * 職業ごとの品がそろい、武器は職業の武器のタグに入り、工房で作れる。第2世代は、別の生産職の部品を使う。
+     */
+    static void checkSeries(GameTestHelper helper, String prefix, int level, int generation) {
+        EquipmentDefs.Snapshot gear = EquipmentDefs.server();
+        List<WorkshopRecipe> recipes = helper.getLevel().getServer().getRecipeManager().getAllRecipesFor(ModRecipes.WORKSHOP_TYPE.get());
+        String[][] weapons = {{"sword", "knight"}, {"greatsword", "knight"}, {"staff", "wizard"}, {"bell_staff", "healer"},
+                {"bow", "archer"}, {"daggers", "rogue"}, {"gauntlets", "monk"}, {"shield", "knight"}};
+        String[][] armor = {{"knight", "helm", "cuirass", "greaves", "sabatons"}, {"wizard", "hat", "robe", "legwear", "shoes"},
+                {"healer", "hood", "robe", "legwear", "shoes"}, {"archer", "cap", "jerkin", "leggings", "boots"},
+                {"rogue", "mask", "garb", "leggings", "tabi"}, {"monk", "headband", "gi", "hakama", "sandals"}};
+        for (String[] w : weapons) {
+            String name = prefix + "_" + w[0];
+            boolean shield = w[0].equals("shield");
+            checkItem(helper, gear, recipes, name, shield ? GearSlot.OFFHAND : GearSlot.WEAPON, w[1], level, generation,
+                    shield ? WorkshopType.ARMOR : WorkshopType.WEAPON);
+            if (!shield) {
+                Item item = ForgeRegistries.ITEMS.getValue(AmemaruMod.id(name));
+                TagKey<Item> tag = TagKey.create(Registries.ITEM, AmemaruMod.id("weapons/" + w[1]));
+                check(helper, item != null && item.builtInRegistryHolder().is(tag), name + " が、" + w[1] + " の武器のタグに入っていません");
+            }
+        }
+        for (String[] a : armor) {
+            for (int k = 1; k <= 4; k++) {
+                checkItem(helper, gear, recipes, prefix + "_" + a[0] + "_" + a[k], SLOTS[k], a[0], level, generation, WorkshopType.ARMOR);
+            }
+        }
+    }
+
+    private static void checkItem(GameTestHelper helper, EquipmentDefs.Snapshot gear, List<WorkshopRecipe> recipes, String name, GearSlot slot,
+                                  String job, int level, int generation, WorkshopType workshop) {
+        EquipmentDef def = gear.get(AmemaruMod.id(name));
+        check(helper, def != null, name + " の定義がありません");
+        check(helper, def.slot() == slot && def.jobs().equals(List.of(AmemaruMod.id(job))),
+                name + " の場所か職業が違います：" + def.slot().id() + "・" + def.jobs());
+        check(helper, def.requiredLevel() == level && def.generation() == generation && def.rarity() == Rarity.COMMON && !def.rare(),
+                name + " が、Lv" + level + "・第" + generation + "世代・コモンの工房の品ではありません");
+        WorkshopRecipe recipe = recipes.stream().filter(r -> r.getId().getPath().equals("workshop/" + name)
+                || r.getId().getPath().endsWith("/" + name) || r.getId().getPath().equals(name)).findFirst().orElse(null);
+        check(helper, recipe != null && recipe.workshop() == workshop, name + " を、" + workshop.id() + " の工房で作れません");
+        if (generation >= 2) {
+            ResourceLocation part = AmemaruMod.id(workshop == WorkshopType.WEAPON ? "crystal_filigree" : "reinforcement_fitting");
+            check(helper, recipe.ingredients().stream().anyMatch(c -> c.item().equals(part)),
+                    name + " に、別の生産職の部品（" + part + "）がありません");
+        }
     }
 
     private static void check(GameTestHelper helper, boolean ok, String message) {
