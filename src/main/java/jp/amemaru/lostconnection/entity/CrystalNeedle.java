@@ -30,6 +30,8 @@ public class CrystalNeedle extends Projectile {
     public static final int STYLE_CRYSTAL = 0;
     public static final int STYLE_PAGE = 1;
     public static final int STYLE_MIST = 2;
+    /** 11月30日（11階）：火喰いコウモリの火の粉の弾（{@code textures/entity/ember_bolt.png}。火の粉の尾を引く）。 */
+    public static final int STYLE_EMBER = 3;
 
     private double power = 1.0;
     /** 守りのいくらを通り抜けるか（11月28日。魔法の頁）。 */
@@ -85,6 +87,10 @@ public class CrystalNeedle extends Projectile {
             // 頁：青白い文字の粒がこぼれる
             level().addParticle(ParticleTypes.ENCHANT, getX() - motion.x * 0.5, getY() - motion.y * 0.5,
                     getZ() - motion.z * 0.5, 0.0, 0.0, 0.0);
+        } else if (style() == STYLE_EMBER) {
+            // 火の粉：小さな炎の粒がこぼれる
+            level().addParticle(ParticleTypes.SMALL_FLAME, getX() - motion.x * 0.5, getY() - motion.y * 0.5,
+                    getZ() - motion.z * 0.5, 0.0, 0.01, 0.0);
         } else {
             level().addParticle(ParticleTypes.ELECTRIC_SPARK, getX() - motion.x * 0.5, getY() - motion.y * 0.5,
                     getZ() - motion.z * 0.5, 0.0, 0.0, 0.0);

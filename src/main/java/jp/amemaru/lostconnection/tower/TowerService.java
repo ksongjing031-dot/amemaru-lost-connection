@@ -568,6 +568,11 @@ public final class TowerService {
                 && !jp.amemaru.lostconnection.tower.throne.MemoryLampService.allOpen(player.server, def)) {
             return false;
         }
+        // 11月30日（11階）：線路の荷車が、目当て（選鉱場の砕石機）に届いたら（みんな。その日のうち）
+        if (features.requires(FloorFeatures.SEAL_TRACKS)
+                && !jp.amemaru.lostconnection.tower.mine.TrackService.allDelivered(player.server, def)) {
+            return false;
+        }
         if (!features.requires(FloorFeatures.SEAL_PILLARS) || def.pillars().isEmpty()) {
             return true;
         }
@@ -852,6 +857,11 @@ public final class TowerService {
                 && !jp.amemaru.lostconnection.tower.throne.MemoryLampService.allOpen(player.server, def)) {
             int[] lamps = jp.amemaru.lostconnection.tower.throne.MemoryLampService.count(player.server, def);
             return Component.translatable("message.amemaru.seal.lamps", lamps[0], lamps[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_TRACKS)
+                && !jp.amemaru.lostconnection.tower.mine.TrackService.allDelivered(player.server, def)) {
+            int[] tracks = jp.amemaru.lostconnection.tower.mine.TrackService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.tracks", tracks[0], tracks[1]);
         }
         if (features.requires(FloorFeatures.SEAL_GUARDIANS)) {
             int done = guardiansDefeated(player, def);

@@ -119,6 +119,9 @@ public final class ClientModEvents {
         event.registerAboveAll("fishing", ClientFishing.OVERLAY);
         // 11月30日：街の襲撃（上の真ん中）
         event.registerAboveAll("raid", ClientRaid.OVERLAY);
+        // 11月30日（11階）：熱の帯（HUDのすぐ上の右。HUDの高さを使うので、HUDのあとに描く）と、線路のようす（右の真ん中）
+        event.registerAbove(jp.amemaru.lostconnection.AmemaruMod.id("status"), "mine_heat", ClientMine.HEAT);
+        event.registerAboveAll("mine_tracks", ClientMine.TRACKS);
     }
 
     @SubscribeEvent
@@ -206,6 +209,15 @@ public final class ClientModEvents {
         event.registerEntityRenderer(ModEntities.PILLAR_GNAWER.get(), context -> new AmemaruMobRenderer<>(context, "pillar_gnawer", 0.9F, true));
         event.registerEntityRenderer(ModEntities.MIST_ARCHER.get(), context -> new AmemaruMobRenderer<>(context, "mist_archer", 0.5F, true));
         event.registerEntityRenderer(ModEntities.LOST_HERALD.get(), context -> new AmemaruMobRenderer<>(context, "lost_herald", 0.7F, true));
+        // 11月30日：11階「灼熱の坑道」の敵とボス
+        event.registerEntityRenderer(ModEntities.DRILL_GOLEM.get(), context -> new AmemaruMobRenderer<>(context, "drill_golem", 0.8F));
+        event.registerEntityRenderer(ModEntities.LAVA_LIZARD.get(), context -> new AmemaruMobRenderer<>(context, "lava_lizard", 0.6F));
+        event.registerEntityRenderer(ModEntities.FIRE_BAT.get(), context -> new AmemaruMobRenderer<>(context, "fire_bat", 0.4F, true));
+        event.registerEntityRenderer(ModEntities.MINER_ECHO.get(), context -> new AmemaruMobRenderer<>(context, "miner_echo", 0.4F));
+        event.registerEntityRenderer(ModEntities.BURST_ROCK.get(), context -> new AmemaruMobRenderer<>(context, "burst_rock", 0.6F, true));
+        event.registerEntityRenderer(ModEntities.GRAND_BORER.get(), context -> new AmemaruMobRenderer<>(context, "grand_borer", 2.0F, true));
+        // 11月30日（11階）：線路の荷車
+        event.registerEntityRenderer(ModEntities.ORE_CART.get(), jp.amemaru.lostconnection.client.render.OreCartRenderer::new);
         event.registerEntityRenderer(ModEntities.YODOMI_SLIME.get(), context -> new AmemaruMobRenderer<>(context, "yodomi_slime", 0.6F));
         event.registerEntityRenderer(ModEntities.SOUJIKIHEI.get(), context -> new AmemaruMobRenderer<>(context, "soujikihei", 0.7F));
         event.registerEntityRenderer(ModEntities.KIBA_NAMAZU.get(), context -> new AmemaruMobRenderer<>(context, "kiba_namazu", 0.6F));

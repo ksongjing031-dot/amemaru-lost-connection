@@ -555,6 +555,8 @@ public final class SkillService {
             data.setCooldown(skill.id(), new SkillCooldown(now + cooldownTicks, cooldownTicks));
         }
 
+        // 11月30日（11階）：冷気の魔法で、まわりの人の熱が冷める
+        jp.amemaru.lostconnection.tower.mine.HeatService.onSkillUsed(player, skill.id());
         SkillContext ctx = new SkillContext(player, data.getStats(), skill, index, rank).loadPassives(data);
         ctx.gaugeSpent = gaugeSpent;
         if (skill.isCharged()) {

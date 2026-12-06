@@ -220,6 +220,19 @@ public final class ModItems {
             new ForgeSpawnEggItem(ModEntities.MIST_ARCHER, 0xECEFF4, 0x8A96A8, new Item.Properties()));
     public static final RegistryObject<Item> LOST_HERALD_SPAWN_EGG = ITEMS.register("lost_herald_spawn_egg", () ->
             new ForgeSpawnEggItem(ModEntities.LOST_HERALD, 0xF6F7FA, 0xA8B4C8, new Item.Properties()));
+    // 11月30日：11階「灼熱の坑道」
+    public static final RegistryObject<Item> DRILL_GOLEM_SPAWN_EGG = ITEMS.register("drill_golem_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.DRILL_GOLEM, 0x373130, 0xCCA04C, new Item.Properties()));
+    public static final RegistryObject<Item> LAVA_LIZARD_SPAWN_EGG = ITEMS.register("lava_lizard_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.LAVA_LIZARD, 0x1C1624, 0xE25A14, new Item.Properties()));
+    public static final RegistryObject<Item> FIRE_BAT_SPAWN_EGG = ITEMS.register("fire_bat_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.FIRE_BAT, 0x4A1C12, 0xFFB458, new Item.Properties()));
+    public static final RegistryObject<Item> MINER_ECHO_SPAWN_EGG = ITEMS.register("miner_echo_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.MINER_ECHO, 0x5A4E44, 0xD6F0FF, new Item.Properties()));
+    public static final RegistryObject<Item> BURST_ROCK_SPAWN_EGG = ITEMS.register("burst_rock_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.BURST_ROCK, 0x4A4644, 0xFFE070, new Item.Properties()));
+    public static final RegistryObject<Item> GRAND_BORER_SPAWN_EGG = ITEMS.register("grand_borer_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.GRAND_BORER, 0x2A2626, 0xFF8A3A, new Item.Properties()));
     /** 補給の荷（街の襲撃。補給所で受け取り、前線の箱へ入れる。襲撃が終わると消える）。 */
     public static final RegistryObject<Item> SUPPLY_PACK = ITEMS.register("supply_pack", () ->
             new jp.amemaru.lostconnection.raid.SupplyPackItem(new Item.Properties().stacksTo(1)));
@@ -274,6 +287,9 @@ public final class ModItems {
             new BlockItem(ModBlocks.THRONE_SEAT.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> NULL_RELAY = ITEMS.register("null_relay", () ->
             new BlockItem(ModBlocks.NULL_RELAY.get(), new Item.Properties().rarity(Rarity.RARE)));
+    /** 11階の分かれ道の切り替えの台（11月30日）。 */
+    public static final RegistryObject<Item> TRACK_LEVER = ITEMS.register("track_lever", () ->
+            new BlockItem(ModBlocks.TRACK_LEVER.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> MURAL_PANEL = ITEMS.register("mural_panel", () ->
             new BlockItem(ModBlocks.MURAL_PANEL.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> SOUND_PLATE = ITEMS.register("sound_plate", () ->

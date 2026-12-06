@@ -45,17 +45,19 @@ public final class BossHpBar {
     private static final int SLOT = 0xE0140F14;
 
     /** ボスごとの帯の色（上の帯から。最後の1本は赤 {@link #LAST}。1本だけのボスは、はじめの色）。 */
-    private static final Map<String, int[]> PALETTES = Map.of(
-            "veldhorn", new int[]{0xE2B65A},
-            "old_ward", new int[]{0x7ED957},
-            "hydram", new int[]{0x4FB6F0},
-            "cantare", new int[]{0xF2C94C, 0xB58CFF},
-            "ancient_guardian", new int[]{0x4FCC9E, 0xE6E0D2},
-            "ordo", new int[]{0xBFEFFF, 0x7FC8F0, 0xF2C94C},
-            "reflecta", new int[]{0xF0F4FF, 0xC9A8FF, 0x8FF0FF},
-            "mune", new int[]{0xA8F7FF, 0x7FDDE8, 0x5FA8E0, 0x6F7FE0},
-            "valgrim", new int[]{0xEAF4FF, 0x9CC8FF, 0x5A80DC, 0x3C5A9E},
-            "forgotten_queen", new int[]{0xF2F8FC, 0xC6B4EA, 0x96F0CE, 0x8CAACC, 0x6C8EB4});
+    private static final Map<String, int[]> PALETTES = Map.ofEntries(
+            Map.entry("veldhorn", new int[]{0xE2B65A}),
+            Map.entry("old_ward", new int[]{0x7ED957}),
+            Map.entry("hydram", new int[]{0x4FB6F0}),
+            Map.entry("cantare", new int[]{0xF2C94C, 0xB58CFF}),
+            Map.entry("ancient_guardian", new int[]{0x4FCC9E, 0xE6E0D2}),
+            Map.entry("ordo", new int[]{0xBFEFFF, 0x7FC8F0, 0xF2C94C}),
+            Map.entry("reflecta", new int[]{0xF0F4FF, 0xC9A8FF, 0x8FF0FF}),
+            Map.entry("mune", new int[]{0xA8F7FF, 0x7FDDE8, 0x5FA8E0, 0x6F7FE0}),
+            Map.entry("valgrim", new int[]{0xEAF4FF, 0x9CC8FF, 0x5A80DC, 0x3C5A9E}),
+            Map.entry("forgotten_queen", new int[]{0xF2F8FC, 0xC6B4EA, 0x96F0CE, 0x8CAACC, 0x6C8EB4}),
+            // 11月30日：11階の掘削機兵（赤橙の炉・真鍮・黒曜石・青い回路）
+            Map.entry("grand_borer", new int[]{0xFFB458, 0xE25A14, 0xCCA04C, 0x4496D4, 0x8A6A44}));
     private static final int[] DEFAULT_PALETTE = {0xE0C89A, 0xB8A27A, 0x9C8A6A, 0x8A7A5E};
 
     /** 減った分の、遅れて縮む明るい帯（バーごと）。 */

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=south,switched=false": {
+      "model": "amemaru:block/track_lever"
+    },
+    "facing=south,switched=true": {
+      "model": "amemaru:block/track_lever_switched"
+    },
+    "facing=west,switched=false": {
+      "model": "amemaru:block/track_lever",
+      "y": 90
+    },
+    "facing=west,switched=true": {
+      "model": "amemaru:block/track_lever_switched",
+      "y": 90
+    },
+    "facing=north,switched=false": {
+      "model": "amemaru:block/track_lever",
+      "y": 180
+    },
+    "facing=north,switched=true": {
+      "model": "amemaru:block/track_lever_switched",
+      "y": 180
+    },
+    "facing=east,switched=false": {
+      "model": "amemaru:block/track_lever",
+      "y": 270
+    },
+    "facing=east,switched=true": {
+      "model": "amemaru:block/track_lever_switched",
+      "y": 270
+    }
+  }
+}

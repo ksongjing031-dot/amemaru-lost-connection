@@ -145,6 +145,12 @@ public final class FloorRealPlayGameTests {
         run(helper, 10);
     }
 
+    // 11月30日：11階「灼熱の坑道」（選鉱場の分かれ道の台を右クリックで切り替え、荷車を砕石機へ届けると奥の門が開く。第一坑道の練習の線路）
+    @GameTest(template = EMPTY, batch = "floor_real_11", timeoutTicks = 6000)
+    public static void floor11RealPlay(GameTestHelper helper) {
+        run(helper, 11);
+    }
+
     /** 1つの階を建てて、すべての仕掛けを触る。 */
     private static void run(GameTestHelper helper, int floor) {
         // 11月25日：クライアントの確かめ（CIの写真を撮る世界）では行わない。写真の台本が同じ階を建てて仕掛けを解くので、ぶつかって
@@ -202,6 +208,8 @@ public final class FloorRealPlayGameTests {
                         jp.amemaru.lostconnection.tower.castle.LineageService.reconcile(tower, def);
                     } else if (floor == 10) {
                         jp.amemaru.lostconnection.tower.throne.MemoryLampService.reconcile(tower, def);
+                    } else if (floor == 11) {
+                        jp.amemaru.lostconnection.tower.mine.TrackService.reconcile(tower, def);
                     }
                     List<String> problems = structure(tower, def);
                     check(helper, problems.isEmpty(), floor + "階の仕掛けのブロックがおかしい（" + problems.size() + "）："
@@ -242,6 +250,7 @@ public final class FloorRealPlayGameTests {
             }
             case 9 -> castle(helper, seq, tower, def, player, data);
             case 10 -> throne(helper, seq, tower, def, player, data);
+            case 11 -> mine(helper, seq, tower, def, player);
             default -> {
             }
         }
@@ -446,6 +455,28 @@ public final class FloorRealPlayGameTests {
             }
             for (BlockPos seat : fx.bossMarks("seat")) {
                 thing(out, tower, def, seat, jp.amemaru.lostconnection.tower.throne.ThroneBlocks.ThroneSeat.class, 0, "seat", "玉座の座");
+            }
+        }
+        // 11階：線路の分かれ道（切り替えの台は番号0・組が分かれ道の名前。分かれ道にはレール）。線路で開く所は、はじめは閉じている
+        if (fx.tracks() != null) {
+            for (FloorFeatures.TrackLine line : fx.tracks().lines()) {
+                for (FloorFeatures.TrackJunction j : line.junctions()) {
+                    thing(out, tower, def, j.lever(), jp.amemaru.lostconnection.tower.mine.MineBlocks.TrackLever.class, 0, j.id(),
+                            "切り替えの台 " + j.id());
+                    BlockState rail = tower.getBlockState(def.world(j.rail()));
+                    if (!(rail.getBlock() instanceof net.minecraft.world.level.block.BaseRailBlock)) {
+                        out.add("分かれ道 " + j.id() + "のレールが " + name(rail) + " " + local(j.rail()));
+                    }
+                }
+                for (FloorFeatures.TrackSegment seg : line.segments()) {
+                    BlockPos first = BlockPos.containing(seg.points().get(0).x, seg.points().get(0).y, seg.points().get(0).z);
+                    if (!(tower.getBlockState(def.world(first)).getBlock() instanceof net.minecraft.world.level.block.BaseRailBlock)) {
+                        out.add("線路 " + line.id() + " の道すじ " + seg.id() + " の始まりにレールがありません " + local(first));
+                    }
+                }
+                if (line.opens() != null && tower.getBlockState(def.world(line.opens().min())).isAir()) {
+                    out.add(line.name() + "で開く所が、はじめから開いている " + local(line.opens().min()));
+                }
             }
         }
         // 8階：歌の碑と鐘（組・番号）。開く所は閉じていて、浮かぶ所はまだない。湖心の鳴り石（組 arena）
@@ -1107,6 +1138,74 @@ public final class FloorRealPlayGameTests {
      * 10階：記憶の灯（扉の灯はひとりで8秒。三つの灯の広場の組は、組の灯がそろうと忘却の大門が開く）・温もりの灯の台・玉座の座
      * （女王の書簡を届ける）・通信の装置（女王を倒すまでは動かない）。
      */
+    /**
+     * 11階：選鉱場の線路。はじめのままなら荷車は西の止め木へ。3つの分かれ道の台を右クリックで切り替えると（ひとりなので長い秒）、
+     * レールの形と台の見た目が変わり、行き先が砕石機になる。荷車を走らせて（tick を早回し）砕石機に届くと、その日は奥の門が開き、
+     * 封印の条件（tracks）がそろう。第一坑道の練習の線路も同じ（物置の鉄格子が開く）。大空洞の線路の台は、ボス戦の外では動かない。
+     */
+    private static void mine(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def, FakePlayer player) {
+        int n = def.number();
+        MinecraftServer server = tower.getServer();
+        FloorFeatures.Tracks tracks = def.features().tracks();
+        seq.thenExecute(() -> {
+            check(helper, tracks != null && tracks.lines().size() == 3 && tracks.required().size() == 1
+                    && "yard".equals(tracks.required().get(0).id()), n + "階の線路の数か、封印に要る線路が違います");
+            check(helper, !jp.amemaru.lostconnection.tower.mine.TrackService.allDelivered(server, def), n + "階：何もしていないのに、荷車が届いたことになっています");
+            jp.amemaru.lostconnection.tower.mine.TrackService.clearForTest(server);
+            for (String id : List.of("yard", "practice")) {
+                FloorFeatures.TrackLine line = tracks.line(id);
+                FloorFeatures.TrackEnd goal = null;
+                for (FloorFeatures.TrackEnd end : line.ends()) {
+                    if (end.goal()) {
+                        goal = end;
+                    }
+                }
+                check(helper, goal != null, line.name() + "：目当て（goal）がありません");
+                long now = tower.getGameTime();
+                FloorFeatures.TrackEnd before = jp.amemaru.lostconnection.tower.mine.TrackService.destination(line,
+                        j -> jp.amemaru.lostconnection.tower.mine.TrackService.switched(n, j, tower.getGameTime()));
+                check(helper, before != null && !before.goal(), line.name() + "：はじめのままで、荷車が目当てに届きます");
+                for (FloorFeatures.TrackJunction j : line.junctions()) {
+                    use(helper, tower, player, def.world(j.lever()), "切り替えの台 " + j.id());
+                    check(helper, jp.amemaru.lostconnection.tower.mine.TrackService.switched(n, j.id(), tower.getGameTime()),
+                            j.name() + "：台を右クリックしても、切り替わりません");
+                    BlockState rail = tower.getBlockState(def.world(j.rail()));
+                    check(helper, rail.getBlock() instanceof net.minecraft.world.level.block.BaseRailBlock railBlock
+                                    && rail.getValue(railBlock.getShapeProperty()).name().equalsIgnoreCase(j.shapeSwitched()),
+                            j.name() + "：切り替えても、レールの形が変わりません（" + rail + "）");
+                    BlockState lever = tower.getBlockState(def.world(j.lever()));
+                    check(helper, lever.getValue(jp.amemaru.lostconnection.tower.mine.MineBlocks.SWITCHED),
+                            j.name() + "：切り替えても、台のレバーが倒れません");
+                }
+                FloorFeatures.TrackEnd after = jp.amemaru.lostconnection.tower.mine.TrackService.destination(line,
+                        j -> jp.amemaru.lostconnection.tower.mine.TrackService.switched(n, j, tower.getGameTime()));
+                check(helper, after != null && after.goal(), line.name() + "：分かれ道をすべて切り替えても、行き先が目当てになりません："
+                        + (after == null ? "null" : after.id()));
+                // 門のある区画を読み込んでから、荷車を走らせる（人がいなくても走らせ、tick を早回しする）
+                BlockPos door = def.world(line.opens().min());
+                tower.getChunk(door.getX() >> 4, door.getZ() >> 4);
+                long t0 = now - Math.floorMod(now, 5L) + 5L;
+                jp.amemaru.lostconnection.tower.mine.TrackService.force(n, id, t0 + 100000L);
+                jp.amemaru.lostconnection.tower.mine.TrackService.tick(tower, t0);
+                check(helper, jp.amemaru.lostconnection.tower.mine.TrackService.carts(n, id).size() == 1, line.name() + "：荷車が出ません");
+                for (int i = 0; i < 4000 && !jp.amemaru.lostconnection.tower.mine.TrackService.delivered(server, n, line); i++) {
+                    jp.amemaru.lostconnection.tower.mine.TrackService.tick(tower, t0 + 1L);
+                }
+                check(helper, jp.amemaru.lostconnection.tower.mine.TrackService.delivered(server, n, line),
+                        line.name() + "：分かれ道を切り替えて荷車を走らせても、目当てに届きません");
+                check(helper, tower.getBlockState(door).getCollisionShape(tower, door).isEmpty(),
+                        line.name() + "：荷車が届いたのに、門が開きません " + local(line.opens().min()));
+                jp.amemaru.lostconnection.tower.mine.TrackService.clearForTest(server);
+            }
+            check(helper, jp.amemaru.lostconnection.tower.mine.TrackService.allDelivered(server, def), n + "階：選鉱場の荷車が届いたのに、封印の条件がそろいません");
+            // 大空洞の線路の台は、ボス戦の外では動かない
+            FloorFeatures.TrackJunction ring = tracks.line("ring").junctions().get(0);
+            use(helper, tower, player, def.world(ring.lever()), "切り替えの台 " + ring.id());
+            check(helper, !jp.amemaru.lostconnection.tower.mine.TrackService.switched(n, ring.id(), tower.getGameTime()),
+                    ring.name() + "：ボス戦の外なのに、切り替わりました");
+        });
+    }
+
     private static void throne(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def, FakePlayer player,
                                PlayerData data) {
         int n = def.number();
@@ -1832,6 +1931,10 @@ public final class FloorRealPlayGameTests {
             case 10 -> {
                 jp.amemaru.lostconnection.tower.throne.MemoryLampService.onDayChanged(server);
                 jp.amemaru.lostconnection.tower.throne.MemoryLampService.resetProgress();
+            }
+            case 11 -> {
+                jp.amemaru.lostconnection.tower.mine.TrackService.clearForTest(server);
+                jp.amemaru.lostconnection.tower.mine.TrackService.onDayChanged(server);
             }
             default -> {
             }

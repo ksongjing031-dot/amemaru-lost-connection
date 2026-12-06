@@ -1,0 +1,37 @@
+{
+  "_comment": "採掘局の詰め所（本人だけ。一人一度）。採掘記録の石板【補完】",
+  "title": "採掘局の詰め所",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 11,
+    "zone": "office"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/mine_office_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "机の上に、帳面の山。どの頁にも、掘った結晶の量と、その値段が細かく書かれている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "壁の石板に、何かが刻まれている。……採掘局の、年ごとの報告のようだ。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/mine_office_seen"
+      ]
+    }
+  ]
+}

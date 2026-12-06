@@ -1,0 +1,46 @@
+{
+  "_comment": "初めて11階に入ったとき（本人だけ）。第3章のはじめ。溶岩の川が流れる深い坑道。トロッコの線路と古代の巨大な掘削機。壁に結晶の鉱脈（Phase 0-A 9章の11階）。熱と線路の手引き。台詞は【補完】",
+  "title": "灼熱の坑道",
+  "trigger": {
+    "type": "amemaru:floor_enter",
+    "floor": 11
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.lava.ambient",
+      "volume": 0.9,
+      "pitch": 0.6
+    },
+    {
+      "type": "amemaru:title",
+      "title": "第3章　灼熱の深層",
+      "subtitle": "11階　灼熱の坑道",
+      "ticks": 110
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "熱い風が、坑道の奥から吹き上げてくる。足もとの線路は、ずっと先の闇まで続いていた。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "壁の鉱脈が、赤く脈打っている。……ここは、誰かがずっと掘りつづけた場所だ。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "熱い所に長くいると、体が重くなる。休み処の泉や、冷気の魔法で、仲間と冷やし合おう。",
+      "ticks": 130,
+      "wait": false
+    }
+  ]
+}

@@ -355,6 +355,38 @@ public final class ModEntities {
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.ForgottenQueen>of(jp.amemaru.lostconnection.enemy.boss.ForgottenQueen::new, MobCategory.MONSTER)
                     .sized(1.2F, 3.4F).clientTrackingRange(20).updateInterval(2).build(AmemaruMod.id("forgotten_queen").toString()));
 
+    // ---------------------------------------------------------------- 11月30日：11階「灼熱の坑道」
+    /** 掘削ゴーレム（正面は硬く、背中はもろい。掘進で突き進む）。錆鉄の掘削長も同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.mine.DrillGolem>> DRILL_GOLEM =
+            ENTITIES.register("drill_golem", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.mine.DrillGolem>of(jp.amemaru.lostconnection.enemy.mine.DrillGolem::new, MobCategory.MONSTER)
+                    .sized(1.4F, 2.6F).clientTrackingRange(10).build(AmemaruMod.id("drill_golem").toString()));
+    /** 溶岩トカゲ（溶岩の唾。灼鋼の原石をくわえたものは巣へ逃げる）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.mine.LavaLizard>> LAVA_LIZARD =
+            ENTITIES.register("lava_lizard", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.mine.LavaLizard>of(jp.amemaru.lostconnection.enemy.mine.LavaLizard::new, MobCategory.MONSTER)
+                    .sized(1.3F, 0.9F).clientTrackingRange(10).build(AmemaruMod.id("lava_lizard").toString()));
+    /** 火喰いコウモリ（火の粉の弾。炎呑みの大コウモリは炎の息）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.mine.FireBat>> FIRE_BAT =
+            ENTITIES.register("fire_bat", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.mine.FireBat>of(jp.amemaru.lostconnection.enemy.mine.FireBat::new, MobCategory.MONSTER)
+                    .sized(0.9F, 0.8F).clientTrackingRange(10).build(AmemaruMod.id("fire_bat").toString()));
+    /** 坑夫の残響（手を止めずに掘る。近づくとつぶやく）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.mine.MinerEcho>> MINER_ECHO =
+            ENTITIES.register("miner_echo", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.mine.MinerEcho>of(jp.amemaru.lostconnection.enemy.mine.MinerEcho::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.9F).clientTrackingRange(10).build(AmemaruMod.id("miner_echo").toString()));
+    /** 爆ぜ岩（岩に化け、近づくと爆ぜる）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.mine.BurstRock>> BURST_ROCK =
+            ENTITIES.register("burst_rock", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.mine.BurstRock>of(jp.amemaru.lostconnection.enemy.mine.BurstRock::new, MobCategory.MONSTER)
+                    .sized(1.2F, 1.1F).clientTrackingRange(10).build(AmemaruMod.id("burst_rock").toString()));
+    /** 11階のボス、掘削機兵グランドボーラー（大きい。突撃が速いので、位置を毎 tick 送る）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.GrandBorer>> GRAND_BORER =
+            ENTITIES.register("grand_borer", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.GrandBorer>of(jp.amemaru.lostconnection.enemy.boss.GrandBorer::new, MobCategory.MONSTER)
+                    .sized(3.0F, 3.4F).clientTrackingRange(20).updateInterval(1).build(AmemaruMod.id("grand_borer").toString()));
+
     // ---------------------------------------------------------------- 11月30日：街の襲撃（ロストの軍勢）
     /** 白抜けの兵（柱か大結晶へ歩き、叩く。近くの人を斬る）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.raid.LostSoldier>> LOST_SOLDIER =
@@ -381,6 +413,16 @@ public final class ModEntities {
             ENTITIES.register("lost_herald", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.raid.LostHerald>of(jp.amemaru.lostconnection.enemy.raid.LostHerald::new, MobCategory.MONSTER)
                     .sized(0.8F, 2.4F).clientTrackingRange(14).build(AmemaruMod.id("lost_herald").toString()));
+
+    /** 11階の線路を走る荷車（11月30日。動きは TrackService が決める。保存しない）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.tower.mine.OreCart>> ORE_CART = ENTITIES.register("ore_cart", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.tower.mine.OreCart>of(jp.amemaru.lostconnection.tower.mine.OreCart::new, MobCategory.MISC)
+                    .sized(0.98F, 0.7F)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .noSave()
+                    .fireImmune()
+                    .build(AmemaruMod.id("ore_cart").toString()));
 
     /** 1階のボス、草原の主ヴェルドホーン（Phase 0-A 9章）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.Veldhorn>> VELDHORN = ENTITIES.register("veldhorn", () ->
@@ -489,5 +531,15 @@ public final class ModEntities {
         event.put(MIST_ARCHER.get(), AmemaruMob.createAttributes().build());
         event.put(LOST_HERALD.get(), AmemaruMob.createAttributes().add(
                 net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.9).build());
+        // 11月30日：11階
+        event.put(DRILL_GOLEM.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.8).build());
+        event.put(LAVA_LIZARD.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.3).build());
+        event.put(FIRE_BAT.get(), CrystalBee.createBeeAttributes().build());
+        event.put(MINER_ECHO.get(), AmemaruMob.createAttributes().build());
+        event.put(BURST_ROCK.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 1.0).build());
+        event.put(GRAND_BORER.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
     }
 }
