@@ -82,6 +82,8 @@ def effect_text(effect):
         return "熱がたまりにくい（熱のたまり方 −%s%%。冷えるのは変わらない）" % fmt(effect["percent"])
     if kind == "forge_rhythm":
         return "双つの炉の拍の幅 +%s%%（拍に合わせやすい）" % fmt(effect["percent"])
+    if kind == "key_carry":
+        return "大記録庫で認証鍵を運ぶときの足の重さ −%s%%" % fmt(effect["percent"])
     raise ValueError(kind)
 
 
@@ -360,6 +362,37 @@ ACCESSORIES = [
      "灼牙の番犬の首にあった、「第一炉　番犬」と刻まれた真鍮の札の下がる鉄の首輪。外しても、まだほんのり熱い。"
      "持つ者の足を、群れの先頭を走る番犬のように速くする。"
      "12階の名のある魔物が落とす。"),
+    # 13階「崩壊した研究都市」（12月1日）：11・12階と同じ6つの枠（闘環・智環・首飾り・腕輪・お守り・留め具）を、13階の研究都市の物
+    # （警備機兵の白い装甲・観測レンズ・信号の結晶・研究院の書きつけ・残響のインク）で作る【補完】。素材は
+    # tools/datagen/build_floor13_data.py（警備機兵の装甲片・研究院の書きつけ・つぎはぎの皮・残響のインク・観測レンズのかけら・
+    # 信号の結晶・記録核のかけら）。防具職人の「台座布」を1つ使う。熟練度は11・12階と同じ5。レアのお守りは、警備統括機（胸の札）と
+    # 融けあった失敗作（檻の札）が落とす。統括機の認証札は、13階のボス戦の仕掛け「認証鍵を運ぶ」の足の重さを軽くする新しい効き目
+    ("porcelain_battle_ring", "白磁の闘環", "ring", ["attack"], 13, "uncommon", False,
+     ing(("warden_plate", 3), ("signal_crystal", 2), ("archive_core_shard", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "警備機兵の白い装甲を削って磨いた、磁器のように白い指輪。拳を握ると、内側に彫った細い溝が、ひとすじ青く見える。"),
+    ("porcelain_wisdom_ring", "白磁の智環", "ring", ["magic"], 13, "uncommon", False,
+     ing(("warden_plate", 2), ("ghost_ink", 2), ("archive_core_shard", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "白い磁器の細い輪に、残響のインクで小さな式を書きこんだ指輪。魔力を通すと、式の文字が浮かんでは消える。"),
+    ("lens_necklace", "観測レンズの首飾り", "necklace", None, 13, "uncommon", True,
+     ing(("lens_shard", 2), ("warden_plate", 1), ("archive_core_shard", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "観測レンズのかけらを白い磁器の輪にはめ、紺の紐で下げた首飾り。のぞくと、遠くの物が少しだけ近くに見える。"),
+    ("signal_bracelet", "信号の腕輪", "bracelet", None, 13, "uncommon", True,
+     ing(("signal_crystal", 2), ("warden_plate", 2), ("ghost_ink", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "白い磁器の帯に、信号の結晶をはめた腕輪。結晶の奥に、研究都市の看板と同じ青い点が、かすかに見える。"),
+    ("index_card_charm", "索引札のお守り", "charm", None, 13, "uncommon", True,
+     ing(("research_paper", 2), ("ghost_ink", 1), ("chimera_hide", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "研究院の書きつけを小さく切って束ね、紺の紐でくくったお守り。一枚ごとに、知らない誰かの名前と、その日の記録が書かれている。"),
+    ("record_clasp", "記録の留め具", "clasp", None, 13, "uncommon", True,
+     ing(("warden_plate", 2), ("research_paper", 2), ("echo_fragment", 1), ("pedestal_cloth", 1)), 5, 36, [],
+     "白い磁器の小さな板に、記録の書の背の形を浮き彫りにした留め具。胸と肩の上で紺の帯を留める。裏には、読めない番号が刻まれている。"),
+    ("supervisor_pass", "統括機の認証札", "charm", None, 13, "rare", False, None, 0, 0,
+     [{"type": "key_carry", "percent": 50}],
+     "警備統括機の胸に下がっていた、「警備統括」と刻まれた白い磁器の札。持つ者を、大記録庫の仕掛けが統括機だと思いこむ。"
+     "認証鍵を運ぶ足が軽くなる。13階の名のある魔物が落とす。"),
+    ("cage_number_tag", "檻の番号札", "charm", None, 13, "rare", False, None, 0, 0,
+     [{"type": "lost_resist", "percent": 25}],
+     "飼育区画のいちばん奥の檻に下がっていた、いくつもの番号が重ねて書かれた札。持つ者の輪郭を、白く薄れさせない。"
+     "13階の名のある魔物が落とす。"),
 ]
 
 # 1階の品（Phase 3 からある）：階の印と、効き目の説明だけ足す
@@ -463,6 +496,8 @@ def main():
     lang["effect.amemaru.heat_resist"] = "熱がたまりにくい（熱のたまり方 −%s%%。冷えるのは変わらない）"
     # 12月1日：特殊効果 forge_rhythm（12階のレアのお守り「鋳鉄の拍子木」。双つの炉の拍の幅が広くなる）
     lang["effect.amemaru.forge_rhythm"] = "双つの炉の拍の幅 +%s%%（拍に合わせやすい）"
+    # 12月1日：特殊効果 key_carry（13階のレアのお守り「統括機の認証札」。大記録庫で認証鍵を運ぶ足の重さが軽くなる）
+    lang["effect.amemaru.key_carry"] = "大記録庫で認証鍵を運ぶときの足の重さ −%s%%"
     write_json(manifest_path, manifest)
     add_lang(lang)
     print("素材", len(MATERIALS), "アクセサリー", len(ACCESSORIES))

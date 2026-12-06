@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "accessory",
+  "mastery": 5,
+  "mastery_exp": 36,
+  "ingredients": [
+    {
+      "item": "amemaru:warden_plate",
+      "count": 3
+    },
+    {
+      "item": "amemaru:signal_crystal",
+      "count": 2
+    },
+    {
+      "item": "amemaru:archive_core_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:pedestal_cloth",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:porcelain_battle_ring"
+  }
+}

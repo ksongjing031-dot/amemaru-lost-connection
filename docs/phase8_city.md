@@ -5,8 +5,9 @@ Phase 0-A 9章の13階を、確定の設定のとおりに作りました。数�
 ボス戦は [`docs/boss_standard.md`](boss_standard.md) の基準で作りました。
 
 13階の装備「白磁シリーズ」（[`docs/gear/porcelain.md`](gear/porcelain.md)）と、ボスのレア「記録者の眼鏡」（0-A 20章「頭：古代記録の
-場所が光って見える」4%。[`docs/gear/rare_f13.md`](gear/rare_f13.md)）は、この階のあとの組で作りました（12月1日）。13階のアクセサリーと
-13階の祈願は、このあとの組で作ります（12階と同じ順）。
+場所が光って見える」4%。[`docs/gear/rare_f13.md`](gear/rare_f13.md)）と、13階のアクセサリー（作る6つと、名のある魔物のレアのお守り2つ。
+統括機の認証札は、ボス戦で認証鍵を運ぶ足を軽くする。[`docs/gear/floor_accessories.md`](gear/floor_accessories.md)）は、この階のあとの組で
+作りました（12月1日）。13階の祈願は、このあとの組で作ります（12階と同じ順）。
 
 ## 0-A の13階（確定）
 

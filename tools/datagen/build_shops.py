@@ -172,6 +172,9 @@ FIXED = {
     # 12月1日：12階の名のある魔物のレアのお守り（5%）【補完】。拍子木は12階の仕掛けだけに効く新しい効き目
     "amemaru:cast_iron_clappers": 5200,
     "amemaru:searing_fang_collar": 5000,
+    # 12月1日：13階の名のある魔物のレアのお守り（5%）【補完】。認証札は13階のボス戦の仕掛けだけに効く新しい効き目
+    "amemaru:supervisor_pass": 5200,
+    "amemaru:cage_number_tag": 5000,
     # 12月1日：13階のボスのレア「記録者の眼鏡」（4%。1回15分 → 375分 × 33。どの職業もかけられる分、少し上げた）【補完】
     "amemaru:recorder_glasses": 13000,
 }

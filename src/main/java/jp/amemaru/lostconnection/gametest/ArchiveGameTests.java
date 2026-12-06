@@ -27,6 +27,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.FakePlayer;
@@ -42,7 +43,8 @@ import java.util.UUID;
 /**
  * 13階「崩壊した研究都市」（12月1日。Phase 8 その12）：階の定義（記録の再構成・封印）、欠片を拾う・再構成台で再構成する・大扉が開く・
  * 日が変わると戻る、あとから台へ来た人も読める、敵（警備機兵・失敗作・ログゴースト・浮遊観測球）、ボス（光の殻・認証鍵・止まる・段階）、
- * 物語と素材。ボスのレア「記録者の眼鏡」で光って見える所（まだ読んでいない古代記録のある所）。
+ * 物語と素材。ボスのレア「記録者の眼鏡」で光って見える所（まだ読んでいない古代記録のある所）。13階のアクセサリー（作る6つと、
+ * 名のある魔物のレアのお守り2つ。統括機の認証札は、鍵を運ぶ足の重さを軽くする）。
  */
 @GameTestHolder(AmemaruMod.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -320,6 +322,120 @@ public final class ArchiveGameTests {
             check(helper, ForgeRegistries.BLOCKS.containsKey(AmemaruMod.id(block)), "13階のブロック「" + block + "」がありません");
         }
         helper.succeed();
+    }
+
+    // ---------------------------------------------------------------- 13階のアクセサリー（12月1日）
+
+    /**
+     * 13階のアクセサリー：作る6つ（第3世代・台座布を使う。記録の留め具は留め具の枠）・名のある魔物のレアのお守り2つ（5%）・
+     * 選ぶ宝箱（道具箱）と奥の宝箱に13階の品。
+     */
+    @GameTest(template = EMPTY)
+    public static void floor13Accessories(GameTestHelper helper) {
+        int floor13 = 0;
+        for (net.minecraft.world.item.Item item : ForgeRegistries.ITEMS.getValues()) {
+            jp.amemaru.lostconnection.accessory.AccessoryDef def = jp.amemaru.lostconnection.accessory.AccessoryDefs.get(item);
+            if (def != null && def.floor() == 13) {
+                floor13++;
+            }
+        }
+        check(helper, floor13 == 8, "13階のアクセサリーが8（作る6つ・レアのお守り2つ）ではありません：" + floor13);
+        jp.amemaru.lostconnection.accessory.AccessoryDef pass = accessory("supervisor_pass");
+        check(helper, pass != null && pass.rarity() == jp.amemaru.lostconnection.equipment.Rarity.RARE && pass.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.KEY_CARRY
+                                && Math.abs(e.percent() - 50.0) < EPSILON),
+                "統括機の認証札の効き目が「認証鍵を運ぶときの足の重さ −50%」ではありません");
+        check(helper, pass.effects().get(0).describe().getString().contains("認証鍵を運ぶときの足の重さ −50%"),
+                "統括機の認証札の説明文がありません：" + pass.effects().get(0).describe().getString());
+        jp.amemaru.lostconnection.accessory.AccessoryDef tag = accessory("cage_number_tag");
+        check(helper, tag != null && tag.rarity() == jp.amemaru.lostconnection.equipment.Rarity.RARE && tag.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.LOST_RESIST
+                                && Math.abs(e.percent() - 25.0) < EPSILON),
+                "檻の番号札の効き目が「ロスト耐性 +25%」ではありません");
+        String[][] named = {{"warden_supervisor", "supervisor_pass"}, {"fused_chimera", "cage_number_tag"}};
+        for (String[] pair : named) {
+            EnemyDef def = EnemyDefs.get(AmemaruMod.id(pair[0]));
+            check(helper, def != null && def.rare().stream()
+                            .anyMatch(r -> r.item().getPath().equals(pair[1]) && Math.abs(r.chance() - 5.0) < EPSILON),
+                    pair[0] + "（名のある魔物）が、レアのお守り " + pair[1] + " を5%で落としません");
+        }
+        List<jp.amemaru.lostconnection.workshop.WorkshopRecipe> recipes = helper.getLevel().getServer().getRecipeManager()
+                .getAllRecipesFor(jp.amemaru.lostconnection.workshop.ModRecipes.WORKSHOP_TYPE.get());
+        String[] crafted = {"porcelain_battle_ring", "porcelain_wisdom_ring", "lens_necklace", "signal_bracelet", "index_card_charm",
+                "record_clasp"};
+        for (String name : crafted) {
+            check(helper, recipes.stream().anyMatch(r -> r.getId().getPath().endsWith(name)), name + " のレシピがありません");
+            jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory(name);
+            check(helper, def != null && def.floor() == 13 && def.generation() == 3
+                            && def.rarity() == jp.amemaru.lostconnection.equipment.Rarity.UNCOMMON,
+                    name + " が、13階（第3世代）のアンコモンのアクセサリーではありません");
+        }
+        jp.amemaru.lostconnection.accessory.AccessoryDef clasp = accessory("record_clasp");
+        check(helper, clasp != null && clasp.slot() == jp.amemaru.lostconnection.accessory.AccessorySlot.CLASP,
+                "記録の留め具が、留め具の枠のアクセサリーではありません");
+        for (String table : new String[]{"chests/floor13_choice_tools", "chests/floor13_deep"}) {
+            String text = resourceText(helper, AmemaruMod.id("loot_tables/" + table + ".json"));
+            check(helper, text.contains("amemaru:lens_necklace") && text.contains("amemaru:record_clasp"),
+                    table + " に13階のアクセサリーが入っていません");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 統括機の認証札（認証鍵を運ぶときの足の重さ −50%）：ふだん鍵を運ぶ人は鈍足Ⅱ（carry_slow 1）だが、札をお守りの枠に付けると
+     * 鈍足Ⅰになる。外すと、もとの重さに戻る。
+     */
+    @GameTest(template = EMPTY)
+    public static void keyCarryCharm(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "keycarry");
+        top.theillusivec4.curios.api.type.capability.ICuriosItemHandler handler =
+                top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).resolve().orElse(null);
+        check(helper, handler != null, "Curios の持ち物がありません");
+        top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler charm =
+                handler.getCurios().get(jp.amemaru.lostconnection.accessory.AccessorySlot.CHARM.curiosId());
+        check(helper, charm != null, "お守りの枠がありません");
+        jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory("supervisor_pass");
+        check(helper, def != null, "統括機の認証札の定義がありません");
+        try {
+            charm.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+            check(helper, jp.amemaru.lostconnection.equipment.GearEffects.keyCarry(player) < EPSILON, "何も付けていないのに、鍵が軽くなっています");
+            check(helper, Archivist.carrySlowAmplifier(player, 1) == 1, "ふだんの鍵を運ぶ人が、鈍足Ⅱではありません："
+                    + Archivist.carrySlowAmplifier(player, 1));
+            ItemStack stack = new ItemStack(jp.amemaru.lostconnection.core.registry.ModItems.MANIFEST.get("supervisor_pass").get());
+            jp.amemaru.lostconnection.accessory.AccessoryRoller.roll(stack, def, jp.amemaru.lostconnection.accessory.AccessoryRules.current(),
+                    net.minecraft.util.RandomSource.create(13L), false, null, 1);
+            charm.getStacks().setStackInSlot(0, stack);
+            check(helper, Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.keyCarry(player) - 0.5) < EPSILON,
+                    "統括機の認証札で、鍵を運ぶ足の重さが −50% になりません：" + jp.amemaru.lostconnection.equipment.GearEffects.keyCarry(player));
+            check(helper, Archivist.carrySlowAmplifier(player, 1) == 0, "統括機の認証札を付けても、鍵を運ぶ人が鈍足Ⅰになりません："
+                    + Archivist.carrySlowAmplifier(player, 1));
+            check(helper, Archivist.carrySlowAmplifier(player, 0) == 0, "鈍足Ⅰの鍵が、札で軽くなりすぎています（半分の段は切り上げ）");
+            charm.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+            check(helper, Archivist.carrySlowAmplifier(player, 1) == 1, "札を外しても、鍵を運ぶ足が軽いままです");
+        } finally {
+            charm.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+        }
+        helper.succeed();
+    }
+
+    private static jp.amemaru.lostconnection.accessory.AccessoryDef accessory(String name) {
+        net.minecraft.world.item.Item item = ForgeRegistries.ITEMS.getValue(AmemaruMod.id(name));
+        return item == null ? null : jp.amemaru.lostconnection.accessory.AccessoryDefs.get(item);
+    }
+
+    private static String resourceText(GameTestHelper helper, net.minecraft.resources.ResourceLocation id) {
+        try {
+            java.util.Optional<net.minecraft.server.packs.resources.Resource> resource =
+                    helper.getLevel().getServer().getResourceManager().getResource(id);
+            if (resource.isEmpty()) {
+                return "";
+            }
+            try (java.io.InputStream in = resource.get().open()) {
+                return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            }
+        } catch (java.io.IOException e) {
+            return "";
+        }
     }
 
     // ---------------------------------------------------------------- 道具

@@ -105,6 +105,8 @@ ENEMIES["warden_supervisor"] = enemy(
     OrderedDict([("front_taken", 0.4), ("front_angle", 80), ("back_taken", 1.5), ("back_angle", 80), ("bind_seconds", 2.0),
                  ("scale", 1.4)]),
     "warden", [{"item": "amemaru:archive_core_shard", "chance": 40.0}, {"item": "amemaru:warden_plate", "chance": 60.0},
+               # 12月1日：13階のレアのお守り「統括機の認証札」（5%。tools/datagen/build_floor_accessories.py）
+               {"item": "amemaru:supervisor_pass", "chance": 5.0},
                {"item": "amemaru:crystal_fruit_azure", "chance": 6.0}], model="amemaru:warden")
 ENEMIES["failed_chimera"] = enemy(
     "失敗作（13階の雑魚。Phase 0-A 9章の13階「失敗作（実験で生まれた、ロスト混じりの合成獣）」。enemy/archive/FailedChimera.java）。"
@@ -133,6 +135,8 @@ ENEMIES["fused_chimera"] = enemy(
     OrderedDict([("flicker_interval", 9.0), ("flicker_seconds", 3.0), ("flicker_taken", 0.3), ("fade_chance", 0.35),
                  ("fade_seconds", 6.0), ("scale", 1.6)]),
     "failed_chimera", [{"item": "amemaru:archive_core_shard", "chance": 40.0}, {"item": "amemaru:chimera_hide", "chance": 60.0},
+                       # 12月1日：13階のレアのお守り「檻の番号札」（5%。tools/datagen/build_floor_accessories.py）
+                       {"item": "amemaru:cage_number_tag", "chance": 5.0},
                        {"item": "amemaru:crystal_fruit_violet", "chance": 6.0}], model="amemaru:failed_chimera", lost=True)
 ENEMIES["log_ghost"] = enemy(
     "ログゴースト（13階の雑魚。Phase 0-A 9章の13階「ログゴースト（最後の言葉を繰り返す研究者の残響）」。enemy/archive/LogGhost.java）。"
@@ -232,6 +236,11 @@ def e(item, weight, lo=1, hi=1, roll=False):
     return x
 
 
+# 13階のアクセサリー（12月1日。tools/datagen/build_floor_accessories.py）。選ぶ宝箱（道具箱）・奥の宝箱に入る（11・12階と同じ）
+F13_ACCESSORIES = ["amemaru:porcelain_battle_ring", "amemaru:porcelain_wisdom_ring", "amemaru:lens_necklace",
+                   "amemaru:signal_bracelet", "amemaru:index_card_charm", "amemaru:record_clasp"]
+
+
 def chest_table():
     return {
         "type": "minecraft:chest",
@@ -259,6 +268,8 @@ def deep_table():
              "entries": [e("amemaru:research_paper", 18, 2, 4), e("amemaru:warden_plate", 14, 2, 4), e("amemaru:lens_shard", 14, 2, 4),
                          e("amemaru:signal_crystal", 12, 1, 3), e("amemaru:polishing_powder", 8, 1, 3), e("amemaru:echo_fragment", 6)]},
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "amemaru:archive_core_shard"}]},
+            {"rolls": 1, "entries": [e(a, 3 if "ring" in a else 2, roll=True) for a in F13_ACCESSORIES],
+             "conditions": [{"condition": "minecraft:random_chance", "chance": 0.5}]},
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "amemaru:clear_echo"}],
              "conditions": [{"condition": "minecraft:random_chance", "chance": 0.35}]},
         ],
@@ -286,6 +297,8 @@ def choice_tools():
             {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 5},
              "entries": [e("amemaru:research_paper", 20, 3, 5), e("amemaru:warden_plate", 16, 3, 5), e("amemaru:lens_shard", 14, 2, 4),
                          e("amemaru:signal_crystal", 10, 1, 2), e("amemaru:echo_fragment", 8)]},
+            {"rolls": 1, "entries": [e(a, 3 if "ring" in a else 2, roll=True) for a in F13_ACCESSORIES],
+             "conditions": [{"condition": "minecraft:random_chance", "chance": 0.4}]},
         ],
     }
 
