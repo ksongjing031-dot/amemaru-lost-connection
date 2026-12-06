@@ -187,6 +187,19 @@ public final class VillageSky {
             }
             return;
         }
+        if ("petals".equals(ClientTowerEnv.weather())) {
+            // 12月6日（17階）：記憶の庭園に、花びらがゆっくり舞い落ちる（白い花の野のそばでは、白い灰が混じる）
+            var random = minecraft.level.random;
+            float white = ClientGarden.whiteness(minecraft.player.position());
+            for (int i = 0; i < 2; i++) {
+                double x = minecraft.player.getX() + (random.nextDouble() - 0.5) * 30.0;
+                double y = minecraft.player.getY() + 3.0 + random.nextDouble() * 10.0;
+                double z = minecraft.player.getZ() + (random.nextDouble() - 0.5) * 30.0;
+                minecraft.level.addParticle(random.nextFloat() < white ? ParticleTypes.WHITE_ASH : ParticleTypes.CHERRY_LEAVES, x, y, z,
+                        0.01, -0.02, 0.005);
+            }
+            return;
+        }
         if (!"snow".equals(ClientTowerEnv.weather())) {
             return;
         }

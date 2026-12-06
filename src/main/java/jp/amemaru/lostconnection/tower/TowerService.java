@@ -598,6 +598,11 @@ public final class TowerService {
                 && !jp.amemaru.lostconnection.tower.sky.SkyService.allLit(player.server, def)) {
             return false;
         }
+        // 12月6日（17階）：大つぼみの門が、その日のうちに開いたら（記憶の花が咲きそろった。みんな。その日のうち）
+        if (features.requires(FloorFeatures.SEAL_BLOOMS)
+                && !jp.amemaru.lostconnection.tower.garden.GardenService.greatOpen(player.server, def)) {
+            return false;
+        }
         if (!features.requires(FloorFeatures.SEAL_PILLARS) || def.pillars().isEmpty()) {
             return true;
         }
@@ -913,6 +918,11 @@ public final class TowerService {
             FloorFeatures.Sky sky = features.sky();
             return Component.translatable("message.amemaru.seal.bridges", jp.amemaru.lostconnection.tower.sky.SkyService.litCount(player.server, def),
                     sky == null ? 0 : sky.required().size());
+        }
+        if (features.requires(FloorFeatures.SEAL_BLOOMS)
+                && !jp.amemaru.lostconnection.tower.garden.GardenService.greatOpen(player.server, def)) {
+            int[] blooms = jp.amemaru.lostconnection.tower.garden.GardenService.greatCount(player.server, def);
+            return Component.translatable("message.amemaru.seal.blooms", blooms[0], blooms[1]);
         }
         if (features.requires(FloorFeatures.SEAL_GUARDIANS)) {
             int done = guardiansDefeated(player, def);

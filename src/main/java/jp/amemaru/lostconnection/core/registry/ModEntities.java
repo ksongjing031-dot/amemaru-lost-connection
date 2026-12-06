@@ -527,6 +527,33 @@ public final class ModEntities {
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.HeavenWing>of(jp.amemaru.lostconnection.enemy.boss.HeavenWing::new, MobCategory.MONSTER)
                     .sized(1.0F, 2.8F).fireImmune().clientTrackingRange(20).updateInterval(2).build(AmemaruMod.id("heaven_wing").toString()));
 
+    // ---------------------------------------------------------------- 12月6日：17階「記憶の庭園」
+    /** 庭師人形（剪定鋏の人形。刈りこみ・踏みこみ）。名のある魔物「庭師頭」も同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.garden.GardenDoll>> GARDEN_DOLL =
+            ENTITIES.register("garden_doll", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.garden.GardenDoll>of(jp.amemaru.lostconnection.enemy.garden.GardenDoll::new, MobCategory.MONSTER)
+                    .sized(0.7F, 2.0F).clientTrackingRange(10).build(AmemaruMod.id("garden_doll").toString()));
+    /** 記憶喰いの蝶（鱗粉・記憶喰い）。花びらを運ぶ蝶・大翅の記憶喰いも同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.garden.MemoryMoth>> MEMORY_MOTH =
+            ENTITIES.register("memory_moth", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.garden.MemoryMoth>of(jp.amemaru.lostconnection.enemy.garden.MemoryMoth::new, MobCategory.MONSTER)
+                    .sized(0.9F, 0.9F).clientTrackingRange(10).build(AmemaruMod.id("memory_moth").toString()));
+    /** 棘の残響（棘の鞭・棘の檻）。名のある魔物「古い棘の残響」も同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.garden.ThornEcho>> THORN_ECHO =
+            ENTITIES.register("thorn_echo", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.garden.ThornEcho>of(jp.amemaru.lostconnection.enemy.garden.ThornEcho::new, MobCategory.MONSTER)
+                    .sized(1.2F, 1.8F).clientTrackingRange(10).build(AmemaruMod.id("thorn_echo").toString()));
+    /** 白い花（動かない。触れると「忘却」）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.garden.WhiteBloom>> WHITE_BLOOM =
+            ENTITIES.register("white_bloom", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.garden.WhiteBloom>of(jp.amemaru.lostconnection.enemy.garden.WhiteBloom::new, MobCategory.MONSTER)
+                    .sized(0.9F, 1.2F).clientTrackingRange(10).build(AmemaruMod.id("white_bloom").toString()));
+    /** 17階のボス、庭守りの人形ハナモリ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.Hanamori>> HANAMORI =
+            ENTITIES.register("hanamori", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.Hanamori>of(jp.amemaru.lostconnection.enemy.boss.Hanamori::new, MobCategory.MONSTER)
+                    .sized(1.1F, 3.0F).fireImmune().clientTrackingRange(20).updateInterval(2).build(AmemaruMod.id("hanamori").toString()));
+
     // ---------------------------------------------------------------- 11月30日：街の襲撃（ロストの軍勢）
     /** 白抜けの兵（柱か大結晶へ歩き、叩く。近くの人を斬る）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.raid.LostSoldier>> LOST_SOLDIER =
@@ -728,5 +755,14 @@ public final class ModEntities {
         event.put(GALE_ECHO.get(), CrystalBee.createBeeAttributes().build());
         event.put(WHITE_HERALD.get(), CrystalBee.createBeeAttributes().build());
         event.put(HEAVEN_WING.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
+        // 12月6日：17階
+        event.put(GARDEN_DOLL.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.4).build());
+        event.put(MEMORY_MOTH.get(), CrystalBee.createBeeAttributes().build());
+        event.put(THORN_ECHO.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.8).build());
+        event.put(WHITE_BLOOM.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 1.0).build());
+        event.put(HANAMORI.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
     }
 }

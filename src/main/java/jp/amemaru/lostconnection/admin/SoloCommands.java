@@ -45,7 +45,7 @@ public final class SoloCommands {
             FloorFeatures.SEAL_FLOODGATES, FloorFeatures.SEAL_MURALS, FloorFeatures.SEAL_STATUES, FloorFeatures.SEAL_LIGHTS,
             FloorFeatures.SEAL_PASSPHRASE, FloorFeatures.SEAL_BELLS, FloorFeatures.SEAL_LINEAGE, FloorFeatures.SEAL_LAMPS,
             FloorFeatures.SEAL_TRACKS, FloorFeatures.SEAL_FORGE, FloorFeatures.SEAL_ARCHIVE, FloorFeatures.SEAL_BULKHEAD,
-            FloorFeatures.SEAL_KNOTS, FloorFeatures.SEAL_BRIDGES, FloorFeatures.SEAL_GUARDIANS);
+            FloorFeatures.SEAL_KNOTS, FloorFeatures.SEAL_BRIDGES, FloorFeatures.SEAL_BLOOMS, FloorFeatures.SEAL_GUARDIANS);
 
     private SoloCommands() {
     }
@@ -137,6 +137,9 @@ public final class SoloCommands {
             run(source, "amemaru admin floor bridges " + floor + " solve", done, FloorFeatures.SEAL_BRIDGES);
             run(source, "amemaru admin floor gate " + floor + " open", new ArrayList<>(), "");
         }
+        if (features.garden() != null) {
+            run(source, "amemaru admin floor blooms " + floor + " solve", done, FloorFeatures.SEAL_BLOOMS);
+        }
         if (features.requires(FloorFeatures.SEAL_GUARDIANS)) {
             run(source, "amemaru admin floor guardians " + floor + " done @s", done, FloorFeatures.SEAL_GUARDIANS);
         }
@@ -205,6 +208,9 @@ public final class SoloCommands {
         }
         if (features.sky() != null) {
             run(source, "amemaru admin floor bridges " + floor + " reset", done, FloorFeatures.SEAL_BRIDGES);
+        }
+        if (features.garden() != null) {
+            run(source, "amemaru admin floor blooms " + floor + " reset", done, FloorFeatures.SEAL_BLOOMS);
         }
         run(source, "amemaru admin floor guardians " + floor + " reset @s", done, FloorFeatures.SEAL_GUARDIANS);
         run(source, "amemaru admin floor alert " + floor + " clear", new ArrayList<>(), "");

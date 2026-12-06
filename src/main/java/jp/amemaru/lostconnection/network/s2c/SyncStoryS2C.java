@@ -121,6 +121,16 @@ public record SyncStoryS2C(int opening, boolean openingPending, Map<Integer, Int
                     bits |= jp.amemaru.lostconnection.tower.sky.SkyService.litBits(player.server, def) << total;
                     total += features.sky().required().size();
                 }
+                if (features.requires(jp.amemaru.lostconnection.tower.FloorFeatures.SEAL_BLOOMS) && features.garden() != null) {
+                    // 12月6日（17階）：開いたつぼみの門（みんなで同じ。その日のうち。大つぼみの門は、階じゅうで咲いた花の数で開く）
+                    List<jp.amemaru.lostconnection.tower.FloorFeatures.BudGate> gates = features.garden().gates();
+                    for (int k = 0; k < gates.size(); k++) {
+                        if (jp.amemaru.lostconnection.tower.garden.GardenService.openToday(player.server, def, gates.get(k).id())) {
+                            bits |= 1 << (total + k);
+                        }
+                    }
+                    total += gates.size();
+                }
                 if (features.requires(jp.amemaru.lostconnection.tower.FloorFeatures.SEAL_PASSPHRASE)) {
                     // 11月25日（7階）：合言葉がそろった印（人ごと）
                     if (data.getStory().has(jp.amemaru.lostconnection.tower.iceforest.PassphraseService.flag(def.number()))) {

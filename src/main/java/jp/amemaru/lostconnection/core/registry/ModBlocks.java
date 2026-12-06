@@ -366,6 +366,43 @@ public final class ModBlocks {
             new jp.amemaru.lostconnection.tower.sky.SkyBlocks.GatePanel(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).lightLevel(state -> 6)
                     .pushReaction(PushReaction.BLOCK).noLootTable()));
+    // ---------------------------------------------------------------- 12月6日：17階「記憶の庭園」（tower.garden.GardenBlocks）
+    /** 記憶の花（触れると、その記憶が短く流れる。古代の人々・プレイヤーの記憶〈つぼみ・金の花〉・白くなった花・何もない土）。 */
+    public static final RegistryObject<Block> MEMORY_FLOWER = BLOCKS.register("memory_flower", () ->
+            new jp.amemaru.lostconnection.tower.garden.GardenBlocks.MemoryFlower(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PINK).strength(-1.0F, 3600000.0F).sound(SoundType.AZALEA_LEAVES)
+                    .lightLevel(state -> state.getValue(jp.amemaru.lostconnection.tower.garden.GardenBlocks.LOOK) == 2 ? 9
+                            : state.getValue(jp.amemaru.lostconnection.tower.garden.GardenBlocks.LOOK) == 4 ? 0 : 5)
+                    .noOcclusion().isValidSpawn((state, level, pos, type) -> false).pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** つぼみの門の扉（花の咲いた生け垣。門が開くと消える）。 */
+    public static final RegistryObject<Block> BUD_DOOR = BLOCKS.register("bud_door", () ->
+            new jp.amemaru.lostconnection.tower.garden.GardenBlocks.BudDoor(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.PLANT).strength(-1.0F, 3600000.0F).sound(SoundType.AZALEA_LEAVES).lightLevel(state -> 4)
+                    .isValidSpawn((state, level, pos, type) -> false).pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 門の水盤（違う人がふたり並んでしゃがむと、花が咲く。ひとりなら、ひとりで）。 */
+    public static final RegistryObject<Block> GARDEN_BASIN = BLOCKS.register("garden_basin", () ->
+            new jp.amemaru.lostconnection.tower.garden.GardenBlocks.Basin(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)
+                    .lightLevel(state -> state.getValue(jp.amemaru.lostconnection.tower.garden.GardenBlocks.OPEN) ? 11 : 6)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 助け合いで咲いた花（GardenService が門のそばに置いて、朝に消す）。 */
+    public static final RegistryObject<Block> BLOOM_FLOWER = BLOCKS.register("bloom_flower", () ->
+            new jp.amemaru.lostconnection.tower.garden.GardenBlocks.Bloom(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PINK).strength(-1.0F, 3600000.0F).sound(SoundType.AZALEA_LEAVES).lightLevel(state -> 8)
+                    .noOcclusion().noCollission().isValidSpawn((state, level, pos, type) -> false).pushReaction(PushReaction.BLOCK)
+                    .noLootTable()));
+    /** 古い記録の台（東屋の「NULLの観察記録」・道具小屋の「庭師のメモ」）。 */
+    public static final RegistryObject<Block> GARDEN_RECORD = BLOCKS.register("garden_record", () ->
+            new jp.amemaru.lostconnection.tower.garden.GardenBlocks.RecordStand(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).lightLevel(state -> 7)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 守りの花（ボスの円庭の6本。ハナモリが剪定する。刈られると切り株）。 */
+    public static final RegistryObject<Block> GUARD_FLOWER = BLOCKS.register("guard_flower", () ->
+            new jp.amemaru.lostconnection.tower.garden.GardenBlocks.GuardFlower(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.AZALEA_LEAVES)
+                    .lightLevel(state -> state.getValue(jp.amemaru.lostconnection.tower.garden.GardenBlocks.CUT) ? 2 : 10)
+                    .noOcclusion().noCollission().isValidSpawn((state, level, pos, type) -> false).pushReaction(PushReaction.BLOCK)
+                    .noLootTable()));
     /** 凍った村人の氷像（人の形は、ブロックの実体が描く）。 */
     public static final RegistryObject<Block> VILLAGE_STATUE = BLOCKS.register("village_statue", () ->
             new jp.amemaru.lostconnection.tower.village.VillageBlocks.Statue(BlockBehaviour.Properties.of()

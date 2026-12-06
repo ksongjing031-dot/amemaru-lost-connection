@@ -74,12 +74,12 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                             @Nullable Passphrase passphrase, List<BellGroup> bells, @Nullable Lake lake, @Nullable Lineage lineage,
                             FloorRoute route, @Nullable MemoryLamps memoryLamps, @Nullable Heat heat, @Nullable Tracks tracks,
                             @Nullable Forge forge, @Nullable Archive archive, @Nullable Bulkhead bulkhead, @Nullable Nexus nexus,
-                            @Nullable Sky sky) {
+                            @Nullable Sky sky, @Nullable Garden garden) {
     /** 奈落のない階の {@link #abyssY}。 */
     public static final int NO_ABYSS = Integer.MIN_VALUE;
     public static final FloorFeatures NONE = new FloorFeatures(null, List.of(), List.of(), null, "pillars", List.of(), List.of(),
             List.of(), List.of(), List.of(), List.of(), java.util.Map.<String, List<BlockPos>>of(), NO_ABYSS, List.of(), List.of(),
-            List.of(), null, List.of(), null, null, FloorRoute.NONE, null, null, null, null, null, null, null, null);
+            List.of(), null, List.of(), null, null, FloorRoute.NONE, null, null, null, null, null, null, null, null, null);
     /** 11月25日（6階）：記憶の氷像がすべて溶けた（みんなで同じ。その日のうち）。 */
     public static final String SEAL_STATUES = "statues";
     /** 11月25日（7階）：光の迷路をすべて解いた（みんなで同じ。その日のうち）。 */
@@ -242,6 +242,84 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
      * {@code noah}（向き {@code noahYaw}）・鍵 {@code key}（ギルドの鍵）。
      */
     public record HeavenGate(Door door, BlockPos keyhole, @Nullable Vec3 noah, float noahYaw, net.minecraft.resources.ResourceLocation key) {
+    }
+
+    /** 12月6日（17階）：大つぼみの門が、その日のうちに開いた（みんなで同じ。記憶の花が、門の数だけ咲いた）。 */
+    public static final String SEAL_BLOOMS = "blooms";
+
+    /**
+     * 17階「記憶の庭園」の記憶の花（12月6日。Phase 0-A 9章の17階「記憶の花を咲かせる。この階で蘇生・回復・連携技など、違う
+     * プレイヤー同士の助け合いが起きるたびに花が咲き、道が開く」・「花に触れると、その記憶が短く再生される」・「この20日間の
+     * プレイヤー自身の記憶の花も咲いている（サーバーの記録から作る）」・ロストの侵食「白い花が記憶を消していく」）【補完】。
+     *
+     * <ul>
+     *   <li>{@code gates}：つぼみの門（{@link BudGate}）。門のまわり（{@code radius}）で違う人どうしの助け合いが起きるたびに、記憶の花が
+     *       ひとつ咲く（{@code blooms} の所に、咲いた花が並ぶ）。{@code need} 咲くと、その日のうちは門が開く。{@code total} の門
+     *       （大つぼみの門）は、階じゅうで咲いた数で開く（封印の条件 {@code blooms}）</li>
+     *   <li>門の水盤 {@code basin}：階にひとりのときは、そばで {@code basinSeconds} 秒しゃがむと、ひとつ咲く。ふたり以上なら、違う人が
+     *       ふたり並んでしゃがむと咲く（手を重ねる）。咲いたあと {@code basinCooldownSeconds} 秒は、水盤が休む</li>
+     *   <li>{@code flowers}：記憶の花（{@link MemoryFlower}）。右クリックすると、その記憶が短く流れる</li>
+     *   <li>{@code whiteFields}：白い花の野（ロストの侵食）。中にいる人は、{@code whiteSeconds} 秒ごとにロスト状態「忘却」
+     *       （{@code oblivionSeconds} 秒。スキル枠ひとつ）</li>
+     *   <li>{@code pairSeconds}：同じふたりの助け合いを、次に数えるまでの秒（回復の続けがけで、すぐに咲ききらないように）</li>
+     *   <li>{@code noa}：思い出の花壇の場面で、ノアが立つ所と向き（なければ null）</li>
+     *   <li>{@code cloudY}：雲海の面の高さ（階の y。空の描きかた {@code garden} が、足もとの雲を描く）</li>
+     * </ul>
+     * 働きは {@code tower.garden.GardenService}。
+     */
+    public record Garden(List<BudGate> gates, List<MemoryFlower> flowers, List<AABB> whiteFields, int whiteSeconds, int oblivionSeconds,
+                         int pairSeconds, int basinSeconds, int basinCooldownSeconds, double basinRadius, @Nullable Vec3 noa, float noaYaw,
+                         int cloudY) {
+        @Nullable
+        public BudGate gate(String id) {
+            for (BudGate g : gates) {
+                if (g.id().equals(id)) {
+                    return g;
+                }
+            }
+            return null;
+        }
+
+        /** 大つぼみの門（{@code total}。なければ null）。 */
+        @Nullable
+        public BudGate great() {
+            for (BudGate g : gates) {
+                if (g.total()) {
+                    return g;
+                }
+            }
+            return null;
+        }
+
+        @Nullable
+        public MemoryFlower flowerAt(BlockPos local) {
+            for (MemoryFlower f : flowers) {
+                if (f.pos().equals(local)) {
+                    return f;
+                }
+            }
+            return null;
+        }
+    }
+
+    /**
+     * つぼみの門（17階）。扉 {@code door}（つぼみの門の板。開くと消える）・助け合いを数えるまん中 {@code center} と半径 {@code radius}・
+     * 開くのに要る花 {@code need}・水盤 {@code basin}・咲いた花の並ぶ所 {@code blooms}・{@code total}（大つぼみの門：階じゅうの花で開く）。
+     */
+    public record BudGate(String id, String name, String where, Door door, BlockPos center, double radius, int need, @Nullable BlockPos basin,
+                          List<BlockPos> blooms, boolean total) {
+    }
+
+    /**
+     * 記憶の花（17階）。{@code kind}：{@code ancient}（古代の人々の記憶。言葉は {@code key}）・{@code player}（思い出の花壇。
+     * {@code floor} 階のボスの初撃破の記録）・{@code empty}（思い出の花壇の、何も咲いていない土）・{@code white}（白い花の野の、
+     * 白くなった花。記憶が消えている。触れると「忘却」）。
+     */
+    public record MemoryFlower(BlockPos pos, String kind, String key, int floor) {
+        public static final String ANCIENT = "ancient";
+        public static final String PLAYER = "player";
+        public static final String EMPTY = "empty";
+        public static final String WHITE = "white";
     }
 
     /**
@@ -870,11 +948,13 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
             }
             String sky = Json.optionalString(e, "sky", "");
             String weather = Json.optionalString(e, "weather", "");
-            if (!sky.isEmpty() && !sky.equals("aurora") && !sky.equals("heaven")) {
-                throw new DefinitionException("「environment.sky」は aurora か heaven にしてください（今は " + sky + "）");
+            // 12月6日（17階）：garden（16階の空と同じ雲の上の空。世界の縁の壁はない。地平線が少し桃色）
+            if (!sky.isEmpty() && !sky.equals("aurora") && !sky.equals("heaven") && !sky.equals("garden")) {
+                throw new DefinitionException("「environment.sky」は aurora・heaven・garden にしてください（今は " + sky + "）");
             }
-            if (!weather.isEmpty() && !weather.equals("snow") && !weather.equals("embers")) {
-                throw new DefinitionException("「environment.weather」は snow か embers にしてください（今は " + weather + "）");
+            // 12月6日（17階）：花びら（petals。記憶の庭園に、花びらが舞う）
+            if (!weather.isEmpty() && !weather.equals("snow") && !weather.equals("embers") && !weather.equals("petals")) {
+                throw new DefinitionException("「environment.weather」は snow・embers・petals にしてください（今は " + weather + "）");
             }
             // 11月30日（2階）：霧が特に濃い所（獣道）と、灯を持つと霧の奥が見えるか
             List<FogZone> thick = new ArrayList<>();
@@ -939,8 +1019,8 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                     && !token.equals(SEAL_LIGHTS) && !token.equals(SEAL_PASSPHRASE) && !token.equals(SEAL_BELLS)
                     && !token.equals(SEAL_LINEAGE) && !token.equals(SEAL_LAMPS) && !token.equals(SEAL_TRACKS) && !token.equals(SEAL_FORGE)
                     && !token.equals(SEAL_ARCHIVE) && !token.equals(SEAL_BULKHEAD) && !token.equals(SEAL_KNOTS)
-                    && !token.equals(SEAL_BRIDGES)) {
-                throw new DefinitionException("「seal_requires」は pillars・lost_woods・guardians・floodgates・murals・statues・lights・passphrase・bells・lineage・lamps・tracks・forge・archive・bulkhead・knots・bridges を"
+                    && !token.equals(SEAL_BRIDGES) && !token.equals(SEAL_BLOOMS)) {
+                throw new DefinitionException("「seal_requires」は pillars・lost_woods・guardians・floodgates・murals・statues・lights・passphrase・bells・lineage・lamps・tracks・forge・archive・bulkhead・knots・bridges・blooms を"
                         + " + でつないだものにしてください（今は "
                         + seal + "）");
             }
@@ -1198,10 +1278,78 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
         if (requires(seal, SEAL_BRIDGES) && (sky == null || sky.required().isEmpty())) {
             throw new DefinitionException("「seal_requires」が bridges なのに、「sky」に灯の橋（required の橋）がありません");
         }
+        Garden garden = garden(Json.optionalObject(json, "garden"));
+        if (requires(seal, SEAL_BLOOMS) && (garden == null || garden.great() == null)) {
+            throw new DefinitionException("「seal_requires」が blooms なのに、「garden」に大つぼみの門（total の門）がありません");
+        }
         return new FloorFeatures(env, List.copyOf(woods), List.copyOf(waypoints), travel, seal, List.copyOf(zones), List.copyOf(gates),
                 List.copyOf(sections), List.copyOf(murals), List.copyOf(songs), List.copyOf(relics), java.util.Map.copyOf(marks), abyss,
                 List.copyOf(hearths), List.copyOf(statues), List.copyOf(mazes), passphrase, List.copyOf(bellGroups), lake, lineage,
-                FloorRoute.parse(json), lamps, heat, tracks, forge, archive, bulkhead, nexus, sky);
+                FloorRoute.parse(json), lamps, heat, tracks, forge, archive, bulkhead, nexus, sky, garden);
+    }
+
+    /** 17階の記憶の花・つぼみの門・白い花の野を読む（なければ null）。 */
+    @Nullable
+    private static Garden garden(@Nullable JsonObject o) {
+        if (o == null) {
+            return null;
+        }
+        List<BudGate> gates = new ArrayList<>();
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        int totals = 0;
+        for (JsonElement element : Json.optionalArray(o, "gates")) {
+            JsonObject g = Json.asObject(element, "garden.gates");
+            String id = Json.string(g, "id");
+            if (!ids.add(id)) {
+                throw new DefinitionException("「garden.gates」の id「" + id + "」が重なっています");
+            }
+            JsonArray basin = Json.optionalArray(g, "basin");
+            boolean total = Json.optionalBoolean(g, "total", false);
+            if (total) {
+                totals++;
+            }
+            List<BlockPos> blooms = new ArrayList<>();
+            for (JsonElement b : Json.optionalArray(g, "blooms")) {
+                blooms.add(FloorDef.blockPos(b.getAsJsonArray(), "garden.gates.blooms"));
+            }
+            gates.add(new BudGate(id, Json.optionalString(g, "name", id), Json.optionalString(g, "where", ""),
+                    door(Json.object(g, "door"), "garden.gates.door"), FloorDef.blockPos(Json.array(g, "center"), "garden.gates.center"),
+                    Json.optionalDouble(g, "radius", 24.0, 2.0, 200.0), Json.optionalInt(g, "need", 3, 1, 200),
+                    basin.size() == 3 ? FloorDef.blockPos(basin, "garden.gates.basin") : null, List.copyOf(blooms), total));
+        }
+        if (totals > 1) {
+            throw new DefinitionException("「garden.gates」の total の門（大つぼみの門）は1つにしてください");
+        }
+        List<MemoryFlower> flowers = new ArrayList<>();
+        java.util.Set<BlockPos> at = new java.util.HashSet<>();
+        for (JsonElement element : Json.optionalArray(o, "flowers")) {
+            JsonObject f = Json.asObject(element, "garden.flowers");
+            BlockPos pos = FloorDef.blockPos(Json.array(f, "pos"), "garden.flowers.pos");
+            if (!at.add(pos)) {
+                throw new DefinitionException("「garden.flowers」の位置 " + pos.toShortString() + " が重なっています");
+            }
+            String kind = Json.optionalString(f, "kind", MemoryFlower.ANCIENT);
+            if (!kind.equals(MemoryFlower.ANCIENT) && !kind.equals(MemoryFlower.PLAYER) && !kind.equals(MemoryFlower.EMPTY)
+                    && !kind.equals(MemoryFlower.WHITE)) {
+                throw new DefinitionException("「garden.flowers.kind」は ancient・player・empty・white にしてください（今は " + kind + "）");
+            }
+            flowers.add(new MemoryFlower(pos, kind, Json.optionalString(f, "key", ""), Json.optionalInt(f, "floor", 0, 0, 99)));
+        }
+        List<AABB> white = new ArrayList<>();
+        for (JsonElement e : Json.optionalArray(o, "white_fields")) {
+            white.add(box(e.getAsJsonArray(), "garden.white_fields"));
+        }
+        JsonArray noa = Json.optionalArray(o, "noa");
+        Vec3 noaAt = null;
+        float noaYaw = 0.0F;
+        if (noa.size() >= 3) {
+            noaAt = new Vec3(Json.asNumber(noa.get(0), "garden.noa"), Json.asNumber(noa.get(1), "garden.noa"), Json.asNumber(noa.get(2), "garden.noa"));
+            noaYaw = noa.size() >= 4 ? (float) Json.asNumber(noa.get(3), "garden.noa") : 0.0F;
+        }
+        return new Garden(List.copyOf(gates), List.copyOf(flowers), List.copyOf(white), Json.optionalInt(o, "white_seconds", 8, 1, 120),
+                Json.optionalInt(o, "oblivion_seconds", 6, 1, 120), Json.optionalInt(o, "pair_seconds", 8, 0, 600),
+                Json.optionalInt(o, "basin_seconds", 3, 1, 30), Json.optionalInt(o, "basin_cooldown_seconds", 6, 0, 120),
+                Json.optionalDouble(o, "basin_radius", 2.2, 0.5, 8.0), noaAt, noaYaw, Json.optionalInt(o, "cloud_y", 28, -64, 256));
     }
 
     /** 16階の光の橋・風の流れ・白い空・天門を読む（なければ null）。 */
