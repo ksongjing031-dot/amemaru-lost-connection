@@ -71,6 +71,13 @@ public abstract class AmemaruBoss extends AmemaruMob {
      * （{@code /amemaru admin boss party manual}。保存しない）。
      */
     public static boolean partyAuto = true;
+    /**
+     * 11月30日のご指示「ボスのサイズをもっと大きく。レイドボスはさらに大きく」【補完】：ボスの見た目と当たりの大きさ
+     * （モデルの1.5倍。定義に {@code behavior.scale} があれば、そちら）。
+     */
+    public static final double BOSS_SCALE = 1.5;
+    /** レイドのボス（定義の {@code raid}。10階・15階など）は、さらに大きく（2.5倍）。 */
+    public static final double RAID_SCALE = 2.5;
 
     private final ServerBossEvent bossEvent;
     @Nullable
@@ -87,6 +94,12 @@ public abstract class AmemaruBoss extends AmemaruMob {
         bossEvent.setPlayBossMusic(true);
         setTransient(true);
         setPersistenceRequired();
+    }
+
+    /** ボスは大きく、レイドのボスはさらに大きく（11月30日。{@link #BOSS_SCALE}・{@link #RAID_SCALE}）。 */
+    @Override
+    protected double defaultScale(EnemyDef def) {
+        return def.raid() ? RAID_SCALE : BOSS_SCALE;
     }
 
     @Override
