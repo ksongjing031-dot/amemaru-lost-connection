@@ -258,8 +258,12 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(def.moveSpeed());
         getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(def.followRange());
         entityData.set(DATA_VARIANT, variant == null ? "" : variant.toString());
-        entityData.set(DATA_SCALE, (float) Math.max(0.3, Math.min(4.0, def.behavior().getOrDefault("scale", defaultScale(def)))));
+        entityData.set(DATA_SCALE, (float) Math.max(MIN_SCALE, Math.min(MAX_SCALE, def.behavior().getOrDefault("scale", defaultScale(def)))));
     }
+
+    /** 大きさ（見た目と当たり）の下限と上限（倍。12月6日に名前をつけた。数は今までどおり）。 */
+    public static final double MIN_SCALE = 0.3;
+    public static final double MAX_SCALE = 4.0;
 
     /**
      * 定義に {@code behavior.scale} がないときの大きさ（ふつうの敵は 1。ボスは {@link jp.amemaru.lostconnection.enemy.boss.AmemaruBoss}
