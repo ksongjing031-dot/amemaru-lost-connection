@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 3,
+  "series": "鍛鉄シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 48,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 38,
+    "crit": 2
+  },
+  "durability": 450,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:coolant_gel",
+      "count": 1
+    }
+  ],
+  "description": "額に小さな金床の紋の、白い鉢巻。"
+}

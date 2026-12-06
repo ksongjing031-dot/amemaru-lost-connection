@@ -473,18 +473,20 @@ public final class SkillExecutor {
             if (enemy) {
                 enemies++;
                 if (caster != null) {
-                    LinkComboTracker.Result link = LinkComboTracker.onSkillHit(target, caster, skill.link(), now);
-                    if (link.outcome() == LinkComboTracker.Outcome.LINK || link.outcome() == LinkComboTracker.Outcome.LINK3) {
-                        multiplier *= link.multiplier();
-                        announceLink(ctx.level, target, link);
-                        // Phase 6 その3：連携技の成立を、加わった人の称号の数に
-                        jp.amemaru.lostconnection.guild.GuildHooks.onLink(ctx.level, link.players());
-                    }
-                    // 連ね斬り（ナイト）：1回のスキルで1回だけ決める
+                    // 連ね斬り（ナイト）：1回のスキルで1回だけ決める。12月1日：連携の倍率より先に決める（前は、あとで倍率を
+                    // 作り直していたので、はじめの敵への「連携！」の上がり幅が消えていた）
                     if (!ctx.bladeChecked && casterData != null) {
                         ctx.bladeChecked = true;
                         ctx.multiplier *= ComboService.bladeChain(caster, casterData, skill, now);
                         multiplier = ctx.multiplier * (falloff != null && i < falloff.length ? falloff[i] : 1.0);
+                    }
+                    LinkComboTracker.Result link = LinkComboTracker.onSkillHit(target, caster, skill.link(), now);
+                    if (link.outcome() == LinkComboTracker.Outcome.LINK || link.outcome() == LinkComboTracker.Outcome.LINK3) {
+                        // 12月1日：追撃を当てた人の装備の「連携の追撃」（12階のボスのレア「炉心の槌剣」）も、ここでかける
+                        multiplier *= link.multiplier() * jp.amemaru.lostconnection.equipment.GearEffects.linkFinisher(caster);
+                        announceLink(ctx.level, target, link);
+                        // Phase 6 その3：連携技の成立を、加わった人の称号の数に
+                        jp.amemaru.lostconnection.guild.GuildHooks.onLink(ctx.level, link.players());
                     }
                 }
                 if (casterData != null) {

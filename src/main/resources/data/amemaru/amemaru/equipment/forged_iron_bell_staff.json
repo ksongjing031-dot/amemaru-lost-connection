@@ -1,0 +1,28 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "鍛鉄シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 48,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "magic": 55,
+    "mp": 138,
+    "heal_power": 12
+  },
+  "durability": 750,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:forged_ingot",
+      "count": 1
+    },
+    {
+      "item": "amemaru:hammer_pin",
+      "count": 1
+    }
+  ],
+  "description": "銅の籠の中で、冷却材の青い光の玉が揺れる杖。籠から二つの鍛鉄の鈴が下がり、まわりを青いしずくがめぐる。"
+}

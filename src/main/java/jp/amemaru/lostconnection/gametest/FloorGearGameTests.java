@@ -55,6 +55,7 @@ public final class FloorGearGameTests {
         map.put(9, List.of("guard_ice_"));
         map.put(10, List.of("aurora_ice_"));
         map.put(11, List.of("scorch_steel_"));
+        map.put(12, List.of("forged_iron_"));
         return map;
     }
 
@@ -170,6 +171,28 @@ public final class FloorGearGameTests {
         jp.amemaru.lostconnection.enemy.EnemyDef borer = jp.amemaru.lostconnection.enemy.EnemyDefs.get(AmemaruMod.id("grand_borer"));
         check(helper, borer != null && borer.rare().stream().anyMatch(r -> r.item().equals(AmemaruMod.id("drill_fist"))
                 && Math.abs(r.chance() - 4.0) < 1.0e-6), "掘削機兵が、掘削の拳を4%で落としません");
+        helper.succeed();
+    }
+
+    /**
+     * 12月1日：12階の鍛鉄シリーズ（Lv48・第3世代）。武器は職業ごとに一段豪華な形（GeckoLib）。12階のボスのレア「炉心の槌剣」は、
+     * 工房では作れず、炉心の巨人が4%で落とす（大剣の持ち方のナイトの武器）。
+     */
+    @GameTest(template = EMPTY)
+    public static void forgedIronSeriesIsComplete(GameTestHelper helper) {
+        checkSeries(helper, "forged_iron", 48, 3);
+        for (String w : List.of("sword", "greatsword", "staff", "bell_staff", "bow", "daggers", "gauntlets", "core_hammer_sword")) {
+            String name = w.equals("core_hammer_sword") ? w : "forged_iron_" + w;
+            Item item = ForgeRegistries.ITEMS.getValue(AmemaruMod.id(name));
+            check(helper, item instanceof jp.amemaru.lostconnection.item.GeoWeaponItem,
+                    name + " が、GeckoLib で描く武器（回る・浮かぶ部品のある形）になっていません");
+        }
+        List<WorkshopRecipe> recipes = helper.getLevel().getServer().getRecipeManager().getAllRecipesFor(ModRecipes.WORKSHOP_TYPE.get());
+        check(helper, recipes.stream().noneMatch(r -> r.getId().getPath().endsWith("core_hammer_sword")), "炉心の槌剣を工房で作れます（ボスのレア）");
+        jp.amemaru.lostconnection.enemy.EnemyDef heart = jp.amemaru.lostconnection.enemy.EnemyDefs.get(AmemaruMod.id("forgeheart"));
+        check(helper, heart != null && heart.rare().stream().anyMatch(r -> r.item().equals(AmemaruMod.id("core_hammer_sword"))
+                && Math.abs(r.chance() - 4.0) < 1.0e-6), "炉心の巨人が、炉心の槌剣を4%で落としません");
+        check(helper, floors().keySet().containsAll(List.of(11, 12)), "11階・12階が、階ごとの装備の表にありません：" + floors().keySet());
         helper.succeed();
     }
 

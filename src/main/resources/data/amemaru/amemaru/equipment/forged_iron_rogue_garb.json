@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "鍛鉄シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 48,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 10,
+    "hp": 55,
+    "speed": 1,
+    "crit": 2
+  },
+  "durability": 480,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:coolant_gel",
+      "count": 2
+    }
+  ],
+  "description": "煤色の装束に、革の前掛けと、胸を交差する銅の帯。"
+}

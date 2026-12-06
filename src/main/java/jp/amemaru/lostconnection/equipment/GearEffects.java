@@ -164,6 +164,27 @@ public final class GearEffects {
     /** 熱のたまり方を減らす割合の上限（%）。 */
     public static final double HEAT_RESIST_CAP = 80.0;
 
+    /**
+     * 12月1日：連携が決まった追撃のダメージの倍率（1.0〜1.5。12階のボスのレア「炉心の槌剣」：連携の追撃 +10%）。
+     * 連携の上がり幅（{@code linkBonus}）とは別に、追撃を当てた人の装備の分をかける。
+     */
+    public static double linkFinisher(ServerPlayer attacker) {
+        PlayerData data = PlayerDataCapability.get(attacker).orElse(null);
+        if (data == null) {
+            return 1.0;
+        }
+        double sum = 0.0;
+        for (SpecialEffect effect : active(attacker, data)) {
+            if (effect.type() == SpecialEffect.Type.LINK_FINISHER) {
+                sum += effect.percent();
+            }
+        }
+        return 1.0 + Math.min(LINK_FINISHER_CAP, sum) / 100.0;
+    }
+
+    /** 連携の追撃の上がり幅の上限（%）。 */
+    public static final double LINK_FINISHER_CAP = 50.0;
+
     /** 攻撃が当たった後（追加ダメージ・吸収）。 */
     public static void afterHit(ServerPlayer attacker, LivingEntity target, double dealt, boolean skill, DamageSource source) {
         if (procActive || dealt <= 0) {

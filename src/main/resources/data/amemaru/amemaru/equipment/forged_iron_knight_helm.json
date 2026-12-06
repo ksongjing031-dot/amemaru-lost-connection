@@ -1,0 +1,23 @@
+{
+  "slot": "head",
+  "generation": 3,
+  "series": "鍛鉄シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 48,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 10,
+    "hp": 45
+  },
+  "durability": 760,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:forged_ingot",
+      "count": 1
+    }
+  ],
+  "description": "槌目の残る鍛鉄の兜。頭の上に、金床の角の形の飾り。"
+}
