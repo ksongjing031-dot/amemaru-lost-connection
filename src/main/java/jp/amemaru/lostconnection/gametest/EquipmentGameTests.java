@@ -124,7 +124,8 @@ public final class EquipmentGameTests {
         // 11月25日：7階のボスのレア「鏡氷の短剣」で133
         // 11月27日：祈願（ガチャ）の★5、ガチャ限のユニーク武器8本で142
         // 11月28日：9階のボスのレア「近衛の誓盾」で143
-        check(helper, gear.equipment().size() == 143, "装備の定義が143ではありません：" + gear.equipment().size());
+        // 11月29日：9階の祈願の★5、ガチャ限のユニーク武器「銀冠の王弓」で144
+        check(helper, gear.equipment().size() == 144, "装備の定義が144ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
@@ -138,7 +139,8 @@ public final class EquipmentGameTests {
         // 8階のアクセサリー（作る5つと、名のある魔物2体が落とすレアのお守り2つ）の7で52
         // 11月27日：祈願（ガチャ）の★4、ガチャ限のアクセサリー（1〜8階に2つずつ）の16で68
         // 11月28日：9階のアクセサリー（作る5つと、名のある魔物2体が落とすレアのお守り2つ）の7で75
-        check(helper, AccessoryDefs.all().size() == 75, "アクセサリーの定義が75ではありません：" + AccessoryDefs.all().size());
+        // 11月29日：9階の祈願の★4、ガチャ限のアクセサリー（指輪とお守り）の2で77
+        check(helper, AccessoryDefs.all().size() == 77, "アクセサリーの定義が77ではありません：" + AccessoryDefs.all().size());
         for (RegistryObject<Item> item : ModItems.MANIFEST.category(ItemManifest.Category.ACCESSORY)) {
             check(helper, AccessoryDefs.get(item.get()) != null, "アクセサリーの定義がありません：" + item.getId());
         }

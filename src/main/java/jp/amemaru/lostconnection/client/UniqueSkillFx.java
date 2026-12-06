@@ -23,7 +23,7 @@ import javax.annotation.Nullable;
  *
  * <ul>
  *   <li>固有スキル：使った瞬間、武器が目を覚ます合図（足もとに武器の色の星の陣・手もとの光・星の輪）のあと、武器ごとの演出
- *       （大地の角・千年樹の根と花・水門の水柱・聖歌の波・翠の誓環・雪灯の拳・鏡の写し身・湖の波紋）。</li>
+ *       （大地の角・千年樹の根と花・水門の水柱・聖歌の波・翠の誓環・雪灯の拳・鏡の写し身・湖の波紋・近衛の氷槍（11月29日））。</li>
  *   <li>特殊効果（{@link GearFxS2C}）：追加ダメージの衝撃の輪・二重の当たりの写しの刃・吸収の光の流れ・処刑の環・
  *       認証の盾と足もとの環。</li>
  * </ul>
@@ -207,11 +207,53 @@ public final class UniqueSkillFx {
                 FxWorld.add(new FxWorld.Flare(Anchor.at(to.add(0.0, 3.0, 0.0)), 1.8F, 0xF4F8FF, delay, FxTextures.GLOW, 0.0F, delay));
                 Fx.line(level, ModParticles.GLOW.get(), from, to.add(0.0, 3.0, 0.0), 10, color, 0.14F, 14, 0.02);
             }
+            case "unique_silver_crown" -> {
+                // 銀冠の王弓（11月29日）：弓の前に霜の紋章が光り、氷槍が一直線に走る。少し遅れて（2つ目の当たりと同じ 0.6 秒）、
+                // 線にそって、足もとから氷槍の列が近い順に突き上がる
+                Vec3 dir = to.subtract(from);
+                double length = Math.max(1.0, dir.length());
+                Vec3 look = dir.scale(1.0 / length);
+                Vec3 bow = from.add(look.scale(0.9));
+                FxWorld.add(new FxWorld.Flare(Anchor.at(bow), 2.4F, color, 8, FxTextures.STAR, 0.4F, 1));
+                Fx.ring(level, ModParticles.SNOW.get(), bow, 0.8, 16, WHITE, 0.18F, 14, 0.08, 0.0);
+                FxWorld.add(new FxWorld.Beam(Anchor.at(bow), Anchor.at(to), 0.35F, FxTextures.BEAM, FROST, 8, 1.0F, 0.9F));
+                Fx.line(level, ModParticles.SNOW.get(), bow, to, (int) Math.min(40.0, length * 2.0), WHITE, 0.14F, 18, 0.05);
+                long seed = random.nextLong();
+                int count = Math.max(3, (int) (length / 2.0));
+                for (int i = 1; i <= count; i++) {
+                    Vec3 spot = groundBelow(level, from.add(dir.scale(i / (double) count)));
+                    if (spot == null) {
+                        continue;   // 下に地面がない所（崖の向こう・空の上）には出さない
+                    }
+                    long s = seed + i;
+                    int tint = i % 2 == 0 ? FROST : color;
+                    FxWorld.later(10 + i, () -> {
+                        FxWorld.add(new FxWorld.Spikes(spot, 0.6F, 4, 2.0F, tint, 24, s));
+                        Fx.burst(level, ModParticles.SNOW.get(), spot.add(0.0, 0.6, 0.0), 8, WHITE, 0.12F, 14, 0.35);
+                    });
+                }
+                SkillFx.hitSparks(level, targets, FROST, 10);
+                FxWorld.shake(from, 6, 0.6F);
+            }
             default -> {
                 Fx.burst(level, ModParticles.STAR.get(), to, 16, color, 0.25F, 14, 0.25);
             }
         }
         return true;
+    }
+
+    /** その点の下の地面（6ブロックまで下を見る。なければ null）。氷槍の列を足もとから出す（11月29日）。 */
+    @Nullable
+    private static Vec3 groundBelow(ClientLevel level, Vec3 point) {
+        net.minecraft.core.BlockPos.MutableBlockPos pos = net.minecraft.core.BlockPos.containing(point).mutable();
+        for (int i = 0; i < 6 && pos.getY() > level.getMinBuildHeight(); i++) {
+            net.minecraft.core.BlockPos below = pos.below();
+            if (!level.getBlockState(below).getCollisionShape(level, below).isEmpty()) {
+                return new Vec3(point.x, pos.getY(), point.z);
+            }
+            pos.move(0, -1, 0);
+        }
+        return null;
     }
 
     /** 武器が目を覚ます合図（どの固有スキルにも出す）。 */
