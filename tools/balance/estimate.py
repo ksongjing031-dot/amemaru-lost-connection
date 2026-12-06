@@ -75,6 +75,10 @@ TARGET_NAMED = (25.0, 45.0)
 TARGET_BOSS_MIN = (8.0, 13.0)
 TARGET_HIT = {"knight": (6.0, 14.0), "wizard": (10.0, 24.0)}
 TARGET_STRONG = {"knight": 30.0, "wizard": 45.0}
+# 11月30日：ひとり挑戦の猶予（tower/BossRoom.java の SOLO_GRACE_LEVELS・SOLO_GRACE_ENRAGE と同じ）。推奨レベルの上限より5以上高い人が
+# ひとりで挑むと、怒るまでが1.5倍（HPは変えない）
+SOLO_GRACE_LEVELS = 5
+SOLO_GRACE_ENRAGE = 1.5
 
 
 def tree_points(level):
@@ -197,6 +201,18 @@ def report(floor, level, era, refine, only_bad):
             boss_lines.append("ボス %s・%d人：HP %d、およそ %.1f 分（怒るまで %d 分）%s" % (
                 e["name"], n, hp, minutes, room.get("enrage_seconds", 0) / 60, flag))
         hit = e["stats"]["attack"]
+    # 11月30日：ひとり挑戦の猶予。推奨レベルの上限+5で、同じころの装備のまま、ひとりで怒るまで（1.5倍）に倒せるか
+    rec = FL[floor].get("recommended_level")
+    if rec and room.get("enrage_seconds") and not only_bad:
+        lv = rec[1] + SOLO_GRACE_LEVELS
+        k_hi = stats(lv, "knight", GEAR["knight"][era], refine)
+        w_hi = stats(lv, "wizard", GEAR["wizard"][era], refine)
+        raw_hi = sum(s[DPS[j][0]] * DPS[j][1] * rank_factor(lv) for j, s in (("knight", k_hi), ("wizard", w_hi)))
+        hp = e["stats"]["hp"] * (1 + k * (max(1, mn) - 1))
+        minutes = hp / (raw_hi / 2 * mitigation(e["stats"]["defense"]) * 0.55 * UPTIME.get(boss, 1.0)) / 60
+        grace = room["enrage_seconds"] * SOLO_GRACE_ENRAGE / 60
+        boss_lines.append("ひとり挑戦の猶予（Lv%d・同じころの装備）：およそ %.1f 分（怒るまで %.1f 分）%s" % (
+            lv, minutes, grace, "" if minutes <= grace else "（猶予でも倒せない）"))
     hit = e["stats"]["attack"]
     power = strongest(e)
     boss_hit = "ボスの1回：ウィザード %.0f%%（強い技 %.0f%%）・ナイト %.0f%%（%.0f%%）" % (

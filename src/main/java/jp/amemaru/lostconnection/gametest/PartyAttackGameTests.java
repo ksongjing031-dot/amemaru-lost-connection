@@ -41,14 +41,41 @@ public final class PartyAttackGameTests {
     private PartyAttackGameTests() {
     }
 
-    /** どのボスにも一斉の印（volley）と大技（nova）があり、大技は固有のギミックをしくじったときの一撃より弱く、印より強い。 */
+    /**
+     * 11月30日：ボスごとの形にした全員を狙う技（一斉の印の代わり・大技の代わり）。1階のヴェルドホーンは、一斉の印を根の牙に
+     * まとめ、大技を群れ走りにした（ゲーム体験改善の追加指示書 5-1「すべてのボスに同じ攻撃構成を使用しない」）。
+     */
+    private static final Map<String, List<String>> OWN_FORMS = Map.of("veldhorn", List.of("roots", "stampede"));
+
+    /**
+     * どのボスにも一斉の印（volley）と大技（nova）か、そのボスの形の全員を狙う技があり、大技は固有のギミックをしくじったときの一撃より
+     * 弱く、印より強い。
+     */
     @GameTest(template = EMPTY)
     public static void everyBossHasPartyAttacks(GameTestHelper helper) {
         for (String name : BOSSES) {
             EnemyDef def = EnemyDefs.get(AmemaruMod.id(name));
             check(helper, def != null, name + " の定義がありません");
-            EnemyDef.Skill volley = def.skills().get("volley");
-            EnemyDef.Skill nova = def.skills().get("nova");
+            List<String> own = OWN_FORMS.get(name);
+            if (own != null) {
+                check(helper, !def.skills().containsKey("volley") && !def.skills().containsKey("nova"),
+                        name + " に、ボスの形にした全員を狙う技と、もとの一斉の印・大技の両方があります");
+            }
+            EnemyDef.Skill volley = def.skills().get(own != null ? own.get(0) : "volley");
+            EnemyDef.Skill nova = def.skills().get(own != null ? own.get(1) : "nova");
+            if (own != null) {
+                check(helper, volley != null && nova != null, name + " に全員を狙う技（" + own + "）がありません");
+                check(helper, volley.power() > 0.0 && volley.windup() >= 1.0 && volley.range() >= 20.0,
+                        name + " の足もとの技（" + own.get(0) + "）の数値がおかしいです");
+                check(helper, nova.power() > volley.power(), name + " の大技（" + own.get(1) + "）が、足もとの技より弱いです");
+                check(helper, nova.windup() >= 2.5, name + " の大技の予兆が短すぎます：" + nova.windup());
+                for (String failure : FAILURE.getOrDefault(name, List.of())) {
+                    EnemyDef.Skill strike = def.skills().get(failure);
+                    check(helper, strike != null && nova.power() < strike.power(),
+                            name + " の大技が、固有のギミックをしくじったときの一撃（" + failure + "）より強いです");
+                }
+                continue;
+            }
             check(helper, volley != null && nova != null, name + " に一斉の印（volley）か大技（nova）がありません");
             check(helper, volley.power() > 0.0 && volley.range() >= 2.0 && volley.param("waves", 0.0) >= 1.0 && volley.windup() >= 1.2,
                     name + " の一斉の印の数値がおかしいです");
@@ -65,12 +92,15 @@ public final class PartyAttackGameTests {
         helper.succeed();
     }
 
-    /** 一斉の印は、狙った全員の足もとに出る。少し遅れて、そのとき立っている所に次の印が出る（追いかける）。 */
+    /**
+     * 一斉の印は、狙った全員の足もとに出る。少し遅れて、そのとき立っている所に次の印が出る（追いかける）。11月30日：1階の
+     * ヴェルドホーンは一斉の印を根の牙にまとめたので、2階のオールドウォードで確かめる。
+     */
     @GameTest(template = EMPTY, timeoutTicks = 120)
     public static void volleyMarksEveryoneAndChases(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        Veldhorn boss = ModEntities.VELDHORN.get().create(level);
-        check(helper, boss != null, "ヴェルドホーンを作れません");
+        jp.amemaru.lostconnection.enemy.boss.OldWard boss = ModEntities.OLD_WARD.get().create(level);
+        check(helper, boss != null, "オールドウォードを作れません");
         Vec3 base = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
         boss.moveTo(base.x + 6.0, base.y, base.z, 0.0F, 0.0F);
         level.addFreshEntity(boss);

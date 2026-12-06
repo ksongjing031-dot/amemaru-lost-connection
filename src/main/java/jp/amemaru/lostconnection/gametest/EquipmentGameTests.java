@@ -156,7 +156,8 @@ public final class EquipmentGameTests {
         // ボス「鏡像獣リフレクタ」と、その写し身（図鑑には載せない）で52
         // 11月28日：9階の雑魚5種（凍れる近衛兵・氷の騎兵・書架霊・霜の猟犬・忘れられた侍女）と名のある魔物2体（霜蹄の旗手・綴じ手）、
         // ボス「氷の近衛長ヴァルグリム」と、その部下の近衛（図鑑には載せない）で68
-        check(helper, EnemyDefs.all().size() == 68, "敵の定義が68ではありません：" + EnemyDefs.all().keySet());
+        // 11月30日：1階のボスが呼ぶ「鈴つきの若い長」（図鑑には載せない）で69
+        check(helper, EnemyDefs.all().size() == 69, "敵の定義が69ではありません：" + EnemyDefs.all().keySet());
         EnemyDef alpha = EnemyDefs.get(AmemaruMod.id("tsunomofu_alpha"));
         check(helper, alpha != null && AmemaruMod.id("tsunomofu").equals(alpha.entity()) && alpha.behavior().getOrDefault("scale", 1.0) > 1.0,
                 "群れの長が、ツノモフの見た目を借りる大きな個体になっていません");

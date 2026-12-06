@@ -588,6 +588,10 @@ public final class CiScreenshots {
             {"await_intro", null, "0", "phase8_boss_intro"},
             {"p8_bossfx", null, "0", "f1"},
             {"snap", null, "60", "phase5_boss_fight"},
+            // 11月30日：戦いが始まると、広間に苔むした立石（ひとりなら4本）が立つ。門の上の回廊の屋根の内の縁（戦いの場の中）から見下ろす
+            {"cmd", null, "10", "execute in amemaru:tower run tp @p {f1:192.5,25,83.5} 180 25"},
+            {"snap", null, "20", "p8i_f1_stones"},
+            {"cmd", null, "10", "execute in amemaru:tower run tp @p {f1:192.5,15,68.5} 180 4"},
             // 11月22日：技ごとの当たる所。ボスを出る所（{f1:192.5,15,51.5}。南を向く）に戻し、決まった所に立って、管理者のコマンドで
             // 技を出させ、打つ前に撮る（技は見ている人の方を向いて出る）。跳んでいる途中のボスは戻しても跳び続けるので、先に踏みつけを
             // 出させて（その場で1.2秒ためる）止めてから戻す。踏みつけは、次の技を出させると取り消される。間でHPを戻す。
@@ -634,20 +638,26 @@ public final class CiScreenshots {
             {"cmd", null, "2", "execute in amemaru:tower run tp @p {f1:192.5,15,61.5} 180 55"},
             {"cmd", null, "10", "amemaru admin boss skill 1 roots"},
             {"snap", null, "0", "phase5_boss_roots"},
-            // 11月28日：参加者全員を狙う技。一斉の印（全員の足もとの赤い円。下を向いて写す）と、大技（主のまわりの大きな円。離れて写す）
+            // 11月30日：角の構え（崩せる構え。角が光り、前に帯。HPの帯の下に「崩せる構え」）。11月28日の一斉の印は根の牙にまとめた
             {"cmd", null, "60", "amemaru admin debug vitals @a 100 100"},
             {"cmd", null, "2", "amemaru admin boss skill 1 stomp"},
             {"cmd", null, "2", "execute in amemaru:tower run tp @e[type=amemaru:veldhorn,limit=1] {f1:192.5,15,51.5} 0 0"},
-            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f1:192.5,15,62.5} 180 60"},
-            {"cmd", null, "0", "amemaru admin boss skill 1 volley"},
-            {"await_ground", null, "4", "p8p_f1_volley"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f1:186.5,15,62.5} 210 18"},
+            {"cmd", null, "0", "amemaru admin boss skill 1 horn_stance"},
+            // 角の構えの帯は、線の予兆（2）
+            {"await_mark", null, "2", "p8i_f1_horn_stance"},
+            // 構えを、よろめきで崩す（盾撃・掌打と同じ「よろめき」）→ 主がよろめく（「構えを崩した！」）
+            {"cmd", null, "2", "effect give @e[type=amemaru:veldhorn] amemaru:stagger 2 0 true"},
+            {"snap", null, "12", "p8i_f1_stance_broken"},
+            // 群れ走り（大技をボスの形に。広間を横切る群れの帯。離れて高い所から写す）
             {"cmd", null, "70", "amemaru admin debug vitals @a 100 100"},
             {"cmd", null, "2", "amemaru admin boss skill 1 stomp"},
             {"cmd", null, "2", "execute in amemaru:tower run tp @e[type=amemaru:veldhorn,limit=1] {f1:192.5,15,51.5} 0 0"},
-            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f1:192.5,15,70.5} 180 22"},
-            {"cmd", null, "0", "amemaru admin boss skill 1 nova_out"},
-            {"await_ground", null, "12", "p8p_f1_nova_out"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f1:192.5,25,83.5} 180 28"},
+            {"cmd", null, "0", "amemaru admin boss skill 1 stampede"},
+            {"await_ground", null, "25", "p8i_f1_stampede"},
             {"cmd", null, "70", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "10", "execute in amemaru:tower run tp @p {f1:192.5,15,66.5} 180 12"},
             // 11月25日：固有のギミック「大地の咆哮」（角を突き立てた構え・部屋じゅうの赤い円・止めるまでの残り）。
             // みんなで受ける一撃（11月24日）は、レイドのボスだけになった
             {"cmd", null, "50", "amemaru admin debug vitals @a 100 100"},
@@ -676,6 +686,26 @@ public final class CiScreenshots {
             {"cmd", null, "20", "amemaru admin debug vitals @a 20 100"},
             {"snap", null, "12", "phase8_boss_low_hp"},
             {"cmd", null, "20", "amemaru admin debug vitals @a 100 100"},
+            // 11月30日：鈴つきの若い長（主への光の糸。HPの帯の下に「毛皮の守り」）と、大地裂き（止めないと広間に光る裂け目）
+            {"cmd", null, "2", "amemaru admin boss skill 1 roar"},
+            {"cmd", null, "60", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "10", "execute in amemaru:tower run tp @p {f1:192.5,25,83.5} 180 25"},
+            {"snap", null, "20", "p8i_f1_bellwether"},
+            // 大地裂きは広間の北の側で受ける（衝撃で押されても、広間の壁の中にとどまる。屋根の上だと広間の外へ押し出され、戦いが
+            // はじめからになっていた）。主は出る所に戻し、南を見る
+            {"cmd", null, "2", "amemaru admin boss skill 1 stomp"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @e[type=amemaru:veldhorn,limit=1] {f1:192.5,15,51.5} 0 0"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f1:186.5,15,40.5} -20 22"},
+            {"cmd", null, "2", "amemaru admin boss skill 1 earth_split"},
+            {"cmd", null, "65", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "65", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "65", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "65", "amemaru admin debug vitals @a 100 100"},
+            // 裂けたあとは、回廊の屋根の内の縁から広間を見下ろす（床の高さからだと、細い光の筋にしか見えなかった。衝撃はもう来ない）
+            {"cmd", null, "10", "execute in amemaru:tower run tp @p {f1:192.5,25,83.5} 180 30"},
+            {"snap", null, "20", "p8i_f1_earth_split"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "10", "execute in amemaru:tower run tp @p {f1:192.5,15,66.5} 180 12"},
             // 戦っている人のまま（アドベンチャー。クリエイティブにすると戦いから外れる）倒す。
             // 倒してすぐ：ボスの名前の大きな字（下に出口の円の知らせ）。初撃破の場面がHUDを隠す（50 tick 待って白く光り、125〜215 tick に
             // 「始まりの草原　踏破」、215〜295 tick に字幕）。場面が終わると、初撃破の知らせの帯が出る（演出の間に届いた知らせは、演出の後に出す）
