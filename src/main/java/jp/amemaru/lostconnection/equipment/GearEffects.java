@@ -185,6 +185,24 @@ public final class GearEffects {
     /** 連携の追撃の上がり幅の上限（%）。 */
     public static final double LINK_FINISHER_CAP = 50.0;
 
+    /**
+     * 12月1日：まだ読んでいない古代記録の場所が光って見える距離（ブロック。0 なら見えない。13階のボスのレア「記録者の眼鏡」）。
+     * いくつあっても、いちばん遠いもの（96 まで）。
+     */
+    public static double recordSight(ServerPlayer player) {
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (data == null) {
+            return 0.0;
+        }
+        double best = 0.0;
+        for (SpecialEffect effect : active(player, data)) {
+            if (effect.type() == SpecialEffect.Type.RECORD_SIGHT) {
+                best = Math.max(best, effect.threshold());
+            }
+        }
+        return Math.min(96.0, best);
+    }
+
     /** 12月1日：双つの炉の拍の幅を広げる割合（0〜1。12階のレアのお守り「鋳鉄の拍子木」）。 */
     public static double forgeRhythm(ServerPlayer player) {
         PlayerData data = PlayerDataCapability.get(player).orElse(null);

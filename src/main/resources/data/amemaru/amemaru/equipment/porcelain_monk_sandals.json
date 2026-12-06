@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 3,
+  "series": "白磁シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 52,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 28,
+    "speed": 2
+  },
+  "durability": 470,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:chimera_hide",
+      "count": 1
+    }
+  ],
+  "description": "白い磁器の底に、紺の鼻緒の草鞋。"
+}

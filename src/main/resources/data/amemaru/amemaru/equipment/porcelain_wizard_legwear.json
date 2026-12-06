@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 3,
+  "series": "白磁シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 52,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 7,
+    "mp": 66,
+    "magic": 3
+  },
+  "durability": 500,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:research_paper",
+      "count": 1
+    }
+  ],
+  "description": "すそに青い線の、紺の長い下衣。"
+}

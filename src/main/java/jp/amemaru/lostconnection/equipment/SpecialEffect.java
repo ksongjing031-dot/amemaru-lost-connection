@@ -42,6 +42,9 @@ import java.util.Locale;
  *       「掘削の拳」。Phase 0-A 20章「拳装備：防御を一部無視」。12月1日）</li>
  *   <li>{@code heat_resist}：熱（11階から）のたまり方 −{@code percent}%（熱い所と、敵の技でたまる熱。冷えるのは変わらない。
  *       いくつあっても 80% まで。11階の名のある魔物のレアのお守り「炎呑みの喉袋」。12月1日）</li>
+ *   <li>{@code record_sight}：まだ読んでいない古代記録のある所（石板・遺物・13階の記録の欠片と再構成台）が、{@code threshold} ブロックの
+ *       うちで、自分にだけ青い光の柱に見える（13階のボスのレア「記録者の眼鏡」。Phase 0-A 20章「古代記録の場所が光って見える」。
+ *       12月1日。働きは {@code tower.RecordSightService}。{@code percent} は使わないが、100 と書く）</li>
  * </ul>
  *
  * <p>{@code source} は効く攻撃の種類（{@code any}：すべて、{@code melee}：近接攻撃だけ、{@code skill}：スキルだけ）。</p>
@@ -68,7 +71,9 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         // 12月1日：連携が決まった追撃のダメージ +%（12階のボスのレア「炉心の槌剣」。Phase 0-A 20章「連携の追撃+10%」）
         LINK_FINISHER("link_finisher"),
         // 12月1日：双つの炉の拍の幅 +%（12階のレアのお守り「鋳鉄の拍子木」）
-        FORGE_RHYTHM("forge_rhythm");
+        FORGE_RHYTHM("forge_rhythm"),
+        // 12月1日：まだ読んでいない古代記録の場所が光って見える（13階のボスのレア「記録者の眼鏡」。threshold はブロック）
+        RECORD_SIGHT("record_sight");
 
         private final String id;
 
@@ -88,7 +93,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
             }
             throw new DefinitionException("特殊効果の種類「" + id + "」はありません（extra_damage・execute・heal_on_hit・"
                     + "damage_reduction・regen・move_speed・heal_ward・ally_power・party_ward・cold_resist・double_hit・lost_resist・"
-                    + "warning_ear・oath_guard・kindred_power・armor_pierce・heat_resist・link_finisher・forge_rhythm のどれかにしてください）");
+                    + "warning_ear・oath_guard・kindred_power・armor_pierce・heat_resist・link_finisher・forge_rhythm・record_sight のどれかにしてください）");
         }
     }
 
@@ -134,6 +139,9 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         if ((type == Type.ALLY_POWER || type == Type.PARTY_WARD || type == Type.OATH_GUARD || type == Type.KINDRED_POWER) && threshold <= 0) {
             throw new DefinitionException(where + "：" + type.id() + " には「threshold」（味方を数える距離）が要ります");
         }
+        if (type == Type.RECORD_SIGHT && threshold <= 0) {
+            throw new DefinitionException(where + "：record_sight には「threshold」（光って見える距離。ブロック）が要ります");
+        }
         return new SpecialEffect(type, chance, percent, threshold, source);
     }
 
@@ -144,7 +152,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
             return Component.translatable(key + (source == Source.ANY ? "" : "." + source.id), number(chance), number(percent));
         }
         if (type == Type.EXECUTE || type == Type.ALLY_POWER || type == Type.PARTY_WARD || type == Type.OATH_GUARD
-                || type == Type.KINDRED_POWER) {
+                || type == Type.KINDRED_POWER || type == Type.RECORD_SIGHT) {
             return Component.translatable(key, number(threshold), number(percent));
         }
         return Component.translatable(key, number(percent));

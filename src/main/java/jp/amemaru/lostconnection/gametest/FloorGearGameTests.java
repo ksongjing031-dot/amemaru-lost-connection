@@ -56,6 +56,7 @@ public final class FloorGearGameTests {
         map.put(10, List.of("aurora_ice_"));
         map.put(11, List.of("scorch_steel_"));
         map.put(12, List.of("forged_iron_"));
+        map.put(13, List.of("porcelain_"));
         return map;
     }
 
@@ -193,6 +194,30 @@ public final class FloorGearGameTests {
         check(helper, heart != null && heart.rare().stream().anyMatch(r -> r.item().equals(AmemaruMod.id("core_hammer_sword"))
                 && Math.abs(r.chance() - 4.0) < 1.0e-6), "炉心の巨人が、炉心の槌剣を4%で落としません");
         check(helper, floors().keySet().containsAll(List.of(11, 12)), "11階・12階が、階ごとの装備の表にありません：" + floors().keySet());
+        helper.succeed();
+    }
+
+    /**
+     * 12月1日：13階の白磁シリーズ（Lv52・第3世代）。武器は職業ごとに一段豪華な形（GeckoLib）。13階のボスのレア「記録者の眼鏡」は、
+     * 工房では作れず、記録管理機アーキビストが4%で落とす（頭の防具。どの職業でもかけられる。見た目は geo/armor/recorder_glasses）。
+     */
+    @GameTest(template = EMPTY)
+    public static void porcelainSeriesIsComplete(GameTestHelper helper) {
+        checkSeries(helper, "porcelain", 52, 3);
+        for (String w : List.of("sword", "greatsword", "staff", "bell_staff", "bow", "daggers", "gauntlets")) {
+            Item item = ForgeRegistries.ITEMS.getValue(AmemaruMod.id("porcelain_" + w));
+            check(helper, item instanceof jp.amemaru.lostconnection.item.GeoWeaponItem,
+                    "porcelain_" + w + " が、GeckoLib で描く武器（回る・浮かぶ部品のある形）になっていません");
+        }
+        List<WorkshopRecipe> recipes = helper.getLevel().getServer().getRecipeManager().getAllRecipesFor(ModRecipes.WORKSHOP_TYPE.get());
+        check(helper, recipes.stream().noneMatch(r -> r.getId().getPath().endsWith("recorder_glasses")), "記録者の眼鏡を工房で作れます（ボスのレア）");
+        jp.amemaru.lostconnection.enemy.EnemyDef boss = jp.amemaru.lostconnection.enemy.EnemyDefs.get(AmemaruMod.id("archivist"));
+        check(helper, boss != null && boss.rare().stream().anyMatch(r -> r.item().equals(AmemaruMod.id("recorder_glasses"))
+                && Math.abs(r.chance() - 4.0) < 1.0e-6), "記録管理機が、記録者の眼鏡を4%で落としません");
+        Item glasses = ForgeRegistries.ITEMS.getValue(AmemaruMod.id("recorder_glasses"));
+        check(helper, glasses instanceof jp.amemaru.lostconnection.item.AmemaruArmorItem armor && "recorder_glasses".equals(armor.series())
+                && armor.getEquipmentSlot() == net.minecraft.world.entity.EquipmentSlot.HEAD, "記録者の眼鏡が、頭にかける防具（見た目は recorder_glasses）になっていません");
+        check(helper, floors().keySet().containsAll(List.of(11, 12, 13)), "11〜13階が、階ごとの装備の表にありません：" + floors().keySet());
         helper.succeed();
     }
 

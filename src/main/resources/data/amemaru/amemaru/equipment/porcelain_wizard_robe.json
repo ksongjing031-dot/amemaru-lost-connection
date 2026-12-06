@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "白磁シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 52,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 11,
+    "mp": 107,
+    "magic": 11
+  },
+  "durability": 550,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:research_paper",
+      "count": 2
+    }
+  ],
+  "description": "紺の内着の上に、白い講師の上着。襟もとに真鍮の留め金、腰に紺の本。"
+}

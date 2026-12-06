@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 5,
+  "mastery_exp": 32,
+  "ingredients": [
+    {
+      "item": "amemaru:chimera_hide",
+      "count": 3
+    },
+    {
+      "item": "amemaru:signal_crystal",
+      "count": 1
+    },
+    {
+      "item": "amemaru:warden_plate",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:porcelain_monk_headband"
+  }
+}
