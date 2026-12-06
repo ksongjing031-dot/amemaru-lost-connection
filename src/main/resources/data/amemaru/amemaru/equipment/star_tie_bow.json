@@ -1,0 +1,37 @@
+{
+  "_comment": "星結びの弓（15階の祈願の★5。ガチャ限のユニーク武器。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "weapon",
+  "generation": 3,
+  "series": "15階の祈願",
+  "rarity": "unique",
+  "required_level": 66,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "attack": 57,
+    "crit": 8
+  },
+  "fixed": true,
+  "durability": 1040,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "kindred_power",
+      "threshold": 10,
+      "percent": 4
+    },
+    {
+      "type": "lost_bane",
+      "percent": 15
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crystal_shard",
+      "count": 3
+    }
+  ],
+  "description": "主観測機のレンズの奥で、順にまたたいていた七つの光を、握りのまわりに宿した弓。弦は、結び直した白い糸。放った矢は、星と星を結ぶように、光の糸を引く。……結び手の弓は、断つためではなく、結ぶために鳴る。（15階の祈願の品）"
+}
