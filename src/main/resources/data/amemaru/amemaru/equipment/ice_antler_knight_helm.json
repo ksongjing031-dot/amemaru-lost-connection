@@ -1,0 +1,23 @@
+{
+  "slot": "head",
+  "generation": 2,
+  "series": "氷角シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 28,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 7,
+    "hp": 29
+  },
+  "durability": 590,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:mirror_ice",
+      "count": 1
+    }
+  ],
+  "description": "鏡氷の兜。頭の両わきから、枝分かれした氷角が大きく立つ。"
+}

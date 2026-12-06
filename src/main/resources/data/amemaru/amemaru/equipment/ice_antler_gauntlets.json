@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "氷角シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 28,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "attack": 29,
+    "hp": 49
+  },
+  "durability": 580,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:mirror_ice",
+      "count": 1
+    },
+    {
+      "item": "amemaru:ice_antler",
+      "count": 1
+    }
+  ],
+  "description": "つらら蝙蝠の翼の革の籠手に、鏡氷の板と、拳の上の氷角の短い枝。"
+}

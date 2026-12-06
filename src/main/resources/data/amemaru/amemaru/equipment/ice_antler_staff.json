@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "氷角シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 28,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "magic": 39,
+    "mp": 90
+  },
+  "durability": 580,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:mirror_ice",
+      "count": 1
+    },
+    {
+      "item": "amemaru:ice_antler",
+      "count": 1
+    }
+  ],
+  "description": "一本の氷角を、そのまま杖にしたもの。枝が左右へ交互に伸び、先にプリズムの欠片をのせる。"
+}

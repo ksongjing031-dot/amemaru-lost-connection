@@ -1,0 +1,31 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 5,
+  "mastery_exp": 30,
+  "ingredients": [
+    {
+      "item": "amemaru:mirror_ice",
+      "count": 6
+    },
+    {
+      "item": "amemaru:ice_antler",
+      "count": 1
+    },
+    {
+      "item": "amemaru:icicle_wing",
+      "count": 1
+    },
+    {
+      "item": "amemaru:prism_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:ice_antler_knight_cuirass"
+  }
+}

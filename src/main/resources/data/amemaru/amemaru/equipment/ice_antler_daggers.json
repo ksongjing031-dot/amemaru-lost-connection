@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "氷角シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 28,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "attack": 29,
+    "crit": 4
+  },
+  "durability": 580,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:mirror_ice",
+      "count": 1
+    },
+    {
+      "item": "amemaru:ice_antler",
+      "count": 1
+    }
+  ],
+  "description": "鏡氷の細い刃に、つらら蝙蝠の翼の形の鍔。薄闇でも、刃だけが白く光って見える。"
+}

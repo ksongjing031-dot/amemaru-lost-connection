@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 2,
+  "series": "氷角シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 28,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 4,
+    "hp": 26,
+    "speed": 1
+  },
+  "durability": 330,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:icicle_wing",
+      "count": 1
+    }
+  ],
+  "description": "すねに鏡氷の当てをつけた、夜の色の脚絆。"
+}
