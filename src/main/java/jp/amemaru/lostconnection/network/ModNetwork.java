@@ -514,6 +514,12 @@ public final class ModNetwork {
                 .decoder(jp.amemaru.lostconnection.network.s2c.SkyS2C::decode)
                 .consumerMainThread(jp.amemaru.lostconnection.network.s2c.SkyS2C::handle)
                 .add();
+        // 12月6日（夕方）：最大HPが変わっただけで体力が下がるとき、ダメージの揺れを出さずに合わせる
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.QuietHealthS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.QuietHealthS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.QuietHealthS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.QuietHealthS2C::handle)
+                .add();
     }
 
     /** 1人のプレイヤーに送る。 */

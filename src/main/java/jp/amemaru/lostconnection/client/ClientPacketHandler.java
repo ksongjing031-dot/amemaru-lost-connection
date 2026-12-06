@@ -148,6 +148,17 @@ public final class ClientPacketHandler {
         }
     }
 
+    /**
+     * 12月6日：最大HPが変わっただけで下がる体力を、揺らさずに先に合わせる。このあとに届くバニラの体力の知らせは、同じ体力なので
+     * 「ダメージを受けた」揺れにならない（下がったときだけ揺れる）。上がるときは、バニラの知らせのままでよい。
+     */
+    public static void handleQuietHealth(jp.amemaru.lostconnection.network.s2c.QuietHealthS2C message) {
+        net.minecraft.client.player.LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null && player.isAlive() && message.health() > 0.0F && message.health() < player.getHealth()) {
+            player.setHealth(message.health());
+        }
+    }
+
     public static void handleReplayList(jp.amemaru.lostconnection.network.s2c.ReplayListS2C message) {
         Minecraft.getInstance().setScreen(new jp.amemaru.lostconnection.client.screen.ReplayScreen(message));
     }
