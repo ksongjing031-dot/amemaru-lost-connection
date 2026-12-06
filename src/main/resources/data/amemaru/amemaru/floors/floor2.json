@@ -4,7 +4,10 @@
   "chapter": 1,
   "name": "忘れられた森",
   "chapter_title": "第1章　失われた古代領域",
-  "recommended_level": [6, 13],
+  "recommended_level": [
+    6,
+    13
+  ],
   "origin": [
     7976,
     60,
@@ -118,10 +121,31 @@
         1,
         2
       ],
-      "activation": 52
+      "activation": 52,
+      "daily": [
+        {},
+        {
+          "center": [
+            218,
+            20,
+            362
+          ]
+        },
+        {
+          "center": [
+            230,
+            20,
+            380
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
     },
     {
-      "id": "outer_lure_mid",
+      "id": "beast_carriers",
       "enemy": "amemaru:mayoi_bi",
       "center": [
         204,
@@ -135,7 +159,29 @@
         1,
         2
       ],
-      "activation": 52
+      "activation": 52,
+      "variant": "amemaru:mayoi_bi_carrier",
+      "daily": [
+        {},
+        {
+          "center": [
+            214,
+            19,
+            318
+          ]
+        },
+        {
+          "center": [
+            200,
+            19,
+            352
+          ],
+          "group": [
+            1,
+            1
+          ]
+        }
+      ]
     },
     {
       "id": "outer_foxes",
@@ -152,24 +198,68 @@
         2,
         3
       ],
-      "activation": 52
+      "activation": 52,
+      "daily": [
+        {},
+        {
+          "center": [
+            218,
+            20,
+            300
+          ]
+        },
+        {
+          "center": [
+            232,
+            20,
+            340
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
     },
     {
-      "id": "outer_shrooms",
-      "enemy": "amemaru:pokodake",
+      "id": "beast_foxes",
+      "enemy": "amemaru:hakage_kitsune",
       "center": [
-        196,
-        19,
-        350
+        210,
+        20,
+        352
       ],
       "radius": 10,
       "max": 3,
-      "respawn_seconds": 50,
+      "respawn_seconds": 60,
       "group": [
-        1,
-        2
+        2,
+        3
       ],
-      "activation": 52
+      "activation": 52,
+      "daily": [
+        {},
+        {
+          "center": [
+            214,
+            19,
+            366
+          ]
+        },
+        {
+          "enemy": "amemaru:pokodake",
+          "center": [
+            196,
+            19,
+            350
+          ],
+          "group": [
+            1,
+            2
+          ],
+          "respawn_seconds": 50
+        }
+      ]
     },
     {
       "id": "west_woods",
@@ -535,6 +625,62 @@
           9,
           282
         ]
+      ],
+      "daily": [
+        {},
+        {
+          "center": [
+            368,
+            9,
+            346
+          ],
+          "route": [
+            [
+              371,
+              9,
+              366
+            ],
+            [
+              369,
+              9,
+              353
+            ],
+            [
+              367,
+              9,
+              340
+            ],
+            [
+              367,
+              9,
+              327
+            ]
+          ]
+        },
+        {
+          "center": [
+            375,
+            8,
+            285
+          ],
+          "route": [
+            [
+              372,
+              9,
+              301
+            ],
+            [
+              375,
+              8,
+              285
+            ],
+            [
+              379,
+              9,
+              269
+            ]
+          ]
+        }
       ]
     },
     {
@@ -574,6 +720,57 @@
           9,
           176
         ]
+      ],
+      "daily": [
+        {},
+        {
+          "center": [
+            374,
+            9,
+            180
+          ],
+          "route": [
+            [
+              377,
+              9,
+              192
+            ],
+            [
+              374,
+              9,
+              180
+            ],
+            [
+              371,
+              9,
+              167
+            ]
+          ]
+        },
+        {
+          "center": [
+            381,
+            9,
+            221
+          ],
+          "route": [
+            [
+              382,
+              9,
+              231
+            ],
+            [
+              381,
+              9,
+              221
+            ],
+            [
+              381,
+              9,
+              215
+            ]
+          ]
+        }
       ]
     },
     {
@@ -613,6 +810,57 @@
           9,
           76
         ]
+      ],
+      "daily": [
+        {},
+        {
+          "center": [
+            376,
+            9,
+            135
+          ],
+          "route": [
+            [
+              373,
+              9,
+              148
+            ],
+            [
+              376,
+              9,
+              135
+            ],
+            [
+              379,
+              9,
+              122
+            ]
+          ]
+        },
+        {
+          "center": [
+            387,
+            9,
+            90
+          ],
+          "route": [
+            [
+              383,
+              9,
+              103
+            ],
+            [
+              387,
+              9,
+              90
+            ],
+            [
+              387,
+              9,
+              78
+            ]
+          ]
+        }
       ]
     },
     {
@@ -636,11 +884,11 @@
       "id": "approach",
       "enemy": "amemaru:juhihei",
       "center": [
-        220,
+        226,
         17,
-        112
+        122
       ],
-      "radius": 6,
+      "radius": 4,
       "max": 2,
       "respawn_seconds": 60,
       "group": [
@@ -650,19 +898,14 @@
       "activation": 40,
       "route": [
         [
+          227,
+          17,
+          127
+        ],
+        [
           224,
           17,
-          120
-        ],
-        [
-          218,
-          17,
-          106
-        ],
-        [
-          212,
-          17,
-          114
+          118
         ]
       ]
     }
@@ -752,7 +995,7 @@
         9,
         61
       ],
-      "loot": "amemaru:chests/floor2_ancient"
+      "loot": "amemaru:chests/floor2_deep"
     },
     {
       "pos": [
@@ -801,6 +1044,24 @@
         139
       ],
       "loot": "amemaru:chests/floor2_ancient"
+    },
+    {
+      "pos": [
+        354,
+        9,
+        181
+      ],
+      "loot": "amemaru:chests/floor2_choice_medicine",
+      "choice": "warden_hidden"
+    },
+    {
+      "pos": [
+        355,
+        9,
+        186
+      ],
+      "loot": "amemaru:chests/floor2_choice_tools",
+      "choice": "warden_hidden"
     }
   ],
   "environment": {
@@ -808,7 +1069,24 @@
       6,
       46
     ],
-    "fog_color": "#8EA396"
+    "fog_color": "#8EA396",
+    "thick_fog": [
+      {
+        "box": [
+          186,
+          0,
+          286,
+          264,
+          63,
+          372
+        ],
+        "fog": [
+          2,
+          16
+        ]
+      }
+    ],
+    "lantern_clears": true
   },
   "lost_woods": [
     {
@@ -1160,5 +1438,135 @@
         78
       ]
     }
-  ]
+  ],
+  "route": {
+    "rest_spots": [
+      {
+        "id": "warden_fire",
+        "name": "森番のたき火",
+        "pos": [
+          226,
+          18,
+          103
+        ],
+        "radius": 5.0
+      }
+    ],
+    "tablets": [
+      {
+        "pos": [
+          210,
+          18,
+          103
+        ],
+        "title": "森番の石板",
+        "text": "古樹の節は、根と枝に宿る。根の節を二つとも断てば、高い枝の節は地に落ちる。届かぬ枝には、矢と術を\n芽吹いた種は、砕くか、森番の灯で焼け。焼けば、灯は痩せる"
+      },
+      {
+        "pos": [
+          352,
+          10,
+          184
+        ],
+        "title": "森番の覚え書き",
+        "text": "森が暗くなると、古樹の根は灯を持つ者を探す。灯を持てば狙われ、灯がなければ、みな目がくらむ。誰が灯を持つか、先に決めておけ\n根に捕らわれた仲間は、そばで身をかがめてやれば、ほどける。古樹は、もとはこの森の番人だった。森番の灯は、古樹が森に分けた、最後の光だ"
+      }
+    ],
+    "rescues": [
+      {
+        "id": "lost_kit",
+        "name": "帰り道を忘れた子ギツネ",
+        "enemy": "amemaru:hakage_kitsune",
+        "variant": "amemaru:hakage_kitsune_kit",
+        "spots": [
+          [
+            234,
+            19,
+            346
+          ],
+          [
+            160,
+            18,
+            340
+          ],
+          [
+            198,
+            18,
+            312
+          ]
+        ],
+        "pen": [
+          238,
+          18,
+          241,
+          244,
+          21,
+          249
+        ],
+        "activation": 40,
+        "respawn_seconds": 180,
+        "exp": 80,
+        "items": [
+          {
+            "item": "amemaru:shade_tail",
+            "count": 3
+          },
+          {
+            "item": "amemaru:echo_fragment",
+            "count": 1
+          }
+        ],
+        "hint": "森番の広場の北東、森番の小屋の東どなりの囲い（霧の中では、灯を手に持って歩こう）",
+        "clue": "子ギツネは、灯のそばでしか歩けなかった。森番の古樹が森を暗くしたら、灯を持つ仲間のそばを離れないようにしよう",
+        "follow": "%sが、灯のあとをついてくる。森番の小屋の囲いまで連れていこう",
+        "home": "%sを森番の小屋の囲いまで連れてきた！ 安心して丸くなった"
+      }
+    ],
+    "chases": [
+      {
+        "id": "light_thief",
+        "name": "灯を盗んだ迷い灯",
+        "enemy": "amemaru:mayoi_bi",
+        "variant": "amemaru:mayoi_bi_carrier",
+        "spots": [
+          [
+            206,
+            19,
+            300
+          ],
+          [
+            226,
+            19,
+            318
+          ],
+          [
+            204,
+            19,
+            352
+          ]
+        ],
+        "den": [
+          258,
+          17,
+          330
+        ],
+        "activation": 44,
+        "notice": 14,
+        "respawn_seconds": 240,
+        "exp": 70,
+        "items": [
+          {
+            "item": "amemaru:wisp_wick",
+            "count": 2
+          },
+          {
+            "item": "amemaru:echo_fragment",
+            "count": 1
+          }
+        ],
+        "escaped": "%sは、灯だまりへ逃げこんだ……",
+        "caught": "%sに追いついた！ 盗まれた灯を取り返した"
+      }
+    ]
+  }
 }

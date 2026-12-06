@@ -189,6 +189,10 @@ public final class FloorSpawner {
         mob.moveTo(at.x, at.y, at.z, random.nextFloat() * 360.0F, 0.0F);
         mob.setHome(BlockPos.containing(at));
         mob.setTransient(true);
+        if (zone.variant() != null) {
+            // 11月30日：湧く所の個体（2階の灯を運ぶ迷い灯など）
+            mob.setVariant(zone.variant());
+        }
         if (mob instanceof jp.amemaru.lostconnection.enemy.Patroller soldier && !zone.route().isEmpty()) {
             List<BlockPos> route = new ArrayList<>();
             for (BlockPos point : zone.route()) {

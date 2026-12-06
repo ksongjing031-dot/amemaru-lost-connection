@@ -1133,8 +1133,7 @@ public class Veldhorn extends AmemaruBoss {
 
     /** {@code helper} が、根に絡まれた {@code bound} をほどけるか（そばでしゃがんでいる仲間。倒れている人は手を貸せない）。 */
     public static boolean frees(ServerPlayer bound, ServerPlayer helper, double range) {
-        return helper != bound && helper.isAlive() && !helper.isSpectator() && helper.isShiftKeyDown() && !BossRoom.isDown(helper)
-                && helper.level() == bound.level() && helper.distanceTo(bound) <= range;
+        return allyFrees(bound, helper, range);
     }
 
     /** 根に絡まれている人の数（自動テスト）。 */

@@ -47,7 +47,7 @@ import java.util.UUID;
  *       （{@link jp.amemaru.lostconnection.tower.RouteService}）</li>
  * </ul>
  */
-public class Tsunomofu extends AmemaruMob {
+public class Tsunomofu extends AmemaruMob implements RescueKid {
     /** よろめいている残り（tick。群れの長が立石にぶつかった・角の構えを崩された）。 */
     private int staggerTicks;
     /** 角の構えの向き。 */
@@ -332,16 +332,19 @@ public class Tsunomofu extends AmemaruMob {
     // ---------------------------------------------------------------- 11月30日：救助のできごとの子
 
     /** 救助のできごとの子か（定義の {@code behavior.rescue}）。 */
+    @Override
     public boolean isKid() {
         EnemyDef def = def();
         return def != null && def.behavior("rescue", 0.0) > 0.0;
     }
 
+    @Override
     @Nullable
     public UUID leader() {
         return leader;
     }
 
+    @Override
     public void setLeader(@Nullable UUID player) {
         leader = player;
         if (player != null) {

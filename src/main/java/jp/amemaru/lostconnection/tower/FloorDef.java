@@ -95,8 +95,10 @@ public record FloorDef(
     /**
      * 古代の宝箱：人それぞれ1度だけ開けられる。中身は {@code lootTable} と、{@code knotsMin}〜{@code knotsMax} のノット。
      * {@code guardian} があれば、その守り手（名のある魔物）を倒した人（とパーティ）だけが開けられる（Phase 8 その1【補完】）。
+     * {@code choice}（11月30日。改善計画 B-2 の「選ぶ宝箱」【提案】）：同じ名前の宝箱は、人ごとに、どれか1つしか開けられない。
      */
-    public record ChestDef(int index, BlockPos pos, @Nullable ResourceLocation lootTable, int knotsMin, int knotsMax, String guardian) {
+    public record ChestDef(int index, BlockPos pos, @Nullable ResourceLocation lootTable, int knotsMin, int knotsMax, String guardian,
+                           String choice) {
     }
 
     /**
@@ -141,10 +143,13 @@ public record FloorDef(
      * <p>{@code daily}：日替わり（11月30日の追加指示書「何度来ても同じにならないように」【提案】）。進行日ごとに、この中の1つが
      * 今日の湧き方になる（同じ日は誰にも同じ。{@link FloorRoute#dayIndex}）。書いていない項目は、もとの湧く所のまま
      * （場所 {@code center}・巡回の道 {@code route}・群れの数 {@code group}・上限 {@code max} などを入れ替える）。</p>
+     *
+     * <p>{@code variant}（11月30日。2階の「灯を運ぶ迷い灯」から【提案】）：湧く敵の個体の定義（{@code enemy} の見た目を借りる
+     * 定義。名のある魔物の {@code variant} と同じ）。日替わりで {@code enemy} を入れ替えたときは、書いていなければ個体なし。</p>
      */
     public record SpawnZone(String id, ResourceLocation enemy, Vec3 center, double radius, int max, int respawnSeconds,
                             int groupMin, int groupMax, double activation, List<BlockPos> route, boolean inWater,
-                            List<SpawnZone> daily) {
+                            List<SpawnZone> daily, @Nullable ResourceLocation variant) {
         /** 今日の湧き方（日替わりがなければ、このまま）。 */
         public SpawnZone forDay(int day, int floor) {
             if (daily.isEmpty()) {
@@ -296,7 +301,7 @@ public record FloorDef(
             }
             spawns.add(daily.isEmpty() ? base : new SpawnZone(base.id(), base.enemy(), base.center(), base.radius(), base.max(),
                     base.respawnSeconds(), base.groupMin(), base.groupMax(), base.activation(), base.route(), base.inWater(),
-                    List.copyOf(daily)));
+                    List.copyOf(daily), base.variant()));
         }
         JsonObject tabletJson = Json.optionalObject(json, "tablet");
         Tablet tablet = tabletJson == null ? null : new Tablet(blockPos(Json.array(tabletJson, "pos"), "tablet.pos"),
@@ -347,6 +352,9 @@ public record FloorDef(
             gMax = 1;
         }
         ResourceLocation enemy = base != null && !s.has("enemy") ? base.enemy() : Json.id(s, "enemy");
+        // 個体：書いていなければ、もとの湧く所の個体（日替わりで敵を入れ替えたときは、個体なし）
+        ResourceLocation variant = s.has("variant") ? Json.optionalId(s, "variant")
+                : base != null && !s.has("enemy") ? base.variant() : null;
         Vec3 center = base != null && !s.has("center") ? base.center() : vec(Json.array(s, "center"), "spawns.center");
         return new SpawnZone(id, enemy, center,
                 Json.optionalDouble(s, "radius", base != null ? base.radius() : 12.0, 1.0, 256.0),
@@ -354,7 +362,7 @@ public record FloorDef(
                 Json.optionalInt(s, "respawn_seconds", base != null ? base.respawnSeconds() : 30, 1, 3600),
                 Math.max(1, gMin), Math.max(Math.max(1, gMin), gMax),
                 Json.optionalDouble(s, "activation", base != null ? base.activation() : 64.0, 8.0, 512.0), List.copyOf(route),
-                Json.optionalBoolean(s, "in_water", base != null && base.inWater()), List.of());
+                Json.optionalBoolean(s, "in_water", base != null && base.inWater()), List.of(), variant);
     }
 
     private static Requirement requirement(JsonObject json) {
@@ -414,7 +422,7 @@ public record FloorDef(
             int min = Json.optionalInt(c, "knots_min", 0, 0, 1_000_000);
             int max = Json.optionalInt(c, "knots_max", min, min, 1_000_000);
             list.add(new ChestDef(i, blockPos(Json.array(c, "pos"), "chests.pos"), Json.optionalId(c, "loot"), min, max,
-                    Json.optionalString(c, "guardian", "")));
+                    Json.optionalString(c, "guardian", ""), Json.optionalString(c, "choice", "")));
         }
         return List.copyOf(list);
     }

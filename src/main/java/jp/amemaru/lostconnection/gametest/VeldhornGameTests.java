@@ -280,8 +280,10 @@ public final class VeldhornGameTests {
             check(helper, Math.abs(boss.modelScale() - scale) < 1.0E-3F, "ボスの大きさが1.5倍になりません：" + boss.modelScale());
             check(helper, Math.abs(boss.getBbWidth() - 2.6F * scale) < 0.01F && Math.abs(boss.getBbHeight() - 3.2F * scale) < 0.01F,
                     "ボスの当たりの大きさが、見た目に合いません：" + boss.getBbWidth() + "×" + boss.getBbHeight());
-            check(helper, Math.abs((ward.knotPosition(1).y - ward.getY()) - 3.0 * scale) < 0.01,
-                    "古樹の高い節が、大きくした幹の受け口に合いません：" + (ward.knotPosition(1).y - ward.getY()));
+            // 11月30日（2階の改善）：高い節は、横に伸びた枝の受け口（幹から 2.75・高さ 3.98）に移った
+            int branch = jp.amemaru.lostconnection.enemy.boss.OldWard.KNOT_BRANCH;
+            check(helper, Math.abs((ward.knotPosition(branch).y - ward.getY()) - 3.98 * scale) < 0.01,
+                    "古樹の高い節が、大きくした枝の受け口に合いません：" + (ward.knotPosition(branch).y - ward.getY()));
             boss.discard();
             ward.discard();
         }).thenSucceed();

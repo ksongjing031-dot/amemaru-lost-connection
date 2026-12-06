@@ -333,7 +333,15 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
     }
 
     /** 霧（クライアントの見え方）。色は 0xRRGGBB（−1 は空の色のまま）。{@code sky}・{@code weather} は 6階から（なければ ""）。 */
-    public record Environment(float fogStart, float fogEnd, int fogColor, String sky, String weather, boolean silent) {
+    public record Environment(float fogStart, float fogEnd, int fogColor, String sky, String weather, boolean silent,
+                              List<FogZone> thickFog, boolean lanternClears) {
+    }
+
+    /**
+     * 11月30日（ゲーム体験改善の2階「獣道」）：霧が特に濃い所（{@code box} は階の座標）。中では霧が {@code start}〜{@code end}
+     * になる（ふちの6ブロックで、なめらかに変わる）。
+     */
+    public record FogZone(AABB box, float start, float end) {
     }
 
     /** 迷いの森の出口。{@code box} に出たとき、正しい出口でなく、または区画がまだつながっていなければ、{@code entry} へ戻される。 */
@@ -417,8 +425,26 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
             if (!weather.isEmpty() && !weather.equals("snow")) {
                 throw new DefinitionException("「environment.weather」は snow にしてください（今は " + weather + "）");
             }
+            // 11月30日（2階）：霧が特に濃い所（獣道）と、灯を持つと霧の奥が見えるか
+            List<FogZone> thick = new ArrayList<>();
+            JsonArray thickArray = Json.optionalArray(e, "thick_fog");
+            for (int i = 0; i < thickArray.size(); i++) {
+                JsonObject t = Json.asObject(thickArray.get(i), "environment.thick_fog");
+                JsonArray box = Json.array(t, "box");
+                JsonArray tf = Json.array(t, "fog");
+                if (box.size() != 6 || tf.size() != 2) {
+                    throw new DefinitionException("「environment.thick_fog」は box に6つ・fog に2つの数を書いてください");
+                }
+                double[] v = new double[6];
+                for (int k = 0; k < 6; k++) {
+                    v[k] = Json.asNumber(box.get(k), "thick_fog.box");
+                }
+                thick.add(new FogZone(new AABB(Math.min(v[0], v[3]), Math.min(v[1], v[4]), Math.min(v[2], v[5]),
+                        Math.max(v[0], v[3]) + 1, Math.max(v[1], v[4]) + 1, Math.max(v[2], v[5]) + 1),
+                        (float) Json.asNumber(tf.get(0), "thick_fog.fog"), (float) Json.asNumber(tf.get(1), "thick_fog.fog")));
+            }
             env = new Environment((float) Json.asNumber(fog.get(0), "fog"), (float) Json.asNumber(fog.get(1), "fog"), color, sky, weather,
-                    Json.optionalBoolean(e, "silent", false));
+                    Json.optionalBoolean(e, "silent", false), List.copyOf(thick), Json.optionalBoolean(e, "lantern_clears", false));
         }
         List<LostWoods> woods = new ArrayList<>();
         JsonArray woodsArray = Json.optionalArray(json, "lost_woods");
