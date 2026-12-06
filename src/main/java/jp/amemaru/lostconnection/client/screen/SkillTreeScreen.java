@@ -90,6 +90,9 @@ public class SkillTreeScreen extends Screen {
     private static final float SKILL_SIZE = 36.0F;
     private static final float NOTABLE_SIZE = 28.0F;
     private static final float STAT_SIZE = 20.0F;
+    /** 11月30日：型の節（型と型の極みは大きく、型の技は少し小さく）。 */
+    private static final float FORM_SIZE = 30.0F;
+    private static final float FORM_SKILL_SIZE = 25.0F;
     /** 開いたときの倍率（全体が入る大きな画面では、全体）。 */
     private static final float START_ZOOM = 0.55F;
     private static final float MAX_ZOOM = 1.6F;
@@ -582,6 +585,16 @@ public class SkillTreeScreen extends Screen {
         if (state.hasTreeNode(node.id())) {
             return Component.translatable("message.amemaru.skill.learn.taken");
         }
+        if (kind == SkillTreeDef.Kind.FORM) {
+            // 11月30日：型の節（サーバーと同じ順：レベル・同じ組からは1つだけ）
+            if (state.level() < node.level()) {
+                return Component.translatable("message.amemaru.skill.learn.form_level", node.level());
+            }
+            TreeNodeInfo chosen = chosenInGroup(node, state);
+            if (chosen != null) {
+                return Component.translatable("message.amemaru.skill.learn.form_chosen", chosen.name());
+            }
+        }
         if (!connected(index, state)) {
             return Component.translatable("message.amemaru.skill.learn.not_connected");
         }
@@ -589,6 +602,81 @@ public class SkillTreeScreen extends Screen {
             return Component.translatable("message.amemaru.skill.learn.points", node.cost());
         }
         return null;
+    }
+
+    /** 同じ組の、もう取っているほかの型の節（11月30日。なければ null）。 */
+    @Nullable
+    private TreeNodeInfo chosenInGroup(TreeNodeInfo node, ClientPlayerState state) {
+        if (tree == null || node.group().isEmpty()) {
+            return null;
+        }
+        for (TreeNodeInfo other : tree.nodes()) {
+            if (other != node && other.kindEnum() == SkillTreeDef.Kind.FORM && other.group().equals(node.group())
+                    && state.hasTreeNode(other.id())) {
+                return other;
+            }
+        }
+        return null;
+    }
+
+    /** 同じ組のほかの型の節（11月30日）。 */
+    private List<TreeNodeInfo> groupMates(TreeNodeInfo node) {
+        List<TreeNodeInfo> out = new ArrayList<>();
+        if (tree == null || node.group().isEmpty()) {
+            return out;
+        }
+        for (TreeNodeInfo other : tree.nodes()) {
+            if (other != node && other.kindEnum() == SkillTreeDef.Kind.FORM && other.group().equals(node.group())) {
+                out.add(other);
+            }
+        }
+        return out;
+    }
+
+    /** 型の名前（型の段の節の名前。11月30日）。 */
+    private String formName(String form) {
+        if (tree != null) {
+            for (TreeNodeInfo other : tree.nodes()) {
+                if (other.kindEnum() == SkillTreeDef.Kind.FORM && other.tier() == 0 && other.form().equals(form)) {
+                    return other.name();
+                }
+            }
+        }
+        return form;
+    }
+
+    /** 型の色（11月30日。大詠唱は紫・連唱は水色・星結びは金。ほかは名前から）。 */
+    private static int formColor(String form) {
+        return switch (form) {
+            case "grand" -> 0xC58CFF;
+            case "chain" -> 0x6FD6FF;
+            case "stars" -> 0xFFD36B;
+            default -> {
+                int[] palette = {0x9FE3C8, 0xFF9F7F, 0xA8C8FF, 0xF2A8E0};
+                yield palette[Math.floorMod(form.hashCode(), palette.length)];
+            }
+        };
+    }
+
+    /** 型の節の、種類の1行（型・型の技・型の極み。レベルとポイント）。 */
+    private Component formKind(TreeNodeInfo node) {
+        String key = node.tier() == 0 ? "screen.amemaru.skill_tree.kind.form" : node.tier() == 3 ? "screen.amemaru.skill_tree.kind.form_peak"
+                : "screen.amemaru.skill_tree.kind.form_skill";
+        return Component.translatable(key, formName(node.form()), node.level(), node.cost());
+    }
+
+    /** 型の節の「これを取ると、取れなくなるもの」（11月30日。なければ空）。 */
+    private String formExclusive(TreeNodeInfo node) {
+        List<TreeNodeInfo> mates = groupMates(node);
+        if (mates.isEmpty()) {
+            return "";
+        }
+        StringBuilder names = new StringBuilder();
+        for (TreeNodeInfo mate : mates) {
+            names.append("「").append(mate.name()).append("」");
+        }
+        return Component.translatable(node.tier() == 0 ? "screen.amemaru.skill_tree.form.exclusive_form"
+                : "screen.amemaru.skill_tree.form.exclusive_pair", names.toString()).getString();
     }
 
     /** ボタンとツールチップに入る長さの、取れない理由。 */
@@ -629,6 +717,15 @@ public class SkillTreeScreen extends Screen {
         }
         if (state.hasTreeNode(node.id())) {
             return Component.translatable("screen.amemaru.skill_tree.need.taken");
+        }
+        if (node.kindEnum() == SkillTreeDef.Kind.FORM) {
+            if (state.level() < node.level()) {
+                return Component.translatable("screen.amemaru.skill_tree.need.form_level", node.level());
+            }
+            TreeNodeInfo chosen = chosenInGroup(node, state);
+            if (chosen != null) {
+                return Component.translatable("screen.amemaru.skill_tree.need.form_chosen", chosen.name());
+            }
         }
         if (!connected(index, state)) {
             return Component.translatable("screen.amemaru.skill_tree.need.connect");
@@ -740,6 +837,9 @@ public class SkillTreeScreen extends Screen {
     /** 節の、画面での大きさ（ピクセル）。 */
     private int pixelSize(TreeNodeInfo node) {
         int min = node.kindEnum() == SkillTreeDef.Kind.STAT ? 5 : 8;
+        if (node.kindEnum() == SkillTreeDef.Kind.FORM) {
+            return Math.max(min, Math.round((node.tier() == 1 || node.tier() == 2 ? FORM_SKILL_SIZE : FORM_SIZE) * zoom));
+        }
         return Math.max(min, Math.round(baseSize(node.kindEnum()) * zoom));
     }
 
@@ -1143,10 +1243,52 @@ public class SkillTreeScreen extends Screen {
             switch (node.kindEnum()) {
                 case CORE -> renderCore(graphics, job, x, y, size, i == selectedIndex, i == hovered);
                 case SKILL -> renderSkillNode(graphics, state, i, node, x, y, size, i == selectedIndex, i == hovered, pulse);
+                case FORM -> renderFormNode(graphics, state, i, node, x, y, size, i == selectedIndex, i == hovered, pulse);
                 default -> renderStatNode(graphics, state, i, node, x, y, size, i == selectedIndex, i == hovered, pulse);
             }
         }
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    /**
+     * 11月30日：型の節（大きな節の枠を、型の色で。まん中に名前の1文字目）。同じ組のほかを取った節は暗く、取った節は明るい。
+     */
+    private void renderFormNode(GuiGraphics graphics, ClientPlayerState state, int index, TreeNodeInfo node, int x, int y, int size,
+                                boolean selected, boolean hovered, float pulse) {
+        boolean isTaken = state.hasTreeNode(node.id());
+        boolean reachable = isTaken || connected(index, state);
+        boolean closed = !isTaken && chosenInGroup(node, state) != null;
+        boolean available = !isTaken && blocker(index, state) == null;
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        int color = formColor(node.form());
+        float r = ((color >> 16) & 0xFF) / 255.0F;
+        float g = ((color >> 8) & 0xFF) / 255.0F;
+        float b = (color & 0xFF) / 255.0F;
+        if (selected) {
+            glow(graphics, x, y, size, 1.8F, 1.0F, 0.95F, 0.75F, 1.0F);
+        } else if (hovered) {
+            glow(graphics, x, y, size, 1.7F, 1.0F, 1.0F, 1.0F, 0.7F);
+        } else if (available) {
+            glow(graphics, x, y, size, 1.6F, r, g, b, 0.35F + 0.45F * pulse);
+        } else if (isTaken) {
+            glow(graphics, x, y, size, 1.5F, r, g, b, 0.45F);
+        }
+        float f = isTaken ? 1.0F : closed ? 0.3F : reachable ? 0.8F : 0.5F;
+        RenderSystem.setShaderColor(0.35F + 0.65F * r * f, 0.35F + 0.65F * g * f, 0.35F + 0.65F * b * f, closed ? 0.55F : 1.0F);
+        blitArt(graphics, x, y, size, size, isTaken ? 48 : reachable ? 24 : 0, 32, 24, 24);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        if (size < 12 || node.name().isEmpty()) {
+            return;
+        }
+        String glyph = node.name().substring(0, node.name().offsetByCodePoints(0, 1));
+        float scale = Math.max(0.6F, Math.min(1.6F, size / 22.0F));
+        graphics.pose().pushPose();
+        graphics.pose().translate(x + size / 2.0F, y + size / 2.0F - 4.0F * scale, 0.0F);
+        graphics.pose().scale(scale, scale, 1.0F);
+        int text = isTaken ? 0xFFFFF4C8 : closed ? 0xFF7A7F90 : reachable ? 0xFFE8F4FF : 0xFFA8B0C4;
+        graphics.drawCenteredString(font, glyph, 0, 0, text);
+        graphics.pose().popPose();
     }
 
     private static void blitArt(GuiGraphics graphics, int x, int y, int w, int h, int u, int v, int uw, int vh) {
@@ -1398,6 +1540,7 @@ public class SkillTreeScreen extends Screen {
         switch (node.kindEnum()) {
             case CORE -> renderCoreDetail(graphics, state, job, x, top, right, bottom);
             case SKILL -> renderSkillDetail(graphics, state, job, node, x, top, right, bottom);
+            case FORM -> renderFormDetail(graphics, state, node, x, top, right, bottom);
             default -> renderStatDetail(graphics, state, node, x, top, right, bottom);
         }
     }
@@ -1640,6 +1783,52 @@ public class SkillTreeScreen extends Screen {
         graphics.drawString(font, UiStyle.clip(font, status, right - statusX), statusX, y + 2, color, false);
     }
 
+    /** 11月30日：型の節：名前・型・レベルとポイント・取れるか・取ると取れなくなるもの・説明。 */
+    private void renderFormDetail(GuiGraphics graphics, ClientPlayerState state, TreeNodeInfo node, int x, int top, int right, int bottom) {
+        int width = right - x;
+        int index = selectedIndex();
+        boolean isTaken = state.hasTreeNode(node.id());
+        boolean reachable = isTaken || connected(index, state);
+        int color = formColor(node.form());
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(((color >> 16) & 0xFF) / 255.0F, ((color >> 8) & 0xFF) / 255.0F, (color & 0xFF) / 255.0F, 1.0F);
+        blitArt(graphics, x, top, 24, 24, isTaken ? 48 : reachable ? 24 : 0, 32, 24, 24);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        if (!node.name().isEmpty()) {
+            graphics.drawCenteredString(font, node.name().substring(0, node.name().offsetByCodePoints(0, 1)), x + 12, top + 8, 0xFFFFFFFF);
+        }
+        graphics.drawString(font, UiStyle.clip(font, node.name(), width - 28), x + 28, top + 1, 0xFF000000 | color, true);
+        graphics.drawString(font, UiStyle.clip(font, formKind(node).getString(), width - 28), x + 28, top + 13, UiStyle.TEXT_DIM, false);
+        int y = top + 30;
+        Component status;
+        int statusColor;
+        Component reason = blocker(index, state);
+        if (isTaken) {
+            status = Component.translatable("screen.amemaru.skill_tree.state.taken");
+            statusColor = UiStyle.TEXT_GOLD;
+        } else if (reason == null) {
+            status = Component.translatable("screen.amemaru.skill_tree.state.ready");
+            statusColor = UiStyle.TEXT_GOOD;
+        } else {
+            status = shortBlocker(index, state);
+            statusColor = UiStyle.TEXT_BAD;
+        }
+        graphics.drawString(font, UiStyle.clip(font, status.getString(), width), x, y, statusColor, false);
+        y += 13;
+        int lines = UiStyle.wrapped(graphics, font, node.description(), x, y, width, UiStyle.TEXT, Math.max(1, Math.min(6, (bottom - y) / 10)));
+        y += lines * 10 + 4;
+        String exclusive = formExclusive(node);
+        if (!exclusive.isEmpty() && y + 10 <= bottom) {
+            int count = UiStyle.wrapped(graphics, font, exclusive, x, y, width, 0xE0C890, Math.max(1, Math.min(3, (bottom - y) / 10)));
+            y += count * 10 + 4;
+        }
+        if (y + 10 <= bottom) {
+            UiStyle.wrapped(graphics, font, Component.translatable("screen.amemaru.skill_tree.form_hint").getString(), x, y, width,
+                    UiStyle.TEXT_DIM, Math.max(1, (bottom - y) / 10));
+        }
+    }
+
     /** ステータスの節：上がるステータス・取れるか・説明。 */
     private void renderStatDetail(GuiGraphics graphics, ClientPlayerState state, TreeNodeInfo node, int x, int top, int right, int bottom) {
         int width = right - x;
@@ -1715,7 +1904,7 @@ public class SkillTreeScreen extends Screen {
                     }
                     continue;
                 }
-                if (kind == SkillTreeDef.Kind.CORE || !state.hasTreeNode(node.id())) {
+                if (kind == SkillTreeDef.Kind.CORE || kind == SkillTreeDef.Kind.FORM || !state.hasTreeNode(node.id())) {
                     continue;
                 }
                 statNodes++;
@@ -1921,6 +2110,20 @@ public class SkillTreeScreen extends Screen {
                 for (FormattedCharSequence line : UiStyle.tooltipLines(font,
                         Component.translatable("screen.amemaru.skill_tree.ultimate_choice").getString(), 200)) {
                     lines.add(line);
+                }
+            }
+        } else if (kind == SkillTreeDef.Kind.FORM) {
+            // 11月30日：型の節（名前・種類・取れるか・説明・取ると取れなくなるもの）
+            lines.add(Component.literal(node.name()).withStyle(style -> style.withColor(formColor(node.form()))).getVisualOrderText());
+            lines.add(formKind(node).copy().withStyle(ChatFormatting.GRAY).getVisualOrderText());
+            lines.add(nodeStatus(index, state).getVisualOrderText());
+            for (String part : UiStyle.wrap(font, node.description(), 220)) {
+                lines.add(Component.literal(part).withStyle(ChatFormatting.WHITE).getVisualOrderText());
+            }
+            String exclusive = formExclusive(node);
+            if (!exclusive.isEmpty()) {
+                for (String part : UiStyle.wrap(font, exclusive, 220)) {
+                    lines.add(Component.literal(part).withStyle(ChatFormatting.YELLOW).getVisualOrderText());
                 }
             }
         } else {

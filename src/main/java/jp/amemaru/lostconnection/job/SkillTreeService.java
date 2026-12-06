@@ -43,7 +43,11 @@ public final class SkillTreeService {
         NOT_CONNECTED("message.amemaru.skill.learn.not_connected"),
         /** 11月24日：その節はもう取ってある。 */
         TAKEN("message.amemaru.skill.learn.taken"),
-        POINTS("message.amemaru.skill.learn.points");
+        POINTS("message.amemaru.skill.learn.points"),
+        /** 11月30日：型の節は、そのレベルから取れる。 */
+        FORM_LEVEL("message.amemaru.skill.learn.form_level"),
+        /** 11月30日：同じ組の型の節（型は3つから1つ・型の技は段ごとに2つから1つ）を、もう取っている。 */
+        FORM_CHOSEN("message.amemaru.skill.learn.form_chosen");
 
         private final String key;
 
@@ -158,13 +162,13 @@ public final class SkillTreeService {
         return false;
     }
 
-    /** ステータスの節（小さな節・大きな節）を取れるか。 */
+    /** ステータスの節（小さな節・大きな節）と型の節を取れるか。 */
     public static Blocker canTakeNode(PlayerData data, SkillTreeDef tree, String id) {
         if (!data.hasCombatJob()) {
             return Blocker.NO_JOB;
         }
         SkillTreeDef.Node node = tree.node(id);
-        if (node == null || !node.isStatNode()) {
+        if (node == null || !node.isStatNode() && !node.isFormNode()) {
             return Blocker.UNKNOWN;
         }
         if (!tree.job().equals(data.getCombatJob())) {
@@ -173,6 +177,15 @@ public final class SkillTreeService {
         if (data.hasTreeNode(id)) {
             return Blocker.TAKEN;
         }
+        if (node.isFormNode()) {
+            // 11月30日：型の節（改善計画 B-3）。レベルと、同じ組からは1つだけ
+            if (data.getLevel() < node.level()) {
+                return Blocker.FORM_LEVEL;
+            }
+            if (chosenInGroup(data, tree, node) != null) {
+                return Blocker.FORM_CHOSEN;
+            }
+        }
         if (!connected(data, tree, id)) {
             return Blocker.NOT_CONNECTED;
         }
@@ -180,6 +193,30 @@ public final class SkillTreeService {
             return Blocker.POINTS;
         }
         return Blocker.NONE;
+    }
+
+    /** 同じ組の、もう取っているほかの型の節（11月30日。なければ null）。 */
+    @Nullable
+    public static SkillTreeDef.Node chosenInGroup(PlayerData data, SkillTreeDef tree, SkillTreeDef.Node node) {
+        for (SkillTreeDef.Node other : tree.groupMates(node)) {
+            if (data.hasTreeNode(other.id())) {
+                return other;
+            }
+        }
+        return null;
+    }
+
+    /** 節を取れない理由の言葉（数や名前の入るもの）。 */
+    public static Component nodeBlockerMessage(Blocker blocker, SkillTreeDef tree, SkillTreeDef.Node node, PlayerData data) {
+        return switch (blocker) {
+            case POINTS -> Component.translatable(blocker.key(), node.cost());
+            case FORM_LEVEL -> Component.translatable(blocker.key(), node.level());
+            case FORM_CHOSEN -> {
+                SkillTreeDef.Node chosen = chosenInGroup(data, tree, node);
+                yield Component.translatable(blocker.key(), chosen == null ? "" : chosen.name());
+            }
+            default -> Component.translatable(blocker.key());
+        };
     }
 
     /**
@@ -199,13 +236,20 @@ public final class SkillTreeService {
         }
         Blocker blocker = canTakeNode(data, tree, id);
         if (blocker != Blocker.NONE) {
-            tell(player, blocker == Blocker.POINTS ? Component.translatable(blocker.key(), node.cost())
-                    : Component.translatable(blocker.key()));
+            tell(player, nodeBlockerMessage(blocker, tree, node, data));
             return false;
         }
         data.addTreeNode(id);
         LevelService.recompute(player, data);
         data.markDirty(PlayerData.SYNC_GROWTH | PlayerData.SYNC_SKILLS);
+        if (node.isFormNode()) {
+            // 11月30日：型の節（技の動きが変わる）
+            player.displayClientMessage(Component.translatable(node.tier() == 0 ? "message.amemaru.skill.form_taken"
+                    : "message.amemaru.skill.form_skill_taken", node.name()).withStyle(ChatFormatting.LIGHT_PURPLE), true);
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.ENCHANTMENT_TABLE_USE,
+                    SoundSource.PLAYERS, 0.8F, node.tier() == 3 ? 0.8F : 1.1F);
+            return true;
+        }
         player.displayClientMessage(Component.translatable("message.amemaru.skill.node_taken", nodeLabel(node))
                 .withStyle(ChatFormatting.AQUA), true);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.get("skill.learn"),

@@ -45,7 +45,7 @@ public final class SkillDescriber {
             if (skill.cast(rank) > 0 && skill.castSupportMultiplier() < 1.0) {
                 lines.add("味方の支援を受けていると、詠唱が" + percent(1.0 - skill.castSupportMultiplier()) + "短くなる");
             }
-            describeCastKind(skill, rank, lines);
+            describeCastKind(skill, job, rank, lines);
             describeLock(skill, job, rank, lines);
         } else if (skill.passive() != null) {
             describePassive(skill.passive(), rank, gaugeName, lines);
@@ -53,18 +53,26 @@ public final class SkillDescriber {
         return lines;
     }
 
-    /** 11月30日（魔法の詠唱の設計 B-4）：詠唱の種類・途切れる決まり・隙の敵に大きく当たる。 */
-    private static void describeCastKind(SkillDef skill, int rank, List<String> lines) {
-        switch (skill.castKind(rank)) {
-            case SHORT -> lines.add("短い詠唱（" + num(skill.cast(rank)) + "秒）：足が半分の速さで歩ける。打たれても途切れない");
-            case LONG -> lines.add("長い詠唱（" + num(skill.cast(rank)) + "秒）：止まって唱える");
-            case ULTIMATE -> lines.add("奥義の詠唱（" + num(skill.cast(rank)) + "秒）：止まって唱える");
-            default -> {
-            }
+    /**
+     * 11月30日（魔法の詠唱の設計 B-4）：詠唱の種類（短い・長い・奥義）と、詠唱の間に動けるか（職業の硬直の決まりのとおり。硬直がなければ、
+     * 詠唱中の効き目で足が半分の速さ）・途切れる決まり・隙の敵に大きく当たる。
+     */
+    private static void describeCastKind(SkillDef skill, @Nullable JobDef job, int rank, List<String> lines) {
+        SkillDef.CastKind kind = skill.castKind(rank);
+        if (kind != SkillDef.CastKind.NONE) {
+            String label = switch (kind) {
+                case SHORT -> "短い詠唱";
+                case LONG -> "長い詠唱";
+                default -> "奥義の詠唱";
+            };
+            JobDef.AttackLock lock = job != null && job.id().equals(skill.job()) ? job.attackLock() : AttackLockService.rule(skill);
+            int level = AttackLockService.applies(lock, skill) ? AttackLockService.chantLevel(lock, skill, false) : 0;
+            String move = level >= JobDef.AttackLock.MAX_LEVEL ? "止まって唱える" : level <= 0 ? "足が半分の速さで歩ける" : "ゆっくり歩ける";
+            lines.add(label + "（" + num(skill.cast(rank)) + "秒）：" + move + (skill.interruptible() ? "" : "。打たれても途切れない"));
         }
         if (skill.interruptible()) {
             lines.add("ボスの強い一撃（強攻撃・吹き飛ばし・打ち上げ）で途切れる（MPは半分だけ使い、次までの間は短い。ひとりならすぐ唱え直せる）。"
-                    + "盾結び・誓いの円陣・光の帳・祝福の盾に守られていれば途切れない");
+                    + "盾結び・誓いの円陣・障壁（光の帳・星屑の盾・祝福の盾・型「大詠唱」の膜）に守られていれば途切れない");
         }
         if (skill.openingMultiplier() > 1.0) {
             lines.add("隙（崩れ・凍結・よろめき）の敵には、ダメージ×" + num(skill.openingMultiplier()));
