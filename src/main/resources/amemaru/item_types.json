@@ -2532,6 +2532,26 @@
     {
       "id": "wish_tag_lab",
       "rarity": "epic"
+    },
+    {
+      "id": "severed_thread",
+      "rarity": "common"
+    },
+    {
+      "id": "sentry_prism",
+      "rarity": "common"
+    },
+    {
+      "id": "observer_lens",
+      "rarity": "common"
+    },
+    {
+      "id": "circuit_stone",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "executor_shard",
+      "rarity": "rare"
     }
   ],
   "fruits": [

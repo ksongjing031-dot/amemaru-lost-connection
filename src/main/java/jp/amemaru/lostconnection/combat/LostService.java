@@ -61,10 +61,14 @@ public final class LostService {
     private LostService() {
     }
 
-    /** ロスト状態の一覧（7階の「薄れ」・8階の「断線」「静寂」・10階の「忘却」・14階の「乱れ」。孤立などは、その階を作るときに足す）。 */
+    /**
+     * ロスト状態の一覧（7階の「薄れ」・8階の「断線」「静寂」・10階の「忘却」・14階の「乱れ」・12月1日：15階の「届かぬ手」「孤立」
+     * 「名奪い」）。
+     */
     public static List<MobEffect> states() {
         return List.of(ModEffects.LOST_FADE.get(), ModEffects.LOST_SEVER.get(), ModEffects.LOST_SILENCE.get(),
-                ModEffects.LOST_OBLIVION.get(), ModEffects.LOST_DISORDER.get());
+                ModEffects.LOST_OBLIVION.get(), ModEffects.LOST_DISORDER.get(), ModEffects.LOST_UNREACHED.get(),
+                ModEffects.LOST_ISOLATION.get(), ModEffects.LOST_NAMELESS.get());
     }
 
     /** 「忘却」の強さで、全忘却（スキル枠でなく、名前とパーティの欄と画面）。 */

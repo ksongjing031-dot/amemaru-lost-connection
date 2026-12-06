@@ -1,0 +1,37 @@
+{
+  "_comment": "回路の大空洞（本人だけ。一人一度）。浮かぶ岩の島と、白い幾何学の兵【補完】",
+  "title": "回路の大空洞",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 15,
+    "zone": "cavern"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/nexus_cavern_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "浮かぶ岩の島を、光る回路の橋がつないでいる。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い兵が、三体ずつ隊を組んで、橋を見張っている。胸のどこにも、名前はない。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/nexus_cavern_seen"
+      ]
+    }
+  ]
+}

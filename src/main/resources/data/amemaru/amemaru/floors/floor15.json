@@ -1,0 +1,1606 @@
+{
+  "_comment": "塔の15階「召喚装置の中枢」（tools/mapgen/build_floor15.py が書き出す。手で直すときは、スクリプトを直して作り直す）",
+  "floor": 15,
+  "chapter": 3,
+  "name": "召喚装置の中枢",
+  "chapter_title": "第3章　灼熱の深層",
+  "recommended_level": [
+    60,
+    67
+  ],
+  "origin": [
+    61104,
+    60,
+    -336
+  ],
+  "size": [
+    672,
+    128,
+    672
+  ],
+  "structure": "amemaru:map/floor15/",
+  "piece_size": 48,
+  "entrance": {
+    "pos": [
+      336.5,
+      41,
+      640.5
+    ],
+    "yaw": 180
+  },
+  "return_circle": {
+    "center": [
+      336.5,
+      41,
+      648.5
+    ],
+    "radius": 2.6
+  },
+  "boss_room": {
+    "boss": "amemaru:executor",
+    "name": "異界観測環の下",
+    "spawn": {
+      "pos": [
+        336.5,
+        41,
+        115.5
+      ],
+      "yaw": 0
+    },
+    "arena": {
+      "center": [
+        336.5,
+        41,
+        128.5
+      ],
+      "radius": 53.0,
+      "y_min": 38,
+      "y_max": 80
+    },
+    "seal": [
+      [
+        329,
+        41,
+        186
+      ],
+      [
+        343,
+        48,
+        186
+      ]
+    ],
+    "start_radius": 44,
+    "respawn_seconds": 180,
+    "max_players": 18,
+    "hp_min_players": 6,
+    "hp_per_extra_player": 0.5,
+    "attack_per_extra_player": 0.04,
+    "pace_per_extra_player": 0.02,
+    "enrage_seconds": 2100,
+    "exit": {
+      "center": [
+        306.5,
+        41,
+        96.5
+      ],
+      "radius": 2.6
+    },
+    "next": {
+      "center": [
+        313.5,
+        41,
+        96.5
+      ],
+      "radius": 2.6
+    }
+  },
+  "pillars": [],
+  "pillars_done": "三つの結び門の結び目が、すべて青緑に光った。中枢の封印が、ほどけていく……",
+  "spawns": [
+    {
+      "id": "landing_sentry",
+      "enemy": "amemaru:innocent_sentry",
+      "center": [
+        336,
+        41,
+        590
+      ],
+      "radius": 4,
+      "max": 3,
+      "respawn_seconds": 120,
+      "group": [
+        3,
+        3
+      ],
+      "activation": 24
+    },
+    {
+      "id": "cavern_c_sentry",
+      "enemy": "amemaru:innocent_sentry",
+      "center": [
+        336,
+        41,
+        540
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 110,
+      "group": [
+        3,
+        3
+      ],
+      "activation": 30,
+      "daily": [
+        {},
+        {
+          "center": [
+            320,
+            41,
+            520
+          ]
+        },
+        {
+          "center": [
+            352,
+            41,
+            556
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cavern_w_sentry",
+      "enemy": "amemaru:innocent_sentry",
+      "center": [
+        248,
+        41,
+        560
+      ],
+      "radius": 10,
+      "max": 3,
+      "respawn_seconds": 110,
+      "group": [
+        3,
+        3
+      ],
+      "activation": 28
+    },
+    {
+      "id": "cavern_e_sentry",
+      "enemy": "amemaru:innocent_sentry",
+      "center": [
+        424,
+        41,
+        560
+      ],
+      "radius": 10,
+      "max": 3,
+      "respawn_seconds": 110,
+      "group": [
+        3,
+        3
+      ],
+      "activation": 28
+    },
+    {
+      "id": "cavern_w_blade",
+      "enemy": "amemaru:severing_blade",
+      "center": [
+        300,
+        41,
+        470
+      ],
+      "radius": 6,
+      "max": 1,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 26
+    },
+    {
+      "id": "cavern_e_observer",
+      "enemy": "amemaru:runaway_observer",
+      "center": [
+        372,
+        44,
+        470
+      ],
+      "radius": 6,
+      "max": 1,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 26
+    },
+    {
+      "id": "first_gate_blade",
+      "enemy": "amemaru:severing_blade",
+      "center": [
+        336,
+        41,
+        470
+      ],
+      "radius": 4,
+      "max": 1,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 24
+    },
+    {
+      "id": "base_sentry",
+      "enemy": "amemaru:innocent_sentry",
+      "center": [
+        336,
+        41,
+        360
+      ],
+      "radius": 12,
+      "max": 3,
+      "respawn_seconds": 110,
+      "group": [
+        3,
+        3
+      ],
+      "activation": 30,
+      "daily": [
+        {},
+        {
+          "center": [
+            350,
+            41,
+            386
+          ]
+        },
+        {
+          "center": [
+            322,
+            41,
+            356
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "base_blade",
+      "enemy": "amemaru:severing_blade",
+      "center": [
+        316,
+        41,
+        380
+      ],
+      "radius": 8,
+      "max": 2,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28
+    },
+    {
+      "id": "base_observer",
+      "enemy": "amemaru:runaway_observer",
+      "center": [
+        356,
+        44,
+        380
+      ],
+      "radius": 8,
+      "max": 1,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 28
+    },
+    {
+      "id": "west_blade_e",
+      "enemy": "amemaru:severing_blade",
+      "center": [
+        210,
+        41,
+        372
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32,
+      "daily": [
+        {},
+        {
+          "center": [
+            196,
+            41,
+            350
+          ]
+        },
+        {
+          "center": [
+            224,
+            41,
+            396
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "west_blade_w",
+      "enemy": "amemaru:severing_blade",
+      "center": [
+        150,
+        41,
+        372
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32
+    },
+    {
+      "id": "west_sentry",
+      "enemy": "amemaru:innocent_sentry",
+      "center": [
+        180,
+        41,
+        400
+      ],
+      "radius": 8,
+      "max": 3,
+      "respawn_seconds": 120,
+      "group": [
+        3,
+        3
+      ],
+      "activation": 28
+    },
+    {
+      "id": "west_b_blade_n",
+      "enemy": "amemaru:severing_blade",
+      "center": [
+        80,
+        41,
+        260
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32
+    },
+    {
+      "id": "west_b_blade_s",
+      "enemy": "amemaru:severing_blade",
+      "center": [
+        80,
+        41,
+        420
+      ],
+      "radius": 14,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "east_observer_w",
+      "enemy": "amemaru:runaway_observer",
+      "center": [
+        462,
+        44,
+        372
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32,
+      "daily": [
+        {},
+        {
+          "center": [
+            476,
+            44,
+            350
+          ]
+        },
+        {
+          "center": [
+            448,
+            44,
+            396
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "east_observer_e",
+      "enemy": "amemaru:runaway_observer",
+      "center": [
+        520,
+        44,
+        372
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32
+    },
+    {
+      "id": "east_sentry",
+      "enemy": "amemaru:innocent_sentry",
+      "center": [
+        490,
+        41,
+        350
+      ],
+      "radius": 8,
+      "max": 3,
+      "respawn_seconds": 120,
+      "group": [
+        3,
+        3
+      ],
+      "activation": 28
+    },
+    {
+      "id": "east_b_observer_n",
+      "enemy": "amemaru:runaway_observer",
+      "center": [
+        592,
+        44,
+        260
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32
+    },
+    {
+      "id": "east_b_blade_s",
+      "enemy": "amemaru:severing_blade",
+      "center": [
+        592,
+        41,
+        420
+      ],
+      "radius": 14,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "rim_w_mix",
+      "enemy": "amemaru:severing_blade",
+      "center": [
+        98,
+        41,
+        170
+      ],
+      "radius": 22,
+      "max": 4,
+      "respawn_seconds": 80,
+      "group": [
+        2,
+        2
+      ],
+      "activation": 36,
+      "daily": [
+        {},
+        {
+          "center": [
+            70,
+            41,
+            150
+          ]
+        },
+        {
+          "center": [
+            130,
+            41,
+            160
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rim_w_sentry",
+      "enemy": "amemaru:innocent_sentry",
+      "center": [
+        120,
+        41,
+        200
+      ],
+      "radius": 12,
+      "max": 3,
+      "respawn_seconds": 100,
+      "group": [
+        3,
+        3
+      ],
+      "activation": 32
+    },
+    {
+      "id": "rim_e_mix",
+      "enemy": "amemaru:runaway_observer",
+      "center": [
+        574,
+        44,
+        170
+      ],
+      "radius": 22,
+      "max": 4,
+      "respawn_seconds": 80,
+      "group": [
+        2,
+        2
+      ],
+      "activation": 36,
+      "daily": [
+        {},
+        {
+          "center": [
+            602,
+            44,
+            150
+          ]
+        },
+        {
+          "center": [
+            542,
+            44,
+            160
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rim_e_sentry",
+      "enemy": "amemaru:innocent_sentry",
+      "center": [
+        552,
+        41,
+        200
+      ],
+      "radius": 12,
+      "max": 3,
+      "respawn_seconds": 100,
+      "group": [
+        3,
+        3
+      ],
+      "activation": 32
+    },
+    {
+      "id": "bridge_sentry",
+      "enemy": "amemaru:innocent_sentry",
+      "center": [
+        336,
+        41,
+        240
+      ],
+      "radius": 4,
+      "max": 3,
+      "respawn_seconds": 120,
+      "group": [
+        3,
+        3
+      ],
+      "activation": 26
+    },
+    {
+      "id": "bridge_observer",
+      "enemy": "amemaru:runaway_observer",
+      "center": [
+        336,
+        45,
+        270
+      ],
+      "radius": 6,
+      "max": 1,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 26
+    }
+  ],
+  "guardians": [
+    {
+      "id": "shear",
+      "enemy": "amemaru:severing_blade",
+      "variant": "amemaru:shear_puppet",
+      "pos": [
+        76.5,
+        41,
+        300.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 30,
+      "pillar": -1
+    },
+    {
+      "id": "prime",
+      "enemy": "amemaru:runaway_observer",
+      "variant": "amemaru:prime_observer",
+      "pos": [
+        596.5,
+        41,
+        300.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 30,
+      "pillar": -1
+    }
+  ],
+  "chests": [
+    {
+      "pos": [
+        348,
+        41,
+        296
+      ],
+      "loot": "amemaru:chests/floor15_choice_medicine",
+      "choice": "bridge"
+    },
+    {
+      "pos": [
+        348,
+        41,
+        292
+      ],
+      "loot": "amemaru:chests/floor15_choice_tools",
+      "choice": "bridge"
+    },
+    {
+      "pos": [
+        98,
+        41,
+        126
+      ],
+      "loot": "amemaru:chests/floor15_deep"
+    },
+    {
+      "pos": [
+        574,
+        41,
+        126
+      ],
+      "loot": "amemaru:chests/floor15_deep"
+    },
+    {
+      "pos": [
+        536,
+        41,
+        340
+      ],
+      "loot": "amemaru:chests/floor15_nexus"
+    },
+    {
+      "pos": [
+        632,
+        41,
+        260
+      ],
+      "loot": "amemaru:chests/floor15_nexus",
+      "guardian": "prime"
+    },
+    {
+      "pos": [
+        632,
+        41,
+        448
+      ],
+      "loot": "amemaru:chests/floor15_nexus"
+    },
+    {
+      "pos": [
+        136,
+        41,
+        340
+      ],
+      "loot": "amemaru:chests/floor15_nexus"
+    },
+    {
+      "pos": [
+        40,
+        41,
+        260
+      ],
+      "loot": "amemaru:chests/floor15_nexus",
+      "guardian": "shear"
+    },
+    {
+      "pos": [
+        40,
+        41,
+        448
+      ],
+      "loot": "amemaru:chests/floor15_nexus"
+    },
+    {
+      "pos": [
+        16,
+        41,
+        330
+      ],
+      "loot": "amemaru:chests/floor15_deep"
+    },
+    {
+      "pos": [
+        320,
+        41,
+        368
+      ],
+      "loot": "amemaru:chests/floor15_nexus"
+    },
+    {
+      "pos": [
+        248,
+        41,
+        568
+      ],
+      "loot": "amemaru:chests/floor15_nexus"
+    },
+    {
+      "pos": [
+        424,
+        41,
+        552
+      ],
+      "loot": "amemaru:chests/floor15_nexus"
+    },
+    {
+      "pos": [
+        304,
+        41,
+        640
+      ],
+      "loot": "amemaru:chests/floor15_nexus"
+    }
+  ],
+  "environment": {
+    "fog": [
+      30,
+      190
+    ],
+    "fog_color": "#101A22"
+  },
+  "abyss_y": 26,
+  "waypoints": [
+    {
+      "id": "bridge",
+      "name": "中枢への橋の灯",
+      "pos": [
+        326,
+        41,
+        304
+      ],
+      "arrive": {
+        "pos": [
+          326.5,
+          41,
+          306.5
+        ],
+        "yaw": 0
+      }
+    },
+    {
+      "id": "base",
+      "name": "環の基部の灯",
+      "pos": [
+        330,
+        41,
+        390
+      ],
+      "arrive": {
+        "pos": [
+          330.5,
+          41,
+          392.5
+        ],
+        "yaw": 0
+      }
+    }
+  ],
+  "travel_stone": [
+    328,
+    41,
+    642
+  ],
+  "seal_requires": "knots+guardians",
+  "nexus": {
+    "gates": [
+      {
+        "id": "first",
+        "name": "第一の結び門",
+        "where": "回路の大空洞",
+        "veil": [
+          329,
+          40,
+          450,
+          343,
+          46,
+          454
+        ],
+        "pedestals": [
+          [
+            331,
+            41,
+            444
+          ],
+          [
+            341,
+            41,
+            444
+          ]
+        ],
+        "door": {
+          "box": [
+            333,
+            41,
+            438,
+            339,
+            47,
+            438
+          ],
+          "block": "minecraft:white_stained_glass"
+        },
+        "knots": [
+          [
+            334,
+            49,
+            438
+          ],
+          [
+            336,
+            49,
+            438
+          ],
+          [
+            338,
+            49,
+            438
+          ]
+        ]
+      },
+      {
+        "id": "west",
+        "name": "西の結び門",
+        "where": "断ち糸の回廊",
+        "veil": [
+          134,
+          40,
+          358,
+          140,
+          46,
+          386
+        ],
+        "pedestals": [
+          [
+            131,
+            41,
+            366
+          ],
+          [
+            131,
+            41,
+            378
+          ]
+        ],
+        "door": {
+          "box": [
+            126,
+            41,
+            369,
+            126,
+            47,
+            375
+          ],
+          "block": "minecraft:white_stained_glass"
+        },
+        "knots": [
+          [
+            126,
+            49,
+            370
+          ],
+          [
+            126,
+            49,
+            372
+          ],
+          [
+            126,
+            49,
+            374
+          ]
+        ]
+      },
+      {
+        "id": "east",
+        "name": "東の結び門",
+        "where": "観測装置の区画",
+        "veil": [
+          532,
+          40,
+          358,
+          538,
+          46,
+          386
+        ],
+        "pedestals": [
+          [
+            541,
+            41,
+            366
+          ],
+          [
+            541,
+            41,
+            378
+          ]
+        ],
+        "door": {
+          "box": [
+            546,
+            41,
+            369,
+            546,
+            47,
+            375
+          ],
+          "block": "minecraft:white_stained_glass"
+        },
+        "knots": [
+          [
+            546,
+            49,
+            370
+          ],
+          [
+            546,
+            49,
+            372
+          ],
+          [
+            546,
+            49,
+            374
+          ]
+        ]
+      }
+    ],
+    "need": [
+      [
+        1,
+        1
+      ],
+      [
+        6,
+        2
+      ],
+      [
+        12,
+        3
+      ]
+    ],
+    "cut_seconds": 60,
+    "veil_cooldown": 30,
+    "pair_range": 12.0,
+    "pedestal_range": 4.0,
+    "rims": [
+      [
+        36,
+        40,
+        120,
+        160,
+        60,
+        226
+      ],
+      [
+        512,
+        40,
+        120,
+        636,
+        60,
+        226
+      ]
+    ],
+    "rim_seconds": 4,
+    "observatory": {
+      "reveal": {
+        "box": [
+          329,
+          41,
+          76,
+          343,
+          51,
+          76
+        ],
+        "block": "minecraft:white_concrete"
+      },
+      "door": {
+        "box": [
+          333,
+          41,
+          74,
+          339,
+          45,
+          74
+        ],
+        "block": "minecraft:white_stained_glass"
+      },
+      "recess": [
+        336,
+        46,
+        74
+      ],
+      "noah": [
+        336.5,
+        41,
+        28.5,
+        180.0
+      ]
+    }
+  },
+  "relics": [
+    {
+      "id": "summoning",
+      "pos": [
+        336,
+        41,
+        36
+      ],
+      "items": [],
+      "flag": "amemaru:story/f15_summoning",
+      "event": "amemaru:floor15/summon_record",
+      "record": "amemaru:f15_summoning",
+      "requires": "amemaru:ch3/observatory_open"
+    },
+    {
+      "id": "observation_1",
+      "pos": [
+        306,
+        41,
+        64
+      ],
+      "items": [],
+      "flag": "amemaru:story/f15_observation_1",
+      "event": "",
+      "record": "amemaru:f15_observation_1",
+      "requires": "amemaru:ch3/observatory_open"
+    },
+    {
+      "id": "observation_2",
+      "pos": [
+        366,
+        41,
+        64
+      ],
+      "items": [],
+      "flag": "amemaru:story/f15_observation_2",
+      "event": "",
+      "record": "amemaru:f15_observation_2",
+      "requires": "amemaru:ch3/observatory_open"
+    },
+    {
+      "id": "observation_3",
+      "pos": [
+        302,
+        41,
+        46
+      ],
+      "items": [],
+      "flag": "amemaru:story/f15_observation_3",
+      "event": "",
+      "record": "amemaru:f15_observation_3",
+      "requires": "amemaru:ch3/observatory_open"
+    },
+    {
+      "id": "observation_4",
+      "pos": [
+        370,
+        41,
+        46
+      ],
+      "items": [],
+      "flag": "amemaru:story/f15_observation_4",
+      "event": "",
+      "record": "amemaru:f15_observation_4",
+      "requires": "amemaru:ch3/observatory_open"
+    },
+    {
+      "id": "observation_5",
+      "pos": [
+        310,
+        41,
+        32
+      ],
+      "items": [],
+      "flag": "amemaru:story/f15_observation_5",
+      "event": "",
+      "record": "amemaru:f15_observation_5",
+      "requires": "amemaru:ch3/observatory_open"
+    },
+    {
+      "id": "observation_6",
+      "pos": [
+        362,
+        41,
+        32
+      ],
+      "items": [],
+      "flag": "amemaru:story/f15_observation_6",
+      "event": "",
+      "record": "amemaru:f15_observation_6",
+      "requires": "amemaru:ch3/observatory_open"
+    },
+    {
+      "id": "observation_7",
+      "pos": [
+        336,
+        41,
+        56
+      ],
+      "items": [],
+      "flag": "amemaru:story/f15_observation_7",
+      "event": "",
+      "record": "amemaru:f15_observation_7",
+      "requires": "amemaru:ch3/observatory_open"
+    }
+  ],
+  "boss_marks": {
+    "center": [
+      [
+        336,
+        41,
+        128
+      ]
+    ]
+  },
+  "story_zones": [
+    {
+      "id": "observatory",
+      "box": [
+        296,
+        40,
+        24,
+        376,
+        54,
+        74
+      ]
+    },
+    {
+      "id": "arena",
+      "box": [
+        284,
+        40,
+        82,
+        388,
+        70,
+        180
+      ]
+    },
+    {
+      "id": "bridge",
+      "box": [
+        314,
+        40,
+        280,
+        358,
+        60,
+        320
+      ]
+    },
+    {
+      "id": "rim",
+      "box": [
+        36,
+        40,
+        120,
+        160,
+        60,
+        226
+      ]
+    },
+    {
+      "id": "rim",
+      "box": [
+        512,
+        40,
+        120,
+        636,
+        60,
+        226
+      ]
+    },
+    {
+      "id": "east",
+      "box": [
+        436,
+        40,
+        336,
+        542,
+        64,
+        412
+      ]
+    },
+    {
+      "id": "west",
+      "box": [
+        130,
+        40,
+        336,
+        236,
+        64,
+        412
+      ]
+    },
+    {
+      "id": "hidden",
+      "box": [
+        14,
+        40,
+        322,
+        26,
+        52,
+        338
+      ]
+    },
+    {
+      "id": "base",
+      "box": [
+        302,
+        40,
+        338,
+        370,
+        66,
+        406
+      ]
+    },
+    {
+      "id": "cavern",
+      "box": [
+        214,
+        40,
+        500,
+        458,
+        64,
+        590
+      ]
+    },
+    {
+      "id": "enter",
+      "box": [
+        296,
+        40,
+        598,
+        376,
+        60,
+        658
+      ]
+    },
+    {
+      "id": "landing",
+      "box": [
+        296,
+        40,
+        598,
+        376,
+        60,
+        658
+      ]
+    }
+  ],
+  "route": {
+    "rest_spots": [
+      {
+        "id": "landing",
+        "name": "降り口のたき火",
+        "pos": [
+          358,
+          41,
+          620
+        ],
+        "radius": 6.0
+      },
+      {
+        "id": "base",
+        "name": "環の基部のたき火",
+        "pos": [
+          342,
+          41,
+          390
+        ],
+        "radius": 6.0
+      },
+      {
+        "id": "bridge",
+        "name": "橋のたもとのたき火",
+        "pos": [
+          346,
+          41,
+          304
+        ],
+        "radius": 6.0
+      }
+    ],
+    "tablets": [
+      {
+        "pos": [
+          316,
+          41,
+          620
+        ],
+        "title": "降り口の碑",
+        "text": "降り口の碑。「ここより下は、召喚装置の中枢。観測環を守る者がいる」……古い碑文の下に、新しい走り書き。\n「白い糸の帳をくぐると、仲間とのつながりが断ち切られる。断ち切られたら、相手とふたりで近づいて、しゃがめ。3秒で結び直せる」\n「暗がりの縁に気をつけろ。落ちれば、灯の所まで戻される」"
+      },
+      {
+        "pos": [
+          346,
+          41,
+          520
+        ],
+        "title": "結び門の手引き",
+        "text": "結び門の手引き。門の前の帳で断ち切られたふたりが、門の結びの台のそばで結び直すと、門の結び目がひとつともる。\n同じふたりの結び目は、ひとつの門に一度だけ。人が多いほど、要る結び目は増える（右上の欄）。ひとりなら、しゃがみ続けて（6秒）自分の糸を結び直せ"
+      },
+      {
+        "pos": [
+          350,
+          41,
+          376
+        ],
+        "title": "環の基部の銘",
+        "text": "環の基部の銘。「異界観測環。空の外の灯を観測し、呼びかけるための装置」。\n「中枢への橋は、三つの結び門と、二つの守り手の先にある」"
+      },
+      {
+        "pos": [
+          228,
+          41,
+          408
+        ],
+        "title": "断ち糸の回廊の書きつけ",
+        "text": "断ち糸の回廊の書きつけ。「刃の人形は、ふたりのあいだの見えない線を探す。白い線が見えたら、ふたりは断ち切られる」。\n「断ち切られたふたりには、仲間の回復も強化も届かない。急いで、ふたりで近づいてしゃがめ」"
+      },
+      {
+        "pos": [
+          444,
+          41,
+          408
+        ],
+        "title": "観測装置の銘",
+        "text": "観測装置の銘。「観測の光は、離れて立つ者を探す。光を浴びた者は、孤立する（仲間の回復と強化が届かず、ひとりだと多く受ける）」。\n「仲間のそばで戦え。離れた者から、見つかる」"
+      },
+      {
+        "pos": [
+          324,
+          41,
+          292
+        ],
+        "title": "中枢の注意書き",
+        "text": "中枢の注意書き。異界観測環の下に、断絶の執行者がいる。\nふたりのあいだに白い線が引かれたら、断ち切られる。ふたりで近づいて、しゃがんで結び直せ。\n名前と姿が白い影になったら、武器の形と声で見分けよ。檻に閉じこめられた仲間は、外から何人かで叩けば開く。\nすべてのつながりが切れたら、近くのだれとでも結び直せ。新しい絆がそろえば、執行者の鎧は崩れる"
+      },
+      {
+        "pos": [
+          299,
+          41,
+          44
+        ],
+        "title": "観測所の壁",
+        "text": "観測環は、こちらの呼びかけだけでは開かない。向こう側にも、同じ形のつながりが要る"
+      },
+      {
+        "pos": [
+          373,
+          41,
+          44
+        ],
+        "title": "観測所の壁",
+        "text": "観測された灯：七。応答：一"
+      },
+      {
+        "pos": [
+          20,
+          41,
+          325
+        ],
+        "title": "岩棚の書きつけ",
+        "text": "岩棚の書きつけ。かすれた字で。「帳をくぐって、相棒と断ち切られた。台のそばでしゃがんで、背中を合わせて、やっと糸が戻った」\n「ひとりで来たときは、しゃがんで待て。糸は、ゆっくりだが、自分で結び直せる」"
+      }
+    ],
+    "chases": [
+      {
+        "id": "chart_observer",
+        "name": "星図を抱えた観測装置",
+        "enemy": "amemaru:runaway_observer",
+        "variant": "amemaru:runaway_observer_carrier",
+        "spots": [
+          [
+            452,
+            41,
+            396
+          ],
+          [
+            500,
+            41,
+            404
+          ],
+          [
+            524,
+            41,
+            352
+          ]
+        ],
+        "den": [
+          534,
+          42,
+          346
+        ],
+        "activation": 40,
+        "notice": 12,
+        "respawn_seconds": 240,
+        "exp": 300,
+        "items": [
+          {
+            "item": "amemaru:observer_lens",
+            "count": 3
+          },
+          {
+            "item": "amemaru:circuit_stone",
+            "count": 1
+          }
+        ],
+        "escaped": "%sは、休み台の中へ逃げこんだ……",
+        "caught": "%sを落とした！ 抱えていた星図の板は、まだ光っている"
+      }
+    ],
+    "defenses": [
+      {
+        "id": "circuit_guard",
+        "name": "回路の結び目の守り",
+        "altar": [
+          336,
+          41,
+          372
+        ],
+        "radius": 28,
+        "reach": 7,
+        "seconds": 60,
+        "hp": 100,
+        "wear": 2.5,
+        "cooldown_seconds": 30,
+        "waves": [
+          {
+            "at": 0,
+            "enemy": "amemaru:innocent_sentry",
+            "count": 3
+          },
+          {
+            "at": 10,
+            "enemy": "amemaru:severing_blade",
+            "count": 1
+          },
+          {
+            "at": 20,
+            "enemy": "amemaru:runaway_observer",
+            "count": 2
+          },
+          {
+            "at": 30,
+            "enemy": "amemaru:innocent_sentry",
+            "count": 3
+          },
+          {
+            "at": 40,
+            "enemy": "amemaru:severing_blade",
+            "count": 2
+          }
+        ],
+        "spawns": [
+          [
+            312,
+            41,
+            356
+          ],
+          [
+            360,
+            41,
+            356
+          ],
+          [
+            312,
+            41,
+            392
+          ],
+          [
+            360,
+            41,
+            392
+          ]
+        ],
+        "exp": 380,
+        "items": [
+          {
+            "item": "amemaru:circuit_stone",
+            "count": 2
+          },
+          {
+            "item": "amemaru:severed_thread",
+            "count": 2
+          }
+        ],
+        "start": "回路の結び目を守れ！ %s秒、白い兵に結び目を断たせるな",
+        "done": "%sを守りきった！ 回路の光が、北の空の環へ、また流れはじめた",
+        "failed": "%sの光が、白く断たれてしまった……"
+      }
+    ],
+    "scatter": {
+      "guardian": "prime",
+      "enemy": "amemaru:runaway_observer",
+      "seconds": 600,
+      "message": "主観測機が落ちると、観測装置の暴走体たちは、レンズを伏せて区画の奥へ散っていった……"
+    }
+  }
+}

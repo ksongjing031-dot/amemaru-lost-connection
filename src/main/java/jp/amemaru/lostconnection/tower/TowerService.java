@@ -588,6 +588,11 @@ public final class TowerService {
                 && !jp.amemaru.lostconnection.tower.lab.BulkheadService.allOpen(player.server, def)) {
             return false;
         }
+        // 12月1日（15階）：切られた仲間と結び直して、結び門がすべて開いたら（みんな。その日のうち）
+        if (features.requires(FloorFeatures.SEAL_KNOTS)
+                && !jp.amemaru.lostconnection.tower.nexus.NexusService.allOpen(player.server, def)) {
+            return false;
+        }
         if (!features.requires(FloorFeatures.SEAL_PILLARS) || def.pillars().isEmpty()) {
             return true;
         }
@@ -892,6 +897,11 @@ public final class TowerService {
                 && !jp.amemaru.lostconnection.tower.lab.BulkheadService.allOpen(player.server, def)) {
             int[] seals = jp.amemaru.lostconnection.tower.lab.BulkheadService.count(player.server, def);
             return Component.translatable("message.amemaru.seal.bulkhead", seals[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_KNOTS)
+                && !jp.amemaru.lostconnection.tower.nexus.NexusService.allOpen(player.server, def)) {
+            int[] gates = jp.amemaru.lostconnection.tower.nexus.NexusService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.knots", gates[0], gates[1]);
         }
         if (features.requires(FloorFeatures.SEAL_GUARDIANS)) {
             int done = guardiansDefeated(player, def);

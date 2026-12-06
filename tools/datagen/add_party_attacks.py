@@ -82,6 +82,12 @@ PARTY = {
         {"power": 1.3, "windup": 1.5, "cooldown": 24.0, "range": 2.8, "waves": 3, "gap": 0.9, "first": 18.0, "lift": 0.35},
         {"power": 2.2, "windup": 3.2, "cooldown": 48.0, "range": 15.0, "kinds": OUT | SAFE, "safe_radius": 6.0, "safe_count": 3,
          "first": 40.0, "lift": 0.6}),
+    # 12月1日：15階の断絶の執行者（レイド。しくじったときの一撃は、孤立の檻の時間切れ cage 2.0）。大技は「断ち糸の嵐（離れろ）」と
+    # 「結び目の光（金の円へ）」
+    "executor": (
+        {"power": 1.3, "windup": 1.5, "cooldown": 24.0, "range": 2.8, "waves": 3, "gap": 0.9, "first": 20.0, "lift": 0.35},
+        {"power": 2.3, "windup": 3.4, "cooldown": 50.0, "range": 16.0, "kinds": OUT | SAFE, "safe_radius": 6.0, "safe_count": 4,
+         "first": 42.0, "lift": 0.6}),
 }
 
 NOTE = ("11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を"

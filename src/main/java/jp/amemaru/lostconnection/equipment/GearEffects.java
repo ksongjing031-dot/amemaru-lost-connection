@@ -103,6 +103,10 @@ public final class GearEffects {
             return 1.0;
         }
         double multiplier = 1.0;
+        // 12月1日（15階）：全断絶のあとに結び直してできた、新しい2人組の絆（臨時の強化。Phase 0-A 10章）
+        if (attacker.hasEffect(jp.amemaru.lostconnection.core.registry.ModEffects.PAIR_BOND.get())) {
+            multiplier *= 1.0 + jp.amemaru.lostconnection.combat.CutService.BOND_POWER / 100.0;
+        }
         for (SpecialEffect effect : active(attacker, data)) {
             if (effect.type() == SpecialEffect.Type.ALLY_POWER && effect.source().matches(skill)) {
                 // 味方が近いほど強い（5階のレア。5人まで）

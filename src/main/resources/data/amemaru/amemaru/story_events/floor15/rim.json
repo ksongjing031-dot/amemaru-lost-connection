@@ -1,0 +1,37 @@
+{
+  "_comment": "白の縁（本人だけ。一人一度）。NULLの力が直接及ぶ所（Phase 0-A 9章の15階「縁が白く、無音」）。中継の灯から遠い深い所（改善計画 B-8 の第3章「撤退か前進か」）【補完】",
+  "title": "白の縁",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 15,
+    "zone": "rim"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/nexus_rim_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "岩の縁が、白く欠けている。足音が、しない。自分の息の音さえ、聞こえない。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い空白の向こうに、何かがいる気配がする。……進むか、引き返すか。決めるのは、自分たちだ。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/nexus_rim_seen"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "_comment": "15階のボスの初撃破（倒したパーティの画面だけ。サーバー全体には知らせが出る）。撃破の台詞（0-A 10章）。観測環の奥に、異界観測所の扉が現れる（0-A 4章「15日目の演出の流れ」）。物語フラグ ch3/executor_down（0-A 11章の executor_down。サーバー全体）。台詞は【補完】",
+  "title": "断絶の執行者",
+  "trigger": {
+    "type": "amemaru:floor_first_kill",
+    "floor": 15
+  },
+  "scope": "party",
+  "once": true,
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "white",
+      "ticks": 30
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "white",
+      "to": "none",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:title",
+      "title": "召喚装置の中枢　踏破",
+      "subtitle": "第3章　灼熱の深層",
+      "ticks": 110
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「……なぜ……切っても……結び直す……」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い外套が、ほどけていく。千年分の切れた糸が、ひとすじずつ、風のない空へ散っていった。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "仮面が落ち、胸の「∅」の紋が、静かに消えた。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "そのとき、頭の上の環が、ひときわ明るく光った。……環の奥の岩壁が、白く崩れていく。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "崩れた壁の向こうに、古い扉が現れた。扉のすぐ上に、石板が一枚入るほどの、くぼみがある。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "scope": "server",
+      "add": [
+        "amemaru:ch3/executor_down"
+      ]
+    }
+  ]
+}

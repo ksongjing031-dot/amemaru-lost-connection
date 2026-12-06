@@ -585,10 +585,23 @@ public final class SkillExecutor {
         }
     }
 
+    /** 12月1日（15階）：断ち切られた人・「孤立」の人には、ほかの人から届かない効き目。 */
+    private static final java.util.EnumSet<EffectDef.Type> SUPPORT = java.util.EnumSet.of(EffectDef.Type.BUFF, EffectDef.Type.BARRIER,
+            EffectDef.Type.SHIELD_BOND, EffectDef.Type.HEAL, EffectDef.Type.HEAL_PERCENT, EffectDef.Type.REGEN, EffectDef.Type.MP_TRANSFER);
+
+    /** ほかの人からの支え（回復・強化）が、その人に届かないか（断ち切り・孤立。Phase 0-A 10章・13章）。 */
+    private static boolean supportBlocked(EffectDef effect, LivingEntity target, @Nullable ServerPlayer caster) {
+        return caster != null && target != caster && target instanceof ServerPlayer ally && SUPPORT.contains(effect.type())
+                && jp.amemaru.lostconnection.combat.CutService.blocksSupport(ally);
+    }
+
     private static void applyToTarget(SkillContext ctx, EffectDef effect, LivingEntity target, double multiplier, Vec3 center,
                                       @Nullable Entity direct, @Nullable ServerPlayer caster, long now) {
         int rank = ctx.rank;
         boolean enemy = CombatTargets.isEnemyOf(caster, target);
+        if (!enemy && supportBlocked(effect, target, caster)) {
+            return;
+        }
         switch (effect.type()) {
             case DAMAGE -> {
                 if (enemy) {
@@ -990,6 +1003,9 @@ public final class SkillExecutor {
         ServerPlayer caster = ctx.caster();
         long now = ctx.level.getGameTime();
         int rank = ctx.rank;
+        if (supportBlocked(effect, target, caster)) {
+            return;
+        }
         switch (effect.type()) {
             case DAMAGE -> damage(ctx, effect, target, ctx.multiplier, null, caster);
             case STATUS -> addStatus(effect, target, rank, caster);

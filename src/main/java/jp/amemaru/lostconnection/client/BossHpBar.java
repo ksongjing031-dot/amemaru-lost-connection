@@ -63,7 +63,9 @@ public final class BossHpBar {
             // 12月1日：13階の記録管理機（レンズの青・光の板・認証鍵の金・書架の木・全削除の赤の手前の紫）
             Map.entry("archivist", new int[]{0x7EC8FF, 0xBFE0F4, 0xFFD27A, 0x9C6A3E, 0xC9A8FF}),
             // 12月1日：14階の同期体の集合（同期の青・残響の白・歌の金・警報の赤・欠落の灰）
-            Map.entry("chorus", new int[]{0x9AD8FF, 0xF2F6FA, 0xFFD27A, 0xFF5A4A, 0xB8C2CE}));
+            Map.entry("chorus", new int[]{0x9AD8FF, 0xF2F6FA, 0xFFD27A, 0xFF5A4A, 0xB8C2CE}),
+            // 12月1日（15階）：断絶の執行者（白い外套・切れ目の黒）
+            Map.entry("executor", new int[]{0xF4F6FA, 0x8EEADF, 0xC8D0DC, 0xFF5A4A, 0x3A3A44}));
     private static final int[] DEFAULT_PALETTE = {0xE0C89A, 0xB8A27A, 0x9C8A6A, 0x8A7A5E};
 
     /** 減った分の、遅れて縮む明るい帯（バーごと）。 */

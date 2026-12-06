@@ -1,0 +1,52 @@
+{
+  "_comment": "初めて15階に入ったとき（本人だけ）。光る回路の大空洞に浮かぶ巨大な環状装置（Phase 0-A 9章の15階）。結び門の手引き。台詞は【補完】",
+  "title": "召喚装置の中枢",
+  "trigger": {
+    "type": "amemaru:floor_enter",
+    "floor": 15
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.ambient",
+      "volume": 0.8,
+      "pitch": 0.5
+    },
+    {
+      "type": "amemaru:title",
+      "title": "第3章　灼熱の深層",
+      "subtitle": "15階　召喚装置の中枢",
+      "ticks": 110
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "足もとの岩に、青緑の回路が光っている。大空洞の底は見えない。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "遠く北の空に、巨大な環が浮かんでいる。ゆっくりと、何かを数えるように回っている。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "道の先々に、白い糸の帳が垂れている。……くぐれば、仲間とのつながりが断ち切られる。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "断ち切られても、ふたりで近づいてしゃがめば、結び直せる。門の結びの台のそばで、結び直そう。",
+      "ticks": 130,
+      "wait": false
+    }
+  ]
+}

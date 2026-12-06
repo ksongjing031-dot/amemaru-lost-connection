@@ -1,0 +1,37 @@
+{
+  "_comment": "降り口（本人だけ。一人一度）。休み処と戻りの円【補完】",
+  "title": "降り口",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 15,
+    "zone": "landing"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/nexus_landing_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "降り口の岩棚に、青い魂のたき火が燃えている。ここなら、ひと息つける。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "岩棚の下は、果てのない暗がり。ところどころで、回路の光が脈を打っている。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/nexus_landing_seen"
+      ]
+    }
+  ]
+}
