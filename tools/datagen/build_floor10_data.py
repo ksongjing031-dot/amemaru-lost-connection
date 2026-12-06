@@ -10,7 +10,8 @@ Phase 0-A 9章の10階（確定）：永遠のオーロラの下、氷の玉座�
 メンバー同士で「記憶の灯」に一緒に立つ（混成チーム）。古代記録「NULLの通信記録」（records/f10_null_signal.json。NULLの名前が初めて
 出る）。物語は10日目：凍った記憶が解け、街の人々の記憶が戻る（物語フラグ ch2/queen_down。サーバー全体）。ロストの侵食：階層そのものが
 ロストの塊。22章：9階の女王の書簡3通を女王を倒す前に玉座へ届けた人に、ユニーク「イゼルナの雫」。ボスのレア（20章）の女王シリーズ
-（職業ごと）は、次のPRで作る【提案】。数値・台詞・素材・名のある魔物は【補完】。
+（職業ごと）は tools/datagen/build_gear_queen.py（11月30日）。10階のアクセサリーと名のある魔物のレアのお守りは
+tools/datagen/build_floor_accessories.py（11月30日）。数値・台詞・素材・名のある魔物は【補完】。
 """
 import json
 import os
@@ -88,6 +89,7 @@ ENEMIES["forgotten_attendant_head"] = enemy(
     ]),
     OrderedDict([("forget_seconds", 8.0), ("scale", 1.3)]),
     "forgotten_attendant", [{"item": "amemaru:crown_shard", "chance": 40.0}, {"item": "amemaru:attendant_cord", "chance": 60.0},
+                            {"item": "amemaru:everlit_wick", "chance": 5.0},
                             {"item": "amemaru:crystal_fruit_violet", "chance": 6.0}], model="amemaru:forgotten_attendant")
 ENEMIES["forgotten_queen_attendant"] = enemy(
     "女王の侍従（10階のボス、忘却の女王が呼ぶ。見た目は忘却の侍従。enemy/boss/ForgottenQueen.java の attendants）。図鑑には出さず、"
@@ -130,6 +132,7 @@ ENEMIES["memory_eater_glutton"] = enemy(
     ]),
     OrderedDict([("burst_radius", 9.0), ("swell", 0.3), ("eat_power", 0.12), ("eat_max", 6.0), ("scale", 1.6)]),
     "memory_eater", [{"item": "amemaru:crown_shard", "chance": 40.0}, {"item": "amemaru:memory_shard", "chance": 60.0},
+                     {"item": "amemaru:glutton_stone", "chance": 5.0},
                      {"item": "amemaru:crystal_fruit_crimson", "chance": 6.0}], model="amemaru:memory_eater", lost=True)
 ENEMIES["memory_eater_carrier"] = enemy(
     "冠のかけらを抱えた記憶喰い（11月30日。10階の追跡のできごと【提案】）。記憶喰いの見た目を借りる。だれも襲わない（attack 0・"
@@ -232,9 +235,9 @@ def chest_table():
     }
 
 
-# 9階のアクセサリー（10階のアクセサリーは次のPRで作る【提案】。それまでは9階の品が選ぶ宝箱・奥の宝箱に入る）
-F9_ACCESSORIES = ["amemaru:guard_ice_battle_ring", "amemaru:guard_ice_wisdom_ring", "amemaru:portrait_necklace", "amemaru:horseshoe_bracelet",
-                  "amemaru:name_charm"]
+# 10階のアクセサリー（11月30日。tools/datagen/build_floor_accessories.py。それまでは9階の品が選ぶ宝箱・奥の宝箱に入っていた）
+F10_ACCESSORIES = ["amemaru:aurora_ice_battle_ring", "amemaru:aurora_ice_wisdom_ring", "amemaru:memory_vial_necklace",
+                   "amemaru:frost_bloom_bracelet", "amemaru:white_doll_charm"]
 
 
 def deep_table():
@@ -245,7 +248,7 @@ def deep_table():
              "entries": [e("amemaru:aurora_ice", 18, 2, 4), e("amemaru:attendant_cord", 14, 2, 4), e("amemaru:bud_petal", 14, 2, 4),
                          e("amemaru:memory_shard", 12, 1, 3), e("amemaru:polishing_powder", 8, 1, 3), e("amemaru:echo_fragment", 6)]},
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "amemaru:crown_shard"}]},
-            {"rolls": 1, "entries": [e(a, 3 if "ring" in a else 2, roll=True) for a in F9_ACCESSORIES],
+            {"rolls": 1, "entries": [e(a, 3 if "ring" in a else 2, roll=True) for a in F10_ACCESSORIES],
              "conditions": [{"condition": "minecraft:random_chance", "chance": 0.5}]},
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "amemaru:clear_echo"}],
              "conditions": [{"condition": "minecraft:random_chance", "chance": 0.35}]},
@@ -274,7 +277,7 @@ def choice_tools():
             {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 5},
              "entries": [e("amemaru:aurora_ice", 20, 3, 5), e("amemaru:attendant_cord", 16, 3, 5), e("amemaru:bud_petal", 14, 2, 4),
                          e("amemaru:memory_shard", 12, 2, 3), e("amemaru:echo_fragment", 8)]},
-            {"rolls": 1, "entries": [e(a, 3 if "ring" in a else 2, roll=True) for a in F9_ACCESSORIES],
+            {"rolls": 1, "entries": [e(a, 3 if "ring" in a else 2, roll=True) for a in F10_ACCESSORIES],
              "conditions": [{"condition": "minecraft:random_chance", "chance": 0.4}]},
         ],
     }

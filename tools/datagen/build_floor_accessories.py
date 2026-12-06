@@ -265,6 +265,34 @@ ACCESSORIES = [
     ("binder_bookmark", "綴じ糸の栞", "charm", None, 9, "rare", False, None, 0, 0,
      [{"type": "lost_resist", "percent": 25}],
      "綴じ手が頁を綴じていた、銀の糸の栞。挟んだ頁は決して抜け落ちない――忘れたくない名前も。9階の名のある魔物が落とす。"),
+    # 10階「忘却の玉座」（11月30日）：オーロラの霜氷と記憶のひと揃い。名前と中身は【補完】。素材は tools/datagen/build_floor10_data.py
+    # （オーロラの霜氷・侍従の銀紐・氷華の花びら・記憶の欠片・冠のかけら）。第2章の品なので、防具職人の「台座布」を1つ使う。
+    # レアのお守りは、侍従長（凍てつく抱擁。そばの温もりの灯で溶かす）と大食らい（強化を食べる）が落とす
+    ("aurora_ice_battle_ring", "オーロラ氷の闘環", "ring", ["attack"], 10, "uncommon", False,
+     ing(("aurora_ice", 3), ("attendant_cord", 2), ("crown_shard", 1), ("pedestal_cloth", 1)), 4, 30, [],
+     "玉座の間の床から削ったオーロラの霜氷を、霜銀の芯に巻いた指輪。拳を握ると、氷の中の光の帯が、拳の向きへ流れる。"),
+    ("aurora_ice_wisdom_ring", "オーロラ氷の智環", "ring", ["magic"], 10, "uncommon", False,
+     ing(("aurora_ice", 3), ("memory_shard", 2), ("crown_shard", 1), ("pedestal_cloth", 1)), 4, 30, [],
+     "オーロラの霜氷の輪に、記憶の欠片を一粒はめた指輪。魔力を通すと、欠片の中の知らない誰かが、ひと言だけささやく。"),
+    ("memory_vial_necklace", "記憶の小瓶の首飾り", "necklace", None, 10, "uncommon", True,
+     ing(("memory_shard", 3), ("attendant_cord", 1), ("aurora_ice", 1), ("pedestal_cloth", 1)), 4, 30, [],
+     "侍従の銀紐に、氷の小瓶を下げた首飾り。瓶の中には記憶の欠片がひとつ。振ると、白い光が雪のように舞う。"
+     "忘れたくない日を、ひとつだけしまっておける。"),
+    ("frost_bloom_bracelet", "氷華の腕輪", "bracelet", None, 10, "uncommon", True,
+     ing(("bud_petal", 3), ("frost_silver", 2), ("pedestal_cloth", 1)), 4, 30, [],
+     "霜銀の細い輪に、弾ける前に摘みとった氷華を一輪とめた腕輪。花びらは手首の脈に合わせて、小さく開いたり閉じたりする。"),
+    ("white_doll_charm", "白布の人形", "charm", None, 10, "uncommon", True,
+     ing(("attendant_cord", 2), ("memory_shard", 1), ("echo_fragment", 1), ("pedestal_cloth", 1)), 4, 30, [],
+     "白い布の端切れを縫い合わせ、侍従の銀紐で腰に下げる、顔のない小さな人形。顔を描きこむのは持ち主の仕事――"
+     "思い出せた日に、ひと筆ずつ描いていく。"),
+    ("everlit_wick", "消えない燭芯", "charm", None, 10, "rare", False, None, 0, 0,
+     [{"type": "cold_resist", "percent": 30}],
+     "侍従長の三つ束ねの手燭の、まん中に残っていた燭芯。火はないのに、握ると手のひらが温かい。持つ者の体から、"
+     "凍える冷たさを遠ざける。10階の名のある魔物が落とす。"),
+    ("glutton_stone", "大食らいの胃石", "charm", None, 10, "rare", False, None, 0, 0,
+     [{"type": "heal_on_hit", "chance": 15, "percent": 5}],
+     "大食らいの腹の底に沈んでいた、白く丸い石。食べた記憶を、少しずつ力に変えてきた。打つたびに、ほんの少し傷がふさがる。"
+     "10階の名のある魔物が落とす。"),
 ]
 
 # 1階の品（Phase 3 からある）：階の印と、効き目の説明だけ足す

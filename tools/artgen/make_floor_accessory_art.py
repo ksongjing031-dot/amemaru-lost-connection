@@ -18,6 +18,8 @@
   8階 沈黙の湖        ：静氷（灰白の氷）・無音の大魚の白い鱗・霧の糸・凍て鶴の白い羽と黒い風切り・青く光る声石・
                         湖の真珠（11月25日）
   9階 氷結した王城    ：近衛の青い氷・前掛けのレース・金の額・霜銀の名札・青い旗の房・銀の綴じ糸（11月28日）
+  10階 忘却の玉座     ：オーロラの霜氷（淡い緑から紫）・侍従の銀紐・氷の小瓶と中に舞う記憶の白い粒・氷華（青白い花びらと
+                        紫のしべ）・顔のない白布の人形・燭芯・白い胃石（11月30日）
 """
 import os
 import sys
@@ -69,6 +71,11 @@ LOCAL = {
     "lace": ramp("#8A8E98", "#A6AAB2", "#C0C4CA", "#D6D9DE", "#E6E8EC", "#F2F3F5", "#FCFCFD"),
     "gilt": ramp("#5A3E12", "#7C5A1C", "#A07A2A", "#C49C3C", "#DDBB58", "#F0D684", "#FFF0BC"),
     "royal_blue": ramp("#0C1430", "#121E46", "#1A2A5E", "#243878", "#304890", "#425CA8", "#5A76C0"),
+    # 10階（11月30日）
+    "memory": ramp("#5A4E8A", "#7A6CAE", "#9C90CC", "#BEB4E4", "#DCD6F4", "#F0EDFC", "#FFFFFF"),
+    "bloom": ramp("#4A6A9A", "#6A8CBC", "#8EB0DA", "#B4D0EE", "#D4E6F8", "#ECF4FC", "#FFFFFF"),
+    "violet": ramp("#3A2A6A", "#52409A", "#6C58BE", "#8A78D6", "#AC9CE8", "#CEC4F4", "#EEEAFC"),
+    "doll": ramp("#7C808A", "#9AA0A8", "#B6BCC4", "#D0D4DA", "#E4E7EB", "#F2F4F6", "#FFFFFF"),
 }
 
 
@@ -293,6 +300,49 @@ class FloorAccessoryPainter(AccessoryPainter):
         if c.i == 0 and c.j == 0:
             tone += 1.6
         return pick(LOCAL["voice"], tone)
+
+    # ---- 10階（11月30日） ----
+    def paint_vial(self, c):
+        """氷の小瓶：澄んだ氷のガラス（左の列が明るい映り込み、底の列は濃い）。tags body の前と後ろの面には、中に舞う
+        記憶の白い粒と、淡い紫の粒（アンコモンなので光らない）。1ブロックの1/16が絵の1つの点なので、点で描く"""
+        if c.el.tags.get("body") and abs(c.n[2]) > 0.6 and c.W == 2 and c.H == 3:
+            # 前と後ろの面（2×3の点）：左上が映り込みで明るく、右のまん中に記憶の白い粒、左下に淡い紫の粒、右下は濃い
+            face = {(0, 0): ("ice", 5.0), (1, 0): ("ice", 4.0), (0, 1): ("ice", 4.5), (1, 1): ("memory", 6.0),
+                    (0, 2): ("memory", 3.6), (1, 2): ("ice", 2.9)}
+            name, tone = face[(c.i, c.j)]
+            return pick(LOCAL[name], tone)
+        tone = 3.9 + self.bevel(c, up=1.2, down=0.6)
+        if c.i == 0:
+            tone += 1.1
+        if c.j == c.H - 1:
+            tone -= 0.8
+        return pick(LOCAL["ice"], tone)
+
+    def paint_memory(self, c):
+        """記憶の欠片：白に、ほんのり紫。左上に白いつや"""
+        tone = 4.4 + self.bevel(c, up=1.4, down=0.8)
+        if c.i == 0 and c.j == 0:
+            tone += 1.4
+        return pick(LOCAL["memory"], tone)
+
+    def paint_bloom(self, c):
+        """氷華の花びら：青白い氷（先の列ほど白い）。紫は、まん中のしべだけ（女王の冠の記憶の色）"""
+        tone = 4.0 + self.bevel(c, up=1.5, down=0.9)
+        if c.j == 0:
+            tone += 0.8
+        return pick(LOCAL["bloom"], tone)
+
+    def paint_violet(self, c):
+        return pick(LOCAL["violet"], 3.6 + self.bevel(c, up=1.4, down=0.8))
+
+    def paint_doll(self, c):
+        """白布の人形：やわらかな白い布（細かい織り目）。tags sash は首の銀紐の一列。顔は描かない（白いまま）"""
+        if c.el.tags.get("sash") and c.j == 0:
+            return pick(LOCAL["frost_silver"], 4.4 + self.bevel(c, up=1.2, down=0.6))
+        tone = 4.6 + (self.tex(c, 105) - 0.5) * 0.35 + self.bevel(c, up=0.9, down=0.9)
+        if (c.i + c.j) % 2 == 0:
+            tone -= 0.15
+        return pick(LOCAL["doll"], tone)
 
 
 # ---------------------------------------------------------------- 共通の形
@@ -642,6 +692,45 @@ def build_name_charm():
     return g
 
 
+# ---------------------------------------------------------------- 10階（11月30日）
+
+def build_memory_vial_necklace():
+    g = new_accessory("memory_vial_necklace")
+    B = "armorBody"
+    neck_cord(g, "frost_silver", inflate=-0.22)
+    # 霜銀の栓と、氷の小瓶（細い首・ふくらんだ胴。中に記憶の白い粒と、淡い紫の粒）
+    gcube(g, B, "stopper", (-0.5, 21.7, -2.8), (1, 1, 1), "frost_silver", inflate=-0.12, tags={"link": True})
+    gcube(g, B, "neck", (-0.5, 20.8, -2.95), (1, 1, 1), "vial", inflate=-0.24)
+    gcube(g, B, "body", (-1, 17.8, -3.2), (2, 3, 1), "vial", inflate=0.02, tags={"body": True})
+    return g
+
+
+def build_frost_bloom_bracelet():
+    g = new_accessory("frost_bloom_bracelet")
+    A = wrist_band(g, "frost_silver", inflate=0.1)
+    y0 = 14.5
+    # 外に、氷華を一輪：5枚の花びら（まわりへ72度ずつ）と、まん中の紫のしべ
+    cy, cz = y0 + 1.0, -0.5
+    for k in range(5):
+        gcube(g, A, f"petal_{k}", (8.45, cy, cz - 1.0), (1, 2, 2), "bloom", inflate=-0.32, rot=(k * 72, 0, 0),
+              pivot=(8.95, cy, cz))
+    gcube(g, A, "pistil", (8.7, cy - 0.5, cz - 0.5), (1, 1, 1), "violet", inflate=-0.12)
+    return g
+
+
+def build_white_doll_charm():
+    g = new_accessory("white_doll_charm")
+    B = hip_cord(g, "frost_silver", "frost_silver")
+    x = -5.5
+    # 白い布の、顔のない小さな人形：まるい頭・首の銀紐・ふくらんだ胴（下へ広がる）と、短い腕
+    gcube(g, B, "head", (x + 0.75, 8.55, -0.5), (1, 1, 1), "doll", inflate=0.2)
+    gcube(g, B, "body", (x + 0.25, 6.6, -0.55), (2, 2, 1), "doll", inflate=-0.05, tags={"sash": True})
+    gcube(g, B, "hem", (x + 0.25, 6.0, -0.55), (2, 1, 1), "doll", inflate=0.08)
+    gcube(g, B, "arm_l", (x - 0.45, 7.3, -0.5), (1, 1, 1), "doll", inflate=-0.3)
+    gcube(g, B, "arm_r", (x + 1.95, 7.3, -0.5), (1, 1, 1), "doll", inflate=-0.3)
+    return g
+
+
 BUILDERS = [build_glowcap_necklace, build_rootknot_bracelet, build_wisp_charm,
             build_clearwater_necklace, build_cogwheel_bracelet, build_whisker_charm,
             build_chime_necklace, build_mural_bracelet, build_mane_charm,
@@ -649,7 +738,8 @@ BUILDERS = [build_glowcap_necklace, build_rootknot_bracelet, build_wisp_charm,
             build_ice_crystal_necklace, build_frozen_fur_bracelet, build_snowlight_charm,
             build_ice_antler_necklace, build_icicle_bracelet, build_passphrase_charm,
             build_fish_scale_necklace, build_frost_crane_bracelet, build_bell_charm,
-            build_portrait_necklace, build_horseshoe_bracelet, build_name_charm]
+            build_portrait_necklace, build_horseshoe_bracelet, build_name_charm,
+            build_memory_vial_necklace, build_frost_bloom_bracelet, build_white_doll_charm]
 
 
 # ---------------------------------------------------------------- 持ち物の絵（16×16。enhance_icons.py で 32×32 にする）
@@ -2046,6 +2136,109 @@ ICONS["binder_bookmark"] = ([
     "................",
 ], {"s": "#CFD8E4", "S": "#8C9AAE", "P": "#E6EDF4", "k": "#58A2C6"})
 
+# 10階（11月30日）：オーロラ氷の輪（闘環は霜銀の刻み、智環は記憶の欠片）・記憶の小瓶の首飾り・氷華の腕輪・白布の人形・
+# 消えない燭芯・大食らいの胃石
+ring("aurora_ice_battle_ring", RING_KNUCKLE, {"B": "#B6EEDF", "b": "#7A66C4", "d": "#3E2E7A", "S": "#B0BCCC", "k": "#F8FBFE"})
+ring("aurora_ice_wisdom_ring", RING_GEM, {"B": "#B6EEDF", "b": "#7A66C4", "d": "#3E2E7A", "S": "#B0BCCC", "G": "#F0EDFC",
+                                          "g": "#9C90CC"})
+
+ICONS["memory_vial_necklace"] = ([
+    "................",
+    "....sSsSsSsS....",
+    "...S........s...",
+    "..s..........S..",
+    "..S..........s..",
+    "...s........S...",
+    "....sS....Ss....",
+    "......sPPs......",
+    ".......NN.......",
+    "......vVVv......",
+    ".....vVWVVv.....",
+    ".....VVVVmV.....",
+    ".....vmVVWv.....",
+    ".....vVWVVv.....",
+    "......vvvv......",
+    "................",
+], {"s": "#8C9AAE", "S": "#CFD8E4", "P": "#B0BCCC", "N": "#9CC8E8", "v": "#5A8EBA", "V": "#BEDDF4", "W": "#FFFFFF",
+    "m": "#BEB4E4"})
+
+ICONS["frost_bloom_bracelet"] = ([
+    "................",
+    "....bBBBBBBb....",
+    "...B........B...",
+    "..b..........b..",
+    "..B..........B..",
+    "..b..........b..",
+    "...B........B...",
+    "....bBBPPBBb....",
+    ".......PP.......",
+    "....P..PP..P....",
+    "....PP.pp.PP....",
+    ".....PpMMpP.....",
+    "......pMMp......",
+    ".....PP..PP.....",
+    ".....p....p.....",
+    "................",
+], {"b": "#6A788C", "B": "#B0BCCC", "P": "#D4E6F8", "p": "#8EB0DA", "M": "#8A78D6"})
+
+ICONS["white_doll_charm"] = ([
+    "................",
+    ".......ss.......",
+    "......s..s......",
+    ".......ss.......",
+    "......oooo......",
+    ".....oWWWwo.....",
+    ".....oWWWwo.....",
+    ".....oWWwwo.....",
+    "......oSSo......",
+    "..ooooWWWwoooo..",
+    "..oWWWWWWWWWwo..",
+    "..ooooWWWwoooo..",
+    ".....oWWWWwo....",
+    "....oWWWWWWwo...",
+    "....ooooooooo...",
+    "................",
+], {"s": "#8C9AAE", "S": "#B0BCCC", "o": "#7C808A", "W": "#F2F4F6", "w": "#D0D4DA"})
+
+ICONS["everlit_wick"] = ([
+    "................",
+    "................",
+    "......hHHh......",
+    ".....h.kk.h.....",
+    "......hkkh......",
+    ".....oCCCCo.....",
+    ".....oCWCco.....",
+    ".....oCWCco.....",
+    ".....oCCCco.....",
+    ".....oCCCco.....",
+    "...ooSSSSSSoo...",
+    "..oSSHSSSSSSSo..",
+    "...ooSSSSSSoo...",
+    ".....oo..oo.....",
+    "................",
+    "................",
+], {"h": "#F2D9A8", "H": "#FFF1D2", "k": "#3A3430", "o": "#4A5668", "C": "#ECE7D2", "c": "#C4BDA0", "W": "#FFFFFF",
+    "S": "#B0BCCC", "s": "#8C9AAE"})
+
+ICONS["glutton_stone"] = ([
+    "................",
+    "................",
+    "................",
+    "......oooo......",
+    "....ooWWWWoo....",
+    "...oWWHHWWWwo...",
+    "...oWHWWWWWwo...",
+    "..oWWWWssWWWwo..",
+    "..oWWWsWWsWWwo..",
+    "..oWWWWWsmWwwo..",
+    "...oWWWWWWwwo...",
+    "...owWWWWwwwo...",
+    "....oowwwwoo....",
+    "......oooo......",
+    "................",
+    "................",
+], {"o": "#6A707A", "W": "#E4E7EB", "w": "#B6BCC4", "H": "#FFFFFF", "s": "#9C90CC", "m": "#7A6CAE"})
+
 ICON_NAMES = list(ICONS.keys())
 
 
@@ -2087,6 +2280,9 @@ NOTES = {
     "portrait_necklace": ("肖像の首飾り（9階）", "前掛けのレースの紐に、青い結びと\n金の楕円の額（中は白い空白）"),
     "horseshoe_bracelet": ("氷の蹄鉄の腕輪（9階）", "霜銀の輪の外に\n近衛の青い氷の蹄鉄"),
     "name_charm": ("名札のお守り（9階）", "近衛の青い紐に\n名前を刻む小さな銀の札"),
+    "memory_vial_necklace": ("記憶の小瓶の首飾り（10階）", "侍従の銀紐と霜銀の栓に、氷の小瓶\n（中に記憶の白い粒と、淡い紫の粒）"),
+    "frost_bloom_bracelet": ("氷華の腕輪（10階）", "霜銀の細い輪の外に、氷華を一輪\n（青白い5枚の花びらと紫のしべ）"),
+    "white_doll_charm": ("白布の人形（10階）", "侍従の銀紐に、白い布の顔のない人形\n（首に銀紐の一列。顔は持ち主が描く）"),
     "glowcap_necklace": ("光茸の首飾り（2階）", "葉影の尾の黒緑の紐に、光茸のかさを3つ\n（まん中が大きい。淡い青緑に白い斑）"),
     "rootknot_bracelet": ("根結びの腕輪（2階）", "樹皮の4つの部品を、根のこぶで留めた輪\n外に、錆びた古代の管のかけらと苔鉄の輪"),
     "wisp_charm": ("迷い灯のお守り（2階）", "苔鉄の小さな灯籠（笠・4本の柱・台）の中に\n琥珀色の芯。下に葉影の尾の房"),
@@ -2146,7 +2342,7 @@ def sheets(repo, out, accs):
     ptex = AA.paint(plate)[0]
     chest = AA.PIECE_BONES["chest"] + AA.PIECE_BONES["legs"]
     floors = [("2階", accs[0:3]), ("3階", accs[3:6]), ("4階", accs[6:9]), ("5階", accs[9:12]), ("6階", accs[12:15]),
-              ("7階", accs[15:18]), ("8階", accs[18:21]), ("9階", accs[21:24])]
+              ("7階", accs[15:18]), ("8階", accs[18:21]), ("9階", accs[21:24]), ("10階", accs[24:27])]
     for label, group in floors:
         rows = []
         for g, frames in group:
@@ -2163,7 +2359,7 @@ def sheets(repo, out, accs):
             {"label": "腕輪とお守り（前から）", "pairs": [(man, mtex)] + off, "center": (0, 11.5, -1), "yaw": 165, "pitch": 10,
              "scale": 15},
         ]
-        num = label[0]
+        num = label[:-1]   # 「10階」も（1文字目だけだと、10階が1階の名前になる）
         path = os.path.join(repo, "docs", "gear", "accessories_f%s_sheet.png" % num)
         make_set_sheet(path, "階ごとのアクセサリー（%s）" % label,
                        "アンコモン：光らない・動かない｜指輪とレアのお守りは持ち物の絵だけ（下の絵の一覧）", rows, details=details)
