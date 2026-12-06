@@ -1,0 +1,43 @@
+{
+  "_comment": "ユニーク武器の固有スキル（11月28日【補完】。tools/datagen/build_unique_skills.py）",
+  "item": "amemaru:never_forget_bell",
+  "name": "忘れじの灯",
+  "description": "鈴を鳴らすと、まわりの仲間（自分も）の胸に記憶の灯がともる。仲間を癒し、悪い状態とロスト状態をすべてほどき、障壁で包む。灯はしばらく残り、少しずつ癒しつづける。",
+  "color": "#E2B8F2",
+  "cost": {
+    "mp": 48
+  },
+  "cooldown": 50,
+  "delivery": {
+    "type": "around",
+    "radius": 10,
+    "affects": "allies",
+    "include_self": true
+  },
+  "effects": [
+    {
+      "type": "heal",
+      "stat": "magic",
+      "coefficient": 1.6
+    },
+    {
+      "type": "cleanse",
+      "count": 0
+    },
+    {
+      "type": "barrier",
+      "stat": "magic",
+      "coefficient": 1.0,
+      "duration": 8
+    },
+    {
+      "type": "regen",
+      "stat": "magic",
+      "coefficient": 0.15,
+      "duration": 8
+    }
+  ],
+  "animation": "healer_lantern",
+  "sound": "amemaru:skill.healer.purifying_chime",
+  "fx": "unique_never_forget"
+}

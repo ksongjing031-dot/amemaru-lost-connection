@@ -65,7 +65,8 @@ public final class UniqueSkillGameTests {
     public static void everyUniqueWeaponHasASkill(GameTestHelper helper) {
         check(helper, UniqueSkills.loader().errors().isEmpty(), "固有スキルの読み込みに問題があります：" + UniqueSkills.loader().errors());
         List<UniqueSkillDef> all = UniqueSkills.all();
-        check(helper, all.size() == 9, "固有スキルが9つではありません（11月29日：9階の霜冠の王弓を足した）：" + all.size());
+        check(helper, all.size() == 10, "固有スキルが10ではありません（11月29日：9階の銀冠の王弓、11月30日：10階の忘れじの鈴杖を足した）："
+                + all.size());
         int weapons = 0;
         for (Map.Entry<ResourceLocation, EquipmentDef> entry : EquipmentDefs.server().equipment().entrySet()) {
             EquipmentDef def = entry.getValue();

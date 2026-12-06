@@ -403,6 +403,10 @@
     {
       "id": "aurora_ice_gauntlets",
       "kind": "fist"
+    },
+    {
+      "id": "never_forget_bell",
+      "kind": "bell_staff"
     }
   ],
   "shields": [
@@ -1421,6 +1425,14 @@
       "id": "izelna_drop",
       "slot": "necklace",
       "model": "geckolib"
+    },
+    {
+      "id": "memory_lamp_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "lullaby_charm",
+      "slot": "charm"
     }
   ],
   "materials": [
@@ -1765,6 +1777,10 @@
     {
       "id": "crown_shard",
       "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_throne",
+      "rarity": "epic"
     }
   ],
   "fruits": [
