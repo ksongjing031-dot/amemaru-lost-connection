@@ -532,6 +532,11 @@
       "id": "porcelain_gauntlets",
       "kind": "fist",
       "model": "geckolib"
+    },
+    {
+      "id": "index_ring_tome",
+      "kind": "staff",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -1859,6 +1864,14 @@
     {
       "id": "cage_number_tag",
       "slot": "charm"
+    },
+    {
+      "id": "catalog_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "preservation_charm",
+      "slot": "charm"
     }
   ],
   "materials": [
@@ -2306,6 +2319,38 @@
     },
     {
       "id": "archive_core_shard",
+      "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_archive",
+      "rarity": "epic"
+    },
+    {
+      "id": "subject_tag",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "bulkhead_plate",
+      "rarity": "common"
+    },
+    {
+      "id": "sync_thread",
+      "rarity": "common"
+    },
+    {
+      "id": "alarm_lens",
+      "rarity": "common"
+    },
+    {
+      "id": "lacuna_dust",
+      "rarity": "common"
+    },
+    {
+      "id": "sync_coil",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "chorus_core_shard",
       "rarity": "rare"
     }
   ],

@@ -426,7 +426,7 @@ public final class CiScreenshots {
      * 遠くへ移ると、まわりの形を作り直すのに時間がかかる（上からと斜めは長めに待つ）。
      */
     private static final String[][] CITY_SHOTS = joinShots(cityShots1(), cityShots2(), cityShots3(), cityShots4(), cityShots5(),
-            cityShots6(), cityShots7(), cityShots8(), cityShots9(), cityShots10(), cityShotsEnd());
+            cityShots6(), cityShots7(), cityShots8(), cityShots9(), cityShots10(), cityShots11(), cityShotsEnd());
 
     /** 写真の台本を、いくつかに分けて作る（11月30日：ひとつの配列では、メソッドの大きさの上限（64KB）を超えたので）。 */
     private static String[][] joinShots(String[][]... parts) {
@@ -2032,6 +2032,12 @@ public final class CiScreenshots {
             {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:twin_forge_fists"},
             {"p6_front", null, "10"},
             {"snap", null, "20", "p8g_unique_twin_forge_fists"},
+            // 12月1日：13階の祈願の★5「索環の大魔導書」（ウィザード。GeckoLib：上に浮かぶ管理機の目・めぐる光の札の索引の環・
+            // 舞い上がる光の頁）
+            {"cmd", null, "3", "amemaru admin job set @p amemaru:wizard"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:index_ring_tome"},
+            {"p6_front", null, "10"},
+            {"snap", null, "20", "p8g_unique_index_ring_tome"},
             // 11月28日「ユニーク武器には特殊スキルを」：固有スキル（Y）。60ブロック上の空に床を作り、訓練人形を前に置いて、
             // 8本（11月29日から9本）それぞれの技を後ろから撮る（武器の色の星の陣・技の演出・右下のスキル枠のとなりの固有スキルの枠）
             {"view", null, "3", "third"},
@@ -2113,6 +2119,14 @@ public final class CiScreenshots {
             {"p8u_use", null, "6"},
             {"snap", null, "2", "p8u_twin_forge"},
             {"snap", null, "11", "p8u_twin_forge_burst"},
+            // 12月1日：索環の大魔導書の「全頁照合」（狙った地に索引の陣が灯り、千の頁の光の札が四度ふりそそぐ）。魔導書は Lv58 から
+            {"cmd", null, "5", "amemaru admin level set @p 58"},
+            {"cmd", null, "3", "amemaru admin job set @p amemaru:wizard"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:index_ring_tome"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"p8u_use", null, "6"},
+            {"snap", null, "4", "p8u_index_rain"},
+            {"snap", null, "14", "p8u_index_rain_burst"},
             {"cmd", null, "5", "amemaru admin level set @p 40"},
             // 一人称：右下の固有スキルの枠（クールダウンの影と秒・Yのキー）と、手に持った大剣の説明文（固有スキルの段）
             {"cmd", null, "3", "amemaru admin job set @p amemaru:knight"},
@@ -2160,6 +2174,11 @@ public final class CiScreenshots {
             {"cmd", null, "5", "amemaru admin gacha tokens @p forge 10"},
             {"cmd", null, "20", "amemaru admin gacha open @p forge"},
             {"snap", null, "30", "p8g_banner_forge"},
+            // 12月1日：13階の祈願（左の祈願の札が13になっても枠に収まる・★5の索環の大魔導書・★4の目録の指輪と保全の札）
+            {"screen", null, "10", "hold"},
+            {"cmd", null, "5", "amemaru admin gacha tokens @p archive 10"},
+            {"cmd", null, "20", "amemaru admin gacha open @p archive"},
+            {"snap", null, "30", "p8g_banner_archive"},
             {"screen", null, "10", "hold"},
             {"cmd", null, "40", "amemaru admin city tp plaza @p"},
             // 第七の門鍵（お守りの枠）：左の腰に下がる翠の立方体と、まわりを回る細い環。広場の台に腰が隠れないよう、
@@ -4459,6 +4478,225 @@ public final class CiScreenshots {
             {"await_idle", null, "0"},
             {"cmd", null, "5", "effect clear @p"},
             {"cmd", null, "5", "amemaru admin floor archive 13 reset"},
+        };
+    }
+
+    private static String[][] cityShots11() {
+        return new String[][]{
+            // ---- 12月1日：14階「封印された実験区画」。はじまりの場面・入口の詰め所・除染室・主通路（警報ドローンの探照灯）・
+            // ロストの発生地点と「乱れ」（パーティの欄の並びが乱れる）・中央の広間・第一隔壁（閉じている）・封印盤を構える（HUDの
+            // 4つの封印の欄）・構えが切れて警報・4つそろうと隔壁が開く・動力棟・被験者棟・訓練棟（二重唱）・観測棟・隔離房・欠落の
+            // 溜まり（母塊）・14階の敵と名のある魔物・制御室の記録の端末・同期実験場と同期体の集合（手の群れ・斉唱の線・嘆きの輪・
+            // 分裂と歌・全員同期の儀と封印盤・止まる・大技）・踏破
+            {"view", null, "5", "first"},
+            {"cmd", null, "10", "gamemode creative @p"},
+            {"p5_build_floor", null, "20", "14"},
+            {"await_floor", null, "0"},
+            {"cmd", null, "10", "gamemode adventure @p"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "10", "amemaru admin floor seals 14 reset"},
+            {"cmd", null, "10", "amemaru admin floor tp 14 enter @p"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "100", "phase8_f14_title"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "20", "amemaru admin floor tp 14 entrance @p"},
+            {"snap", null, "60", "phase8_f14_entrance"},
+            // 除染室（シャワーの列・白い床・警告の帯）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f14:408.5,41,737.5} 180 6"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:isolator,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:unison,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:alarm_drone,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:lacuna_mass,distance=..48]"},
+            {"snap", null, "30", "phase8_f14_decon"},
+            // 主通路（半ば閉じた非常隔壁と赤い警報灯。隔壁の上の警報ドローン）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f14:408.5,41,677.5} 180 4"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:isolator,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:unison,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:alarm_drone,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:lacuna_mass,distance=..48]"},
+            {"snap", null, "30", "phase8_f14_corridor"},
+            // ロストの発生地点（白い噴き出し口）と「乱れ」（パーティの欄の並びが入れかわり、白いノイズが走る）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f14:403.5,41,646.5} 180 35"},
+            {"party_preview", null, "10"},
+            {"cmd", null, "5", "effect give @p amemaru:lost_disorder 30 0"},
+            {"snap", null, "40", "phase8_f14_lost_disorder"},
+            {"cmd", null, "5", "effect clear @p amemaru:lost_disorder"},
+            {"party_clear", null, "5"},
+            // 中央の広間（止まった制御台。まわりを封印の環の廊下が囲む）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f14:408.5,41,521.5} 180 8"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:isolator,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:unison,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:alarm_drone,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:lacuna_mass,distance=..48]"},
+            {"snap", null, "30", "phase8_f14_hub"},
+            // 第一隔壁（閉じている。上の4つの錠は黒い）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f14:408.5,41,318.5} 180 -8"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:isolator,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:unison,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:alarm_drone,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:lacuna_mass,distance=..48]"},
+            {"snap", null, "30", "phase8_f14_gate_closed"},
+            // 動力棟の封印盤を構える（盤が橙に光り、右上に4つの封印の欄と構えの残りの秒）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f14:295.5,41,574.5} 37 28"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:isolator,distance=..32]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:unison,distance=..32]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:alarm_drone,distance=..32]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:lacuna_mass,distance=..32]"},
+            {"p8_lab", null, "20", "arm:power"},
+            {"snap", null, "20", "phase8_f14_seal_armed"},
+            // 構えのまま時間が切れると、警報（構えが戻り、しばらく構えられない。隔離兵器が駆けつける）
+            {"p8_lab", null, "10", "expire:power"},
+            {"snap", null, "30", "phase8_f14_seal_alarm"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:isolator,distance=..24]"},
+            {"cmd", null, "5", "amemaru admin floor seals 14 reset"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            // 3つ構えた（欄の3つが橙。残りの秒が減っていく）
+            {"p8_lab", null, "10", "arm:power"},
+            {"cmd", null, "5", "amemaru admin floor seals 14 arm ward"},
+            {"cmd", null, "5", "amemaru admin floor seals 14 arm training"},
+            {"snap", null, "20", "phase8_f14_seal_hud"},
+            // 4つがそろうと、第一隔壁が開く（錠が緑に光る）
+            {"cmd", null, "5", "amemaru admin floor seals 14 arm observe"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f14:408.5,41,318.5} 180 -8"},
+            {"snap", null, "30", "phase8_f14_gate_open"},
+            // 動力棟（青い動力炉と、防衛のできごとの炉の台）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f14:178.5,41,736.5} 180 8"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:isolator,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:unison,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:alarm_drone,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:lacuna_mass,distance=..48]"},
+            {"snap", null, "30", "phase8_f14_power"},
+            // 被験者棟（ベッドの列と、同じ日付の名札）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f14:638.5,41,612.5} 0 8"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:isolator,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:unison,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:alarm_drone,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:lacuna_mass,distance=..48]"},
+            {"snap", null, "30", "phase8_f14_ward"},
+            // 訓練棟（同期の訓練の床。奥に同期体の二重唱）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f14:140.5,41,300.5} 130 6"},
+            {"snap", null, "30", "phase8_f14_training"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:isolator,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:unison,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:alarm_drone,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:lacuna_mass,distance=..64]"},
+            // 観測棟（レンズの台と星図の壁。見張りの警報ドローン）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f14:650.5,41,372.5} 180 6"},
+            {"snap", null, "30", "phase8_f14_observe"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:isolator,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:unison,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:alarm_drone,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:lacuna_mass,distance=..64]"},
+            // 隔離房（房の列）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f14:150.5,41,196.5} 180 6"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:isolator,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:unison,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:alarm_drone,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:lacuna_mass,distance=..48]"},
+            {"snap", null, "30", "phase8_f14_cells"},
+            // 欠落の溜まり（白く欠けた床と、欠落の母塊）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f14:628.5,41,196.5} 180 8"},
+            {"snap", null, "30", "phase8_f14_pool"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:isolator,distance=..80]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:unison,distance=..80]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:alarm_drone,distance=..80]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:lacuna_mass,distance=..80]"},
+            // 14階の敵（中央の広間に並べ、南から見る）と、名のある魔物（同期体の二重唱・欠落の母塊）
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:isolator {f14:400.5,41,490.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:unison {f14:406.5,41,490.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:alarm_drone {f14:412.5,43,490.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:lacuna_mass {f14:418.5,41,490.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f14:409.5,41,504.5} 180 6"},
+            {"snap", null, "30", "phase8_f14_enemies"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:isolator,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:unison,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:alarm_drone,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:lacuna_mass,distance=..60]"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:unison {f14:402.5,41,488.5} {NoAI:1b,Rotation:[20f,0f],Amemaru:{variant:\"amemaru:synced_duet\"}}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:lacuna_mass {f14:415.5,41,488.5} {NoAI:1b,Rotation:[-20f,0f],Amemaru:{variant:\"amemaru:lacuna_mother\"}}"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f14:408.5,41,508.5} 180 4"},
+            {"snap", null, "30", "phase8_f14_named"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:isolator,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:unison,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:alarm_drone,distance=..60]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:lacuna_mass,distance=..60]"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            // 制御室（記録の端末「同期実験・最終日の記録」）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f14:408.5,41,232.5} 180 22"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:isolator,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:unison,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:alarm_drone,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:lacuna_mass,distance=..48]"},
+            {"snap", null, "30", "phase8_f14_control"},
+            // 同期実験場：同期体の集合コーラス（溶けあった顔・のびる手・椅子の輪の光。ボスは1.5倍の大きさ）
+            {"cmd", null, "5", "amemaru admin floor seals 14 solve"},
+            {"cmd", null, "5", "amemaru admin floor guardians 14 done @p"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f14:408.5,41,236.5} 180 4"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f14:408.5,31,128.5} 180 6"},
+            {"await_intro", null, "0", "phase8_f14_boss_intro"},
+            {"p8_bossfx", null, "0", "f14"},
+            {"cmd", null, "5", "amemaru admin boss party manual"},
+            {"cmd", null, "2", "effect give @p minecraft:slow_falling 300 0 true"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f14:408.5,42,124.5} 180 14"},
+            {"snap", null, "20", "phase8_f14_boss"},
+            // 手の群れ（前の扇）
+            {"cmd", null, "2", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f14:408.5,31,80.5} 180 0"},
+            {"cmd", null, "0", "amemaru admin boss skill 14 hands"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:chorus,limit=1] run tp @p ~8 ~8 ~16 facing entity @e[type=amemaru:chorus,limit=1] feet"},
+            {"await_mark", null, "5", "phase8_f14_boss_hands"},
+            {"cmd", null, "40", "amemaru admin debug vitals @a 100 100"},
+            // 斉唱の線（人の方へ、まっすぐな線の印）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f14:408.5,31,106.5} 180 20"},
+            {"cmd", null, "0", "amemaru admin boss skill 14 lines"},
+            {"await_ground", null, "0", "phase8_f14_boss_lines"},
+            {"cmd", null, "60", "amemaru admin debug vitals @a 100 100"},
+            // 嘆きの輪（まわりの円。押し返す）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f14:408.5,31,84.5} 180 0"},
+            {"cmd", null, "0", "amemaru admin boss skill 14 wail"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:chorus,limit=1] run tp @p ~10 ~10 ~12 facing entity @e[type=amemaru:chorus,limit=1] feet"},
+            {"await_mark", null, "5", "phase8_f14_boss_wail"},
+            {"cmd", null, "40", "amemaru admin debug vitals @a 100 100"},
+            // 第2段階：分裂（輪の上に分かれた体。HPはひとつ）。南の高い所から
+            {"cmd", null, "5", "amemaru admin boss hp 14 69"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f14:408.5,52,134.5} 180 34"},
+            {"snap", null, "20", "phase8_f14_boss_split"},
+            // 分かれた体が歌う（均等に削らないと回復する。光の輪）
+            {"cmd", null, "5", "amemaru admin boss skill 14 sing"},
+            {"snap", null, "10", "phase8_f14_boss_sing"},
+            {"cmd", null, "5", "amemaru admin boss skill 14 merge"},
+            {"cmd", null, "40", "amemaru admin debug vitals @a 100 100"},
+            // 第3段階：全員同期の儀（椅子の輪の光と、実験場の4つの封印盤）
+            {"cmd", null, "5", "amemaru admin boss hp 14 39"},
+            {"cmd", null, "20", "amemaru admin boss skill 14 rite"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f14:408.5,44,134.5} 180 20"},
+            {"snap", null, "20", "phase8_f14_boss_rite"},
+            // 南の封印盤（4つがそろうと、儀が破れて止まる）
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f14:408.5,31,127.5} 180 35"},
+            {"snap", null, "20", "phase8_f14_boss_console"},
+            {"cmd", null, "5", "amemaru admin boss skill 14 consoles"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:chorus,limit=1] run tp @p ^ ^5 ^13 facing entity @e[type=amemaru:chorus,limit=1] feet"},
+            {"snap", null, "30", "phase8_f14_boss_stopped"},
+            {"cmd", null, "200", "amemaru admin debug vitals @a 100 100"},
+            // 大技（金の円へ）：同期体の集合を実験場のまん中へ戻し、真上から
+            {"cmd", null, "2", "execute in amemaru:tower run tp @e[type=amemaru:chorus] {f14:408.5,31,88.5}"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f14:408.5,31,100.5} 180 12"},
+            {"cmd", null, "0", "amemaru admin boss skill 14 nova_safe"},
+            {"cmd", null, "1", "execute in amemaru:tower run tp @p {f14:408.5,57,92.5} 180 90"},
+            {"await_ground", null, "30", "phase8_f14_boss_nova"},
+            {"cmd", null, "120", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f14:408.5,31,128.5} 180 6"},
+            {"cmd", null, "2", "effect clear @p minecraft:slow_falling"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "5", "amemaru admin boss party auto"},
+            {"cmd", null, "5", "kill @e[type=amemaru:chorus_part]"},
+            {"cmd", null, "5", "kill @e[type=amemaru:chorus]"},
+            {"snap_keep", null, "100", "phase8_f14_boss_defeated"},
+            {"snap_keep", null, "120", "phase8_f14_boss_title"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "5", "effect clear @p"},
+            {"cmd", null, "5", "amemaru admin floor seals 14 reset"},
         };
     }
 

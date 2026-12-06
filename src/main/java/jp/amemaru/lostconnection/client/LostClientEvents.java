@@ -41,10 +41,16 @@ public final class LostClientEvents {
         return minecraft.player != null && minecraft.player.hasEffect(ModEffects.LOST_SEVER.get());
     }
 
+    /** 12月1日（14階）：自分が「乱れ」の状態か（パーティの欄の並びが入れ替わり、ノイズが走る）。 */
+    public static boolean disordered() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft.player != null && minecraft.player.hasEffect(ModEffects.LOST_DISORDER.get());
+    }
+
     /** なにかのロスト状態か。 */
     public static boolean anyLost() {
         Minecraft minecraft = Minecraft.getInstance();
-        return fade() || severed() || minecraft.player != null && (minecraft.player.hasEffect(ModEffects.LOST_SILENCE.get())
+        return fade() || severed() || disordered() || minecraft.player != null && (minecraft.player.hasEffect(ModEffects.LOST_SILENCE.get())
                 || minecraft.player.hasEffect(ModEffects.LOST_OBLIVION.get()));
     }
 

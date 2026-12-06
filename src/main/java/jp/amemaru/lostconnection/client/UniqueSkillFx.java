@@ -24,7 +24,7 @@ import javax.annotation.Nullable;
  * <ul>
  *   <li>固有スキル：使った瞬間、武器が目を覚ます合図（足もとに武器の色の星の陣・手もとの光・星の輪）のあと、武器ごとの演出
  *       （大地の角・千年樹の根と花・水門の水柱・聖歌の波・翠の誓環・雪灯の拳・鏡の写し身・湖の波紋・近衛の氷槍（11月29日）・
- *       記憶の灯（11月30日）・炉心の火走り・結びの双打（12月1日））。</li>
+ *       記憶の灯（11月30日）・炉心の火走り・結びの双打・全頁照合（12月1日））。</li>
  *   <li>特殊効果（{@link GearFxS2C}）：追加ダメージの衝撃の輪・二重の当たりの写しの刃・吸収の光の流れ・処刑の環・
  *       認証の盾と足もとの環。</li>
  * </ul>
@@ -51,6 +51,8 @@ public final class UniqueSkillFx {
     private static final int SOOT = 0x5A524A;
     /** ふいごの炉の青白い火（12月1日：双炉の拳甲。もう片方の金床の炉の火は、武器の色の赤）。 */
     private static final int BELLOWS_BLUE = 0x9ADFFF;
+    /** 光の札の白（12月1日：索環の大魔導書。札の色は武器の色の青と、この白）。 */
+    private static final int PAGE_WHITE = 0xE6F4FF;
 
     private UniqueSkillFx() {
     }
@@ -217,6 +219,17 @@ public final class UniqueSkillFx {
                         .tag(id, TAG_MARKER);
                 FxWorld.add(new FxWorld.Flare(Anchor.at(to.add(0.0, 3.0, 0.0)), 1.8F, 0xF4F8FF, delay, FxTextures.GLOW, 0.0F, delay));
                 Fx.line(level, ModParticles.GLOW.get(), from, to.add(0.0, 3.0, 0.0), 10, color, 0.14F, 14, 0.02);
+            }
+            case "unique_index_rain" -> {
+                // 索環の大魔導書（12月1日）：本の上で管理機の目が開き、千の頁が光の札になって舞い上がる。狙った地に索引の陣が灯る
+                // （着くと、札が四度ふりそそぐ）
+                int delay = Math.max(4, ticks);
+                FxWorld.add(new FxWorld.Sigil(Anchor.at(to), Math.max(1.0F, radius), FxTextures.SIGIL_ARCANE, color, delay + 18, 0.03F, 4,
+                        0.7F)).tag(id, TAG_MARKER);
+                Vec3 book = from.add(0.0, 0.4, 0.0);
+                FxWorld.add(new FxWorld.Flare(Anchor.at(book.add(0.0, 1.2, 0.0)), 2.0F, color, 10, FxTextures.STAR, 0.4F, 2));
+                Fx.fountain(level, ModParticles.GLOW.get(), book, 24, PAGE_WHITE, 0.16F, 26, 0.35, 0.9);
+                Fx.line(level, ModParticles.GLOW.get(), book.add(0.0, 2.0, 0.0), to.add(0.0, 6.0, 0.0), 14, color, 0.14F, 18, 0.04);
             }
             case "unique_silver_crown" -> {
                 // 銀冠の王弓（11月29日）：弓の前に霜の紋章が光り、氷槍が一直線に走る。少し遅れて（2つ目の当たりと同じ 0.6 秒）、
@@ -425,6 +438,33 @@ public final class UniqueSkillFx {
                 FxWorld.add(new FxWorld.Dome(Anchor.at(at), radius * 0.6F, color, 14, true, 0.3F, 4));
                 Fx.fountain(level, ModParticles.BUBBLE.get(), at, 30, color, 0.2F, 24, 0.6, 1.0);
                 FxWorld.shake(at, 8, 1.0F);
+            }
+            case "unique_index_rain" -> {
+                // 千の頁の光の札が、四度ふりそそぐ（ダメージの4つの当たりと同じ 0.2 秒ずつ）。札が落ちた所に小さな光の輪と光の粒。
+                // 最後に、陣のまわりに大きな光の輪
+                long seed = random.nextLong();
+                for (int wave = 0; wave < 4; wave++) {
+                    int waveIndex = wave;
+                    FxWorld.later(waveIndex * 4, () -> {
+                        RandomSource rand = RandomSource.create(seed + waveIndex);
+                        for (int k = 0; k < 7; k++) {
+                            double angle = rand.nextDouble() * Math.PI * 2.0;
+                            double dist = Math.sqrt(rand.nextDouble()) * radius;
+                            Vec3 spot = at.add(Math.cos(angle) * dist, 0.1, Math.sin(angle) * dist);
+                            Vec3 top = spot.add((rand.nextDouble() - 0.5) * 1.5, 6.0 + rand.nextDouble() * 2.0, (rand.nextDouble() - 0.5) * 1.5);
+                            int tint = k % 3 == 0 ? PAGE_WHITE : color;
+                            FxWorld.add(new FxWorld.Meteor(top, spot, 5, 0.35F, tint, () -> {
+                                FxWorld.add(new FxWorld.Shockwave(spot, 0.1F, 0.9F, 8, tint, 0.5F, 0.85F));
+                                Fx.burst(level, ModParticles.GLOW.get(), spot.add(0.0, 0.2, 0.0), 4, tint, 0.12F, 10, 0.2);
+                            }));
+                        }
+                    });
+                }
+                FxWorld.later(14, () -> {
+                    FxWorld.add(new FxWorld.Shockwave(at, 0.3F, radius * 1.15F, 16, color, 0.9F, 0.85F));
+                    FxWorld.add(new FxWorld.Flare(Anchor.at(at.add(0.0, 0.6, 0.0)), 4.0F, PAGE_WHITE, 10, FxTextures.GLOW, 0.0F, 2));
+                    FxWorld.shake(at, 6, 0.7F);
+                });
             }
             default -> {
                 FxWorld.add(new FxWorld.Shockwave(at, 0.3F, radius, 12, color, 0.8F, 0.8F));

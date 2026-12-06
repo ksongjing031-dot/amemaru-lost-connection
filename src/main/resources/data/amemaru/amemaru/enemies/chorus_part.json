@@ -1,0 +1,36 @@
+{
+  "_comment": "コーラスの分かれた体（14階のボスの第2段階。図鑑には出さない。enemy/boss/ChorusPart.java）。HPはボスとひとつ（受けたダメージはボスのHPから引く）。その場から動かず、嘆きの輪（wail。まわりの円）と手の群れ（hands。前の扇）。落とし物はない。数値は【補完】",
+  "name": "コーラスの分かれた体",
+  "model": "amemaru:chorus",
+  "floor": 14,
+  "level": 63,
+  "description": "同期体の集合から分かれた体。動かずに、輪の上で歌いつづけている。傷は、ひとつの体に返っていく。",
+  "stats": {
+    "hp": 9999999,
+    "attack": 336,
+    "defense": 34,
+    "move_speed": 0.0,
+    "follow_range": 40,
+    "aggro_range": 40
+  },
+  "exp": 0,
+  "skills": {
+    "wail": {
+      "power": 1.0,
+      "windup": 1.4,
+      "cooldown": 11.0,
+      "range": 7.0
+    },
+    "hands": {
+      "power": 1.0,
+      "windup": 1.0,
+      "cooldown": 4.2,
+      "range": 5.5,
+      "angle": 110
+    }
+  },
+  "behavior": {
+    "scale": 1.0
+  },
+  "bestiary": false
+}

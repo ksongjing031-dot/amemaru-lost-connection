@@ -1,0 +1,37 @@
+{
+  "_comment": "隔離区画（本人だけ。一人一度）。独房の並びと隔離兵器・隠し部屋【補完】",
+  "title": "隔離区画",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 14,
+    "zone": "cells"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/lab_cells_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "鉄格子の独房が、二列に並んでいる。寝台がひとつずつ。誰も、いない。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "西の壁が、白く崩れかけている。……その奥に、すき間が見える。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/lab_cells_seen"
+      ]
+    }
+  ]
+}

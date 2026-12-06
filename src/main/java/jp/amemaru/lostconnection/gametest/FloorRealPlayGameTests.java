@@ -146,22 +146,34 @@ public final class FloorRealPlayGameTests {
     }
 
     // 11月30日：11階「灼熱の坑道」（選鉱場の分かれ道の台を右クリックで切り替え、荷車を砕石機へ届けると奥の門が開く。第一坑道の練習の線路）
-    @GameTest(template = EMPTY, batch = "floor_real_11", timeoutTicks = 6000)
+    @GameTest(template = EMPTY, batch = "floor_real_11", timeoutTicks = REAL_TICKS_LARGE)
     public static void floor11RealPlay(GameTestHelper helper) {
         run(helper, 11);
     }
 
     // 12月1日：12階「溶岩の工房」（双つの炉：ふいごと金床を拍に合わせて打ち、西と東の鍵で結びの炉の間の大扉が開く。練習の炉の物置）
-    @GameTest(template = EMPTY, batch = "floor_real_12", timeoutTicks = 6000)
+    @GameTest(template = EMPTY, batch = "floor_real_12", timeoutTicks = REAL_TICKS_LARGE)
     public static void floor12RealPlay(GameTestHelper helper) {
         run(helper, 12);
     }
 
     // 12月1日：13階「崩壊した研究都市」（記録の再構成：欠片を拾い、再構成台で3つの記録を再構成すると、記録庫の大扉が開く）
-    @GameTest(template = EMPTY, batch = "floor_real_13", timeoutTicks = 6000)
+    @GameTest(template = EMPTY, batch = "floor_real_13", timeoutTicks = REAL_TICKS_LARGE)
     public static void floor13RealPlay(GameTestHelper helper) {
         run(helper, 13);
     }
+
+    // 12月1日：14階「封印された実験区画」（4つの封印：封印の環の四つの角の封印盤をほぼ同時に構えると、第一隔壁が開く）
+    @GameTest(template = EMPTY, batch = "floor_real_14", timeoutTicks = REAL_TICKS_LARGE)
+    public static void floor14RealPlay(GameTestHelper helper) {
+        run(helper, 14);
+    }
+
+    /**
+     * 11階から先の広い階を通しで遊ぶテストの時間（tick）。12月1日：14階が 6000 tick で時間切れ（防衛のできごとを始めたところで
+     * 「Waiting」）になったので、11階から先は倍にした（時間内に終われば、長くはかからない）。
+     */
+    static final int REAL_TICKS_LARGE = 12000;
 
     /** 1つの階を建てて、すべての仕掛けを触る。 */
     private static void run(GameTestHelper helper, int floor) {
@@ -226,6 +238,8 @@ public final class FloorRealPlayGameTests {
                         jp.amemaru.lostconnection.tower.forge.ForgeService.reconcile(tower, def);
                     } else if (floor == 13) {
                         jp.amemaru.lostconnection.tower.archive.ArchiveService.reconcile(tower, def);
+                    } else if (floor == 14) {
+                        jp.amemaru.lostconnection.tower.lab.BulkheadService.reconcile(tower, def);
                     }
                     List<String> problems = structure(tower, def);
                     check(helper, problems.isEmpty(), floor + "階の仕掛けのブロックがおかしい（" + problems.size() + "）："
@@ -269,6 +283,7 @@ public final class FloorRealPlayGameTests {
             case 11 -> mine(helper, seq, tower, def, player);
             case 12 -> forge(helper, seq, tower, def, player);
             case 13 -> archive(helper, seq, tower, def, player);
+            case 14 -> lab(helper, seq, tower, def, player);
             default -> {
             }
         }
@@ -343,7 +358,9 @@ public final class FloorRealPlayGameTests {
                     : relicBlock instanceof jp.amemaru.lostconnection.tower.castle.CastleBlocks.Letter
                     ? jp.amemaru.lostconnection.tower.castle.CastleBlocks.Letter.class
                     : relicBlock instanceof jp.amemaru.lostconnection.tower.throne.ThroneBlocks.NullRelay
-                    ? jp.amemaru.lostconnection.tower.throne.ThroneBlocks.NullRelay.class : TempleBlocks.KnightRelic.class;
+                    ? jp.amemaru.lostconnection.tower.throne.ThroneBlocks.NullRelay.class
+                    : relicBlock instanceof jp.amemaru.lostconnection.tower.lab.LabBlocks.RecordConsole
+                    ? jp.amemaru.lostconnection.tower.lab.LabBlocks.RecordConsole.class : TempleBlocks.KnightRelic.class;
             thing(out, tower, def, relic.pos(), type, -1, relic.id(), "遺品 " + relic.id());
         }
         // 6階：熱の炉（右クリックで結晶をもらう）・記憶の氷像（どの記憶か）・オルドの結晶の台（乗れる）
@@ -546,6 +563,26 @@ public final class FloorRealPlayGameTests {
                 if (tower.getBlockState(def.world(gate.door().min())).isAir()) {
                     out.add(gate.name() + "が、はじめから開いている " + local(gate.door().min()));
                 }
+            }
+        }
+        // 14階：封印盤（番号は並びの順・組は封印盤のID）。はじめは静か（mode 0）で、第一隔壁は閉じている。同期実験場の4つの封印盤
+        // （組 rite・番号は東西南北の順）
+        if (fx.bulkhead() != null) {
+            for (int i = 0; i < fx.bulkhead().consoles().size(); i++) {
+                FloorFeatures.BulkheadConsole console = fx.bulkhead().consoles().get(i);
+                thing(out, tower, def, console.pos(), jp.amemaru.lostconnection.tower.lab.LabBlocks.Console.class, i, console.id(), console.name());
+                BlockState state = tower.getBlockState(def.world(console.pos()));
+                if (state.hasProperty(jp.amemaru.lostconnection.tower.lab.LabBlocks.MODE)
+                        && state.getValue(jp.amemaru.lostconnection.tower.lab.LabBlocks.MODE) != jp.amemaru.lostconnection.tower.lab.LabBlocks.IDLE) {
+                    out.add(console.name() + "が、はじめから静かでない " + local(console.pos()));
+                }
+            }
+            if (tower.getBlockState(def.world(fx.bulkhead().gate().min())).isAir()) {
+                out.add(fx.bulkhead().name() + "が、はじめから開いている " + local(fx.bulkhead().gate().min()));
+            }
+            List<BlockPos> rite = fx.bossMarks("consoles");
+            for (int i = 0; i < rite.size(); i++) {
+                thing(out, tower, def, rite.get(i), jp.amemaru.lostconnection.tower.lab.LabBlocks.Console.class, i, "rite", "実験場の封印盤#" + i);
             }
         }
         // 8階：歌の碑と鐘（組・番号）。開く所は閉じていて、浮かぶ所はまだない。湖心の鳴り石（組 arena）
@@ -1375,6 +1412,65 @@ public final class FloorRealPlayGameTests {
         });
     }
 
+    /**
+     * 12月1日（14階）：4つの封印。封印盤を右クリックすると構えになる。ひとつ構えただけでは開かず、構えのまま時間が切れると警報が鳴って
+     * 構えが戻り、しばらく構えられない。4つを（構えが切れる前に）すべて構えると、第一隔壁が開き、封印の条件（bulkhead）がそろう。
+     */
+    private static void lab(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def, FakePlayer player) {
+        int n = def.number();
+        MinecraftServer server = tower.getServer();
+        FloorFeatures.Bulkhead bulkhead = def.features().bulkhead();
+        seq.thenExecute(() -> {
+            check(helper, bulkhead != null && bulkhead.consoles().size() == 4 && bulkhead.locks().size() == 4 && !bulkhead.vents().isEmpty(),
+                    n + "階の封印盤・錠・ロストの発生地点の数が違います");
+            check(helper, !jp.amemaru.lostconnection.tower.lab.BulkheadService.allOpen(server, def), n + "階：何もしていないのに、第一隔壁が開いています");
+            // ひとつ構える → 時間が切れる → 警報（構えは戻り、しばらく構えられない）
+            FloorFeatures.BulkheadConsole first = bulkhead.consoles().get(0);
+            BlockPos at = def.world(first.pos());
+            tower.getChunk(at.getX() >> 4, at.getZ() >> 4);
+            use(helper, tower, player, at, first.name());
+            check(helper, jp.amemaru.lostconnection.tower.lab.BulkheadService.armed(server, n, first.id()), first.name() + "：右クリックしても構えになりません");
+            check(helper, tower.getBlockState(at).getValue(jp.amemaru.lostconnection.tower.lab.LabBlocks.MODE) == jp.amemaru.lostconnection.tower.lab.LabBlocks.ARMED,
+                    first.name() + "：構えたのに、盤が橙になりません");
+            jp.amemaru.lostconnection.tower.lab.BulkheadService.testExpireIn(n, first.id(), tower.getGameTime(), 1);
+        });
+        seq.thenIdle(3);
+        seq.thenExecute(() -> {
+            check(helper, !jp.amemaru.lostconnection.tower.lab.BulkheadService.armed(server, n, bulkhead.consoles().get(0).id()),
+                    n + "階：構えの時間が切れても、構えが戻りません");
+            check(helper, jp.amemaru.lostconnection.tower.lab.BulkheadService.lockedTicks(server, n) > 0, n + "階：構えが切れても、警報が鳴りません");
+            check(helper, !jp.amemaru.lostconnection.tower.lab.BulkheadService.allOpen(server, def), n + "階：警報が鳴ったのに、第一隔壁が開きました");
+            // 警報の間は構えられない。警報で駆けつけた隔離兵器は片づける（このあとの確かめの邪魔をしないように）
+            FloorFeatures.BulkheadConsole first = bulkhead.consoles().get(0);
+            check(helper, !jp.amemaru.lostconnection.tower.lab.BulkheadService.arm(player, n, first.id()), n + "階：警報の間なのに、構えられました");
+            List<jp.amemaru.lostconnection.enemy.lab.Isolator> guards = tower.getEntitiesOfClass(jp.amemaru.lostconnection.enemy.lab.Isolator.class,
+                    new net.minecraft.world.phys.AABB(def.world(first.pos())).inflate(8.0));
+            check(helper, !guards.isEmpty() || !tower.isLoaded(def.world(first.pos())), n + "階：警報が鳴っても、隔離兵器が駆けつけません");
+            for (jp.amemaru.lostconnection.enemy.lab.Isolator guard : guards) {
+                guard.discard();
+            }
+            // 警報の間を消して、4つを順に構える（3つ目までは開かない）
+            jp.amemaru.lostconnection.tower.lab.BulkheadService.clearArmed(server, def);
+            for (int i = 0; i < bulkhead.consoles().size(); i++) {
+                FloorFeatures.BulkheadConsole console = bulkhead.consoles().get(i);
+                BlockPos pos = def.world(console.pos());
+                tower.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
+                use(helper, tower, player, pos, console.name());
+                if (i < bulkhead.consoles().size() - 1) {
+                    check(helper, !jp.amemaru.lostconnection.tower.lab.BulkheadService.allOpen(server, def),
+                            n + "階：" + (i + 1) + "つ構えただけで、第一隔壁が開きました");
+                }
+            }
+            BlockPos gate = def.world(bulkhead.gate().min());
+            tower.getChunk(gate.getX() >> 4, gate.getZ() >> 4);
+            check(helper, jp.amemaru.lostconnection.tower.lab.BulkheadService.allOpen(server, def) && tower.getBlockState(gate).isAir(),
+                    n + "階：4つの封印盤を構えても、" + bulkhead.name() + "が開きません");
+            BlockPos lock = def.world(bulkhead.locks().get(0));
+            check(helper, tower.getBlockState(lock).is(net.minecraft.world.level.block.Blocks.VERDANT_FROGLIGHT),
+                    n + "階：封印が解けても、錠が緑に光りません");
+        });
+    }
+
     private static void throne(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def, FakePlayer player,
                                PlayerData data) {
         int n = def.number();
@@ -2110,6 +2206,7 @@ public final class FloorRealPlayGameTests {
                 jp.amemaru.lostconnection.tower.forge.ForgeService.onDayChanged(server);
             }
             case 13 -> jp.amemaru.lostconnection.tower.archive.ArchiveService.onDayChanged(server);
+            case 14 -> jp.amemaru.lostconnection.tower.lab.BulkheadService.onDayChanged(server);
             default -> {
             }
         }

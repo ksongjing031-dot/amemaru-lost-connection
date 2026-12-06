@@ -42,10 +42,16 @@ public final class OldWardGameTests {
      * 根元の節（表・右）は低く、高い枝の節は近くで打てない高さにある。根元の節を2つとも折ると、高い枝の節が根もとへ落ちて
      * 近くで打てる高さになる。落ちた節も砕くと、3つとも壊れて古樹が怯む。
      */
-    @GameTest(template = EMPTY, timeoutTicks = 120)
+    @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void oldWardHighAndRootKnots(GameTestHelper helper) {
         OldWard boss = spawn(helper);
-        helper.startSequence().thenIdle(3).thenExecute(() -> {
+        // 12月1日：節の生える所の区画を読みこんだままにする（テストの置き場所しだいで、節が読みこまれていない区画に生え、
+        // 「3つ生えません：2」と落ちることがあった）。決まった tick ではなく、魔物の動く区画になるまで待ってから生やす
+        net.minecraft.world.phys.Vec3 lo = boss.position().add(-8.0, 0.0, -8.0);
+        net.minecraft.world.phys.Vec3 hi = boss.position().add(8.0, 0.0, 8.0);
+        List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(helper.getLevel(), lo, hi);
+        helper.startSequence().thenIdle(8).thenWaitUntil(() -> check(helper, ChunkHold.ready(helper.getLevel(), lo, hi),
+                "節の生える所の区画が、読みこまれません")).thenExecute(() -> {
             boss.onFightStarted(helper.getLevel(), List.of());
         }).thenIdle(2).thenExecute(() -> {
             double y = boss.getY();
@@ -67,6 +73,7 @@ public final class OldWardGameTests {
         }).thenIdle(2).thenExecute(() -> {
             check(helper, boss.stunned(), "3つとも壊したのに、古樹が怯みません");
             boss.discard();
+            ChunkHold.release(helper.getLevel(), held);
         }).thenSucceed();
     }
 

@@ -1,0 +1,64 @@
+{
+  "_comment": "欠落の母塊（14階の名のある魔物。北東の欠落の溜まりの強敵の道の奥の守り手。改善計画 B-8 の第3章「強敵の道の奥に隠しボス」）。小さな塊を産む（birth。count 体。そばの塊が birth_cap 体まで）。白い脈動（pulse。まわりの円。当たるとロスト状態「乱れ」）。倒すと、溜まりの塊が散る（階の定義の route.scatter）。数値は【補完】",
+  "name": "欠落の母塊",
+  "model": "amemaru:lacuna_mass",
+  "floor": 14,
+  "level": 60,
+  "description": "ロストの発生地点のまん中に居座る、大きな白い空白。脈打つたびに、小さな塊が生まれ落ちる。近くにいるだけで、仲間の顔が思い出せなくなる。",
+  "stats": {
+    "hp": 42000,
+    "attack": 360,
+    "defense": 36,
+    "move_speed": 0.18,
+    "follow_range": 30,
+    "aggro_range": 18
+  },
+  "exp": 880,
+  "skills": {
+    "touch": {
+      "power": 0.7,
+      "windup": 0.0,
+      "cooldown": 1.0,
+      "range": 2.2
+    },
+    "birth": {
+      "power": 0.0,
+      "windup": 0.8,
+      "cooldown": 16.0,
+      "range": 12.0,
+      "count": 2
+    },
+    "pulse": {
+      "power": 1.3,
+      "windup": 1.6,
+      "cooldown": 12.0,
+      "range": 7.0
+    }
+  },
+  "behavior": {
+    "contact": 1.8,
+    "disorder_seconds": 10.0,
+    "sever_chance": 0.4,
+    "sever_seconds": 5.0,
+    "birth_cap": 6,
+    "scale": 2.2
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/lacuna_mass",
+    "rare": [
+      {
+        "item": "amemaru:chorus_core_shard",
+        "chance": 40.0
+      },
+      {
+        "item": "amemaru:lacuna_dust",
+        "chance": 60.0
+      },
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 6.0
+      }
+    ]
+  },
+  "lost": true
+}

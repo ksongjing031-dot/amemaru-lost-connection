@@ -1,0 +1,37 @@
+{
+  "_comment": "同期訓練棟（本人だけ。一人一度）。同じ形の訓練室が3つ・同期体の群れ【補完】",
+  "title": "同期訓練棟",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 14,
+    "zone": "training"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/lab_training_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "同じ形の訓練室が、三つ並んでいる。白い円のまわりで、白い人影が、三人ずつ同じ動きをくり返している。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "奥の部屋から、二つの声が重なる歌が聞こえる。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/lab_training_seen"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "_comment": "「異界観測所」への通路（本人だけ。一人一度。0-A 4章の前触れ「14日目『異界観測所』へ続く通路が封鎖されているのが見える」）。名前と封鎖だけ。何を観測していたのかは言わない【補完】",
+  "title": "異界観測所への通路",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 14,
+    "zone": "observatory"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/lab_observatory_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "通路の先が、厚いガラスと鉄格子でふさがれている。札には「異界観測所」とだけ。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガラスの向こうは暗く、遠くに、光の球のようなものがいくつも浮かんでいる。……今は、先へ進めない。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/lab_observatory_seen"
+      ]
+    }
+  ]
+}

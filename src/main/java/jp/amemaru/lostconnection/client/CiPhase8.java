@@ -62,7 +62,7 @@ final class CiPhase8 {
         String kind = shot[0];
         if (!List.of("p8_bell", "p8_listen", "p8_knot", "p8_hold", "p8_valve", "p8_bench", "p8_bench_open", "p8_charm", "p8_necklace",
                 "p8_bracelet", "p8_clasp", "p8_forge", "p8_lock", "p8_bossfx", "p8_tooltip", "p8_say", "p8_settings", "p8_tips", "p8_eat", "p8_tabs",
-                "p8_song", "p8_route", "p8_archive")
+                "p8_song", "p8_route", "p8_archive", "p8_lab")
                 .contains(kind)) {
             return false;
         }
@@ -199,6 +199,18 @@ final class CiPhase8 {
                     jp.amemaru.lostconnection.tower.archive.ArchiveService.useTerminal(player, 13);
                 } else if (parts.length >= 3) {
                     jp.amemaru.lostconnection.tower.archive.ArchiveService.collect(player, 13, parts[1], Integer.parseInt(parts[2]));
+                }
+            });
+            // 12月1日（14階）：封印盤を構える（「arm:封印盤」）・構えの時間を切らして警報を鳴らす（「expire:封印盤」）
+            case "p8_lab" -> CiPhase3.onServer(minecraft, player -> {
+                String[] parts = shot[3].split(":");
+                if (parts.length < 2) {
+                    return;
+                }
+                if ("arm".equals(parts[0])) {
+                    jp.amemaru.lostconnection.tower.lab.BulkheadService.arm(player, 14, parts[1]);
+                } else if ("expire".equals(parts[0])) {
+                    jp.amemaru.lostconnection.tower.lab.BulkheadService.testExpireIn(14, parts[1], player.serverLevel().getGameTime(), 1);
                 }
             });
             // Phase 8 その2：3階の水門のハンドルの前（2マス）に立って、回す（「組:0か1」）

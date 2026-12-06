@@ -1,0 +1,29 @@
+{
+  "_comment": "14日目（14階）：制御室の記録の端末で「同期実験・最終日の記録」を読み、エルネストに見せる（記録を読むと始まる。エルネストの会話 ernesto/severance_truth で報告）【補完】",
+  "name": "最終日の記録",
+  "kind": "story",
+  "giver": "amemaru:ernesto",
+  "report": "amemaru:ernesto",
+  "board": false,
+  "description": "14階の封印された実験区画で、4つの封印を解いて第一隔壁を開け、制御室の記録の端末で「同期実験・最終日の記録」を読もう。読んだ記録は、街のギルドの資料室にいるエルネストに見せよう。",
+  "requires": {},
+  "objectives": [
+    {
+      "type": "record",
+      "count": 1,
+      "floor": 14,
+      "label": "14階の古代記録を読む"
+    }
+  ],
+  "rewards": {
+    "knots": 1100,
+    "exp": 1700,
+    "affinity": {
+      "amemaru:ernesto": 30
+    },
+    "flags": [
+      "amemaru:story/lab_record_reported"
+    ]
+  },
+  "order": 161
+}
