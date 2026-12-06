@@ -5666,5 +5666,15 @@
   "item.amemaru.dewbloom_monk_gi": "露花の道着",
   "item.amemaru.dewbloom_monk_hakama": "露花の袴",
   "item.amemaru.dewbloom_monk_sandals": "露花の草鞋",
-  "item.amemaru.keeper_shears": "庭守りの剪定鋏"
+  "item.amemaru.keeper_shears": "庭守りの剪定鋏",
+  "item.amemaru.wish_tag_garden": "庭園の祈願札",
+  "item.amemaru.wish_tag_garden.desc": "庭守りの人形の記憶が、押し花のふちの札になったもの。17階のボス（庭守りの人形ハナモリ）を2回目から倒すと手に入る。塔の入口の祈願所で「庭園の祈願」を1回引ける。",
+  "item.amemaru.rebloom_daggers": "返り花の双刃",
+  "item.amemaru.pressed_flower_ring": "押し花の指輪",
+  "item.amemaru.pressed_flower_ring.desc": "記憶の庭園で、だれかと手を貸し合ったときに咲いた小さな花を、押し花にして、透かしの金の輪にはめた指輪。仲間と助け合うたびに、花びらがかすかに色づく。（17階の祈願の品）",
+  "item.amemaru.pressed_flower_ring.effect": "ほかのプレイヤーと助け合う（回復・蘇生・支え・連携技・結び直し）と、8秒のあいだ、与えるダメージ +6%",
+  "item.amemaru.forget_me_not_charm": "忘れな草のお守り",
+  "item.amemaru.forget_me_not_charm.desc": "空色の小さな忘れな草を、ひと房、結んだお守り。白い花の野の風にも、色が抜けない。花言葉は「わたしを忘れないで」。（17階の祈願の品）",
+  "item.amemaru.forget_me_not_charm.effect": "ロスト耐性 +25%（ロスト状態の時間が短くなる）",
+  "effect.amemaru.help_bloom": "ほかのプレイヤーと助け合う（回復・蘇生・支え・連携技・結び直し）と、%s秒のあいだ、与えるダメージ +%s%%"
 }

@@ -91,6 +91,12 @@ import java.util.Locale;
  *   <li>{@code fall_guard}：落ちたときのダメージ −{@code percent}%（いくつあっても 100% まで）。16階の祈願の★4「綿雲のお守り」
  *       【補完】。16階のボスのレア「双翼の外套」の「ゆっくり落ちる」の半分の働き（ゆっくりにはならない）。6階の寒さ・12階の熱の
  *       ように、16階の落ちる高さに抗う。12月6日。働きは {@code combat.CombatService#onPlayerDamaged}・{@link GearEffects#fallGuard}）</li>
+ *   <li>{@code help_bloom}：ほかのプレイヤーと助け合う（回復・蘇生・支え〈強化・守り・清め・魔力〉・連携技・結び直し・縛めをほどく。
+ *       助けても、助けられても）と、{@code threshold} 秒のあいだ、与えるダメージ +{@code percent}%（近接もスキルも。同じ効果は
+ *       足し合わせる）。12月7日：17階の祈願の★5「返り花の双刃」と★4「押し花の指輪」。0-A 17階の「助け合いで咲く記憶の花」を、
+ *       持ち主の刃に写した。助け合いの知らせは {@code tower.garden.GardenService#onHelp}（どの階でも。17階の水盤にふたり以上で
+ *       並んでしゃがむのも）、働きは
+ *       {@link GearEffects#outgoingMultiplier}・{@link GearEffects#onHelped}</li>
  *   <li>{@code bond_keep}：15階のボス「断絶の執行者」の全断絶のあとに結び直してできた絆（臨時の強化）が続く時間 +{@code percent}%
  *       （いくつあっても 100% まで。15階の名のある魔物のレアのお守り「白鋏の糸留め」【補完】。12月1日。働きは
  *       {@code enemy.boss.Executor#onRetied}・{@link GearEffects#bondKeep}）</li>
@@ -151,7 +157,9 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         // 12月6日：まわり threshold ブロックに味方がいるとき、受けるダメージ −%（16階の祈願の★4「比翼の指輪」）
         PAIR_GUARD("pair_guard"),
         // 12月6日：落ちたときのダメージ −%（16階の祈願の★4「綿雲のお守り」）
-        FALL_GUARD("fall_guard");
+        FALL_GUARD("fall_guard"),
+        // 12月7日：仲間と助け合うと、threshold 秒のあいだ、与えるダメージ +%（17階の祈願の★5「返り花の双刃」と★4「押し花の指輪」）
+        HELP_BLOOM("help_bloom");
 
         private final String id;
 
@@ -173,7 +181,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
                     + "damage_reduction・regen・move_speed・heal_ward・ally_power・party_ward・cold_resist・double_hit・lost_resist・"
                     + "warning_ear・oath_guard・kindred_power・armor_pierce・heat_resist・link_finisher・forge_rhythm・record_sight・key_carry・"
                     + "twin_resonance・shared_aim・seal_hold・lost_bane・quick_retie・retie_edge・lone_guard・bond_keep・slow_fall・pact_window・"
-                    + "quick_revive・heal_haste・pair_guard・fall_guard のどれかに"
+                    + "quick_revive・heal_haste・pair_guard・fall_guard・help_bloom のどれかに"
                     + "してください）");
         }
     }
@@ -229,6 +237,9 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         if (type == Type.SHARED_AIM && (threshold <= 0 || threshold > 5)) {
             throw new DefinitionException(where + "：shared_aim には「threshold」（味方が同じ敵を攻撃した秒。5秒まで）が要ります");
         }
+        if (type == Type.HELP_BLOOM && (threshold <= 0 || threshold > 30)) {
+            throw new DefinitionException(where + "：help_bloom には「threshold」（助け合ってから効く秒。30秒まで）が要ります");
+        }
         if (type == Type.RETIE_EDGE && (threshold <= 0 || threshold > 30)) {
             throw new DefinitionException(where + "：retie_edge には「threshold」（結び直してから効く秒。30秒まで）が要ります");
         }
@@ -249,7 +260,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         }
         if (type == Type.EXECUTE || type == Type.ALLY_POWER || type == Type.PARTY_WARD || type == Type.OATH_GUARD
                 || type == Type.KINDRED_POWER || type == Type.RECORD_SIGHT || type == Type.TWIN_RESONANCE || type == Type.SHARED_AIM
-                || type == Type.RETIE_EDGE || type == Type.LONE_GUARD || type == Type.PAIR_GUARD) {
+                || type == Type.RETIE_EDGE || type == Type.LONE_GUARD || type == Type.PAIR_GUARD || type == Type.HELP_BLOOM) {
             return Component.translatable(key, number(threshold), number(percent));
         }
         if (type == Type.QUICK_REVIVE) {

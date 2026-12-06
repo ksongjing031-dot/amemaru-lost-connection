@@ -1,0 +1,13 @@
+{
+  "_comment": "忘れな草のお守り（17階の祈願の★4。ガチャ限のアクセサリー。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "charm",
+  "generation": 4,
+  "floor": 17,
+  "rarity": "legendary",
+  "effects": [
+    {
+      "type": "lost_resist",
+      "percent": 25
+    }
+  ]
+}

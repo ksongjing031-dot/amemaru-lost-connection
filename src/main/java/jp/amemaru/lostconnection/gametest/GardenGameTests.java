@@ -241,6 +241,7 @@ public final class GardenGameTests {
     /**
      * 水盤：ひとりのときは、そばで決まった秒しゃがみ続けると、ひとつ咲く（咲いたあとは、少しの間咲かない）。ふたり以上のときは、
      * ひとりでしゃがんでも咲かない。違う人がふたり並んでしゃがむと咲く。立ち上がると、数えなおし。
+     * 12月7日：ふたり並んで咲かせたときは、ふたりとも装備の「返り花」の助け合いに数える（ひとりの祈りは数えない）。
      */
     @GameTest(template = EMPTY, batch = "garden_basin")
     public static void basinsSoloAndHands(GameTestHelper helper) {
@@ -255,6 +256,8 @@ public final class GardenGameTests {
         GardenService.onDayChanged(server);
         GardenService.clearLive();
         int need = garden.basinSeconds() * 10;
+        jp.amemaru.lostconnection.equipment.GearEffects.testHelped(a, -1);
+        jp.amemaru.lostconnection.equipment.GearEffects.testHelped(b, -1);
         try {
             long now = FloorDefs.towerLevel(server).getGameTime() + 1;
             // ひとり：しゃがみ続けると咲く
@@ -265,6 +268,8 @@ public final class GardenGameTests {
             }
             check(helper, GardenService.testTickBasins(server, def, List.of(a), now) && gateCount(server, def, "west") == 1,
                     "ひとりで水盤のそばに " + garden.basinSeconds() + " 秒しゃがんでも、花が咲きません");
+            check(helper, !jp.amemaru.lostconnection.equipment.GearEffects.helpedWithin(a, 8.0),
+                    "ひとりの水盤の祈りが、返り花の助け合いに数えられました");
             now += 2;
             for (int i = 0; i < need + 2; i++) {
                 check(helper, !GardenService.testTickBasins(server, def, List.of(a), now), "咲いたすぐあとに、水盤でまた花が咲きました");
@@ -286,6 +291,9 @@ public final class GardenGameTests {
                 now += 2;
             }
             check(helper, bloomed && gateCount(server, def, "west") == 2, "ふたり並んで水盤のそばにしゃがんでも、花が咲きません");
+            check(helper, jp.amemaru.lostconnection.equipment.GearEffects.helpedWithin(a, 8.0)
+                            && jp.amemaru.lostconnection.equipment.GearEffects.helpedWithin(b, 8.0),
+                    "ふたり並んで水盤の花を咲かせても、ふたりが返り花の助け合いに数えられません");
             // 立ち上がると、数えなおし
             now += garden.basinCooldownSeconds() * 20L;
             for (int i = 0; i < need - 2; i++) {
@@ -303,6 +311,8 @@ public final class GardenGameTests {
         } finally {
             a.setShiftKeyDown(false);
             b.setShiftKeyDown(false);
+            jp.amemaru.lostconnection.equipment.GearEffects.testHelped(a, -1);
+            jp.amemaru.lostconnection.equipment.GearEffects.testHelped(b, -1);
             GardenService.onDayChanged(server);
             GardenService.clearLive();
         }
@@ -649,6 +659,170 @@ public final class GardenGameTests {
     // ---------------------------------------------------------------- 道具
 
     /** その日に、門のそばで咲いた数（HUD に送るようすから）。 */
+    /**
+     * 12月7日：17階の祈願「庭園の祈願」。祈願札・★5のユニーク武器「返り花の双刃」（Lv74・ローグ・GeckoLib）と特殊効果と説明文・
+     * 固有スキル「花吹雪」（まわりの敵に四度。持ち主について舞う花吹雪の陣で、中の仲間を強める。MP34・45秒）・★4のアクセサリー2つと
+     * 効き目と説明文・紅と菫の結晶果・★3の17階の素材。
+     */
+    @GameTest(template = EMPTY, batch = "garden_wish")
+    public static void floor17Wish(GameTestHelper helper) {
+        jp.amemaru.lostconnection.gacha.GachaRules.Banner banner = jp.amemaru.lostconnection.gacha.GachaRules.current().bannerOfFloor(17);
+        check(helper, banner != null && "garden".equals(banner.id()) && banner.token().equals(AmemaruMod.id("wish_tag_garden"))
+                && ForgeRegistries.ITEMS.containsKey(banner.token()), "17階の祈願（庭園の祈願と祈願札）がありません");
+        check(helper, banner.pool(5).size() == 1 && banner.pool(5).get(0).item().equals(AmemaruMod.id("rebloom_daggers")),
+                "17階の祈願の★5が、返り花の双刃ではありません");
+        jp.amemaru.lostconnection.equipment.EquipmentDef weapon =
+                jp.amemaru.lostconnection.equipment.EquipmentDefs.server().get(AmemaruMod.id("rebloom_daggers"));
+        check(helper, weapon != null && weapon.rarity() == jp.amemaru.lostconnection.equipment.Rarity.UNIQUE && weapon.fixed()
+                        && weapon.binding() == jp.amemaru.lostconnection.equipment.EquipmentDef.Binding.BOUND
+                        && weapon.requiredLevel() == 74 && weapon.jobs().contains(AmemaruMod.id("rogue")),
+                "返り花の双刃が、Lv74・ローグの、いつも上限・本人専用のユニーク武器ではありません");
+        jp.amemaru.lostconnection.equipment.SpecialEffect bloom = weapon.effects().stream()
+                .filter(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.HELP_BLOOM).findFirst().orElse(null);
+        jp.amemaru.lostconnection.equipment.SpecialEffect execute = weapon.effects().stream()
+                .filter(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.EXECUTE).findFirst().orElse(null);
+        check(helper, bloom != null && Math.abs(bloom.percent() - 15.0) < EPSILON && Math.abs(bloom.threshold() - 8.0) < EPSILON
+                        && execute != null && Math.abs(execute.percent() - 15.0) < EPSILON && Math.abs(execute.threshold() - 30.0) < EPSILON,
+                "返り花の双刃の特殊効果が、助け合って8秒 +15% と、HP30%以下の敵に +15% ではありません");
+        String bloomText = bloom.describe().getString();
+        check(helper, bloomText.contains("助け合う") && bloomText.contains("8秒のあいだ、与えるダメージ +15%"),
+                "返り花の説明文がありません：" + bloomText);
+        check(helper, ForgeRegistries.ITEMS.getValue(AmemaruMod.id("rebloom_daggers")) instanceof jp.amemaru.lostconnection.item.GeoWeaponItem,
+                "返り花の双刃が、GeckoLib で描く武器になっていません（11階からの豪華な形）");
+        net.minecraft.tags.TagKey<net.minecraft.world.item.Item> rogue = net.minecraft.tags.TagKey.create(
+                net.minecraft.core.registries.Registries.ITEM, AmemaruMod.id("weapons/rogue"));
+        check(helper, ForgeRegistries.ITEMS.getValue(AmemaruMod.id("rebloom_daggers")).builtInRegistryHolder().is(rogue),
+                "返り花の双刃が、ローグの武器のタグに入っていません");
+        jp.amemaru.lostconnection.equipment.UniqueSkillDef skill =
+                jp.amemaru.lostconnection.equipment.UniqueSkills.forItem(AmemaruMod.id("rebloom_daggers"));
+        check(helper, skill != null && "unique_rebloom".equals(skill.skill().fx())
+                        && skill.skill().delivery().type() == jp.amemaru.lostconnection.job.def.DeliveryDef.Type.AROUND,
+                "返り花の双刃の固有スキル「花吹雪」（まわりの敵に）がありません");
+        List<jp.amemaru.lostconnection.job.def.EffectDef> effects = skill.skill().effects();
+        jp.amemaru.lostconnection.job.def.EffectDef zone = effects.stream()
+                .filter(e -> e.type() == jp.amemaru.lostconnection.job.def.EffectDef.Type.ZONE).findFirst().orElse(null);
+        check(helper, effects.stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.job.def.EffectDef.Type.DAMAGE)
+                        && zone != null && zone.follow()
+                        && zone.nested().stream().anyMatch(e -> e.buff() == jp.amemaru.lostconnection.job.def.BuffKind.POWER_UP),
+                "花吹雪に、まわりの敵への当たりと、持ち主について舞って仲間を強める陣がありません");
+        check(helper, skill.skill().cooldown(1) == 45 && skill.skill().mpCost(1) == 34, "花吹雪が、MP34・45秒ではありません");
+        int accessories = 0;
+        for (jp.amemaru.lostconnection.gacha.GachaRules.Entry entry : banner.pool(4)) {
+            jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory(entry.item().getPath());
+            if (def != null) {
+                accessories++;
+                check(helper, def.floor() == 17 && def.rarity() == jp.amemaru.lostconnection.equipment.Rarity.LEGENDARY,
+                        entry.item() + " が、17階のレジェンダリーではありません");
+            }
+        }
+        check(helper, accessories == 2, "17階の祈願の★4のアクセサリーが2つ（押し花の指輪と忘れな草のお守り）ではありません：" + accessories);
+        jp.amemaru.lostconnection.accessory.AccessoryDef ring = accessory("pressed_flower_ring");
+        check(helper, ring != null && ring.slot() == jp.amemaru.lostconnection.accessory.AccessorySlot.RING && ring.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.HELP_BLOOM
+                                && Math.abs(e.percent() - 6.0) < EPSILON && Math.abs(e.threshold() - 8.0) < EPSILON),
+                "押し花の指輪の効き目が「助け合って8秒 +6%」ではありません");
+        jp.amemaru.lostconnection.accessory.AccessoryDef charm = accessory("forget_me_not_charm");
+        check(helper, charm != null && charm.slot() == jp.amemaru.lostconnection.accessory.AccessorySlot.CHARM && charm.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.LOST_RESIST
+                                && Math.abs(e.percent() - 25.0) < EPSILON),
+                "忘れな草のお守りの効き目が「ロスト耐性 +25%」ではありません");
+        String ringText = net.minecraft.network.chat.Component.translatable("item.amemaru.pressed_flower_ring.effect").getString();
+        String charmText = net.minecraft.network.chat.Component.translatable("item.amemaru.forget_me_not_charm.effect").getString();
+        check(helper, ringText.contains("助け合う") && ringText.contains("8秒のあいだ、与えるダメージ +6%"), "押し花の指輪の説明文がありません：" + ringText);
+        check(helper, charmText.contains("ロスト耐性 +25%"), "忘れな草のお守りの説明文がありません：" + charmText);
+        for (String fruit : List.of("crystal_fruit_crimson", "crystal_fruit_violet")) {
+            check(helper, banner.pool(4).stream().anyMatch(e -> e.item().equals(AmemaruMod.id(fruit))), "17階の祈願の★4に " + fruit + " がありません");
+        }
+        for (String material : List.of("shear_shard", "memory_dew")) {
+            check(helper, banner.pool(3).stream().anyMatch(e -> e.item().equals(AmemaruMod.id(material))),
+                    "17階の祈願の★3に、17階の素材（" + material + "）がありません");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 12月7日：特殊効果「返り花」（help_bloom。17階の祈願の★5「返り花の双刃」）：ほかのプレイヤーと助け合う（回復・蘇生・支え・
+     * 連携技・結び直し。助けても、助けられても）と、8秒のあいだ、与えるダメージ +15%。どの階でも（17階の外でも）働く。自分を助けても、
+     * 助け合いにならない。8秒すぎると戻る。持っていないと効かない。押し花の指輪（+6%）は足し合わせる。
+     */
+    @GameTest(template = EMPTY, batch = "garden_wish")
+    public static void rebloomHelpBloom(GameTestHelper helper) {
+        FakePlayer rogue = fake(helper, "bloom_rogue");
+        FakePlayer ally = fake(helper, "bloom_ally");
+        ally.moveTo(rogue.getX() + 1.0, rogue.getY(), rogue.getZ());
+        PlayerData data = setup(rogue);
+        setup(ally);
+        LevelService.setLevel(rogue, data, 74);
+        jp.amemaru.lostconnection.job.JobService.setJobForced(rogue, data,
+                jp.amemaru.lostconnection.job.def.SkillRegistry.get().job(AmemaruMod.id("rogue")));
+        LevelService.recompute(rogue, data);
+        net.minecraft.world.entity.monster.Zombie target = net.minecraft.world.entity.EntityType.ZOMBIE.create(helper.getLevel());
+        check(helper, target != null, "的のゾンビを作れません");
+        target.moveTo(rogue.getX() + 2.0, rogue.getY(), rogue.getZ());
+        top.theillusivec4.curios.api.type.capability.ICuriosItemHandler handler =
+                top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(rogue).resolve().orElse(null);
+        check(helper, handler != null, "Curios の持ち物がありません");
+        top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler rings =
+                handler.getCurios().get(jp.amemaru.lostconnection.accessory.AccessorySlot.RING.curiosId());
+        check(helper, rings != null, "指輪の枠がありません");
+        jp.amemaru.lostconnection.equipment.GearEffects.resetHelped();
+        try {
+            for (int i = 0; i < rings.getStacks().getSlots(); i++) {
+                rings.getStacks().setStackInSlot(i, net.minecraft.world.item.ItemStack.EMPTY);
+            }
+            rogue.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                    new net.minecraft.world.item.ItemStack(ForgeRegistries.ITEMS.getValue(AmemaruMod.id("rebloom_daggers"))));
+            LevelService.recompute(rogue, data);
+            double base = jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(rogue, target, false);
+            check(helper, Math.abs(base - 1.0) < 1.0e-4, "助け合う前から、与えるダメージが上がっています：" + base);
+            check(helper, !GardenService.onHelp(rogue, rogue, GardenService.HEAL)
+                            && Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(rogue, target, false) - 1.0) < 1.0e-4,
+                    "自分を助けて、返り花が咲きました");
+            // 17階の外（自動テストの場所）でも、助け合いは数える（記憶の花は咲かないが、返り花は咲く）
+            GardenService.onHelp(ally, rogue, GardenService.HEAL);
+            double bloomed = jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(rogue, target, false);
+            check(helper, Math.abs(bloomed - 1.15) < 1.0e-4, "仲間に癒やされても、与えるダメージが +15% になりません：" + bloomed);
+            check(helper, Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(rogue, target, true) - 1.15) < 1.0e-4,
+                    "スキルの攻撃に、返り花が効きません");
+            long now = rogue.serverLevel().getGameTime();
+            jp.amemaru.lostconnection.equipment.GearEffects.testHelped(rogue, now - 8 * 20 - 1);
+            check(helper, Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(rogue, target, false) - 1.0) < 1.0e-4,
+                    "助け合って8秒すぎても、返り花が残っています");
+            // 助けた側も咲く（ローグが仲間を起こした）
+            GardenService.onHelp(rogue, ally, GardenService.REVIVE);
+            check(helper, Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(rogue, target, false) - 1.15) < 1.0e-4,
+                    "仲間を助けた側に、返り花が咲きません");
+            // 押し花の指輪（+6%）は足し合わせる
+            net.minecraft.world.item.ItemStack ring = new net.minecraft.world.item.ItemStack(
+                    ForgeRegistries.ITEMS.getValue(AmemaruMod.id("pressed_flower_ring")));
+            jp.amemaru.lostconnection.accessory.AccessoryDef ringDef = accessory("pressed_flower_ring");
+            check(helper, ringDef != null, "押し花の指輪の定義がありません");
+            jp.amemaru.lostconnection.accessory.AccessoryRoller.roll(ring, ringDef, jp.amemaru.lostconnection.accessory.AccessoryRules.current(),
+                    net.minecraft.util.RandomSource.create(17L), false, null, 1);
+            rings.getStacks().setStackInSlot(0, ring);
+            LevelService.recompute(rogue, data);
+            double both = jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(rogue, target, false);
+            check(helper, Math.abs(both - 1.15 * 1.06) < 1.0e-4, "返り花の双刃と押し花の指輪で、+15% と +6% になりません：" + both);
+            // 持ちかえると、指輪の +6% だけ
+            rogue.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+            LevelService.recompute(rogue, data);
+            check(helper, Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(rogue, target, false) - 1.06) < 1.0e-4,
+                    "双刃を持ちかえたのに、双刃の返り花が残っています");
+        } finally {
+            rings.getStacks().setStackInSlot(0, net.minecraft.world.item.ItemStack.EMPTY);
+            rogue.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+            LevelService.recompute(rogue, data);
+            jp.amemaru.lostconnection.equipment.GearEffects.resetHelped();
+            target.discard();
+        }
+        helper.succeed();
+    }
+
+    private static jp.amemaru.lostconnection.accessory.AccessoryDef accessory(String name) {
+        net.minecraft.world.item.Item item = ForgeRegistries.ITEMS.getValue(AmemaruMod.id(name));
+        return item == null ? null : jp.amemaru.lostconnection.accessory.AccessoryDefs.get(item);
+    }
+
     private static int gateCount(MinecraftServer server, FloorDef def, String gate) {
         ListTag gates = GardenService.state(server, def).getList("gates", 10);
         for (int i = 0; i < gates.size(); i++) {

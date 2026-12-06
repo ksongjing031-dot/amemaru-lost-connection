@@ -767,6 +767,11 @@
       "id": "keeper_shears",
       "kind": "fist",
       "model": "geckolib"
+    },
+    {
+      "id": "rebloom_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -2528,6 +2533,14 @@
     {
       "id": "cotton_cloud_charm",
       "slot": "charm"
+    },
+    {
+      "id": "pressed_flower_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "forget_me_not_charm",
+      "slot": "charm"
     }
   ],
   "materials": [
@@ -3092,6 +3105,10 @@
     {
       "id": "keeper_blossom",
       "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_garden",
+      "rarity": "epic"
     }
   ],
   "fruits": [

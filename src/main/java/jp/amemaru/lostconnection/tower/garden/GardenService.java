@@ -290,6 +290,10 @@ public final class GardenService {
                 || helped.isSpectator() || helper.level() != helped.level()) {
             return false;
         }
+        // 12月7日：どの階でも、助け合いを装備の「返り花」に知らせる（17階の祈願の★5「返り花の双刃」・★4「押し花の指輪」。
+        // ふたりとも。同じふたりの8秒の決まりは、記憶の花だけのもの）
+        jp.amemaru.lostconnection.equipment.GearEffects.onHelped(helper);
+        jp.amemaru.lostconnection.equipment.GearEffects.onHelped(helped);
         FloorDef def = gardenAt(helper.position());
         if (def == null || !def.contains(helped.position()) || helper.distanceTo(helped) > HELP_RANGE) {
             return false;
@@ -467,6 +471,12 @@ public final class GardenService {
                 s[1] = now + garden.basinCooldownSeconds() * 20L;
                 Vec3 c = Vec3.atBottomCenterOf(def.world(gate.basin())).add(0.0, 1.0, 0.0);
                 bloom(server, level, def, garden, c, here, solo ? SOLO : HANDS);
+                if (!solo) {
+                    // 12月7日：水盤で手を重ねたふたり以上も、装備の「返り花」（17階の祈願）の助け合いに数える（ひとりの祈りは数えない）
+                    for (ServerPlayer p : here) {
+                        jp.amemaru.lostconnection.equipment.GearEffects.onHelped(p);
+                    }
+                }
                 changed = true;
             }
         }

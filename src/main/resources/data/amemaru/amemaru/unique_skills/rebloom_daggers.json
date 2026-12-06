@@ -1,0 +1,52 @@
+{
+  "_comment": "ユニーク武器の固有スキル（11月28日【補完】。tools/datagen/build_unique_skills.py）",
+  "item": "amemaru:rebloom_daggers",
+  "name": "花吹雪",
+  "description": "双刃を交差させて身をひるがえすと、刈られた花びらが嵐になって舞う。まわりの敵を花びらの刃で四度斬り、花吹雪がしばらく持ち主について舞う。花吹雪の中の敵は少しずつ斬られ、中の仲間（自分も）は、与えるダメージが上がる。",
+  "color": "#F2A7C8",
+  "cost": {
+    "mp": 34
+  },
+  "cooldown": 45,
+  "delivery": {
+    "type": "around",
+    "radius": 5,
+    "affects": "enemies"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "stat": "attack",
+      "coefficient": 0.75,
+      "hits": 4,
+      "hit_interval": 3
+    },
+    {
+      "type": "zone",
+      "radius": 5,
+      "duration": 6,
+      "interval": 1.0,
+      "follow": true,
+      "effects": [
+        {
+          "type": "damage",
+          "stat": "attack",
+          "coefficient": 0.2
+        },
+        {
+          "type": "buff",
+          "to": "allies",
+          "buff": "power_up",
+          "duration": 1.5,
+          "value": 10
+        }
+      ]
+    }
+  ],
+  "tags": [
+    "blade"
+  ],
+  "animation": "rogue_spin",
+  "sound": "amemaru:skill.rogue.shadow_dance",
+  "fx": "unique_rebloom"
+}

@@ -350,6 +350,32 @@ SKILLS = [
         "sound": "amemaru:skill.healer.swift_prayer",
         "fx": "unique_weathervane",
     },
+    {
+        # 12月7日【補完】：17階の祈願の★5。ハナモリの花嵐（第2段階のはじまりの、帽子の花が満開になる嵐）と、刈られた花が助け合いで
+        # また咲く円庭の決まりにちなむ。双刃で身をひるがえして、まわりの敵を花びらの刃で四度斬り、花吹雪が6秒、持ち主について舞う。
+        # 花吹雪の中の敵は花びらで少しずつ斬られ、中の仲間（自分も）は、与えるダメージが上がる（ほかのプレイヤーを強めると、
+        # 助け合いになり、武器の「返り花」も咲く）。7階の鏡月の写し身（背後へ移る）・11階の炉心の火走り（一直線）とは、まわりの
+        # 渦と、仲間を強める花吹雪のところが違う
+        "item": "amemaru:rebloom_daggers",
+        "name": "花吹雪",
+        "description": "双刃を交差させて身をひるがえすと、刈られた花びらが嵐になって舞う。まわりの敵を花びらの刃で四度斬り、"
+                       "花吹雪がしばらく持ち主について舞う。花吹雪の中の敵は少しずつ斬られ、中の仲間（自分も）は、与えるダメージが上がる。",
+        "color": "#F2A7C8",
+        "cost": {"mp": 34},
+        "cooldown": 45,
+        "delivery": {"type": "around", "radius": 5, "affects": "enemies"},
+        "effects": [
+            {"type": "damage", "stat": "attack", "coefficient": 0.75, "hits": 4, "hit_interval": 3},
+            {"type": "zone", "radius": 5, "duration": 6, "interval": 1.0, "follow": True, "effects": [
+                {"type": "damage", "stat": "attack", "coefficient": 0.2},
+                {"type": "buff", "to": "allies", "buff": "power_up", "duration": 1.5, "value": 10},
+            ]},
+        ],
+        "tags": ["blade"],
+        "animation": "rogue_spin",
+        "sound": "amemaru:skill.rogue.shadow_dance",
+        "fx": "unique_rebloom",
+    },
 ]
 
 

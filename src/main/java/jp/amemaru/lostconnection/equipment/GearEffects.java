@@ -138,6 +138,13 @@ public final class GearEffects {
                     fx(attacker, GearFxS2C.Kind.EXTRA, attacker, target, RETIE_COLOR);
                 }
             }
+            if (effect.type() == SpecialEffect.Type.HELP_BLOOM && effect.source().matches(skill) && helpedWithin(attacker, effect.threshold())) {
+                // 12月7日：仲間と助け合ったばかり（17階の祈願の★5「返り花の双刃」・★4「押し花の指輪」）。刃に記憶の花の桃色の光
+                multiplier *= 1.0 + effect.percent() / 100.0;
+                if (shouldShow(BLOOM_SHOWN, target, attacker.level().getGameTime())) {
+                    fx(attacker, GearFxS2C.Kind.EXTRA, attacker, target, BLOOM_COLOR);
+                }
+            }
             if (effect.type() == SpecialEffect.Type.LOST_BANE && effect.source().matches(skill) && isLost(target)) {
                 // 12月1日：ロストの魔物に大ダメージ（15階のボスのレア「断ち鋏の双剣」）
                 multiplier *= 1.0 + effect.percent() / 100.0;
@@ -671,6 +678,43 @@ public final class GearEffects {
     public static void resetRetied() {
         RETIED_AT.clear();
         RETIE_SHOWN.clear();
+    }
+
+    // ---------------------------------------------------------------- 12月7日：返り花（17階の祈願の★5と★4）
+
+    /** 返り花の光の色（記憶の花の桃色）。 */
+    public static final int BLOOM_COLOR = 0xF2A7C8;
+    private static final java.util.Map<Integer, Long> BLOOM_SHOWN = new java.util.HashMap<>();
+    /** 人 → いちばん新しくほかのプレイヤーと助け合った tick（助けても、助けられても）。 */
+    private static final java.util.Map<UUID, Long> HELPED_AT = new java.util.HashMap<>();
+
+    /**
+     * ほかのプレイヤーと助け合った（{@code tower.garden.GardenService#onHelp} から。回復・蘇生・支え・連携技・結び直し・縛めをほどく。
+     * 助けた人と助けられた人の、ふたりとも。17階の水盤にふたり以上で並んでしゃがんで花が咲いたときは、並んだ人みな）。
+     */
+    public static void onHelped(ServerPlayer player) {
+        HELPED_AT.put(player.getUUID(), player.serverLevel().getGameTime());
+    }
+
+    /** {@code seconds} 秒のうちに、ほかのプレイヤーと助け合ったか。 */
+    public static boolean helpedWithin(ServerPlayer player, double seconds) {
+        Long at = HELPED_AT.get(player.getUUID());
+        return at != null && player.serverLevel().getGameTime() - at <= Math.round(seconds * 20.0);
+    }
+
+    /** 自動テスト：助け合った tick を決める（{@code tick} が負なら消す）。 */
+    public static void testHelped(ServerPlayer player, long tick) {
+        if (tick < 0) {
+            HELPED_AT.remove(player.getUUID());
+        } else {
+            HELPED_AT.put(player.getUUID(), tick);
+        }
+    }
+
+    /** 自動テスト：助け合った覚えを消す。 */
+    public static void resetHelped() {
+        HELPED_AT.clear();
+        BLOOM_SHOWN.clear();
     }
 
     /**
