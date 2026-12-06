@@ -13,6 +13,7 @@ town/t*_*.nbt。道・中央広場・城壁と門・家・倉庫・灯り・木�
   - 灯りの並び：灯りの種類と数、古代の結晶灯の置き場所、入口の横の壁のランタン、大きな吊り灯、暗くて湧ける所
   - つながる道：ゾーニングの図の道と広場（まだ作っていない所は、道の高さの地面として足す）だけを通って、
                 中央広場から跳ばずに各施設の中へ入れるか
+                12月6日：城壁の外の野原（構造物の置かない草地。ゲームでは街を建てるときに作る）へ歩いて出られないか
 
 座標は世界の座標（大結晶が x 0・z 0。x が東、z が南）。高さ y は道のブロックが 0（足もとが 1）。
 
@@ -789,6 +790,58 @@ def walkable_cells(city, bounds):
     return out
 
 
+def open_field(city, pad=48):
+    """城壁の外（半径116より外）で、構造物の置かないマスのうち、街の外の野原へつながるもの（(x, z) の集まり）。ゲームの中では、
+    街を建てる範囲（x −144〜135、z −184〜127）のそのマスは道の高さの草地（CityCommands#surface の「城壁の外の草地」）、
+    範囲の外はワールドの地面。範囲より pad 広い箱の縁から、構造物の置かないマスだけを通ってつながる所を集める
+    （塀と城壁で囲まれた小さなすき間は入らない）"""
+    cols = set((x, z) for (x, y, z) in city.owner)
+    x0, x1, z0, z1 = -144 - pad, 135 + pad, -184 - pad, 127 + pad
+
+    def field(x, z):
+        return (x, z) not in cols and math.hypot(x, z) >= WALL_OUT
+
+    seen = set()
+    q = deque()
+    for x in range(x0, x1 + 1):
+        for z in (z0, z1):
+            if field(x, z) and (x, z) not in seen:
+                seen.add((x, z))
+                q.append((x, z))
+    for z in range(z0, z1 + 1):
+        for x in (x0, x1):
+            if field(x, z) and (x, z) not in seen:
+                seen.add((x, z))
+                q.append((x, z))
+    while q:
+        x, z = q.popleft()
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, nz = x + dx, z + dz
+            if x0 <= nx <= x1 and z0 <= nz <= z1 and (nx, nz) not in seen and field(nx, nz):
+                seen.add((nx, nz))
+                q.append((nx, nz))
+    return seen
+
+
+def field_exits(city, reach):
+    """12月6日：中央広場から歩いて行ける所のうち、となりが街の外の野原（open_field）で、そこへ出られる所。城壁の外の
+    塔前広場と塔の入口（11月22日）・湖畔の釣り場（12月6日）は塀で囲むので、0 のはず。返すのは (歩ける所, 出られる先の (x, z), 施設)"""
+    opened = open_field(city)
+    out = []
+    for (x, y, z) in reach:
+        if math.hypot(x, z) < WALL_OUT or not (0 <= y <= 2):
+            continue
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, nz = x + dx, z + dz
+            if (nx, nz) not in opened:
+                continue
+            # 草地の足もとは y 1。今いる所の足もとが 0〜2 なら、歩くか1段跳ぶか下りるかで出られる（草地の上は空気）
+            if all(free(city, x, yy, z) for yy in range(max(y, 1), 3)):
+                out.append(((x, y, z), (nx, nz), city.facility_at((x, y - 1, z))))
+                break
+    return out
+
+
 # ---------------------------------------------------------------- まとめて確かめる
 BOUNDS = ((-140, 130), (-12, 60), (-180, 125))
 
@@ -1068,6 +1121,12 @@ def check(stage, verbose=True):
                             "indoor_reach_back": rb_in, "edges": conn, "edges_both": both, "edge_feet_y": dict(ys)}
         pr(f"  {fac}: 屋根の下で立てる所 {len(indoor)}（行ける {r_in}、行けて戻れる {rb_in}）")
         pr(f"     道との境目（行き来できるマス）: {conn}  そのうち行き帰りとも中央広場とつながる: {both}  足もとの高さ: {dict(ys)}")
+    # 12月6日：城壁の外の野原へ出られる所（塔前広場・塔の入口・湖畔の釣り場は塀で囲む）
+    exits = field_exits(city, reach)
+    res["field_exits"] = len(exits)
+    pr(f"  城壁の外の野原へ出られる所（となりが草地）: {len(exits)}", dict(Counter(f for _, _, f in exits)))
+    for e in sorted(exits)[:10]:
+        pr("    ", e)
     # 外へ開く扉の、外の側へ行けて戻れるか（鉄の扉は働く人だけなので除く）
     door_bad = []
     for (x, y, z), n, sgn, f in doors:
