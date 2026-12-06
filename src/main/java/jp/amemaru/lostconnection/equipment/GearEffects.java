@@ -239,7 +239,124 @@ public final class GearEffects {
         return Math.min(100.0, sum) / 100.0;
     }
 
-    /** 攻撃が当たった後（追加ダメージ・吸収）。 */
+    // ---------------------------------------------------------------- 双打（12月1日。23章のユニーク「結び打ちの剣『ふたつ名』」）
+
+    /** 双打の数値（味方の一撃と合わせる秒・追撃の%）。 */
+    public record TwinParams(double seconds, double percent) {
+    }
+
+    /** 双打が起きた：持ち主・合わせた味方・追撃のダメージ。 */
+    public record TwinTrigger(ServerPlayer holder, ServerPlayer partner, double amount) {
+    }
+
+    private record RecentHit(ServerPlayer player, long tick, double dealt) {
+    }
+
+    /** 敵ごとの、人ごとの最後の一撃。 */
+    private static final java.util.Map<UUID, java.util.Map<UUID, RecentHit>> RECENT_HITS = new java.util.HashMap<>();
+    /** 持ち主ごとの、次に双打が起きてよい時。 */
+    private static final java.util.Map<UUID, Long> TWIN_READY = new java.util.HashMap<>();
+    /** 双打のあと、同じ持ち主の双打が起きない tick。 */
+    public static final int TWIN_COOLDOWN = 20;
+    /** 一撃を覚えておく tick。 */
+    private static final int TWIN_MEMORY = 60;
+
+    /** その人の装備の双打（なければ null。いくつあっても、いちばん長い秒・大きい%）。 */
+    @javax.annotation.Nullable
+    public static TwinParams twinParams(ServerPlayer player) {
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (data == null) {
+            return null;
+        }
+        double seconds = 0.0;
+        double percent = 0.0;
+        for (SpecialEffect effect : active(player, data)) {
+            if (effect.type() == SpecialEffect.Type.TWIN_RESONANCE) {
+                seconds = Math.max(seconds, effect.threshold());
+                percent = Math.max(percent, effect.percent());
+            }
+        }
+        return seconds > 0.0 ? new TwinParams(seconds, percent) : null;
+    }
+
+    /**
+     * 一撃を覚え、双打が起きるかを見る（自動テストからも）。持ち主が打ったときに、別の味方が窓の秒のうちに同じ敵を打っていれば、
+     * または、味方が打ったときに、窓の秒のうちに打っていた持ち主がいれば、持ち主の一撃の % の追撃。同じ持ち主は {@link #TWIN_COOLDOWN} tick に一度。
+     */
+    public static List<TwinTrigger> twinCheck(ServerPlayer attacker, LivingEntity target, double dealt, long now,
+                                              java.util.function.Function<ServerPlayer, TwinParams> params) {
+        List<TwinTrigger> out = new ArrayList<>();
+        java.util.Map<UUID, RecentHit> hits = RECENT_HITS.computeIfAbsent(target.getUUID(), k -> new java.util.HashMap<>());
+        hits.values().removeIf(h -> now - h.tick() > TWIN_MEMORY || h.player().isRemoved());
+        TwinParams own = params.apply(attacker);
+        if (own != null) {
+            for (RecentHit hit : hits.values()) {
+                if (hit.player() != attacker && now - hit.tick() <= Math.round(own.seconds() * 20.0) && twinReady(attacker, now)) {
+                    out.add(new TwinTrigger(attacker, hit.player(), dealt * own.percent() / 100.0));
+                    break;
+                }
+            }
+        }
+        for (RecentHit hit : hits.values()) {
+            if (hit.player() == attacker) {
+                continue;
+            }
+            TwinParams theirs = params.apply(hit.player());
+            if (theirs != null && now - hit.tick() <= Math.round(theirs.seconds() * 20.0) && twinReady(hit.player(), now)) {
+                out.add(new TwinTrigger(hit.player(), attacker, hit.dealt() * theirs.percent() / 100.0));
+            }
+        }
+        hits.put(attacker.getUUID(), new RecentHit(attacker, now, dealt));
+        return out;
+    }
+
+    private static boolean twinReady(ServerPlayer holder, long now) {
+        if (now < TWIN_READY.getOrDefault(holder.getUUID(), Long.MIN_VALUE)) {
+            return false;
+        }
+        TWIN_READY.put(holder.getUUID(), now + TWIN_COOLDOWN);
+        return true;
+    }
+
+    /** 自動テスト：双打の覚えを消す。 */
+    public static void resetTwin() {
+        RECENT_HITS.clear();
+        TWIN_READY.clear();
+    }
+
+    private static void twinResonance(ServerPlayer attacker, LivingEntity target, double dealt) {
+        long now = attacker.serverLevel().getGameTime();
+        for (TwinTrigger trigger : twinCheck(attacker, target, dealt, now, GearEffects::twinParams)) {
+            if (!target.isAlive() || trigger.amount() <= 0.0) {
+                continue;
+            }
+            ServerPlayer holder = trigger.holder();
+            PENDING.add(new PendingProc(target, trigger.amount(), holder.damageSources().playerAttack(holder)));
+            // 黒と銀の二本の糸：持ち主と味方から、敵へ
+            fx(holder, GearFxS2C.Kind.DOUBLE, holder, target, 0xC8D2E0);
+            net.minecraft.server.level.ServerLevel level = holder.serverLevel();
+            for (ServerPlayer from : List.of(holder, trigger.partner())) {
+                if (from.level() != level) {
+                    continue;
+                }
+                net.minecraft.world.phys.Vec3 a = from.position().add(0.0, 1.2, 0.0);
+                net.minecraft.world.phys.Vec3 b = target.position().add(0.0, target.getBbHeight() * 0.6, 0.0);
+                for (int i = 0; i <= 8; i++) {
+                    net.minecraft.world.phys.Vec3 p = a.lerp(b, i / 8.0);
+                    level.sendParticles(from == holder ? net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK
+                            : net.minecraft.core.particles.ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0.03, 0.03, 0.03, 0.0);
+                }
+            }
+            level.playSound(null, target.getX(), target.getY(), target.getZ(), net.minecraft.sounds.SoundEvents.ANVIL_USE,
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 1.7F);
+            level.playSound(null, target.getX(), target.getY(), target.getZ(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE,
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.9F, 1.2F);
+            holder.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.amemaru.twin_resonance")
+                    .withStyle(net.minecraft.ChatFormatting.AQUA), true);
+        }
+    }
+
+    /** 攻撃が当たった後（追加ダメージ・吸収・双打）。 */
     public static void afterHit(ServerPlayer attacker, LivingEntity target, double dealt, boolean skill, DamageSource source) {
         if (procActive || dealt <= 0) {
             return;
@@ -248,6 +365,7 @@ public final class GearEffects {
         if (data == null) {
             return;
         }
+        twinResonance(attacker, target, dealt);
         for (SpecialEffect effect : active(attacker, data)) {
             if (!effect.source().matches(skill) || attacker.getRandom().nextDouble() * 100.0 >= effect.chance()) {
                 continue;
@@ -276,6 +394,12 @@ public final class GearEffects {
     /** たまった追加ダメージを与える（tick の終わり）。 */
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase == TickEvent.Phase.END && !RECENT_HITS.isEmpty() && event.getServer().getTickCount() % 100 == 0) {
+            // 双打の古い覚えを捨てる
+            long now = event.getServer().overworld().getGameTime();
+            RECENT_HITS.values().removeIf(hits -> hits.values().stream().allMatch(h -> now - h.tick() > TWIN_MEMORY));
+            TWIN_READY.values().removeIf(t -> t < now);
+        }
         if (event.phase != TickEvent.Phase.END || PENDING.isEmpty()) {
             return;
         }

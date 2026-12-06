@@ -1,0 +1,108 @@
+{
+  "_comment": "二人打ちで剣が打ち上がったとき（打った武器職人だけ。TwinForgeService#forge が流す）。二つの名前が浮かび、ドランが「二人打ちの剣は、誰かに贈るもんだ」と言い、エミルの金槌を渡す（23章：剣を打った武器職人本人が受け取る）。見る所は武器工房の炉の間の、二人打ちの金床（街の中心から 94, 1, -18）。台詞は【補完】",
+  "title": "二人打ち",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:camera",
+      "look_at": {
+        "anchor": "crystal",
+        "offset": [
+          94.0,
+          1.5,
+          -18.0
+        ]
+      },
+      "ticks": 30,
+      "wait": false
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.anvil.land",
+      "volume": 0.6,
+      "pitch": 1.3
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドラン「……打ち上がった」",
+      "ticks": 90,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "黒鉄と銀、ふたつの鋼を編んだ刃に、二つの名前が浮かび上がった。――ドラン。エミル。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドラン「二十年だ。……あいつが彫りかけた線を、おまえが最後まで刻んでくれた」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドラン「だがな、この剣はおまえが持つんじゃねぇ。二人打ちの剣は、誰かに贈るもんだ」",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドラン「贈られたやつの手に合わせて、形を変える」",
+      "ticks": 80,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.chime",
+      "volume": 0.8,
+      "pitch": 1.2
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドラン「それから、これはおまえが持て。あいつの金槌だ。……あいつも、おまえの手なら文句は言わねぇ」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "鍛冶の金槌「エミルの一打」を受け取った。打つたびに、青い火花が散る。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドラン「……ありがとよ、相棒」",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:camera",
+      "mode": "release"
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "結び打ちの剣「ふたつ名」を、誰かに贈ろう。",
+      "ticks": 80,
+      "wait": false
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "剣を持ってしゃがみ、贈りたい人を右クリックすると、その人の手に合わせて形を変える。",
+      "ticks": 140,
+      "wait": false
+    }
+  ]
+}

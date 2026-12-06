@@ -1,0 +1,7 @@
+{
+  "credit": "AMEMARU: 結び打ちの剣「ふたつ名」（12月1日。tools/artgen/make_futatsuna.py で生成）",
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "amemaru:item/futatsuna_blade"
+  }
+}

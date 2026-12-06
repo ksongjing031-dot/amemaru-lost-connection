@@ -537,6 +537,36 @@
       "id": "index_ring_tome",
       "kind": "staff",
       "model": "geckolib"
+    },
+    {
+      "id": "futatsuna_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "futatsuna_tome",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "futatsuna_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "futatsuna_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "futatsuna_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "futatsuna_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -2488,6 +2518,16 @@
     {
       "id": "warmth_lantern",
       "kind": "warmth",
+      "stack": 1
+    },
+    {
+      "id": "futatsuna_blade",
+      "kind": "futatsuna_blade",
+      "stack": 1
+    },
+    {
+      "id": "emil_strike_hammer",
+      "kind": "emil_strike_hammer",
       "stack": 1
     }
   ],

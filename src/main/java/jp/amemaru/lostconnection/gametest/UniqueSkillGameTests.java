@@ -73,6 +73,12 @@ public final class UniqueSkillGameTests {
             if (def.rarity() != Rarity.UNIQUE || def.slot() != GearSlot.WEAPON) {
                 continue;
             }
+            // 12月1日：23章のユニーク「結び打ちの剣『ふたつ名』」（6つの形）の固有スキル「双打」は、使う技ではなく、味方と同じ敵を
+            // 打つと起きる働き（特殊効果 twin_resonance）
+            if (def.effects().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.TWIN_RESONANCE)) {
+                check(helper, UniqueSkills.forItem(def.id()) == null, def.id() + "：双打の形に、使う固有スキルもあります");
+                continue;
+            }
             weapons++;
             check(helper, UniqueSkills.forItem(def.id()) != null, "ユニークの武器「" + def.id() + "」に固有スキルがありません");
         }

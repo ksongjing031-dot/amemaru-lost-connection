@@ -53,7 +53,7 @@ public record StoryAction(String type, JsonObject params) {
             "amemaru:open_guild", "amemaru:start_quest", "amemaru:report_quest", "amemaru:bond", "amemaru:give_record_book",
             "amemaru:decipher_records", "amemaru:grant_title", "amemaru:open_titles", "amemaru:open_record_book",
             "amemaru:open_connections", "amemaru:open_donation", "amemaru:open_fishing", "amemaru:rent_rod",
-            "amemaru:open_casino", "amemaru:open_restaurant", "amemaru:greet_lilia", "amemaru:open_gacha");
+            "amemaru:open_casino", "amemaru:open_restaurant", "amemaru:greet_lilia", "amemaru:open_gacha", "amemaru:twin_forge");
 
     public static List<StoryAction> parseList(JsonArray array) {
         List<StoryAction> list = new ArrayList<>();
@@ -167,6 +167,8 @@ public record StoryAction(String type, JsonObject params) {
             // 11月27日：祈願所の巫女（ガチャ）
             case "amemaru:open_gacha" -> jp.amemaru.lostconnection.gacha.GachaService.open(player,
                     Json.optionalString(params, "banner", ""), false);
+            // 12月1日：14日目の剣の仕上げ（ドランとの二人打ち。武器工房の炉の間の金床で）
+            case "amemaru:twin_forge" -> jp.amemaru.lostconnection.town.TwinForgeService.start(player);
             default -> {
                 // close は会話の側で扱う
             }

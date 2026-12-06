@@ -164,7 +164,8 @@ public final class DialogueManager {
 
     /** {@code {player}} を名前に置き換える。 */
     public static String fill(ServerPlayer player, String text) {
-        return text.replace("{player}", player.getGameProfile().getName());
+        // 12月1日：{futatsuna_smith}・{futatsuna_owner}（結び打ちの剣を打った武器職人・持ち主の名前）
+        return jp.amemaru.lostconnection.town.TwinForgeService.fill(player.server, text.replace("{player}", player.getGameProfile().getName()));
     }
 
     /** 選択肢を選んだ・最後まで読んだ（{@code choice} が −1）・閉じた（−2）とき（{@code DialogueChoiceC2S}）。 */

@@ -208,6 +208,19 @@ public final class GearTooltips {
         if (GearData.isRareDrop(stack)) {
             lines.add(Component.translatable("tooltip.amemaru.rare_drop").withStyle(ChatFormatting.AQUA));
         }
+        // 12月1日：結び打ちの剣「ふたつ名」（23章のユニーク）の刻まれた名前・打った人・持ち主
+        net.minecraft.nbt.CompoundTag futatsuna = stack.getTag() == null ? null : stack.getTag().getCompound("Futatsuna");
+        if (futatsuna != null && !futatsuna.isEmpty()) {
+            lines.add(Component.translatable("tooltip.amemaru.futatsuna.names").withStyle(ChatFormatting.WHITE));
+            if (!futatsuna.getString("smith").isEmpty()) {
+                lines.add(Component.translatable("tooltip.amemaru.futatsuna.smith", futatsuna.getString("smith"), futatsuna.getInt("day"))
+                        .withStyle(ChatFormatting.GRAY));
+            }
+            if (!futatsuna.getString("owner").isEmpty()) {
+                lines.add(Component.translatable("tooltip.amemaru.futatsuna.owner", futatsuna.getString("owner"),
+                        futatsuna.getString("smith")).withStyle(ChatFormatting.GRAY));
+            }
+        }
         if (!def.description().isEmpty()) {
             lines.add(Component.literal(def.description()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         }

@@ -1,0 +1,53 @@
+{
+  "_comment": "14日目（day_min 14）から、12階のクエスト「二人打ち」を終えた（ch3/twin_strike_ready）武器職人が話しかけると、剣の仕上げ（二人打ち）が始まる（Phase 0-A 8章「14日目 武器職人のプレイヤーと二人打ちで剣を完成」）。剣がもう打ち上がっていれば出ない（サーバーに一本。ch3/futatsuna_forged）。始まりは amemaru:twin_forge（town/TwinForgeService）。台詞は【補完】",
+  "npc": "amemaru:doran",
+  "priority": 49,
+  "conditions": {
+    "opening": 2,
+    "day_min": 14,
+    "flags_all": [
+      "amemaru:ch3/twin_strike_ready"
+    ],
+    "flags_none": [
+      "amemaru:ch3/twin_strike_done",
+      "amemaru:ch3/futatsuna_forged"
+    ],
+    "production_job": "amemaru:weaponsmith"
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "grin",
+      "text": "……来たか、{player}。今日は、炉の火の色がいい",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "あいつの彫った線を、やっとなぞれるようになった。……剣を、仕上げる",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "打つのはオレだ。刻むのは、おまえだ。オレの槌が鳴ったら、次の拍までの間に、金床へ回路を刻め",
+      "choices": [
+        {
+          "text": "打とう",
+          "actions": [
+            {
+              "type": "amemaru:twin_forge"
+            }
+          ],
+          "next": "s4"
+        },
+        {
+          "text": "もう少し待ってくれ",
+          "next": "a1"
+        }
+      ]
+    },
+    "s4": {
+      "text": "炉の間の、二人打ちの金床へ来い。……待ってるぜ"
+    },
+    "a1": {
+      "text": "おう。剣は逃げねぇ。……腹が決まったら、また声をかけろ"
+    }
+  }
+}
