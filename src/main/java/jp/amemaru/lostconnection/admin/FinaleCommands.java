@@ -6,13 +6,16 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import jp.amemaru.lostconnection.tower.FloorDefs;
 import jp.amemaru.lostconnection.tower.finale.FinaleData;
+import jp.amemaru.lostconnection.tower.finale.FinaleQuestion;
 import jp.amemaru.lostconnection.tower.finale.FinaleService;
+import jp.amemaru.lostconnection.tower.finale.FinaleSeverance;
 import jp.amemaru.lostconnection.town.BattleRoster;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -32,6 +35,10 @@ import java.util.Collection;
  *   <li>{@code finale team <人> <隊>}：隊を決める（1から）・{@code finale send <人>}：今の自分の環へ送る</li>
  *   <li>{@code finale seconds <秒>}：今の区切りの残りを、その秒にする（確かめ用）</li>
  *   <li>{@code finale status}：ようす・{@code finale stop}：やめて、はじめからにする</li>
+ *   <li>12月7日（その19の2の2）：{@code finale question next}：問いかけの段取りを今すぐ次へ・{@code finale answers}：答えの一覧・
+ *       {@code finale answer <人> <1〜4> [ことば]}：答える（確かめ用）・{@code finale hide|unhide <人>}：自由記述を隠す・戻す・
+ *       {@code finale severance}：段階4「最終断絶」へ・{@code finale rebind <数>}：結び直しを足す・{@code finale core}：段階5「結び」へ
+ *       （NULL の核が現れる）・{@code finale musubi}：結びの合図を今すぐ・{@code finale press <人>}：結ぶ（確かめ用）</li>
  *   <li>12月7日（その19の2）：{@code finale invasion}：段階2「白の侵攻」をすぐ始める（残りの環を閉じる）・{@code finale question}：
  *       段階3「問いかけ」へ（戦いが止まる）・{@code finale null <技>}：NULL にすぐ技を出させる（finger・line・rings・all_sever・
  *       zero_wave・barrier）・{@code finale crystal <割合>}：コネリアの大結晶の耐久（%）・{@code finale supply}：前線の補給</li>
@@ -83,7 +90,54 @@ public final class FinaleCommands {
                 .then(Commands.literal("invasion").executes(ctx -> result(ctx.getSource(),
                         FinaleService.invasion(ctx.getSource().getServer()), "invasion")))
                 .then(Commands.literal("question").executes(ctx -> result(ctx.getSource(),
-                        FinaleService.beginQuestion(ctx.getSource().getServer()), "question")))
+                                FinaleService.beginQuestion(ctx.getSource().getServer()), "question"))
+                        // 12月7日（その19の2の2）：問いかけの段取りを今すぐ次へ
+                        .then(Commands.literal("next").executes(ctx -> result(ctx.getSource(),
+                                FinaleQuestion.skip(ctx.getSource().getServer()), "question next"))))
+                // 12月7日（その19の2の2）：答え・自由記述を隠す・最終断絶・結び直し・核・合図・結ぶ
+                .then(Commands.literal("answers").executes(ctx -> {
+                    FinaleQuestion.describe(ctx.getSource().getServer()).forEach(line -> ctx.getSource().sendSuccess(() -> line, false));
+                    return FinaleService.data(ctx.getSource().getServer()).answerCount();
+                }))
+                .then(Commands.literal("answer").then(Commands.argument("targets", EntityArgument.players())
+                        .then(Commands.argument("choice", IntegerArgumentType.integer(1, FinaleQuestion.CHOICES))
+                                .executes(ctx -> answer(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"),
+                                        IntegerArgumentType.getInteger(ctx, "choice") - 1, ""))
+                                .then(Commands.argument("text", StringArgumentType.greedyString())
+                                        .executes(ctx -> answer(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"),
+                                                IntegerArgumentType.getInteger(ctx, "choice") - 1, StringArgumentType.getString(ctx, "text")))))))
+                .then(Commands.literal("hide").then(Commands.argument("targets", EntityArgument.players())
+                        .executes(ctx -> hide(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), true))))
+                .then(Commands.literal("unhide").then(Commands.argument("targets", EntityArgument.players())
+                        .executes(ctx -> hide(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), false))))
+                .then(Commands.literal("severance").executes(ctx -> result(ctx.getSource(),
+                        FinaleSeverance.begin(ctx.getSource().getServer()), "severance")))
+                .then(Commands.literal("rebind").then(Commands.argument("count", IntegerArgumentType.integer(1, 1000))
+                        .executes(ctx -> {
+                            FinaleSeverance.addRebinds(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "count"));
+                            return result(ctx.getSource(), true, "rebind " + IntegerArgumentType.getInteger(ctx, "count"));
+                        })))
+                .then(Commands.literal("core").executes(ctx -> result(ctx.getSource(),
+                        FinaleSeverance.beginMusubi(ctx.getSource().getServer()), "core")))
+                .then(Commands.literal("musubi").executes(ctx -> {
+                    MinecraftServer server = ctx.getSource().getServer();
+                    FinaleData data = FinaleService.data(server);
+                    boolean ok = FinaleService.stage(server) == FinaleService.Stage.MUSUBI && data.musubiStep() < 3;
+                    if (ok) {
+                        FinaleSeverance.startCount(server, data, server.overworld().getGameTime());
+                    }
+                    return result(ctx.getSource(), ok, "musubi");
+                }))
+                .then(Commands.literal("press").then(Commands.argument("targets", EntityArgument.players())
+                        .executes(ctx -> {
+                            int n = 0;
+                            for (ServerPlayer p : EntityArgument.getPlayers(ctx, "targets")) {
+                                if (FinaleSeverance.press(p)) {
+                                    n++;
+                                }
+                            }
+                            return result(ctx.getSource(), n > 0, "press " + n);
+                        })))
                 .then(Commands.literal("null").then(Commands.argument("skill", StringArgumentType.word()).suggests((ctx, builder) ->
                                 SharedSuggestionProvider.suggest(jp.amemaru.lostconnection.enemy.finale.NullBody.SKILLS, builder))
                         .executes(ctx -> result(ctx.getSource(), FinaleService.forceBodySkill(ctx.getSource().getServer(),
@@ -103,6 +157,38 @@ public final class FinaleCommands {
                     FinaleService.stop(ctx.getSource().getServer());
                     return result(ctx.getSource(), true, "stop");
                 }));
+    }
+
+    private static int answer(CommandSourceStack source, Collection<ServerPlayer> players, int choice, String text) {
+        int n = 0;
+        for (ServerPlayer p : players) {
+            if (FinaleQuestion.answer(p, choice, text) == FinaleQuestion.Result.OK) {
+                n++;
+            }
+        }
+        int count = n;
+        if (n > 0) {
+            AdminCommands.log(source, "finale answer " + (choice + 1) + " (" + n + ")");
+            source.sendSuccess(() -> Component.translatable("commands.amemaru.finale.answered", count), true);
+        } else {
+            source.sendFailure(Component.translatable("commands.amemaru.finale.failed", "answer",
+                    Component.translatable("finale.amemaru.stage." + FinaleService.stage(source.getServer()).id())));
+        }
+        return n;
+    }
+
+    private static int hide(CommandSourceStack source, Collection<ServerPlayer> players, boolean hidden) {
+        int n = 0;
+        for (ServerPlayer p : players) {
+            if (FinaleQuestion.setHidden(source.getServer(), p.getUUID(), hidden)) {
+                n++;
+            }
+        }
+        int count = n;
+        AdminCommands.log(source, "finale " + (hidden ? "hide" : "unhide") + " (" + n + ")");
+        source.sendSuccess(() -> Component.translatable(hidden ? "commands.amemaru.finale.hidden" : "commands.amemaru.finale.unhidden", count),
+                true);
+        return n;
     }
 
     private static int prepare(CommandSourceStack source, int minutes) {

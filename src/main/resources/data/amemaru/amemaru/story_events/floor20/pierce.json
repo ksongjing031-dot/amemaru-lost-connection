@@ -1,0 +1,41 @@
+{
+  "_comment": "最終決戦の段階5「結び」の終わり（0-A 17章「全員の光がNULLの核を貫く」「NULLは最後に光の中へほどけ、リンク・コアに溶け込むように消える。完全に消えたかは描かない」）。地の文は【補完】。このあとのエンディング（リンク・コアの再起動から）は、その19の3",
+  "title": "結び",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.power_select",
+      "volume": 1.6,
+      "pitch": 1.2
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "すべての光がひとつになって、NULLの核を貫いた。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い長衣が、光の中へほどけていく。",
+      "ticks": 90,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "その光は、リンク・コアへ溶けこむように、消えていった。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/finale_pierce_seen"
+      ]
+    }
+  ]
+}

@@ -508,6 +508,8 @@ public final class CombatService {
             damage = shareWithOathShield(player, damage, attacker, now);
             // 11月30日：街の襲撃で、結界の柱をしゃがんで直している人は、柱の光に守られる
             damage *= jp.amemaru.lostconnection.raid.TownRaidEvent.incomingMultiplier(player);
+            // 12月7日：最終決戦の決戦の加護（段階4・5。全員の被ダメージが最大15%減る）
+            damage *= jp.amemaru.lostconnection.tower.finale.FinaleService.incomingMultiplier(player);
         } else {
             // 落下・溺れ・溶岩などは、最大HPに対する割合のまま（Phase 1）
             damage = event.getAmount() / vanillaMax * maxHp;

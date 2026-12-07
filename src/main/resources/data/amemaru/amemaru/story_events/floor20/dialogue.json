@@ -1,0 +1,109 @@
+{
+  "_comment": "NULLとの対話（0-A 17章「段階3と4の間に入れます」。確定の台詞はそのまま。セレナは大結晶越しに）。tower/finale/FinaleQuestion が、決戦の加護が決まったあとに、どこにいる人の画面にも流す。台詞の間の地の文は【補完】。ノアの正体には触れない",
+  "title": "NULLとの対話",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.ambient",
+      "volume": 1.0,
+      "pitch": 1.4
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "答えの光が、リンク・コアへ流れこんでいく。白い長衣の人影は、それを見上げていた。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……理解できません。痛みは、消せるのです",
+      "ticks": 140,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "大結晶の光の向こうから、声が届いた。",
+      "ticks": 70,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "消せません。わたくしは、それを知っています。痛みを消せば、愛も消えるのです",
+      "ticks": 191,
+      "wait": true,
+      "speaker": "セレナ（大結晶越しに）"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "コネリアのあちこちから、声が重なっていく。",
+      "ticks": 70,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "痛ぇよ。でもな、あいつと打った日々ごと捨てる気はねぇ",
+      "ticks": 158,
+      "wait": true,
+      "speaker": "ドラン"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "忘れられても、また『はじめまして』から始めればいいんです",
+      "ticks": 164,
+      "wait": true,
+      "speaker": "リリア"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "仲間を失うのは怖い。だが、仲間のいない俺など、想像もしたくない",
+      "ticks": 173,
+      "wait": true,
+      "speaker": "ガルド"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……すぐそばで、ノアの声がした。",
+      "ticks": 70,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……知ってるよ。あなたは、守りたかったんだよね",
+      "ticks": 149,
+      "wait": true,
+      "speaker": "ノア"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……わた　しは、まもり　たかっ　た",
+      "ticks": 131,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い長衣の人影が、わずかに揺れた。",
+      "ticks": 80,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……ならば、見届けましょう。あなたがたの、答えを",
+      "ticks": 152,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/finale_dialogue_seen"
+      ]
+    }
+  ]
+}

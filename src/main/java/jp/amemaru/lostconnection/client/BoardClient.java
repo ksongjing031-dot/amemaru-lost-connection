@@ -38,7 +38,7 @@ public final class BoardClient {
     private static final List<Floating> FLOATS = new ArrayList<>();
     private static CompoundTag board = new CompoundTag();
 
-    private record Floating(String text, String name, Vec3 center, double angle, double height, long start) {
+    private record Floating(String text, String name, Vec3 center, double angle, double height, long start, double radius) {
     }
 
     private BoardClient() {
@@ -69,9 +69,12 @@ public final class BoardClient {
             FLOATS.remove(0);
         }
         double angle = minecraft.level.random.nextDouble() * Math.PI * 2.0;
-        double height = 2.0 + minecraft.level.random.nextDouble() * 6.0;
+        // 12月7日：最終決戦の問いかけでは、リンク・コアの球のまわり（半径 r）にも浮かべる
+        double radius = data.contains("r") ? data.getDouble("r") : RADIUS;
+        double height = radius > RADIUS ? -radius * 0.4 + minecraft.level.random.nextDouble() * radius * 0.8
+                : 2.0 + minecraft.level.random.nextDouble() * 6.0;
         FLOATS.add(new Floating(data.getString("t"), data.getString("n"), new Vec3(data.getDouble("x"), data.getDouble("y"), data.getDouble("z")),
-                angle, height, Util.getMillis()));
+                angle, height, Util.getMillis(), radius));
     }
 
     public static void reset() {
@@ -104,13 +107,17 @@ public final class BoardClient {
                 continue;
             }
             double a = f.angle() + age * 0.6;
-            Vec3 at = f.center().add(Math.cos(a) * RADIUS, f.height() + age * 2.5, Math.sin(a) * RADIUS);
-            if (at.distanceToSqr(cameraPos) > 64 * 64) {
+            Vec3 at = f.center().add(Math.cos(a) * f.radius(), f.height() + age * 2.5, Math.sin(a) * f.radius());
+            double far = Math.max(64.0, f.radius() * 6.0);
+            if (at.distanceToSqr(cameraPos) > far * far) {
                 continue;
             }
-            draw(pose, camera, cameraPos, at, font, buffers, "「" + f.text() + "」", (alpha << 24) | 0xD8F2FF, (alpha << 24) | 0x16304A, 0.034F);
-            draw(pose, camera, cameraPos, at.add(0.0, -0.42, 0.0), font, buffers, "― " + f.name(), (alpha << 24) | 0x9CC4E4,
-                    (alpha << 24) | 0x0C1828, 0.022F);
+            // 遠いことば（リンク・コアのまわり）は、大きく書く
+            float big = (float) Math.max(1.0, Math.sqrt(at.distanceToSqr(cameraPos)) / 24.0);
+            draw(pose, camera, cameraPos, at, font, buffers, "「" + f.text() + "」", (alpha << 24) | 0xD8F2FF, (alpha << 24) | 0x16304A,
+                    0.034F * big);
+            draw(pose, camera, cameraPos, at.add(0.0, -0.42 * big, 0.0), font, buffers, "― " + f.name(), (alpha << 24) | 0x9CC4E4,
+                    (alpha << 24) | 0x0C1828, 0.022F * big);
         }
         buffers.endBatch();
     }
@@ -129,6 +136,6 @@ public final class BoardClient {
 
     /** 自動の確認の写真：大結晶のまわりに、ことばをいくつか浮かべる。 */
     public static void ciFloat(Vec3 center, String name, String text, double angle, double height) {
-        FLOATS.add(new Floating(text, name, center, angle, height, Util.getMillis()));
+        FLOATS.add(new Floating(text, name, center, angle, height, Util.getMillis(), RADIUS));
     }
 }

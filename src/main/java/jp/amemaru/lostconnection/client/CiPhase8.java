@@ -189,7 +189,7 @@ final class CiPhase8 {
                     screen.ciFestivalTab(!"regular".equals(shot[3]));
                 }
             }
-            // 12月7日（その19の2）：最終決戦の支援。pray はしゃがむ（シフトを押したまま。教会の祈り）・stand は立つ・deposit は
+            // 12月7日（その19の2）：最終決戦の支援。key は「結び」キー（その19の2の2）。pray はしゃがむ（シフトを押したまま。教会の祈り）・stand は立つ・deposit は
             // パンを補給結晶へ入れる（支援隊）・take は前線の補給箱からひとつ受け取る（本隊）・wave は零化の波が大結晶へ届いたのと同じ
             // （NULL のいるコアの間を離れていても）
             case "p8_finale" -> {
@@ -205,6 +205,8 @@ final class CiPhase8 {
                     }
                     case "wave" -> CiPhase3.onServer(minecraft, player -> jp.amemaru.lostconnection.tower.finale.FinaleService.zeroWave(
                             player.server));
+                    // 12月7日（その19の2の2）：「結び」キーを押したのと同じ（問いかけの間は答えの画面・結びの間は結ぶ）
+                    case "key" -> ClientFinale.onMusubiKey();
                     case "deposit" -> CiPhase3.onServer(minecraft, player -> jp.amemaru.lostconnection.AmemaruMod.LOGGER.info(
                             "[amemaru-ci] finale deposit: {}", jp.amemaru.lostconnection.tower.finale.FinaleSupport.deposit(player,
                                     new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 16))));

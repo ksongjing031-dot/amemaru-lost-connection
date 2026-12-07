@@ -67,7 +67,8 @@ public final class PartySightClient {
             LIT.clear();
             return;
         }
-        boolean on = active(minecraft.player) && ClientParty.inParty();
+        // 12月7日：最終決戦の段階4「最終断絶」では、仲間の印も見えない（0-A 17章「HUD・名前・パーティ表示がすべて消える」）
+        boolean on = active(minecraft.player) && ClientParty.inParty() && !ClientFinale.severed();
         if (!on && LIT.isEmpty()) {
             return;
         }

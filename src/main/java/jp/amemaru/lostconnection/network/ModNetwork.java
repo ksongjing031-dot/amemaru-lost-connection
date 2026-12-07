@@ -550,6 +550,12 @@ public final class ModNetwork {
                 .decoder(jp.amemaru.lostconnection.network.s2c.FinaleS2C::decode)
                 .consumerMainThread(jp.amemaru.lostconnection.network.s2c.FinaleS2C::handle)
                 .add();
+        // 12月7日（その19の2の2）：最終決戦の問いかけの答えと、「結び」キー
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.FinaleActionC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.FinaleActionC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.FinaleActionC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.FinaleActionC2S::handle)
+                .add();
     }
 
     /** 1人のプレイヤーに送る。 */

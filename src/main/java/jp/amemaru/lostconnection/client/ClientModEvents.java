@@ -88,6 +88,7 @@ public final class ClientModEvents {
         event.register(KeyBindings.RETIRE);
         event.register(KeyBindings.LOCK_ON);
         event.register(KeyBindings.UNIQUE_SKILL);
+        event.register(KeyBindings.MUSUBI);
         for (KeyMapping key : KeyBindings.SKILLS) {
             event.register(key);
         }

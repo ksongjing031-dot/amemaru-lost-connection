@@ -73,6 +73,17 @@ public final class KeyBindings {
             GLFW.GLFW_KEY_Y,
             CATEGORY);
 
+    /**
+     * 「結び」（初期値：N。12月7日：最終決戦の段階5「結び」で、サーバー全体の合図（3・2・1）に合わせて押す。段階3「問いかけ」の間は、
+     * 答えの画面をもう一度開く）【補完】。N はバニラでもこのModでも使っていないキー。
+     */
+    public static final KeyMapping MUSUBI = new KeyMapping(
+            "key.amemaru.musubi",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_N,
+            CATEGORY);
+
     private static final int[] SKILL_DEFAULTS = {
             GLFW.GLFW_KEY_R, GLFW.GLFW_KEY_G, GLFW.GLFW_KEY_V, GLFW.GLFW_KEY_Z, GLFW.GLFW_KEY_X, GLFW.GLFW_KEY_C};
 
