@@ -777,10 +777,17 @@ public final class CoreGameTests {
             jp.amemaru.lostconnection.combat.LostService.inflict(player, silence, 200);
             MobEffectInstance warded = player.getEffect(sever);
             MobEffectInstance wardedSilence = player.getEffect(silence);
-            check(helper, warded != null && Math.abs(warded.getDuration() - severBefore * 0.5) <= 1.0,
-                    "守り灯のお守りで、断線の時間が半分になりません：" + severBefore + " → " + (warded == null ? -1 : warded.getDuration()));
-            check(helper, wardedSilence != null && wardedSilence.getDuration() == silenceBefore,
-                    "守り灯のお守りが、静寂の時間まで変えています：" + silenceBefore + " → " + (wardedSilence == null ? -1 : wardedSilence.getDuration()));
+            // お守りのメインステータスがロスト耐性になることもあるので、着けたあとのロスト耐性で比べる（耐性のあとに断線よけをかける）
+            double resist = jp.amemaru.lostconnection.combat.LostService.resist(player);
+            long severExpect = Math.round(200 * (1.0 - resist / 100.0) * 0.5);
+            long silenceExpect = Math.round(200 * (1.0 - resist / 100.0));
+            check(helper, severBefore == 200 && silenceBefore == 200, "お守りなしの断線・静寂が200 tick ではありません：" + severBefore + "・" + silenceBefore);
+            check(helper, warded != null && Math.abs(warded.getDuration() - severExpect) <= 1,
+                    "守り灯のお守りで、断線の時間が半分になりません：" + severBefore + " → " + (warded == null ? -1 : warded.getDuration())
+                    + "（ロスト耐性 " + resist + "）");
+            check(helper, wardedSilence != null && Math.abs(wardedSilence.getDuration() - silenceExpect) <= 1,
+                    "守り灯のお守りが、静寂の時間まで変えています：" + silenceBefore + " → " + (wardedSilence == null ? -1 : wardedSilence.getDuration())
+                    + "（ロスト耐性 " + resist + "）");
             // 外すと戻る
             charms.getStacks().setStackInSlot(0, ItemStack.EMPTY);
             LevelService.recompute(player, data);
