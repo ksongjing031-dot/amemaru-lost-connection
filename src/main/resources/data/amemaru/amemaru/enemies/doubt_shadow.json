@@ -1,0 +1,43 @@
+{
+  "_comment": "白い影（18階のボス、問いかけの像の第3段階「疑いの型」で現れる。enemy/sanctum/DoubtShadow.java。白の神殿騎士と同じ動き）。仲間のだれかに似た、顔のない白い騎士の影。その場かぎりで、何も落とさない。図鑑に載せない。数値は【補完】",
+  "name": "白い影",
+  "floor": 18,
+  "level": 78,
+  "description": "仲間のだれかに似た、白い騎士の影。顔はない。足音は、氷の鈴のように澄んでいる。",
+  "stats": {
+    "hp": 9000,
+    "attack": 440,
+    "defense": 40,
+    "move_speed": 0.3,
+    "follow_range": 32,
+    "aggro_range": 32
+  },
+  "exp": 0,
+  "skills": {
+    "slash": {
+      "power": 1.1,
+      "windup": 0.9,
+      "cooldown": 2.8,
+      "range": 3.6,
+      "angle": 110
+    },
+    "thrust": {
+      "power": 1.3,
+      "windup": 1.1,
+      "cooldown": 8.0,
+      "range": 7.5,
+      "width": 1.4
+    },
+    "guard": {
+      "power": 0.0,
+      "windup": 0.4,
+      "cooldown": 16.0,
+      "range": 6.0,
+      "seconds": 3.0,
+      "front": 0.5,
+      "angle": 100
+    }
+  },
+  "behavior": {},
+  "bestiary": false
+}

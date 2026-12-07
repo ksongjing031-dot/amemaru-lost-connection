@@ -218,7 +218,9 @@ public final class EquipmentGameTests {
         // 「天門の双翼」（アルエ）と、ルエ・白銀羽を運ぶ風切りの残響（どちらも図鑑には載せない）で157
         // 12月6日（17階）：雑魚4種（庭師人形・記憶喰いの蝶・棘の残響・白い花）と名のある魔物3体（庭師頭・大翅の記憶喰い・古い棘の
         // 残響）、ボス「庭守りの人形ハナモリ」と、記憶の花びらを運ぶ蝶（図鑑には載せない）で166
-        check(helper, EnemyDefs.all().size() == 166, "敵の定義が166ではありません：" + EnemyDefs.all().keySet());
+        // 12月7日（18階）：雑魚4種（白の神殿騎士・誓約の石像・沈黙の司祭・光喰い）と名のある魔物3体（神殿騎士団長・沈黙の大司祭・
+        // 大いなる光喰い）、ボス「問いかけの像」と、白い影・金箔をかかえた光喰い（どちらも図鑑には載せない）で176
+        check(helper, EnemyDefs.all().size() == 176, "敵の定義が176ではありません：" + EnemyDefs.all().keySet());
         EnemyDef alpha = EnemyDefs.get(AmemaruMod.id("tsunomofu_alpha"));
         check(helper, alpha != null && AmemaruMod.id("tsunomofu").equals(alpha.entity()) && alpha.behavior().getOrDefault("scale", 1.0) > 1.0,
                 "群れの長が、ツノモフの見た目を借りる大きな個体になっていません");

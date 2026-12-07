@@ -37,6 +37,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = AmemaruMod.MOD_ID, value = Dist.CLIENT)
 public final class LakeSoundFilter {
     private static boolean wasMuted;
+    private static boolean wasHushed;
 
     private LakeSoundFilter() {
     }
@@ -54,7 +55,7 @@ public final class LakeSoundFilter {
         if (minecraft.player == null) {
             return false;
         }
-        return ClientTowerEnv.silent() || minecraft.player.hasEffect(ModEffects.LOST_SILENCE.get());
+        return ClientTowerEnv.silent() || minecraft.player.hasEffect(ModEffects.LOST_SILENCE.get()) || ClientSanctum.completeSilence();
     }
 
     /** ボスの「静寂の帳」（静寂の強さ1）：予兆の印とパーティHUDも消える。 */
@@ -103,7 +104,11 @@ public final class LakeSoundFilter {
             return;
         }
         SoundSource source = sound.getSource();
-        if (source == SoundSource.MUSIC || source == SoundSource.RECORDS || source == SoundSource.MASTER || source == SoundSource.VOICE) {
+        if (source == SoundSource.MASTER || source == SoundSource.VOICE) {
+            return;
+        }
+        // 12月7日（18階）：完全な静寂の区画では、曲も消える（ほかの所の静寂では、曲は消えない）
+        if ((source == SoundSource.MUSIC || source == SoundSource.RECORDS) && !ClientSanctum.completeSilence()) {
             return;
         }
         event.setSound(null);
@@ -124,6 +129,15 @@ public final class LakeSoundFilter {
             }
         }
         wasMuted = muted;
+        // 12月7日（18階）：完全な静寂の区画に入ったら、鳴っている曲も止める
+        boolean hush = ClientSanctum.completeSilence();
+        if (hush && !wasHushed) {
+            Minecraft minecraft = Minecraft.getInstance();
+            minecraft.getMusicManager().stopPlaying();
+            minecraft.getSoundManager().stop(null, SoundSource.MUSIC);
+            minecraft.getSoundManager().stop(null, SoundSource.RECORDS);
+        }
+        wasHushed = hush;
     }
 
     /** 敵が予兆を出した（クライアント）：音が消えていても、髭弓を持つ人には、予兆の所から鈴の音が聞こえる。 */

@@ -403,6 +403,40 @@ public final class ModBlocks {
                     .lightLevel(state -> state.getValue(jp.amemaru.lostconnection.tower.garden.GardenBlocks.CUT) ? 2 : 10)
                     .noOcclusion().noCollission().isValidSpawn((state, level, pos, type) -> false).pushReaction(PushReaction.BLOCK)
                     .noLootTable()));
+    // ---------------------------------------------------------------- 12月7日：18階「神域の神殿」（tower.sanctum.SanctumBlocks）
+    /** 誓いの碑の、欠片をはめる所（右クリックで欠片をはめる・はまった欠片を見る）。 */
+    public static final RegistryObject<Block> OATH_SLOT = BLOCKS.register("oath_slot", () ->
+            new jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.OathSlot(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)
+                    .lightLevel(state -> state.getValue(jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.FILLED) ? 11 : 4)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 欠片の祠（右クリックで欠片を受け取る）。 */
+    public static final RegistryObject<Block> OATH_SHRINE = BLOCKS.register("oath_shrine", () ->
+            new jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.OathShrine(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)
+                    .lightLevel(state -> state.getValue(jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.LIT) ? 12 : 5)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 天秤の紋（逆さの回廊の床と天井。上でしゃがむと、重さの向きが変わる）。 */
+    public static final RegistryObject<Block> GRAVITY_GLYPH = BLOCKS.register("gravity_glyph", () ->
+            new jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.GravityGlyph(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.AMETHYST).lightLevel(state -> 10)
+                    .noOcclusion().isValidSpawn((state, level, pos, type) -> false).pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 天秤の皿（天秤の扉の、床と天井の皿）。 */
+    public static final RegistryObject<Block> BALANCE_PLATE = BLOCKS.register("balance_plate", () ->
+            new jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.BalancePlate(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.LIT) ? 12 : 6)
+                    .noOcclusion().isValidSpawn((state, level, pos, type) -> false).pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 至聖所の扉・天秤の扉（開くと消える）。 */
+    public static final RegistryObject<Block> SANCTUM_DOOR = BLOCKS.register("sanctum_door", () ->
+            new jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.SanctumDoor(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).lightLevel(state -> 6)
+                    .isValidSpawn((state, level, pos, type) -> false).pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 古い記録の台（誓いの間の「創設者たちの誓い」・書庫の「最終断絶の計画書」）。 */
+    public static final RegistryObject<Block> SANCTUM_RECORD = BLOCKS.register("sanctum_record", () ->
+            new jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.Record(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).lightLevel(state -> 8)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
     /** 凍った村人の氷像（人の形は、ブロックの実体が描く）。 */
     public static final RegistryObject<Block> VILLAGE_STATUE = BLOCKS.register("village_statue", () ->
             new jp.amemaru.lostconnection.tower.village.VillageBlocks.Statue(BlockBehaviour.Properties.of()

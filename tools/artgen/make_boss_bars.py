@@ -567,6 +567,46 @@ def hanamori():
     return img
 
 
+def inquirer():
+    """18階：白い大理石の板（灰の筋がうっすら）。上の縁に、金の点線（誓いの文の金のふち）。下の縁に、細い金の線と、まん中の小さな天秤の
+    支点。両はしは天秤の皿：左は金の皿、右は銀の皿（東と西の皿。問いかけの像が量る）"""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    plate(img, hexc("F2F0EA"), hexc("A8A49A"), hexc("FDFCF8"), hexc("4A463E"))
+    d = ImageDraw.Draw(img)
+    # 大理石の灰の筋（斜めの細い線）
+    for x0 in range(22, 236, 23):
+        for k in range(5):
+            x = x0 + k
+            y = 6 + (k * 3 + x0) % 11
+            if 5 <= y <= 17:
+                d.point((x, y), fill=hexc("D2CEC4"))
+    # 上の縁：金の点線
+    for x in range(18, 238, 3):
+        d.point((x, 4), fill=hexc("DDB052"))
+    # 下の縁：細い金の線と、まん中の支点（三角）
+    for x in range(16, 240):
+        d.point((x, 17), fill=hexc("C49234"))
+    d.polygon([(W // 2 - 3, 18), (W // 2, 14), (W // 2 + 3, 18)], fill=hexc("F0CE82"), outline=OUT)
+
+    def pan(c, metal, rim, chain):
+        d = ImageDraw.Draw(c)
+        # 吊りひも（2本）と、浅い皿
+        d.line([(10, 3), (5, 12)], fill=chain)
+        d.line([(10, 3), (15, 12)], fill=chain)
+        d.rectangle([9, 2, 11, 4], fill=rim, outline=OUT)
+        d.chord([2, 9, 18, 19], 0, 180, fill=metal, outline=OUT)
+        d.line([(3, 13), (17, 13)], fill=rim)
+
+    left = Image.new("RGBA", (24, H), (0, 0, 0, 0))
+    pan(left, hexc("DDB052"), hexc("FBE6B0"), hexc("A07224"))
+    right = Image.new("RGBA", (24, H), (0, 0, 0, 0))
+    pan(right, hexc("B4BBC6"), hexc("E6EAF0"), hexc("808894"))
+    img.alpha_composite(left, (0, 0))
+    img.alpha_composite(right.transpose(Image.FLIP_LEFT_RIGHT), (W - 24, 0))
+    slot(img)
+    return img
+
+
 def default():
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     plate(img, hexc("3A3D4A"), hexc("22242C"), hexc("5A5E70"), hexc("14151A"))
@@ -582,7 +622,8 @@ def default():
 BARS = {"veldhorn": veldhorn, "old_ward": old_ward, "hydram": hydram, "cantare": cantare,
         "ancient_guardian": ancient_guardian, "ordo": ordo, "reflecta": reflecta, "mune": mune, "valgrim": valgrim,
         "forgotten_queen": forgotten_queen, "grand_borer": grand_borer, "forgeheart": forgeheart, "archivist": archivist,
-        "chorus": chorus, "executor": executor, "heaven_wing": heaven_wing, "hanamori": hanamori, "default": default}
+        "chorus": chorus, "executor": executor, "heaven_wing": heaven_wing, "hanamori": hanamori, "inquirer": inquirer,
+        "default": default}
 
 
 def sheet(images, out):
@@ -593,7 +634,7 @@ def sheet(images, out):
     colors = {"veldhorn": "E2B65A", "old_ward": "7ED957", "hydram": "4FB6F0", "cantare": "F2C94C", "ancient_guardian": "4FCC9E",
               "ordo": "BFEFFF", "reflecta": "C9A8FF", "mune": "A8F7FF", "valgrim": "9CC8FF", "forgotten_queen": "C6B4EA",
               "grand_borer": "FFB458", "forgeheart": "FF7A2A", "archivist": "7EC8FF", "chorus": "9AD8FF", "executor": "F4F6FA",
-              "heaven_wing": "FFE6A8", "hanamori": "FFB6D6", "default": "E0C89A"}
+              "heaven_wing": "FFE6A8", "hanamori": "FFB6D6", "inquirer": "FFE9A8", "default": "E0C89A"}
     for i, (name, img) in enumerate(images.items()):
         filled = img.copy()
         d = ImageDraw.Draw(filled)

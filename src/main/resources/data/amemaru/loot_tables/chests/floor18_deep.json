@@ -1,0 +1,204 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 4,
+        "max": 6
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:oath_steel_shard",
+          "weight": 18,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:oath_stone_chip",
+          "weight": 16,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:hush_incense",
+          "weight": 16,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:eater_membrane",
+          "weight": 14,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:temple_gold_leaf",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:polishing_powder",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:echo_fragment",
+          "weight": 6
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:broken_halo"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:skyglow_battle_ring",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "amemaru:roll_accessory"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:skyglow_wisdom_ring",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "amemaru:roll_accessory"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:silver_feather_necklace",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "amemaru:roll_accessory"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:pledge_bracelet",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "amemaru:roll_accessory"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:light_thread_charm",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "amemaru:roll_accessory"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:heaven_gate_clasp",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "amemaru:roll_accessory"
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.5
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "amemaru:clear_echo"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.4
+        }
+      ]
+    }
+  ]
+}

@@ -144,6 +144,7 @@ public final class ProgressionService {
         jp.amemaru.lostconnection.tower.nexus.NexusService.onDayChanged(server);
         jp.amemaru.lostconnection.tower.sky.SkyService.onDayChanged(server);
         jp.amemaru.lostconnection.tower.garden.GardenService.onDayChanged(server);
+        jp.amemaru.lostconnection.tower.sanctum.SanctumService.onDayChanged(server);
         broadcastWorldState(server);
         TowerHall.update(server);
         return now;

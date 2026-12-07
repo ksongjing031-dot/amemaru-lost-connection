@@ -1,0 +1,61 @@
+{
+  "_comment": "沈黙の司祭（18階の雑魚。Phase 0-A 9章の18階「沈黙の司祭（範囲の音を消す）」。enemy/sanctum/SilentPriest.java）。灰白の長衣に、口をふさぐ白い面。仲間の後ろに下がって祈る（keep より近づかれると離れる）。香炉打ち（censer。前の扇）。沈黙の祈り（hush：ひとりの足もとに円の印〈radius〉。円の中の人をロスト状態「静寂」の強さ1〈効果音・予兆の音・予兆の印・仲間の欄が消える〉seconds 秒）。白い祈祷（mend：まわりの魔物を heal 癒やす。崩せる構え〈break × 最大HP〉）。数値は【補完】",
+  "name": "沈黙の司祭",
+  "floor": 18,
+  "level": 73,
+  "description": "灰白の長衣に、口をふさぐ白い面。香炉から、音を吸う煙が立ちのぼる。祈りの声は、だれにも聞こえない。",
+  "stats": {
+    "hp": 6400,
+    "attack": 418,
+    "defense": 30,
+    "move_speed": 0.26,
+    "follow_range": 24,
+    "aggro_range": 16
+  },
+  "exp": 165,
+  "skills": {
+    "censer": {
+      "power": 1.0,
+      "windup": 0.9,
+      "cooldown": 3.0,
+      "range": 3.0,
+      "angle": 90
+    },
+    "hush": {
+      "power": 0.6,
+      "windup": 1.6,
+      "cooldown": 12.0,
+      "range": 16.0,
+      "radius": 3.0,
+      "seconds": 8.0
+    },
+    "mend": {
+      "power": 0.0,
+      "windup": 2.4,
+      "cooldown": 16.0,
+      "range": 10.0,
+      "heal": 0.08,
+      "break": 0.1
+    }
+  },
+  "behavior": {
+    "keep": 5.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/silent_priest",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_gold",
+        "chance": 0.25
+      },
+      {
+        "item": "amemaru:broken_halo",
+        "chance": 0.5
+      }
+    ]
+  }
+}

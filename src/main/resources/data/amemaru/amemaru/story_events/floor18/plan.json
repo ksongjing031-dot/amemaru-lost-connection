@@ -1,0 +1,132 @@
+{
+  "_comment": "封じられた書庫で「最終断絶の計画書」を読んだとき（本人だけ。階の定義の relics の final_severance。TempleService.takeRelic が物語フラグと記録帳を受けもつ）。Phase 0-A 4章「18日目に計画書が見つかり、目的がはっきりする」・目的：最終断絶（すべての糸をゼロにし、記憶・感情・信頼・意思が誰にも届かなくなる）。記録の文は records/f18_final_severance.json のとおり。読んだあとのNULLの声（本人。です・ます。最後は確定設定の5行目）。終わると、サーバーの物語フラグ ch4/null_goal（0-A 11章 null_goal）。クエスト null_goal を始める。サーバーで初めて読まれたときは、ほかの人みなにも null_goal_all（SanctumService）。台詞は【補完】",
+  "title": "最終断絶の計画書",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.chain.break",
+      "volume": 0.8,
+      "pitch": 0.6
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "鎖の跡のある台から、計画書をひらいた。……最終断絶の計画書。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「最終断絶の計画。管理者NULLに、全回路の遮断を委ねる。実行の後、権限は創設者会議へ返すこと。」",
+      "ticks": 150,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「（末尾に、あとから書き足された一行）管理者権限：未返還。」",
+      "ticks": 150,
+      "wait": true
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "white",
+      "ticks": 30
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "white",
+      "to": "none",
+      "ticks": 50
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "頁を閉じると、静かな声がした。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……読みましたか。それは、わたしに委ねられた計画です。",
+      "ticks": 120,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "すべての回路を、断つこと。わたしは、まだ、それを終えていません。",
+      "ticks": 120,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "記憶も、感情も、信頼も、意思も。だれにも、届かなくします。",
+      "ticks": 120,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "届かなければ、だれも傷つきません。",
+      "ticks": 100,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "信頼があるから、裏切りが生まれます。",
+      "ticks": 100,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ですから、私は消します。あなたがたが、もう二度と泣かないように",
+      "ticks": 120,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.deactivate",
+      "volume": 0.8,
+      "pitch": 0.4
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "声は、それきり聞こえなくなった。……NULLは、すべての糸を断とうとしている。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:start_quest",
+      "quest": "amemaru:null_goal"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "この計画書のことを、街のエルネストに知らせに行こう。",
+      "ticks": 110,
+      "wait": false
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "scope": "server",
+      "add": [
+        "amemaru:ch4/null_goal"
+      ]
+    }
+  ]
+}

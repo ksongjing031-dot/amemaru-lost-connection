@@ -426,7 +426,7 @@ public final class CiScreenshots {
      * 遠くへ移ると、まわりの形を作り直すのに時間がかかる（上からと斜めは長めに待つ）。
      */
     private static final String[][] CITY_SHOTS = joinShots(cityShots1(), cityShots2(), cityShots3(), cityShots4(), cityShots5(),
-            cityShots6(), cityShots7(), cityShots8(), cityShots9(), cityShots10(), cityShots11(), cityShots12(), cityShots13(), cityShots14(), cityShotsEnd());
+            cityShots6(), cityShots7(), cityShots8(), cityShots9(), cityShots10(), cityShots11(), cityShots12(), cityShots13(), cityShots14(), cityShots15(), cityShotsEnd());
 
     /** 写真の台本を、いくつかに分けて作る（11月30日：ひとつの配列では、メソッドの大きさの上限（64KB）を超えたので）。 */
     private static String[][] joinShots(String[][]... parts) {
@@ -5875,6 +5875,187 @@ public final class CiScreenshots {
             {"cmd", null, "5", "amemaru admin board clear"},
             {"cmd", null, "5", "amemaru admin bell reset"},
             {"cmd", null, "5", "amemaru admin level set @p 40"},
+        };
+    }
+
+    private static String[][] cityShots15() {
+        return new String[][]{
+            // ---- 12月7日：18階「神域の神殿」。はじまりの場面・白い大階段・列柱の参道・創設者の広間と誓いの碑（右上の誓いの碑の欄）・
+            // 欠片の祠・欠片が二つはまった碑・誓いの文の完成（場面）と、碑の前のノアとNULLの声・逆さの回廊（床と天井の天秤の紋）・
+            // 書庫の天秤の扉（閉じている・開いた）・封じられた書庫と最終断絶の計画書（NULLの目的）・静寂の聖堂（完全な静寂）・
+            // 誓約の石像の間・光喰いの地下堂・18階の敵と名のある魔物・問いの間と問いかけの像（天秤の手・白い裁き・誓いの輪・
+            // 天秤の問い〈東西の皿〉・問い〈南北の答えの円〉・隔ての型・委ねの型・疑いの型・大技）・踏破
+            {"view", null, "5", "first"},
+            {"cmd", null, "10", "gamemode creative @p"},
+            {"p5_build_floor", null, "20", "18"},
+            {"await_floor", null, "0"},
+            {"cmd", null, "10", "gamemode adventure @p"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "10", "amemaru admin floor oath 18 reset"},
+            {"cmd", null, "10", "amemaru admin floor oath 18 answers_clear"},
+            {"cmd", null, "10", "amemaru admin floor tp 18 enter @p"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "100", "phase8_f18_title"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "20", "amemaru admin floor tp 18 entrance @p"},
+            {"snap", null, "60", "phase8_f18_entrance"},
+            // 列柱の参道（白い柱と、剣を立てた騎士）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f18:432.5,41,742.5} 180 4"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:temple_knight,distance=..64]"},
+            {"snap", null, "30", "phase8_f18_colonnade"},
+            // 創設者の広間と誓いの碑（欠けた4つの言葉）。右上に誓いの碑の欄（欠片 0/4）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f18:432.5,41,624.5} 180 2"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:temple_knight,distance=..64]"},
+            {"snap", null, "30", "phase8_f18_hall"},
+            // 欠片の祠（誓約の石像の間の奥。白い台の上に、光る欠片）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f18:317.5,42,385.5} 180 22"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:oath_statue,distance=..40]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:temple_knight,distance=..40]"},
+            {"snap", null, "30", "phase8_f18_shrine"},
+            // 欠片が二つはまった碑
+            {"cmd", null, "5", "amemaru admin floor oath 18 insert we"},
+            {"cmd", null, "5", "amemaru admin floor oath 18 insert connect"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f18:432.5,41,606.5} 180 -6"},
+            {"snap", null, "30", "phase8_f18_slots_half"},
+            // 誓いの文の完成（場面）。碑の前のノアと、NULLの声「……まだ、そこにいたのか」
+            {"cmd", null, "5", "amemaru admin floor oath 18 solve"},
+            {"await_scene", null, "0"},
+            {"snap", null, "150", "phase8_f18_oath"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "5", "amemaru admin story replay amemaru:floor18/noa @p"},
+            {"snap", null, "330", "phase8_f18_noa"},
+            {"snap", null, "130", "phase8_f18_noa_null"},
+            {"await_idle", null, "0"},
+            // 逆さの回廊：床の天秤の紋と、天井の天秤の紋（床と天井に、ところどころ切れ目）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f18:300.5,41,600.5} 90 -18"},
+            {"snap", null, "40", "phase8_f18_gravity"},
+            // 書庫の天秤の扉（床の皿と天井の皿）。閉じている・開いた
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f18:226.5,41,531.5} 180 -8"},
+            {"snap", null, "40", "phase8_f18_balance"},
+            {"cmd", null, "5", "amemaru admin floor oath 18 balance"},
+            {"snap", null, "40", "phase8_f18_balance_open"},
+            // 封じられた書庫と、最終断絶の計画書（NULLの目的）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f18:196.5,41,476.5} 180 12"},
+            {"snap", null, "30", "phase8_f18_archive"},
+            {"cmd", null, "5", "amemaru admin story replay amemaru:floor18/plan @p"},
+            {"snap", null, "330", "phase8_f18_plan"},
+            {"snap", null, "520", "phase8_f18_null_goal"},
+            {"snap", null, "360", "phase8_f18_null_fifth"},
+            {"await_idle", null, "0"},
+            // 静寂の聖堂（完全な静寂。右上に「音のない所」）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f18:540.5,41,600.5} -90 4"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:silent_priest,distance=..64]"},
+            {"snap", null, "40", "phase8_f18_chapel"},
+            // 誓約の石像の間・光喰いの地下堂
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f18:317.5,41,446.5} 180 8"},
+            {"snap", null, "30", "phase8_f18_statues"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f18:547.5,33,446.5} 180 8"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:light_eater,distance=..64]"},
+            {"snap", null, "30", "phase8_f18_undercroft"},
+            // 18階の敵と、名のある魔物（神殿騎士団長・沈黙の大司祭・大いなる光喰い）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f18:432.5,41,252.5} 180 6"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:temple_knight,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:light_eater,distance=..48]"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:temple_knight {f18:426.5,41,244.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:oath_statue {f18:431.5,41,243.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:silent_priest {f18:436.5,41,244.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:light_eater {f18:440.5,43,245.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"snap", null, "40", "phase8_f18_enemies"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:temple_knight,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:oath_statue,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:silent_priest,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:light_eater,distance=..48]"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:temple_knight {f18:424.5,41,241.5} {NoAI:1b,Rotation:[0f,0f],Amemaru:{variant:\"amemaru:temple_captain\"}}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:silent_priest {f18:432.5,41,240.5} {NoAI:1b,Rotation:[0f,0f],Amemaru:{variant:\"amemaru:high_priest\"}}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:light_eater {f18:441.5,44,238.5} {NoAI:1b,Rotation:[0f,0f],Amemaru:{variant:\"amemaru:great_eater\"}}"},
+            {"snap", null, "40", "phase8_f18_named"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:temple_knight,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:silent_priest,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:light_eater,distance=..48]"},
+            // 問いの間：問いかけの像（白い大理石の長衣・顔のない白い面に細い一本の線・壊れた環の光輪・金の天秤）
+            {"cmd", null, "5", "amemaru admin floor guardians 18 done @p"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f18:432.5,41,190.5} 180 4"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f18:432.5,41,160.5} 180 6"},
+            {"await_intro", null, "0", "phase8_f18_boss_intro"},
+            {"p8_bossfx", null, "0", "f18"},
+            {"cmd", null, "5", "amemaru admin boss party manual"},
+            {"cmd", null, "2", "effect give @p minecraft:slow_falling 300 0 true"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f18:432.5,49,150.5} 180 12"},
+            {"snap", null, "20", "phase8_f18_boss"},
+            // 天秤の手（前の扇）
+            {"cmd", null, "2", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f18:432.5,41,104.5} 180 0"},
+            {"cmd", null, "0", "amemaru admin boss skill 18 palm"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:inquirer,limit=1] run tp @p ~8 ~8 ~14 facing entity @e[type=amemaru:inquirer,limit=1] feet"},
+            {"await_mark", null, "5", "phase8_f18_boss_palm"},
+            {"cmd", null, "40", "amemaru admin debug vitals @a 100 100"},
+            // 白い裁き（長い線）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f18:432.5,41,124.5} 180 0"},
+            {"cmd", null, "0", "amemaru admin boss skill 18 verdict"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:inquirer,limit=1] run tp @p ~14 ~12 ~10 facing entity @e[type=amemaru:inquirer,limit=1] feet"},
+            {"await_mark", null, "5", "phase8_f18_boss_verdict"},
+            {"cmd", null, "60", "amemaru admin debug vitals @a 100 100"},
+            // 誓いの輪（輪の内か外へ）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f18:432.5,41,118.5} 180 0"},
+            {"cmd", null, "0", "amemaru admin boss skill 18 ring"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:inquirer,limit=1] run tp @p ~12 ~16 ~18 facing entity @e[type=amemaru:inquirer,limit=1] feet"},
+            {"await_mark", null, "3", "phase8_f18_boss_ring"},
+            {"cmd", null, "60", "amemaru admin debug vitals @a 100 100"},
+            // 天秤の問い：像が天秤を掲げ、東西の皿が光る（同じ数ずつ乗る）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f18:432.5,74,146.5} 180 52"},
+            {"cmd", null, "0", "amemaru admin boss skill 18 scales"},
+            {"snap", null, "40", "phase8_f18_boss_scales"},
+            {"cmd", null, "140", "amemaru admin debug vitals @a 100 100"},
+            // 問い：像が浮かび、南北の答えの円（北が「はい」、南が「いいえ」）。HUD に問いと残りの秒
+            {"cmd", null, "5", "amemaru admin boss hp 18 65"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f18:432.5,74,156.5} 180 48"},
+            {"snap", null, "60", "phase8_f18_boss_question"},
+            {"cmd", null, "0", "amemaru admin boss skill 18 answer_yes"},
+            {"snap", null, "40", "phase8_f18_boss_answered"},
+            // 隔ての型（みなが「孤立」）
+            {"cmd", null, "40", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f18:432.5,41,124.5} 180 0"},
+            {"cmd", null, "0", "amemaru admin boss skill 18 apart"},
+            {"snap", null, "30", "phase8_f18_boss_apart"},
+            {"cmd", null, "40", "effect clear @p"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            // 第3段階：問い2（信じる）→ 委ねの型（足もとの委ねの印）・疑いの型（白い影）
+            {"cmd", null, "5", "amemaru admin boss hp 18 35"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f18:432.5,74,156.5} 180 48"},
+            {"snap", null, "60", "phase8_f18_boss_question2"},
+            {"cmd", null, "0", "amemaru admin boss skill 18 answer_yes"},
+            {"cmd", null, "40", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f18:432.5,41,124.5} 180 0"},
+            {"cmd", null, "0", "amemaru admin boss skill 18 trust"},
+            {"cmd", null, "1", "execute at @p run tp @p ~6 ~10 ~8 facing entity @e[type=amemaru:inquirer,limit=1] feet"},
+            {"snap", null, "30", "phase8_f18_boss_trust"},
+            {"cmd", null, "80", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "0", "amemaru admin boss skill 18 doubt"},
+            {"snap", null, "40", "phase8_f18_boss_doubt"},
+            {"cmd", null, "5", "kill @e[type=amemaru:doubt_shadow]"},
+            {"cmd", null, "5", "effect clear @p"},
+            // 大技（離れろ）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f18:432.5,41,130.5} 180 12"},
+            {"cmd", null, "0", "amemaru admin boss skill 18 nova_out"},
+            {"cmd", null, "1", "execute in amemaru:tower run tp @p {f18:432.5,70,140.5} 180 70"},
+            {"await_ground", null, "30", "phase8_f18_boss_nova"},
+            {"cmd", null, "120", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f18:432.5,41,150.5} 180 6"},
+            {"cmd", null, "2", "effect clear @p minecraft:slow_falling"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "5", "amemaru admin boss party auto"},
+            {"cmd", null, "5", "kill @e[type=amemaru:doubt_shadow]"},
+            {"cmd", null, "5", "kill @e[type=amemaru:inquirer]"},
+            {"snap_keep", null, "100", "phase8_f18_boss_defeated"},
+            {"snap_keep", null, "120", "phase8_f18_boss_title"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "5", "effect clear @p"},
+            {"cmd", null, "5", "amemaru admin flag remove amemaru:ch4/inquirer_down"},
+            {"cmd", null, "5", "amemaru admin floor oath 18 null_goal off"},
+            {"cmd", null, "5", "amemaru admin floor oath 18 answers_clear"},
+            {"cmd", null, "5", "amemaru admin floor oath 18 reset"},
+            {"cmd", null, "5", "amemaru admin floor guardians 18 reset @p"},
         };
     }
 

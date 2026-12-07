@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "ceiling=false,lit=false": {
+      "model": "amemaru:block/balance_plate_0"
+    },
+    "ceiling=false,lit=true": {
+      "model": "amemaru:block/balance_plate_1"
+    },
+    "ceiling=true,lit=false": {
+      "model": "amemaru:block/balance_plate_0",
+      "x": 180
+    },
+    "ceiling=true,lit=true": {
+      "model": "amemaru:block/balance_plate_1",
+      "x": 180
+    }
+  }
+}

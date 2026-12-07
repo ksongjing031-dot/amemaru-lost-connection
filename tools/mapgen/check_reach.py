@@ -152,8 +152,11 @@ TOUCH_PATHS = {
     "switches/stones", "tablet/pos", "tracks/lines/junctions/lever", "travel_stone", "waypoints/pos",
     # 12月6日（17階）：記憶の花・門の水盤
     "garden/flowers/pos", "garden/gates/basin",
+    # 12月7日（18階）：誓いの碑の欠片をはめる所・欠片の祠
+    "sanctum/phrases/slot", "sanctum/phrases/shrine",
 }
-STEP_PATHS = {"songs/plates", "boss_marks/sound_plates"}
+# 12月7日（18階）：床の天秤の紋と、天秤の扉の床の皿（乗る。天井の紋と皿は、天井を歩いて触れるので見ない）
+STEP_PATHS = {"songs/plates", "boss_marks/sound_plates", "sanctum/gravity/floor_glyphs", "sanctum/balances/floor"}
 
 
 def raised_boxes(data):
@@ -437,6 +440,12 @@ def run(n):
         sub[np.isin(sub, (SOLID, TALL))] = OPEN
     for block, (x0, y0, z0, x1, y1, z1) in raised_boxes(data):
         cls[x0:x1 + 1, y0:y1 + 1, z0:z1 + 1] = TALL if block.endswith(("_wall", "_fence")) else SOLID
+    # 12月7日（18階）：逆さの回廊の床の切れ目は、天井を歩いて渡る（重さの向きを変える仕掛け）。歩くときは、床があるものとする
+    for zone in ((data.get("sanctum") or {}).get("gravity") or {}).get("zones", []):
+        x0, _, z0, x1, _, z1 = zone["box"]
+        fy = zone["floor_y"]
+        sub = cls[x0:x1 + 1, fy, z0:z1 + 1]
+        sub[sub == AIR] = SOLID
     w = Walk(cls)
     ent = data["entrance"]["pos"]
     start = w.nearest_node(int(math.floor(ent[0])), int(ent[1]), int(math.floor(ent[2])))

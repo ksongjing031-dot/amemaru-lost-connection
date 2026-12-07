@@ -61,13 +61,15 @@ public final class BossImpactFx {
             // 12月6日：16階の天門の双翼（白金の羽根と、空の青）
             Map.entry("heaven_wing", new Theme(0x8A6A2A, 0xFFE6A8, 0xEAF6FF, Material.PRISM)),
             // 12月6日：17階の庭守りの人形ハナモリ（花びらの桃色と、葉の緑）
-            Map.entry("hanamori", new Theme(0x5A7A3A, 0xFFB6D6, 0xFFF0F6, Material.WOOD)));
+            Map.entry("hanamori", new Theme(0x5A7A3A, 0xFFB6D6, 0xFFF0F6, Material.WOOD)),
+            // 12月7日：18階の問いかけの像（金の光と、大理石の白）
+            Map.entry("inquirer", new Theme(0x8A6A2A, 0xFFE9A8, 0xF6F4EE, Material.PRISM)));
 
     /** 固有のギミックをしくじったときの、大きな一撃（衝撃を大きく）。 */
     private static final java.util.Set<String> BIG = java.util.Set.of("veldhorn:earth_roar", "hydram:flood", "cantare:echo",
             "ancient_guardian:judge", "ancient_guardian:sever", "ordo:gaze", "mune:wave", "valgrim:march",
             "forgotten_queen:oblivion", "grand_borer:meltdown", "forgeheart:meltdown", "archivist:purge",
-            "chorus:sync", "hanamori:wither");
+            "chorus:sync", "hanamori:wither", "inquirer:judge");
 
     private BossImpactFx() {
     }

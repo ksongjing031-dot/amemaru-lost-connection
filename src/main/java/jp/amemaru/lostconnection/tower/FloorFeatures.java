@@ -74,12 +74,12 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                             @Nullable Passphrase passphrase, List<BellGroup> bells, @Nullable Lake lake, @Nullable Lineage lineage,
                             FloorRoute route, @Nullable MemoryLamps memoryLamps, @Nullable Heat heat, @Nullable Tracks tracks,
                             @Nullable Forge forge, @Nullable Archive archive, @Nullable Bulkhead bulkhead, @Nullable Nexus nexus,
-                            @Nullable Sky sky, @Nullable Garden garden) {
+                            @Nullable Sky sky, @Nullable Garden garden, @Nullable Sanctum sanctum) {
     /** 奈落のない階の {@link #abyssY}。 */
     public static final int NO_ABYSS = Integer.MIN_VALUE;
     public static final FloorFeatures NONE = new FloorFeatures(null, List.of(), List.of(), null, "pillars", List.of(), List.of(),
             List.of(), List.of(), List.of(), List.of(), java.util.Map.<String, List<BlockPos>>of(), NO_ABYSS, List.of(), List.of(),
-            List.of(), null, List.of(), null, null, FloorRoute.NONE, null, null, null, null, null, null, null, null, null);
+            List.of(), null, List.of(), null, null, FloorRoute.NONE, null, null, null, null, null, null, null, null, null, null);
     /** 11月25日（6階）：記憶の氷像がすべて溶けた（みんなで同じ。その日のうち）。 */
     public static final String SEAL_STATUES = "statues";
     /** 11月25日（7階）：光の迷路をすべて解いた（みんなで同じ。その日のうち）。 */
@@ -320,6 +320,80 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
         public static final String PLAYER = "player";
         public static final String EMPTY = "empty";
         public static final String WHITE = "white";
+    }
+
+    /** 12月7日（18階）：誓いの文が、その日のうちに完成した（みんなで同じ。欠片が4つそろった）。 */
+    public static final String SEAL_OATH = "oath";
+
+    /**
+     * 18階「神域の神殿」の誓いの碑・逆さの回廊・天秤の扉・静寂の区画（12月7日。Phase 0-A 9章の18階「誓いの碑。各自が碑の欠片を
+     * 一つずつ拾ってはめると、古代の誓いの文が完成する（「我らはつながる。傷つくことを、知りながら」）」・地形「重力の向きが変わる
+     * 回廊」・ロストの侵食「完全な静寂の区画がある」）【補完】。
+     *
+     * <ul>
+     *   <li>{@code phrases}：誓いの文の欠片（{@link OathPhrase}）。祠 {@code shrine} を右クリックすると欠片を受け取り、碑の
+     *       {@code slot} を右クリックするとはめる。欠片は、ひとりひとつずつ持てる。はめるのも、ひとりひとつ（階にいる、まだはめていない
+     *       人が残りの欠片より少なければ、同じ人がもうひとつはめてよい）。すべてそろうと、その日のうちは扉 {@code door}（至聖所の扉）が
+     *       開く（封印の条件 {@code oath}）。{@code monument}：碑の前（音と光のまん中）。{@code oathRoom}：誓いの間（ノアの場面）</li>
+     *   <li>{@code gravity}：逆さの回廊（{@link Gravity}）。天秤の紋の上でしゃがむと、重さの向きが変わる</li>
+     *   <li>{@code balances}：天秤の扉（{@link Balance}）。床の皿と天井の皿に、同時にだれかが乗ると開く（その日のうち）</li>
+     *   <li>{@code silence}：静寂の区画（{@link Silence}）。中にいるとロスト状態「静寂」。{@code complete} なら、曲も消える</li>
+     *   <li>{@code noa}：誓いの間の場面で、ノアが立つ所と向き。{@code cloudY}：雲海の面の高さ（階の y）</li>
+     * </ul>
+     * 働きは {@code tower.sanctum.SanctumService}。
+     */
+    public record Sanctum(List<OathPhrase> phrases, BlockPos monument, @Nullable Door door, @Nullable AABB oathRoom, Gravity gravity,
+                          List<Balance> balances, List<Silence> silence, @Nullable Vec3 noa, float noaYaw, int cloudY) {
+        @Nullable
+        public OathPhrase phrase(String id) {
+            for (OathPhrase p : phrases) {
+                if (p.id().equals(id)) {
+                    return p;
+                }
+            }
+            return null;
+        }
+
+        /** 碑のその所の欠片（はめる所 {@code slot} か、祠 {@code shrine} が {@code local} の欠片。なければ null）。 */
+        @Nullable
+        public OathPhrase phraseAt(BlockPos local) {
+            for (OathPhrase p : phrases) {
+                if (p.slot().equals(local) || p.shrine().equals(local)) {
+                    return p;
+                }
+            }
+            return null;
+        }
+    }
+
+    /** 誓いの文の欠片（18階）。{@code text}：その欠片の言葉・{@code where}：祠のある所・{@code slot}：碑のはめる所・{@code shrine}：祠。 */
+    public record OathPhrase(String id, String text, String where, BlockPos slot, BlockPos shrine) {
+    }
+
+    /**
+     * 逆さの回廊（18階）。{@code zones} の中で、床の紋 {@code floorGlyphs} の上でしゃがむと天井へ「落ち」（重さが上向き。浮かぶ力
+     * {@code lift}）、天井の紋 {@code ceilingGlyphs} に頭をつけてしゃがむと床へ戻る。回廊の外では、もとの重さ。{@code wing}：落ちても
+     * けがをしない箱（回廊と前室・曲がり角）。
+     */
+    public record Gravity(int lift, @Nullable AABB wing, List<GravityZone> zones, List<BlockPos> floorGlyphs, List<BlockPos> ceilingGlyphs) {
+    }
+
+    /**
+     * 逆さの回廊のひとつ。{@code box}：回廊の中（階の位置）・{@code floorY}：床のブロックの高さ・{@code ceilingY}：天井のブロックの高さ・
+     * {@code low} より下へ落ちるか、{@code high} より上へ「落ちる」と、{@code checkpoint} へ戻される。
+     */
+    public record GravityZone(String id, String name, AABB box, int floorY, int ceilingY, int low, int high, FloorDef.Spot checkpoint) {
+    }
+
+    /**
+     * 天秤の扉（18階）。床の皿 {@code floor} と天井の皿 {@code ceiling} に、同時にだれかがいると扉 {@code door} が開く（その日のうち）。
+     * 皿から降りても {@code holdSeconds} 秒（階にひとりなら {@code soloHoldSeconds} 秒）は沈んだまま。
+     */
+    public record Balance(String id, String name, BlockPos floor, BlockPos ceiling, Door door, int holdSeconds, int soloHoldSeconds) {
+    }
+
+    /** 静寂の区画（18階）。{@code complete}：完全な静寂（曲も消える）。 */
+    public record Silence(String id, AABB box, boolean complete) {
     }
 
     /**
@@ -949,12 +1023,14 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
             String sky = Json.optionalString(e, "sky", "");
             String weather = Json.optionalString(e, "weather", "");
             // 12月6日（17階）：garden（16階の空と同じ雲の上の空。世界の縁の壁はない。地平線が少し桃色）
-            if (!sky.isEmpty() && !sky.equals("aurora") && !sky.equals("heaven") && !sky.equals("garden")) {
-                throw new DefinitionException("「environment.sky」は aurora・heaven・garden にしてください（今は " + sky + "）");
+            // 12月7日（18階）：sanctum（雲の上の空。地平線が金色に明るい。世界の縁の壁はない）
+            if (!sky.isEmpty() && !sky.equals("aurora") && !sky.equals("heaven") && !sky.equals("garden") && !sky.equals("sanctum")) {
+                throw new DefinitionException("「environment.sky」は aurora・heaven・garden・sanctum にしてください（今は " + sky + "）");
             }
-            // 12月6日（17階）：花びら（petals。記憶の庭園に、花びらが舞う）
-            if (!weather.isEmpty() && !weather.equals("snow") && !weather.equals("embers") && !weather.equals("petals")) {
-                throw new DefinitionException("「environment.weather」は snow・embers・petals にしてください（今は " + weather + "）");
+            // 12月6日（17階）：花びら（petals。記憶の庭園に、花びらが舞う）。12月7日（18階）：金の光の粒（motes。ゆっくり昇る）
+            if (!weather.isEmpty() && !weather.equals("snow") && !weather.equals("embers") && !weather.equals("petals")
+                    && !weather.equals("motes")) {
+                throw new DefinitionException("「environment.weather」は snow・embers・petals・motes にしてください（今は " + weather + "）");
             }
             // 11月30日（2階）：霧が特に濃い所（獣道）と、灯を持つと霧の奥が見えるか
             List<FogZone> thick = new ArrayList<>();
@@ -1282,10 +1358,14 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
         if (requires(seal, SEAL_BLOOMS) && (garden == null || garden.great() == null)) {
             throw new DefinitionException("「seal_requires」が blooms なのに、「garden」に大つぼみの門（total の門）がありません");
         }
+        Sanctum sanctum = sanctum(Json.optionalObject(json, "sanctum"));
+        if (requires(seal, SEAL_OATH) && (sanctum == null || sanctum.phrases().isEmpty())) {
+            throw new DefinitionException("「seal_requires」が oath なのに、「sanctum」に誓いの欠片（phrases）がありません");
+        }
         return new FloorFeatures(env, List.copyOf(woods), List.copyOf(waypoints), travel, seal, List.copyOf(zones), List.copyOf(gates),
                 List.copyOf(sections), List.copyOf(murals), List.copyOf(songs), List.copyOf(relics), java.util.Map.copyOf(marks), abyss,
                 List.copyOf(hearths), List.copyOf(statues), List.copyOf(mazes), passphrase, List.copyOf(bellGroups), lake, lineage,
-                FloorRoute.parse(json), lamps, heat, tracks, forge, archive, bulkhead, nexus, sky, garden);
+                FloorRoute.parse(json), lamps, heat, tracks, forge, archive, bulkhead, nexus, sky, garden, sanctum);
     }
 
     /** 17階の記憶の花・つぼみの門・白い花の野を読む（なければ null）。 */
@@ -1352,7 +1432,85 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                 Json.optionalDouble(o, "basin_radius", 2.2, 0.5, 8.0), noaAt, noaYaw, Json.optionalInt(o, "cloud_y", 28, -64, 256));
     }
 
-    /** 16階の光の橋・風の流れ・白い空・天門を読む（なければ null）。 */
+    /** 18階の誓いの碑・逆さの回廊・天秤の扉・静寂の区画を読む（なければ null）。 */
+    @Nullable
+    private static Sanctum sanctum(@Nullable JsonObject o) {
+        if (o == null) {
+            return null;
+        }
+        List<OathPhrase> phrases = new ArrayList<>();
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (JsonElement element : Json.optionalArray(o, "phrases")) {
+            JsonObject p = Json.asObject(element, "sanctum.phrases");
+            String id = Json.string(p, "id");
+            if (!ids.add(id)) {
+                throw new DefinitionException("「sanctum.phrases」の id「" + id + "」が重なっています");
+            }
+            phrases.add(new OathPhrase(id, Json.optionalString(p, "text", id), Json.optionalString(p, "where", ""),
+                    FloorDef.blockPos(Json.array(p, "slot"), "sanctum.phrases.slot"), FloorDef.blockPos(Json.array(p, "shrine"),
+                    "sanctum.phrases.shrine")));
+        }
+        JsonObject g = Json.optionalObject(o, "gravity");
+        Gravity gravity;
+        if (g == null) {
+            gravity = new Gravity(6, null, List.of(), List.of(), List.of());
+        } else {
+            List<GravityZone> zones = new ArrayList<>();
+            for (JsonElement element : Json.optionalArray(g, "zones")) {
+                JsonObject z = Json.asObject(element, "sanctum.gravity.zones");
+                JsonObject cp = Json.object(z, "checkpoint");
+                FloorDef.Spot checkpoint = new FloorDef.Spot(FloorDef.vec(Json.array(cp, "pos"), "sanctum.gravity.zones.checkpoint"),
+                        (float) Json.optionalDouble(cp, "yaw", 0.0, -360.0, 360.0));
+                int floorY = Json.optionalInt(z, "floor_y", 40, -64, 300);
+                int ceilingY = Json.optionalInt(z, "ceiling_y", floorY + 12, -64, 300);
+                zones.add(new GravityZone(Json.string(z, "id"), Json.optionalString(z, "name", ""), box(Json.array(z, "box"),
+                        "sanctum.gravity.zones.box"), floorY, ceilingY, Json.optionalInt(z, "low", floorY - 4, -64, 300),
+                        Json.optionalInt(z, "high", ceilingY + 3, -64, 320), checkpoint));
+            }
+            List<BlockPos> floors = new ArrayList<>();
+            for (JsonElement e : Json.optionalArray(g, "floor_glyphs")) {
+                floors.add(FloorDef.blockPos(e.getAsJsonArray(), "sanctum.gravity.floor_glyphs"));
+            }
+            List<BlockPos> ceilings = new ArrayList<>();
+            for (JsonElement e : Json.optionalArray(g, "ceiling_glyphs")) {
+                ceilings.add(FloorDef.blockPos(e.getAsJsonArray(), "sanctum.gravity.ceiling_glyphs"));
+            }
+            JsonArray wing = Json.optionalArray(g, "wing");
+            gravity = new Gravity(Json.optionalInt(g, "lift", 6, 0, 30), wing.size() == 6 ? box(wing, "sanctum.gravity.wing") : null,
+                    List.copyOf(zones), List.copyOf(floors), List.copyOf(ceilings));
+        }
+        List<Balance> balances = new ArrayList<>();
+        for (JsonElement element : Json.optionalArray(o, "balances")) {
+            JsonObject b = Json.asObject(element, "sanctum.balances");
+            balances.add(new Balance(Json.string(b, "id"), Json.optionalString(b, "name", ""), FloorDef.blockPos(Json.array(b, "floor"),
+                    "sanctum.balances.floor"), FloorDef.blockPos(Json.array(b, "ceiling"), "sanctum.balances.ceiling"),
+                    door(Json.object(b, "door"), "sanctum.balances.door"), Json.optionalInt(b, "hold_seconds", 2, 0, 60),
+                    Json.optionalInt(b, "solo_hold_seconds", 10, 0, 120)));
+        }
+        List<Silence> silence = new ArrayList<>();
+        for (JsonElement element : Json.optionalArray(o, "silence")) {
+            JsonObject v = Json.asObject(element, "sanctum.silence");
+            silence.add(new Silence(Json.optionalString(v, "id", "silence"), box(Json.array(v, "box"), "sanctum.silence.box"),
+                    Json.optionalBoolean(v, "complete", true)));
+        }
+        JsonArray room = Json.optionalArray(o, "oath_room");
+        JsonArray noa = Json.optionalArray(o, "noa");
+        Vec3 noaAt = null;
+        float noaYaw = 0.0F;
+        if (noa.size() >= 3) {
+            noaAt = new Vec3(Json.asNumber(noa.get(0), "sanctum.noa"), Json.asNumber(noa.get(1), "sanctum.noa"),
+                    Json.asNumber(noa.get(2), "sanctum.noa"));
+            noaYaw = noa.size() >= 4 ? (float) Json.asNumber(noa.get(3), "sanctum.noa") : 0.0F;
+        }
+        JsonArray monument = Json.optionalArray(o, "monument");
+        BlockPos mon = monument.size() == 3 ? FloorDef.blockPos(monument, "sanctum.monument")
+                : phrases.isEmpty() ? BlockPos.ZERO : phrases.get(0).slot();
+        return new Sanctum(List.copyOf(phrases), mon, door(Json.optionalObject(o, "door"), "sanctum.door"),
+                room.size() == 6 ? box(room, "sanctum.oath_room") : null, gravity, List.copyOf(balances), List.copyOf(silence), noaAt,
+                noaYaw, Json.optionalInt(o, "cloud_y", 28, -64, 256));
+    }
+
+    /** 16階の光の橋・風の流れ・白い空・天門を読む（なければ null）。
     @Nullable
     private static Sky sky(@Nullable JsonObject o) {
         if (o == null) {

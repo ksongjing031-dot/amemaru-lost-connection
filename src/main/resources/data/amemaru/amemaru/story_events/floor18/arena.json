@@ -1,0 +1,43 @@
+{
+  "_comment": "問いの間（本人だけ。一人一度）。ボスの前の物語。台詞は【補完】（NULLの言葉。です・ます）",
+  "title": "問いの間",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 18,
+    "zone": "arena"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sanctum_arena_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "円い間のまん中に、白い像が浮かんでいる。顔のない面に、細い一本の線。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "像の奥から、静かな声がした。「……来訪者のみなさん。問いを、置いていきます」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「正しい答えは、ありません。答えは、記録されます」",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sanctum_arena_seen"
+      ]
+    }
+  ]
+}

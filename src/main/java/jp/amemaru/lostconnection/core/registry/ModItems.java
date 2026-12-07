@@ -299,6 +299,22 @@ public final class ModItems {
             new ForgeSpawnEggItem(ModEntities.WHITE_BLOOM, 0xFFFFFF, 0xD8DCE4, new Item.Properties()));
     public static final RegistryObject<Item> HANAMORI_SPAWN_EGG = ITEMS.register("hanamori_spawn_egg", () ->
             new ForgeSpawnEggItem(ModEntities.HANAMORI, 0xF6EEE4, 0xD88AA8, new Item.Properties()));
+    // 12月7日：18階「神域の神殿」
+    public static final RegistryObject<Item> TEMPLE_KNIGHT_SPAWN_EGG = ITEMS.register("temple_knight_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.TEMPLE_KNIGHT, 0xF4F2EC, 0xD8B45A, new Item.Properties()));
+    public static final RegistryObject<Item> OATH_STATUE_SPAWN_EGG = ITEMS.register("oath_statue_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.OATH_STATUE, 0xB8B6B0, 0x7A7870, new Item.Properties()));
+    public static final RegistryObject<Item> SILENT_PRIEST_SPAWN_EGG = ITEMS.register("silent_priest_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.SILENT_PRIEST, 0xC8CCD4, 0x5A5E6A, new Item.Properties()));
+    public static final RegistryObject<Item> LIGHT_EATER_SPAWN_EGG = ITEMS.register("light_eater_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.LIGHT_EATER, 0xE8E4F0, 0x4A4258, new Item.Properties()));
+    public static final RegistryObject<Item> DOUBT_SHADOW_SPAWN_EGG = ITEMS.register("doubt_shadow_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.DOUBT_SHADOW, 0xFFFFFF, 0xE0E4EC, new Item.Properties()));
+    public static final RegistryObject<Item> INQUIRER_SPAWN_EGG = ITEMS.register("inquirer_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.INQUIRER, 0xF6F4EE, 0xD8B45A, new Item.Properties()));
+    /** 誓いの欠片（18階の欠片の祠で受け取り、誓いの碑にはめる。日が変わると石のかけらに戻る）。 */
+    public static final RegistryObject<Item> OATH_FRAGMENT = ITEMS.register("oath_fragment", () ->
+            new jp.amemaru.lostconnection.tower.sanctum.OathFragmentItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     /** 冷却材の瓶（12階の冷却材のタンクで汲む。投げると割れて、まわりを冷やす）。 */
     public static final RegistryObject<Item> COOLANT_FLASK = ITEMS.register("coolant_flask", () ->
             new jp.amemaru.lostconnection.tower.forge.CoolantFlaskItem(new Item.Properties().stacksTo(4)));
@@ -413,6 +429,19 @@ public final class ModItems {
             new BlockItem(ModBlocks.GARDEN_RECORD.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> GUARD_FLOWER = ITEMS.register("guard_flower", () ->
             new BlockItem(ModBlocks.GUARD_FLOWER.get(), new Item.Properties().rarity(Rarity.RARE)));
+    // 12月7日：18階「神域の神殿」
+    public static final RegistryObject<Item> OATH_SLOT = ITEMS.register("oath_slot", () ->
+            new BlockItem(ModBlocks.OATH_SLOT.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> OATH_SHRINE = ITEMS.register("oath_shrine", () ->
+            new BlockItem(ModBlocks.OATH_SHRINE.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> GRAVITY_GLYPH = ITEMS.register("gravity_glyph", () ->
+            new BlockItem(ModBlocks.GRAVITY_GLYPH.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> BALANCE_PLATE = ITEMS.register("balance_plate", () ->
+            new BlockItem(ModBlocks.BALANCE_PLATE.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> SANCTUM_DOOR = ITEMS.register("sanctum_door", () ->
+            new BlockItem(ModBlocks.SANCTUM_DOOR.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> SANCTUM_RECORD = ITEMS.register("sanctum_record", () ->
+            new BlockItem(ModBlocks.SANCTUM_RECORD.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> MURAL_PANEL = ITEMS.register("mural_panel", () ->
             new BlockItem(ModBlocks.MURAL_PANEL.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> SOUND_PLATE = ITEMS.register("sound_plate", () ->

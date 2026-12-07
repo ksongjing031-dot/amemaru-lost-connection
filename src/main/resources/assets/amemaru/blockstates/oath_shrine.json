@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "amemaru:block/oath_shrine_0"
+    },
+    "lit=true": {
+      "model": "amemaru:block/oath_shrine_1"
+    }
+  }
+}

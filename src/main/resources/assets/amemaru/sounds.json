@@ -1665,5 +1665,13 @@
         "stream": true
       }
     ]
+  },
+  "music.boss.inquirer": {
+    "sounds": [
+      {
+        "name": "amemaru:music/boss_inquirer",
+        "stream": true
+      }
+    ]
   }
 }

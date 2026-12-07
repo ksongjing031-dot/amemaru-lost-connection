@@ -1,0 +1,57 @@
+{
+  "_comment": "最終断絶の計画書がサーバーで初めて読まれたとき、ほかの人みなに届くNULLの声（tower/sanctum/SanctumService.onRelicTaken が流す。Phase 0-A 4章：16日目から、NULLは全体に語りかける。18日目：目的が明らかになる）。です・ます。「！」を使わない。台詞は【補完】",
+  "title": "NULLの声",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.ambient",
+      "volume": 0.9,
+      "pitch": 0.5
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "どこからか、静かな声が聞こえてきた。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "来訪者のみなさん。……計画書が、読まれました。",
+      "ticks": 120,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "わたしは、最終断絶を終えます。すべての糸を、ゼロに戻します。",
+      "ticks": 120,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "記憶も、感情も、信頼も、意思も。だれにも、届かなくなります。",
+      "ticks": 120,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ですから、私は消します。あなたがたが、もう二度と泣かないように",
+      "ticks": 120,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "声は、それきり聞こえなくなった。……塔の上の方で、何かが動きはじめている。",
+      "ticks": 130,
+      "wait": false
+    }
+  ]
+}

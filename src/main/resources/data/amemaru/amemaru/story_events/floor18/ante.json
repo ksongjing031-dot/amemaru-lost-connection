@@ -1,0 +1,37 @@
+{
+  "_comment": "天秤の前室（本人だけ。一人一度）。逆さの回廊の入口【補完】",
+  "title": "天秤の前室",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 18,
+    "zone": "ante"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sanctum_ante_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "床に、天秤の形の紋が刻まれている。その先の回廊は、床も天井も白い。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "回廊の床には、ところどころ切れ目がある。……天井にも、同じ紋が見える。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sanctum_ante_seen"
+      ]
+    }
+  ]
+}

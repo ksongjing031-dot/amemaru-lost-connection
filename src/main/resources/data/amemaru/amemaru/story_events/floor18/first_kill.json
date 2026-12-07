@@ -1,0 +1,83 @@
+{
+  "_comment": "18階のボスの初撃破（倒したパーティの画面だけ。サーバー全体には知らせが出る）。問いかけの像の最期の言葉（NULLが像を通して語る。です・ます）。隠し称号「答えた人」のヒント（最終決戦の問いに、自分の言葉で答える。0-A 23章「ヒントの場所：18階の問いかけの像」）。問いの間の北西に、次の階への円。物語フラグ ch4/inquirer_down（サーバー全体）。19階のことは、大きな環が回る音だけ。台詞は【補完】",
+  "title": "問いかけの像",
+  "trigger": {
+    "type": "amemaru:floor_first_kill",
+    "floor": 18
+  },
+  "scope": "party",
+  "once": true,
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "white",
+      "ticks": 30
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "white",
+      "to": "none",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:title",
+      "title": "神域の神殿　踏破",
+      "subtitle": "第4章　忘却された神域",
+      "ticks": 110
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "像の天秤が、静かに傾いた。白い面に、細いひびが走る。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "あなたがたの答えは、覚えておきます。",
+      "ticks": 110,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "中枢で、もう一度、聞きます。",
+      "ticks": 100,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……そのときは、選ぶ言葉ではなく、あなたの言葉で、答えてください。",
+      "ticks": 140,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "問いの間の北西で、次の階への円が光った。遠くで、大きな環が回る音がした。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "scope": "server",
+      "add": [
+        "amemaru:ch4/inquirer_down"
+      ]
+    }
+  ]
+}

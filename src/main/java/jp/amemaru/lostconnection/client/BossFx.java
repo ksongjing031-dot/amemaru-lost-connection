@@ -91,7 +91,9 @@ public final class BossFx {
             // 12月6日：16階の天門の双翼（白金の光）
             Map.entry("heaven_wing", 0xFFE6A8),
             // 12月6日：17階の庭守りの人形ハナモリ（花の桃色）
-            Map.entry("hanamori", 0xFFB6D6));
+            Map.entry("hanamori", 0xFFB6D6),
+            // 12月7日：18階の問いかけの像（白と金）
+            Map.entry("inquirer", 0xFFE9A8));
 
     // 今の戦い
     private static int bossEntity = -1;

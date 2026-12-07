@@ -100,6 +100,12 @@ PARTY = {
         {"power": 1.3, "windup": 1.5, "cooldown": 24.0, "range": 2.8, "waves": 3, "gap": 0.9, "first": 22.0, "lift": 0.35},
         {"power": 2.3, "windup": 3.4, "cooldown": 50.0, "range": 16.0, "kinds": OUT | SAFE, "safe_radius": 6.0, "safe_count": 3,
          "first": 46.0, "lift": 0.6}),
+    # 12月7日：18階の問いかけの像（しくじったときの一撃は、傾いた裁き judge 2.6）。大技は「天秤の雨（全員の足もと）」のあとの
+    # 「白紙の宣告（離れろ）」と「誓いの光（金の円へ）」
+    "inquirer": (
+        {"power": 1.35, "windup": 1.5, "cooldown": 24.0, "range": 2.8, "waves": 3, "gap": 0.9, "first": 24.0, "lift": 0.35},
+        {"power": 2.35, "windup": 3.4, "cooldown": 52.0, "range": 16.0, "kinds": OUT | SAFE, "safe_radius": 6.0, "safe_count": 3,
+         "first": 48.0, "lift": 0.6}),
 }
 
 NOTE = ("11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を"

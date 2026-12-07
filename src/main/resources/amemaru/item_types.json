@@ -3114,6 +3114,30 @@
     {
       "id": "wish_tag_garden",
       "rarity": "epic"
+    },
+    {
+      "id": "oath_steel_shard",
+      "rarity": "common"
+    },
+    {
+      "id": "oath_stone_chip",
+      "rarity": "common"
+    },
+    {
+      "id": "hush_incense",
+      "rarity": "common"
+    },
+    {
+      "id": "eater_membrane",
+      "rarity": "common"
+    },
+    {
+      "id": "temple_gold_leaf",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "broken_halo",
+      "rarity": "rare"
     }
   ],
   "fruits": [

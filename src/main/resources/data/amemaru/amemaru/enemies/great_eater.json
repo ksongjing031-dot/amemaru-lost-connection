@@ -1,0 +1,65 @@
+{
+  "_comment": "大いなる光喰い（18階の名のある魔物。光喰いの地下堂。光喰いの体を借りる 2.4倍）。光喰らいをふたりへ同時に。闇の帳（veil：まわりの大きな円。円の中の人みなの強化を食べ、暗闇 dark_seconds 秒）。数値は【補完】",
+  "name": "大いなる光喰い",
+  "model": "amemaru:light_eater",
+  "floor": 18,
+  "level": 76,
+  "description": "地下堂の奥に棲む、天井まで届く白い膜。膜の中で、千年ぶんの灯が、弱くまたたいている。",
+  "stats": {
+    "hp": 46000,
+    "attack": 450,
+    "defense": 34,
+    "move_speed": 0.3,
+    "follow_range": 30,
+    "aggro_range": 18
+  },
+  "exp": 1000,
+  "skills": {
+    "needle": {
+      "power": 1.2,
+      "windup": 0.8,
+      "cooldown": 2.4,
+      "range": 15.0,
+      "speed": 1.0
+    },
+    "devour": {
+      "power": 0.8,
+      "windup": 2.0,
+      "cooldown": 13.0,
+      "range": 11.0,
+      "break": 0.08,
+      "dark_seconds": 5.0
+    },
+    "veil": {
+      "power": 0.8,
+      "windup": 1.8,
+      "cooldown": 18.0,
+      "range": 10.0,
+      "dark_seconds": 6.0
+    }
+  },
+  "behavior": {
+    "great": 1.0,
+    "scale": 2.4,
+    "keep_distance": 7,
+    "hover_height": 3.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/light_eater",
+    "rare": [
+      {
+        "item": "amemaru:broken_halo",
+        "chance": 35.0
+      },
+      {
+        "item": "amemaru:eater_membrane",
+        "chance": 60.0
+      },
+      {
+        "item": "amemaru:crystal_fruit_gold",
+        "chance": 12.0
+      }
+    ]
+  },
+  "lost": true
+}
