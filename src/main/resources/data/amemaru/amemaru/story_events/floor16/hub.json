@@ -1,0 +1,37 @@
+{
+  "_comment": "風見の島（本人だけ。一人一度）。金の風見・中継の灯・防衛の台【補完】",
+  "title": "風見の島",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 16,
+    "zone": "hub"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sky_hub_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "島のまん中に、金の風見を戴いた白い柱が立っている。風見は、北を指したまま止まっている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "柱の根もとに、中継の灯がある。灯せば、次からここへ来られる。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sky_hub_seen"
+      ]
+    }
+  ]
+}

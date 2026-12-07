@@ -1,0 +1,37 @@
+{
+  "_comment": "雲鯨の浅瀬（本人だけ。一人一度）。一段低い雲の浅瀬と、雲鯨の幼体【補完】",
+  "title": "雲鯨の浅瀬",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 16,
+    "zone": "shallows"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sky_shallows_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "足もとに、白い雲がふわりと積もっている。踏むと、少しだけ沈む。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "雲でできた小さな鯨たちが、宙をゆっくり泳いでいる。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sky_shallows_seen"
+      ]
+    }
+  ]
+}

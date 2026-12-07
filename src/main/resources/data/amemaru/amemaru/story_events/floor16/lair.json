@@ -1,0 +1,37 @@
+{
+  "_comment": "雲鯨の母の淵（本人だけ。一人一度）。名のある魔物「雲鯨の母」【補完】",
+  "title": "雲鯨の淵",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 16,
+    "zone": "lair"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sky_lair_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "淵の雲が、低くうなっている。遠い雷のような声。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "雲の中から、古い錨の鎖をからませた、大きな影が浮かび上がった。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sky_lair_seen"
+      ]
+    }
+  ]
+}

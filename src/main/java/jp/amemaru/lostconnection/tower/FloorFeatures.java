@@ -73,12 +73,13 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                             List<Hearth> hearths, List<MemoryStatue> memoryStatues, List<LightMaze> lightMazes,
                             @Nullable Passphrase passphrase, List<BellGroup> bells, @Nullable Lake lake, @Nullable Lineage lineage,
                             FloorRoute route, @Nullable MemoryLamps memoryLamps, @Nullable Heat heat, @Nullable Tracks tracks,
-                            @Nullable Forge forge, @Nullable Archive archive, @Nullable Bulkhead bulkhead, @Nullable Nexus nexus) {
+                            @Nullable Forge forge, @Nullable Archive archive, @Nullable Bulkhead bulkhead, @Nullable Nexus nexus,
+                            @Nullable Sky sky) {
     /** 奈落のない階の {@link #abyssY}。 */
     public static final int NO_ABYSS = Integer.MIN_VALUE;
     public static final FloorFeatures NONE = new FloorFeatures(null, List.of(), List.of(), null, "pillars", List.of(), List.of(),
             List.of(), List.of(), List.of(), List.of(), java.util.Map.<String, List<BlockPos>>of(), NO_ABYSS, List.of(), List.of(),
-            List.of(), null, List.of(), null, null, FloorRoute.NONE, null, null, null, null, null, null, null);
+            List.of(), null, List.of(), null, null, FloorRoute.NONE, null, null, null, null, null, null, null, null);
     /** 11月25日（6階）：記憶の氷像がすべて溶けた（みんなで同じ。その日のうち）。 */
     public static final String SEAL_STATUES = "statues";
     /** 11月25日（7階）：光の迷路をすべて解いた（みんなで同じ。その日のうち）。 */
@@ -161,6 +162,86 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
 
     /** 異界観測所の扉（{@code noah}：真相のあと、星空を見上げるノアの所と向き）。 */
     public record Observatory(Door reveal, Door door, BlockPos recess, @Nullable net.minecraft.world.phys.Vec3 noah, float noahYaw) {
+    }
+
+    /** 12月6日（16階）：灯の橋（{@code required} の光の橋）を、その日のうちにすべて架けた（みんなで同じ。天門の枠の灯がそろう）。 */
+    public static final String SEAL_BRIDGES = "bridges";
+
+    /**
+     * 16階「天空の回廊」の光の橋・風の流れ・白い空・天門（12月6日。Phase 0-A 9章の16階「光の橋。橋の両端に人が立つと橋が現れる。
+     * 誰かが残って橋を支え、仲間を先へ送る」）【補完】。
+     *
+     * <ul>
+     *   <li>{@code bridges}：光の橋。両はしの台 {@code a}・{@code b} の上（{@code standRadius} ブロックのうち）に人が立つと、床
+     *       {@code deck}（箱。光の橋のブロックで埋まる）が現れる。どちらかの台に人がいる間は残り、どちらにもいなくなると
+     *       {@code fadeSeconds} 秒で消える。階にひとりなら、片方の台に {@code soloHoldSeconds} 秒立つと、{@code soloSeconds} 秒だけの橋が
+     *       架かる。{@code required} の橋（灯の橋）をその日のうちに架けると、天門の枠の灯 {@code lamp} がともる（封印の条件
+     *       {@code bridges}）</li>
+     *   <li>{@code winds}：風の流れ（{@link Wind}）。押す向きと強さ {@code push}（1 tick に足す速さ）。押すのはクライアント（{@code ClientSky}）</li>
+     *   <li>{@code whiteSkies}：白い空（ロストの侵食「空の一部が真っ白」）。中にいる人は、{@code whiteSeconds} 秒ごとにロスト状態「薄れ」</li>
+     *   <li>{@code gate}：天門（{@link HeavenGate}）</li>
+     *   <li>{@code cloudY}：雲海の面の高さ（階の座標。クライアントの {@code HeavenSky} が描く）</li>
+     * </ul>
+     * 働きは {@code tower.sky.SkyService}。
+     */
+    public record Sky(List<LightBridge> bridges, List<Wind> winds, List<AABB> whiteSkies, int whiteSeconds, @Nullable HeavenGate gate,
+                      double standRadius, int fadeSeconds, int soloHoldSeconds, int soloSeconds, int cloudY) {
+        @Nullable
+        public LightBridge bridge(String id) {
+            for (LightBridge b : bridges) {
+                if (b.id().equals(id)) {
+                    return b;
+                }
+            }
+            return null;
+        }
+
+        @Nullable
+        public Wind wind(String id) {
+            for (Wind w : winds) {
+                if (w.id().equals(id)) {
+                    return w;
+                }
+            }
+            return null;
+        }
+
+        /** 灯の橋（{@code required}。天門の枠の灯の並び）。 */
+        public List<LightBridge> required() {
+            List<LightBridge> out = new ArrayList<>();
+            for (LightBridge b : bridges) {
+                if (b.required()) {
+                    out.add(b);
+                }
+            }
+            return out;
+        }
+    }
+
+    /** 光の橋（{@code where}：どの区画か。{@code lamp}：灯の橋なら、天門の枠の灯の所。なければ null）。 */
+    public record LightBridge(String id, String name, String where, BlockPos a, BlockPos b, List<Door> deck, boolean required,
+                              @Nullable BlockPos lamp) {
+    }
+
+    /**
+     * 風の流れ（16階）。{@code kind}：
+     * {@code stream}（いつも吹く横の流れ）・{@code updraft}（いつも吹く上昇気流。上へ持ち上げる）・{@code gust}（横風。
+     * {@code period} 秒ごとに、{@code warn} 秒の前ぶれのあと {@code duration} 秒吹く。しゃがむと {@code crouch} 倍）・
+     * {@code scout}（先駆けの風：人が入ると {@code carry} 秒だけ運び、そのあと {@code calm} 秒は凪ぐ。ひとりを先へ送る）。
+     */
+    public record Wind(String id, String name, String kind, AABB box, Vec3 push, int period, int duration, int warn, int carry, int calm,
+                       double crouch) {
+        public static final String STREAM = "stream";
+        public static final String UPDRAFT = "updraft";
+        public static final String GUST = "gust";
+        public static final String SCOUT = "scout";
+    }
+
+    /**
+     * 天門（16階）。扉 {@code door}（物語フラグ heaven_gate が立つまで閉じている）・鍵穴 {@code keyhole}・ノアの立つ所
+     * {@code noah}（向き {@code noahYaw}）・鍵 {@code key}（ギルドの鍵）。
+     */
+    public record HeavenGate(Door door, BlockPos keyhole, @Nullable Vec3 noah, float noahYaw, net.minecraft.resources.ResourceLocation key) {
     }
 
     /**
@@ -789,8 +870,8 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
             }
             String sky = Json.optionalString(e, "sky", "");
             String weather = Json.optionalString(e, "weather", "");
-            if (!sky.isEmpty() && !sky.equals("aurora")) {
-                throw new DefinitionException("「environment.sky」は aurora にしてください（今は " + sky + "）");
+            if (!sky.isEmpty() && !sky.equals("aurora") && !sky.equals("heaven")) {
+                throw new DefinitionException("「environment.sky」は aurora か heaven にしてください（今は " + sky + "）");
             }
             if (!weather.isEmpty() && !weather.equals("snow") && !weather.equals("embers")) {
                 throw new DefinitionException("「environment.weather」は snow か embers にしてください（今は " + weather + "）");
@@ -857,8 +938,9 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                     && !token.equals(SEAL_FLOODGATES) && !token.equals(SEAL_MURALS) && !token.equals(SEAL_STATUES)
                     && !token.equals(SEAL_LIGHTS) && !token.equals(SEAL_PASSPHRASE) && !token.equals(SEAL_BELLS)
                     && !token.equals(SEAL_LINEAGE) && !token.equals(SEAL_LAMPS) && !token.equals(SEAL_TRACKS) && !token.equals(SEAL_FORGE)
-                    && !token.equals(SEAL_ARCHIVE) && !token.equals(SEAL_BULKHEAD) && !token.equals(SEAL_KNOTS)) {
-                throw new DefinitionException("「seal_requires」は pillars・lost_woods・guardians・floodgates・murals・statues・lights・passphrase・bells・lineage・lamps・tracks・forge・archive・bulkhead・knots を"
+                    && !token.equals(SEAL_ARCHIVE) && !token.equals(SEAL_BULKHEAD) && !token.equals(SEAL_KNOTS)
+                    && !token.equals(SEAL_BRIDGES)) {
+                throw new DefinitionException("「seal_requires」は pillars・lost_woods・guardians・floodgates・murals・statues・lights・passphrase・bells・lineage・lamps・tracks・forge・archive・bulkhead・knots・bridges を"
                         + " + でつないだものにしてください（今は "
                         + seal + "）");
             }
@@ -1112,10 +1194,86 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
         if (requires(seal, SEAL_KNOTS) && (nexus == null || nexus.gates().isEmpty())) {
             throw new DefinitionException("「seal_requires」が knots なのに、「nexus」に結び門（gates）がありません");
         }
+        Sky sky = sky(Json.optionalObject(json, "sky"));
+        if (requires(seal, SEAL_BRIDGES) && (sky == null || sky.required().isEmpty())) {
+            throw new DefinitionException("「seal_requires」が bridges なのに、「sky」に灯の橋（required の橋）がありません");
+        }
         return new FloorFeatures(env, List.copyOf(woods), List.copyOf(waypoints), travel, seal, List.copyOf(zones), List.copyOf(gates),
                 List.copyOf(sections), List.copyOf(murals), List.copyOf(songs), List.copyOf(relics), java.util.Map.copyOf(marks), abyss,
                 List.copyOf(hearths), List.copyOf(statues), List.copyOf(mazes), passphrase, List.copyOf(bellGroups), lake, lineage,
-                FloorRoute.parse(json), lamps, heat, tracks, forge, archive, bulkhead, nexus);
+                FloorRoute.parse(json), lamps, heat, tracks, forge, archive, bulkhead, nexus, sky);
+    }
+
+    /** 16階の光の橋・風の流れ・白い空・天門を読む（なければ null）。 */
+    @Nullable
+    private static Sky sky(@Nullable JsonObject o) {
+        if (o == null) {
+            return null;
+        }
+        List<LightBridge> bridges = new ArrayList<>();
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (JsonElement element : Json.optionalArray(o, "bridges")) {
+            JsonObject b = Json.asObject(element, "sky.bridges");
+            String id = Json.string(b, "id");
+            if (!ids.add(id)) {
+                throw new DefinitionException("「sky.bridges」の id「" + id + "」が重なっています");
+            }
+            List<Door> deck = new ArrayList<>();
+            for (JsonElement e : Json.array(b, "deck")) {
+                JsonArray box = e.getAsJsonArray();
+                JsonObject wrap = new JsonObject();
+                wrap.add("box", box);
+                wrap.addProperty("block", "amemaru:light_bridge");
+                deck.add(door(wrap, "sky.bridges.deck"));
+            }
+            if (deck.isEmpty()) {
+                throw new DefinitionException("「sky.bridges」の「" + id + "」に床（deck）がありません");
+            }
+            JsonArray lamp = Json.optionalArray(b, "lamp");
+            bridges.add(new LightBridge(id, Json.optionalString(b, "name", id), Json.optionalString(b, "where", ""),
+                    FloorDef.blockPos(Json.array(b, "a"), "sky.bridges.a"), FloorDef.blockPos(Json.array(b, "b"), "sky.bridges.b"),
+                    List.copyOf(deck), Json.optionalBoolean(b, "required", false),
+                    lamp.size() == 3 ? FloorDef.blockPos(lamp, "sky.bridges.lamp") : null));
+        }
+        List<Wind> winds = new ArrayList<>();
+        java.util.Set<String> windIds = new java.util.HashSet<>();
+        for (JsonElement element : Json.optionalArray(o, "winds")) {
+            JsonObject w = Json.asObject(element, "sky.winds");
+            String id = Json.string(w, "id");
+            if (!windIds.add(id)) {
+                throw new DefinitionException("「sky.winds」の id「" + id + "」が重なっています");
+            }
+            String kind = Json.optionalString(w, "kind", Wind.STREAM);
+            if (!kind.equals(Wind.STREAM) && !kind.equals(Wind.UPDRAFT) && !kind.equals(Wind.GUST) && !kind.equals(Wind.SCOUT)) {
+                throw new DefinitionException("「sky.winds.kind」は stream・updraft・gust・scout にしてください（今は " + kind + "）");
+            }
+            JsonArray push = Json.array(w, "push");
+            if (push.size() != 3) {
+                throw new DefinitionException("「sky.winds.push」は [x, y, z] の3つの数にしてください");
+            }
+            winds.add(new Wind(id, Json.optionalString(w, "name", id), kind, box(Json.array(w, "box"), "sky.winds.box"),
+                    new Vec3(push.get(0).getAsDouble(), push.get(1).getAsDouble(), push.get(2).getAsDouble()),
+                    Json.optionalInt(w, "period", 12, 2, 600), Json.optionalInt(w, "duration", 3, 1, 60), Json.optionalInt(w, "warn", 2, 0, 30),
+                    Json.optionalInt(w, "carry", 4, 1, 60), Json.optionalInt(w, "calm", 40, 0, 600),
+                    Json.optionalDouble(w, "crouch", 0.25, 0.0, 1.0)));
+        }
+        List<AABB> white = new ArrayList<>();
+        for (JsonElement e : Json.optionalArray(o, "white_skies")) {
+            white.add(box(e.getAsJsonArray(), "sky.white_skies"));
+        }
+        HeavenGate gate = null;
+        JsonObject g = Json.optionalObject(o, "gate");
+        if (g != null) {
+            JsonArray noah = Json.optionalArray(g, "noah");
+            Vec3 noahPos = noah.size() >= 3 ? new Vec3(noah.get(0).getAsDouble(), noah.get(1).getAsDouble(), noah.get(2).getAsDouble()) : null;
+            gate = new HeavenGate(door(Json.object(g, "door"), "sky.gate.door"), FloorDef.blockPos(Json.array(g, "keyhole"), "sky.gate.keyhole"),
+                    noahPos, noah.size() >= 4 ? noah.get(3).getAsFloat() : 0.0F,
+                    new net.minecraft.resources.ResourceLocation(Json.optionalString(g, "key", "amemaru:guild_key")));
+        }
+        return new Sky(List.copyOf(bridges), List.copyOf(winds), List.copyOf(white), Json.optionalInt(o, "white_seconds", 5, 1, 60), gate,
+                Json.optionalDouble(o, "stand_radius", 1.4, 0.5, 6.0), Json.optionalInt(o, "fade_seconds", 3, 0, 60),
+                Json.optionalInt(o, "solo_hold_seconds", 3, 1, 30), Json.optionalInt(o, "solo_seconds", 25, 5, 300),
+                Json.optionalInt(o, "cloud_y", 30, -64, 400));
     }
 
     /** 15階の結び門を読む（なければ null）。 */

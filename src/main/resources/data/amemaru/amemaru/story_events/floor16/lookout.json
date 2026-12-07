@@ -1,0 +1,37 @@
+{
+  "_comment": "縁の見張り台（本人だけ。一人一度）。世界の縁（伏線4。東の空が、古代文字の壁で終わっている）。説明はしない【補完】",
+  "title": "縁の見張り台",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 16,
+    "zone": "lookout"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sky_lookout_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "東の果て。空が、そこで終わっていた。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "空の代わりに、白い壁が立っている。壁一面に、古代の文字。……ひとつだけ、読める言葉がある。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sky_lookout_seen"
+      ]
+    }
+  ]
+}

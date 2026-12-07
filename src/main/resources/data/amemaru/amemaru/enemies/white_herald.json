@@ -1,0 +1,51 @@
+{
+  "_comment": "白の伝令（16階の雑魚。Phase 0-A 9章の16階「白の伝令（倒すとNULLの短い言葉が聞こえる）」。0-A 5章の NULL の力「白の眷属」。enemy/sky/WhiteHerald.java）。白い羽根を飛ばす（needle）。白の告知（announce：まわりの円の人を少し打ち、ロスト状態「静寂」silence_seconds 秒）。倒れると、そば voice_range の人に、NULLの短い言葉が聞こえる（天門が開くまでは古い記録のかけら・開いたあとは思想の言葉）。数値は【補完】",
+  "name": "白の伝令",
+  "floor": 16,
+  "level": 66,
+  "description": "白い八面体の胴に、白い羽根の輪。顔はない。どこかへ、何かを伝えに行くところだったように見える。",
+  "stats": {
+    "hp": 5200,
+    "attack": 368,
+    "defense": 26,
+    "move_speed": 0.28,
+    "follow_range": 26,
+    "aggro_range": 16
+  },
+  "exp": 140,
+  "skills": {
+    "needle": {
+      "power": 0.95,
+      "windup": 0.8,
+      "cooldown": 2.8,
+      "range": 13.0,
+      "speed": 1.0
+    },
+    "announce": {
+      "power": 0.6,
+      "windup": 1.2,
+      "cooldown": 14.0,
+      "range": 6.0
+    }
+  },
+  "behavior": {
+    "keep_distance": 7,
+    "hover_height": 3.0,
+    "silence_seconds": 5.0,
+    "voice_range": 24.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/white_herald",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.3
+      }
+    ]
+  },
+  "lost": true
+}

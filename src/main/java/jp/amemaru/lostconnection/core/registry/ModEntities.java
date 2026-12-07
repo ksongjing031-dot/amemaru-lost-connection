@@ -500,6 +500,32 @@ public final class ModEntities {
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.ExecutorCage>of(jp.amemaru.lostconnection.enemy.boss.ExecutorCage::new, MobCategory.MONSTER)
                     .sized(2.2F, 3.0F).fireImmune().noSave().clientTrackingRange(20).updateInterval(2)
                     .build(AmemaruMod.id("executor_cage").toString()));
+    // ---------------------------------------------------------------- 12月6日：16階「天空の回廊」
+    /** 天翼兵（白金の鎧と白い翼の兵。急降下）。双翼の天翼長（2体1組。対の契り）も同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.sky.WingSoldier>> WING_SOLDIER =
+            ENTITIES.register("wing_soldier", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.sky.WingSoldier>of(jp.amemaru.lostconnection.enemy.sky.WingSoldier::new, MobCategory.MONSTER)
+                    .sized(0.8F, 2.2F).clientTrackingRange(10).build(AmemaruMod.id("wing_soldier").toString()));
+    /** 雲鯨の幼体（雲の鯨。霧吹き・体当たり）。雲鯨の母も同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.sky.CloudWhale>> CLOUD_WHALE =
+            ENTITIES.register("cloud_whale", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.sky.CloudWhale>of(jp.amemaru.lostconnection.enemy.sky.CloudWhale::new, MobCategory.MONSTER)
+                    .sized(1.6F, 1.2F).clientTrackingRange(12).build(AmemaruMod.id("cloud_whale").toString()));
+    /** 風切りの残響（刃の形の風の精。風の刃・つむじ）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.sky.GaleEcho>> GALE_ECHO =
+            ENTITIES.register("gale_echo", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.sky.GaleEcho>of(jp.amemaru.lostconnection.enemy.sky.GaleEcho::new, MobCategory.MONSTER)
+                    .sized(0.8F, 1.4F).clientTrackingRange(10).build(AmemaruMod.id("gale_echo").toString()));
+    /** 白の伝令（NULLの白の眷属。倒すとNULLの短い言葉が聞こえる）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.sky.WhiteHerald>> WHITE_HERALD =
+            ENTITIES.register("white_herald", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.sky.WhiteHerald>of(jp.amemaru.lostconnection.enemy.sky.WhiteHerald::new, MobCategory.MONSTER)
+                    .sized(0.9F, 1.3F).clientTrackingRange(10).build(AmemaruMod.id("white_herald").toString()));
+    /** 16階のボス、天門の双翼アルエとルエ（1つの種類。ルエは定義 heaven_wing_rue）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.HeavenWing>> HEAVEN_WING =
+            ENTITIES.register("heaven_wing", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.HeavenWing>of(jp.amemaru.lostconnection.enemy.boss.HeavenWing::new, MobCategory.MONSTER)
+                    .sized(1.0F, 2.8F).fireImmune().clientTrackingRange(20).updateInterval(2).build(AmemaruMod.id("heaven_wing").toString()));
 
     // ---------------------------------------------------------------- 11月30日：街の襲撃（ロストの軍勢）
     /** 白抜けの兵（柱か大結晶へ歩き、叩く。近くの人を斬る）。 */
@@ -694,5 +720,13 @@ public final class ModEntities {
         event.put(EXECUTOR.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
         event.put(EXECUTOR_CAGE.get(), AmemaruMob.createAttributes().add(
                 net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 1.0).build());
+        // 12月6日：16階
+        event.put(WING_SOLDIER.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.5).build());
+        event.put(CLOUD_WHALE.get(), CrystalBee.createBeeAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.8).build());
+        event.put(GALE_ECHO.get(), CrystalBee.createBeeAttributes().build());
+        event.put(WHITE_HERALD.get(), CrystalBee.createBeeAttributes().build());
+        event.put(HEAVEN_WING.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
     }
 }

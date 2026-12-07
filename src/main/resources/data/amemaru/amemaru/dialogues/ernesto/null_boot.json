@@ -1,0 +1,68 @@
+{
+  "_comment": "16日目（day_min 16）に、16階の「NULLの起動記録」を読んだ人（story/f16_null_boot_read）がエルネストと話す。優しかった頃のNULL（○16〜17日目）。目的には触れない。クエスト null_boot の報告。台詞は【補完】",
+  "npc": "amemaru:ernesto",
+  "priority": 49,
+  "conditions": {
+    "opening": 2,
+    "day_min": 16,
+    "flags_all": [
+      "amemaru:story/f16_null_boot_read"
+    ],
+    "flags_none": [
+      "amemaru:story/ernesto_null_boot_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "worried",
+      "text": "{player}……天空の回廊の、管理室の記録を読んだそうじゃな",
+      "choices": [
+        {
+          "text": "NULLの起動記録を見つけた",
+          "actions": [
+            {
+              "type": "amemaru:decipher_records"
+            }
+          ],
+          "next": "s2"
+        }
+      ]
+    },
+    "s2": {
+      "text": "「全員の名を記録した」。……四百十二人、ひとり残らず、か",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "worried",
+      "text": "転んだ子が笑って、「よかった」。……管理者が、そう書いたのじゃ",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "わしは、NULLを、はじめから冷たい機械じゃと思うておった。……どうやら、違ったらしい",
+      "next": "s5"
+    },
+    "s5": {
+      "expression": "worried",
+      "text": "優しかった者が、なぜ、ああなったのか。……調べねばならんのう。もう少しだけ",
+      "choices": [
+        {
+          "text": "いっしょに調べよう",
+          "actions": [
+            {
+              "type": "amemaru:report_quest",
+              "quest": "amemaru:null_boot"
+            },
+            {
+              "type": "amemaru:set_flags",
+              "add": [
+                "amemaru:story/ernesto_null_boot_seen"
+              ]
+            }
+          ],
+          "next": "end"
+        }
+      ]
+    }
+  }
+}

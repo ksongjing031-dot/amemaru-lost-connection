@@ -1,0 +1,50 @@
+{
+  "_comment": "風切りの残響（16階の雑魚。Phase 0-A 9章の16階「風切りの残響」。enemy/sky/GaleEcho.java）。回廊を吹き抜けた古い風の名残り。宙を舞い、風の刃を飛ばす（needle）。つむじ（whirl：自分のまわりの円を打ち、外へ押し出す。しゃがむと押されにくい crouch）。数値は【補完】",
+  "name": "風切りの残響",
+  "floor": 16,
+  "level": 66,
+  "description": "回廊を吹き抜けた、古い風の名残り。半ば透ける刃の形をして、ひゅうと鳴きながら宙を舞う。",
+  "stats": {
+    "hp": 4800,
+    "attack": 372,
+    "defense": 22,
+    "move_speed": 0.32,
+    "follow_range": 26,
+    "aggro_range": 16
+  },
+  "exp": 130,
+  "skills": {
+    "needle": {
+      "power": 1.0,
+      "windup": 0.8,
+      "cooldown": 2.6,
+      "range": 13.0,
+      "speed": 1.2
+    },
+    "whirl": {
+      "power": 1.0,
+      "windup": 1.0,
+      "cooldown": 9.0,
+      "range": 4.0,
+      "push": 0.9,
+      "crouch": 0.3
+    }
+  },
+  "behavior": {
+    "keep_distance": 6,
+    "hover_height": 2.5
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/gale_echo",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.3
+      }
+    ]
+  }
+}

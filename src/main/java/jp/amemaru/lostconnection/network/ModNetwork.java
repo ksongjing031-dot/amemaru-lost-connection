@@ -508,6 +508,12 @@ public final class ModNetwork {
                 .decoder(jp.amemaru.lostconnection.network.s2c.MarketValueS2C::decode)
                 .consumerMainThread(jp.amemaru.lostconnection.network.s2c.MarketValueS2C::handle)
                 .add();
+        // 12月6日（16階）：光の橋・風の流れ・白い空・天門のようす
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.SkyS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.SkyS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.SkyS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.SkyS2C::handle)
+                .add();
     }
 
     /** 1人のプレイヤーに送る。 */

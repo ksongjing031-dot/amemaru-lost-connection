@@ -426,7 +426,7 @@ public final class CiScreenshots {
      * 遠くへ移ると、まわりの形を作り直すのに時間がかかる（上からと斜めは長めに待つ）。
      */
     private static final String[][] CITY_SHOTS = joinShots(cityShots1(), cityShots2(), cityShots3(), cityShots4(), cityShots5(),
-            cityShots6(), cityShots7(), cityShots8(), cityShots9(), cityShots10(), cityShots11(), cityShots12(), cityShotsEnd());
+            cityShots6(), cityShots7(), cityShots8(), cityShots9(), cityShots10(), cityShots11(), cityShots12(), cityShots13(), cityShotsEnd());
 
     /** 写真の台本を、いくつかに分けて作る（11月30日：ひとつの配列では、メソッドの大きさの上限（64KB）を超えたので）。 */
     private static String[][] joinShots(String[][]... parts) {
@@ -5257,6 +5257,198 @@ public final class CiScreenshots {
             {"cmd", null, "5", "amemaru admin flag remove amemaru:ch3/summon_truth"},
             {"cmd", null, "5", "amemaru admin floor knots 15 reset"},
             {"cmd", null, "5", "amemaru admin floor guardians 15 reset @p"},
+        };
+    }
+
+    private static String[][] cityShots13() {
+        return new String[][]{
+            // ---- 12月6日：16階「天空の回廊」。はじまりの場面・降り口・途切れた始まりの回廊（右上の天門の灯の欄）・ひとりの光の橋・
+            // 風見の島・風の谷と上昇気流・古い管理室・雲鯨の浅瀬・大裂け目・天翼兵の宿営・白い空・縁の見張り台から見た世界の縁（東の空の
+            // 古代文字の壁）・風切りの回廊・天門と四つの灯（消えている・ともった）・天門の場面（鍵は応えず、ノアが触れると開く）・NULLの声
+            // （字幕と全体チャット）・16階の敵と名のある魔物・双翼の止まり木と天門の双翼（槍の突き・風矢の雨・追い風の一閃・挟撃・円舞・
+            // 対の契り〈片方が墜ち、もう片方が歌う〉・天風・大技）・踏破
+            {"view", null, "5", "first"},
+            {"cmd", null, "10", "gamemode creative @p"},
+            {"p5_build_floor", null, "20", "16"},
+            {"await_floor", null, "0"},
+            {"cmd", null, "10", "gamemode adventure @p"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "10", "amemaru admin floor bridges 16 reset"},
+            {"cmd", null, "10", "amemaru admin floor gate 16 close"},
+            {"cmd", null, "10", "amemaru admin floor tp 16 enter @p"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "100", "phase8_f16_title"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "20", "amemaru admin floor tp 16 entrance @p"},
+            {"snap", null, "60", "phase8_f16_entrance"},
+            // 始まりの回廊：途切れた回廊と、向こう岸の台・白い旗（先駆けの風の口）。右上に天門の灯の欄（0/4）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f16:432.5,41,730.5} 180 6"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:wing_soldier,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:gale_echo,distance=..64]"},
+            {"snap", null, "30", "phase8_f16_corridor"},
+            // ひとりの光の橋（台から伸びる、半ば透ける光の床）
+            {"cmd", null, "5", "amemaru admin floor bridges 16 raise first solo"},
+            {"snap", null, "40", "phase8_f16_bridge"},
+            // 風見の島
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f16:432.5,41,656.5} 180 -4"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:wing_soldier,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:gale_echo,distance=..64]"},
+            {"snap", null, "30", "phase8_f16_hub"},
+            // 風の谷（白い岩の柱の林）と、上昇気流（青い陶の床の上で、体が浮く）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f16:300.5,41,640.5} 90 4"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:wing_soldier,distance=..80]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:gale_echo,distance=..80]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:white_herald,distance=..80]"},
+            {"snap", null, "30", "phase8_f16_valley"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f16:200.5,41,565.5} 0 20"},
+            {"view", null, "5", "third"},
+            {"snap", null, "30", "phase8_f16_updraft"},
+            {"view", null, "5", "first"},
+            // 古い管理室（奥の端末だけが光っている）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f16:232.5,41,498.5} 180 10"},
+            {"snap", null, "30", "phase8_f16_archive"},
+            // 雲鯨の浅瀬（一段低い雲の床と、泳ぐ雲鯨の幼体）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f16:600.5,35,640.5} -90 2"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:cloud_whale {f16:612.5,37,636.5} {NoAI:1b,Rotation:[90f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:cloud_whale {f16:618.5,38,646.5} {NoAI:1b,Rotation:[70f,0f]}"},
+            {"snap", null, "30", "phase8_f16_shallows"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:cloud_whale,distance=..64]"},
+            // 大裂け目（まん中の中継の岩）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f16:432.5,41,578.5} 180 6"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:wing_soldier,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:gale_echo,distance=..64]"},
+            {"snap", null, "30", "phase8_f16_rift"},
+            // 天翼兵の宿営
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f16:432.5,41,458.5} 180 4"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:wing_soldier,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:gale_echo,distance=..64]"},
+            {"snap", null, "30", "phase8_f16_camp"},
+            // 白い空（何も描かれていない紙のような白。ロストの侵食）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f16:650.5,41,404.5} 90 0"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:white_herald,distance=..64]"},
+            {"snap", null, "60", "phase8_f16_white_sky"},
+            {"cmd", null, "5", "effect clear @p"},
+            // 縁の見張り台：東の空が、古代文字の白い壁で終わっている（世界の縁）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f16:824.5,41,406.5} -90 -14"},
+            {"cmd", null, "5", "effect clear @p"},
+            {"snap", null, "40", "phase8_f16_world_edge"},
+            // 風切りの回廊（細い回廊と、途切れた欄干）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f16:432.5,41,382.5} 180 6"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:gale_echo,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:wing_soldier,distance=..64]"},
+            {"snap", null, "30", "phase8_f16_gale"},
+            // 天門（四つの灯は消えている）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f16:432.5,41,236.5} 180 -8"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:wing_soldier,distance=..64]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:white_herald,distance=..64]"},
+            {"snap", null, "30", "phase8_f16_gate"},
+            // 四つの灯がともり、鍵穴が金に光る
+            {"cmd", null, "5", "amemaru admin floor bridges 16 solve"},
+            {"snap", null, "40", "phase8_f16_gate_lamps"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f16:432.5,41,205.5} 180 4"},
+            {"snap", null, "30", "phase8_f16_keyhole"},
+            // 天門の場面：鍵は回らない。ノアが現れ、門に手を当てると、古代文字が灯って開く
+            {"cmd", null, "5", "amemaru admin story replay amemaru:floor16/heaven_gate @p"},
+            {"snap", null, "330", "phase8_f16_gate_noah"},
+            {"snap", null, "260", "phase8_f16_gate_opening"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "5", "amemaru admin floor gate 16 open"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f16:432.5,41,214.5} 180 0"},
+            {"snap", null, "30", "phase8_f16_gate_open"},
+            // NULLの声（塔の上からも、街の空からも同じ声。字幕と、全体チャット）
+            {"cmd", null, "5", "amemaru admin floor gate 16 voice"},
+            {"snap", null, "330", "phase8_f16_null_voice"},
+            {"snap", null, "420", "phase8_f16_null_voice_late"},
+            {"await_idle", null, "0"},
+            {"snap", null, "200", "phase8_f16_null_chat"},
+            // 16階の敵と、名のある魔物（双翼の天翼長・雲鯨の母）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f16:432.5,41,250.5} 180 6"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:wing_soldier,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:white_herald,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:gale_echo,distance=..48]"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:wing_soldier {f16:427.5,41,242.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:cloud_whale {f16:432.5,42,240.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:gale_echo {f16:437.5,43,242.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:white_herald {f16:441.5,44,242.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"snap", null, "40", "phase8_f16_enemies"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:wing_soldier,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:cloud_whale,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:gale_echo,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:white_herald,distance=..48]"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:wing_soldier {f16:426.5,41,240.5} {NoAI:1b,Rotation:[0f,0f],Amemaru:{variant:\"amemaru:wing_captain\"}}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:cloud_whale {f16:438.5,42,236.5} {NoAI:1b,Rotation:[0f,0f],Amemaru:{variant:\"amemaru:cloud_whale_mother\"}}"},
+            {"snap", null, "40", "phase8_f16_named"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:wing_soldier,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:cloud_whale,distance=..48]"},
+            // 双翼の止まり木：天門の双翼（アルエは白金の槍、ルエは風の弓。ボスは1.5倍の大きさ）
+            {"cmd", null, "5", "amemaru admin floor guardians 16 done @p"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f16:432.5,41,170.5} 180 4"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f16:432.5,41,150.5} 180 6"},
+            {"await_intro", null, "0", "phase8_f16_boss_intro"},
+            {"p8_bossfx", null, "0", "f16"},
+            {"cmd", null, "5", "amemaru admin boss party manual"},
+            {"cmd", null, "2", "effect give @p minecraft:slow_falling 300 0 true"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f16:432.5,47,152.5} 180 12"},
+            {"snap", null, "20", "phase8_f16_boss"},
+            // 光槍の突き（アルエ。前の細い扇）
+            {"cmd", null, "2", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f16:432.5,41,104.5} 180 0"},
+            {"cmd", null, "0", "amemaru admin boss skill 16 thrust"},
+            {"cmd", null, "1", "execute at @e[type=amemaru:heaven_wing,limit=1,sort=nearest] run tp @p ~8 ~8 ~14 facing entity @e[type=amemaru:heaven_wing,limit=1,sort=nearest] feet"},
+            {"await_mark", null, "5", "phase8_f16_boss_thrust"},
+            {"cmd", null, "40", "amemaru admin debug vitals @a 100 100"},
+            // 風矢の雨（ルエ。みなの足もとの円）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f16:432.5,41,140.5} 180 10"},
+            {"cmd", null, "0", "amemaru admin boss skill 16 rain"},
+            {"await_ground", null, "0", "phase8_f16_boss_rain"},
+            {"cmd", null, "60", "amemaru admin debug vitals @a 100 100"},
+            // 追い風の一閃（ルエ。広い帯。しゃがむと耐えられる）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f16:432.5,41,146.5} 180 12"},
+            {"cmd", null, "0", "amemaru admin boss skill 16 gale"},
+            {"await_ground", null, "0", "phase8_f16_boss_gale"},
+            {"cmd", null, "60", "amemaru admin debug vitals @a 100 100"},
+            // 対の契り：アルエが墜ち、ルエが呼び戻しの歌を歌う（HPの帯の下に、蘇るまでの秒）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f16:432.5,45,146.5} 180 12"},
+            {"cmd", null, "20", "amemaru admin boss skill 16 fall"},
+            {"snap", null, "30", "phase8_f16_boss_pact"},
+            // ひとりのときは20秒で蘇る（間に合わなかった）。蘇るのを待つ
+            {"cmd", null, "460", "amemaru admin debug vitals @a 100 100"},
+            // 第2段階（2体を合わせたHPが60%から）：双翼の挟撃（両はしから突っこむ。まん中の金の円で受け止める）・天風
+            {"cmd", null, "5", "amemaru admin boss hp 16 15"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f16:432.5,49,150.5} 180 20"},
+            {"cmd", null, "0", "amemaru admin boss skill 16 pincer"},
+            {"await_ground", null, "10", "phase8_f16_boss_pincer"},
+            {"cmd", null, "80", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "0", "amemaru admin boss skill 16 skywind"},
+            {"snap", null, "20", "phase8_f16_boss_skywind"},
+            {"cmd", null, "60", "amemaru admin debug vitals @a 100 100"},
+            // 双翼の円舞（第3段階の技。背中合わせで、回る2本の帯）
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f16:432.5,60,128.5} 180 60"},
+            {"cmd", null, "0", "amemaru admin boss skill 16 dance"},
+            {"snap", null, "40", "phase8_f16_boss_dance"},
+            {"cmd", null, "120", "amemaru admin debug vitals @a 100 100"},
+            // 大技（金の円へ）
+            {"cmd", null, "2", "execute in amemaru:tower run tp @p {f16:432.5,41,130.5} 180 12"},
+            {"cmd", null, "0", "amemaru admin boss skill 16 nova_safe"},
+            {"cmd", null, "1", "execute in amemaru:tower run tp @p {f16:432.5,70,118.5} 180 90"},
+            {"await_ground", null, "30", "phase8_f16_boss_nova"},
+            {"cmd", null, "120", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f16:432.5,41,150.5} 180 6"},
+            {"cmd", null, "2", "effect clear @p minecraft:slow_falling"},
+            {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "5", "amemaru admin boss party auto"},
+            // 2体とも墜ちる：踏破
+            {"cmd", null, "5", "amemaru admin boss skill 16 both"},
+            {"snap_keep", null, "100", "phase8_f16_boss_defeated"},
+            {"snap_keep", null, "120", "phase8_f16_boss_title"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "5", "effect clear @p"},
+            {"cmd", null, "5", "kill @e[type=amemaru:heaven_wing]"},
+            {"cmd", null, "5", "amemaru admin flag remove amemaru:ch4/heaven_wing_down"},
+            {"cmd", null, "5", "amemaru admin floor gate 16 close"},
+            {"cmd", null, "5", "amemaru admin floor bridges 16 reset"},
+            {"cmd", null, "5", "amemaru admin floor guardians 16 reset @p"},
         };
     }
 

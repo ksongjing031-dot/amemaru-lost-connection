@@ -65,7 +65,9 @@ public final class BossHpBar {
             // 12月1日：14階の同期体の集合（同期の青・残響の白・歌の金・警報の赤・欠落の灰）
             Map.entry("chorus", new int[]{0x9AD8FF, 0xF2F6FA, 0xFFD27A, 0xFF5A4A, 0xB8C2CE}),
             // 12月1日（15階）：断絶の執行者（白い外套・切れ目の黒）
-            Map.entry("executor", new int[]{0xF4F6FA, 0x8EEADF, 0xC8D0DC, 0xFF5A4A, 0x3A3A44}));
+            Map.entry("executor", new int[]{0xF4F6FA, 0x8EEADF, 0xC8D0DC, 0xFF5A4A, 0x3A3A44}),
+            // 12月6日（16階）：天門の双翼（白金・空の青・灰銀）
+            Map.entry("heaven_wing", new int[]{0xFFE6A8, 0x9CCBF2, 0xC8D0DC}));
     private static final int[] DEFAULT_PALETTE = {0xE0C89A, 0xB8A27A, 0x9C8A6A, 0x8A7A5E};
 
     /** 減った分の、遅れて縮む明るい帯（バーごと）。 */
