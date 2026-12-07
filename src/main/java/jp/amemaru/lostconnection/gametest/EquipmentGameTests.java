@@ -174,8 +174,8 @@ public final class EquipmentGameTests {
         // 16階の祈願の★4、ガチャ限のアクセサリー（比翼の指輪と綿雲のお守り）の2で147
         // 12月7日：17階の祈願の★4、ガチャ限のアクセサリー（押し花の指輪と忘れな草のお守り）の2で149（17階で作るアクセサリーはない。
         // 第4章の一覧は16階の組）。18階の祈願の★4、ガチャ限のアクセサリー（誓いの指輪と静けさの香袋）の2で151（18階で作る
-        // アクセサリーはない）
-        check(helper, AccessoryDefs.all().size() == 151, "アクセサリーの定義が151ではありません：" + AccessoryDefs.all().size());
+        // アクセサリーはない）。19階のボスのレア「四門の印」（お守り）の1で152
+        check(helper, AccessoryDefs.all().size() == 152, "アクセサリーの定義が152ではありません：" + AccessoryDefs.all().size());
         for (RegistryObject<Item> item : ModItems.MANIFEST.category(ItemManifest.Category.ACCESSORY)) {
             check(helper, AccessoryDefs.get(item.get()) != null, "アクセサリーの定義がありません：" + item.getId());
         }
