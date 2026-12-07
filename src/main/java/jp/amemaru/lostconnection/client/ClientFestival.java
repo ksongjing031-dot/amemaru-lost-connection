@@ -1,6 +1,7 @@
 package jp.amemaru.lostconnection.client;
 
 import jp.amemaru.lostconnection.AmemaruMod;
+import jp.amemaru.lostconnection.client.screen.UiStyle;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
