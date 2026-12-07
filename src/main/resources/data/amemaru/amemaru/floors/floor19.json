@@ -3852,7 +3852,7 @@
         "exp": 380,
         "items": [
           {
-            "item": "amemaru:core_thread",
+            "item": "amemaru:pulse_crystal",
             "count": 2
           },
           {
@@ -3931,7 +3931,7 @@
         "exp": 460,
         "items": [
           {
-            "item": "amemaru:core_thread",
+            "item": "amemaru:pulse_crystal",
             "count": 2
           },
           {
