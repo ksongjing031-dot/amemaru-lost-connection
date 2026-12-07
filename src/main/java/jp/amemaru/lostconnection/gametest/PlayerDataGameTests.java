@@ -223,6 +223,67 @@ public final class PlayerDataGameTests {
         helper.succeed();
     }
 
+    /**
+     * 12月6日のご要望「武器を持ち替えるときに最大体力が変わるせいで、画面がダメージを受けたときの揺れになる」：最大HPの多い武器
+     * （モンクの籠手）に持ち替えると、独自のHPはそのままで最大HPだけが増え、バニラの体力が下がる。そのときは、揺らさずに画面へ合わせる
+     * 体力が決まる（{@code QuietHealthS2C} で、バニラの知らせより先に送る）。本当のダメージ（独自のHPが減った）は、今までどおり揺れる。
+     * 回復・最大HPが減ったとき（体力は下がらない）は、何もしない。
+     */
+    @GameTest(template = EMPTY)
+    public static void weaponSwapHealthDropIsQuiet(GameTestHelper helper) {
+        ServerPlayer player = fake(helper, "weaponSwapQuiet");
+        PlayerData data = data(helper, player);
+        LevelService.setLevel(player, data, 15);
+        JobDef monk = SkillRegistry.get().job(AmemaruMod.id("monk"));
+        helper.assertTrue(monk != null, "モンクの職業がありません");
+        JobService.setJobForced(player, data, monk);
+        player.getInventory().clearContent();
+        LevelService.recompute(player, data);
+        data.setHp(data.getStats().maxHp());
+        VitalsService.pushVanillaHealth(player, data);
+        double bare = data.getStats().maxHp();
+        helper.assertTrue(Math.abs(player.getHealth() - player.getMaxHealth()) < 1.0E-3F, "バニラの体力が満タンではありません：" + player.getHealth());
+
+        // 籠手に持ち替える（GearService#onEquipmentChange と同じく印をつけ、LevelService#recompute と同じく計算し直す）
+        net.minecraft.world.item.Item gauntlets = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(AmemaruMod.id("apprentice_gauntlets"));
+        helper.assertTrue(gauntlets != null, "見習いの籠手がありません");
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(gauntlets));
+        data.invalidateStats();
+        data.applyStats(jp.amemaru.lostconnection.player.StatCalculator.compute(player, data, GrowthRules.current()));
+        double armed = data.getStats().maxHp();
+        helper.assertTrue(armed > bare + 1.0, "籠手で最大HPが増えていません：" + bare + " → " + armed);
+        helper.assertTrue(Math.abs(data.getHp() - bare) < EPSILON, "持ち替えで今のHPが変わりました：" + data.getHp());
+        float quiet = VitalsService.syncVanillaHealth(player, data);
+        float expected = (float) (bare / armed * player.getMaxHealth());
+        helper.assertTrue(quiet > 0.0F && Math.abs(quiet - expected) < 1.0E-3F && Math.abs(player.getHealth() - expected) < 1.0E-3F,
+                "最大HPが増えただけで下がった体力を、揺らさずに合わせていません：" + quiet + "（" + expected + " のはず）");
+        // もう一度合わせても、変わらなければ何もしない
+        helper.assertTrue(VitalsService.syncVanillaHealth(player, data) < 0.0F, "変わっていないのに、揺らさずに合わせる体力が出ました");
+
+        // 本当のダメージ：独自のHPが減ってバニラの体力が下がる → 今までどおり（揺れる）
+        float beforeHit = player.getHealth();
+        data.setHp(data.getHp() - armed * 0.1);
+        helper.assertTrue(VitalsService.syncVanillaHealth(player, data) < 0.0F && player.getHealth() < beforeHit - 0.1F,
+                "ダメージで下がった体力まで、揺らさずに合わせています");
+        // 回復：体力は上がるので何もしない
+        data.setHp(data.getHp() + armed * 0.05);
+        helper.assertTrue(VitalsService.syncVanillaHealth(player, data) < 0.0F, "回復で、揺らさずに合わせる体力が出ました");
+        // 素手に戻す：最大HPが減る（体力は上がるか同じ）
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+        data.invalidateStats();
+        data.applyStats(jp.amemaru.lostconnection.player.StatCalculator.compute(player, data, GrowthRules.current()));
+        float beforeBare = player.getHealth();
+        helper.assertTrue(VitalsService.syncVanillaHealth(player, data) < 0.0F && player.getHealth() >= beforeBare - 1.0E-3F,
+                "素手に戻したときの体力が違います：" + beforeBare + " → " + player.getHealth());
+
+        // 見分け方（前に合わせたときから独自のHPが減っていないのに、体力が下がった）
+        helper.assertTrue(VitalsService.quietDrop(20.0F, 16.0F, 100.0, 100.0) && VitalsService.quietDrop(20.0F, 16.0F, 100.0, 104.0),
+                "最大HPが増えただけの下がり方を、見分けられません");
+        helper.assertTrue(!VitalsService.quietDrop(20.0F, 16.0F, 100.0, 90.0) && !VitalsService.quietDrop(20.0F, 16.0F, -1.0, 100.0)
+                && !VitalsService.quietDrop(16.0F, 20.0F, 100.0, 100.0), "ダメージ・はじめて合わせる・上がるときまで、揺らさずに合わせています");
+        helper.succeed();
+    }
+
     /** 経験値でレベルが上がり、最大レベルでは経験値がたまらない。 */
     @GameTest(template = EMPTY)
     public static void expRaisesLevel(GameTestHelper helper) {

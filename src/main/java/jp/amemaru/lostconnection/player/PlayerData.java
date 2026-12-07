@@ -149,6 +149,8 @@ public final class PlayerData {
     private boolean statsReady;
     private long lastCombatTick = Long.MIN_VALUE / 4;
     private float expectedVanillaHealth = -1.0F;
+    /** 12月6日：最後にバニラの体力を合わせたときの独自のHP（保存しない。最大HPが変わっただけで体力が下がったかを見分ける）。 */
+    private double lastPushedHp = -1.0;
     private int dirty = SYNC_ALL;
 
     // ---------------------------------------------------------------- 成長
@@ -312,6 +314,15 @@ public final class PlayerData {
 
     public void setExpectedVanillaHealth(float value) {
         expectedVanillaHealth = value;
+    }
+
+    /** 最後にバニラの体力を合わせたときの独自のHP（まだ合わせていなければ −1）。 */
+    public double getLastPushedHp() {
+        return lastPushedHp;
+    }
+
+    public void setLastPushedHp(double value) {
+        lastPushedHp = value;
     }
 
     // ---------------------------------------------------------------- 職業
@@ -737,6 +748,7 @@ public final class PlayerData {
         statsReady = false;
         lastCombatTick = Long.MIN_VALUE / 4;
         expectedVanillaHealth = -1.0F;
+        lastPushedHp = -1.0;
         gauge = 0.0;
         casting = null;
         buffs.clear();
