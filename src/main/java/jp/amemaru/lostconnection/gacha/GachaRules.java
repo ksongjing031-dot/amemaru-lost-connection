@@ -26,6 +26,9 @@ import java.util.Set;
  *   <li>{@code banners}：階ごとの祈願。{@code token}（引くのに使う祈願札）・{@code rates}（★5・★4の確率。%。のこりは★3）・
  *       {@code pity}（★5が出ないまま何回目で必ず★5か。天井）・{@code pool}（星ごとの中身。{@code weight} の重さで選ぶ。
  *       {@code count} は数の幅）</li>
+ *   <li>{@code after_ending}（12月8日【補完】。20階の世界の祈願）：その階にはボスの部屋がなく、最終決戦の NULL は一度しか倒せないので、
+ *       祈願札は {@code gift}（エンディングを流し終えたときに、ひとり何枚。ひとりに一度）と、そのあと {@code from}〜{@code to} 階の
+ *       ボスを2回目から倒したとき（その階の祈願札に加えて {@code boss_tokens} 枚）で手に入る。祈願は、エンディングを流し終えると開く</li>
  * </ul>
  */
 public final class GachaRules {
@@ -37,9 +40,21 @@ public final class GachaRules {
     public record Entry(ResourceLocation item, int minCount, int maxCount, int weight) {
     }
 
-    /** 階ごとの祈願。 */
+    /**
+     * 12月8日：エンディングのあとの祈願（20階の世界の祈願）の札の手に入れ方。{@code gift} はエンディングを流し終えたときに、ひとりに
+     * 何枚（0 なら渡さない）。{@code fromFloor}〜{@code toFloor} 階のボスを2回目から倒すと、この祈願の札も {@code boss_tokens} 枚。
+     */
+    public record AfterEnding(int gift, int fromFloor, int toFloor) {
+        /** その階のボスで、この祈願の札が出るか。 */
+        public boolean coversFloor(int floor) {
+            return floor >= fromFloor && floor <= toFloor;
+        }
+    }
+
+    /** 階ごとの祈願（{@code afterEnding} は、エンディングのあとの祈願のときだけ。ほかは null）。 */
     public record Banner(String id, int floor, String name, String text, ResourceLocation token, int color, double rateFive,
-                         double rateFour, int pity, List<Entry> five, List<Entry> four, List<Entry> three) {
+                         double rateFour, int pity, List<Entry> five, List<Entry> four, List<Entry> three,
+                         @Nullable AfterEnding afterEnding) {
         public List<Entry> pool(int stars) {
             return switch (stars) {
                 case 5 -> five;
@@ -105,9 +120,19 @@ public final class GachaRules {
             if (fives.isEmpty() || fours.isEmpty() || threes.isEmpty()) {
                 throw new DefinitionException("「" + where + ".pool」の★5・★4・★3に、それぞれ1つ以上入れてください");
             }
+            AfterEnding after = null;
+            JsonObject afterJson = Json.optionalObject(one, "after_ending");
+            if (afterJson != null) {
+                int from = Json.optionalInt(afterJson, "from", 1, 1, 100);
+                int to = Json.optionalInt(afterJson, "to", from, 1, 100);
+                if (to < from) {
+                    throw new DefinitionException("「" + where + ".after_ending」の to（" + to + "）が from（" + from + "）より前です");
+                }
+                after = new AfterEnding(Json.optionalInt(afterJson, "gift", 0, 0, 1000), from, to);
+            }
             banners.add(new Banner(id, floor, Json.string(one, "name"), Json.optionalString(one, "text", ""), Json.id(one, "token"),
                     Json.optionalColor(one, "color", 0xFFD27A), five, four, Json.optionalInt(one, "pity", 60, 1, 1000), List.copyOf(fives),
-                    List.copyOf(fours), List.copyOf(threes)));
+                    List.copyOf(fours), List.copyOf(threes), after));
         }
         banners.sort(java.util.Comparator.comparingInt(Banner::floor));
         return new GachaRules(bossTokens, tenCount, tenGuarantee, npcRange, List.copyOf(banners));

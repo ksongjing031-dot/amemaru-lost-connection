@@ -46,6 +46,9 @@ import java.util.UUID;
  *   <li>星：★5（その階のガチャ限のユニーク武器）・★4（その階のガチャ限のアクセサリーと結晶果）・★3（素材と薬）。確率は祈願ごと
  *       （{@code gacha/default.json}）。★5が出ないまま {@code pity} 回目は必ず★5（天井。祈願ごと・人ごとに数える）</li>
  *   <li>出た品は持ち物へ（いっぱいなら足もとへ）。武器はその場でユニークに決まり、本人専用</li>
+ *   <li>12月8日【補完】：エンディングのあとの祈願（20階の世界の祈願。{@link GachaRules.AfterEnding}）は、エンディングを流し終えると開き、
+ *       札はそのときに届き（{@link EndingWishGift}）、そのあと決まった階（16〜19階）のボスを2回目から倒すと、その階の祈願札に加えて
+ *       出る（{@link #afterEndingTokens}）</li>
  * </ul>
  */
 public final class GachaService {
@@ -83,10 +86,14 @@ public final class GachaService {
         ModNetwork.sendTo(player, new GachaS2C("screen", tag));
     }
 
-    /** 画面に要る分：祈願ごとの名前・星の確率・中身・祈願札の数・天井までの回数・その階のボスを倒した数。 */
+    /**
+     * 画面に要る分：祈願ごとの名前・星の確率・中身・祈願札の数・天井までの回数・その階のボスを倒した数・開いているか（12月8日：
+     * ふつうの祈願は、その階のボスを一度倒すと開く。エンディングのあとの祈願は、エンディングを流し終えると開く）。
+     */
     public static CompoundTag screenTag(ServerPlayer player) {
         GachaRules rules = GachaRules.current();
         PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        boolean endingDone = endingDone(player.server);
         CompoundTag tag = new CompoundTag();
         ListTag banners = new ListTag();
         for (GachaRules.Banner banner : rules.banners()) {
@@ -119,6 +126,15 @@ public final class GachaService {
                 one.putInt("since", progress.sinceFive());
                 one.putInt("fives", progress.fives());
                 one.putInt("kills", data.getStory().bossKills(banner.floor()));
+            }
+            GachaRules.AfterEnding after = banner.afterEnding();
+            if (after != null) {
+                one.putInt("after_gift", after.gift());
+                one.putInt("after_from", after.fromFloor());
+                one.putInt("after_to", after.toFloor());
+                one.putBoolean("open", endingDone);
+            } else {
+                one.putBoolean("open", data != null && data.getStory().bossKills(banner.floor()) > 0);
             }
             banners.add(one);
         }
@@ -261,7 +277,7 @@ public final class GachaService {
         }
     }
 
-    private static void give(ServerPlayer player, ItemStack stack) {
+    static void give(ServerPlayer player, ItemStack stack) {
         if (stack.isEmpty()) {
             return;
         }
@@ -350,6 +366,8 @@ public final class GachaService {
      * @return 渡した祈願札の数（1回目は0）
      */
     public static int onBossDefeated(ServerPlayer player, PlayerData data, int floor) {
+        // 12月8日：エンディングを流し終えたあとは、16〜19階のボス（2回目から）で、世界の祈願の札も（この戻り値には数えない）
+        afterEndingTokens(player, data, floor, endingDone(player.server));
         GachaRules rules = GachaRules.current();
         GachaRules.Banner banner = rules.bannerOfFloor(floor);
         if (banner == null || rules.bossTokens() <= 0 || data.getStory().bossKills(floor) < 1) {
@@ -365,6 +383,40 @@ public final class GachaService {
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS,
                 1.0F, 1.2F);
         return rules.bossTokens();
+    }
+
+    /**
+     * 12月8日【補完】：エンディングのあとの祈願（20階の世界の祈願）の札。エンディングを流し終えたあと（{@code endingDone}）、その祈願の
+     * {@code from}〜{@code to} 階のボスを2回目から倒すと、その階の祈願札とは別に {@code boss_tokens} 枚（倒した数を足す前に見る。
+     * 1回目は出ない）。渡した枚数（自動テストからも。{@code endingDone} を渡して、サーバーの物語の印を変えずに確かめる）。
+     */
+    public static int afterEndingTokens(ServerPlayer player, PlayerData data, int floor, boolean endingDone) {
+        GachaRules rules = GachaRules.current();
+        if (!endingDone || rules.bossTokens() <= 0 || data.getStory().bossKills(floor) < 1) {
+            return 0;
+        }
+        int total = 0;
+        for (GachaRules.Banner banner : rules.banners()) {
+            GachaRules.AfterEnding after = banner.afterEnding();
+            if (after == null || banner.floor() == floor || !after.coversFloor(floor)) {
+                continue;
+            }
+            Item item = ForgeRegistries.ITEMS.getValue(banner.token());
+            if (item == null || item == Items.AIR) {
+                continue;
+            }
+            give(player, new ItemStack(item, rules.bossTokens()));
+            player.sendSystemMessage(Component.translatable("gacha.amemaru.tokens", new ItemStack(item).getHoverName(), rules.bossTokens())
+                    .withStyle(ChatFormatting.LIGHT_PURPLE));
+            total += rules.bossTokens();
+        }
+        return total;
+    }
+
+    /** エンディングを流し終えたか（サーバーの物語の印）。 */
+    static boolean endingDone(@Nullable net.minecraft.server.MinecraftServer server) {
+        return server != null && jp.amemaru.lostconnection.story.StoryState.get(server)
+                .has(jp.amemaru.lostconnection.tower.finale.EndingService.ENDING_DONE);
     }
 
     /** ログアウトしたら、開いた印を消す。 */

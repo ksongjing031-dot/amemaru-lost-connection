@@ -116,7 +116,7 @@ public final class UniqueResonance {
             case ZERO_GUARD, RECORD_SIGHT, WARNING_EAR, SLOW_FALL -> {
             }
             // 上限のある割合（%）：100まで
-            case HUSH_WARD, SEVER_WARD, QUICK_RETIE, KEY_CARRY, FALL_GUARD -> percent = Math.min(100.0, percent * p);
+            case HUSH_WARD, SEVER_WARD, REACH_WARD, QUICK_RETIE, KEY_CARRY, FALL_GUARD -> percent = Math.min(100.0, percent * p);
             // 輪の中の受けるダメージ（%）：99まで
             case BELL_ECHO -> percent = Math.min(99.0, percent * p);
             default -> percent = percent * p;

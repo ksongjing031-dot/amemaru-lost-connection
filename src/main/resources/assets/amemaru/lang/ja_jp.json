@@ -6834,5 +6834,19 @@
   "item.amemaru.dawnlight_monk_gi": "暁光の暁道着",
   "item.amemaru.dawnlight_monk_hakama": "暁光の宵袴",
   "item.amemaru.dawnlight_monk_sandals": "暁光の白糸草鞋",
-  "item.amemaru.zero_afterglow": "零の残光"
+  "item.amemaru.zero_afterglow": "零の残光",
+  "item.amemaru.wish_tag_world": "世界の祈願札",
+  "item.amemaru.wish_tag_world.desc": "再び灯ったリンク・コアの、十二の環の記憶が、暁の金の札になったもの。エピローグを迎えたときに、ひとり10枚届く。そのあとは、16〜19階のボスを2回目から倒すと、その階の祈願札といっしょに手に入る。塔の入口の祈願所で「世界の祈願」を1回引ける。",
+  "item.amemaru.rainbow_ring_oath_sword": "虹環の誓剣",
+  "item.amemaru.lamp_share_ring": "分け灯の指輪",
+  "item.amemaru.lamp_share_ring.desc": "暁の金の細い輪に、中枢の光粒をひと粒、小さな灯籠に入れて留めた指輪。打つたびに灯がふたつに分かれ、いちばん傷ついた仲間のもとへ飛んでゆく。（20階の祈願の品）",
+  "item.amemaru.lamp_share_ring.effect": "攻撃が当たると、与えたダメージの3%だけ、10ブロック以内で、HPの割合がいちばん低いほかのプレイヤーが回復する",
+  "item.amemaru.hand_lamp_charm": "手灯のお守り",
+  "item.amemaru.hand_lamp_charm.desc": "ほどけた白糸で編んだ小さな袋に、中枢の光粒をひと粒入れたお守り。白い空白のなかでも、のばした手の先を、ほのかに照らす。（20階の祈願の品）",
+  "item.amemaru.hand_lamp_charm.effect": "ロスト状態「届かぬ手」の時間 −50%",
+  "effect.amemaru.lamp_share": "攻撃が当たると、与えたダメージの%s%%だけ、%sブロック以内で、HPの割合がいちばん低いほかのプレイヤーが回復する",
+  "effect.amemaru.reach_ward": "ロスト状態「届かぬ手」の時間 −%s%%",
+  "screen.amemaru.gacha.how_ending": "祈願札：エピローグで%1$s枚・%2$s〜%3$s階ボスの2回目から%4$s枚",
+  "screen.amemaru.gacha.locked_ending": "%s階の戦いが終わり、エピローグを迎えると、この祈願が開きます。祈願札は、そのときに届きます。",
+  "gacha.amemaru.ending_gift": "%sが%s枚届いた。塔の入口の祈願所で、「%s」を引ける"
 }

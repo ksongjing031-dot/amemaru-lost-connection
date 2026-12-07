@@ -2076,6 +2076,15 @@ public final class CiScreenshots {
             {"snap", null, "40", "p8g_unique_eight_path_tome"},
             {"view", null, "5", "first"},
             {"snap", null, "40", "p8g_unique_eight_path_tome_fp"},
+            // 12月8日：20階の祈願の★5「虹環の誓剣」（ナイト。GeckoLib：透きとおった刃をのぼる虹と、鍔のコアの球からひとつずつ広がって
+            // 灯る十二の環〈虹の十二の色の光の点の環。それぞれ違う傾き・速さでめぐる〉）。一人称でも撮る
+            {"view", null, "5", "third"},
+            {"cmd", null, "3", "amemaru admin job set @p amemaru:knight"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:rainbow_ring_oath_sword"},
+            {"p6_front", null, "10"},
+            {"snap", null, "40", "p8g_unique_rainbow_ring_oath_sword"},
+            {"view", null, "5", "first"},
+            {"snap", null, "40", "p8g_unique_rainbow_ring_oath_sword_fp"},
             // 11月28日「ユニーク武器には特殊スキルを」：固有スキル（Y）。60ブロック上の空に床を作り、訓練人形を前に置いて、
             // 8本（11月29日から9本）それぞれの技を後ろから撮る（武器の色の星の陣・技の演出・右下のスキル枠のとなりの固有スキルの枠）
             {"view", null, "3", "third"},
@@ -2237,6 +2246,18 @@ public final class CiScreenshots {
             {"p8u_use", null, "3"},
             {"snap", null, "8", "p8u_eight_paths"},
             {"snap", null, "30", "p8u_eight_paths_lit"},
+            {"cmd", null, "5", "kill @e[type=amemaru:training_dummy]"},
+            {"cmd", null, "5", "execute as @p at @p run amemaru admin dummy 20"},
+            // 12月8日：虹環の誓剣の「十二環の誓い」（足もとに十二の環の陣が広がり、十二の環が虹の十二の色で、ひとつずつ持ち主のまわりに
+            // 灯る。十二そろうと、胸の前のコアが白く光って輪が広がり、そのあと十二の色の光が持ち主のまわりをめぐって、0.8秒ごとに
+            // めぐる色の輪が外へ脈を打つ）。誓剣は Lv86 から
+            {"cmd", null, "5", "amemaru admin level set @p 86"},
+            {"cmd", null, "3", "amemaru admin job set @p amemaru:knight"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:rainbow_ring_oath_sword"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"p8u_use", null, "3"},
+            {"snap", null, "10", "p8u_rainbow_rings"},
+            {"snap", null, "30", "p8u_rainbow_rings_lit"},
             {"cmd", null, "5", "amemaru admin level set @p 40"},
             // 一人称：右下の固有スキルの枠（クールダウンの影と秒・Yのキー）と、手に持った大剣の説明文（固有スキルの段）
             {"cmd", null, "3", "amemaru admin job set @p amemaru:knight"},
@@ -2321,6 +2342,12 @@ public final class CiScreenshots {
             {"cmd", null, "5", "amemaru admin gacha tokens @p core 10"},
             {"cmd", null, "20", "amemaru admin gacha open @p core"},
             {"snap", null, "30", "p8g_banner_core"},
+            // 12月8日：20階の祈願「世界の祈願」（第4章の札に20階が入る・★5の虹環の誓剣・★4の分け灯の指輪と手灯のお守り・
+            // 札の手に入れ方の行〈エピローグで10枚・16〜19階ボスの2回目から5枚〉）
+            {"screen", null, "10", "hold"},
+            {"cmd", null, "5", "amemaru admin gacha tokens @p world 10"},
+            {"cmd", null, "20", "amemaru admin gacha open @p world"},
+            {"snap", null, "30", "p8g_banner_world"},
             {"screen", null, "10", "hold"},
             {"cmd", null, "40", "amemaru admin city tp plaza @p"},
             // 第七の門鍵（お守りの枠）：左の腰に下がる翠の立方体と、まわりを回る細い環。広場の台に腰が隠れないよう、

@@ -45,18 +45,21 @@ public final class GachaGameTests {
     }
 
     /**
-     * 19の階の祈願が読め、中身がみなある。★5はガチャ限のユニーク武器（いつも上限・本人専用）、★4にガチャ限のアクセサリー
-     * （11月29日：9階も。11月30日：10階も。12月1日：11〜15階も。12月6日：16階も。12月7日：17〜19階も）。
+     * 20の階の祈願が読め、中身がみなある。★5はガチャ限のユニーク武器（いつも上限・本人専用）、★4にガチャ限のアクセサリー
+     * （11月29日：9階も。11月30日：10階も。12月1日：11〜15階も。12月6日：16階も。12月7日：17〜19階も。12月8日：20階も）。
+     * 12月8日：エンディングのあとの祈願（札の手に入れ方がちがう）は、20階の世界の祈願だけ。
      */
     @GameTest(template = EMPTY)
     public static void bannersAreComplete(GameTestHelper helper) {
         check(helper, GachaRules.loader().errors().isEmpty() && GachaRules.loader().get(GachaRules.DEFAULT_ID).isPresent(),
                 "祈願の決まりが読めません：" + GachaRules.loader().errors());
         GachaRules rules = GachaRules.current();
-        check(helper, rules.banners().size() >= 19, "祈願が19ありません：" + rules.banners().size());
-        for (int floor = 1; floor <= 19; floor++) {
+        check(helper, rules.banners().size() >= 20, "祈願が20ありません：" + rules.banners().size());
+        for (int floor = 1; floor <= 20; floor++) {
             GachaRules.Banner banner = rules.bannerOfFloor(floor);
             check(helper, banner != null, floor + "階の祈願がありません");
+            check(helper, (banner.afterEnding() != null) == (floor == 20),
+                    floor + "階の祈願の札の手に入れ方が違います（エンディングのあとの祈願は20階だけ）：" + banner.afterEnding());
             check(helper, item(banner.token()) != null, banner.id() + " の祈願札がありません：" + banner.token());
             for (int stars = 3; stars <= 5; stars++) {
                 for (GachaRules.Entry entry : banner.pool(stars)) {
@@ -132,6 +135,68 @@ public final class GachaGameTests {
         check(helper, given == GachaRules.current().bossTokens() && GachaService.countTokens(player, banner.token()) == given,
                 "2回目のボスで、祈願札が" + GachaRules.current().bossTokens() + "枚になっていません：" + given);
         player.getInventory().clearContent();
+        helper.succeed();
+    }
+
+    /**
+     * 12月8日：エンディングのあとの祈願（20階の世界の祈願）の札。エンディングを流し終えたあと、16〜19階のボスを2回目から倒すと、
+     * その階の祈願札とは別に5枚（1回目・エンディングの前・ほかの階のボスでは出ない）。ふつうの祈願札の数は変わらない。
+     */
+    @GameTest(template = EMPTY)
+    public static void worldTokensAfterEnding(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "world_tokens");
+        PlayerData data = data(player);
+        player.getInventory().clearContent();
+        GachaRules rules = GachaRules.current();
+        GachaRules.Banner world = rules.bannerOfFloor(20);
+        check(helper, world != null && world.afterEnding() != null && world.afterEnding().fromFloor() == 16
+                && world.afterEnding().toFloor() == 19 && world.afterEnding().gift() == 10, "20階の世界の祈願の札の手に入れ方が違います");
+        try {
+            int floor = 17;
+            if (data.getStory().bossKills(floor) == 0) {
+                check(helper, GachaService.afterEndingTokens(player, data, floor, true) == 0, "1回目のボスで、世界の祈願札が出ました");
+                data.getStory().addBossKill(floor);
+            }
+            check(helper, GachaService.afterEndingTokens(player, data, floor, false) == 0, "エンディングの前に、世界の祈願札が出ました");
+            int given = GachaService.afterEndingTokens(player, data, floor, true);
+            check(helper, given == rules.bossTokens() && GachaService.countTokens(player, world.token()) == given,
+                    "エンディングのあと、17階のボスの2回目で、世界の祈願札が" + rules.bossTokens() + "枚になっていません：" + given);
+            // ほかの階のボス（第4章より前）では出ない
+            if (data.getStory().bossKills(3) == 0) {
+                data.getStory().addBossKill(3);
+            }
+            check(helper, GachaService.afterEndingTokens(player, data, 3, true) == 0, "3階のボスで、世界の祈願札が出ました");
+            // 20階そのもの（ボスの部屋がない）では出ない
+            check(helper, GachaService.afterEndingTokens(player, data, 20, true) == 0, "20階で、世界の祈願札が出ました");
+        } finally {
+            player.getInventory().clearContent();
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 12月8日：エンディングを流し終えたとき、世界の祈願札がひとり10枚届く（本人の物語フラグで一度だけ。なくしても、もう一度は届かない）。
+     */
+    @GameTest(template = EMPTY)
+    public static void worldTokensEndingGift(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "world_gift");
+        PlayerData data = data(player);
+        player.getInventory().clearContent();
+        GachaRules.Banner world = GachaRules.current().bannerOfFloor(20);
+        check(helper, world != null, "20階の祈願がありません");
+        net.minecraft.resources.ResourceLocation flag = jp.amemaru.lostconnection.gacha.EndingWishGift.received(world);
+        data.getStory().remove(flag);
+        try {
+            int given = jp.amemaru.lostconnection.gacha.EndingWishGift.give(player);
+            check(helper, given == 10 && GachaService.countTokens(player, world.token()) == 10 && data.getStory().has(flag),
+                    "エンディングで、世界の祈願札が10枚届きません：" + given);
+            player.getInventory().clearContent();
+            check(helper, jp.amemaru.lostconnection.gacha.EndingWishGift.give(player) == 0
+                    && GachaService.countTokens(player, world.token()) == 0, "エンディングの世界の祈願札が、二度届きました");
+        } finally {
+            data.getStory().remove(flag);
+            player.getInventory().clearContent();
+        }
         helper.succeed();
     }
 
