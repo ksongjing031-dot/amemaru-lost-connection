@@ -64,10 +64,14 @@ jobs:
 
       # 自動テスト（GameTest）を専用のサーバーで動かす。1つでも失敗したら、このステップを失敗にする。
       # 12月1日：階が増えて、テストが8〜10分かかるようになった（14階のとき10分をこえて止まった）ので、16分にした
+      # 12月7日：18階の組で、ステップの16分をこえて止まると、ログが何も出ないまま終わる（どのテストで止まったか分からない）ので、
+      # サーバーは20分で止めて（timeout）、そのあと、下の結果とログの終わりを必ず出す。ステップは23分にした
       - name: 自動テスト（GameTest）を動かす
-        timeout-minutes: 16
+        timeout-minutes: 23
         run: |
-          ./gradlew runGameTestServer > gametest.log 2>&1 || true
+          timeout --signal=TERM --kill-after=30s 20m ./gradlew runGameTestServer > gametest.log 2>&1 || true
+          echo "----- テストの組（はじめと終わりの時刻） -----"
+          grep -E "Running test batch|batch .* (complete|done)|Ran [0-9]+ tests|GAME TESTS COMPLETE" gametest.log | tail -n 120 || true
           echo "----- テストの結果 -----"
           grep -E "GAME TESTS COMPLETE|required tests (passed|failed)|failed!|::|GameTestAssertException|amemaru" gametest.log | tail -n 80 || true
           # 上の80行に入らなかった失敗と、定義の読み込みの問題を、すべて出す
