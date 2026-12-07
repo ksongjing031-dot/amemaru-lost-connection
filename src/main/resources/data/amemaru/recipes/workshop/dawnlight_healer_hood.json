@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 6,
+  "mastery_exp": 43,
+  "ingredients": [
+    {
+      "item": "amemaru:unravelled_thread",
+      "count": 3
+    },
+    {
+      "item": "amemaru:white_shell_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:core_mote",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:dawnlight_healer_hood"
+  }
+}

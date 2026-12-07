@@ -278,6 +278,8 @@ public final class EndingService {
         ProgressionService.broadcast(server, Component.translatable("finale.amemaru.ending.epilogue"), AnnouncementS2C.Kind.STORY);
         // 12月7日（その19の3の7）：エピローグ中（Phase 0-B 4章の進行の正本）
         jp.amemaru.lostconnection.progression.EpilogueService.onEndingFinished(server);
+        // 12月7日（20階の装備の組）：20階の記念品「零の残光」を、いる人みんなに（0-A 20章）
+        ZeroAfterglow.giveAll(server);
         AmemaruMod.LOGGER.info("[amemaru] Ending: finished. The light door stands in Conelia (epilogue)");
         FinaleService.syncAll(server);
     }

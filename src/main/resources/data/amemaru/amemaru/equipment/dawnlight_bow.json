@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "暁光シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "attack": 70,
+    "crit": 11
+  },
+  "durability": 1010,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:unravelled_thread",
+      "count": 1
+    },
+    {
+      "item": "amemaru:core_mote",
+      "count": 1
+    }
+  ],
+  "description": "白殻の細い腕の弓。腕の内がわのふちが、夜明けの光で灯る。先に結んだ白糸の房が、風に揺れる。"
+}

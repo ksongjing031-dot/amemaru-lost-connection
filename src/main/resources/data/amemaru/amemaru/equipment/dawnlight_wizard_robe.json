@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "暁光シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 16,
+    "mp": 155,
+    "magic": 16
+  },
+  "durability": 720,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:unravelled_thread",
+      "count": 2
+    }
+  ],
+  "description": "虚空の藍の長い衣。胸で、白糸の大きな結び目を結び、ほどけた端を垂らす。"
+}

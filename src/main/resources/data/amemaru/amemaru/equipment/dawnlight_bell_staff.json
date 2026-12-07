@@ -1,0 +1,28 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "暁光シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "magic": 86,
+    "mp": 214,
+    "heal_power": 19
+  },
+  "durability": 1010,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_shell_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:core_mote",
+      "count": 1
+    }
+  ],
+  "description": "白殻の柄の先に、暁の金の地平の弧をのせた鈴杖。弧のうしろから、温かい光の玉が昇っては沈み、下で小さな鈴が揺れる。"
+}

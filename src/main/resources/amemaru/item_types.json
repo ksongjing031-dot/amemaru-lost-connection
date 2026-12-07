@@ -867,6 +867,41 @@
       "id": "observer_gaze",
       "kind": "staff",
       "model": "geckolib"
+    },
+    {
+      "id": "dawnlight_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "dawnlight_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "dawnlight_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "dawnlight_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "dawnlight_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "dawnlight_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "dawnlight_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -935,6 +970,9 @@
     },
     {
       "id": "ember_oath_shield"
+    },
+    {
+      "id": "dawnlight_shield"
     }
   ],
   "armor": [
@@ -2109,6 +2147,66 @@
       "series": "first_page",
       "pieces": {
         "head": "first_page"
+      }
+    },
+    {
+      "series": "dawnlight_knight",
+      "pieces": {
+        "head": "dawnlight_knight_helm",
+        "chest": "dawnlight_knight_cuirass",
+        "legs": "dawnlight_knight_greaves",
+        "feet": "dawnlight_knight_sabatons"
+      }
+    },
+    {
+      "series": "dawnlight_wizard",
+      "pieces": {
+        "head": "dawnlight_wizard_hat",
+        "chest": "dawnlight_wizard_robe",
+        "legs": "dawnlight_wizard_legwear",
+        "feet": "dawnlight_wizard_shoes"
+      }
+    },
+    {
+      "series": "dawnlight_healer",
+      "pieces": {
+        "head": "dawnlight_healer_hood",
+        "chest": "dawnlight_healer_robe",
+        "legs": "dawnlight_healer_legwear",
+        "feet": "dawnlight_healer_shoes"
+      }
+    },
+    {
+      "series": "dawnlight_archer",
+      "pieces": {
+        "head": "dawnlight_archer_cap",
+        "chest": "dawnlight_archer_jerkin",
+        "legs": "dawnlight_archer_leggings",
+        "feet": "dawnlight_archer_boots"
+      }
+    },
+    {
+      "series": "dawnlight_rogue",
+      "pieces": {
+        "head": "dawnlight_rogue_mask",
+        "chest": "dawnlight_rogue_garb",
+        "legs": "dawnlight_rogue_leggings",
+        "feet": "dawnlight_rogue_tabi"
+      }
+    },
+    {
+      "series": "dawnlight_monk",
+      "pieces": {
+        "head": "dawnlight_monk_headband",
+        "chest": "dawnlight_monk_gi",
+        "legs": "dawnlight_monk_hakama",
+        "feet": "dawnlight_monk_sandals"
+      }
+    },
+    {
+      "series": "zero_afterglow",
+      "pieces": {
+        "head": "zero_afterglow"
       }
     }
   ],

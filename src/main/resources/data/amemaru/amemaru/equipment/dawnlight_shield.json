@@ -1,0 +1,27 @@
+{
+  "slot": "offhand",
+  "generation": 4,
+  "series": "暁光シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 27,
+    "hp": 96
+  },
+  "durability": 1180,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_shell_shard",
+      "count": 2
+    },
+    {
+      "item": "amemaru:core_mote",
+      "count": 1
+    }
+  ],
+  "description": "まるい白殻の盾。藍の面に、十二の灯の点が輪にならぶ。まん中に、白糸の二重の輪と、暁の金の玉。"
+}

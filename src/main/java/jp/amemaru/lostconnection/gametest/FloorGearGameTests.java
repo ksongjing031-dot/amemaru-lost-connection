@@ -63,6 +63,8 @@ public final class FloorGearGameTests {
         map.put(17, List.of("dewbloom_"));
         map.put(18, List.of("oathgold_"));
         map.put(19, List.of("lightvein_"));
+        // 12月7日：20階の暁光シリーズ
+        map.put(20, List.of("dawnlight_"));
         return map;
     }
 
@@ -389,6 +391,55 @@ public final class FloorGearGameTests {
                 && Math.abs(e.percent() - 4.0) < 1.0e-6), "四門の印が、19階のエピックのお守り（全ステータス +4%）になっていません");
         check(helper, floors().keySet().containsAll(List.of(11, 12, 13, 14, 15, 16, 17, 18, 19)),
                 "11〜19階が、階ごとの装備の表にありません：" + floors().keySet());
+        helper.succeed();
+    }
+
+    /**
+     * 12月7日：20階の暁光シリーズ（Lv80・第4世代）。武器は職業ごとに一段豪華な形（GeckoLib）。20階の記念品「零の残光」（Phase 0-A
+     * 20章「NULL → 全員に記念品（見た目の装備「零の残光」）」）は、頭の見た目の装備（ステータスなし・どの職業も・Lv1・壊れない・
+     * 取引できない）で、工房では作れない。ひとりに1つだけ渡り、受け取った人の名前が刻まれる。
+     */
+    @GameTest(template = EMPTY)
+    public static void dawnlightSeriesIsComplete(GameTestHelper helper) {
+        checkSeries(helper, "dawnlight", 80, 4);
+        for (String w : List.of("sword", "greatsword", "staff", "bell_staff", "bow", "daggers", "gauntlets")) {
+            Item item = ForgeRegistries.ITEMS.getValue(AmemaruMod.id("dawnlight_" + w));
+            check(helper, item instanceof jp.amemaru.lostconnection.item.GeoWeaponItem,
+                    "dawnlight_" + w + " が、GeckoLib で描く武器（揺れる・めぐる・灯る部品のある形）になっていません");
+        }
+        EquipmentDef keepsake = EquipmentDefs.server().get(jp.amemaru.lostconnection.tower.finale.ZeroAfterglow.ITEM);
+        check(helper, keepsake != null && keepsake.cosmetic() && keepsake.stats().isEmpty() && keepsake.slot() == GearSlot.HEAD
+                && keepsake.jobs().isEmpty() && keepsake.requiredLevel() == 1 && keepsake.durability() == 0
+                && keepsake.binding() == EquipmentDef.Binding.BOUND, "零の残光が、頭の見た目の装備（ステータスなし・どの職業も・Lv1・壊れない・取引できない）ではありません");
+        check(helper, ForgeRegistries.ITEMS.getValue(keepsake.id()) instanceof jp.amemaru.lostconnection.item.AmemaruArmorItem armor
+                && armor.series().equals("zero_afterglow"), "零の残光が、頭に着る防具（見た目は zero_afterglow）になっていません");
+        List<WorkshopRecipe> recipes = helper.getLevel().getServer().getRecipeManager().getAllRecipesFor(ModRecipes.WORKSHOP_TYPE.get());
+        check(helper, recipes.stream().noneMatch(r -> r.getId().getPath().endsWith("zero_afterglow")), "零の残光を工房で作れます（記念品）");
+        net.minecraftforge.common.util.FakePlayer player = net.minecraftforge.common.util.FakePlayerFactory.get(helper.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("amemaru-gametest-afterglow".getBytes(
+                        java.nio.charset.StandardCharsets.UTF_8)), "amg_afterglow"));
+        jp.amemaru.lostconnection.player.PlayerData data = jp.amemaru.lostconnection.player.PlayerDataCapability.get(player).orElse(null);
+        check(helper, data != null, "記念品のテストの人のデータがありません");
+        data.getStory().remove(jp.amemaru.lostconnection.tower.finale.ZeroAfterglow.RECEIVED);
+        player.getInventory().clearContent();
+        try {
+            check(helper, jp.amemaru.lostconnection.tower.finale.ZeroAfterglow.give(player), "零の残光が渡りません");
+            check(helper, !jp.amemaru.lostconnection.tower.finale.ZeroAfterglow.give(player), "零の残光が、2つ渡りました");
+            net.minecraft.world.item.ItemStack got = net.minecraft.world.item.ItemStack.EMPTY;
+            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                if (player.getInventory().getItem(i).is(ForgeRegistries.ITEMS.getValue(keepsake.id()))) {
+                    got = player.getInventory().getItem(i);
+                }
+            }
+            net.minecraft.nbt.CompoundTag tag = got.getTagElement(jp.amemaru.lostconnection.tower.finale.ZeroAfterglow.TAG);
+            check(helper, tag != null && tag.getString("name").equals("amg_afterglow") && !tag.getString("date").isEmpty(),
+                    "零の残光に、受け取った人の名前と日付が刻まれていません");
+        } finally {
+            data.getStory().remove(jp.amemaru.lostconnection.tower.finale.ZeroAfterglow.RECEIVED);
+            player.getInventory().clearContent();
+        }
+        check(helper, floors().keySet().containsAll(List.of(11, 12, 13, 14, 15, 16, 17, 18, 19, 20)),
+                "11〜20階が、階ごとの装備の表にありません：" + floors().keySet());
         helper.succeed();
     }
 

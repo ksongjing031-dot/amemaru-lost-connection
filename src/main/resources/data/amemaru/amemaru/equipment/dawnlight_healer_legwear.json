@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 4,
+  "series": "暁光シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 11,
+    "mp": 78,
+    "hp": 40
+  },
+  "durability": 640,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:unravelled_thread",
+      "count": 1
+    }
+  ],
+  "description": "すそに暁のばら色の筋の、白い裳。"
+}

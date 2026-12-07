@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 4,
+  "series": "暁光シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 11,
+    "hp": 62,
+    "speed": 1
+  },
+  "durability": 570,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:zero_mask_shard",
+      "count": 1
+    }
+  ],
+  "description": "すねに白殻の当ての、藍の細袴。"
+}

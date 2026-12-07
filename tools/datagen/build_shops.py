@@ -161,6 +161,12 @@ MATERIALS = {
     "amemaru:shell_plate": 100,         # 環の守り手・門の番人から
     "amemaru:pulse_crystal": 200,       # どの敵からも少し・門の番人から（アンコモン）
     "amemaru:gate_fragment": 2000,      # 名のある魔物と門の番人から（レア）
+    # 20階の素材（12月7日。tools/datagen/build_floor20_data.py と同じ値。暁光シリーズの材料にもなった）【補完】
+    "amemaru:unravelled_thread": 130,   # 白の眷属から
+    "amemaru:zero_mask_shard": 140,     # 零の眷属から
+    "amemaru:white_shell_shard": 150,   # 白の巨眷属から
+    "amemaru:core_mote": 420,           # どの眷属からも少し（アンコモン）
+    "amemaru:projection_afterglow": 2400,  # NULL の投影体から（レア）
 }
 DROPS = {
     "amemaru:ancient_stone": 0.7 * 1.5,

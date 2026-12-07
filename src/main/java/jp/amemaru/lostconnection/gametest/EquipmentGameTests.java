@@ -145,7 +145,8 @@ public final class EquipmentGameTests {
         // 12月7日：19階の「光脈シリーズ」（32）で721（19階のボスのレア「四門の印」はアクセサリー）、19階の祈願の★5「八路の大魔導書」で722
         // 12月7日：23章のユニーク「誓いの残り火」（片手剣と盾）で724
         // 12月7日（その19の3の5）：23章のユニーク「観測者の眼差し」（杖）と「最初の一頁」（頭）で726
-        check(helper, gear.equipment().size() == 726, "装備の定義が726ではありません：" + gear.equipment().size());
+        // 12月7日：20階の「暁光シリーズ」（32）で758、20階の記念品「零の残光」（頭の見た目の装備）で759
+        check(helper, gear.equipment().size() == 759, "装備の定義が759ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
@@ -272,8 +273,9 @@ public final class EquipmentGameTests {
         // 12階のアクセサリー（作る6つ）で417。13階の「白磁シリーズ」の32で449。13階のアクセサリー（作る6つ）で455。
         // 14階の「蒼環シリーズ」の32で487。14階のアクセサリー（作る6つ）で493。15階の「星見シリーズ」の32で525。
         // 15階のアクセサリー（作る6つ）で531。12月6日：16階の「天輝シリーズ」の32で563。16階のアクセサリー（作る6つ）で569。
-        // 12月7日：17階の「露花シリーズ」の32で601。18階の「誓金シリーズ」の32で633。19階の「光脈シリーズ」の32で665
-        check(helper, recipes.size() == 665, "工房のレシピが665ではありません：" + recipes.size());
+        // 12月7日：17階の「露花シリーズ」の32で601。18階の「誓金シリーズ」の32で633。19階の「光脈シリーズ」の32で665。
+        // 20階の「暁光シリーズ」の32で697（記念品「零の残光」は作れない）
+        check(helper, recipes.size() == 697, "工房のレシピが697ではありません：" + recipes.size());
         for (WorkshopRecipe recipe : recipes) {
             check(helper, recipe.workshop().makes(recipe.result()), recipe.getId() + " の品が、その工房で作る品ではありません");
             check(helper, !recipe.ingredients().isEmpty(), recipe.getId() + " に素材がありません");

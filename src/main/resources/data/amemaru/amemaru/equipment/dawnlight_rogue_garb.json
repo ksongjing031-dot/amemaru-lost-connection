@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "暁光シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 16,
+    "hp": 86,
+    "speed": 1,
+    "crit": 2
+  },
+  "durability": 640,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:zero_mask_shard",
+      "count": 2
+    }
+  ],
+  "description": "虚空の藍の装束。胸で、白糸を十字に結ぶ。"
+}
