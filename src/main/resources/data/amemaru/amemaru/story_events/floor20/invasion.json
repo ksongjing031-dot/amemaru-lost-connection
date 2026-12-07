@@ -1,0 +1,83 @@
+{
+  "_comment": "最終決戦の段階2「白の侵攻」の始まり（四つの環が終わり、本隊がコアの間へ転移したとき。tower/finale/FinaleService.beginInvasion が、本隊の人の画面で流す）。NULL がコアの間の∅の紋の上に降りる（0-A 5章の姿）。NULL の目的（最終断絶。18日目から）に触れてよい。問いかけの言葉・NULL との対話・決戦の加護は、まだ出さない。NULL は です・ます、「！」を使わない。台詞は【補完】",
+  "title": "白の侵攻",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:camera",
+      "look_at": {
+        "anchor": "floor",
+        "offset": [
+          288.5,
+          50.0,
+          288.5
+        ]
+      },
+      "ticks": 40,
+      "wait": false
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "∅の紋の上の空気が、白く裂けた。……白い長衣の人影が、音もなく降りてくる。",
+      "ticks": 90,
+      "wait": true
+    },
+    {
+      "type": "amemaru:particles",
+      "particle": "minecraft:end_rod",
+      "pos": {
+        "anchor": "floor",
+        "offset": [
+          288.5,
+          46.0,
+          288.5
+        ]
+      },
+      "count": 120,
+      "spread": 3.0
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.activate",
+      "volume": 2.0,
+      "pitch": 0.6
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……ここまで、来たのですね",
+      "ticks": 70,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "四つの環は、越えられました。けれど、糸はまた切れます",
+      "ticks": 80,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "わたしは、最終断絶を終えます。すべての糸を、ゼロに戻します",
+      "ticks": 90,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "遠く、コネリアの空へ向かって、白い波が走っていくのが見えた。",
+      "ticks": 80,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/finale_invasion_seen"
+      ]
+    }
+  ]
+}

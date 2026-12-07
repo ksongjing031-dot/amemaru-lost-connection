@@ -676,6 +676,36 @@ def projection_bar(color, light, dark):
     return make
 
 
+def null_body():
+    """12月7日（その19の2）：NULL。白い長衣の板に、ひびのような細い金の筋（壊れた環の欠片）。下の縁は、切れた糸の灰の点線。
+    両はしは、目鼻のない白い面に一本の線と、まわりを囲む壊れた金の環（欠けた輪）"""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    plate(img, hexc("FAFAF8"), hexc("C4C8D0"), hexc("FFFFFF"), hexc("9EA2AA"))
+    d = ImageDraw.Draw(img)
+    speckle(img, hexc("E4E6EA"), 26, 53)
+    # 上の縁：ごく薄い金の点線（ところどころ欠ける）・ひびの金の筋
+    for x in range(18, 238, 3):
+        if (x // 3) % 9 not in (4, 5):
+            d.point((x, 4), fill=hexc("E8D49A"))
+    for x0, x1, y0, y1 in ((60, 72, 6, 9), (128, 120, 5, 8), (190, 202, 7, 5)):
+        d.line([(x0, y0), (x1, y1)], fill=hexc("D8C690"))
+    # 下の縁：切れた糸（灰の点線。ところどころ垂れる）
+    for x in range(16, 240):
+        if x % 6 < 4:
+            d.point((x, 17), fill=hexc("B8BCC6"))
+        if x % 23 == 0:
+            d.line([(x, 17), (x, 19)], fill=hexc("C8CCD4"))
+
+    def mask(c):
+        d = ImageDraw.Draw(c)
+        d.arc([1, 2, 19, 22], 200, 520, fill=hexc("E8D49A"))
+        d.ellipse([4, 5, 16, 19], fill=hexc("FAFAF8"), outline=hexc("9EA2AA"))
+        d.line([(13, 8), (7, 16)], fill=hexc("2A2A30"))
+    both_ends(img, mask)
+    slot(img)
+    return img
+
+
 def default():
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     plate(img, hexc("3A3D4A"), hexc("22242C"), hexc("5A5E70"), hexc("14151A"))
@@ -700,6 +730,8 @@ BARS = {"veldhorn": veldhorn, "old_ward": old_ward, "hydram": hydram, "cantare":
         "oblivion_projection": projection_bar("C9CED9", "FFFFFF", "8E95A6"),
         "silence_projection": projection_bar("6A8CD2", "90AEE4", "2C4486"),
         "zero_projection": projection_bar("4E4E58", "9898A2", "1A1A20"),
+        # 12月7日（その19の2）：NULL
+        "null_body": null_body,
         "default": default}
 
 
@@ -714,7 +746,7 @@ def sheet(images, out):
               "heaven_wing": "FFE6A8", "hanamori": "FFB6D6", "inquirer": "FFE9A8", "gate_core": "8EE8FF",
               "sever_keeper": "E0604E", "oblivion_keeper": "F0F1F3", "silence_keeper": "6A8CD2", "null_keeper": "9898A2",
               "sever_projection": "F0F1F3", "oblivion_projection": "F0F1F3", "silence_projection": "F0F1F3",
-              "zero_projection": "F0F1F3", "default": "E0C89A"}
+              "zero_projection": "F0F1F3", "null_body": "FAFAF8", "default": "E0C89A"}
     for i, (name, img) in enumerate(images.items()):
         filled = img.copy()
         d = ImageDraw.Draw(filled)

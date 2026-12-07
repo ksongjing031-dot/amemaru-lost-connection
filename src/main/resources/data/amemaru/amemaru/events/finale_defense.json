@@ -1,0 +1,430 @@
+{
+  "_comment": "最終決戦の「大結晶の防衛」（20日目。Phase 0-A 17章の防衛隊「NULLが大結晶へ送り込む白の軍勢を防ぐ波状の防衛戦。大結晶が壊れると本隊の加護が弱まる」・進行の表「1 四つの環：コネリアでは白の軍勢の第1波」「2 白の侵攻：NULLが『零化の波』で大結晶とサーバーのコネクション量を削りにくる。防衛隊と祈りの支援隊が守る」）。街の襲撃の仕組み（raid/TownRaidEvent）をそのまま使い、最終決戦（tower/finale/FinaleService）が四つの環の始まりに始め、問いかけの始まりに終える（守りきった）。waves は段階1の第1波（四つの環のあいだ）。finale.invasion は段階2の白の侵攻の波（interval_seconds 秒ごとに、順にくり返す）。finale.zero_wave は零化の波が大結晶と決戦のコネクション量を削る量。finale.prayer は教会の祈り（礼拝堂の身廊と内陣でしゃがむ。full 人で満ち、零化の波を guard だけ防ぎ、ひとりにつき毎秒 restore_per_second 大結晶が戻る。座標は中央広場の真ん中から。y は足もと）。finale.supply_crystal は補給結晶の所（ギルドの補給所のとなり）。破られても輝きは下がらない。進行日の襲撃には選ばれない。台詞はガルド（防衛隊を率いる）・リリア（支援隊を率いる）・セレナ（結界を支える祈りを指揮）・ドラン（支援隊の修理を指揮）の20日目の役目。名前・数・台詞は【補完】（12月7日）。tools/datagen/build_finale2_data.py",
+  "type": "amemaru:town_raid",
+  "name": "大結晶の防衛",
+  "order": 4,
+  "day": 20,
+  "minutes": 60,
+  "countdown_seconds": 0,
+  "crystal": {
+    "durability": 2400
+  },
+  "pillar": {
+    "hp": 200,
+    "stand_back": 50,
+    "repair_per_second": 3.5,
+    "repair_radius": 4.0,
+    "helper_bonus": 0.6,
+    "helpers_max": 4,
+    "crystal_drain": 0.6,
+    "guard": 0.5
+  },
+  "lamp": {
+    "start_dark": 0.25,
+    "light_seconds": 2.0,
+    "light_radius": 4.5,
+    "suppress_radius": 12.0,
+    "suppress_factor": 0.25,
+    "protected_areas": [
+      "中央広場"
+    ]
+  },
+  "supply": {
+    "start_stock": 4,
+    "max_stock": 20,
+    "pack": 5,
+    "heal": 0.3,
+    "mana": 0.15,
+    "cooldown_seconds": 20
+  },
+  "frays": {
+    "interval_seconds": 25,
+    "lamps": 2,
+    "lamps_per_player": 0.15,
+    "near_player": 64.0,
+    "groups": [
+      {
+        "enemy": "amemaru:white_raider",
+        "weight": 8,
+        "count": 2
+      },
+      {
+        "enemy": "amemaru:lamp_snuffer",
+        "weight": 2,
+        "count": 1
+      }
+    ]
+  },
+  "scaling": {
+    "players_base": 0.5,
+    "players_per": 0.125,
+    "players_min": 0.5,
+    "players_max": 4.0,
+    "count": 1.0,
+    "count_per_stage": -0.03,
+    "strength": 1.0,
+    "strength_per_stage": -0.02,
+    "leader_base": 1.0,
+    "leader_per_player": 0.2,
+    "leader_max": 8.0
+  },
+  "cap": {
+    "base": 34,
+    "per_player": 0.8,
+    "max": 100
+  },
+  "waves": [
+    {
+      "at": 0,
+      "outside": [
+        {
+          "enemy": "amemaru:white_raider",
+          "count": 6
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "at": 240,
+      "dark_lamps": 3,
+      "snuffers": 1,
+      "outside": [
+        {
+          "enemy": "amemaru:white_raider",
+          "count": 6
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 2
+        },
+        {
+          "enemy": "amemaru:pillar_gnawer",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "at": 480,
+      "dark_lamps": 4,
+      "snuffers": 2,
+      "outside": [
+        {
+          "enemy": "amemaru:white_raider",
+          "count": 7
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 2
+        },
+        {
+          "enemy": "amemaru:pillar_gnawer",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "at": 720,
+      "dark_lamps": 4,
+      "snuffers": 2,
+      "outside": [
+        {
+          "enemy": "amemaru:white_raider",
+          "count": 7
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 3
+        },
+        {
+          "enemy": "amemaru:pillar_gnawer",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "at": 960,
+      "dark_lamps": 5,
+      "snuffers": 2,
+      "outside": [
+        {
+          "enemy": "amemaru:white_raider",
+          "count": 8
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 3
+        },
+        {
+          "enemy": "amemaru:pillar_gnawer",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "badge": "amemaru:raid_badge",
+    "top_per_role": 3,
+    "min_fight": 12000,
+    "min_repair": 60,
+    "min_carry": 2,
+    "min_light": 3,
+    "presence_seconds": 120,
+    "leader_heal": 0.1
+  },
+  "lines": {
+    "announce": [
+      {
+        "npc": "amemaru:serena",
+        "text": "大結晶の光が、塔の方へ伸びています……。皆さん、それぞれの持ち場へ"
+      }
+    ],
+    "start": [
+      {
+        "npc": "amemaru:gard",
+        "text": "防衛隊、構えろ。ここが、本隊の帰ってくる場所だ"
+      },
+      {
+        "npc": "amemaru:lilia",
+        "text": "支援隊は補給結晶へ。料理も薬も、前線へ送ります"
+      },
+      {
+        "npc": "amemaru:serena",
+        "text": "祈りを手伝ってくださる方は、教会へ。結界は、わたくしたちが支えます"
+      },
+      {
+        "npc": "amemaru:doran",
+        "text": "傷んだ得物は工房へ持ってこい。全部、直してやる"
+      }
+    ],
+    "wave": [
+      {
+        "npc": "amemaru:gard",
+        "text": "白い軍勢だ。北の門で止めろ！"
+      },
+      {
+        "npc": "amemaru:lilia",
+        "text": "補給は途切れさせません。どんどん運んでください！"
+      },
+      {
+        "npc": "amemaru:doran",
+        "text": "直したそばから壊しやがって……いくらでも打ち直してやる"
+      },
+      {
+        "npc": "amemaru:gard",
+        "text": "まだ来るぞ。息を整えろ。本番は、これからだ"
+      }
+    ],
+    "invasion": [
+      {
+        "npc": "amemaru:gard",
+        "text": "来たぞ、本命の軍勢だ。ここで食い止める！"
+      },
+      {
+        "npc": "amemaru:serena",
+        "text": "NULL の白い波が来ます。祈りを、絶やさないで"
+      },
+      {
+        "npc": "amemaru:lilia",
+        "text": "本隊のみんなも、今、戦ってます。私たちも！"
+      },
+      {
+        "npc": "amemaru:gard",
+        "text": "大結晶を背にしろ。一歩も退くな"
+      }
+    ],
+    "zero_wave": [
+      {
+        "npc": "amemaru:serena",
+        "text": "……白い波が、大結晶を打ちました。どうか、教会へ"
+      }
+    ],
+    "prayer": [
+      {
+        "npc": "amemaru:serena",
+        "text": "祈りが、白い波を和らげました。……皆さんの声が、届いています"
+      }
+    ],
+    "pillar_broken": [
+      {
+        "npc": "amemaru:doran",
+        "text": "{pillar}が折れた！　打ち直すぞ、しゃがんで光を注げ！"
+      },
+      {
+        "npc": "amemaru:serena",
+        "text": "{pillar}が……！　近くの方、どうか光を"
+      }
+    ],
+    "pillar_restored": [
+      {
+        "npc": "amemaru:doran",
+        "text": "{pillar}、打ち直したぜ。……いい手だ"
+      }
+    ],
+    "crystal_half": [
+      {
+        "npc": "amemaru:serena",
+        "text": "大結晶の光が、半分に……。それでも、寄せ書きの言葉は、まだ光っています"
+      }
+    ],
+    "crystal_low": [
+      {
+        "npc": "amemaru:gard",
+        "text": "ここが最後の線だ。絶対に空けるな！"
+      }
+    ],
+    "leader": [
+      {
+        "npc": "amemaru:gard",
+        "text": "白い大旗だ……あれを落とせば、軍勢が崩れる。頭を狙え！"
+      }
+    ],
+    "leader_down": [
+      {
+        "npc": "amemaru:gard",
+        "text": "大旗が落ちた！　押し返せ！"
+      }
+    ],
+    "held": [
+      {
+        "npc": "amemaru:gard",
+        "text": "……持ちこたえた。あとは、本隊を信じろ"
+      }
+    ],
+    "failed": [
+      {
+        "npc": "amemaru:serena",
+        "text": "大結晶が……。いいえ、まだです。祈りは、終わっていません"
+      }
+    ]
+  },
+  "flags": {
+    "done": "amemaru:ch4/finale_defense_done",
+    "held": "amemaru:ch4/finale_defense_held",
+    "failed": "amemaru:ch4/finale_defense_failed"
+  },
+  "finale": {
+    "invasion": {
+      "interval_seconds": 70,
+      "waves": [
+        {
+          "dark_lamps": 4,
+          "snuffers": 2,
+          "outside": [
+            {
+              "enemy": "amemaru:white_raider",
+              "count": 8
+            },
+            {
+              "enemy": "amemaru:mist_archer",
+              "count": 3
+            },
+            {
+              "enemy": "amemaru:pillar_gnawer",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "dark_lamps": 4,
+          "snuffers": 2,
+          "outside": [
+            {
+              "enemy": "amemaru:white_raider",
+              "count": 9
+            },
+            {
+              "enemy": "amemaru:mist_archer",
+              "count": 3
+            },
+            {
+              "enemy": "amemaru:pillar_gnawer",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "dark_lamps": 5,
+          "snuffers": 3,
+          "leader": "amemaru:white_standard",
+          "outside": [
+            {
+              "enemy": "amemaru:white_raider",
+              "count": 9
+            },
+            {
+              "enemy": "amemaru:mist_archer",
+              "count": 4
+            },
+            {
+              "enemy": "amemaru:pillar_gnawer",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "dark_lamps": 5,
+          "snuffers": 3,
+          "outside": [
+            {
+              "enemy": "amemaru:white_raider",
+              "count": 10
+            },
+            {
+              "enemy": "amemaru:mist_archer",
+              "count": 4
+            },
+            {
+              "enemy": "amemaru:pillar_gnawer",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "dark_lamps": 6,
+          "snuffers": 3,
+          "outside": [
+            {
+              "enemy": "amemaru:white_raider",
+              "count": 10
+            },
+            {
+              "enemy": "amemaru:mist_archer",
+              "count": 4
+            },
+            {
+              "enemy": "amemaru:pillar_gnawer",
+              "count": 3
+            }
+          ]
+        }
+      ]
+    },
+    "zero_wave": {
+      "crystal": 140,
+      "erosion": 0.025
+    },
+    "prayer": {
+      "min": [
+        -103,
+        2,
+        -8
+      ],
+      "max": [
+        -73,
+        10,
+        8
+      ],
+      "full": 4,
+      "guard": 0.75,
+      "restore_per_second": 0.6
+    },
+    "supply_crystal": [
+      -4,
+      1,
+      15
+    ]
+  }
+}

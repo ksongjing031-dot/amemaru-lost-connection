@@ -87,9 +87,13 @@ public final class ClientRaid {
         boolean leader = state.contains("leader");
         boolean mine = state.contains("mine");
         boolean hint = state.contains("hint");
-        int h = 52 + (leader ? 12 : 0) + (mine ? 10 : 0) + (hint ? 10 : 0);
+        // 12月7日：最終決戦の「大結晶の防衛」（白の侵攻・教会の祈り）
+        boolean finale = state.getBoolean("finale");
+        int h = 52 + (leader ? 12 : 0) + (mine ? 10 : 0) + (hint ? 10 : 0) + (finale ? 10 : 0);
         UiStyle.panel(graphics, x0, y0, x0 + W, y0 + h);
-        Component head = Component.translatable("raid.amemaru.hud.head", state.getString("name"), state.getInt("wave"), state.getInt("waves"),
+        Component head = finale && state.getBoolean("invasion")
+                ? Component.translatable("raid.amemaru.hud.head_invasion", state.getString("name"), state.getInt("invasionWave"))
+                : Component.translatable("raid.amemaru.hud.head", state.getString("name"), state.getInt("wave"), state.getInt("waves"),
                 clock(left));
         graphics.drawCenteredString(font, head, x0 + W / 2, y0 + 4, UiStyle.TEXT_GOLD);
         // 柱の小さな地図（左）
@@ -150,6 +154,12 @@ public final class ClientRaid {
         graphics.drawString(font, UiStyle.clip(font, Component.translatable("raid.amemaru.hud.boxes", boxes.toString()).getString(), bw), bx,
                 y0 + 43, UiStyle.TEXT_DIM, false);
         int y = y0 + 54;
+        if (finale) {
+            Component prayer = Component.translatable("raid.amemaru.hud.prayer", state.getInt("praying"), state.getInt("prayerFull"));
+            graphics.drawString(font, UiStyle.clip(font, prayer.getString(), W - 10), x0 + 6, y,
+                    state.getInt("praying") > 0 ? 0xFFFFE9A8 : UiStyle.TEXT_DIM, false);
+            y += 10;
+        }
         if (leader) {
             CompoundTag l = state.getCompound("leader");
             graphics.drawString(font, UiStyle.clip(font, l.getString("name"), 80), x0 + 6, y, 0xFFFFB0B0, false);

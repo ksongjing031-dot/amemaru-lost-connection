@@ -295,6 +295,10 @@ public final class ClientModEvents {
         event.registerEntityRenderer(ModEntities.ZERO_KIN.get(), context -> new AmemaruMobRenderer<>(context, "zero_kin", 0.0F, true));
         event.registerEntityRenderer(ModEntities.WHITE_COLOSSUS.get(), context -> new AmemaruMobRenderer<>(context, "white_colossus", 0.9F, true));
         event.registerEntityRenderer(ModEntities.SEVER_PROJECTION.get(), context -> new AmemaruMobRenderer<>(context, "sever_projection", 0.0F, true));
+        // 12月7日（その19の2）：NULL と、コネリアへ来る白の軍勢（19階の白の軍勢の形を借りる）
+        event.registerEntityRenderer(ModEntities.NULL_BODY.get(), context -> new AmemaruMobRenderer<>(context, "null_body", 0.0F, true));
+        event.registerEntityRenderer(ModEntities.WHITE_RAIDER.get(), context -> new AmemaruMobRenderer<>(context, "white_host", 0.5F, true));
+        event.registerEntityRenderer(ModEntities.WHITE_STANDARD.get(), context -> new AmemaruMobRenderer<>(context, "white_host", 0.6F, true));
         event.registerEntityRenderer(ModEntities.OBLIVION_PROJECTION.get(), context -> new AmemaruMobRenderer<>(context, "oblivion_projection", 0.0F, true));
         event.registerEntityRenderer(ModEntities.SILENCE_PROJECTION.get(), context -> new AmemaruMobRenderer<>(context, "silence_projection", 0.0F, true));
         event.registerEntityRenderer(ModEntities.ZERO_PROJECTION.get(), context -> new AmemaruMobRenderer<>(context, "zero_projection", 0.0F, true));

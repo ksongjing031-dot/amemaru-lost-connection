@@ -1,15 +1,20 @@
 package jp.amemaru.lostconnection.tower.finale;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
 
+import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -49,6 +54,29 @@ public final class FinaleData extends SavedData {
     final Map<UUID, String> names = new HashMap<>();
     final Set<UUID> fighters = new HashSet<>();
     final Map<String, Integer> waves = new HashMap<>();
+    // ---- 12月7日（その19の2）：段階2「白の侵攻」と、防衛隊・支援隊
+    /** 段階2から：NULL（コアの間の体）を削った量（共有HPから減る）。 */
+    double bodyDealt;
+    /** 零化の波が削った、決戦のコネクション量の割合（0〜{@link FinaleService#EROSION_MAX}）。 */
+    double erosion;
+    /** 零化の波の数と、祈りが防いだ割合の合計（記録）。 */
+    int zeroWaves;
+    double guarded;
+    /** 大結晶が砕けた（「大結晶の防衛」が破られた。本隊の加護が弱まる）。 */
+    boolean crystalBroken;
+    /** 防衛が終わった（守りきった・破られた）。 */
+    boolean defenseDone;
+    /** 結び直した数（全断絶のあと。段階4でも数える）。 */
+    int rebinds;
+    /** 控え（1環18人を超えた本隊の人。コアの間で待ち、空いた環へ入る）。 */
+    final Set<UUID> reserves = new HashSet<>();
+    /** 前線の補給（支援隊が補給結晶に入れた品。前線の補給箱から、ひとつずつ取り出す）。 */
+    final List<ItemStack> supply = new ArrayList<>();
+    /** 補給結晶に入れた数（人ごと）。 */
+    final Map<UUID, Integer> supplied = new HashMap<>();
+    /** 補給結晶を置いた所（決まりの所がふさがっていれば、そのそば。置いていなければ null）。片づけるときに使う。 */
+    @Nullable
+    BlockPos supplyCrystalAt;
 
     public static FinaleData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FinaleData::load, FinaleData::new, NAME);
@@ -65,13 +93,62 @@ public final class FinaleData extends SavedData {
         setDirty();
     }
 
-    /** 共有HPのうち、もう削った量（環の投影体）。 */
+    /** 共有HPのうち、もう削った量（環の投影体と、段階2からの NULL の体）。 */
     public double dealtTotal() {
-        double sum = 0.0;
+        double sum = bodyDealt;
         for (double d : dealt.values()) {
             sum += d;
         }
         return sum;
+    }
+
+    /** 段階2から、NULL の体を削った量。 */
+    public double bodyDealt() {
+        return bodyDealt;
+    }
+
+    /** 零化の波が削った、決戦のコネクション量の割合。 */
+    public double erosion() {
+        return erosion;
+    }
+
+    public int zeroWaves() {
+        return zeroWaves;
+    }
+
+    /** 大結晶が砕けたか（本隊の加護が弱まる）。 */
+    public boolean crystalBroken() {
+        return crystalBroken;
+    }
+
+    public boolean defenseDone() {
+        return defenseDone;
+    }
+
+    public int rebinds() {
+        return rebinds;
+    }
+
+    public Set<UUID> reserves() {
+        return Set.copyOf(reserves);
+    }
+
+    /** 前線の補給の残り（品の数の合計）。 */
+    public int supplyCount() {
+        int n = 0;
+        for (ItemStack stack : supply) {
+            n += stack.getCount();
+        }
+        return n;
+    }
+
+    public int supplied(UUID who) {
+        return supplied.getOrDefault(who, 0);
+    }
+
+    /** 補給結晶に入れた人の数。 */
+    public int suppliers() {
+        return supplied.size();
     }
 
     /** 共有HPの残りの割合（0〜1。決戦の前は 1）。 */
@@ -151,6 +228,17 @@ public final class FinaleData extends SavedData {
         names.clear();
         fighters.clear();
         waves.clear();
+        bodyDealt = 0.0;
+        erosion = 0.0;
+        zeroWaves = 0;
+        guarded = 0.0;
+        crystalBroken = false;
+        defenseDone = false;
+        rebinds = 0;
+        reserves.clear();
+        supply.clear();
+        supplied.clear();
+        supplyCrystalAt = null;
         setDirty();
     }
 
@@ -193,6 +281,33 @@ public final class FinaleData extends SavedData {
             } catch (IllegalArgumentException ignored) {
                 // 壊れた記録は飛ばす
             }
+        }
+        data.bodyDealt = tag.getDouble("BodyDealt");
+        data.erosion = tag.getDouble("Erosion");
+        data.zeroWaves = tag.getInt("ZeroWaves");
+        data.guarded = tag.getDouble("Guarded");
+        data.crystalBroken = tag.getBoolean("CrystalBroken");
+        data.defenseDone = tag.getBoolean("DefenseDone");
+        data.rebinds = tag.getInt("Rebinds");
+        for (Tag t : tag.getList("Reserves", Tag.TAG_STRING)) {
+            try {
+                data.reserves.add(UUID.fromString(t.getAsString()));
+            } catch (IllegalArgumentException ignored) {
+                // 壊れた記録は飛ばす
+            }
+        }
+        for (Tag t : tag.getList("Supply", Tag.TAG_COMPOUND)) {
+            ItemStack stack = ItemStack.of((CompoundTag) t);
+            if (!stack.isEmpty()) {
+                data.supply.add(stack);
+            }
+        }
+        if (tag.contains("SupplyCrystalAt", Tag.TAG_LONG)) {
+            data.supplyCrystalAt = BlockPos.of(tag.getLong("SupplyCrystalAt"));
+        }
+        for (Tag t : tag.getList("Supplied", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) t;
+            data.supplied.put(c.getUUID("Id"), c.getInt("Count"));
         }
         return data;
     }
@@ -237,6 +352,34 @@ public final class FinaleData extends SavedData {
             fighterList.add(StringTag.valueOf(id.toString()));
         }
         tag.put("Fighters", fighterList);
+        tag.putDouble("BodyDealt", bodyDealt);
+        tag.putDouble("Erosion", erosion);
+        tag.putInt("ZeroWaves", zeroWaves);
+        tag.putDouble("Guarded", guarded);
+        tag.putBoolean("CrystalBroken", crystalBroken);
+        tag.putBoolean("DefenseDone", defenseDone);
+        tag.putInt("Rebinds", rebinds);
+        ListTag reserveList = new ListTag();
+        for (UUID id : reserves) {
+            reserveList.add(StringTag.valueOf(id.toString()));
+        }
+        tag.put("Reserves", reserveList);
+        ListTag supplyList = new ListTag();
+        for (ItemStack stack : supply) {
+            supplyList.add(stack.save(new CompoundTag()));
+        }
+        tag.put("Supply", supplyList);
+        if (supplyCrystalAt != null) {
+            tag.putLong("SupplyCrystalAt", supplyCrystalAt.asLong());
+        }
+        ListTag suppliedList = new ListTag();
+        for (Map.Entry<UUID, Integer> e : supplied.entrySet()) {
+            CompoundTag c = new CompoundTag();
+            c.putUUID("Id", e.getKey());
+            c.putInt("Count", e.getValue());
+            suppliedList.add(c);
+        }
+        tag.put("Supplied", suppliedList);
         return tag;
     }
 }

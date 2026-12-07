@@ -14,6 +14,8 @@ NULL の投影体）。NULL のデザイン（0-A 5章）：白い長衣の人�
   white_kin            白の眷属：小さな NULL のような白い人型。目鼻のない白い面に一本の線。手の先はほどけた白い糸。足はなく、すそが浮く
   zero_kin             零の眷属：体のない白い面。面のまわりを、白い糸の輪が回る（ring）。面の下に、垂れる糸
   white_colossus       白の巨眷属：白い殻（shell）をまとった大きな眷属。殻の下は白い糸を束ねた体（cracked：殻が割れて、糸の体が見える）
+  null_body            NULL（その19の2：段階2から）：投影体より大きく白い人型。二重の光輪・長い切れた糸・胸の奥の核（core）・
+                       power（白と金の糸の輪）
 """
 import math
 import os
@@ -466,11 +468,141 @@ def white_colossus_anims():
     return {"animation.white_colossus." + k: v for k, v in t.items()}
 
 
+# ================================================================ NULL（その19の2：段階2「白の侵攻」から）
+
+def build_null_body():
+    """NULL：投影体と同じ人型を、ひとまわり大きく、ずっと白く。背の光輪は二重（外の大きな環は、欠けた金の環の欠片）。袖とすそから、
+    長い切れた糸が何本も垂れる。胸の奥に、核（core：段階4の終わりから見える。白と金の結晶。Java が出す）。power（HP 30%から）：
+    体のまわりを回る、白と金の糸の輪"""
+    g = FinaleGeo("null_body", 256, 256)
+    g.bone("root", (0, 0, 0))
+    g.bone("robe", (0, 4, 0), parent="root")
+    g.bone("body", (0, 22, 0), parent="root")
+    g.bone("head", (0, 44, 0), parent="body")
+    g.bone("halo", (0, 50, 7), parent="body")
+    g.bone("halo_outer", (0, 50, 9), parent="body")
+    g.bone("arm_right", (-8, 41, 0), parent="body")
+    g.bone("arm_left", (8, 41, 0), parent="body")
+    g.bone("power", (0, 30, 0), parent="body")
+    g.bone("core", (0, 33, 0), parent="body")
+    # 長衣のすそ（足はなく、下ほど細く浮く。4段）と、長く垂れるほどけた糸
+    for k, (w, h, y) in enumerate(((9, 5, 2), (12, 6, 7), (15, 6, 13), (16, 5, 18))):
+        g.cube("robe", "robe_%d" % k, (-w / 2.0, y, -w / 2.0 + 1), (w, h, w - 2), "null_robe", tags={"folds": True, "trim": k == 0})
+    hem_threads(g, "robe", "hem", 4.0, 3.0, 2.2, 18, 5)
+    hem_threads(g, "robe", "hem_long", 3.0, 2.4, 1.8, 8, 2)
+    # 胴（長衣）・肩かけ（二重）
+    g.cube("body", "torso", (-6, 22, -4), (12, 20, 8), "null_robe", tags={"folds": True})
+    g.cube("body", "shawl", (-7.5, 39, -4.8), (15, 3, 9.6), "null_robe", tags={"folds": True})
+    g.cube("body", "shawl_low", (-6.8, 35, -4.6), (13.6, 4, 9.2), "null_robe", tags={"folds": True, "trim": True})
+    # 胸の奥の核（白と金の結晶。ふだんは見えない）
+    g.cube("core", "core_glow", (-2.5, 31, -4.9), (5, 5, 1), "glow_faint_gold", glow=True)
+    g.cube("core", "core_heart", (-1.5, 32, -5.4), (3, 3, 0.8), "face_white", glow=True)
+    for k, (dx, dy) in enumerate(((-3.5, 2), (2.5, 2), (-0.5, 5.5), (-0.5, -1.5))):
+        g.cube("core", "core_shard_%d" % k, (dx, 31 + dy, -5.1), (1, 1, 0.6), "glow_faint_gold", glow=True)
+    # 頭（頭巾と、目鼻のない白い面に細い一本の線）
+    g.cube("head", "hood", (-5.5, 43, -4), (11, 12, 10), "null_robe", tags={"folds": True})
+    g.cube("head", "hood_tip", (-3.5, 54, -2), (7, 3, 6), "null_robe", tags={"folds": True})
+    g.cube("head", "mask", (-4, 44, -4.6), (8, 9, 1), "face_white", tags={"slash": True})
+    # 背の光輪：内の環（細かい欠片）と、外の大きな壊れた環
+    halo(g, "halo", 50, 7, 12.0, n=22, gaps=(3, 4, 12))
+    halo(g, "halo_outer", 50, 9, 18.0, n=30, gaps=(2, 3, 9, 16, 17, 23), piece=5)
+    # 腕（長い袖）と、袖の先のほどけた糸（長い）
+    g.cube("arm_right", "sleeve_r", (-11.5, 27, -3), (4.5, 15, 5), "null_robe", tags={"folds": True})
+    g.cube("arm_left", "sleeve_l", (7, 27, -3), (4.5, 15, 5), "null_robe", tags={"folds": True})
+    g.cube("arm_right", "hand_r", (-10.8, 25, -3.5), (3, 3, 3), "face_white")
+    g.cube("arm_left", "hand_l", (7.8, 25, -3.5), (3, 3, 3), "face_white")
+    threads(g, "arm_right", "cuff_r", -11.0, -7.4, 27.2, -2.5, 1.5, 10.0, 7, 1)
+    threads(g, "arm_left", "cuff_l", 7.4, 11.0, 27.2, -2.5, 1.5, 10.0, 7, 2)
+    # 力（HP 30%から）：体のまわりを回る、白と金の糸の輪（二段）
+    for k in range(14):
+        a = k * 2 * math.pi / 14
+        x, z = math.cos(a) * 12.0, math.sin(a) * 12.0
+        g.cube("power", "power_%d" % k, (x - 0.3, 20 + (k % 3) * 2, z - 0.3), (0.6, 10, 0.6),
+               "glow_faint_gold" if k % 2 else "null_thread", glow=k % 2 == 1, rot=(0, 0, 18 if k % 2 else -18), pivot=(x, 25, z))
+    for k in range(10):
+        a = k * 2 * math.pi / 10 + 0.3
+        x, z = math.cos(a) * 9.0, math.sin(a) * 9.0
+        g.cube("power", "power_hi_%d" % k, (x - 0.8, 48, z - 0.8), (1.6, 1, 1.6), "glow_faint_gold", glow=True)
+    return g
+
+
+def null_body_anims():
+    float_y = {"root": {"position": {0: [0, 0, 0], 2.5: [0, 1.6, 0], 5.0: [0, 0, 0]}}}
+    t = {
+        "idle": loop(5.0, {
+            **float_y,
+            "halo": {"rotation": {0: [0, 0, 0], 5.0: [0, 0, 90]}},
+            "halo_outer": {"rotation": {0: [0, 0, 0], 5.0: [0, 0, -36]}},
+            "robe": {"rotation": {0: [0, -3, 0], 2.5: [0, 3, 0], 5.0: [0, -3, 0]}},
+            "head": {"rotation": {0: [0, 0, 0], 2.5: [0, 0, 3], 5.0: [0, 0, 0]}},
+            "power": {"rotation": {0: [0, 0, 0], 5.0: [0, 360, 0]}},
+            "core": {"scale": {0: [1, 1, 1], 1.25: [1.15, 1.15, 1.15], 2.5: [1, 1, 1], 3.75: [1.15, 1.15, 1.15], 5.0: [1, 1, 1]}},
+        }),
+        "walk": loop(3.0, {
+            "root": {"position": {0: [0, 0, 0], 1.5: [0, 1.5, 0], 3.0: [0, 0, 0]}},
+            "halo": {"rotation": {0: [0, 0, 0], 3.0: [0, 0, 90]}},
+            "power": {"rotation": {0: [0, 0, 0], 3.0: [0, 360, 0]}},
+        }),
+        "attack": once(1.0, {
+            "arm_right": {"rotation": {0: [0, 0, 0], 0.5: [-100, 0, -30], 0.75: [-30, 0, 20], 1.0: [0, 0, 0]}},
+            "body": {"rotation": {0: [0, 0, 0], 0.5: [0, 15, 0], 0.75: [0, -20, 0], 1.0: [0, 0, 0]}},
+        }),
+        # 白い指：片手の指先を、前へ静かに向ける
+        "skill_finger": once(1.2, {
+            "arm_right": {"rotation": {0: [0, 0, 0], 0.7: [-85, 0, 0], 0.9: [-92, 0, 0], 1.2: [0, 0, 0]}},
+            "head": {"rotation": {0: [0, 0, 0], 0.7: [6, 0, 0], 1.2: [0, 0, 0]}},
+        }),
+        # 断ちの白線：片手を高く振りかぶって、まっすぐ下へ払う
+        "skill_line": once(2.0, {
+            "arm_left": {"rotation": {0: [0, 0, 0], 1.4: [-160, 20, 20], 1.65: [-40, -20, -10], 2.0: [0, 0, 0]}},
+            "body": {"rotation": {0: [0, 0, 0], 1.4: [-6, 20, 0], 1.65: [10, -25, 0], 2.0: [0, 0, 0]}},
+        }),
+        # 零の輪：両腕を横へひらき、手のひらを下へ
+        "skill_rings": once(2.2, {
+            "arm_right": {"rotation": {0: [0, 0, 0], 0.8: [0, 0, -95], 1.9: [-20, 0, -95], 2.2: [0, 0, 0]}},
+            "arm_left": {"rotation": {0: [0, 0, 0], 0.8: [0, 0, 95], 1.9: [-20, 0, 95], 2.2: [0, 0, 0]}},
+            "head": {"rotation": {0: [0, 0, 0], 0.8: [15, 0, 0], 2.2: [0, 0, 0]}},
+        }),
+        # 全断絶：両腕を胸の前で交差させ、外へ断ち切るように払う
+        "skill_all_sever": once(3.2, {
+            "arm_right": {"rotation": {0: [0, 0, 0], 1.0: [-80, -40, 40], 2.6: [-85, -45, 45], 2.9: [-40, 60, -70], 3.2: [0, 0, 0]}},
+            "arm_left": {"rotation": {0: [0, 0, 0], 1.0: [-80, 40, -40], 2.6: [-85, 45, -45], 2.9: [-40, -60, 70], 3.2: [0, 0, 0]}},
+            "halo_outer": {"rotation": {0: [0, 0, 0], 2.9: [0, 0, 120], 3.2: [0, 0, 120]}},
+            "root": {"position": {0: [0, 0, 0], 2.6: [0, 2, 0], 2.9: [0, -1, 0], 3.2: [0, 0, 0]}},
+        }),
+        # 零化の波：両手を高く掲げ、ゆっくりおろす。光輪が大きくひらく
+        "skill_zero_wave": once(4.2, {
+            "arm_right": {"rotation": {0: [0, 0, 0], 2.0: [-175, 0, 15], 3.8: [-175, 0, 15], 4.0: [-40, 0, 0], 4.2: [0, 0, 0]}},
+            "arm_left": {"rotation": {0: [0, 0, 0], 2.0: [-175, 0, -15], 3.8: [-175, 0, -15], 4.0: [-40, 0, 0], 4.2: [0, 0, 0]}},
+            "root": {"position": {0: [0, 0, 0], 2.0: [0, 4, 0], 3.8: [0, 5, 0], 4.2: [0, 0, 0]}},
+            "halo_outer": {"scale": {0: [1, 1, 1], 3.8: [1.5, 1.5, 1.5], 4.2: [1, 1, 1]}},
+            "halo": {"scale": {0: [1, 1, 1], 3.8: [1.3, 1.3, 1.3], 4.2: [1, 1, 1]}},
+        }),
+        # 零化の障壁：両手を胸の前で合わせ、光輪がゆっくり回る
+        "skill_barrier": once(2.0, {
+            "arm_right": {"rotation": {0: [0, 0, 0], 0.8: [-70, 25, 20], 2.0: [0, 0, 0]}},
+            "arm_left": {"rotation": {0: [0, 0, 0], 0.8: [-70, -25, -20], 2.0: [0, 0, 0]}},
+            "halo": {"rotation": {0: [0, 0, 0], 2.0: [0, 0, 180]}},
+            "halo_outer": {"rotation": {0: [0, 0, 0], 2.0: [0, 0, -120]}},
+        }),
+        # ほどける（段階5の結び。その19の2の2）
+        "death": once(3.0, {
+            "root": {"position": {0: [0, 0, 0], 2.8: [0, 12, 0]}},
+            "body": {"scale": {0: [1, 1, 1], 2.6: [0.2, 1.3, 0.2]}},
+            "robe": {"scale": {0: [1, 1, 1], 2.4: [0.1, 1.4, 0.1]}},
+            "halo": {"scale": {0: [1, 1, 1], 1.2: [1.6, 1.6, 1.6], 2.6: [0.05, 0.05, 0.05]}},
+            "halo_outer": {"scale": {0: [1, 1, 1], 1.4: [1.8, 1.8, 1.8], 2.8: [0.05, 0.05, 0.05]}},
+        }, hold=True),
+    }
+    return {"animation.null_body.%s" % k: v for k, v in t.items()}
+
+
 MODELS = [((lambda k, n, a: (lambda: build_projection(k, n, a)))(k, n, a), (lambda n: (lambda: projection_anims(n)))(n))
           for (k, n, a) in KINDS] + [
     (build_white_kin, white_kin_anims),
     (build_zero_kin, zero_kin_anims),
     (build_white_colossus, white_colossus_anims),
+    (build_null_body, null_body_anims),
 ]
 
 
@@ -503,6 +635,9 @@ def check_sheet(models, out_dir):
     variants = {
         "white_colossus": [("cracked",), ("shell",)],
     }
+    layout["null_body"] = dict(scale=3.0, center=(0, 36, 0), size=(320, 420))
+    poses["null_body"] = {"arm_right": ((-175, 0, 15),), "arm_left": ((-175, 0, -15),)}
+    variants["null_body"] = [("core", "power"), ()]
     for (_k, n, _a) in KINDS:
         layout[n] = dict(scale=3.6, center=(0, 36, 0), size=(300, 380))
         poses[n] = {"arm_right": ((-40, 0, -50),), "arm_left": ((-40, 0, 50),)}

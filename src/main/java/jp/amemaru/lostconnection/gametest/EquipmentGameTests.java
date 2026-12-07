@@ -226,8 +226,9 @@ public final class EquipmentGameTests {
         // 12月7日（18階）：雑魚4種（白の神殿騎士・誓約の石像・沈黙の司祭・光喰い）と名のある魔物3体（神殿騎士団長・沈黙の大司祭・
         // 大いなる光喰い）、ボス「問いかけの像」と、白い影・金箔をかかえた光喰い（どちらも図鑑には載せない）で176。12月7日の19階：雑魚3（環の守り手・
         // 断絶の尖兵・白の軍勢）、名のある魔物3（大いなる環の守り手・断絶の尖兵長・白の軍勢の旗手）、追跡の糸をくわえた白い影、ボスの守護領域の核と
-        // 4つの門の番人で188
-        check(helper, EnemyDefs.all().size() == 195, "敵の定義が195ではありません：" + EnemyDefs.all().keySet());
+        // 4つの門の番人で188。12月7日の20階：NULL の投影体4体・白の眷属・白の巨眷属・零の眷属で195。最終決戦の段階2：NULL・
+        // コネリアを襲う白の軍勢の兵と大旗手で198
+        check(helper, EnemyDefs.all().size() == 198, "敵の定義が198ではありません：" + EnemyDefs.all().keySet());
         EnemyDef alpha = EnemyDefs.get(AmemaruMod.id("tsunomofu_alpha"));
         check(helper, alpha != null && AmemaruMod.id("tsunomofu").equals(alpha.entity()) && alpha.behavior().getOrDefault("scale", 1.0) > 1.0,
                 "群れの長が、ツノモフの見た目を借りる大きな個体になっていません");

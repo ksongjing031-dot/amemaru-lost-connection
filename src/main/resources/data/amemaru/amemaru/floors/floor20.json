@@ -420,7 +420,51 @@
     "hp_per_extra_player": 0.45,
     "attack_per_extra_player": 0.04,
     "pace_per_extra_player": 0.02,
-    "hp_min_players": 2
+    "hp_min_players": 2,
+    "invasion_seconds": 600,
+    "invasion_floor": 0.2,
+    "supply_boxes": [
+      [
+        296,
+        41,
+        258
+      ],
+      [
+        318,
+        41,
+        296
+      ],
+      [
+        258,
+        41,
+        296
+      ],
+      [
+        280,
+        41,
+        258
+      ],
+      [
+        187,
+        41,
+        179
+      ],
+      [
+        397,
+        41,
+        187
+      ],
+      [
+        389,
+        41,
+        397
+      ],
+      [
+        179,
+        41,
+        389
+      ]
+    ]
   },
   "boss_marks": {
     "knots": [

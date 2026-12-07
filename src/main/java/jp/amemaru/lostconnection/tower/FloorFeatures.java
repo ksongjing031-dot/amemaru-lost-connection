@@ -504,13 +504,15 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
      *       白の眷属の波（{@code wave_seconds} 秒ごとに {@code wave_size} 体〈人数で増える〉。環に {@code wave_cap} 体まで）・
      *       人数の補正（{@code hp_per_extra_player}・{@code attack_per_extra_player}・{@code pace_per_extra_player}・
      *       {@code hp_min_players}。環にいる人の数で）</li>
+     *   <li>12月7日（その19の2）：{@code invasion_seconds}（段階2「白の侵攻」の長さ）・{@code invasion_floor}（段階2で NULL を削れる
+     *       下限。共有HPの割合）・{@code supply_boxes}（前線の補給箱の所。最終決戦の間だけ置く）</li>
      * </ul>
      * 働きは {@code tower.finale.FinaleService} と、ボスの {@code enemy.finale.NullProjection}。
      */
     public record Finale(Vec3 center, double radius, Vec3 core, double coreRadius, FloorDef.Spot arrival, FloorDef.Spot hall,
                          List<Beacon> beacons, int coneliaBeacon, List<Ring> rings, int halfSeconds, int allSeconds, int twoTeamMax,
                          double ringQuota, int waveSeconds, int waveMin, int waveMax, int waveCap, FloorDef.Scaling scaling,
-                         double hpPerExtraPlayer) {
+                         double hpPerExtraPlayer, int invasionSeconds, double invasionFloor, List<BlockPos> supplyBoxes) {
         @Nullable
         public Ring ring(String id) {
             for (Ring r : rings) {
@@ -1567,6 +1569,10 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
             beacons.add(new Beacon(Json.string(b, "id"), Json.optionalString(b, "name", ""), FloorDef.blockPos(Json.array(b, "pos"),
                     "finale.beacons.pos"), Json.optionalBoolean(b, "lit", false)));
         }
+        List<BlockPos> boxes = new ArrayList<>();
+        for (JsonElement element : Json.optionalArray(o, "supply_boxes")) {
+            boxes.add(FloorDef.blockPos(element.getAsJsonArray(), "finale.supply_boxes"));
+        }
         JsonArray size = Json.optionalArray(o, "wave_size");
         int waveMin = size.size() >= 1 ? (int) Math.round(Json.asNumber(size.get(0), "finale.wave_size")) : 4;
         int waveMax = size.size() >= 2 ? (int) Math.round(Json.asNumber(size.get(1), "finale.wave_size")) : waveMin;
@@ -1583,7 +1589,10 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                 Json.optionalInt(o, "half_seconds", 600, 30, 7200), Json.optionalInt(o, "all_seconds", 1200, 30, 7200),
                 Json.optionalInt(o, "two_team_max", 30, 1, 400), Json.optionalDouble(o, "ring_quota", 0.15, 0.01, 0.25),
                 Json.optionalInt(o, "wave_seconds", 45, 5, 600), waveMin, waveMax, Json.optionalInt(o, "wave_cap", 14, 0, 80), scaling,
-                Json.optionalDouble(o, "hp_per_extra_player", 0.45, 0.0, 4.0));
+                Json.optionalDouble(o, "hp_per_extra_player", 0.45, 0.0, 4.0),
+                // 12月7日（その19の2）：段階2「白の侵攻」の長さと、NULL を削れる下限・前線の補給箱の所
+                Json.optionalInt(o, "invasion_seconds", 600, 30, 7200), Json.optionalDouble(o, "invasion_floor", 0.2, 0.0, 0.9),
+                List.copyOf(boxes));
     }
 
     private static FloorDef.Spot finaleSpot(JsonObject json, String name) {

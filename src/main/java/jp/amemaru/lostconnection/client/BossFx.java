@@ -97,7 +97,9 @@ public final class BossFx {
             // 12月7日：19階の守護領域の四門（リンク・コアの青）
             Map.entry("gate_core", 0x8EE8FF),
             // 12月7日：20階の最終決戦（NULL の白と、ごく薄い金）
-            Map.entry("finale", 0xF4EAC8));
+            Map.entry("finale", 0xF4EAC8),
+            // 12月7日（その19の2）：NULL（白）
+            Map.entry("null_body", 0xFFFFFF));
 
     // 今の戦い
     private static int bossEntity = -1;

@@ -64,6 +64,21 @@ public class LostHerald extends RaidEnemy {
         return new String[]{"skill_horn", "skill_stagger"};
     }
 
+    /** 角笛で呼ぶ兵（12月7日：白の軍勢の大旗手は、白の軍勢の兵を呼ぶ）。 */
+    public net.minecraft.resources.ResourceLocation callEnemy() {
+        return jp.amemaru.lostconnection.AmemaruMod.id("lost_soldier");
+    }
+
+    /** 角笛が鳴ったときの知らせ（12月7日：白の軍勢の大旗手は、白い大旗）。 */
+    public String hornMessage() {
+        return "message.amemaru.raid.horn";
+    }
+
+    /** 角笛を止めたときの知らせ。 */
+    protected String hornBrokenMessage() {
+        return "message.amemaru.raid.horn_broken";
+    }
+
     @Override
     protected double marchSpeed() {
         return 0.85;
@@ -121,7 +136,7 @@ public class LostHerald extends RaidEnemy {
                 playAction("skill_stagger");
                 level.playSound(null, getX(), getY(), getZ(), SoundEvents.SHIELD_BREAK, SoundSource.HOSTILE, 1.4F, 0.6F);
                 for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(24.0))) {
-                    p.displayClientMessage(Component.translatable("message.amemaru.raid.horn_broken").withStyle(ChatFormatting.AQUA), true);
+                    p.displayClientMessage(Component.translatable(hornBrokenMessage()).withStyle(ChatFormatting.AQUA), true);
                 }
             } else if (result == STANCE_DONE) {
                 stancing = false;

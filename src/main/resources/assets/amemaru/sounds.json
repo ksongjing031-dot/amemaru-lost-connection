@@ -1689,5 +1689,13 @@
         "stream": true
       }
     ]
+  },
+  "music.boss.null_body": {
+    "sounds": [
+      {
+        "name": "amemaru:music/boss_null_body",
+        "stream": true
+      }
+    ]
   }
 }

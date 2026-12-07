@@ -245,6 +245,12 @@ public final class TownRaidEvent {
         String lineText = "";
         long lineAt = -1L;
         boolean dirty;
+        /** 12月7日：最終決戦の白の侵攻（{@link #startInvasion}）。次の波の時刻と、出した波の数。 */
+        boolean invasion;
+        long nextInvasion;
+        int invasionDone;
+        /** 12月7日：最終決戦の、教会で祈っている人の数（半秒ごとに数え直す）。 */
+        int praying;
 
         Raid(RaidDef def, RaidCity city, BlockPos origin, ServerLevel level, int number, int seconds) {
             this.def = def;
@@ -292,6 +298,78 @@ public final class TownRaidEvent {
     }
 
     // ================================================================ 読む
+
+    /** 12月7日：襲撃が終わったときの知らせ（最終決戦の「大結晶の防衛」）。 */
+    public interface FinishListener {
+        void onFinished(MinecraftServer server, RaidDef def, boolean held);
+    }
+
+    private static final List<FinishListener> FINISH_LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void onFinish(FinishListener listener) {
+        if (!FINISH_LISTENERS.contains(listener)) {
+            FINISH_LISTENERS.add(listener);
+        }
+    }
+
+    /**
+     * 12月7日：最終決戦の段階2「白の侵攻」を始める（今の襲撃が「大結晶の防衛」のときだけ）。決まった間ごとに、白の侵攻の波が
+     * 来るようになる。始めたら true。
+     */
+    public static boolean startInvasion(MinecraftServer server) {
+        Raid r = raid;
+        if (r == null || r.def.finale() == null || r.invasion) {
+            return false;
+        }
+        if (r.phase == Phase.COUNTDOWN) {
+            begin(server, r);
+        }
+        r.invasion = true;
+        r.nextInvasion = r.now();
+        syncAll(server);
+        return true;
+    }
+
+    /** 白の侵攻の最中か。 */
+    public static boolean invasion() {
+        return raid != null && raid.invasion;
+    }
+
+    /** 白の侵攻の波を、いくつ出したか。 */
+    public static int invasionWaves() {
+        return raid == null ? 0 : raid.invasionDone;
+    }
+
+    /**
+     * 12月7日：NULL の零化の波が、大結晶を打つ（{@code amount} だけ削る。祈りで減らしたあとの量を渡す）。打てたら true
+     * （「大結晶の防衛」をしていない・始まる前なら false）。
+     */
+    public static boolean zeroWave(MinecraftServer server, double amount) {
+        Raid r = raid;
+        if (r == null || r.def.finale() == null || r.phase != Phase.RUNNING) {
+            return false;
+        }
+        Vec3 c = r.world(BlockPos.containing(r.city.crystal()));
+        r.level.sendParticles(ParticleTypes.END_ROD, c.x, c.y + 4.0, c.z, 120, 3.0, 4.0, 3.0, 0.08);
+        r.level.sendParticles(ParticleTypes.WHITE_ASH, c.x, c.y, c.z, 200, 6.0, 4.0, 6.0, 0.02);
+        r.level.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 3.0F, 0.6F);
+        if (amount > 0.0) {
+            damageCrystal(server, r, amount);
+        }
+        return true;
+    }
+
+    /** 12月7日：最終決戦から、街の人の一言を言わせる（{@code zero_wave}・{@code prayer} など。襲撃していなければ何もしない）。 */
+    public static void sayLine(String moment) {
+        if (raid != null) {
+            say(raid, moment, "");
+        }
+    }
+
+    /** 12月7日：最終決戦の、教会で祈っている人の数（「大結晶の防衛」をしていなければ 0）。 */
+    public static int praying() {
+        return raid == null || raid.def.finale() == null ? 0 : raid.praying;
+    }
 
     /** 襲撃の最中か（予告のカウントダウンも含む）。 */
     public static boolean running(MinecraftServer server) {
@@ -434,13 +512,19 @@ public final class TownRaidEvent {
         record.putBoolean("active", true);
         record.putString("id", chosen.id().toString());
         saveRecord(server, record);
-        ProgressionService.broadcast(server, Component.translatable("message.amemaru.raid.announce", chosen.name(), count, seconds / 60),
-                AnnouncementS2C.Kind.EVENT);
-        titleAll(server, Component.translatable("message.amemaru.raid.announce_title").withStyle(ChatFormatting.AQUA),
-                Component.translatable("message.amemaru.raid.announce_sub", chosen.name(), count));
+        // 12月7日：最終決戦の「大結晶の防衛」は、カウントダウンなしで始まり、本隊が戦いを終えるまで続く
+        ProgressionService.broadcast(server, chosen.finale() != null
+                ? Component.translatable("message.amemaru.raid.announce_finale", chosen.name())
+                : Component.translatable("message.amemaru.raid.announce", chosen.name(), count, seconds / 60), AnnouncementS2C.Kind.EVENT);
+        if (count > 0) {
+            titleAll(server, Component.translatable("message.amemaru.raid.announce_title").withStyle(ChatFormatting.AQUA),
+                    Component.translatable("message.amemaru.raid.announce_sub", chosen.name(), count));
+        }
         say(r, "announce", "");
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            player.level().playSound(null, player.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.AMBIENT, 1.0F, 0.6F);
+            if (chosen.finale() == null || player.level() == server.overworld()) {
+                player.level().playSound(null, player.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.AMBIENT, 1.0F, 0.6F);
+            }
         }
         // 物語の演出（霧が流れこむ）：予告のカウントダウンの間に、街にいる人の画面で流す（塔の中で戦っている人は止めない）
         StoryEventManager.triggerRaid(server, "raid_start", chosen.id(), near(server.overworld(), origin));
@@ -545,8 +629,9 @@ public final class TownRaidEvent {
         r.nextFray = r.start + r.def.frays().intervalSeconds() * 20L;
         r.dirty = true;
         persist(server, r);
-        titleAll(server, Component.literal(r.def.name()).withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
-                Component.translatable("message.amemaru.raid.start_sub", r.seconds / 60));
+        titleAll(server, Component.literal(r.def.name()).withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), r.def.finale() != null
+                ? Component.translatable("message.amemaru.raid.start_sub_finale")
+                : Component.translatable("message.amemaru.raid.start_sub", r.seconds / 60));
         hornAll(server, 1.0F);
         say(r, "start", "");
         AmemaruMod.LOGGER.info("[amemaru][raid] {} #{} began (stage {}, crystal {}, strength {}, {} pillars, {} lamps)", r.def.id(), r.number,
@@ -632,7 +717,9 @@ public final class TownRaidEvent {
         if (flag != null) {
             story.add(flag);
         }
-        if (!held) {
+        boolean finaleDefense = r.def.finale() != null;
+        // 12月7日：最終決戦の「大結晶の防衛」は、破られても輝きを下げない（本隊の加護が弱まる。FinaleService）
+        if (!held && !finaleDefense) {
             ConnectionService.dimUntilMorning(server);
         }
         String pct = String.format(Locale.ROOT, "%d", Math.round(ratio * 100.0));
@@ -648,14 +735,24 @@ public final class TownRaidEvent {
                     Component.translatable("raid.amemaru.role." + role), names.isEmpty() ? "―" : String.join("・", names))
                     .withStyle(ChatFormatting.YELLOW), false);
         }
-        if (!held) {
+        if (!held && !finaleDefense) {
             server.getPlayerList().broadcastSystemMessage(Component.translatable("message.amemaru.raid.dimmed").withStyle(ChatFormatting.GRAY),
                     false);
+        }
+        say(r, held ? "held" : "failed", "");
+        for (FinishListener listener : FINISH_LISTENERS) {
+            listener.onFinished(server, r.def, held);
+        }
+        if (finaleDefense) {
+            // 最終決戦のさなかなので、題と結果の画面と場面は出さない（本隊の画面をふさがない。結果はチャットと決戦の札で）
+            syncAll(server);
+            AmemaruMod.LOGGER.info("[amemaru][raid] {} #{} {} (crystal {}%, {} joined)", r.def.id(), r.number, held ? "held" : "failed", pct,
+                    joined.size());
+            return;
         }
         titleAll(server, Component.translatable(held ? "message.amemaru.raid.held_title" : "message.amemaru.raid.failed_title")
                         .withStyle(held ? ChatFormatting.GOLD : ChatFormatting.GRAY),
                 Component.translatable(held ? "message.amemaru.raid.held_sub" : "message.amemaru.raid.failed_sub", pct));
-        say(r, held ? "held" : "failed", "");
         StoryEventManager.triggerRaid(server, held ? "raid_held" : "raid_failed", r.def.id(), near(r.level, r.origin));
         // 画面：結果（しばらく出す）
         CompoundTag tag = new CompoundTag();
@@ -827,6 +924,14 @@ public final class TownRaidEvent {
             spawnWave(server, r, r.def.waves().get(r.wavesDone), r.wavesDone);
             r.wavesDone++;
         }
+        // 1b. 12月7日：最終決戦の白の侵攻の波（FinaleService が始める）
+        RaidDef.Finale fin = r.def.finale();
+        if (fin != null && r.invasion && r.now() >= r.nextInvasion) {
+            RaidDef.Wave wave = fin.invasionWaves().get(r.invasionDone % fin.invasionWaves().size());
+            spawnWave(server, r, wave, -1 - r.invasionDone);
+            r.invasionDone++;
+            r.nextInvasion = r.now() + fin.invasionInterval() * 20L;
+        }
         // 2. 消えた灯からの入り込み
         if (r.now() >= r.nextFray) {
             r.nextFray = r.now() + r.def.frays().intervalSeconds() * 20L;
@@ -879,6 +984,10 @@ public final class TownRaidEvent {
         }
         // 5. しゃがんで柱を直す
         repair(server, r);
+        // 5b. 12月7日：最終決戦の、教会の祈り（結界を支える。大結晶が少しずつ戻る）
+        if (fin != null) {
+            pray(server, r, fin);
+        }
         // 6. 灯をともしている人
         tickLighting(server, r);
         // 7. 街にいる人（参加に数える）
@@ -944,17 +1053,21 @@ public final class TownRaidEvent {
         return true;
     }
 
-    /** 外の軍勢の波。 */
+    /** 外の軍勢の波（12月7日：{@code index} が負なら、最終決戦の白の侵攻の波。−1 が1つ目）。 */
     private static void spawnWave(MinecraftServer server, Raid r, RaidDef.Wave wave, int index) {
         RandomSource random = r.level.random;
         int players = participants(r);
         double mul = r.def.scaling().players(players) * r.def.scaling().countAt(r.stage);
         if (wave.leader() != null) {
             say(r, "leader", "");
-        } else if (index > 0) {
-            say(r, "wave", "");
+        } else if (index > 0 || index < 0) {
+            say(r, index < 0 ? "invasion" : "wave", "");
         }
-        if (index > 0) {
+        if (index < 0) {
+            ProgressionService.broadcast(server, Component.translatable("message.amemaru.raid.invasion_wave", -index),
+                    AnnouncementS2C.Kind.EVENT);
+            hornAll(server, 0.7F);
+        } else if (index > 0) {
             ProgressionService.broadcast(server, Component.translatable("message.amemaru.raid.wave", index + 1, r.def.waves().size()),
                     AnnouncementS2C.Kind.EVENT);
             hornAll(server, 0.9F);
@@ -980,6 +1093,8 @@ public final class TownRaidEvent {
                 leader.setHpMultiplier(r.strength * r.def.scaling().leader(players));
                 leader.setEnemyHp(leader.getEnemyMaxHp());
                 r.leader = leader.getUUID();
+                // 12月7日：最終決戦の白の侵攻では、頭のいる波がくり返し来る（新しい頭を追う）
+                r.leaderDown = false;
                 ProgressionService.broadcast(server, Component.translatable("message.amemaru.raid.leader", leader.getDisplayName()),
                         AnnouncementS2C.Kind.EVENT);
             }
@@ -1209,6 +1324,33 @@ public final class TownRaidEvent {
         }
         if (r.crystal <= 0.0) {
             finish(server, r, false);
+        }
+    }
+
+    /**
+     * 12月7日：最終決戦の、教会の祈り（Phase 0-A 17章の支援隊「教会で結界を支える祈り」）【補完】。祈る所（礼拝堂の身廊と内陣）で
+     * しゃがんでいる人を数え、満ちる人数までは、ひとりにつき毎秒 {@code restore_per_second} だけ大結晶が戻る。祈った人は「柱を直す」
+     * 役に数える。零化の波を防ぐ割合は {@link #praying} を見て、最終決戦が決める。
+     */
+    private static void pray(MinecraftServer server, Raid r, RaidDef.Finale fin) {
+        int count = 0;
+        for (ServerPlayer player : players(r)) {
+            if (!player.isAlive() || player.isSpectator() || !player.isShiftKeyDown() || player.level() != r.level) {
+                continue;
+            }
+            Vec3 local = player.position().subtract(Vec3.atLowerCornerOf(r.origin));
+            if (!fin.inPrayer(local.x, local.y, local.z)) {
+                continue;
+            }
+            count++;
+            r.person(player).repair += 0.5;
+            if (r.now() % 20 < 10) {
+                r.level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.6, player.getZ(), 1, 0.2, 0.3, 0.2, 0.02);
+            }
+        }
+        r.praying = count;
+        if (count > 0 && r.phase == Phase.RUNNING && r.crystal < r.crystalMax) {
+            r.crystal = Math.min(r.crystalMax, r.crystal + Math.min(count, fin.prayerFull()) * fin.prayerRestore() * 0.5);
         }
     }
 
@@ -1623,13 +1765,13 @@ public final class TownRaidEvent {
         String from = r.city.nearestNode(local);
         for (int i = 0; i < call && !full(r); i++) {
             Vec3 at = herald.position().add((r.level.random.nextDouble() - 0.5) * 4.0, 0.0, (r.level.random.nextDouble() - 0.5) * 4.0);
-            RaidEnemy soldier = spawn(r, AmemaruMod.id("lost_soldier"), at, true, from, List.of());
+            RaidEnemy soldier = spawn(r, herald.callEnemy(), at, true, from, List.of());
             if (soldier != null) {
                 soldier.empower(power, ticks);
             }
         }
         for (ServerPlayer player : r.level.getEntitiesOfClass(ServerPlayer.class, herald.getBoundingBox().inflate(48.0))) {
-            player.displayClientMessage(Component.translatable("message.amemaru.raid.horn").withStyle(ChatFormatting.RED), true);
+            player.displayClientMessage(Component.translatable(herald.hornMessage()).withStyle(ChatFormatting.RED), true);
         }
     }
 
@@ -1641,7 +1783,8 @@ public final class TownRaidEvent {
         if (lines.isEmpty()) {
             return;
         }
-        int pick = moment.equals("wave") ? Math.max(0, r.wavesDone - 1) % lines.size() : r.level.random.nextInt(lines.size());
+        int pick = moment.equals("wave") ? Math.max(0, r.wavesDone - 1) % lines.size()
+                : moment.equals("invasion") ? Math.max(0, r.invasionDone) % lines.size() : r.level.random.nextInt(lines.size());
         RaidDef.Line line = lines.get(pick);
         NpcDef npc = NpcDefs.get(line.npc());
         String name = npc == null ? line.npc().getPath() : npc.name();
@@ -1655,7 +1798,12 @@ public final class TownRaidEvent {
     }
 
     private static void titleAll(MinecraftServer server, Component title, Component subtitle) {
+        // 12月7日：最終決戦の「大結晶の防衛」の題は、地上にいる人にだけ（塔で戦う本隊の画面をふさがない）
+        boolean townOnly = raid != null && raid.def.finale() != null;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (townOnly && player.level() != server.overworld()) {
+                continue;
+            }
             player.connection.send(new ClientboundSetTitlesAnimationPacket(5, 50, 15));
             player.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
             player.connection.send(new ClientboundSetTitleTextPacket(title));
@@ -1755,6 +1903,14 @@ public final class TownRaidEvent {
         }
         tag.put("boxes", boxes);
         tag.putInt("enemies", r.mobs.size());
+        if (r.def.finale() != null) {
+            // 12月7日：最終決戦の「大結晶の防衛」（白の侵攻の最中か・教会で祈っている人の数と、満ちる人数）
+            tag.putBoolean("finale", true);
+            tag.putBoolean("invasion", r.invasion);
+            tag.putInt("invasionWave", r.invasionDone);
+            tag.putInt("praying", r.praying);
+            tag.putInt("prayerFull", r.def.finale().prayerFull());
+        }
         if (r.leader != null && !r.leaderDown && r.level.getEntity(r.leader) instanceof AmemaruMob leader && leader.isAlive()) {
             CompoundTag l = new CompoundTag();
             l.putString("name", leader.getDisplayName().getString());

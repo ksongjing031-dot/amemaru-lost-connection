@@ -1,0 +1,29 @@
+{
+  "_comment": "白の軍勢の兵（20日目の最終決戦の「大結晶の防衛」の敵。Phase 0-A 17章の防衛隊「NULLが大結晶へ送り込む白の軍勢を防ぐ波状の防衛戦」。enemy/raid/WhiteRaider.java。19階の白の軍勢〈white_host〉の形を借りる）。街の襲撃の白抜けの兵と同じ動き：結界の柱か大結晶へ歩き、着いたら叩く（pillar_wear・crystal_wear は1秒あたりの削り。襲撃の強さの倍率もかかる）。近くの人（aggro_range）には前を突く（slash）。数値は【補完】",
+  "name": "白の軍勢の兵",
+  "floor": 0,
+  "level": 82,
+  "description": "白い多面体の兵。NULL が、切れた糸から形を与えた。顔はなく、ただ大結晶の光の方へ歩いてくる。",
+  "stats": {
+    "hp": 3000,
+    "attack": 300,
+    "defense": 28,
+    "move_speed": 0.27,
+    "follow_range": 40,
+    "aggro_range": 10
+  },
+  "exp": 90,
+  "skills": {
+    "slash": {
+      "power": 1.0,
+      "windup": 0.8,
+      "cooldown": 2.4,
+      "range": 3.0,
+      "angle": 100
+    }
+  },
+  "behavior": {
+    "pillar_wear": 1.4,
+    "crystal_wear": 2.2
+  }
+}
