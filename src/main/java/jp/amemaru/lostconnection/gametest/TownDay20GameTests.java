@@ -282,9 +282,14 @@ public final class TownDay20GameTests {
         BlockPos origin = BlockPos.containing(spot.getX() + 0.5 - gardPost.x, spot.getY() - gardPost.y, spot.getZ() + 0.5 - gardPost.z);
         Vec3 post = new Vec3(origin.getX() + gardPost.x, origin.getY() + gardPost.y, origin.getZ() + gardPost.z);
         check(BlockPos.containing(post).equals(spot), "テストの持ち場の所がずれています");
-        helper.setBlock(new BlockPos(1, 0, 1), Blocks.STONE);
-        helper.setBlock(new BlockPos(1, 1, 1), Blocks.AIR);
-        helper.setBlock(new BlockPos(1, 2, 1), Blocks.AIR);
+        // 床（空の構造物なので、足もとの段を石に。持ち場がふさがったときの、まわりの立てる所にもなる）
+        for (int x = 0; x < 3; x++) {
+            for (int z = 0; z < 3; z++) {
+                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.AIR);
+                helper.setBlock(new BlockPos(x, 2, z), Blocks.AIR);
+            }
+        }
         // もとの所：街の真ん中を、ガルドの家がテストの場所に来るように（帰るほうは、そのまま家の位置へ）
         Vec3 home = gard.home().pos();
         BlockPos homeOrigin = BlockPos.containing(post.x - home.x, post.y - home.y, post.z - home.z);
