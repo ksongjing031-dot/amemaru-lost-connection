@@ -76,6 +76,10 @@ public final class UniqueSkillFx {
     private static final int ROSE_RED = 0xD45A8C;
     /** 花吹雪の、斬る四度の間（tick。固有スキルの当たりの間と同じ）。 */
     private static final int REBLOOM_STEP = 3;
+    /** 誓いの文の金（12月7日：誓痕の拳。手の甲の碑の文字と、誓いの糸。武器の色〈光輪のあたたかい白〉と合わせる）。 */
+    private static final int OATH_GOLD = 0xE6BE58;
+    /** 誓痕の構えの輪が、金の拳圧を外へ打つ間（tick。陣が敵を打つ1秒ごと）。 */
+    private static final int OATH_SCAR_BEAT = 20;
 
     private UniqueSkillFx() {
     }
@@ -532,6 +536,51 @@ public final class UniqueSkillFx {
                                 new Vec3(-Math.sin(a) * 0.09, -0.01, Math.cos(a) * 0.09));
                     }
                 }));
+            }
+            case "unique_oath_scar" -> {
+                // 誓痕の拳（12月7日）：拳を胸の前で合わせると、胸の前で金の光がはじけ、手の甲の碑の文字が灯るように、金の粒が
+                // 持ち主のまわりを縦にのぼる。足もとに誓いの紋（金）と、武器の色（光輪のあたたかい白）の輪が広がる。届いた仲間
+                // （自分も）とのあいだに金の誓いの糸が張られ、仲間の胸に盾の印。そのあと（構えの間）、足もとの誓いの紋がゆっくり
+                // 回りながらついてまわり、1秒ごとに金の拳圧を外へ打つ（構えの輪の半径は、届く半径 7 のうちの 5）
+                int life = ticks > 0 ? ticks : 160;
+                float zone = Math.max(2.0F, radius * 5.0F / 7.0F);
+                FxWorld.add(new FxWorld.Flare(Anchor.center(id, new Vec3(0.0, 0.5, 0.0)), 2.2F, OATH_GOLD, 10, FxTextures.STAR, 0.5F, 2));
+                FxWorld.add(new FxWorld.Flare(Anchor.center(id, new Vec3(0.0, 0.5, 0.0)), 3.2F, color, 6, FxTextures.GLOW, 0.0F, 1));
+                for (int k = 0; k < 2; k++) {
+                    int tint = k == 0 ? OATH_GOLD : color;
+                    FxWorld.later(1 + k * 4, () -> FxWorld.add(new FxWorld.Shockwave(from, 0.4F, Math.max(2.5F, radius), 16, tint, 1.2F,
+                            0.85F)));
+                }
+                int[] rise = {0};
+                FxWorld.add(new FxWorld.Emitter(Anchor.entity(id, Vec3.ZERO), 16, p -> {
+                    int t = rise[0]++;
+                    for (int k = 0; k < 4; k++) {
+                        double a = k * (Math.PI / 2.0) + t * 0.12;
+                        Vec3 at = p.add(Math.cos(a) * 0.9, 0.1 + t * 0.14, Math.sin(a) * 0.9);
+                        Fx.add(level, Fx.glow(k % 2 == 0 ? OATH_GOLD : color, 0.15F, 12), at, new Vec3(0.0, 0.04, 0.0));
+                    }
+                }));
+                FxWorld.add(new FxWorld.Sigil(Anchor.entity(id, new Vec3(0.0, 0.04, 0.0)), zone, FxTextures.SIGIL_OATH, OATH_GOLD, life, 0.015F,
+                        8, 0.6F));
+                FxWorld.add(new FxWorld.Sigil(Anchor.entity(id, new Vec3(0.0, 0.03, 0.0)), zone * 1.05F, FxTextures.RING, color, life, -0.02F,
+                        8, 0.45F));
+                int[] beat = {0};
+                FxWorld.add(new FxWorld.Emitter(Anchor.entity(id, Vec3.ZERO), life, p -> {
+                    if (++beat[0] % OATH_SCAR_BEAT == 0) {
+                        FxWorld.add(new FxWorld.Shockwave(p, zone * 0.25F, zone, 10, OATH_GOLD, 0.7F, 0.7F));
+                        Fx.ring(level, ModParticles.SPARK.get(), p.add(0.0, 0.4, 0.0), zone * 0.9, 12, OATH_GOLD, 0.1F, 10, 0.04, 0.03);
+                    }
+                }));
+                int link = Math.min(life, 40);
+                for (int target : targets) {
+                    if (target != id) {
+                        FxWorld.add(new FxWorld.Beam(Anchor.center(id, new Vec3(0.0, 0.4, 0.0)), Anchor.center(target, new Vec3(0.0, 0.3, 0.0)),
+                                0.06F, FxTextures.BEAM, OATH_GOLD, link, 1.0F, 0.6F));
+                    }
+                    FxWorld.add(new FxWorld.Flare(Anchor.center(target, new Vec3(0.0, 0.5, 0.0)), 1.4F, OATH_GOLD, 20, FxTextures.SHIELD,
+                            0.0F, 4));
+                }
+                FxWorld.shake(from, 5, 0.5F);
             }
             default -> {
                 Fx.burst(level, ModParticles.STAR.get(), to, 16, color, 0.25F, 14, 0.25);

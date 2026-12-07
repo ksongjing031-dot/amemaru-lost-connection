@@ -145,6 +145,17 @@ public final class GearEffects {
                     fx(attacker, GearFxS2C.Kind.EXTRA, attacker, target, BLOOM_COLOR);
                 }
             }
+            if (effect.type() == SpecialEffect.Type.OATH_SCAR && effect.source().matches(skill)) {
+                // 12月7日：受けた傷の重さ（18階の祈願の★5「誓痕の拳」・★4「誓いの指輪」）。拳に金の光
+                long now = attacker.level().getGameTime();
+                int steps = scarSteps(attacker, data, effect.threshold(), now);
+                if (steps > 0) {
+                    multiplier *= 1.0 + effect.percent() / 100.0 * steps;
+                    if (shouldShow(SCAR_SHOWN, target, now)) {
+                        fx(attacker, GearFxS2C.Kind.EXTRA, attacker, target, SCAR_COLOR);
+                    }
+                }
+            }
             if (effect.type() == SpecialEffect.Type.LOST_BANE && effect.source().matches(skill) && isLost(target)) {
                 // 12月1日：ロストの魔物に大ダメージ（15階のボスのレア「断ち鋏の双剣」）
                 multiplier *= 1.0 + effect.percent() / 100.0;
@@ -717,6 +728,82 @@ public final class GearEffects {
         BLOOM_SHOWN.clear();
     }
 
+    // ---------------------------------------------------------------- 12月7日：誓痕（18階の祈願の★5「誓痕の拳」・★4「誓いの指輪」）
+
+    /** 誓痕の光の色（誓いの文の金）。 */
+    public static final int SCAR_COLOR = 0xE6BE58;
+    /** 誓痕の段の上限（最大HPの10%ごとに1段）。 */
+    public static final int SCAR_STEPS = 5;
+    /** 受けたダメージを覚えておく長さ（tick。threshold は30秒まで）。 */
+    private static final long TAKEN_MEMORY = 30L * 20L;
+    private static final java.util.Map<Integer, Long> SCAR_SHOWN = new java.util.HashMap<>();
+    /** 人 → 受けたダメージ（tick と量。古いものから）。 */
+    private static final java.util.Map<UUID, java.util.ArrayDeque<double[]>> TAKEN = new java.util.HashMap<>();
+
+    /**
+     * ダメージを受けた（{@code combat.CombatService} から。敵から受けたものと、盾結び・肩代わりで仲間の代わりに受けたもの。落下などは
+     * 数えない）。誓痕の段を数えるのに使う。
+     */
+    public static void onTaken(ServerPlayer player, double amount, long now) {
+        if (amount <= 0) {
+            return;
+        }
+        java.util.ArrayDeque<double[]> taken = TAKEN.computeIfAbsent(player.getUUID(), k -> new java.util.ArrayDeque<>());
+        taken.addLast(new double[]{now, amount});
+        while (taken.size() > 128 || !taken.isEmpty() && now - (long) taken.peekFirst()[0] > TAKEN_MEMORY) {
+            taken.pollFirst();
+        }
+    }
+
+    /** {@code seconds} 秒のうちに受けたダメージの合計。 */
+    public static double takenWithin(ServerPlayer player, double seconds, long now) {
+        java.util.ArrayDeque<double[]> taken = TAKEN.get(player.getUUID());
+        if (taken == null) {
+            return 0.0;
+        }
+        long since = now - Math.round(seconds * 20.0);
+        double sum = 0.0;
+        for (double[] one : taken) {
+            if ((long) one[0] >= since && (long) one[0] <= now) {
+                sum += one[1];
+            }
+        }
+        return sum;
+    }
+
+    /** 誓痕の段（0〜{@link #SCAR_STEPS}）：{@code seconds} 秒のうちに受けたダメージが、最大HPの10%になるごとに1段。 */
+    public static int scarSteps(ServerPlayer player, PlayerData data, double seconds, long now) {
+        double maxHp = data.getStats().maxHp();
+        if (maxHp <= 0) {
+            return 0;
+        }
+        return (int) Math.min(SCAR_STEPS, Math.floor(takenWithin(player, seconds, now) / (maxHp * 0.1) + 1.0E-9));
+    }
+
+    /** 自動テスト：受けたダメージの覚えを消す。 */
+    public static void resetTaken() {
+        TAKEN.clear();
+        SCAR_SHOWN.clear();
+    }
+
+    /**
+     * 装備の特殊効果「静寂よけ」：ロスト状態「静寂」の時間の短さ（%。12月7日：18階の祈願の★4「静けさの香袋」。合わせて90%まで）。
+     * 静寂の聖堂の「完全な静寂の区画」の中では途切れない（{@code combat.LostService#keep}）。
+     */
+    public static double hushWard(ServerPlayer player) {
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (data == null) {
+            return 0.0;
+        }
+        double sum = 0.0;
+        for (SpecialEffect effect : active(player, data)) {
+            if (effect.type() == SpecialEffect.Type.HUSH_WARD) {
+                sum += effect.percent();
+            }
+        }
+        return Math.min(90.0, sum);
+    }
+
     // ---------------------------------------------------------------- 12月7日：鐘の余韻（23章のユニーク「呼び戻しの鐘」）
 
     /** 余韻の光の輪の色（古い銀の鐘の、淡い青白）。 */
@@ -913,6 +1000,7 @@ public final class GearEffects {
             long now = event.getServer().overworld().getGameTime();
             RECENT_HITS.values().removeIf(hits -> hits.values().stream().allMatch(h -> now - h.tick() > HIT_MEMORY));
             TWIN_READY.values().removeIf(t -> t < now);
+            TAKEN.values().removeIf(taken -> taken.isEmpty() || now - (long) taken.peekLast()[0] > TAKEN_MEMORY);
         }
         if (event.phase != TickEvent.Phase.END || PENDING.isEmpty()) {
             return;

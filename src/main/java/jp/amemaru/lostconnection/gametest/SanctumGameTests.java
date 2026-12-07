@@ -420,6 +420,8 @@ public final class SanctumGameTests {
             SanctumService.testTickSilence(def, List.of(a, b));
             check(helper, a.hasEffect(ModEffects.LOST_SILENCE.get()) && !b.hasEffect(ModEffects.LOST_SILENCE.get()),
                     "静寂の区画の中の人だけが「静寂」になりません");
+            check(helper, a.getEffect(ModEffects.LOST_SILENCE.get()).getDuration() >= SanctumService.SILENCE_KEEP,
+                    "静寂の区画の「静寂」が、1秒ごとのかけ直しより短いです");
         } finally {
             a.removeEffect(ModEffects.LOST_SILENCE.get());
             a.removeEffect(MobEffects.LEVITATION);
@@ -871,6 +873,249 @@ public final class SanctumGameTests {
         helper.succeed();
     }
 
+    // ---------------------------------------------------------------- 12月7日：18階の祈願（神域の祈願）
+
+    /**
+     * 12月7日：18階の祈願「神域の祈願」と祈願札。★5「誓痕の拳」（モンク・Lv78・いつも上限・本人専用。誓痕〈直前の8秒に受けた
+     * ダメージが最大HPの10%ごとに +5%〉と、誓盾〈6ブロック以内の味方の受けるダメージの10%を代わりに受ける〉。GeckoLib の豪華な形）と、
+     * 固有スキル「誓痕の構え」（まわりの仲間〈自分も〉と盾結び・ついてまわって敵をこちらへ向かせる陣）。★4の誓いの指輪（誓痕 +2%）と
+     * 静けさの香袋（静寂の時間 −50%）・琥珀と菫の結晶果。★3は18階の素材。
+     */
+    @GameTest(template = EMPTY, batch = "sanctum_wish")
+    public static void floor18Wish(GameTestHelper helper) {
+        jp.amemaru.lostconnection.gacha.GachaRules.Banner banner = jp.amemaru.lostconnection.gacha.GachaRules.current().bannerOfFloor(FLOOR);
+        check(helper, banner != null && "sanctum".equals(banner.id()) && banner.token().equals(AmemaruMod.id("wish_tag_sanctum"))
+                && ForgeRegistries.ITEMS.containsKey(banner.token()), "18階の祈願（神域の祈願と祈願札）がありません");
+        check(helper, banner.pool(5).size() == 1 && banner.pool(5).get(0).item().equals(AmemaruMod.id("oath_scar_fists")),
+                "18階の祈願の★5が、誓痕の拳ではありません");
+        jp.amemaru.lostconnection.equipment.EquipmentDef weapon =
+                jp.amemaru.lostconnection.equipment.EquipmentDefs.server().get(AmemaruMod.id("oath_scar_fists"));
+        check(helper, weapon != null && weapon.rarity() == jp.amemaru.lostconnection.equipment.Rarity.UNIQUE && weapon.fixed()
+                        && weapon.binding() == jp.amemaru.lostconnection.equipment.EquipmentDef.Binding.BOUND
+                        && weapon.requiredLevel() == 78 && weapon.jobs().contains(AmemaruMod.id("monk")),
+                "誓痕の拳が、Lv78・モンクの、いつも上限・本人専用のユニーク武器ではありません");
+        jp.amemaru.lostconnection.equipment.SpecialEffect scar = weapon.effects().stream()
+                .filter(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.OATH_SCAR).findFirst().orElse(null);
+        jp.amemaru.lostconnection.equipment.SpecialEffect guard = weapon.effects().stream()
+                .filter(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.OATH_GUARD).findFirst().orElse(null);
+        check(helper, scar != null && Math.abs(scar.percent() - 5.0) < EPSILON && Math.abs(scar.threshold() - 8.0) < EPSILON
+                        && guard != null && Math.abs(guard.percent() - 10.0) < EPSILON && Math.abs(guard.threshold() - 6.0) < EPSILON,
+                "誓痕の拳の特殊効果が、誓痕（8秒・+5%）と誓盾（6ブロック・10%）ではありません");
+        String scarText = scar.describe().getString();
+        check(helper, scarText.contains("直前の8秒に受けたダメージ") && scarText.contains("最大HPの10%") && scarText.contains("+5%"),
+                "誓痕の説明文がありません：" + scarText);
+        check(helper, ForgeRegistries.ITEMS.getValue(AmemaruMod.id("oath_scar_fists")) instanceof jp.amemaru.lostconnection.item.GeoWeaponItem,
+                "誓痕の拳が、GeckoLib で描く武器になっていません（11階からの豪華な形）");
+        net.minecraft.tags.TagKey<net.minecraft.world.item.Item> monk = net.minecraft.tags.TagKey.create(
+                net.minecraft.core.registries.Registries.ITEM, AmemaruMod.id("weapons/monk"));
+        check(helper, ForgeRegistries.ITEMS.getValue(AmemaruMod.id("oath_scar_fists")).builtInRegistryHolder().is(monk),
+                "誓痕の拳が、モンクの武器のタグに入っていません");
+        jp.amemaru.lostconnection.equipment.UniqueSkillDef skill =
+                jp.amemaru.lostconnection.equipment.UniqueSkills.forItem(AmemaruMod.id("oath_scar_fists"));
+        check(helper, skill != null && "unique_oath_scar".equals(skill.skill().fx())
+                        && skill.skill().delivery().type() == jp.amemaru.lostconnection.job.def.DeliveryDef.Type.AROUND,
+                "誓痕の拳の固有スキル「誓痕の構え」（まわりの仲間に）がありません");
+        List<jp.amemaru.lostconnection.job.def.EffectDef> effects = skill.skill().effects();
+        jp.amemaru.lostconnection.job.def.EffectDef zone = effects.stream()
+                .filter(e -> e.type() == jp.amemaru.lostconnection.job.def.EffectDef.Type.ZONE).findFirst().orElse(null);
+        check(helper, effects.stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.job.def.EffectDef.Type.SHIELD_BOND)
+                        && zone != null && zone.follow()
+                        && zone.nested().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.job.def.EffectDef.Type.TAUNT)
+                        && zone.nested().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.job.def.EffectDef.Type.DAMAGE),
+                "誓痕の構えに、仲間との盾結びと、ついてまわって敵をこちらへ向かせ、打つ陣がありません");
+        check(helper, skill.skill().cooldown(1) == 50 && skill.skill().mpCost(1) == 32, "誓痕の構えが、MP32・50秒ではありません");
+        int accessories = 0;
+        for (jp.amemaru.lostconnection.gacha.GachaRules.Entry entry : banner.pool(4)) {
+            jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory(entry.item().getPath());
+            if (def != null) {
+                accessories++;
+                check(helper, def.floor() == FLOOR && def.rarity() == jp.amemaru.lostconnection.equipment.Rarity.LEGENDARY,
+                        entry.item() + " が、18階のレジェンダリーではありません");
+            }
+        }
+        check(helper, accessories == 2, "18階の祈願の★4のアクセサリーが2つ（誓いの指輪と静けさの香袋）ではありません：" + accessories);
+        jp.amemaru.lostconnection.accessory.AccessoryDef ring = accessory("oath_ring");
+        check(helper, ring != null && ring.slot() == jp.amemaru.lostconnection.accessory.AccessorySlot.RING && ring.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.OATH_SCAR
+                                && Math.abs(e.percent() - 2.0) < EPSILON && Math.abs(e.threshold() - 8.0) < EPSILON),
+                "誓いの指輪の効き目が「誓痕（8秒・+2%）」ではありません");
+        jp.amemaru.lostconnection.accessory.AccessoryDef charm = accessory("hush_sachet");
+        check(helper, charm != null && charm.slot() == jp.amemaru.lostconnection.accessory.AccessorySlot.CHARM && charm.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.HUSH_WARD
+                                && Math.abs(e.percent() - 50.0) < EPSILON),
+                "静けさの香袋の効き目が「静寂の時間 −50%」ではありません");
+        String ringText = net.minecraft.network.chat.Component.translatable("item.amemaru.oath_ring.effect").getString();
+        String charmText = net.minecraft.network.chat.Component.translatable("item.amemaru.hush_sachet.effect").getString();
+        check(helper, ringText.contains("最大HPの10%") && ringText.contains("+2%"), "誓いの指輪の説明文がありません：" + ringText);
+        check(helper, charmText.contains("静寂") && charmText.contains("−50%"), "静けさの香袋の説明文がありません：" + charmText);
+        for (String fruit : List.of("crystal_fruit_amber", "crystal_fruit_violet")) {
+            check(helper, banner.pool(4).stream().anyMatch(e -> e.item().equals(AmemaruMod.id(fruit))), "18階の祈願の★4に " + fruit + " がありません");
+        }
+        for (String material : List.of("oath_steel_shard", "temple_gold_leaf")) {
+            check(helper, banner.pool(3).stream().anyMatch(e -> e.item().equals(AmemaruMod.id(material))),
+                    "18階の祈願の★3に、18階の素材（" + material + "）がありません");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 12月7日：特殊効果「誓痕」（oath_scar。18階の祈願の★5「誓痕の拳」・★4「誓いの指輪」）：直前の8秒に受けたダメージが、最大HPの
+     * 10%になるごとに、与えるダメージ +5%（5段まで。近接もスキルも）。受けていなければ上がらない。8秒より前の傷は数えない。
+     * 誓いの指輪（+2%）はかけ合わせる。持ちかえると、指輪の分だけ。
+     */
+    @GameTest(template = EMPTY, batch = "sanctum_wish")
+    public static void oathScarSteps(GameTestHelper helper) {
+        FakePlayer monk = fake(helper, "scar_monk");
+        PlayerData data = setup(monk);
+        LevelService.setLevel(monk, data, 78);
+        jp.amemaru.lostconnection.job.JobService.setJobForced(monk, data,
+                jp.amemaru.lostconnection.job.def.SkillRegistry.get().job(AmemaruMod.id("monk")));
+        LevelService.recompute(monk, data);
+        net.minecraft.world.entity.monster.Zombie target = net.minecraft.world.entity.EntityType.ZOMBIE.create(helper.getLevel());
+        check(helper, target != null, "的のゾンビを作れません");
+        target.moveTo(monk.getX() + 2.0, monk.getY(), monk.getZ());
+        top.theillusivec4.curios.api.type.capability.ICuriosItemHandler handler =
+                top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(monk).resolve().orElse(null);
+        check(helper, handler != null, "Curios の持ち物がありません");
+        top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler rings =
+                handler.getCurios().get(jp.amemaru.lostconnection.accessory.AccessorySlot.RING.curiosId());
+        check(helper, rings != null, "指輪の枠がありません");
+        jp.amemaru.lostconnection.equipment.GearEffects.resetTaken();
+        try {
+            for (int i = 0; i < rings.getStacks().getSlots(); i++) {
+                rings.getStacks().setStackInSlot(i, ItemStack.EMPTY);
+            }
+            monk.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                    new ItemStack(ForgeRegistries.ITEMS.getValue(AmemaruMod.id("oath_scar_fists"))));
+            LevelService.recompute(monk, data);
+            double maxHp = data.getStats().maxHp();
+            check(helper, maxHp > 0, "最大HPがありません");
+            double base = jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(monk, target, false);
+            check(helper, Math.abs(base - 1.0) < 1.0e-4, "傷を受ける前から、与えるダメージが上がっています：" + base);
+            long now = monk.serverLevel().getGameTime();
+            // 最大HPの25%を受けた：2段（+10%）。近接もスキルも
+            jp.amemaru.lostconnection.equipment.GearEffects.onTaken(monk, maxHp * 0.25, now);
+            double two = jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(monk, target, false);
+            check(helper, Math.abs(two - 1.10) < 1.0e-4, "最大HPの25%を受けても、与えるダメージが +10%（2段）になりません：" + two);
+            check(helper, Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(monk, target, true) - 1.10) < 1.0e-4,
+                    "スキルの攻撃に、誓痕が効きません");
+            // たくさん受けても5段（+25%）まで
+            jp.amemaru.lostconnection.equipment.GearEffects.onTaken(monk, maxHp * 2.0, now);
+            double capped = jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(monk, target, false);
+            check(helper, Math.abs(capped - 1.25) < 1.0e-4, "誓痕が5段（+25%）で止まりません：" + capped);
+            // 8秒より前の傷は数えない
+            jp.amemaru.lostconnection.equipment.GearEffects.resetTaken();
+            jp.amemaru.lostconnection.equipment.GearEffects.onTaken(monk, maxHp * 0.5, now - 8 * 20 - 1);
+            check(helper, Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(monk, target, false) - 1.0) < 1.0e-4,
+                    "8秒より前に受けた傷で、誓痕が残っています");
+            check(helper, jp.amemaru.lostconnection.equipment.GearEffects.scarSteps(monk, data, 8.0, now) == 0
+                            && jp.amemaru.lostconnection.equipment.GearEffects.scarSteps(monk, data, 30.0, now) == 5,
+                    "誓痕の段を、受けた時から数えていません");
+            // 誓いの指輪（+2%）はかけ合わせる
+            jp.amemaru.lostconnection.equipment.GearEffects.resetTaken();
+            jp.amemaru.lostconnection.equipment.GearEffects.onTaken(monk, maxHp * 0.2, now);
+            ItemStack ring = new ItemStack(ForgeRegistries.ITEMS.getValue(AmemaruMod.id("oath_ring")));
+            jp.amemaru.lostconnection.accessory.AccessoryDef ringDef = accessory("oath_ring");
+            check(helper, ringDef != null, "誓いの指輪の定義がありません");
+            jp.amemaru.lostconnection.accessory.AccessoryRoller.roll(ring, ringDef, jp.amemaru.lostconnection.accessory.AccessoryRules.current(),
+                    net.minecraft.util.RandomSource.create(18L), false, null, 1);
+            rings.getStacks().setStackInSlot(0, ring);
+            LevelService.recompute(monk, data);
+            double both = jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(monk, target, false);
+            check(helper, Math.abs(both - 1.10 * 1.04) < 1.0e-4, "誓痕の拳と誓いの指輪で、2段の +10% と +4% になりません：" + both);
+            // 持ちかえると、指輪の分だけ
+            monk.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            LevelService.recompute(monk, data);
+            check(helper, Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(monk, target, false) - 1.04) < 1.0e-4,
+                    "拳を持ちかえたのに、拳の誓痕が残っています");
+        } finally {
+            rings.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+            monk.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            LevelService.recompute(monk, data);
+            jp.amemaru.lostconnection.equipment.GearEffects.resetTaken();
+            target.discard();
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 12月7日：特殊効果「静寂よけ」（hush_ward。18階の祈願の★4「静けさの香袋」）：ロスト状態「静寂」の時間 −50%（ロスト耐性のあとに
+     * かける）。ほかのロスト状態（断絶）には効かない。外すと戻る。静寂の聖堂の「完全な静寂の区画」は、短くなっても途切れない
+     * （{@code LostService#keep}。1秒ごとのかけ直しより長く残す）。
+     */
+    @GameTest(template = EMPTY, batch = "sanctum_wish")
+    public static void hushSachetSilence(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "hush_sachet");
+        PlayerData data = setup(player);
+        top.theillusivec4.curios.api.type.capability.ICuriosItemHandler handler =
+                top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).resolve().orElse(null);
+        check(helper, handler != null, "Curios の持ち物がありません");
+        top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler charms =
+                handler.getCurios().get(jp.amemaru.lostconnection.accessory.AccessorySlot.CHARM.curiosId());
+        check(helper, charms != null, "お守りの枠がありません");
+        net.minecraft.world.effect.MobEffect silence = ModEffects.LOST_SILENCE.get();
+        net.minecraft.world.effect.MobEffect sever = ModEffects.LOST_SEVER.get();
+        try {
+            for (int i = 0; i < charms.getStacks().getSlots(); i++) {
+                charms.getStacks().setStackInSlot(i, ItemStack.EMPTY);
+            }
+            LevelService.recompute(player, data);
+            player.removeEffect(silence);
+            player.removeEffect(sever);
+            check(helper, jp.amemaru.lostconnection.equipment.GearEffects.hushWard(player) == 0.0, "香袋なしで、静寂よけが効いています");
+            jp.amemaru.lostconnection.combat.LostService.inflict(player, silence, 200, 1);
+            jp.amemaru.lostconnection.combat.LostService.inflict(player, sever, 200);
+            MobEffectInstance plain = player.getEffect(silence);
+            MobEffectInstance plainSever = player.getEffect(sever);
+            check(helper, plain != null && plainSever != null, "静寂・断絶になりません");
+            int silenceBefore = plain.getDuration();
+            int severBefore = plainSever.getDuration();
+            player.removeEffect(silence);
+            player.removeEffect(sever);
+            ItemStack sachet = new ItemStack(ForgeRegistries.ITEMS.getValue(AmemaruMod.id("hush_sachet")));
+            jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory("hush_sachet");
+            check(helper, def != null, "静けさの香袋の定義がありません");
+            jp.amemaru.lostconnection.accessory.AccessoryRoller.roll(sachet, def, jp.amemaru.lostconnection.accessory.AccessoryRules.current(),
+                    net.minecraft.util.RandomSource.create(18L), false, null, 1);
+            charms.getStacks().setStackInSlot(0, sachet);
+            LevelService.recompute(player, data);
+            check(helper, Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.hushWard(player) - 50.0) < EPSILON,
+                    "静けさの香袋で、静寂よけが50%になりません：" + jp.amemaru.lostconnection.equipment.GearEffects.hushWard(player));
+            jp.amemaru.lostconnection.combat.LostService.inflict(player, silence, 200, 1);
+            jp.amemaru.lostconnection.combat.LostService.inflict(player, sever, 200);
+            MobEffectInstance warded = player.getEffect(silence);
+            MobEffectInstance wardedSever = player.getEffect(sever);
+            check(helper, warded != null && Math.abs(warded.getDuration() - silenceBefore * 0.5) <= 1.0,
+                    "静けさの香袋で、静寂の時間が半分になりません：" + silenceBefore + " → " + (warded == null ? -1 : warded.getDuration()));
+            check(helper, warded.getAmplifier() == 1, "静けさの香袋で、静寂の強さが変わりました");
+            check(helper, wardedSever != null && wardedSever.getDuration() == severBefore,
+                    "静けさの香袋が、断絶の時間まで変えています：" + severBefore + " → " + (wardedSever == null ? -1 : wardedSever.getDuration()));
+            // 完全な静寂の区画：香袋で短くなっても、1秒ごとのかけ直しより長く残す（途切れない）
+            player.removeEffect(silence);
+            jp.amemaru.lostconnection.combat.LostService.inflict(player, silence, 40);
+            MobEffectInstance shortOne = player.getEffect(silence);
+            check(helper, shortOne != null && shortOne.getDuration() < SanctumService.SILENCE_KEEP,
+                    "静けさの香袋で、短い静寂が短くなりません：" + (shortOne == null ? -1 : shortOne.getDuration()));
+            jp.amemaru.lostconnection.combat.LostService.keep(player, silence, SanctumService.SILENCE_KEEP);
+            MobEffectInstance kept = player.getEffect(silence);
+            check(helper, kept != null && kept.getDuration() >= SanctumService.SILENCE_KEEP && kept.getDuration() > 20 && kept.getAmplifier() == 0,
+                    "完全な静寂の区画の静寂が、1秒ごとのかけ直しより長く残りません：" + (kept == null ? -1 : kept.getDuration()));
+            // 外すと戻る
+            charms.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+            LevelService.recompute(player, data);
+            player.removeEffect(silence);
+            jp.amemaru.lostconnection.combat.LostService.inflict(player, silence, 200, 1);
+            MobEffectInstance again = player.getEffect(silence);
+            check(helper, again != null && again.getDuration() == silenceBefore, "香袋を外しても、静寂が短いままです");
+        } finally {
+            charms.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+            LevelService.recompute(player, data);
+            player.removeEffect(silence);
+            player.removeEffect(sever);
+        }
+        helper.succeed();
+    }
+
     // ---------------------------------------------------------------- 道具
 
     /** 場面の手順に、その物語フラグを立てる手順があるか。 */
@@ -910,6 +1155,11 @@ public final class SanctumGameTests {
         entity.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
         helper.getLevel().addFreshEntity(entity);
         return entity;
+    }
+
+    private static jp.amemaru.lostconnection.accessory.AccessoryDef accessory(String name) {
+        net.minecraft.world.item.Item item = ForgeRegistries.ITEMS.getValue(AmemaruMod.id(name));
+        return item == null ? null : jp.amemaru.lostconnection.accessory.AccessoryDefs.get(item);
     }
 
     private static PlayerData setup(ServerPlayer player) {

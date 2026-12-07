@@ -5905,5 +5905,16 @@
   "item.amemaru.oathgold_monk_gi": "誓金の道着",
   "item.amemaru.oathgold_monk_hakama": "誓金の袴",
   "item.amemaru.oathgold_monk_sandals": "誓金の草鞋",
-  "item.amemaru.question_robe": "問いの法衣"
+  "item.amemaru.question_robe": "問いの法衣",
+  "item.amemaru.wish_tag_sanctum": "神域の祈願札",
+  "item.amemaru.wish_tag_sanctum.desc": "問いかけの像の記憶が、金の天秤の札になったもの。18階のボス（問いかけの像）を2回目から倒すと手に入る。塔の入口の祈願所で「神域の祈願」を1回引ける。",
+  "item.amemaru.oath_scar_fists": "誓痕の拳",
+  "item.amemaru.oath_ring": "誓いの指輪",
+  "item.amemaru.oath_ring.desc": "金の細い輪に、誓いの碑のかけらをひとつ留めた指輪。傷を負うたびに、かけらの奥で、小さな文字が灯る。（18階の祈願の品）",
+  "item.amemaru.oath_ring.effect": "直前の8秒に受けたダメージが、最大HPの10%になるごとに、与えるダメージ +2%（5段まで。仲間の代わりに受けた分も数える）",
+  "item.amemaru.hush_sachet": "静けさの香袋",
+  "item.amemaru.hush_sachet.desc": "沈黙の司祭の香を、白い布で包みなおした小袋。焚かずに持つと、ふしぎと音が遠のかない。（18階の祈願の品）",
+  "item.amemaru.hush_sachet.effect": "ロスト状態「静寂」の時間 −50%",
+  "effect.amemaru.oath_scar": "直前の%s秒に受けたダメージが、最大HPの10%%になるごとに、与えるダメージ +%s%%（5段まで。仲間の代わりに受けた分も数える）",
+  "effect.amemaru.hush_ward": "ロスト状態「静寂」の時間 −%s%%"
 }

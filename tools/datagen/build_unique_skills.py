@@ -376,6 +376,32 @@ SKILLS = [
         "sound": "amemaru:skill.rogue.shadow_dance",
         "fx": "unique_rebloom",
     },
+    {
+        # 12月7日【補完】：18階の祈願の★5。誓いの碑の誓いの文「我らはつながる。傷つくことを、知りながら」にちなむ。拳を胸の前で
+        # 合わせて構えると、手の甲の碑に金の文字が灯り、まわりの仲間（自分も）と誓いを結ぶ。しばらく仲間の受けるダメージの一部を
+        # 代わりに受け（盾結びと同じ働き）、構えの輪の中の敵は、こちらから目を離せなくなり、金の拳圧で打たれる。代わりに受けた傷は
+        # 武器の「誓痕」に数えるので、構えている間ほど、拳が重くなる。5階の翠晶の誓剣の「翠環の誓い」（障壁と守り）・14階の
+        # 同心の大剣の「同心の環」（障壁・ほどき・弱める輪）とは、障壁を張らず、傷を受けて拳に乗せるところが違う
+        "item": "amemaru:oath_scar_fists",
+        "name": "誓痕の構え",
+        "description": "拳を胸の前で合わせて構えると、手の甲の碑に金の文字が灯る。まわりの仲間（自分も）と誓いを結び、しばらく"
+                       "仲間の受けるダメージの一部を代わりに受ける。構えの輪の中の敵は、こちらから目を離せなくなり、金の拳圧で打たれる。",
+        "color": "#FFF4D6",
+        "cost": {"mp": 32},
+        "cooldown": 50,
+        "delivery": {"type": "around", "radius": 7, "affects": "allies", "include_self": True},
+        "effects": [
+            {"type": "shield_bond", "duration": 8, "share": 30},
+            {"type": "zone", "radius": 5, "duration": 8, "interval": 1.0, "follow": True, "effects": [
+                {"type": "taunt", "duration": 1.5},
+                {"type": "damage", "stat": "attack", "coefficient": 0.3},
+            ]},
+        ],
+        "tags": ["fist"],
+        "animation": "monk_stance",
+        "sound": "amemaru:skill.monk.hakkei",
+        "fx": "unique_oath_scar",
+    },
 ]
 
 

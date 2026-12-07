@@ -1,0 +1,38 @@
+{
+  "_comment": "誓痕の拳（18階の祈願の★5。ガチャ限のユニーク武器。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "weapon",
+  "generation": 4,
+  "series": "18階の祈願",
+  "rarity": "unique",
+  "required_level": 78,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "attack": 67,
+    "hp": 113
+  },
+  "fixed": true,
+  "durability": 1160,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "oath_scar",
+      "threshold": 8,
+      "percent": 5
+    },
+    {
+      "type": "oath_guard",
+      "threshold": 6,
+      "percent": 10
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crystal_shard",
+      "count": 3
+    }
+  ],
+  "description": "誓いの碑の欠片を、拳に打ちこんだ籠手。手の甲の白い石板に、金の筋が傷のように走っている。仲間の傷を引き受けるたびに、筋が灯り、拳が重くなる。……我らはつながる。傷つくことを、知りながら。（18階の祈願の品）"
+}

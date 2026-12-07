@@ -74,6 +74,10 @@ BANNERS = [
     # 金の芯の五弁の花の紋（make_gacha_art.py）
     (17, "garden", "庭園の祈願", "#F2A7C8", "wish_tag_garden", "庭園の祈願札", "庭守りの人形の記憶が、押し花のふちの札になったもの",
      "庭守りの人形ハナモリ"),
+    # 12月7日：18階（階 → 装備のあとで足す祈願）。色は光輪のあたたかい白（16階の天空の淡い金〈#F5E3A3〉より白く、15階の中枢の
+    # 青みの白〈#E8EEF8〉よりあたたかい）。祈願札は、白い大理石のふちに金の縁と、金の天秤の紋（make_gacha_art.py）
+    (18, "sanctum", "神域の祈願", "#FFF4D6", "wish_tag_sanctum", "神域の祈願札", "問いかけの像の記憶が、金の天秤の札になったもの",
+     "問いかけの像"),
 ]
 
 # ★5：ガチャ限のユニーク武器
@@ -196,11 +200,22 @@ UNIQUES = [
      "刈られた守りの花の茎を、二振りの刃に打ち直した双刃。若葉の色の鋼に金の葉脈が走り、刃の先で、紅いつぼみが眠っている。"
      "仲間と手を貸し合うたびに、つぼみがひらいて、刃が冴える。枯れかけた枝は、ひと振りで落とす。……刈られた花は、"
      "助け合いで、また咲く。"),
+    # 12月7日【補完】：18階はモンク（3巡目は、いちばん長く出ていない職業から。13階のウィザード・14階のナイト・15階のアーチャー・
+    # 16階のヒーラー・17階のローグのあとは、12階から出ていないモンク。18階のボスのレアは、問いの法衣〈どの職業も〉）。
+    # 0-A の18階の誓いの文「我らはつながる。傷つくことを、知りながら」から、仲間の傷を引き受け（oath_guard。9階の近衛の誓盾と
+    # 同じ働き）、受けた傷の重さを拳に乗せる（oath_scar。新しい特殊効果「誓痕」）。6階の雪灯の拳甲・12階の双炉の拳甲とは別の働きに。
+    # 形は、誓金の祈拳（数珠と光輪）・11階の掘削の拳・17階の庭守りの剪定鋏と重ならないよう、手の甲に誓いの碑の白い石板（四つの
+    # 欠片の溝に、傷のように走る金の筋）と、手首の天秤の腕輪にした（tools/artgen/make_gacha_oathscar.py）。数は、ほかの階と同じく
+    # 「その階の工房の品（誓金の祈拳・攻撃63・HP107）の約1.06倍」
+    (18, "oath_scar_fists", "誓痕の拳", "gauntlets", "monk", 78, {"attack": 67, "hp": 113}, 1160,
+     [{"type": "oath_scar", "threshold": 8, "percent": 5}, {"type": "oath_guard", "threshold": 6, "percent": 10}],
+     "誓いの碑の欠片を、拳に打ちこんだ籠手。手の甲の白い石板に、金の筋が傷のように走っている。仲間の傷を引き受けるたびに、"
+     "筋が灯り、拳が重くなる。……我らはつながる。傷つくことを、知りながら。"),
 ]
 KIND_TO_ITEM = {"gauntlets": "fist"}   # item_types.json の kind（籠手は fist）
 # GeckoLib で描くユニーク武器（12月1日：11階から。item_types.json に "model": "geckolib" を書く）
 GEO_UNIQUES = {"core_fire_daggers", "twin_forge_fists", "index_ring_tome", "concentric_greatsword", "star_tie_bow",
-               "weathervane_bell", "rebloom_daggers"}
+               "weathervane_bell", "rebloom_daggers", "oath_scar_fists"}
 
 # ★4：ガチャ限のアクセサリー（指輪とお守り。体には出さない）
 # (階, ID, 名前, 枠, 特殊効果, 説明)
@@ -292,6 +307,13 @@ ACCESSORIES = [
      "花びらがかすかに色づく。"),
     (17, "forget_me_not_charm", "忘れな草のお守り", "charm", {"type": "lost_resist", "percent": 25},
      "空色の小さな忘れな草を、ひと房、結んだお守り。白い花の野の風にも、色が抜けない。花言葉は「わたしを忘れないで」。"),
+    # 12月7日【補完】：18階。誓いの碑の誓い（★5「誓痕の拳」の誓痕を、指輪の小ささで。10%ごとに +2%）と、静寂の聖堂（ロスト状態
+    # 「静寂」に抗う。新しい特殊効果 hush_ward「静寂よけ」。沈黙の司祭の香を、逆に清めの香として小袋に。完全な静寂の区画の中では
+    # 途切れない〈LostService#keep〉）
+    (18, "oath_ring", "誓いの指輪", "ring", {"type": "oath_scar", "threshold": 8, "percent": 2},
+     "金の細い輪に、誓いの碑のかけらをひとつ留めた指輪。傷を負うたびに、かけらの奥で、小さな文字が灯る。"),
+    (18, "hush_sachet", "静けさの香袋", "charm", {"type": "hush_ward", "percent": 50},
+     "沈黙の司祭の香を、白い布で包みなおした小袋。焚かずに持つと、ふしぎと音が遠のかない。"),
 ]
 
 # ★4の結晶果（階ごとに2つ）と、★3（その階の素材・結晶の欠片・薬）
@@ -301,7 +323,9 @@ FRUITS = {1: ("crimson", "jade"), 2: ("azure", "jade"), 3: ("amber", "azure"), 4
           # 12月6日：白は雲海の白、琥珀は光の橋の淡い金（まだ使っていない組）
           16: ("white", "amber"),
           # 12月7日：紅は記憶の薔薇、菫は藤（まだ使っていない組）
-          17: ("crimson", "violet")}
+          17: ("crimson", "violet"),
+          # 12月7日：琥珀は神殿の金箔、菫は光喰いの膜（まだ使っていない組）
+          18: ("amber", "violet")}
 MATERIALS = {
     1: ["ancient_stone", "moss_iron", "tsunomofu_fluff", "bee_stinger", "chipped_fang"],
     2: ["old_bark", "glowcap", "wisp_wick", "shade_tail", "moss_iron"],
@@ -320,6 +344,7 @@ MATERIALS = {
     15: ["severed_thread", "sentry_prism", "observer_lens", "circuit_stone"],
     16: ["silver_feather", "cloud_pearl", "gale_core", "light_thread", "skyglow_stone"],
     17: ["shear_shard", "moth_scale", "echo_thorn", "white_petal", "memory_dew"],
+    18: ["oath_steel_shard", "oath_stone_chip", "hush_incense", "eater_membrane", "temple_gold_leaf"],
 }
 
 
@@ -379,6 +404,11 @@ def effect_text(effect):
     if kind == "help_bloom":
         return "ほかのプレイヤーと助け合う（回復・蘇生・支え・連携技・結び直し）と、%s秒のあいだ、与えるダメージ +%s%%" % (
             fmt(effect["threshold"]), p)
+    if kind == "oath_scar":
+        return "直前の%s秒に受けたダメージが、最大HPの10%%になるごとに、与えるダメージ +%s%%（5段まで。仲間の代わりに受けた分も数える）" % (
+            fmt(effect["threshold"]), p)
+    if kind == "hush_ward":
+        return "ロスト状態「静寂」の時間 −%s%%" % p
     raise ValueError(kind)
 
 
@@ -520,6 +550,10 @@ def main():
     lang["effect.amemaru.fall_guard"] = "落ちたときのダメージ −%s%%"
     # 12月7日：17階の祈願で足した特殊効果「返り花」
     lang["effect.amemaru.help_bloom"] = "ほかのプレイヤーと助け合う（回復・蘇生・支え・連携技・結び直し）と、%s秒のあいだ、与えるダメージ +%s%%"
+    # 12月7日：18階の祈願で足した特殊効果「誓痕」「静寂よけ」（ヒーラーの「静寂払い」〈ほどく〉とは別）
+    lang["effect.amemaru.oath_scar"] = ("直前の%s秒に受けたダメージが、最大HPの10%%になるごとに、与えるダメージ +%s%%"
+                                        "（5段まで。仲間の代わりに受けた分も数える）")
+    lang["effect.amemaru.hush_ward"] = "ロスト状態「静寂」の時間 −%s%%"
 
     write_json(manifest_path, manifest)
     write_json(os.path.join(DATA, "amemaru", "gacha", "default.json"), banner_json())
