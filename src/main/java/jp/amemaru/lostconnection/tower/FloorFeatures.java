@@ -1510,7 +1510,7 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                 noaYaw, Json.optionalInt(o, "cloud_y", 28, -64, 256));
     }
 
-    /** 16階の光の橋・風の流れ・白い空・天門を読む（なければ null）。
+    /** 16階の光の橋・風の流れ・白い空・天門を読む（なければ null）。 */
     @Nullable
     private static Sky sky(@Nullable JsonObject o) {
         if (o == null) {
