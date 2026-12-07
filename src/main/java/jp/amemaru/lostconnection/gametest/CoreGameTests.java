@@ -296,13 +296,16 @@ public final class CoreGameTests {
         FakePlayer carrier = fake(helper, "van_carrier");
         setup(plain);
         setup(carrier);
-        plain.setPos(vanguard.getX() + 2.0, vanguard.getY(), vanguard.getZ());
-        carrier.setPos(vanguard.getX() + 6.0, vanguard.getY(), vanguard.getZ());
+        // 12月7日：となりの自動テストの組み木が見通しをさえぎらないよう、どちらも試しの場所の、片づけられた所（3マスのうち）に置く
+        plain.setPos(vanguard.getX() + 1.5, vanguard.getY(), vanguard.getZ());
+        carrier.setPos(vanguard.getX() + 3.0, vanguard.getY(), vanguard.getZ());
         carrier.getInventory().clearContent();
         check(helper, vanguard.carrierAmong(List.of(plain, carrier)) == null, "糸を運ぶ人がいないのに、運ぶ人を見つけました");
         int day = ProgressionData.currentDay(level.getServer());
         carrier.getInventory().add(LightThreadItem.create(ModItems.CIRCUIT_THREAD.get(), FLOOR, "ese", "東南東の循環路", day));
-        check(helper, vanguard.carrierAmong(List.of(plain, carrier)) == carrier, "断絶の尖兵が、近い人より、光の糸を運ぶ人を先にねらいません");
+        check(helper, vanguard.carrierAmong(List.of(plain, carrier)) == carrier, "断絶の尖兵が、近い人より、光の糸を運ぶ人を先にねらいません（運んでいる糸："
+                + jp.amemaru.lostconnection.tower.core.CoreService.carrying(carrier) + "・見通し：" + vanguard.hasLineOfSight(carrier) + "・きょり："
+                + String.format(java.util.Locale.ROOT, "%.1f", vanguard.distanceTo(carrier)) + "）");
         carrier.getInventory().clearContent();
         vanguard.discard();
         SeverVanguard captain = ModEntities.SEVER_VANGUARD.get().create(level);
