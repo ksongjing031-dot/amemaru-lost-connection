@@ -60,6 +60,7 @@ public final class NpcService {
         npc.setYHeadRot(home.yaw());
         npc.setYBodyRot(home.yaw());
         npc.setHome(pos, home.yaw());
+        npc.setHomeVersion(home.version());
         level.addFreshEntity(npc);
         return npc;
     }

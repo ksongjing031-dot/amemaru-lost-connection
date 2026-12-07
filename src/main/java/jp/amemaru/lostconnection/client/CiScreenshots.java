@@ -513,9 +513,8 @@ public final class CiScreenshots {
             {"await_floor", null, "0"},
             {"cmd", null, "80", "tp @p {at:21.5,3,-78.5} -90 6"},
             {"snap", null, "40", "phase5_npc_guild"},
-            // バルドは書見台の東に立つので、書見台の陰にならない南の斜めから（11月22日。広間の柱は (±8, −161)・(±8, −169) の
-            // 3×3 で、台の段は x 10 まで。x 11 の列は空いている）
-            {"cmd", null, "80", "tp @p {at:11.5,4,-161.5} -162 11"},
+            // 12月6日：バルドは、転移の円の台に上がる段の前の東（4.5, −161.5）に、入口の方を向いて立つ。正面から
+            {"cmd", null, "80", "tp @p {at:4.5,4,-158.5} 180 4"},
             {"snap", null, "40", "phase5_npc_bard"},
             // 11月22日：立体のモデルになったNPC（教会のセレナ・武器工房のドラン）
             {"cmd", null, "80", "tp @p {at:-95.0,4,0.5} 90 4"},
@@ -2187,7 +2186,8 @@ public final class CiScreenshots {
             // ★5の虹の演出（魔法陣と光の柱）と、めくったカードを撮る
             // 武器の写真の正面からの視点のままだと、カメラがユノの体の中に入る（何も見えない）ので、一人称に戻してから撮る
             {"view", null, "3", "first"},
-            {"cmd", null, "60", "tp @p {at:-6.5,4,-164.5} 90 6"},
+            // 12月6日：ユノは、台に上がる段の前の西（−4.5, −161.5）に、入口の方を向いて立つ。正面から
+            {"cmd", null, "60", "tp @p {at:-4.5,4,-158.5} 180 4"},
             {"snap", null, "60", "p8g_yuno"},
             {"cmd", null, "5", "amemaru admin gacha tokens @p grassland 20"},
             {"cmd", null, "20", "amemaru admin gacha open @p grassland"},
@@ -2423,7 +2423,7 @@ public final class CiScreenshots {
             {"cmd", null, "3", "item replace entity @a armor.chest with minecraft:air"},
             {"cmd", null, "3", "item replace entity @a armor.legs with minecraft:air"},
             {"cmd", null, "3", "item replace entity @a armor.feet with minecraft:air"},
-            {"cmd", null, "80", "tp @p {at:11.5,4,-161.5} -162 11"},
+            {"cmd", null, "80", "tp @p {at:4.5,4,-158.5} 180 4"},
             {"snap", null, "40", "phase8_f6_town_lost"},
             {"p6g_talk", null, "10", "bard"},
             {"await_dialogue", null, "0"},
