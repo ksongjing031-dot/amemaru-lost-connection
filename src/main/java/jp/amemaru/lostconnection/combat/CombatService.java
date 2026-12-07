@@ -523,6 +523,12 @@ public final class CombatService {
             damage = Math.min(damage, Math.max(0.0, data.getHp() - 1.0));
         }
         damage = Math.max(0.0, damage);
+        // 12月7日（その19の3の4）：零の欠片の「零位」：1回の戦闘につき1回、受ける攻撃を無効にする
+        if (damage > 0.0 && fromEnemy && GearEffects.zeroGuard(player, data, now)) {
+            event.setAmount(0.0F);
+            CombatTextS2C.send(player, 0, CombatTextS2C.Kind.SAVED);
+            return;
+        }
         // 身代わりの鈴：倒れるほどの攻撃を一度だけ防ぎ、HPを戻す（Phase 6 その2）
         if (damage >= data.getHp() && data.getBuffs().guarded(now)) {
             BuffState buffs = data.getBuffs();

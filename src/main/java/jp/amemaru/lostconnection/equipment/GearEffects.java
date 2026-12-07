@@ -565,6 +565,49 @@ public final class GearEffects {
         return Math.min(100.0, best);
     }
 
+    /** 12月7日（その19の3の4）：零の欠片の「零位」を、この戦いで使った時刻。 */
+    private static final java.util.Map<java.util.UUID, Long> ZERO_USED = new java.util.HashMap<>();
+
+    /**
+     * 零位（23章のユニーク「零の欠片「∅」」）：1回の戦闘につき1回、受ける攻撃を無効にする。戦闘は、前に攻撃した・受けたときから
+     * 戦闘の外とみなす秒（設定 {@code out_of_combat_seconds}）がたつと、次の戦闘【補完】。無効にしたら true（光と音を出す）。
+     */
+    public static boolean zeroGuard(ServerPlayer player, PlayerData data, long now) {
+        boolean has = false;
+        for (SpecialEffect effect : active(player, data)) {
+            if (effect.type() == SpecialEffect.Type.ZERO_GUARD) {
+                has = true;
+                break;
+            }
+        }
+        if (!has) {
+            return false;
+        }
+        long outOfCombat = jp.amemaru.lostconnection.core.config.ServerConfig.OUT_OF_COMBAT_SECONDS.get() * 20L;
+        boolean newBattle = now - data.getLastCombatTick() > outOfCombat;
+        Long used = ZERO_USED.get(player.getUUID());
+        if (used != null && !newBattle) {
+            return false;
+        }
+        ZERO_USED.put(player.getUUID(), now);
+        data.markCombat(now);
+        net.minecraft.server.level.ServerLevel level = player.serverLevel();
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 24, 0.6, 0.7,
+                0.6, 0.02);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.WHITE_ASH, player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.8,
+                0.8, 0.8, 0.01);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_BREAK,
+                net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 0.5F);
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.amemaru.zero_guard")
+                .withStyle(net.minecraft.ChatFormatting.WHITE), true);
+        return true;
+    }
+
+    /** 自動テスト：零位の記録を消す。 */
+    public static void clearZeroGuard(java.util.UUID who) {
+        ZERO_USED.remove(who);
+    }
+
     /** 落ちたときのダメージの減る割合（%。{@code fall_guard} の合計。100% まで。16階の祈願の★4「綿雲のお守り」）。 */
     public static double fallGuard(ServerPlayer player) {
         PlayerData data = PlayerDataCapability.get(player).orElse(null);

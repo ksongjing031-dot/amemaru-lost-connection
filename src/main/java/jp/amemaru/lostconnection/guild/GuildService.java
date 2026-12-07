@@ -224,7 +224,7 @@ public final class GuildService {
         return side < 0 ? "quests" : "party";
     }
 
-    /** ギルドの窓口の画面を開く（{@code tab}：quests・party・titles・chronicle・bonds）。 */
+    /** ギルドの窓口の画面を開く（{@code tab}：quests・party・titles・chronicle・bonds・uniques）。 */
     public static void openGuild(ServerPlayer player, String tab) {
         PlayerData data = PlayerDataCapability.get(player).orElse(null);
         if (data == null) {
@@ -237,6 +237,8 @@ public final class GuildService {
         tag.put("board", boardTag(player, data));
         tag.put("party", PartyBoard.tag(player));
         tag.put("chronicle", chronicleTag(player.server));
+        // 12月7日（その19の3の4）：ユニーク装備の図鑑
+        tag.put("uniques", jp.amemaru.lostconnection.equipment.UniqueService.codex(player.server));
         tag.putBoolean("inGuild", inGuild(player));
         syncSelf(player, data);
         ModNetwork.sendTo(player, new GuildS2C("screen", tag));

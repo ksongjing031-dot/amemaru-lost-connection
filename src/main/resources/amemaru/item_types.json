@@ -2779,6 +2779,11 @@
       "id": "heaven_feather",
       "slot": "clasp",
       "model": "geckolib"
+    },
+    {
+      "id": "zero_shard",
+      "slot": "charm",
+      "model": "geckolib"
     }
   ],
   "materials": [

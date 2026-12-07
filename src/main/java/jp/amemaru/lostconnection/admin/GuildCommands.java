@@ -72,7 +72,7 @@ public final class GuildCommands {
         return SharedSuggestionProvider.suggestResource(ids, builder);
     };
     private static final SuggestionProvider<CommandSourceStack> TABS = (context, builder) ->
-            SharedSuggestionProvider.suggest(List.of("quests", "party", "titles", "chronicle", "bonds"), builder);
+            SharedSuggestionProvider.suggest(List.of("quests", "party", "titles", "chronicle", "bonds", "uniques"), builder);
 
     private GuildCommands() {
     }

@@ -37,8 +37,9 @@ import java.util.UUID;
 public class GuildScreen extends Screen {
     private static final int W = 380;
     private static final int H = 222;
-    private static final String[] TABS = {"quests", "party", "titles", "chronicle", "bonds"};
-    private static final int TAB_W = 68;
+    // 12月7日（その19の3の4）：ユニーク装備の図鑑（uniques）
+    private static final String[] TABS = {"quests", "party", "titles", "chronicle", "bonds", "uniques"};
+    private static final int TAB_W = 58;
     private static final int LIST_W = 152;
     private static final int QUEST_ROW = 22;
     private static final int QUEST_ROWS = 7;
@@ -66,6 +67,9 @@ public class GuildScreen extends Screen {
     private int partyScroll;
     // 冒険日誌
     private int chronicleScroll;
+    private int uniqueScroll;
+    private static final int UNIQUE_ROW = 26;
+    private static final int UNIQUE_ROWS = 6;
 
     public GuildScreen(CompoundTag data) {
         super(Component.translatable("screen.amemaru.guild.title"));
@@ -343,6 +347,11 @@ public class GuildScreen extends Screen {
                 chronicleScroll = Mth.clamp(chronicleScroll + step, 0, Math.max(0, size - CHRONICLE_ROWS));
                 return true;
             }
+            case "uniques" -> {
+                int size = data.getList("uniques", Tag.TAG_COMPOUND).size();
+                uniqueScroll = Mth.clamp(uniqueScroll + step, 0, Math.max(0, size - UNIQUE_ROWS));
+                return true;
+            }
             default -> {
                 return super.mouseScrolled(mouseX, mouseY, delta);
             }
@@ -375,6 +384,7 @@ public class GuildScreen extends Screen {
             case "titles" -> renderTitles(graphics);
             case "chronicle" -> renderChronicle(graphics);
             case "bonds" -> renderBonds(graphics);
+            case "uniques" -> renderUniques(graphics);
             default -> {
             }
         }
@@ -646,6 +656,31 @@ public class GuildScreen extends Screen {
         }
         if (list.size() > CHRONICLE_ROWS) {
             String more = (chronicleScroll + 1) + "-" + Math.min(list.size(), chronicleScroll + CHRONICLE_ROWS) + "/" + list.size();
+            graphics.drawString(font, more, left + W - 16 - font.width(more), top + H - 14, UiStyle.TEXT_DIM, false);
+        }
+    }
+
+    /**
+     * 12月7日（その19の3の4）：ユニーク装備の図鑑（0-A 23章「すべてのユニーク装備と今の持ち主を誰でも見られる。未入手は『？？？』」）。
+     * 名前・今の持ち主と入手の日・取引・入手の手がかり。
+     */
+    private void renderUniques(GuiGraphics graphics) {
+        ListTag list = data.getList("uniques", Tag.TAG_COMPOUND);
+        int x = left + 16;
+        int y = top + 42;
+        for (int i = uniqueScroll; i < Math.min(list.size(), uniqueScroll + UNIQUE_ROWS); i++) {
+            CompoundTag entry = list.getCompound(i);
+            boolean known = !entry.getString("holder").isEmpty();
+            graphics.drawString(font, entry.getString("name"), x, y, known ? 0xFF7AD9 : UiStyle.TEXT_DIM, false);
+            String holder = known ? Component.translatable("screen.amemaru.guild.uniques.holder", entry.getString("holder"),
+                    entry.getInt("day")).getString() : Component.translatable("screen.amemaru.guild.uniques.nobody").getString();
+            graphics.drawString(font, holder, left + W - 16 - font.width(holder), y, known ? UiStyle.TEXT : UiStyle.TEXT_DIM, false);
+            String how = entry.getString("how") + "（" + entry.getString("trade") + "）";
+            UiStyle.wrapped(graphics, font, how, x + 6, y + 11, W - 44, UiStyle.TEXT_DIM, 1);
+            y += UNIQUE_ROW;
+        }
+        if (list.size() > UNIQUE_ROWS) {
+            String more = (uniqueScroll + 1) + "-" + Math.min(list.size(), uniqueScroll + UNIQUE_ROWS) + "/" + list.size();
             graphics.drawString(font, more, left + W - 16 - font.width(more), top + H - 14, UiStyle.TEXT_DIM, false);
         }
     }
