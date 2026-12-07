@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "天輝シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "attack": 57,
+    "hp": 97
+  },
+  "durability": 880,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:skyglow_stone",
+      "count": 1
+    },
+    {
+      "item": "amemaru:silver_feather",
+      "count": 1
+    }
+  ],
+  "description": "手首に白い雲のふくらみ、手の甲に金の日の円の籠手。手首の小さな翼が、拳を振るたびに羽ばたく。"
+}

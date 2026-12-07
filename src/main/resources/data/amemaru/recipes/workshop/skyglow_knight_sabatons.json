@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 6,
+  "mastery_exp": 36,
+  "ingredients": [
+    {
+      "item": "amemaru:skyglow_stone",
+      "count": 4
+    },
+    {
+      "item": "amemaru:silver_feather",
+      "count": 1
+    },
+    {
+      "item": "amemaru:cloud_pearl",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:skyglow_knight_sabatons"
+  }
+}

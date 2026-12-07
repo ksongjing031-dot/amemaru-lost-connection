@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 6,
+  "mastery_exp": 36,
+  "ingredients": [
+    {
+      "item": "amemaru:silver_feather",
+      "count": 3
+    },
+    {
+      "item": "amemaru:light_thread",
+      "count": 1
+    },
+    {
+      "item": "amemaru:gale_core",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:skyglow_archer_boots"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 4,
+  "series": "天輝シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 33,
+    "speed": 1
+  },
+  "durability": 560,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:light_thread",
+      "count": 1
+    }
+  ],
+  "description": "やわらかい白い布の靴。"
+}

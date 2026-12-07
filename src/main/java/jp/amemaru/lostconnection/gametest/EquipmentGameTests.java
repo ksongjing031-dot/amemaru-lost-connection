@@ -60,6 +60,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
@@ -137,7 +138,8 @@ public final class EquipmentGameTests {
         // 12月1日：14階の「蒼環シリーズ」（32）で519、14階のボスのレア「同期の弓」で520、14階の祈願の★5「同心の大剣」で521
         // 12月1日：15階の「星見シリーズ」（32）で553、15階のボスのレア「断ち鋏の双剣」「結び直しの外套」で555
         // 12月1日：15階のボスのレアのシリーズ「執行者シリーズ」（職業ごとの武器6と防具一式24）で585、15階の祈願の★5「星結びの弓」で586
-        check(helper, gear.equipment().size() == 586, "装備の定義が586ではありません：" + gear.equipment().size());
+        // 12月6日：16階の「天輝シリーズ」（32）で618、16階のボスのレア「双翼の外套」で619
+        check(helper, gear.equipment().size() == 619, "装備の定義が619ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
@@ -247,8 +249,8 @@ public final class EquipmentGameTests {
         // 12月1日：11階の「灼鋼シリーズ」の32で373。11階のアクセサリー（作る6つ）で379。12階の「鍛鉄シリーズ」の32で411、
         // 12階のアクセサリー（作る6つ）で417。13階の「白磁シリーズ」の32で449。13階のアクセサリー（作る6つ）で455。
         // 14階の「蒼環シリーズ」の32で487。14階のアクセサリー（作る6つ）で493。15階の「星見シリーズ」の32で525。
-        // 15階のアクセサリー（作る6つ）で531
-        check(helper, recipes.size() == 531, "工房のレシピが531ではありません：" + recipes.size());
+        // 15階のアクセサリー（作る6つ）で531。12月6日：16階の「天輝シリーズ」の32で563
+        check(helper, recipes.size() == 563, "工房のレシピが563ではありません：" + recipes.size());
         for (WorkshopRecipe recipe : recipes) {
             check(helper, recipe.workshop().makes(recipe.result()), recipe.getId() + " の品が、その工房で作る品ではありません");
             check(helper, !recipe.ingredients().isEmpty(), recipe.getId() + " に素材がありません");
@@ -721,6 +723,63 @@ public final class EquipmentGameTests {
         check(helper, CutService.retieTicks(player, partner, false) == CutService.RETIE_TICKS, "壊れた結び直しの外套で、早結びが効いています");
         player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
         LevelService.recompute(player, data);
+        helper.succeed();
+    }
+
+    /**
+     * 12月6日：特殊効果「ゆっくり落ちる」（16階のボスのレア「双翼の外套」。Phase 0-A 21章「防具：落下がゆっくりになる」）：
+     * 1.5ブロックより高く落ちはじめると、着地するまで「落下速度低下」がかかりつづける（落下のダメージもなくなる）。段差を降りる
+     * くらいでは働かない。しゃがんでいる間は、ふつうに落ちる。どの職業も着られる胴の防具。レベルが足りない・壊れると効かない。
+     */
+    @GameTest(template = EMPTY)
+    public static void gearSlowFallEffect(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "slowfall");
+        PlayerData data = knight(player, 68);
+        EquipmentDef def = gearDef("twin_wing_mantle");
+        check(helper, def.rare() && def.rarity() == Rarity.EPIC && def.generation() == 4 && def.requiredLevel() == 68
+                && def.jobs().isEmpty() && def.slot() == GearSlot.CHEST, "双翼の外套が、エピック・第4世代・Lv68・どの職業でも着られる胴の防具ではありません");
+        SpecialEffect slow = def.effects().stream().filter(e -> e.type() == SpecialEffect.Type.SLOW_FALL).findFirst().orElse(null);
+        check(helper, slow != null, "双翼の外套に「ゆっくり落ちる」がありません");
+        check(helper, slow.describe().getString().contains("ゆっくり落ちる"), "説明文がありません：" + slow.describe().getString());
+        player.removeEffect(MobEffects.SLOW_FALLING);
+        player.setOnGround(false);
+        player.fallDistance = 3.0F;
+        check(helper, !GearEffects.tickSlowFall(player, data) && !player.hasEffect(MobEffects.SLOW_FALLING), "何も着ていないのに、ゆっくり落ちています");
+        ItemStack mantle = rolled("twin_wing_mantle", Rarity.EPIC, 1.0, 0);
+        player.setItemSlot(EquipmentSlot.CHEST, mantle);
+        LevelService.recompute(player, data);
+        try {
+            check(helper, GearEffects.slowFall(player, data), "双翼の外套を着ても「ゆっくり落ちる」になりません");
+            player.fallDistance = 1.0F;
+            check(helper, !GearEffects.tickSlowFall(player, data), "段差を降りるくらい（1ブロック）で、ゆっくり落ちています");
+            player.fallDistance = 3.0F;
+            check(helper, GearEffects.tickSlowFall(player, data) && player.hasEffect(MobEffects.SLOW_FALLING), "落ちているのに、ゆっくり落ちません");
+            // ゆっくり落ちている間は、落ちた高さが数えられない（0に戻る）ので、もうかかっていれば着地するまでかけ直す
+            player.fallDistance = 0.0F;
+            check(helper, GearEffects.tickSlowFall(player, data), "ゆっくり落ちている途中で、かけ直されません");
+            player.setOnGround(true);
+            check(helper, !GearEffects.tickSlowFall(player, data), "着地したのに、かけ直しています");
+            player.setOnGround(false);
+            player.removeEffect(MobEffects.SLOW_FALLING);
+            player.fallDistance = 3.0F;
+            player.setShiftKeyDown(true);
+            check(helper, !GearEffects.tickSlowFall(player, data) && !player.hasEffect(MobEffects.SLOW_FALLING), "しゃがんでいるのに、ゆっくり落ちています");
+            player.setShiftKeyDown(false);
+            JobService.setJobForced(player, data, job("wizard"));
+            check(helper, GearEffects.tickSlowFall(player, data), "ウィザードが着ると、ゆっくり落ちません");
+            player.removeEffect(MobEffects.SLOW_FALLING);
+            LevelService.setLevel(player, data, 67);
+            check(helper, !GearEffects.tickSlowFall(player, data), "レベルが足りないのに、ゆっくり落ちています");
+            LevelService.setLevel(player, data, 68);
+            GearData.setDurability(mantle, def, 0);
+            check(helper, !GearEffects.tickSlowFall(player, data), "壊れた双翼の外套で、ゆっくり落ちています");
+        } finally {
+            player.setShiftKeyDown(false);
+            player.removeEffect(MobEffects.SLOW_FALLING);
+            player.fallDistance = 0.0F;
+            player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+            LevelService.recompute(player, data);
+        }
         helper.succeed();
     }
 

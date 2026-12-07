@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 4,
+  "series": "天輝シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 26,
+    "speed": 2
+  },
+  "durability": 500,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:silver_feather",
+      "count": 1
+    }
+  ],
+  "description": "白い羽根の飾りの、空色の長靴。"
+}

@@ -1,0 +1,31 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 7,
+  "mastery_exp": 46,
+  "ingredients": [
+    {
+      "item": "amemaru:silver_feather",
+      "count": 5
+    },
+    {
+      "item": "amemaru:light_thread",
+      "count": 1
+    },
+    {
+      "item": "amemaru:gale_core",
+      "count": 1
+    },
+    {
+      "item": "amemaru:twin_wing_plume",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:skyglow_archer_jerkin"
+  }
+}

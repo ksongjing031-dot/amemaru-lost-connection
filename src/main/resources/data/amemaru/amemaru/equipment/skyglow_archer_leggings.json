@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 4,
+  "series": "天輝シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 13,
+    "hp": 57,
+    "speed": 1
+  },
+  "durability": 500,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:silver_feather",
+      "count": 1
+    }
+  ],
+  "description": "膝に白金の当ての、空色の脚絆。"
+}
