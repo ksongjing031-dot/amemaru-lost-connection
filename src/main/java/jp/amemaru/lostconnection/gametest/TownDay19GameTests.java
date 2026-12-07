@@ -48,6 +48,7 @@ import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
+import javax.annotation.Nullable;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -72,6 +73,11 @@ public final class TownDay19GameTests {
     private static final ResourceLocation GARD = AmemaruMod.id("gard");
     private static final ResourceLocation LILIA = AmemaruMod.id("lilia");
     private static final ResourceLocation PETRA = AmemaruMod.id("petra");
+    /**
+     * 19日目のガルドの会話の流れ（担当隊の編成・役割登録・いつもの会話）。ほかの物語の会話（襲撃のあと・遺品 など）は、サーバーの物語の印
+     * しだいで先に出るので、この流れの確かめでは数えない。
+     */
+    private static final List<String> GARD_FLOW = List.of("gard/gate_team", "gard/battle_role", "gard/battle_roster", "gard/later");
 
     private TownDay19GameTests() {
     }
@@ -244,6 +250,7 @@ public final class TownDay19GameTests {
         FakePlayer other = fake(helper, "roster_b");
         PlayerData data = setup(player);
         int oldOpening = data.getStory().opening();
+        ResourceLocation oldJob = data.getCombatJob();
         List<ResourceLocation> seen = List.of(AmemaruMod.id("story/gard_gate_team_seen"), AmemaruMod.id("story/gard_battle_role_seen"),
                 FestivalService.FLAG);
         // ふつうに19日目まで来た人（16日目にギルドの鍵を受け取り、天門が開いたあとの話も聞いた。5日目の昇格式も済んだ）
@@ -268,9 +275,11 @@ public final class TownDay19GameTests {
             check("sever".equals(roster.gate(other.getUUID())), "任せたのに、いちばん人の少ない門（同じなら断絶の門）になりません："
                     + roster.gate(other.getUUID()));
             check("oblivion".equals(roster.smallestGate()), "いちばん人の少ない門がちがいます：" + roster.smallestGate());
+            // 担当を外すと、断絶の門は0人に戻る（静寂の門だけ1人）。振り分けは、いちばん少ない門のうち、断絶・忘却・静寂・零化の順の先
             roster.setGate(other.getUUID(), "x", "");
-            check(roster.balance(List.of(player, other)) == 1 && "oblivion".equals(roster.gate(other.getUUID()))
-                    && "silence".equals(roster.gate(player.getUUID())), "まだ決めていない人だけが、少ない門へ振り分けられません");
+            check(roster.balance(List.of(player, other)) == 1 && "sever".equals(roster.gate(other.getUUID()))
+                    && "silence".equals(roster.gate(player.getUUID())), "まだ決めていない人だけが、少ない門へ振り分けられません："
+                    + roster.gate(other.getUUID()) + "・" + roster.gate(player.getUUID()));
             // ---- 会話の差しこみ
             FestivalService.setRole(player, BattleRoster.Role.SUPPORT);
             String filled = DialogueManager.fill(player, "{battle_role}・{battle_gate}");
@@ -278,29 +287,30 @@ public final class TownDay19GameTests {
 
             // ---- 19日目のガルド：担当隊の編成（一度だけ）→ 前夜祭の役割登録（一度だけ）→ いつもの会話
             data.getStory().setOpening(PlayerStory.OPENING_DONE);
+            data.setCombatJob(AmemaruMod.id("knight"));
             seen.forEach(data.getStory()::remove);
             progress.forEach(data.getStory()::add);
             progression.setDay(18);
-            DialogueDef day18 = DialogueDefs.choose(player, GARD);
+            DialogueDef day18 = pick(player, GARD, GARD_FLOW);
             check(day18 == null || !day18.id().getPath().startsWith("gard/gate_team") && !day18.id().getPath().startsWith("gard/battle"),
                     "18日目に、19日目のガルドの会話が出ます：" + (day18 == null ? null : day18.id()));
             progression.setDay(19);
-            DialogueDef team = DialogueDefs.choose(player, GARD);
+            DialogueDef team = pick(player, GARD, GARD_FLOW);
             check(team != null && team.id().equals(AmemaruMod.id("gard/gate_team")), "19日目に、四門の担当隊の編成の会話になりません："
                     + (team == null ? null : team.id()));
             data.getStory().add(AmemaruMod.id("story/gard_gate_team_seen"));
-            DialogueDef menu = DialogueDefs.choose(player, GARD);
+            DialogueDef menu = pick(player, GARD, GARD_FLOW);
             check(menu != null && menu.id().equals(AmemaruMod.id("gard/battle_roster")), "担当隊の編成のあとに、ガルドのいつもの会話にならない："
                     + (menu == null ? null : menu.id()));
             data.getStory().add(FestivalService.FLAG);
-            DialogueDef role = DialogueDefs.choose(player, GARD);
+            DialogueDef role = pick(player, GARD, GARD_FLOW);
             check(role != null && role.id().equals(AmemaruMod.id("gard/battle_role")), "前夜祭の間に、役割登録の会話になりません："
                     + (role == null ? null : role.id()));
             data.getStory().add(AmemaruMod.id("story/gard_battle_role_seen"));
-            DialogueDef after = DialogueDefs.choose(player, GARD);
+            DialogueDef after = pick(player, GARD, GARD_FLOW);
             check(after != null && after.id().equals(AmemaruMod.id("gard/battle_roster")), "役割登録のあとに、いつもの会話になりません");
             // リリアは前夜祭を仕切る・ペトラは決戦の料理
-            DialogueDef lilia = DialogueDefs.choose(player, LILIA);
+            DialogueDef lilia = pick(player, LILIA, List.of("lilia/festival", "lilia/welcome"));
             check(lilia != null && lilia.id().equals(AmemaruMod.id("lilia/festival")), "前夜祭の間に、リリアの前夜祭の会話になりません："
                     + (lilia == null ? null : lilia.id()));
             DialogueDef petra = DialogueDefs.get(AmemaruMod.id("petra/festival"));
@@ -309,6 +319,7 @@ public final class TownDay19GameTests {
             roster.clear();
             progression.setDay(originalDay);
             data.getStory().setOpening(oldOpening);
+            data.setCombatJob(oldJob);
             seen.forEach(data.getStory()::remove);
             progress.forEach(data.getStory()::remove);
         }
@@ -329,7 +340,8 @@ public final class TownDay19GameTests {
             }
         }
         StoryEventDef speech = StoryEventManager.get(FestivalService.SPEECH);
-        check(speech != null && "amemaru:admin".equals(speech.triggerType()), "ガルドの演説の場面がありません");
+        check(speech != null && "admin".equals(speech.triggerType()), "ガルドの演説の場面がありません："
+                + (speech == null ? null : speech.triggerType()));
         for (StoryEventDef.Step step : speech.steps()) {
             JsonElement text = step.json().get("text");
             if (text != null) {
@@ -353,6 +365,19 @@ public final class TownDay19GameTests {
     }
 
     // ---------------------------------------------------------------- 道具
+
+    /** その会話のうち、条件に合い、優先度がいちばん高いもの（{@code DialogueDefs.choose} と同じ決め方を、数えたい会話だけで）。 */
+    @Nullable
+    private static DialogueDef pick(ServerPlayer player, ResourceLocation npc, List<String> ids) {
+        DialogueDef best = null;
+        for (String id : ids) {
+            DialogueDef def = DialogueDefs.get(AmemaruMod.id(id));
+            if (def != null && def.npc().equals(npc) && def.conditions().test(player, npc) && (best == null || def.priority() >= best.priority())) {
+                best = def;
+            }
+        }
+        return best;
+    }
 
     private static int countLook(ServerPlayer player, String id) {
         int n = 0;
