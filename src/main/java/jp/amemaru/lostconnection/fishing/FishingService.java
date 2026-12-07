@@ -385,6 +385,8 @@ public final class FishingService {
         if (minigame && nearOthers(player)) {
             ConnectionService.award(player, ConnectionActions.FISH_NEAR_OTHERS);
         }
+        // 12月7日（その19の3の6）：ポッカの五十年竿の共鳴（そばで釣っている人と、一緒に使った）
+        jp.amemaru.lostconnection.equipment.UniqueGifts.onFished(player);
         FishingTournament.onCatch(player, def, size, spot);
         TitleService.check(player);
         LAST_ACTIVE.put(player.getUUID(), (long) server.getTickCount());

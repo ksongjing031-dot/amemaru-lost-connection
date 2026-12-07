@@ -80,6 +80,7 @@ public final class EmoteService {
         int ticks = (int) Math.round(cheer.threshold() * 20.0);
         double haste = cheer.percent();
         int reached = 0;
+        java.util.List<ServerPlayer> cheered = new java.util.ArrayList<>();
         for (ServerPlayer other : among != null ? among : level.players()) {
             if (other == player || other.isSpectator() || !other.isAlive() || other.distanceTo(player) > RANGE) {
                 continue;
@@ -97,8 +98,11 @@ public final class EmoteService {
             }
             other.displayClientMessage(Component.translatable("message.amemaru.emote.cheered", player.getDisplayName(),
                     Math.round(haste), Math.round(cheer.threshold())).withStyle(ChatFormatting.LIGHT_PURPLE), true);
+            cheered.add(other);
             reached++;
         }
+        // 12月7日（その19の3の6）：声援の届いた人と、一緒に使った（共鳴）
+        jp.amemaru.lostconnection.equipment.UniqueResonance.noteWith(player, "rainbow_banner", cheered);
         AmemaruMod.LOGGER.info("[amemaru] {} cheered with the rainbow banner ({} reached)", player.getGameProfile().getName(), reached);
         return reached;
     }

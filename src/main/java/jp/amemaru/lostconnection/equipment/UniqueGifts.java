@@ -92,8 +92,9 @@ public final class UniqueGifts {
     /** 呼び寄せ：届く距離と、珍しい魚の出やすさ【補完：1.5倍】。 */
     public static final double LURE_RANGE = 16.0;
     public static final double LURE = 1.5;
-    /** おかえりのしおり：品に残す、使った進行日。 */
+    /** おかえりのしおり：品に残す、使った進行日と、その日に使った回数（共鳴Ⅲで1日2回）。 */
     public static final String USED_DAY = "AmemaruHomeDay";
+    public static final String USED_COUNT = "AmemaruHomeUses";
     /** 結び直し（断ち切れぬ糸巻き）：見つめる向きの許し（度）。 */
     public static final double RETIE_AIM_DEGREES = 14.0;
     private static final DustParticleOptions GOLD_THREAD = new DustParticleOptions(new Vector3f(1.0F, 0.82F, 0.32F), 0.9F);
@@ -309,24 +310,55 @@ public final class UniqueGifts {
 
     // ================================================================ 効き目（品そのもの）
 
-    /** 真眼：持ち物（手・持ち物）に真眼の拡大鏡があれば、固定の留め糸を1つ減らす。 */
+    /** 真眼：持ち物（手・持ち物）に真眼の拡大鏡があれば、固定の留め糸を1つ減らす（共鳴Ⅲなら2つ）。 */
     public static int lockSave(@Nullable ServerPlayer player) {
-        if (player == null) {
+        ItemStack loupe = loupeOf(player);
+        if (loupe.isEmpty()) {
             return 0;
+        }
+        return UniqueResonance.stage(loupe) >= 3 ? 2 : 1;
+    }
+
+    /** 持ち物の真眼の拡大鏡（なければ空）。 */
+    public static ItemStack loupeOf(@Nullable ServerPlayer player) {
+        if (player == null) {
+            return ItemStack.EMPTY;
         }
         Item loupe = ForgeRegistries.ITEMS.getValue(LOUPE);
         if (loupe == null || loupe == Items.AIR) {
-            return 0;
+            return ItemStack.EMPTY;
         }
         if (player.getOffhandItem().is(loupe)) {
-            return 1;
+            return player.getOffhandItem();
         }
         for (ItemStack stack : player.getInventory().items) {
             if (stack.is(loupe)) {
-                return 1;
+                return stack;
             }
         }
-        return 0;
+        return ItemStack.EMPTY;
+    }
+
+    /** 依頼の振り直しをした装飾師が拡大鏡を持っていれば、依頼の持ち主と一緒に使った（共鳴）。 */
+    public static void onCommissionAttempt(ServerPlayer crafter, @Nullable UUID owner) {
+        if (owner != null && !loupeOf(crafter).isEmpty()) {
+            UniqueResonance.note(crafter, "true_eye_loupe", List.of(owner));
+        }
+    }
+
+    /** 釣り上げた：五十年竿を手に持っていれば、そばで釣っている人と一緒に使った（共鳴）。 */
+    public static void onFished(ServerPlayer player) {
+        Item rod = ForgeRegistries.ITEMS.getValue(ROD);
+        if (rod == null || !(player.getMainHandItem().is(rod) || player.getOffhandItem().is(rod))) {
+            return;
+        }
+        List<UUID> near = new ArrayList<>();
+        for (Player p : player.level().players()) {
+            if (p != player && p.distanceTo(player) <= LURE_RANGE && p.fishing != null) {
+                near.add(p.getUUID());
+            }
+        }
+        UniqueResonance.note(player, "pokka_rod", near);
     }
 
     /** 呼び寄せ：16ブロック以内で、五十年竿を手に持って釣っている人がいれば（自分も）、珍しい魚の出やすさ（ふつうは1）。 */
@@ -341,12 +373,15 @@ public final class UniqueGifts {
             return 1.0;
         }
         List<? extends Player> pool = among != null ? among : player.level().players();
+        double best = 1.0;
         for (Player p : pool) {
             if (p.distanceTo(player) <= LURE_RANGE && p.fishing != null && (p.getMainHandItem().is(rod) || p.getOffhandItem().is(rod))) {
-                return LURE;
+                // 12月7日（その19の3の6）：竿の共鳴の段階で、さらに出やすい
+                ItemStack held = p.getMainHandItem().is(rod) ? p.getMainHandItem() : p.getOffhandItem();
+                best = Math.max(best, 1.0 + (LURE - 1.0) * UniqueResonance.power(held));
             }
         }
-        return 1.0;
+        return best;
     }
 
     // ================================================================ 帰る場所（おかえりのしおり）
@@ -368,7 +403,9 @@ public final class UniqueGifts {
      */
     public static int homeReturn(ServerPlayer player, ItemStack stack) {
         int day = ProgressionData.currentDay(player.server);
-        if (stack.hasTag() && stack.getTag().contains(USED_DAY) && stack.getTag().getInt(USED_DAY) == day) {
+        int perDay = UniqueResonance.stage(stack) >= 3 ? 2 : 1;
+        if (stack.hasTag() && stack.getTag().contains(USED_DAY) && stack.getTag().getInt(USED_DAY) == day
+                && Math.max(1, stack.getTag().getInt(USED_COUNT)) >= perDay) {
             player.displayClientMessage(Component.translatable("message.amemaru.okaeri_bookmark.used").withStyle(ChatFormatting.GRAY), true);
             return 0;
         }
@@ -410,7 +447,12 @@ public final class UniqueGifts {
             moved++;
         }
         overworld.playSound(null, center.x, center.y + 1.0, center.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2F, 1.2F);
+        // 1日の回数（共鳴Ⅲで2回）：その日に使った回数を数える
+        int uses = stack.hasTag() && stack.getTag().getInt(USED_DAY) == day ? stack.getTag().getInt(USED_COUNT) + 1 : 1;
         stack.getOrCreateTag().putInt(USED_DAY, day);
+        stack.getOrCreateTag().putInt(USED_COUNT, uses);
+        // 12月7日（その19の3の6）：一緒に帰った人と、一緒に使った（共鳴）
+        UniqueResonance.noteWith(player, "okaeri_bookmark", group);
         AmemaruMod.LOGGER.info("[amemaru] {} used the Okaeri bookmark ({} returned)", player.getGameProfile().getName(), moved);
         return moved;
     }
@@ -468,6 +510,8 @@ public final class UniqueGifts {
             }
             RETIE_READY.put(other.getUUID(), now + Math.round(spool.percent() * 20.0));
             drawThread(level, other, downed);
+            // 12月7日（その19の3の6）：結び直した仲間と、一緒に使った（共鳴）
+            UniqueResonance.note(other, "unbroken_spool", List.of(downed.getUUID()));
             other.sendSystemMessage(Component.translatable("message.amemaru.unbroken_spool.retie", downed.getDisplayName())
                     .withStyle(ChatFormatting.GOLD));
             downed.sendSystemMessage(Component.translatable("message.amemaru.unbroken_spool.retied_by", other.getDisplayName())

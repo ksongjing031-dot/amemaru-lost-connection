@@ -439,6 +439,8 @@ public final class CommissionBoard {
                 finish(server, c, Commission.EndReason.LIMIT);
                 break;
             }
+            // 12月7日（その19の3の6）：真眼の拡大鏡の共鳴（依頼の持ち主と、一緒に使った）
+            jp.amemaru.lostconnection.equipment.UniqueGifts.onCommissionAttempt(crafter, c.owner);
             AccessoryRefine.Cost cost = c.kind == Commission.Kind.ENHANCE
                     ? AccessoryRefine.enhanceCost(c.item, rules, RefineService.configMultiplier(), discount)
                     : AccessoryRefine.rerollCost(c.item, rules, c.kind == Commission.Kind.TYPES, today, RefineService.configMultiplier(), discount,

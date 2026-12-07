@@ -64,6 +64,8 @@ public final class AdminCommands {
                 // だれでも使える：決闘・依頼台（Phase 6 その4）
                 .then(jp.amemaru.lostconnection.social.SocialCommands.duelCommand())
                 .then(jp.amemaru.lostconnection.social.SocialCommands.commissionCommand())
+                // 12月7日（その19の3の6）：ユニーク装備の鍛え直しの頼みを受ける・断る
+                .then(jp.amemaru.lostconnection.social.SocialCommands.reforgeCommand())
                 .then(Commands.literal("admin")
                         .requires(source -> source.hasPermission(2))
                         .then(levelCommand())
