@@ -600,7 +600,11 @@ public final class RouteService {
         return DEFENSES.get(key(def, id));
     }
 
-    /** 祭壇を右クリックしたとき：防衛のできごとを始める。 */
+    /**
+     * 祭壇を右クリックしたとき：防衛のできごとを始める。12月7日：祭壇のそばの、ほかの仕掛け（ブロックエンティティのあるブロック：
+     * 18階の誓いの碑の、欠片をはめる所など）の右クリックは横取りしない（18階は碑そのものが祭壇なので、下の2つのはめる所を
+     * 右クリックすると、欠片がはまらずに防衛のできごとが始まっていた）。祭壇のブロックそのものは、いつも祭壇として数える。
+     */
     @SubscribeEvent
     public static void onRightClickAltar(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND
@@ -611,8 +615,10 @@ public final class RouteService {
         if (def == null) {
             return;
         }
+        BlockPos at = event.getPos();
         for (FloorRoute.Defense defense : def.features().route().defenses()) {
-            if (event.getPos().distSqr(def.world(defense.altar())) <= 2.5 * 2.5) {
+            BlockPos altar = def.world(defense.altar());
+            if (at.distSqr(altar) <= 2.5 * 2.5 && (at.equals(altar) || level.getBlockEntity(at) == null)) {
                 startDefense(level, def, defense, player);
                 event.setCanceled(true);
                 event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);

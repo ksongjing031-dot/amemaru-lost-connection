@@ -323,6 +323,9 @@ public final class FloorRealPlayGameTests {
             default -> {
             }
         }
+        // 12月7日：階の仕掛けの確かめで失敗したら、そこで止める。続けて同じ tick に最後の確かめが走ると、はじめの失敗のわけが
+        // 「封印の条件がそろいません」で上書きされて見えなくなる（18階：はめる所が防衛の祭壇に横取りされていたのが隠れた）
+        seq.thenIdle(1);
         seq.thenExecute(() -> {
             // 名のある魔物は倒したことにする（倒す道はほかのテストで見る）
             for (FloorDef.Guardian guardian : TowerService.namedGuardians(def)) {
@@ -1897,6 +1900,14 @@ public final class FloorRealPlayGameTests {
         seq.thenExecute(() -> {
             check(helper, sanctum != null && sanctum.phrases().size() == 4 && sanctum.door() != null, n + "階の誓いの碑がありません");
             check(helper, !jp.amemaru.lostconnection.tower.sanctum.SanctumService.oathComplete(server, def), n + "階：何もしていないのに、誓いの文が完成しています");
+            // 12月7日：自動テストの人は、まわりの区画を読み込まない（扉と皿は、読み込まれている区画だけ開け閉めする。遊ぶ人のそばは
+            // 読み込まれている）。至聖所の扉・天秤の皿と扉の区画を、この確かめの間だけ読み込んでおく（17階のつぼみの門と同じ）
+            loadBox(tower, def.world(sanctum.door().min()), def.world(sanctum.door().max()));
+            for (FloorFeatures.Balance b : sanctum.balances()) {
+                loadBox(tower, def.world(b.floor()), def.world(b.floor()));
+                loadBox(tower, def.world(b.ceiling()), def.world(b.ceiling()));
+                loadBox(tower, def.world(b.door().min()), def.world(b.door().max()));
+            }
             for (FloorFeatures.OathPhrase phrase : sanctum.phrases()) {
                 BlockPos shrine = def.world(phrase.shrine());
                 BlockPos slot = def.world(phrase.slot());
@@ -1909,6 +1920,12 @@ public final class FloorRealPlayGameTests {
                 check(helper, jp.amemaru.lostconnection.tower.sanctum.SanctumService.Data.get(server).isInserted(n, phrase.id()), "欠片 " + phrase.id() + "：碑にはまりません");
                 check(helper, tower.getBlockState(slot).getValue(jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.FILLED), "欠片 " + phrase.id() + "：はめる所がうまりません");
                 check(helper, !tower.getBlockState(shrine).getValue(jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.LIT), "欠片 " + phrase.id() + "：はまったのに、祠が光ったままです");
+            }
+            // 12月7日：碑の下の2つのはめる所は、防衛の祭壇（碑そのもの）のすぐそば。右クリックが祭壇に横取りされない
+            for (jp.amemaru.lostconnection.tower.FloorRoute.Defense defense : def.features().route().defenses()) {
+                jp.amemaru.lostconnection.tower.RouteService.DefenseState state = jp.amemaru.lostconnection.tower.RouteService.defenseState(def, defense.id());
+                check(helper, state == null || !state.running(), defense.name() + "：碑のはめる所を右クリックしたら、防衛のできごとが始まりました");
+                jp.amemaru.lostconnection.tower.RouteService.clearDefense(tower, def, defense.id());
             }
             check(helper, jp.amemaru.lostconnection.tower.sanctum.SanctumService.oathComplete(server, def), n + "階：4つの欠片をはめても、誓いの文が完成しません");
             check(helper, tower.getBlockState(def.world(sanctum.door().min())).isAir(), n + "階：誓いの文が完成しても、至聖所の扉が開きません");
@@ -2652,6 +2669,15 @@ public final class FloorRealPlayGameTests {
     }
 
     /** 床の上へ、上から降りて乗る（遊ぶ人と同じく体を動かす：Entity#move → 重なったブロックの entityInside）。 */
+    /** 箱（{@code a}〜{@code b}）にかかる区画を、その場で読み込む（自動テストの人は区画を読み込まないので）。 */
+    private static void loadBox(ServerLevel level, BlockPos a, BlockPos b) {
+        for (int cx = Math.min(a.getX(), b.getX()) >> 4; cx <= Math.max(a.getX(), b.getX()) >> 4; cx++) {
+            for (int cz = Math.min(a.getZ(), b.getZ()) >> 4; cz <= Math.max(a.getZ(), b.getZ()) >> 4; cz++) {
+                level.getChunk(cx, cz);
+            }
+        }
+    }
+
     private static void stepOnto(FakePlayer player, BlockPos plate) {
         player.setPos(plate.getX() + 0.5, plate.getY() + 0.7, plate.getZ() + 0.5);
         player.setOnGround(false);
