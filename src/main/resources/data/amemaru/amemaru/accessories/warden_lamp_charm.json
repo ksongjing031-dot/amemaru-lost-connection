@@ -1,0 +1,13 @@
+{
+  "_comment": "守り灯のお守り（19階の祈願の★4。ガチャ限のアクセサリー。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "charm",
+  "generation": 4,
+  "floor": 19,
+  "rarity": "legendary",
+  "effects": [
+    {
+      "type": "sever_ward",
+      "percent": 50
+    }
+  ]
+}

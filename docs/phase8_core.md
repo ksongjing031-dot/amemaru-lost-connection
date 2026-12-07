@@ -6,7 +6,9 @@ Phase 0-A 9章の19階・16章の19日目（四門の同時攻略 → 中枢の�
 [`docs/boss_standard.md`](boss_standard.md)、道中は [`docs/route_standard.md`](route_standard.md) の基準で作りました。
 
 19階の装備（光脈シリーズ）とボスのレア（四門の印。0-A 21章「四門の番人 → 四門の印（お守り：全ステータスが少し上がる）」。どの門の番人も3%）は、
-次の組で作りました（[`docs/gear/lightvein.md`](gear/lightvein.md)・[`docs/gear/rare_f19.md`](gear/rare_f19.md)）。19階の祈願・19日目の街のできごと
+次の組で作りました（[`docs/gear/lightvein.md`](gear/lightvein.md)・[`docs/gear/rare_f19.md`](gear/rare_f19.md)）。19階の祈願（「守護領域の祈願」。
+★5「八路の大魔導書」と★4「結節の指輪」「守り灯のお守り」）も、そのあとの組で作りました（[`docs/gear/gacha_f19.md`](gear/gacha_f19.md)）。
+守り灯のお守り（断線の時間 −50%）は、断絶の尖兵の断ちの刃・尖兵長の号令・断絶の門番の全断絶の「断線」を短くします。19日目の街のできごと
 （前夜祭「結びの夜」）は、このあとの組で作ります（階ごとの順：階 → 装備 → 祈願 → その日の街）。
 
 ## 0-A の19階（確定）

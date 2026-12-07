@@ -80,6 +80,12 @@ public final class UniqueSkillFx {
     private static final int OATH_GOLD = 0xE6BE58;
     /** 誓痕の構えの輪が、金の拳圧を外へ打つ間（tick。陣が敵を打つ1秒ごと）。 */
     private static final int OATH_SCAR_BEAT = 20;
+    /** 循環路の光の糸の水色（12月7日：八路の大魔導書。灯る八つの路と、守り霊の光。武器の色〈青紫〉と合わせる）。 */
+    private static final int PATH_AQUA = 0x8CF2FF;
+    /** 八路の灯しの、路がひとつずつ灯る間（tick。固有スキルの当たりの間と同じ）。 */
+    private static final int EIGHT_PATH_STEP = 2;
+    /** 灯った路の盤が、光を外へ走らせる間（tick。陣が敵を打ち、仲間の悪い状態をほどく2秒ごと）。 */
+    private static final int EIGHT_PATH_BEAT = 40;
 
     private UniqueSkillFx() {
     }
@@ -534,6 +540,64 @@ public final class UniqueSkillFx {
                         int tint = arm == 0 ? ROSE_RED : (arm == 1 ? color : PETAL_CREAM);
                         Fx.add(level, jp.amemaru.lostconnection.particle.FxParticleOptions.of(ModParticles.PETAL.get(), tint, 0.2F, 26), at,
                                 new Vec3(-Math.sin(a) * 0.09, -0.01, Math.cos(a) * 0.09));
+                    }
+                }));
+            }
+            case "unique_eight_paths" -> {
+                // 八路の大魔導書（12月7日）：魔導書をひらくと、胸の前で武器の色（青紫）の光がはじけ、足もとに八つの路の盤（八路の
+                // 魔法陣と、水色の外の環）が広がる。外の環の泉から中の結節へ、八つの路が光の糸の水色で、ひとつずつ灯る（固有スキルの
+                // 当たりの間ごと。灯るたびに、外のはしの泉が光り、火花が散る）。八つそろうと、まん中の結節が強く光り、輪が外へ広がる。
+                // そのあと（陣の間）、灯った路と盤が持ち主についてまわり、2秒ごとに光が結節から外へ走る（陣が敵を打ち、仲間の悪い状態を
+                // ほどく）。持ち主のまわりを、循環路の守り霊の淡い光が、尾を引いてめぐる。盤と路は、持ち主の向きによらず同じ向き
+                int life = ticks > 0 ? ticks : 160;
+                float outer = Math.max(2.5F, radius * 6.0F / 8.0F);
+                float inner = outer * 0.28F;
+                FxWorld.add(new FxWorld.Flare(Anchor.center(id, new Vec3(0.0, 0.4, 0.0)), 2.4F, color, 10, FxTextures.STAR, 0.5F, 2));
+                FxWorld.add(new FxWorld.Sigil(Anchor.entity(id, new Vec3(0.0, 0.04, 0.0)), outer * 1.12F, FxTextures.SIGIL_PATHS, color,
+                        life + 20, 0.0F, 8, 0.55F).noInner());
+                FxWorld.add(new FxWorld.Sigil(Anchor.entity(id, new Vec3(0.0, 0.03, 0.0)), outer * 1.18F, FxTextures.RING, PATH_AQUA,
+                        life + 20, -0.015F, 8, 0.35F).noInner());
+                for (int k = 0; k < 8; k++) {
+                    int path = k;
+                    FxWorld.later(1 + path * EIGHT_PATH_STEP, () -> {
+                        double a = Math.toRadians(-67.5 + path * 45.0);
+                        Vec3 out = new Vec3(Math.cos(a) * outer, 0.12, Math.sin(a) * outer);
+                        Vec3 in = new Vec3(Math.cos(a) * inner, 0.12, Math.sin(a) * inner);
+                        int keep = Math.max(10, life - path * EIGHT_PATH_STEP);
+                        FxWorld.add(new FxWorld.Beam(Anchor.entity(id, out), Anchor.entity(id, in), 0.14F, FxTextures.BEAM, PATH_AQUA, keep,
+                                1.0F, -0.8F));
+                        FxWorld.add(new FxWorld.Flare(Anchor.entity(id, out.add(0.0, 0.1, 0.0)), 0.9F, PATH_AQUA, keep, FxTextures.GLOW,
+                                0.0F, 3));
+                        Entity self = level.getEntity(id);
+                        if (self != null) {
+                            Fx.burst(level, ModParticles.SPARK.get(), self.position().add(out).add(0.0, 0.2, 0.0), 6, PATH_AQUA, 0.12F, 10,
+                                    0.1);
+                        }
+                    });
+                }
+                int lit = 1 + 8 * EIGHT_PATH_STEP;
+                FxWorld.later(lit, () -> {
+                    FxWorld.add(new FxWorld.Flare(Anchor.entity(id, new Vec3(0.0, 0.3, 0.0)), 1.8F, color, 16, FxTextures.STAR, 0.4F, 3));
+                    Entity self = level.getEntity(id);
+                    if (self != null) {
+                        FxWorld.add(new FxWorld.Shockwave(self.position(), inner, outer * 1.2F, 14, PATH_AQUA, 0.9F, 0.8F));
+                    }
+                });
+                SkillFx.hitSparks(level, targets, PATH_AQUA, 8);
+                int[] beat = {0};
+                FxWorld.add(new FxWorld.Emitter(Anchor.entity(id, Vec3.ZERO), life, p -> {
+                    int t = beat[0]++;
+                    double s = t * 0.16;
+                    Vec3 wisp = p.add(Math.cos(s) * outer * 0.55, 1.6 + Math.sin(t * 0.11) * 0.25, Math.sin(s) * outer * 0.55);
+                    Fx.add(level, Fx.glow(WHITE, 0.22F, 8), wisp, Vec3.ZERO);
+                    Fx.add(level, Fx.glow(PATH_AQUA, 0.14F, 14), wisp, new Vec3(0.0, -0.01, 0.0));
+                    if (t > lit && t % EIGHT_PATH_BEAT == 0) {
+                        FxWorld.add(new FxWorld.Shockwave(p, inner, outer, 12, PATH_AQUA, 0.6F, 0.6F));
+                        for (int k = 0; k < 8; k++) {
+                            double a = Math.toRadians(-67.5 + k * 45.0);
+                            Fx.add(level, Fx.glow(PATH_AQUA, 0.18F, 10), p.add(Math.cos(a) * inner, 0.2, Math.sin(a) * inner),
+                                    new Vec3(Math.cos(a) * (outer - inner) / 10.0, 0.0, Math.sin(a) * (outer - inner) / 10.0));
+                        }
                     }
                 }));
             }

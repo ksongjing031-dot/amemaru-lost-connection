@@ -804,6 +804,103 @@ public final class GearEffects {
         return Math.min(90.0, sum);
     }
 
+    // ---------------------------------------------------------------- 12月7日：循環と断線よけ（19階の祈願）
+
+    /** 循環の光の糸の色（19階の循環路の光の糸の水色）。 */
+    public static final int RELAY_COLOR = 0x8CF2FF;
+    /** 循環で MP が戻る人の数の上限（近い順）。 */
+    public static final int RELAY_MAX = 4;
+    /** 循環の割合の上限（%。いくつあっても）。 */
+    public static final double RELAY_CAP = 30.0;
+    private static final net.minecraft.core.particles.DustParticleOptions RELAY_DUST =
+            new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.55F, 0.95F, 1.0F), 0.8F);
+
+    /**
+     * 装備の特殊効果「循環」（12月7日：19階の祈願の★5「八路の大魔導書」と★4「結節の指輪」）：スキルで MP を {@code spent} 使った人の
+     * まわり（いちばん長い {@code threshold} ブロック）の、MP が減っているほかのプレイヤー（味方）に、近い順に {@link #RELAY_MAX} 人まで、
+     * 使った MP の割合（合わせて {@link #RELAY_CAP}% まで）だけ MP が戻る（足りない分まで）。決闘の相手と、倒れている人には戻らない。
+     * 武器がひとりでに分けるので、助け合い（返り花）には数えない。MP が戻った人の数（自動テストからも）。{@code among} は数える人
+     * （null ならワールドの人。自動テストからも渡す）。
+     */
+    public static int onMpSpent(ServerPlayer player, double spent, @javax.annotation.Nullable List<ServerPlayer> among) {
+        if (spent <= 0.0 || !player.isAlive()) {
+            return 0;
+        }
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (data == null) {
+            return 0;
+        }
+        double percent = 0.0;
+        double radius = 0.0;
+        for (SpecialEffect effect : active(player, data)) {
+            if (effect.type() == SpecialEffect.Type.MANA_RELAY) {
+                percent += effect.percent();
+                radius = Math.max(radius, effect.threshold());
+            }
+        }
+        if (percent <= 0.0 || radius <= 0.0) {
+            return 0;
+        }
+        double amount = spent * Math.min(RELAY_CAP, percent) / 100.0;
+        List<ServerPlayer> near = new ArrayList<>();
+        Iterable<ServerPlayer> pool = among != null ? among : player.serverLevel().players();
+        for (ServerPlayer other : pool) {
+            if (other != player && other.level() == player.level() && other.isAlive() && !other.isSpectator()
+                    && other.distanceToSqr(player) <= radius * radius
+                    && !jp.amemaru.lostconnection.player.DownHandler.isDown(other)
+                    && !jp.amemaru.lostconnection.social.DuelService.areOpponents(player, other)) {
+                near.add(other);
+            }
+        }
+        near.sort(java.util.Comparator.comparingDouble(other -> other.distanceToSqr(player)));
+        int given = 0;
+        for (ServerPlayer other : near) {
+            if (given >= RELAY_MAX) {
+                break;
+            }
+            PlayerData to = PlayerDataCapability.get(other).orElse(null);
+            if (to == null || !to.isStatsReady()) {
+                continue;
+            }
+            double give = Math.min(amount, Math.max(0.0, to.getStats().maxMp() - to.getMp()));
+            if (give <= 1.0E-6) {
+                continue;
+            }
+            to.setMp(to.getMp() + give);
+            CombatTextS2C.send(other, give, CombatTextS2C.Kind.MP);
+            relayThread(player, other);
+            given++;
+        }
+        return given;
+    }
+
+    /** 循環の光の糸（持ち主の胸から、MP が戻った人の胸へ、水色の粒の線）。 */
+    private static void relayThread(ServerPlayer from, ServerPlayer to) {
+        net.minecraft.world.phys.Vec3 a = from.position().add(0.0, from.getBbHeight() * 0.6, 0.0);
+        net.minecraft.world.phys.Vec3 b = to.position().add(0.0, to.getBbHeight() * 0.6, 0.0);
+        int steps = Math.max(3, Math.min(14, (int) Math.ceil(a.distanceTo(b) / 0.7)));
+        for (int i = 0; i <= steps; i++) {
+            net.minecraft.world.phys.Vec3 p = a.lerp(b, i / (double) steps);
+            from.serverLevel().sendParticles(RELAY_DUST, p.x, p.y, p.z, 1, 0.0, 0.0, 0.0, 0.0);
+        }
+        from.serverLevel().sendParticles(ParticleTypes.END_ROD, b.x, b.y, b.z, 3, 0.2, 0.2, 0.2, 0.01);
+    }
+
+    /** 装備の特殊効果「断線よけ」：ロスト状態「断線」の時間の短さ（%。12月7日：19階の祈願の★4「守り灯のお守り」。合わせて90%まで）。 */
+    public static double severWard(ServerPlayer player) {
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (data == null) {
+            return 0.0;
+        }
+        double sum = 0.0;
+        for (SpecialEffect effect : active(player, data)) {
+            if (effect.type() == SpecialEffect.Type.SEVER_WARD) {
+                sum += effect.percent();
+            }
+        }
+        return Math.min(90.0, sum);
+    }
+
     // ---------------------------------------------------------------- 12月7日：鐘の余韻（23章のユニーク「呼び戻しの鐘」）
 
     /** 余韻の光の輪の色（古い銀の鐘の、淡い青白）。 */

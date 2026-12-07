@@ -173,8 +173,11 @@ public final class LostService {
             return;
         }
         double ward = state == jp.amemaru.lostconnection.core.registry.ModEffects.LOST_SILENCE.get()
-                ? jp.amemaru.lostconnection.equipment.GearEffects.hushWard(player) : 0.0;
-        // 12月7日：静寂だけは、18階の祈願の★4「静けさの香袋」（静寂よけ）でさらに短くなる（ロスト耐性のあとにかける）
+                ? jp.amemaru.lostconnection.equipment.GearEffects.hushWard(player)
+                : state == jp.amemaru.lostconnection.core.registry.ModEffects.LOST_SEVER.get()
+                ? jp.amemaru.lostconnection.equipment.GearEffects.severWard(player) : 0.0;
+        // 12月7日：静寂だけは、18階の祈願の★4「静けさの香袋」（静寂よけ）でさらに短くなる（ロスト耐性のあとにかける）。
+        // 断線だけは、19階の祈願の★4「守り灯のお守り」（断線よけ）で、同じように短くなる
         int length = (int) Math.round(ticks * (1.0 - resist(player) / 100.0) * (1.0 - ward / 100.0));
         MobEffectInstance current = player.getEffect(state);
         if (length <= 0 || current != null && current.getDuration() >= length && current.getAmplifier() >= amplifier) {

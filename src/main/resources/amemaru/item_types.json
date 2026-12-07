@@ -852,6 +852,11 @@
       "id": "lightvein_gauntlets",
       "kind": "fist",
       "model": "geckolib"
+    },
+    {
+      "id": "eight_path_tome",
+      "kind": "staff",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -2753,6 +2758,14 @@
     {
       "id": "four_gate_seal",
       "slot": "charm"
+    },
+    {
+      "id": "node_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "warden_lamp_charm",
+      "slot": "charm"
     }
   ],
   "materials": [
@@ -3373,6 +3386,10 @@
     {
       "id": "gate_fragment",
       "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_core",
+      "rarity": "epic"
     }
   ],
   "fruits": [
