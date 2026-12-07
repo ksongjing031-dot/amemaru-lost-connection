@@ -312,7 +312,7 @@ public class GateKeeper extends AmemaruBoss {
         return list;
     }
 
-    boolean alone() {
+    protected boolean alone() {
         if (testTargets != null) {
             return testTargets.size() <= 1;
         }
