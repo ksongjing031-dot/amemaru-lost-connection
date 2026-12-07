@@ -148,6 +148,13 @@ public final class ServerConfig {
     public static final ForgeConfigSpec.IntValue PARTNER_KNOTS;
     public static final ForgeConfigSpec.BooleanValue FISHING_ENABLED;
     public static final ForgeConfigSpec.BooleanValue CASINO_ENABLED;
+    // 12月7日（その19の3の7）：進行の仕上げ（Phase 0-B の設定の表「進行」「イベント期間」「バックアップ」）
+    public static final ForgeConfigSpec.IntValue AUTO_DAY_HOUR;
+    public static final ForgeConfigSpec.BooleanValue AUTO_BLESSING;
+    public static final ForgeConfigSpec.IntValue AUTO_BLESSING_DAYS;
+    public static final ForgeConfigSpec.IntValue EVENT_DAYS;
+    public static final ForgeConfigSpec.DoubleValue BACKUP_HOURS;
+    public static final ForgeConfigSpec.IntValue BACKUP_KEEP;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -562,6 +569,27 @@ public final class ServerConfig {
         CASINO_ENABLED = b
                 .comment("カジノの卓と窓口の右クリックで、カジノの画面を開く")
                 .define("enabled", true);
+        b.pop();
+
+        b.comment("進行の仕上げ（12月7日。Phase 0-B 10章と設定の表）。進行そのものは管理者が行う").push("progress");
+        AUTO_DAY_HOUR = b
+                .comment("時刻を決めた自動解放：毎日この時刻（0〜23時）に、進行日を1日進める（その日の階が開く）。-1 で使わない（オフ。初期値）")
+                .defineInRange("autoDayHour", -1, -1, 23);
+        AUTO_BLESSING = b
+                .comment("加護の自動強化：進行日が変わったとき、開いてから決まった日数たっても初撃破のない階の「結晶の加護」を一段上げる（オフ）")
+                .define("autoBlessing", false);
+        AUTO_BLESSING_DAYS = b
+                .comment("加護の自動強化：開いてから何日たったら、一段ずつ上げるか")
+                .defineInRange("autoBlessingDays", 2, 1, 20);
+        EVENT_DAYS = b
+                .comment("イベント期間：管理者が始めた（はじめて進行日を決めた）時から何日後を、終わりの予定にするか（記録と表示用。20日後）")
+                .defineInRange("eventDays", 20, 1, 365);
+        BACKUP_HOURS = b
+                .comment("バックアップの間（時間。0 で一定時間ごとには取らない）。サーバーの停止時と、管理者のリセットの前にも取る（6時間）")
+                .defineInRange("backupHours", 6.0, 0.0, 168.0);
+        BACKUP_KEEP = b
+                .comment("バックアップを残す数（古いものから消す。20）")
+                .defineInRange("backupKeep", 20, 1, 500);
         b.pop();
 
         SPEC = b.build();

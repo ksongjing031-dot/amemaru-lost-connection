@@ -130,6 +130,15 @@ public final class StoryState extends SavedData {
         return removed;
     }
 
+    /** 12月7日（その19の3の7）：管理者のリセット（{@code reset story}）。物語フラグと、起きたストーリーイベントの記録をすべて消す。消した数。 */
+    public int clearAll() {
+        int n = flags.size() + happened.size();
+        flags.clear();
+        happened.clear();
+        setDirty();
+        return n;
+    }
+
     public Map<ResourceLocation, Long> happenedEvents() {
         return Collections.unmodifiableMap(happened);
     }

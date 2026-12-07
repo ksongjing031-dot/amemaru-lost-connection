@@ -23,7 +23,7 @@ import java.util.Map;
  * はじめの手引き、画面に出す文（章題・字幕・古代文字・手がかり・知らせ）。
  */
 public final class ClientStory {
-    private static WorldStateS2C world = new WorldStateS2C(1, 1, 0L, 0, List.of());
+    private static WorldStateS2C world = WorldStateS2C.EMPTY;
     /** 予告の残りを、受け取った時刻から数える。 */
     private static long worldReceived = Util.getMillis();
     private static SyncStoryS2C story = new SyncStoryS2C(2, false, Map.of(), Map.of(), -1, 0, "", null, null);
@@ -211,7 +211,7 @@ public final class ClientStory {
 
     /** ワールドを出たとき：本人の物語の様子を消す（次に入るワールドで混ざらないように）。 */
     public static void clear() {
-        world = new WorldStateS2C(1, 1, 0L, 0, List.of());
+        world = WorldStateS2C.EMPTY;
         story = new SyncStoryS2C(2, false, Map.of(), Map.of(), -1, 0, "", null, null);
         storyReceived = false;
         TEXTS.clear();

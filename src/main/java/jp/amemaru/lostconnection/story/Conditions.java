@@ -83,6 +83,23 @@ public record Conditions(List<ResourceLocation> flagsAll, List<ResourceLocation>
 
     /** その人について、条件がすべて合っているか。{@code npc} は親密度を見るNPC（会話・クエストのNPC）。 */
     public boolean test(ServerPlayer player, @Nullable ResourceLocation npc) {
+        return check(player, npc, true);
+    }
+
+    /**
+     * 12月7日（その19の3の7）：テストモードの管理者が、まだ公開していない会話を確かめる（Phase 0-B 10章 {@code testmode}）。公開の時期
+     * （進行日の範囲と章）だけを見ずに、ほかの条件（物語フラグ・職業・親密度など）は同じに見る。
+     */
+    public boolean testPreview(ServerPlayer player, @Nullable ResourceLocation npc) {
+        return check(player, npc, false);
+    }
+
+    /** 公開の時期を見ないで合っていても、見ると合わない（まだ公開していない）か。 */
+    public boolean unreleased(ServerPlayer player, @Nullable ResourceLocation npc) {
+        return !check(player, npc, true) && check(player, npc, false);
+    }
+
+    private boolean check(ServerPlayer player, @Nullable ResourceLocation npc, boolean release) {
         PlayerData data = PlayerDataCapability.get(player).orElse(null);
         StoryState state = StoryState.get(player.server);
         ProgressionData progress = ProgressionData.get(player.server);
@@ -109,10 +126,10 @@ public record Conditions(List<ResourceLocation> flagsAll, List<ResourceLocation>
             }
         }
         int day = progress.day();
-        if (day < dayMin || day > dayMax) {
+        if (release && (day < dayMin || day > dayMax)) {
             return false;
         }
-        if (chapter > 0 && progress.chapter() != chapter) {
+        if (release && chapter > 0 && progress.chapter() != chapter) {
             return false;
         }
         if (hasJob != null && (data == null || (data.getCombatJob() != null) != hasJob)) {

@@ -159,6 +159,13 @@ public final class ClientPacketHandler {
         }
     }
 
+    /** 12月7日（その19の3の7）：管理者の確かめ用の表示（当たり判定の箱）。 */
+    public static void handleDebug(jp.amemaru.lostconnection.network.s2c.DebugS2C message) {
+        if (message.kind() == jp.amemaru.lostconnection.network.s2c.DebugS2C.HITBOX) {
+            Minecraft.getInstance().getEntityRenderDispatcher().setRenderHitBoxes(message.on());
+        }
+    }
+
     public static void handleReplayList(jp.amemaru.lostconnection.network.s2c.ReplayListS2C message) {
         Minecraft.getInstance().setScreen(new jp.amemaru.lostconnection.client.screen.ReplayScreen(message));
     }

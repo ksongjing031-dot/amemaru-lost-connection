@@ -79,7 +79,11 @@ public final class ProgressionService {
         for (ProgressionData.Scheduled s : due) {
             switch (s.kind()) {
                 case UNLOCK_FLOOR -> unlockFloor(server, s.value(), true);
-                case DAY -> setDay(server, s.value());
+                case DAY -> {
+                    // 12月7日（その19の3の7）：予告していた進行日の変わり目の前にも、バックアップを取る
+                    jp.amemaru.lostconnection.admin.BackupService.backup(server, "day" + s.value());
+                    setDay(server, s.value());
+                }
                 case ANNOUNCE -> broadcast(server, Component.literal(s.text()), AnnouncementS2C.Kind.EVENT);
             }
         }
@@ -151,6 +155,8 @@ public final class ProgressionService {
         jp.amemaru.lostconnection.tower.sanctum.SanctumService.onDayChanged(server);
         // 12月7日（19階）：つないだ循環路は暗くなり、運んでいた光の糸は切れる（中枢の扉は、物語フラグなので開いたまま）
         jp.amemaru.lostconnection.tower.core.CoreService.onDayChanged(server);
+        // 12月7日（その19の3の7）：イベント期間の始まり・加護の自動強化（設定）
+        EpilogueService.onDayChanged(server, before, now);
         broadcastWorldState(server);
         TowerHall.update(server);
         return now;
