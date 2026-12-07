@@ -1425,6 +1425,12 @@ public final class EquipmentGameTests {
         int killsBefore = data.getAdventure().bestiary(enemyId) == null ? 0 : data.getAdventure().bestiary(enemyId).kills();
         AmemaruMob mob = helper.spawnWithNoFreeWill(ModEntities.TSUNOMOFU.get(), new BlockPos(1, 1, 1));
         AABB area = new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(16.0);
+        // 12月8日：となりのテストの落とし物（ほかの人の持ち物）を数えない。ここで出した落とし物だけを見る（前からあった物は、
+        // 消さずに残す）。テストがふえて並びが変わると、となりに落とし物を出すテストが来ることがある
+        Set<UUID> before = new java.util.HashSet<>();
+        for (LootItemEntity drop : helper.getLevel().getEntitiesOfClass(LootItemEntity.class, area)) {
+            before.add(drop.getUUID());
+        }
         try {
             mob.onDamagedBy(hunter, 40.0);
             check(helper, mob.contributions().containsKey(hunter.getUUID()), "攻撃を当てた人が記録されていません");
@@ -1435,11 +1441,11 @@ public final class EquipmentGameTests {
             AdventureData.BestiaryEntry entry = data.getAdventure().bestiary(enemyId);
             check(helper, entry != null && entry.kills() == killsBefore + 10, "図鑑の倒した数が10増えていません");
             check(helper, data.getLevel() > 1 || data.getExp() > 0, "経験値が入っていません");
-            List<LootItemEntity> drops = helper.getLevel().getEntitiesOfClass(LootItemEntity.class, area);
+            List<LootItemEntity> drops = helper.getLevel().getEntitiesOfClass(LootItemEntity.class, area, d -> !before.contains(d.getUUID()));
             check(helper, !drops.isEmpty(), "ドロップが1つも出ていません");
             for (LootItemEntity drop : drops) {
                 check(helper, hunter.getUUID().equals(drop.owner()) && drop.visibleTo(hunter) && !drop.visibleTo(other),
-                        "ドロップの持ち主が倒した人ではありません");
+                        "ドロップの持ち主が倒した人ではありません：" + drop.owner());
                 ResourceLocation item = ForgeRegistries.ITEMS.getKey(drop.getItem().getItem());
                 check(helper, entry.drops().contains(item), "図鑑に手に入れた品が記録されていません：" + item);
             }
@@ -1452,7 +1458,7 @@ public final class EquipmentGameTests {
             check(helper, count(hunter, dropped) > 0, "倒した人がドロップを拾えません");
         } finally {
             mob.discard();
-            for (LootItemEntity drop : helper.getLevel().getEntitiesOfClass(LootItemEntity.class, area)) {
+            for (LootItemEntity drop : helper.getLevel().getEntitiesOfClass(LootItemEntity.class, area, d -> !before.contains(d.getUUID()))) {
                 drop.discard();
             }
         }
