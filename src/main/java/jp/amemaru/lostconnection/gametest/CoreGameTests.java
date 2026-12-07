@@ -318,9 +318,12 @@ public final class CoreGameTests {
         carrier.removeEffect(ModEffects.LOST_SEVER.get());
         check(helper, captain.captain() && captain.boneToggles().get("crest"), "断絶の尖兵長が、名のある魔物になっていません");
         check(helper, captain.startOrder(), "断絶の尖兵長が、号令を始めません");
-        captain.landOrder();
-        check(helper, plain.hasEffect(ModEffects.LOST_SEVER.get()) && !carrier.hasEffect(ModEffects.LOST_SEVER.get()),
-                "断絶の号令が、円の中の人だけを「断線」にしません");
+        // 自動テストの人は世界の人の一覧に入らないので、号令の円に入っているかを調べる人を渡す（12月7日）
+        captain.testTargets(List.of(plain, carrier));
+        int hit = captain.landOrder();
+        check(helper, hit == 1 && plain.hasEffect(ModEffects.LOST_SEVER.get()) && !carrier.hasEffect(ModEffects.LOST_SEVER.get()),
+                "断絶の号令が、円の中の人だけを「断線」にしません（当たった人：" + hit + "・近い人の断線：" + plain.hasEffect(ModEffects.LOST_SEVER.get())
+                + "・遠い人の断線：" + carrier.hasEffect(ModEffects.LOST_SEVER.get()) + "）");
         plain.removeEffect(ModEffects.LOST_SEVER.get());
         captain.discard();
         helper.succeed();
