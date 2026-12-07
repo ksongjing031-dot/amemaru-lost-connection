@@ -1,0 +1,52 @@
+{
+  "_comment": "白の巨眷属（20階の雑魚の大きいもの。enemy/finale/WhiteColossus.java）。白の殻（受けるダメージ shell_taken 倍。break_seconds 秒のうちに break_hitters 人の別々の人に打たれると割れ、broken_seconds 秒はふつうに通る。ひとりで戦っているなら solo_hits 回で割れる）。白の突進（charge。長い線）・地鳴らし（slam。まわりの円）。数値は【補完】",
+  "name": "白の巨眷属",
+  "floor": 20,
+  "level": 84,
+  "description": "白い殻をまとった、大きな眷属。殻はひとりの力では割れない。三方から打たれると、はじめて白い糸の体が見える。",
+  "stats": {
+    "hp": 26000,
+    "attack": 540,
+    "defense": 50,
+    "move_speed": 0.22,
+    "follow_range": 30,
+    "aggro_range": 18
+  },
+  "exp": 520,
+  "skills": {
+    "charge": {
+      "power": 1.7,
+      "windup": 1.4,
+      "cooldown": 12.0,
+      "range": 16.0,
+      "min_range": 6.0,
+      "speed": 0.9,
+      "width": 2.2,
+      "recover": 1.2
+    },
+    "slam": {
+      "power": 1.4,
+      "windup": 1.2,
+      "cooldown": 6.0,
+      "range": 4.5,
+      "angle": 360
+    }
+  },
+  "behavior": {
+    "shell_taken": 0.3,
+    "break_seconds": 5.0,
+    "break_hitters": 3,
+    "broken_seconds": 10.0,
+    "solo_hits": 12,
+    "scale": 1.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/white_colossus",
+    "rare": [
+      {
+        "item": "amemaru:core_mote",
+        "chance": 15.0
+      }
+    ]
+  }
+}

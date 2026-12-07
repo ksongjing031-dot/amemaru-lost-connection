@@ -1,0 +1,46 @@
+{
+  "_comment": "初めて20階に入ったとき（本人だけ）。世界の中枢・リンク・コアの間（Phase 0-A 9章の20階・6章のリンク・コアのデザイン）。台詞は【補完】",
+  "title": "世界の中枢",
+  "trigger": {
+    "type": "amemaru:floor_enter",
+    "floor": 20
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.resonate",
+      "volume": 1.0,
+      "pitch": 0.5
+    },
+    {
+      "type": "amemaru:title",
+      "title": "第4章　忘却された神域",
+      "subtitle": "20階　世界の中枢",
+      "ticks": 110
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "足もとは、白い石の足場。その向こうは、果てのない白い虚空。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "空の高みに、大きな光の球が浮かんでいる。そのまわりを、十二の細い環が回る。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……リンク・コア。世界の心臓。その光は、ところどころ白く塗りつぶされていた。",
+      "ticks": 140,
+      "wait": false
+    }
+  ]
+}

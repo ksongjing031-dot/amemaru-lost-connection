@@ -99,6 +99,8 @@ public final class AdminCommands {
                         .then(TownCommands.bellCommand())
                         // 12月7日（19日目）：前夜祭「結びの夜」・決戦の役割・四門の担当
                         .then(TownCommands.festivalCommand())
+                        // 12月7日（20日目）：最終決戦（出陣式・四つの環）
+                        .then(FinaleCommands.finaleCommand())
                         // Phase 6：経済
                         .then(EconomyCommands.economyCommand())
                         .then(EconomyCommands.storageCommand())

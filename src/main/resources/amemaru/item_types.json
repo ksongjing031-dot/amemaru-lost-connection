@@ -3447,6 +3447,26 @@
     {
       "id": "knight_relic_anselm",
       "rarity": "rare"
+    },
+    {
+      "id": "unravelled_thread",
+      "rarity": "common"
+    },
+    {
+      "id": "zero_mask_shard",
+      "rarity": "common"
+    },
+    {
+      "id": "white_shell_shard",
+      "rarity": "common"
+    },
+    {
+      "id": "core_mote",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "projection_afterglow",
+      "rarity": "rare"
     }
   ],
   "fruits": [

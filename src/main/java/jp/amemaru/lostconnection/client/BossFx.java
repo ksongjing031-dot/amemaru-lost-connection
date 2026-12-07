@@ -95,7 +95,9 @@ public final class BossFx {
             // 12月7日：18階の問いかけの像（白と金）
             Map.entry("inquirer", 0xFFE9A8),
             // 12月7日：19階の守護領域の四門（リンク・コアの青）
-            Map.entry("gate_core", 0x8EE8FF));
+            Map.entry("gate_core", 0x8EE8FF),
+            // 12月7日：20階の最終決戦（NULL の白と、ごく薄い金）
+            Map.entry("finale", 0xF4EAC8));
 
     // 今の戦い
     private static int bossEntity = -1;
@@ -203,6 +205,10 @@ public final class BossFx {
     }
 
     private static String keyOf(AmemaruBoss boss) {
+        // 12月7日（20階）：NULL の投影体は、四つの環でひとつの戦い（同じ曲「四つの環」・同じ名乗り・同じ色）
+        if (boss instanceof jp.amemaru.lostconnection.enemy.finale.NullProjection) {
+            return "finale";
+        }
         // 12月7日（19階）：門の番人は、守護領域の核と同じ戦い（同じ曲・同じ名乗り・同じ色）
         if (boss instanceof jp.amemaru.lostconnection.enemy.boss.GateKeeper) {
             return "gate_core";

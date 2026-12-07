@@ -1,0 +1,37 @@
+{
+  "_comment": "静寂の環の足場（本人だけ。一人一度）【補完】",
+  "title": "静寂の環",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 20,
+    "zone": "ring_silence"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/nexus_ring_silence_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "音のない、環の足場。柱の上の鐘は、揺れても鳴らない。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……自分の足音さえ、聞こえない。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/nexus_ring_silence_seen"
+      ]
+    }
+  ]
+}

@@ -161,6 +161,12 @@ public final class AltarService {
                 yaw = point.arrive().yaw();
             }
         }
+        // 12月7日（20階）：自分の環の足場（決戦の本隊）か、いちばん近い足場へ
+        FloorDef.Spot finale = jp.amemaru.lostconnection.tower.finale.FinaleService.rescueSpot(player, def);
+        if (finale != null) {
+            to = def.world(finale.pos());
+            yaw = finale.yaw();
+        }
         if (to == null) {
             to = def.world(def.entrance().pos());
         }

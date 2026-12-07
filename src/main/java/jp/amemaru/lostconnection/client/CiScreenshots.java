@@ -427,7 +427,7 @@ public final class CiScreenshots {
      */
     private static final String[][] CITY_SHOTS = joinShots(cityShots1(), cityShots2(), cityShots3(), cityShots4(), cityShots5(),
             cityShots6(), cityShots6b(), cityShots7(), cityShots8(), cityShots9(), cityShots10(), cityShots11(), cityShots12(), cityShots13(), cityShots14(), cityShots15(),
-            cityShots16(), cityShots17(), cityShots18(), cityShots19(), cityShotsEnd());
+            cityShots16(), cityShots17(), cityShots18(), cityShots19(), cityShots20(), cityShotsEnd());
 
     /** 写真の台本を、いくつかに分けて作る（11月30日：ひとつの配列では、メソッドの大きさの上限（64KB）を超えたので）。 */
     private static String[][] joinShots(String[][]... parts) {
@@ -6391,6 +6391,76 @@ public final class CiScreenshots {
             {"cmd", null, "5", "amemaru admin floor gates 19 close"},
             {"cmd", null, "5", "amemaru admin floor circuits 19 reset"},
             {"cmd", null, "5", "amemaru admin floor guardians 19 reset @p"},
+        };
+    }
+
+    private static String[][] cityShots20() {
+        return new String[][]{
+            // ---- 12月7日：20階「世界の中枢」（その19）。はじまりの場面・降り口・光の橋とコアの間（リンク・コアの球と12の環。灯って
+            // いるのはコネリアの環だけ）・∅の紋と12の環の灯台・断絶の環の足場と結び杭・白の眷属（白の眷属・零の眷属・白の巨眷属）・
+            // 出陣式の予告（右の決戦の札）と出陣式の場面（大結晶の前のガルドの号令・リンク・コアの声）・四つの環（環の足場への転移・
+            // NULL の投影体と HPの帯・右の決戦の札の共有HPと四つの環・環のギミック・白の眷属の波・環を越える）
+            {"view", null, "5", "first"},
+            {"cmd", null, "10", "gamemode creative @p"},
+            {"p5_build_floor", null, "20", "20"},
+            {"await_floor", null, "0"},
+            {"cmd", null, "10", "gamemode adventure @p"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "5", "amemaru admin finale stop"},
+            {"cmd", null, "5", "amemaru admin festival reset"},
+            {"cmd", null, "10", "amemaru admin floor tp 20 enter @p"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "100", "phase8_f20_title"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "20", "amemaru admin floor tp 20 entrance @p"},
+            {"snap", null, "60", "phase8_f20_entrance"},
+            // 光の橋の上から、コアの間とリンク・コアの球（12の環）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f20:288.5,41,392.5} facing {f20:288.5,74,288.5}"},
+            {"snap", null, "40", "phase8_f20_core"},
+            // コアの間（まん中の∅の紋・12の環の灯台）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f20:294.5,41,318.5} facing {f20:288.5,58,288.5}"},
+            {"snap", null, "40", "phase8_f20_hall"},
+            // 断絶の環の足場（結び杭・赤い色の輪）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f20:194.5,41,194.5} facing {f20:168.5,41,168.5}"},
+            {"snap", null, "40", "phase8_f20_ring_sever"},
+            // 白の眷属・零の眷属・白の巨眷属
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:white_kin {f20:178.5,41,174.5} {NoAI:1b,Rotation:[135f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:zero_kin {f20:174.5,43.5,179.5} {NoAI:1b,Rotation:[135f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:white_colossus {f20:170.5,41,170.5} {NoAI:1b,Rotation:[135f,0f]}"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f20:184.5,41,184.5} facing {f20:174.5,42.5,175.5}"},
+            {"snap", null, "40", "phase8_f20_kin"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:white_kin,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:zero_kin,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:white_colossus,distance=..48]"},
+            // 出陣式の予告（右の決戦の札：決戦まで）と、出陣式の場面（大結晶の前）
+            {"cmd", null, "40", "amemaru admin city tp plaza @p"},
+            {"cmd", null, "40", "execute in minecraft:overworld run tp @p {at:-24.5,2,0.5} -90 -14"},
+            {"cmd", null, "5", "amemaru admin finale prepare 30"},
+            {"snap", null, "60", "phase8_f20_prepare"},
+            {"cmd", null, "5", "amemaru admin finale start"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "260", "phase8_f20_assembly"},
+            {"snap_keep", null, "800", "phase8_f20_assembly_core"},
+            {"await_idle", null, "0"},
+            // 場面のあと、本隊（この人。役割を決めていない）は環の足場へ（ひとりなので1隊：断絶の環から）
+            {"snap", null, "160", "phase8_f20_rings"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f20:186.5,41,186.5} facing entity @e[type=amemaru:sever_projection,limit=1] feet"},
+            {"snap", null, "40", "phase8_f20_projection"},
+            {"cmd", null, "0", "amemaru admin finale skill sever gate"},
+            {"snap", null, "30", "phase8_f20_ring_gate"},
+            {"cmd", null, "200", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "5", "effect clear @p"},
+            {"cmd", null, "5", "amemaru admin finale wave sever"},
+            {"snap", null, "40", "phase8_f20_wave"},
+            {"cmd", null, "5", "amemaru admin finale clear sever"},
+            {"snap", null, "40", "phase8_f20_ring_cleared"},
+            {"cmd", null, "5", "amemaru admin finale stop"},
+            {"cmd", null, "5", "kill @e[type=amemaru:white_kin]"},
+            {"cmd", null, "5", "kill @e[type=amemaru:zero_kin]"},
+            {"cmd", null, "5", "kill @e[type=amemaru:white_colossus]"},
+            {"cmd", null, "5", "amemaru admin flag remove amemaru:story/finale_assembly_seen @p"},
+            {"cmd", null, "5", "effect clear @p"},
         };
     }
 

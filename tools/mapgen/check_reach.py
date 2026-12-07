@@ -458,7 +458,8 @@ def run(n):
     # 入口へ戻れる所（ボス部屋は、部屋の出口の魔法陣へ戻れればよい）
     goals = [start]
     for key in ("exit", "next"):
-        c = data["boss_room"].get(key, {}).get("center")
+        # 12月7日（20階）：ボス部屋のない階（最終決戦の戦場）
+        c = (data.get("boss_room") or {}).get(key, {}).get("center")
         if c:
             goals.append(w.nearest_node(int(math.floor(c[0])), int(c[1]), int(math.floor(c[2]))))
     back = back_reach(goals, edges, total)

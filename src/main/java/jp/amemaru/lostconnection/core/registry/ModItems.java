@@ -329,6 +329,21 @@ public final class ModItems {
             new ForgeSpawnEggItem(ModEntities.SILENCE_KEEPER, 0x1C1E26, 0x8CA4E8, new Item.Properties()));
     public static final RegistryObject<Item> NULL_KEEPER_SPAWN_EGG = ITEMS.register("null_keeper_spawn_egg", () ->
             new ForgeSpawnEggItem(ModEntities.NULL_KEEPER, 0x1C1E26, 0xB0B0B8, new Item.Properties()));
+    // 12月7日：20階「世界の中枢」
+    public static final RegistryObject<Item> WHITE_KIN_SPAWN_EGG = ITEMS.register("white_kin_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.WHITE_KIN, 0xF4F5F8, 0xB8BCC8, new Item.Properties()));
+    public static final RegistryObject<Item> ZERO_KIN_SPAWN_EGG = ITEMS.register("zero_kin_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.ZERO_KIN, 0xF4F5F8, 0x50505A, new Item.Properties()));
+    public static final RegistryObject<Item> WHITE_COLOSSUS_SPAWN_EGG = ITEMS.register("white_colossus_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.WHITE_COLOSSUS, 0xE4E6EC, 0x8A8E98, new Item.Properties()));
+    public static final RegistryObject<Item> SEVER_PROJECTION_SPAWN_EGG = ITEMS.register("sever_projection_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.SEVER_PROJECTION, 0xF6F6F4, 0xD8443A, new Item.Properties()));
+    public static final RegistryObject<Item> OBLIVION_PROJECTION_SPAWN_EGG = ITEMS.register("oblivion_projection_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.OBLIVION_PROJECTION, 0xF6F6F4, 0xE6D8A8, new Item.Properties()));
+    public static final RegistryObject<Item> SILENCE_PROJECTION_SPAWN_EGG = ITEMS.register("silence_projection_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.SILENCE_PROJECTION, 0xF6F6F4, 0x8CA4E8, new Item.Properties()));
+    public static final RegistryObject<Item> ZERO_PROJECTION_SPAWN_EGG = ITEMS.register("zero_projection_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.ZERO_PROJECTION, 0xF6F6F4, 0x3A3A44, new Item.Properties()));
     /**
      * 循環路の光の糸（19階の糸の泉で受け取り、循環路の上を運んで結節につなぐ。日が変わると切れる）。16階の素材「光の糸」
      * （{@code light_thread}）とは別の品（IDが重ならないように {@code circuit_thread}）。

@@ -129,9 +129,10 @@ public class GateKeeper extends AmemaruBoss {
         net.minecraft.resources.ResourceLocation id = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(type);
         String path = id == null ? "" : id.getPath();
         return switch (path) {
-            case "oblivion_keeper" -> KIND_OBLIVION;
-            case "silence_keeper" -> KIND_SILENCE;
-            case "null_keeper" -> KIND_NULL;
+            // 12月7日：20階の NULL の投影体（{@link jp.amemaru.lostconnection.enemy.finale.NullProjection}）も同じ並び
+            case "oblivion_keeper", "oblivion_projection" -> KIND_OBLIVION;
+            case "silence_keeper", "silence_projection" -> KIND_SILENCE;
+            case "null_keeper", "zero_projection" -> KIND_NULL;
             default -> KIND_SEVER;
         };
     }
@@ -231,10 +232,28 @@ public class GateKeeper extends AmemaruBoss {
         return core == null ? null : core.gate(gateId());
     }
 
+    /**
+     * 12月7日：門の間を、階の定義の {@code core.gates} の外から決める（20階の NULL の投影体は、環の足場。世界の位置）。null なら
+     * 階の定義の門の間。
+     */
+    @Nullable
+    protected Vec3 chamberCenterOverride() {
+        return null;
+    }
+
+    /** 12月7日：門の間の半径を外から決める（0 以下なら階の定義の門の間）。 */
+    protected double chamberRadiusOverride() {
+        return -1.0;
+    }
+
     /** 門の間のまん中（世界の位置。門の間がなければ、今いる所）。 */
     public Vec3 chamberCenter() {
         if (testCenter != null) {
             return testCenter;
+        }
+        Vec3 over = chamberCenterOverride();
+        if (over != null) {
+            return over;
         }
         FloorDef def = floorDef();
         FloorFeatures.Gate gate = gateDef();
@@ -244,6 +263,10 @@ public class GateKeeper extends AmemaruBoss {
     public double chamberRadius() {
         if (testCenter != null) {
             return testRadius;
+        }
+        double over = chamberRadiusOverride();
+        if (over > 0.0) {
+            return over;
         }
         FloorFeatures.Gate gate = gateDef();
         return gate == null ? 22.0 : gate.radius();
@@ -299,6 +322,11 @@ public class GateKeeper extends AmemaruBoss {
         return level() instanceof ServerLevel level && targets(level).size() <= 1;
     }
 
+    /** 自動テストの、戦っている人が決まっているか（{@link #testTargets}）。 */
+    protected boolean testing() {
+        return testTargets != null;
+    }
+
     /** 自動テスト：部屋のないときに、戦っている人とみなす人たち（null で戻す）。 */
     public void testTargets(@Nullable List<ServerPlayer> players) {
         testTargets = players == null ? null : List.copyOf(players);
@@ -316,7 +344,7 @@ public class GateKeeper extends AmemaruBoss {
             for (ServerPlayer p : targets(level)) {
                 jp.amemaru.lostconnection.network.ModNetwork.sendTo(p, new jp.amemaru.lostconnection.network.s2c.StoryTextS2C(
                         jp.amemaru.lostconnection.network.s2c.StoryTextS2C.Kind.TIP, "",
-                        Component.translatable("boss.amemaru.gate_keeper.tip." + key).getString(), 100));
+                        Component.translatable(keyBase() + "tip." + key).getString(), 100));
             }
         }
     }
@@ -385,9 +413,30 @@ public class GateKeeper extends AmemaruBoss {
         return m;
     }
 
+    /**
+     * 知らせ・手がかりの言語キーの頭（{@code boss.amemaru.gate_keeper.}）。12月7日：20階の NULL の投影体は、門でなく環の言葉
+     * （{@code boss.amemaru.null_projection.}）。
+     */
+    protected String keyBase() {
+        return "boss.amemaru.gate_keeper.";
+    }
+
+    /**
+     * 断絶の門の結び杭・静寂の門の鳴らない鐘で、要る数（ひとりなら1・ふだんは2）。12月7日：20階の投影体は、環にいる人が多いほど
+     * 多い（{@link jp.amemaru.lostconnection.enemy.finale.NullProjection}）。
+     */
+    protected int gateNeed() {
+        return alone() ? 1 : 2;
+    }
+
+    /** HPが0になったとき、膝をつく（門が開く）か。12月7日：20階の投影体は膝をつかず、ほどける（ふつうに倒れる）。 */
+    protected boolean fallsOnDeath() {
+        return true;
+    }
+
     @Override
     public void die(DamageSource source) {
-        if (finishing || !(level() instanceof ServerLevel level) || isRemoved()) {
+        if (finishing || !fallsOnDeath() || !(level() instanceof ServerLevel level) || isRemoved()) {
             setRoom(null);
             super.die(source);
             return;
@@ -653,7 +702,7 @@ public class GateKeeper extends AmemaruBoss {
             clearTelegraph();
             startCooldown("slash", cooldown(s));
             stagger(level, ticks(s.param("stagger", 3.0)));
-            announce("boss.amemaru.gate_keeper.broken", ChatFormatting.AQUA, (int) Math.round(s.param("stagger", 3.0)));
+            announce(keyBase() + "broken", ChatFormatting.AQUA, (int) Math.round(s.param("stagger", 3.0)));
             return;
         }
         if (stance == STANCE_HOLD) {
@@ -734,7 +783,7 @@ public class GateKeeper extends AmemaruBoss {
         }
         playAction("skill_volley");
         cue(level, Cue.AREA);
-        announce("boss.amemaru.gate_keeper.volley", ChatFormatting.RED);
+        announce(keyBase() + "volley", ChatFormatting.RED);
         return true;
     }
 
@@ -908,7 +957,7 @@ public class GateKeeper extends AmemaruBoss {
                 }
                 tieTicks = ticks(s.param("seconds", 10.0));
                 playAction("skill_bind");
-                announce("boss.amemaru.gate_keeper.tether", ChatFormatting.YELLOW, (int) Math.round(s.param("far", 8.0)));
+                announce(keyBase() + "tether", ChatFormatting.YELLOW, (int) Math.round(s.param("far", 8.0)));
                 tipOnce("tether");
                 startCooldown("bind", cooldown(s));
                 return true;
@@ -920,7 +969,7 @@ public class GateKeeper extends AmemaruBoss {
                 action = Action.BIND;
                 timer = ticks(s.param("root", 3.0));
                 playAction("skill_bind");
-                top.displayClientMessage(Component.translatable("boss.amemaru.gate_keeper.erased").withStyle(ChatFormatting.GRAY), true);
+                top.displayClientMessage(Component.translatable(keyBase() + "erased").withStyle(ChatFormatting.GRAY), true);
                 tipOnce("erase");
                 startCooldown("bind", cooldown(s));
                 return true;
@@ -939,7 +988,7 @@ public class GateKeeper extends AmemaruBoss {
                 action = Action.BIND;
                 timer = ticks(s.param("seconds", 5.0));
                 playAction("skill_bind");
-                top.displayClientMessage(Component.translatable("boss.amemaru.gate_keeper.countdown", (int) Math.round(s.param("seconds", 5.0)))
+                top.displayClientMessage(Component.translatable(keyBase() + "countdown", (int) Math.round(s.param("seconds", 5.0)))
                         .withStyle(ChatFormatting.RED), false);
                 tipOnce("countdown");
                 return true;
@@ -959,7 +1008,7 @@ public class GateKeeper extends AmemaruBoss {
                 for (ServerPlayer helper : targets(level)) {
                     if (allyFrees(bound, helper, 2.5)) {
                         bound.removeEffect(ModEffects.ROOTED.get());
-                        bound.displayClientMessage(Component.translatable("boss.amemaru.gate_keeper.freed", helper.getDisplayName())
+                        bound.displayClientMessage(Component.translatable(keyBase() + "freed", helper.getDisplayName())
                                 .withStyle(ChatFormatting.AQUA), true);
                         break;
                     }
@@ -1041,9 +1090,9 @@ public class GateKeeper extends AmemaruBoss {
                     strike(level, b, s.power());
                     LostService.inflict(b, ModEffects.LOST_ISOLATION.get(), ticks(s.param("isolation", 10.0)));
                 }
-                announce("boss.amemaru.gate_keeper.tether_snap", ChatFormatting.RED);
+                announce(keyBase() + "tether_snap", ChatFormatting.RED);
             } else {
-                announce("boss.amemaru.gate_keeper.tether_held", ChatFormatting.AQUA);
+                announce(keyBase() + "tether_held", ChatFormatting.AQUA);
             }
         }
         tieA = null;
@@ -1070,23 +1119,23 @@ public class GateKeeper extends AmemaruBoss {
                 for (Vec3 m : marks) {
                     GroundMarker.place(level, m, (float) s.range(), timer, GroundMarker.KIND_SAFE);
                 }
-                announce("boss.amemaru.gate_keeper.gate.sever", ChatFormatting.GOLD, alone() ? 1 : 2);
+                announce(keyBase() + "gate.sever", ChatFormatting.GOLD, gateNeed());
             }
             case KIND_OBLIVION -> {
                 marks.addAll(chamberMarks("sigils"));
                 answer = marks.isEmpty() ? -1 : random.nextInt(marks.size());
                 timer = ticks((s.param("show", 3.0) + s.param("seconds", 5.0)) * solo);
                 if (answer >= 0) {
-                    String color = Component.translatable("boss.amemaru.gate_keeper.sigil." + SIGIL_COLORS[answer % SIGIL_COLORS.length])
+                    String color = Component.translatable(keyBase() + "sigil." + SIGIL_COLORS[answer % SIGIL_COLORS.length])
                             .getString();
-                    announce("boss.amemaru.gate_keeper.gate.oblivion", ChatFormatting.GOLD, color);
+                    announce(keyBase() + "gate.oblivion", ChatFormatting.GOLD, color);
                 }
             }
             case KIND_SILENCE -> {
                 marks.addAll(chamberMarks("bells"));
                 timer = ticks(s.param("seconds", 6.0) * solo);
                 beginStance(level, timer, getEnemyMaxHp() * s.param("break", 0.05));
-                announce("boss.amemaru.gate_keeper.gate.silence", ChatFormatting.GOLD, alone() ? 1 : 2);
+                announce(keyBase() + "gate.silence", ChatFormatting.GOLD, gateNeed());
             }
             default -> {
                 marks.addAll(chamberMarks("pedestals"));
@@ -1094,7 +1143,7 @@ public class GateKeeper extends AmemaruBoss {
                 for (int i = 0; i < marks.size(); i++) {
                     GroundMarker.place(level, marks.get(i), (float) s.range(), timer, i == 0 ? GroundMarker.KIND_DANGER : GroundMarker.KIND_SHARE);
                 }
-                announce("boss.amemaru.gate_keeper.gate.null", ChatFormatting.GOLD);
+                announce(keyBase() + "gate.null", ChatFormatting.GOLD);
             }
         }
         setStatus("gate_" + gateId(), (timer + 19) / 20);
@@ -1120,10 +1169,10 @@ public class GateKeeper extends AmemaruBoss {
         }
         if (kind == KIND_SILENCE) {
             int stance = tickStance();
-            int need = alone() ? 1 : 2;
+            int need = gateNeed();
             if (stance == STANCE_BROKEN || rung.size() >= need) {
                 endStance();
-                announce("boss.amemaru.gate_keeper.gate_stopped", ChatFormatting.AQUA);
+                announce(keyBase() + "gate_stopped", ChatFormatting.AQUA);
                 startCooldown("gate", cooldown(s));
                 stagger(level, ticks(s.param("stagger", 4.0)));
                 return;
@@ -1149,8 +1198,8 @@ public class GateKeeper extends AmemaruBoss {
                         }
                     }
                 }
-                if (stood >= (alone() ? 1 : 2)) {
-                    announce("boss.amemaru.gate_keeper.gate_stopped", ChatFormatting.AQUA);
+                if (stood >= gateNeed()) {
+                    announce(keyBase() + "gate_stopped", ChatFormatting.AQUA);
                     stagger(level, ticks(s.param("stagger", 4.0)));
                 } else {
                     failGate(level, s);
@@ -1191,7 +1240,7 @@ public class GateKeeper extends AmemaruBoss {
                 }
                 answer = power >= guard ? 0 : 1;
                 choiceTicks = ticks(s.param("choice_seconds", 10.0));
-                announce(answer == 0 ? "boss.amemaru.gate_keeper.choice_power" : "boss.amemaru.gate_keeper.choice_guard", ChatFormatting.GOLD,
+                announce(answer == 0 ? keyBase() + "choice_power" : keyBase() + "choice_guard", ChatFormatting.GOLD,
                         (int) Math.round(s.param("choice_seconds", 10.0)));
                 recover(10);
             }
@@ -1215,7 +1264,7 @@ public class GateKeeper extends AmemaruBoss {
         Vec3 c = chamberCenter();
         level.sendParticles(DUST[kind], c.x, c.y + 1.0, c.z, 200, chamberRadius() * 0.5, 1.0, chamberRadius() * 0.5, 0.03);
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 1.2F, 1.2F);
-        announce("boss.amemaru.gate_keeper.gate_failed." + gateId(), ChatFormatting.RED);
+        announce(keyBase() + "gate_failed." + gateId(), ChatFormatting.RED);
         marks.clear();
         recover(16);
     }
@@ -1226,7 +1275,7 @@ public class GateKeeper extends AmemaruBoss {
             return false;
         }
         if (rung.add(index)) {
-            announce("boss.amemaru.gate_keeper.bell_rung", ChatFormatting.AQUA, player.getDisplayName(), rung.size(), alone() ? 1 : 2);
+            announce(keyBase() + "bell_rung", ChatFormatting.AQUA, player.getDisplayName(), rung.size(), gateNeed());
         }
         return true;
     }

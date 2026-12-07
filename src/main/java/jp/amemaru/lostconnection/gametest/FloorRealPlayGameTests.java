@@ -199,6 +199,12 @@ public final class FloorRealPlayGameTests {
         run(helper, 19);
     }
 
+    /** 12月7日：20階「世界の中枢」（最終決戦の戦場。仕掛けの石・鳴らない鐘・12の環の灯台・奈落から戻る足場）。 */
+    @GameTest(template = EMPTY, batch = "floor_real_20", timeoutTicks = REAL_TICKS_LARGE)
+    public static void floor20RealPlay(GameTestHelper helper) {
+        run(helper, 20);
+    }
+
     /**
      * 11階から先の広い階を通しで遊ぶテストの時間（tick）。12月1日：14階が 6000 tick で時間切れ（防衛のできごとを始めたところで
      * 「Waiting」）になったので、11階から先は倍にした（時間内に終われば、長くはかからない）。
@@ -329,6 +335,7 @@ public final class FloorRealPlayGameTests {
             case 17 -> garden(helper, seq, tower, def, player);
             case 18 -> sanctum(helper, seq, tower, def, player);
             case 19 -> core(helper, seq, tower, def, player);
+            case 20 -> finale(helper, seq, tower, def, player);
             default -> {
             }
         }
@@ -809,6 +816,24 @@ public final class FloorRealPlayGameTests {
             }
             for (int i = 0; i < bells.size(); i++) {
                 thing(out, tower, def, bells.get(i), jp.amemaru.lostconnection.tower.core.CoreBlocks.SilentBell.class, i, "silence", "鳴らない鐘#" + i);
+            }
+        }
+        // 12月7日（20階）：静寂の環の鳴らない鐘（組・番号）と、12の環の灯台（コネリアの灯台だけ灯っている）
+        if (fx.finale() != null) {
+            List<BlockPos> bells = fx.bossMarks("bells");
+            if (bells.size() != 4) {
+                out.add("静寂の環の鳴らない鐘が " + bells.size() + " つ（4つのはず）");
+            }
+            for (int i = 0; i < bells.size(); i++) {
+                thing(out, tower, def, bells.get(i), jp.amemaru.lostconnection.tower.core.CoreBlocks.SilentBell.class, i, "silence", "鳴らない鐘#" + i);
+            }
+            for (FloorFeatures.Beacon beacon : fx.finale().beacons()) {
+                BlockState lamp = tower.getBlockState(def.world(beacon.pos()));
+                if (!(lamp.getBlock() instanceof jp.amemaru.lostconnection.tower.core.CoreBlocks.Conduit)) {
+                    out.add("環の灯台 " + beacon.name() + " の灯が " + name(lamp) + " " + local(beacon.pos()));
+                } else if (lamp.getValue(jp.amemaru.lostconnection.tower.core.CoreBlocks.LIT) != beacon.lit()) {
+                    out.add("環の灯台 " + beacon.name() + " の灯り方が違う " + local(beacon.pos()));
+                }
             }
         }
         // 8階：歌の碑と鐘（組・番号）。開く所は閉じていて、浮かぶ所はまだない。湖心の鳴り石（組 arena）
@@ -2093,6 +2118,39 @@ public final class FloorRealPlayGameTests {
             }
             player.getInventory().clearContent();
             jp.amemaru.lostconnection.tower.core.CoreService.clearLive();
+        });
+    }
+
+    /**
+     * 12月7日（20階）：最終決戦の戦場。四つの環の足場とコアの間と降り口が、本当に歩ける床で、奈落に落ちると近い足場へ戻る。決戦の外では、
+     * 静寂の環の鳴らない鐘を鳴らしても、だれも聞いていない。
+     */
+    private static void finale(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def, FakePlayer player) {
+        int n = def.number();
+        FloorFeatures.Finale f = def.features().finale();
+        seq.thenExecute(() -> {
+            check(helper, f != null && f.rings().size() == 4, n + "階の四つの環の足場がありません");
+            List<FloorDef.Spot> spots = new ArrayList<>(List.of(f.arrival(), f.hall()));
+            for (FloorFeatures.Ring ring : f.rings()) {
+                spots.add(ring.arrive());
+            }
+            for (FloorDef.Spot spot : spots) {
+                BlockPos at = def.world(BlockPos.containing(spot.pos()));
+                loadBox(tower, at, at);
+                check(helper, !tower.getBlockState(at.below()).getCollisionShape(tower, at.below()).isEmpty()
+                        && tower.getBlockState(at).getCollisionShape(tower, at).isEmpty(), n + "階：着く所 " + local(at) + " が、立てる床ではありません");
+            }
+            // 環の足場の上で落ちると、その足場の着く所へ戻る（決戦の外）
+            for (FloorFeatures.Ring ring : f.rings()) {
+                Vec3 fell = def.world(ring.center()).add(0.0, -40.0, 0.0);
+                player.setPos(fell.x, fell.y, fell.z);
+                FloorDef.Spot back = jp.amemaru.lostconnection.tower.finale.FinaleService.rescueSpot(player, def);
+                check(helper, back != null && back.pos().distanceTo(ring.arrive().pos()) < 0.01, ring.name() + "の下で落ちても、"
+                        + ring.name() + "の足場へ戻りません");
+            }
+            List<BlockPos> bells = def.features().bossMarks("bells");
+            loadBox(tower, def.world(bells.get(0)), def.world(bells.get(0)));
+            use(helper, tower, player, def.world(bells.get(0)), "静寂の環の鳴らない鐘");
         });
     }
 
