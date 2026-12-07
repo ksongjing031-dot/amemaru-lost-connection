@@ -199,7 +199,10 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         SEVER_WARD("sever_ward"),
         // 12月7日：パーティの仲間が、percent ブロック以内なら壁越しに輪郭で見える（ロスト状態「薄れ」「断線」でも消えない。23章の
         // ユニーク「天門の羽根」。見えるのは着けている人の画面だけ）
-        PARTY_SIGHT("party_sight");
+        PARTY_SIGHT("party_sight"),
+        // 12月7日：自分のHPが threshold% を切ると、まわり8ブロックの味方のHPが、1秒ごとに最大HPの percent% ずつ回復する（23章のユニーク
+        // 「誓いの残り火」の固有スキル「残り火の誓い」）
+        EMBER_OATH("ember_oath");
 
         private final String id;
 
@@ -222,7 +225,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
                     + "warning_ear・oath_guard・kindred_power・armor_pierce・heat_resist・link_finisher・forge_rhythm・record_sight・key_carry・"
                     + "twin_resonance・shared_aim・seal_hold・lost_bane・quick_retie・retie_edge・lone_guard・bond_keep・slow_fall・pact_window・"
                     + "quick_revive・heal_haste・pair_guard・fall_guard・help_bloom・bell_echo・oath_scar・hush_ward・all_stats・"
-                    + "mana_relay・sever_ward・party_sight のどれかにしてください）");
+                    + "mana_relay・sever_ward・party_sight・ember_oath のどれかにしてください）");
         }
     }
 
@@ -302,6 +305,10 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         if (type == Type.BELL_ECHO && (threshold <= 0 || threshold > 30 || percent <= 0 || percent >= 100)) {
             throw new DefinitionException(where + "：bell_echo には「threshold」（輪の残る秒。30秒まで）と「percent」（1〜99）が要ります");
         }
+        if (type == Type.EMBER_OATH && (threshold <= 0 || threshold >= 100 || percent > 20)) {
+            throw new DefinitionException(where + "：ember_oath には「threshold」（働きはじめる自分のHPの割合。1〜99）と、20までの「percent」"
+                    + "（1秒ごとに戻す、味方の最大HPの割合）が要ります");
+        }
         if (type == Type.RETIE_EDGE && (threshold <= 0 || threshold > 30)) {
             throw new DefinitionException(where + "：retie_edge には「threshold」（結び直してから効く秒。30秒まで）が要ります");
         }
@@ -323,7 +330,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         if (type == Type.EXECUTE || type == Type.ALLY_POWER || type == Type.PARTY_WARD || type == Type.OATH_GUARD
                 || type == Type.KINDRED_POWER || type == Type.RECORD_SIGHT || type == Type.TWIN_RESONANCE || type == Type.SHARED_AIM
                 || type == Type.RETIE_EDGE || type == Type.LONE_GUARD || type == Type.PAIR_GUARD || type == Type.HELP_BLOOM
-                || type == Type.BELL_ECHO || type == Type.OATH_SCAR) {
+                || type == Type.BELL_ECHO || type == Type.OATH_SCAR || type == Type.EMBER_OATH) {
             return Component.translatable(key, number(threshold), number(percent));
         }
         if (type == Type.MANA_RELAY) {

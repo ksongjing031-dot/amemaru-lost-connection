@@ -212,6 +212,8 @@ public final class GuildHooks {
         }
         MinecraftServer server = winners.get(0).server;
         QuestService.onBoss(winners, floor);
+        // 12月7日：ガルドの依頼「団員の名前」を受けている人に、1〜5階のボスから結晶騎士団の遺品をひとつ
+        jp.amemaru.lostconnection.town.KnightOathService.onBossDefeated(winners, floor);
         // Phase 7 その1：階層ボス（パーティ）・章ボス（5・10・15・20階）。同じボスは1日1回
         UUID bossKey = UUID.nameUUIDFromBytes(("amemaru-boss:" + boss).getBytes(java.nio.charset.StandardCharsets.UTF_8));
         boolean chapterBoss = floor > 0 && floor % 5 == 0;

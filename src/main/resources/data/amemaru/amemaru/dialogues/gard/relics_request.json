@@ -1,0 +1,42 @@
+{
+  "_comment": "9日目から（Phase 0-A 12章「9日目 団員の名前を思い出せなくなる」・9日目の立ち直り「騎士団の遺品を集める個人クエスト」）。ガルドが、塔で散った11人の遺品を集めてほしいと頼む（クエスト knight_names を受ける。受けられなかったら、また頼まれる）。台詞は【補完】",
+  "npc": "amemaru:gard",
+  "priority": 39,
+  "conditions": {
+    "opening": 2,
+    "has_job": true,
+    "day_min": 9,
+    "flags_none": [
+      "amemaru:story/knight_names_started"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "stern",
+      "text": "……頼みがある。聞いてくれるか",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "15年前、塔で散った団員は11人だ。あいつらの遺品が、まだ塔に残っているはずだ",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "冑の飾りにも、籠手にも、名前を刻ませてあった",
+      "next": "s4"
+    },
+    "s4": {
+      "expression": "stern",
+      "text": "俺が名前を呼べなくなっても、刻んだ名前は消えん。……だから、拾ってきてくれ",
+      "next": "s5"
+    },
+    "s5": {
+      "text": "遠征の通った道だ。1階から5階。11人分、頼む"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:knight_names"
+    }
+  ]
+}

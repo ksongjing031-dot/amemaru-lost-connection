@@ -123,6 +123,8 @@ public final class ProgressionService {
         jp.amemaru.lostconnection.town.ProjectService.onDayChanged(server, before, now);
         // 12月7日：前夜祭のおひらきのあとのリリアの一言は、その日のうちだけ（画面に送り直す）
         jp.amemaru.lostconnection.town.FestivalService.syncAll(server);
+        // 12月7日：20日目になっても「誓いの残り火」を託していなければ、ガルドの依頼を最初に終えた人に届ける
+        jp.amemaru.lostconnection.town.KnightOathService.onDayChanged(server, now);
         // Phase 8 その1：迷いの森の結び目の灯は、進行日が変わると消える
         jp.amemaru.lostconnection.tower.forest.LostWoodsService.onDayChanged(server);
         // Phase 8 その2：3階の水門は、進行日が変わると閉じる（水が戻る）

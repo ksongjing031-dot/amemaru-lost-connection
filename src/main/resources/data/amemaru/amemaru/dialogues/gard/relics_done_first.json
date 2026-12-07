@@ -1,0 +1,49 @@
+{
+  "_comment": "ガルドの依頼「団員の名前」を最初に終えた人（18日目まで）。剣と盾は、19日目の決戦前夜に託す（gard/eve_oath）。台詞は【補完】",
+  "npc": "amemaru:gard",
+  "priority": 43,
+  "conditions": {
+    "opening": 2,
+    "day_max": 18,
+    "flags_all": [
+      "amemaru:story/knight_names_done",
+      "amemaru:story/ember_oath_first"
+    ],
+    "flags_none": [
+      "amemaru:story/gard_relics_done_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "……11人分、そろったか",
+      "next": "s2"
+    },
+    "s2": {
+      "speaker": "narration",
+      "text": "ガルドは遺品をひとつずつ手に取り、刻まれた名前を、指でなぞった。声には出さない。",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "stern",
+      "text": "名前は、今は呼ばん。……全部が終わってからだ",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "お前が、いちばん先だった。……渡したいものがある",
+      "next": "s5"
+    },
+    "s5": {
+      "expression": "smile",
+      "text": "決戦の前の晩に、取りに来い"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/gard_relics_done_seen"
+      ]
+    }
+  ]
+}

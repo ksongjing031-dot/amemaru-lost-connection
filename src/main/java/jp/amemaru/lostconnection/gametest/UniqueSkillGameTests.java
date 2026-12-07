@@ -86,6 +86,12 @@ public final class UniqueSkillGameTests {
                 check(helper, UniqueSkills.forItem(def.id()) == null, def.id() + "：鐘の余韻の鈴杖に、使う固有スキルもあります");
                 continue;
             }
+            // 12月7日：23章のユニーク「誓いの残り火」の固有スキル「残り火の誓い」も、使う技ではなく、自分のHPが減ると、まわりの味方を
+            // 少しずつ癒す働き（特殊効果 ember_oath）
+            if (def.effects().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.EMBER_OATH)) {
+                check(helper, UniqueSkills.forItem(def.id()) == null, def.id() + "：残り火の剣に、使う固有スキルもあります");
+                continue;
+            }
             weapons++;
             check(helper, UniqueSkills.forItem(def.id()) != null, "ユニークの武器「" + def.id() + "」に固有スキルがありません");
         }

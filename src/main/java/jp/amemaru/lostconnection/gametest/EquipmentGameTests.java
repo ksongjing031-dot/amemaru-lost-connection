@@ -143,7 +143,8 @@ public final class EquipmentGameTests {
         // 17日目の23章のユニーク「呼び戻しの鐘」で655
         // 12月7日：18階の「誓金シリーズ」（32）で687、18階のボスのレア「問いの法衣」で688、18階の祈願の★5「誓痕の拳」で689
         // 12月7日：19階の「光脈シリーズ」（32）で721（19階のボスのレア「四門の印」はアクセサリー）、19階の祈願の★5「八路の大魔導書」で722
-        check(helper, gear.equipment().size() == 722, "装備の定義が722ではありません：" + gear.equipment().size());
+        // 12月7日：23章のユニーク「誓いの残り火」（片手剣と盾）で724
+        check(helper, gear.equipment().size() == 724, "装備の定義が724ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {

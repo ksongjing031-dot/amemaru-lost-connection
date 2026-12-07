@@ -94,6 +94,8 @@ public final class DropService {
             dropRare(mob, def, level, player, data, meet);
             // 階の中だけのドロップ（1階の光のかけら。11月22日）
             jp.amemaru.lostconnection.tower.TowerService.extraDrops(mob, level, player, data);
+            // 12月7日：ガルドの依頼「団員の名前」を受けている人に、1〜5階の結晶騎士団の遺品（その人だけが拾える）
+            jp.amemaru.lostconnection.town.KnightOathService.onKill(mob, level, player, data);
         }
         // Phase 7 その1：今日の相棒（相棒どうしが同じパーティで倒したら、ふたりの数を進める）
         jp.amemaru.lostconnection.connection.ConnectionSocial.onEnemyKilled(receivers);

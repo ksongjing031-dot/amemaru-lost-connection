@@ -453,6 +453,10 @@ public final class QuestService {
         if (def.id().equals(jp.amemaru.lostconnection.town.RecallBellService.QUEST)) {
             jp.amemaru.lostconnection.town.RecallBellService.onQuestCompleted(player, data);
         }
+        // 12月7日：ガルドの依頼「団員の名前」を最初に終えた人を書く（19日目に「誓いの残り火」を託す。Phase 0-A 23章）
+        if (def.id().equals(jp.amemaru.lostconnection.town.KnightOathService.QUEST)) {
+            jp.amemaru.lostconnection.town.KnightOathService.onQuestCompleted(player, data);
+        }
         // 演出（本人の画面）
         CompoundTag toast = new CompoundTag();
         toast.putString("type", "quest");

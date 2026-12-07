@@ -427,7 +427,7 @@ public final class CiScreenshots {
      */
     private static final String[][] CITY_SHOTS = joinShots(cityShots1(), cityShots2(), cityShots3(), cityShots4(), cityShots5(),
             cityShots6(), cityShots6b(), cityShots7(), cityShots8(), cityShots9(), cityShots10(), cityShots11(), cityShots12(), cityShots13(), cityShots14(), cityShots15(),
-            cityShots16(), cityShots17(), cityShots18(), cityShotsEnd());
+            cityShots16(), cityShots17(), cityShots18(), cityShots19(), cityShotsEnd());
 
     /** 写真の台本を、いくつかに分けて作る（11月30日：ひとつの配列では、メソッドの大きさの上限（64KB）を超えたので）。 */
     private static String[][] joinShots(String[][]... parts) {
@@ -6570,6 +6570,97 @@ public final class CiScreenshots {
             {"cmd", null, "5", "amemaru admin flag remove amemaru:ch4/festival"},
             {"cmd", null, "5", "amemaru admin festival reset"},
             {"cmd", null, "5", "amemaru admin festival feather reset"},
+            {"cmd", null, "5", "time set noon"},
+        };
+    }
+
+    private static String[][] cityShots19() {
+        return new String[][]{
+            // ---- 12月7日：19日目の決戦前夜のガルド（その18の2の3つ目）。ガルドの依頼「団員の名前」（9日目から。結晶騎士団の遺品11個）・
+            // 遺品の説明文・19日目に旧団長の剣と盾「誓いの残り火」を託す（確定の言葉）・剣と盾を持った姿・残り火の誓い（HPが30%を切ると、
+            // 燃えさしの粒）
+            {"view", null, "5", "first"},
+            {"cmd", null, "5", "amemaru admin day set 12"},
+            {"cmd", null, "5", "time set noon"},
+            {"cmd", null, "5", "amemaru admin festival oath reset"},
+            {"cmd", null, "5", "amemaru admin quest reset @p amemaru:knight_names"},
+            // ほかの物語の会話（昇格式・名前が戻った朝・団長の話・遠征の話・1回目の襲撃のあと）は済んだことにする
+            {"cmd", null, "2", "amemaru admin flag add amemaru:story/promotion_ceremony_done @p"},
+            {"cmd", null, "2", "amemaru admin flag add amemaru:story/gard_names_back_seen @p"},
+            {"cmd", null, "2", "amemaru admin flag add amemaru:story/gard_captain_told @p"},
+            {"cmd", null, "2", "amemaru admin flag add amemaru:story/gard_expedition_told @p"},
+            {"cmd", null, "2", "amemaru admin flag add amemaru:story/gard_raid1_seen @p"},
+            {"cmd", null, "2", "amemaru admin flag remove amemaru:story/knight_names_started @p"},
+            {"cmd", null, "2", "amemaru admin flag remove amemaru:story/knight_names_done @p"},
+            {"cmd", null, "2", "amemaru admin flag remove amemaru:story/ember_oath_first @p"},
+            {"cmd", null, "2", "amemaru admin flag remove amemaru:story/gard_relics_done_seen @p"},
+            {"cmd", null, "2", "amemaru admin flag remove amemaru:story/gard_eve_seen @p"},
+            {"cmd", null, "2", "amemaru admin flag remove amemaru:story/gard_eve_oath_seen @p"},
+            // ガルド（ギルドの奥）：団員の遺品を頼む
+            {"cmd", null, "60", "tp @p {at:23.5,3,-82.5} -90 5"},
+            {"p6g_talk", null, "10", "gard"},
+            {"await_dialogue", null, "0"},
+            {"dialogue_page", null, "10", "3"},
+            {"snap", null, "20", "phase8_d19_gard_request"},
+            {"dialogue_finish", null, "20"},
+            {"screen", null, "10", "hold"},
+            {"cmd", null, "5", "amemaru admin quest start @p amemaru:knight_names"},
+            // 1〜5階の遺品（11人分）を持ち物へ。ハロルドの剣帯の説明文
+            {"cmd", null, "3", "amemaru admin festival oath relic @p 1"},
+            {"cmd", null, "3", "amemaru admin festival oath relic @p 2"},
+            {"cmd", null, "3", "amemaru admin festival oath relic @p 3"},
+            {"cmd", null, "3", "amemaru admin festival oath relic @p 3"},
+            {"cmd", null, "3", "amemaru admin festival oath relic @p 4"},
+            {"cmd", null, "3", "amemaru admin festival oath relic @p 4"},
+            {"cmd", null, "3", "amemaru admin festival oath relic @p 5"},
+            {"cmd", null, "3", "amemaru admin festival oath relic @p 5"},
+            {"cmd", null, "3", "amemaru admin festival oath relic @p 5"},
+            {"cmd", null, "3", "amemaru admin festival oath relic @p 5"},
+            {"cmd", null, "3", "amemaru admin festival oath relic @p 5"},
+            {"p8_festival", null, "5", "hold:knight_relic_harold"},
+            {"p8u_tooltip", null, "10", "held"},
+            {"snap", null, "5", "phase8_d19_relic_tooltip"},
+            {"p8u_tooltip", null, "5", "-"},
+            // ガルドと話すと、11人分の遺品を渡して依頼を終える（最初の人）
+            {"p6g_talk", null, "10", "gard"},
+            {"await_dialogue", null, "0"},
+            {"dialogue_finish", null, "20"},
+            {"screen", null, "10", "hold"},
+            {"cmd", null, "20", "amemaru admin festival oath status"},
+            // 19日目の前夜祭：ガルドが剣と盾を託す（布をほどく場面と、確定の言葉）
+            {"cmd", null, "5", "amemaru admin day set 19"},
+            {"cmd", null, "5", "time set 14500"},
+            {"cmd", null, "5", "amemaru admin flag add amemaru:ch4/festival"},
+            {"p6g_talk", null, "10", "gard"},
+            {"await_dialogue", null, "0"},
+            {"dialogue_page", null, "10", "3"},
+            {"snap", null, "20", "phase8_d19_gard_oath"},
+            {"dialogue_end", null, "10"},
+            {"snap", null, "20", "phase8_d19_gard_oath_line"},
+            {"dialogue_finish", null, "20"},
+            {"screen", null, "10", "hold"},
+            // 誓いの残り火（Lv80 のナイト）：説明文・前から・HPが30%を切ると燃えさしの粒・一人称
+            {"cmd", null, "5", "amemaru admin job set @p amemaru:knight"},
+            {"cmd", null, "5", "amemaru admin level set @p 80"},
+            {"cmd", null, "5", "time set noon"},
+            {"cmd", null, "20", "execute as @p at @p run fill ~-4 ~39 ~-4 ~4 ~39 ~4 minecraft:smooth_stone"},
+            {"cmd", null, "20", "execute as @p at @p run tp @s ~ ~40 ~ 180 0"},
+            {"p8_festival", null, "5", "hold:ember_oath_sword"},
+            {"p8_festival", null, "5", "offhand:ember_oath_shield"},
+            {"p8u_tooltip", null, "10", "held"},
+            {"snap", null, "5", "phase8_d19_ember_oath_tooltip"},
+            {"p8u_tooltip", null, "5", "-"},
+            {"p6_front", null, "10"},
+            {"snap", null, "30", "phase8_d19_ember_oath"},
+            {"cmd", null, "5", "amemaru admin debug vitals @p 20 100"},
+            {"snap", null, "40", "phase8_d19_ember_oath_burning"},
+            {"cmd", null, "5", "amemaru admin debug vitals @p 100 100"},
+            {"view", null, "5", "first"},
+            {"snap", null, "20", "phase8_d19_ember_oath_hold"},
+            {"cmd", null, "3", "item replace entity @p weapon.mainhand with minecraft:air"},
+            {"cmd", null, "3", "item replace entity @p weapon.offhand with minecraft:air"},
+            {"cmd", null, "5", "amemaru admin flag remove amemaru:ch4/festival"},
+            {"cmd", null, "5", "amemaru admin festival oath reset"},
             {"cmd", null, "5", "time set noon"},
         };
     }

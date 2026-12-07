@@ -1,0 +1,32 @@
+{
+  "_comment": "誓いの残り火（ナイトの片手剣。Phase 0-A 23章のユニーク。19日目、ガルドの依頼「団員の名前」〈結晶騎士団の遺品11個の回収〉を最初にすべて終えた人に、ガルドが盾と一緒に託す。サーバーにひとつだけ。取引不可。固有スキル「残り火の誓い」は特殊効果 ember_oath。12月7日【補完】。tools/datagen/build_gard_oath.py）",
+  "slot": "weapon",
+  "generation": 4,
+  "series": "誓いの残り火",
+  "rarity": "unique",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 81
+  },
+  "fixed": true,
+  "durability": 1100,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "ember_oath",
+      "threshold": 30,
+      "percent": 2
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crystal_shard",
+      "count": 3
+    }
+  ],
+  "description": "深紅のマントの切れ端を巻いた、古い騎士剣。ガルドが結晶騎士団の団長だった頃の剣で、15年間、鞘から抜かれなかった。鍔の奥で、小さな残り火がまだ消えずにいる。（23章のユニーク。サーバーにひとつだけ）"
+}

@@ -1277,6 +1277,7 @@ public final class GearEffects {
     public static void tick(ServerPlayer player, PlayerData data) {
         if (player.tickCount % 20 == 0 && data.isStatsReady()) {
             tickWard(player, data);
+            tickEmberOath(player, data, null);
         }
         if (player.tickCount % SLOW_FALL_INTERVAL == 0) {
             tickSlowFall(player, data);
@@ -1382,6 +1383,71 @@ public final class GearEffects {
                         jp.amemaru.lostconnection.core.registry.ModSounds.get("unique.ward"), net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.0F);
             }
         }
+    }
+
+    // ---------------------------------------------------------------- 残り火の誓い（12月7日。23章のユニーク「誓いの残り火」）
+
+    /** 残り火の誓いで味方を癒す距離（ブロック）【補完】。 */
+    public static final double EMBER_RADIUS = 8.0;
+    /** 残り火の色（深紅のマントと、燃えさしの橙）。 */
+    public static final int EMBER_COLOR = 0xFF7A2E;
+    private static final java.util.Set<java.util.UUID> EMBER_ACTIVE = new java.util.HashSet<>();
+
+    /**
+     * 残り火の誓い（1秒ごと）：「誓いの残り火」を持っている人のHPが threshold% を切っているあいだ、まわり {@link #EMBER_RADIUS} ブロックの
+     * 味方（ほかのプレイヤー。決闘の相手は除く）のHPを、それぞれの最大HPの percent% ずつ戻す。持っている人のまわりに燃えさしの粒、
+     * 癒された人に小さな火の粉。働きはじめたときに、本人に知らせと音。倒れている人（起こすのを待つ人）は癒さない。癒した人数を返す。
+     * {@code among} は癒す人の候補（null ならワールドの人。自動テストからも渡す）。
+     */
+    public static int tickEmberOath(ServerPlayer player, PlayerData data, @javax.annotation.Nullable List<ServerPlayer> among) {
+        double line = 0.0;
+        double percent = 0.0;
+        for (SpecialEffect effect : active(player, data)) {
+            if (effect.type() == SpecialEffect.Type.EMBER_OATH) {
+                line = Math.max(line, effect.threshold());
+                percent = Math.max(percent, effect.percent());
+            }
+        }
+        boolean on = percent > 0 && player.isAlive() && !player.isSpectator()
+                && data.getHp() < data.getStats().maxHp() * line / 100.0;
+        if (!on) {
+            EMBER_ACTIVE.remove(player.getUUID());
+            return 0;
+        }
+        net.minecraft.server.level.ServerLevel level = player.serverLevel();
+        if (EMBER_ACTIVE.add(player.getUUID())) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.amemaru.ember_oath.burning")
+                    .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.FIRECHARGE_USE,
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 0.7F);
+        }
+        net.minecraft.core.particles.DustParticleOptions ember = new net.minecraft.core.particles.DustParticleOptions(
+                new org.joml.Vector3f(1.0F, 0.48F, 0.18F), 1.1F);
+        level.sendParticles(ember, player.getX(), player.getY() + 0.9, player.getZ(), 10, 0.6, 0.7, 0.6, 0.0);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.SMALL_FLAME, player.getX(), player.getY() + 0.4, player.getZ(), 3,
+                0.5, 0.2, 0.5, 0.01);
+        int healed = 0;
+        for (ServerPlayer other : among != null ? among : level.players()) {
+            if (other == player || !other.isAlive() || other.isSpectator() || other.distanceToSqr(player) > EMBER_RADIUS * EMBER_RADIUS
+                    || jp.amemaru.lostconnection.player.DownHandler.isDown(other)
+                    || jp.amemaru.lostconnection.social.DuelService.areOpponents(player, other)) {
+                continue;
+            }
+            PlayerData otherData = jp.amemaru.lostconnection.player.PlayerDataCapability.get(other).orElse(null);
+            if (otherData == null || !otherData.isStatsReady()) {
+                continue;
+            }
+            if (heal(other, otherData, otherData.getStats().maxHp() * percent / 100.0) > 0) {
+                healed++;
+                level.sendParticles(ember, other.getX(), other.getY() + 1.2, other.getZ(), 4, 0.3, 0.4, 0.3, 0.0);
+            }
+        }
+        return healed;
+    }
+
+    /** 残り火の誓いが働いているか（テストで使う）。 */
+    public static boolean emberActive(ServerPlayer player) {
+        return EMBER_ACTIVE.contains(player.getUUID());
     }
 
     /** 認証が働いているか（テストで使う）。 */
