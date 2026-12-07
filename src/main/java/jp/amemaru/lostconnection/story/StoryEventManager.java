@@ -106,7 +106,7 @@ public final class StoryEventManager {
         }
         JsonArray steps = new JsonArray();
         for (StoryEventDef.Step step : def.steps()) {
-            if (step.client()) {
+            if (step.client() && allowed(player, step.json())) {
                 steps.add(resolve(player, step.json().deepCopy()));
             }
         }
@@ -460,8 +460,28 @@ public final class StoryEventManager {
     // ---------------------------------------------------------------- 位置を世界の座標に直す
 
     /** 手順の中の位置（{@code {"anchor": "wake", "offset": [x, y, z]}}）を、世界の座標の [x, y, z] に直す。文の {player} も直す。 */
+    /**
+     * 12月7日（その19の3）：手順の出しわけ。{@code if_story} のサーバー全体の物語の印が立っているときだけ・{@code unless_story} が
+     * 立っていないときだけ、その手順を流す（エンディングのドランの金槌：二人打ちをした人がいるか）。
+     */
+    public static boolean allowed(ServerPlayer player, JsonObject step) {
+        StoryState state = StoryState.get(player.server);
+        if (step.has("if_story")) {
+            ResourceLocation flag = ResourceLocation.tryParse(step.get("if_story").getAsString());
+            if (flag == null || !state.has(flag)) {
+                return false;
+            }
+        }
+        if (step.has("unless_story")) {
+            ResourceLocation flag = ResourceLocation.tryParse(step.get("unless_story").getAsString());
+            return flag == null || !state.has(flag);
+        }
+        return true;
+    }
+
     private static JsonObject resolve(ServerPlayer player, JsonObject step) {
-        for (String key : List.of("pos", "to", "look_at", "from")) {
+        // 12月7日（その19の3）：look_to（カメラの見る所が、look_at から look_to へ動く）
+        for (String key : List.of("pos", "to", "look_at", "from", "look_to")) {
             JsonElement value = step.get(key);
             if (value != null && value.isJsonObject()) {
                 JsonObject obj = value.getAsJsonObject();

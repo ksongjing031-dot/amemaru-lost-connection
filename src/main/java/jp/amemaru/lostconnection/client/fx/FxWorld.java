@@ -173,6 +173,8 @@ public final class FxWorld {
             jp.amemaru.lostconnection.client.TargetLock.render(draw, level);
             // 12月7日（20階）：リンク・コアの球と12の環
             jp.amemaru.lostconnection.client.ClientFinale.render(draw, level);
+            // 12月7日（その19の3）：エンディングの光（光の柱・広がる光・光の扉）
+            jp.amemaru.lostconnection.client.ClientEnding.render(draw, level);
         } catch (RuntimeException e) {
             AmemaruMod.LOGGER.warn("[amemaru] Drawing skill visuals failed", e);
         }

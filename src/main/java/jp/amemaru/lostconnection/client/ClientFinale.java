@@ -41,6 +41,8 @@ public final class ClientFinale {
 
     private static CompoundTag state = new CompoundTag();
     private static long receivedAt;
+    /** 12月7日（その19の3）：再起動の知らせを受けた時刻（環をひとつずつ光らせる）。 */
+    private static long rebootAt;
 
     private ClientFinale() {
     }
@@ -196,9 +198,42 @@ public final class ClientFinale {
                     }
                 }
             }
+            // 12月7日（その19の3）：リンク・コアの再起動（12の環が、ひとつずつ光る）と、コネリアへの帰還（画面を白く）
+            case "reboot" -> {
+                rebootAt = System.currentTimeMillis();
+                Vec3 core = coreCenter();
+                if (level != null && core != null && "nexus".equals(ClientTowerEnv.sky())) {
+                    jp.amemaru.lostconnection.client.fx.FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxWorld.Shockwave(core, 2.0F, 60.0F,
+                            60, 0xFFE6B0, 4.0F, 0.7F));
+                }
+            }
+            case "return" -> ClientEnding.onReturn();
             default -> {
             }
         }
+    }
+
+    /** 12月7日（その19の3）：リンク・コアが再起動したか（決戦の札の {@code rebooted}）。 */
+    public static boolean rebooted() {
+        return state.getBoolean("rebooted");
+    }
+
+    /** 12月7日（その19の3）：光の扉の足もとの真ん中（コネリア。立っていなければ null）。 */
+    @javax.annotation.Nullable
+    public static Vec3 door() {
+        if (!state.contains("doorX")) {
+            return null;
+        }
+        return new Vec3(state.getDouble("doorX"), state.getDouble("doorY"), state.getDouble("doorZ"));
+    }
+
+    /** 再起動のとき、12の環を何本まで光らせるか（知らせから0.45秒ごとに1本。知らせを見ていなければ、すべて）。 */
+    private static int rebootLit() {
+        if (rebootAt <= 0L) {
+            return 12;
+        }
+        long since = System.currentTimeMillis() - rebootAt;
+        return (int) Math.min(12L, 1L + since / 450L);
     }
 
     /** リンク・コアの球の真ん中（20階でなければ null）。 */
@@ -447,8 +482,9 @@ public final class ClientFinale {
         float time = (level.getGameTime() + draw.partialTick()) / 20.0F;
         String stage = stage();
         boolean battle = running();
-        boolean reborn = "ended".equals(stage);
-        int lit = reborn ? 12 : Math.max(1, state.getInt("lit"));
+        // 12月7日（その19の3）：再起動の前（核を貫いた場面の間）は、まだ虹色にしない
+        boolean reborn = "ended".equals(stage) && rebooted();
+        int lit = reborn ? rebootLit() : Math.max(1, state.getInt("lit"));
         // 球：内側から光る結晶（ふだんは温かい白金。決戦中は NULL の白に侵される。再起動の後は虹色）
         int core = battle ? 0xEEF0F6 : reborn ? rainbow(time * 0.2F) : 0xFFE6B0;
         float pulse = 0.85F + 0.15F * Mth.sin(time * 1.1F);

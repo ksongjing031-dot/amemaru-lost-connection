@@ -152,6 +152,18 @@ public final class FinaleCommands {
                             data.suppliers()), false);
                     return data.supplyCount();
                 }))
+                // 12月7日（その19の3）：エンディング（再起動から・次の段取りへ・印を消す）
+                .then(Commands.literal("ending").executes(ctx -> result(ctx.getSource(),
+                                jp.amemaru.lostconnection.tower.finale.EndingService.start(ctx.getSource().getServer()), "ending"))
+                        .then(Commands.literal("skip").executes(ctx -> {
+                            MinecraftServer server = ctx.getSource().getServer();
+                            return result(ctx.getSource(), jp.amemaru.lostconnection.tower.finale.EndingService.advance(server,
+                                    FinaleService.data(server), server.overworld().getGameTime()), "ending skip");
+                        }))
+                        .then(Commands.literal("reset").executes(ctx -> {
+                            jp.amemaru.lostconnection.tower.finale.EndingService.reset(ctx.getSource().getServer());
+                            return result(ctx.getSource(), true, "ending reset");
+                        })))
                 .then(Commands.literal("status").executes(ctx -> status(ctx.getSource())))
                 .then(Commands.literal("stop").executes(ctx -> {
                     FinaleService.stop(ctx.getSource().getServer());

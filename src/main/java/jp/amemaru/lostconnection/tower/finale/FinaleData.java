@@ -108,6 +108,14 @@ public final class FinaleData extends SavedData {
     long musubiStart;
     /** 段階5：合図に合わせて結んだ人。 */
     final Set<UUID> musubiPressers = new LinkedHashSet<>();
+    /**
+     * 12月7日（その19の3）：エンディングの段取り（{@link EndingService}。−1 ＝ まだ・0 再起動・1 帰還・2 コネリアの場面・3 場面の終わりを待つ・
+     * 4 終わった）と、次へ進む時刻。
+     */
+    int endingStep = -1;
+    long endingNext;
+    /** 今の段取りが始まった時刻（再起動の灯台を、ひとつずつ灯すため）。 */
+    long endingAt;
 
     // ---- 段階3〜5（その19の2の2）
 
@@ -359,7 +367,15 @@ public final class FinaleData extends SavedData {
         musubiAttempts = 0;
         musubiStart = 0L;
         musubiPressers.clear();
+        endingStep = -1;
+        endingNext = 0L;
+        endingAt = 0L;
         setDirty();
+    }
+
+    /** エンディングの段取り（−1 ＝ まだ。{@link EndingService}）。 */
+    public int endingStep() {
+        return endingStep;
     }
 
     public static FinaleData load(CompoundTag tag) {
@@ -463,6 +479,9 @@ public final class FinaleData extends SavedData {
                 // 壊れた記録は飛ばす
             }
         }
+        data.endingStep = tag.contains("EndingStep") ? tag.getInt("EndingStep") : -1;
+        data.endingNext = tag.getLong("EndingNext");
+        data.endingAt = tag.getLong("EndingAt");
         return data;
     }
 
@@ -565,6 +584,9 @@ public final class FinaleData extends SavedData {
             pressers.add(StringTag.valueOf(id.toString()));
         }
         tag.put("MusubiPressers", pressers);
+        tag.putInt("EndingStep", endingStep);
+        tag.putLong("EndingNext", endingNext);
+        tag.putLong("EndingAt", endingAt);
         return tag;
     }
 }

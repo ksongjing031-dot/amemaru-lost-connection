@@ -192,8 +192,9 @@ def petra_festival():
 
 
 def festival_speech():
-    gard = [-10.0, 2.0, 0.0]
-    head = [-10.0, 3.6, 0.0]
+    # 12月7日（その19の3）：中央広場の床は道の高さ（足もとは +1）。前は +2 で、1ブロック浮いていた
+    gard = [-10.0, 1.0, 0.0]
+    head = [-10.0, 2.6, 0.0]
     steps = [
         {"type": "amemaru:hud", "hide": True},
         {"type": "amemaru:actor", "id": "gard", "npc": "amemaru:gard", "pos": {"anchor": "crystal", "offset": gard}, "yaw": 90.0, "expression": "stern"},

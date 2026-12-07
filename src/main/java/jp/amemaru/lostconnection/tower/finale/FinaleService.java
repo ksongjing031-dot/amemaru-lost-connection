@@ -1325,7 +1325,13 @@ public final class FinaleService {
         }
         FinaleData data = FinaleData.get(server);
         Stage stage = data.stage();
+        // 12月7日（その19の3）：光の扉（触れた人にひとこと）
+        EndingService.tickDoor(server, now);
         if (stage == Stage.IDLE || stage == Stage.ENDED) {
+            // 12月7日（その19の3）：エンディング（再起動・帰還・コネリアの場面・光の扉）
+            if (stage == Stage.ENDED) {
+                EndingService.tick(server, data, now);
+            }
             if (now % 100 == 2) {
                 syncAll(server);
             }
@@ -1545,6 +1551,8 @@ public final class FinaleService {
         tag.putInt("mstep", data.musubiStep);
         tag.putBoolean("pressed", data.musubiPressers.contains(player.getUUID()));
         tag.putInt("lights", data.musubiPressers.size());
+        // 12月7日（その19の3）：再起動したか・光の扉の場所
+        EndingService.addSnapshot(server, data, tag);
         return tag;
     }
 
@@ -1557,6 +1565,7 @@ public final class FinaleService {
         if (stage(server) == Stage.RINGS && join(player)) {
             player.sendSystemMessage(Component.translatable("finale.amemaru.joined").withStyle(ChatFormatting.GOLD));
         }
+        EndingService.onLoggedIn(player);
         ModNetwork.sendTo(player, new FinaleS2C(snapshot(server, player)));
     }
 
@@ -1650,6 +1659,10 @@ public final class FinaleService {
                     : (int) Math.round(data.blessing * 100.0) + "%", data.blessingStage, data.blessingStars));
             out.add(Component.translatable("commands.amemaru.finale.status.severance", data.severRebinds, data.severThreshold, data.severPulses,
                     data.musubiStep, data.musubiAttempts, data.musubiPressers.size()));
+        }
+        // 12月7日（その19の3）：エンディング
+        if (stage == Stage.ENDED || data.endingStep >= 0) {
+            out.add(EndingService.describe(server, data));
         }
         return out;
     }
