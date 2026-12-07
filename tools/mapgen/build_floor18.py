@@ -320,9 +320,10 @@ def ground_ok(f, x, z, y=G):
 
 
 def tablet(f, key, x, z, title, sign_rot=0, y=G, face=None):
-    """石板（近づくと読める）と、その札。札は石板の前（sign_rot の向き。face で札の向きだけ変える）"""
+    """石板（近づくと読める）と、その札。札は石板の前（sign_rot の向き。face で札の向きだけ変える）。石板の石は、どの階も同じ
+    彫りの石（chiseled_stone_bricks。道中の決まり。白い神殿の中でも、灰色の彫りの石で「読めるもの」とわかるように）"""
     f.route[key] = (x, y + 1, z)
-    f.put(x, y + 1, z, block("chiseled_quartz_block"))
+    f.put(x, y + 1, z, block("chiseled_stone_bricks"))
     f.reserved[x, z] = True
     sx, sz = x, z + 2
     if sign_rot == 8:

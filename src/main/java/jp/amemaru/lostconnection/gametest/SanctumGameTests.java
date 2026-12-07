@@ -1011,9 +1011,7 @@ public final class SanctumGameTests {
             check(helper, jp.amemaru.lostconnection.equipment.GearEffects.scarSteps(monk, data, 8.0, now) == 0
                             && jp.amemaru.lostconnection.equipment.GearEffects.scarSteps(monk, data, 30.0, now) == 5,
                     "誓痕の段を、受けた時から数えていません");
-            // 誓いの指輪（+2%）はかけ合わせる
-            jp.amemaru.lostconnection.equipment.GearEffects.resetTaken();
-            jp.amemaru.lostconnection.equipment.GearEffects.onTaken(monk, maxHp * 0.2, now);
+            // 誓いの指輪（+2%）はかけ合わせる。指輪の数値（HPなど）で最大HPが変わるので、着けてから最大HPを読み直す
             ItemStack ring = new ItemStack(ForgeRegistries.ITEMS.getValue(AmemaruMod.id("oath_ring")));
             jp.amemaru.lostconnection.accessory.AccessoryDef ringDef = accessory("oath_ring");
             check(helper, ringDef != null, "誓いの指輪の定義がありません");
@@ -1021,11 +1019,16 @@ public final class SanctumGameTests {
                     net.minecraft.util.RandomSource.create(18L), false, null, 1);
             rings.getStacks().setStackInSlot(0, ring);
             LevelService.recompute(monk, data);
+            double ringedHp = data.getStats().maxHp();
+            jp.amemaru.lostconnection.equipment.GearEffects.resetTaken();
+            jp.amemaru.lostconnection.equipment.GearEffects.onTaken(monk, ringedHp * 0.25, now);
             double both = jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(monk, target, false);
             check(helper, Math.abs(both - 1.10 * 1.04) < 1.0e-4, "誓痕の拳と誓いの指輪で、2段の +10% と +4% になりません：" + both);
-            // 持ちかえると、指輪の分だけ
+            // 持ちかえると、指輪の分だけ（拳のHPがなくなって最大HPが下がるので、受けた傷は読み直した最大HPの25%のまま、2段）
             monk.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
             LevelService.recompute(monk, data);
+            jp.amemaru.lostconnection.equipment.GearEffects.resetTaken();
+            jp.amemaru.lostconnection.equipment.GearEffects.onTaken(monk, data.getStats().maxHp() * 0.25, now);
             check(helper, Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.outgoingMultiplier(monk, target, false) - 1.04) < 1.0e-4,
                     "拳を持ちかえたのに、拳の誓痕が残っています");
         } finally {
