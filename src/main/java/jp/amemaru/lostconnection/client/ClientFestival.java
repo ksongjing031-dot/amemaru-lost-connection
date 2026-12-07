@@ -259,6 +259,49 @@ public final class ClientFestival {
         });
     }
 
+    // ================================================================ 祭りの灯籠（23章のユニーク。見た目のみ）
+
+    /** 祭りの灯籠を手に持っている人のまわりに、結晶の光の粒（夜は多め。灯りそのものはサーバーが置く）。 */
+    @SubscribeEvent
+    public static void onLanternTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || minecraft.player == null || minecraft.isPaused()) {
+            return;
+        }
+        long time = minecraft.level.getGameTime();
+        boolean night = minecraft.level.getDayTime() % 24000L > 12500L;
+        if (time % (night ? 3 : 8) != 0) {
+            return;
+        }
+        var random = minecraft.level.random;
+        for (Player other : minecraft.level.players()) {
+            if (other.distanceToSqr(minecraft.player) > 48.0 * 48.0 || other.isInvisible()) {
+                continue;
+            }
+            boolean main = other.getMainHandItem().getItem() instanceof jp.amemaru.lostconnection.town.FestivalLanternItem;
+            boolean off = other.getOffhandItem().getItem() instanceof jp.amemaru.lostconnection.town.FestivalLanternItem;
+            if (!main && !off) {
+                continue;
+            }
+            // 灯籠を持つ手のあたり（体の向きの右か左）
+            boolean right = main == (other.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT);
+            float yaw = other.yBodyRot * Mth.DEG_TO_RAD;
+            double side = right ? -0.38 : 0.38;
+            double hx = other.getX() + Math.cos(yaw) * side;
+            double hz = other.getZ() + Math.sin(yaw) * side;
+            double hy = other.getY() + 0.75;
+            minecraft.level.addParticle(net.minecraft.core.particles.ParticleTypes.GLOW, hx + (random.nextDouble() - 0.5) * 0.5,
+                    hy + random.nextDouble() * 0.5, hz + (random.nextDouble() - 0.5) * 0.5, 0.0, 0.01, 0.0);
+            if (night && random.nextInt(3) == 0) {
+                minecraft.level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, hx + (random.nextDouble() - 0.5) * 1.6,
+                        hy + random.nextDouble() * 1.2, hz + (random.nextDouble() - 0.5) * 1.6, 0.0, 0.005, 0.0);
+            }
+        }
+    }
+
     // ================================================================ 料理を渡す
 
     /** 前夜祭の最中に、料理を持ってほかの人を右クリック：食べはじめずに、サーバーが渡す。しゃがむとノットを渡す画面（ほかで扱う）。 */

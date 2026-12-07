@@ -173,6 +173,14 @@ final class CiPhase8 {
                     ClientFestival.ciFarewell();
                 } else if ("connections".equals(shot[3])) {
                     CiPhase3.onServer(minecraft, jp.amemaru.lostconnection.guild.GuildService::openConnections);
+                } else if (shot[3].startsWith("hold:")) {
+                    // 12月7日：持ち物の中の、受け取った品（名前の入った品）を手に持つ
+                    String path = shot[3].substring(5);
+                    CiPhase3.onServer(minecraft, player -> holdFromInventory(player, path));
+                } else if (shot[3].startsWith("wear:")) {
+                    // 12月7日：持ち物の中の、受け取ったアクセサリーを留め具の枠に着ける（先に「p8_clasp +」）
+                    String path = shot[3].substring(5);
+                    CiPhase3.onServer(minecraft, player -> wearClasp(player, path));
                 } else if (minecraft.screen instanceof jp.amemaru.lostconnection.client.screen.RestaurantScreen screen) {
                     screen.ciFestivalTab(!"regular".equals(shot[3]));
                 }
@@ -407,6 +415,40 @@ final class CiPhase8 {
             }
         }
         return false;
+    }
+
+    /** 12月7日：持ち物の中の、その品（このModの品の名前）を、選んでいる手持ちの枠と入れかえて手に持つ。 */
+    private static void holdFromInventory(ServerPlayer player, String path) {
+        net.minecraft.world.entity.player.Inventory inventory = player.getInventory();
+        int slot = findInInventory(inventory, path);
+        if (slot < 0 || slot == inventory.selected) {
+            return;
+        }
+        net.minecraft.world.item.ItemStack held = inventory.getItem(inventory.selected);
+        inventory.setItem(inventory.selected, inventory.getItem(slot));
+        inventory.setItem(slot, held);
+    }
+
+    /** 12月7日：持ち物の中の、その品を留め具の枠に着ける（持ち物からは取り出す）。 */
+    private static void wearClasp(ServerPlayer player, String path) {
+        net.minecraft.world.entity.player.Inventory inventory = player.getInventory();
+        int slot = findInInventory(inventory, path);
+        if (slot < 0) {
+            return;
+        }
+        net.minecraft.world.item.ItemStack stack = inventory.removeItemNoUpdate(slot);
+        CiPhase3.setCurio(player, jp.amemaru.lostconnection.accessory.AccessorySlot.CLASP, stack);
+    }
+
+    private static int findInInventory(net.minecraft.world.entity.player.Inventory inventory, String path) {
+        net.minecraft.resources.ResourceLocation id = jp.amemaru.lostconnection.AmemaruMod.id(path);
+        for (int i = 0; i < inventory.items.size(); i++) {
+            net.minecraft.world.item.ItemStack stack = inventory.items.get(i);
+            if (!stack.isEmpty() && id.equals(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem()))) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     /** CI だけで足す留め具の枠の印（11日目の前でも、撮る間だけ着けられるように）。 */

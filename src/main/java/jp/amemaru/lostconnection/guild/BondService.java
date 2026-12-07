@@ -212,6 +212,8 @@ public final class BondService {
 
     /** 段階が上がったら、演出と段階のごほうび（3：小さな贈り物、4：ゆかりの小物、5：称号）。 */
     private static void afterChange(ServerPlayer player, PlayerData data, ResourceLocation npc, int before) {
+        // 12月7日：ノアとの親密度の台帳（19日目、一番高い人に「天門の羽根」。23章）
+        jp.amemaru.lostconnection.town.NoaFeatherService.onBondChanged(player, data, npc);
         int after = stage(data, npc);
         NpcDef def = NpcDefs.get(npc);
         if (after > before && def != null) {

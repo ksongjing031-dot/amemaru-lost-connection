@@ -59,6 +59,20 @@ public final class LightService {
         return player.getMainHandItem().getItem() instanceof HandLanternItem || player.getOffhandItem().getItem() instanceof HandLanternItem;
     }
 
+    /**
+     * 手に持っている灯りの明るさ（持っていなければ 0）。手提げランタンは {@link #LANTERN_LEVEL}。12月7日：23章のユニーク「祭りの灯籠」は
+     * 地上（街）だけ {@link jp.amemaru.lostconnection.town.FestivalLanternItem#LIGHT}（見た目のみ。塔の中では明るくならない）。
+     */
+    public static int lanternLevel(ServerPlayer player) {
+        if (holdsLantern(player)) {
+            return LANTERN_LEVEL;
+        }
+        boolean festival = player.getMainHandItem().getItem() instanceof jp.amemaru.lostconnection.town.FestivalLanternItem
+                || player.getOffhandItem().getItem() instanceof jp.amemaru.lostconnection.town.FestivalLanternItem;
+        return festival && player.level().dimension() == net.minecraft.world.level.Level.OVERWORLD
+                ? jp.amemaru.lostconnection.town.FestivalLanternItem.LIGHT : 0;
+    }
+
     /** 灯りの小瓶：その場とまわりに、しばらく灯りを置く。置けた数。 */
     public static int placeVial(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
@@ -112,7 +126,8 @@ public final class LightService {
         // 手提げランタン
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             Spot old = LANTERNS.get(player.getUUID());
-            if (!holdsLantern(player) || player.isSpectator()) {
+            int brightness = lanternLevel(player);
+            if (brightness <= 0 || player.isSpectator()) {
                 if (old != null) {
                     remove(server, old);
                     LANTERNS.remove(player.getUUID());
@@ -122,8 +137,8 @@ public final class LightService {
             ServerLevel level = player.serverLevel();
             BlockPos want = BlockPos.containing(player.getEyePosition());
             if (old != null && old.level().equals(level.dimension()) && (old.pos().equals(want) || old.pos().equals(want.below()))
-                    && level.getBlockState(old.pos()).is(Blocks.LIGHT)) {
-                continue;   // 同じ所（頭のマスか、その下のマス）なら、そのまま
+                    && level.getBlockState(old.pos()).is(Blocks.LIGHT) && level.getBlockState(old.pos()).getValue(LightBlock.LEVEL) == brightness) {
+                continue;   // 同じ所（頭のマスか、その下のマス）で同じ明るさなら、そのまま
             }
             if (old != null) {
                 remove(server, old);
@@ -131,7 +146,7 @@ public final class LightService {
             }
             BlockPos at = free(level, want);
             if (at != null) {
-                level.setBlock(at, light(LANTERN_LEVEL), 3);
+                level.setBlock(at, light(brightness), 3);
                 LANTERNS.put(player.getUUID(), new Spot(level.dimension(), at));
             }
         }

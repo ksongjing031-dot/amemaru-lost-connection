@@ -46,7 +46,8 @@ import java.util.Set;
  *   <li>11月25日（7日目）：{@code amemaru:greet_lilia}（リリアに「ただいま」と声をかける。{@link jp.amemaru.lostconnection.npc.LiliaMemoryService}）</li>
  *   <li>12月7日（19日目）：{@code amemaru:battle_roster}（ガルドの会話。{@code role}：main・defense・support・none で決戦の役割、
  *       {@code gate}：sever・oblivion・silence・null・auto で四門の担当を決める。{@link jp.amemaru.lostconnection.town.BattleRoster}）・
- *       {@code amemaru:open_restaurant} の {@code stall}（前夜祭の屋台。決戦用の料理だけ）</li>
+ *       {@code amemaru:open_restaurant} の {@code stall}（前夜祭の屋台。決戦用の料理だけ）・{@code amemaru:noa_feather}（ノアの決戦前夜の
+ *       言葉で、ノアとの親密度が一番高い人に「天門の羽根」を渡す。{@link jp.amemaru.lostconnection.town.NoaFeatherService}）</li>
  * </ul>
  * 大結晶の「記憶の再生」で見返すときは、処理を行わない（見るだけ）。
  */
@@ -57,7 +58,7 @@ public record StoryAction(String type, JsonObject params) {
             "amemaru:decipher_records", "amemaru:grant_title", "amemaru:open_titles", "amemaru:open_record_book",
             "amemaru:open_connections", "amemaru:open_donation", "amemaru:open_fishing", "amemaru:rent_rod",
             "amemaru:open_casino", "amemaru:open_restaurant", "amemaru:greet_lilia", "amemaru:open_gacha", "amemaru:twin_forge",
-            "amemaru:forgive_bell", "amemaru:battle_roster");
+            "amemaru:forgive_bell", "amemaru:battle_roster", "amemaru:noa_feather");
 
     public static List<StoryAction> parseList(JsonArray array) {
         List<StoryAction> list = new ArrayList<>();
@@ -181,6 +182,8 @@ public record StoryAction(String type, JsonObject params) {
             case "amemaru:twin_forge" -> jp.amemaru.lostconnection.town.TwinForgeService.start(player);
             // 12月7日：17日目のクエスト「許しの鐘」の報告のあと、セレナが清めた鐘を鳴らす（最初に終えた人には鐘を託す場面）
             case "amemaru:forgive_bell" -> jp.amemaru.lostconnection.town.RecallBellService.ceremony(player);
+            // 12月7日：19日目のノアの決戦前夜の言葉で、ノアとの親密度が一番高い人に「天門の羽根」を渡す（23章）
+            case "amemaru:noa_feather" -> jp.amemaru.lostconnection.town.NoaFeatherService.offer(player);
             // 12月7日：19日目の四門の担当と、前夜祭の決戦の役割（ガルドの会話）
             case "amemaru:battle_roster" -> {
                 String gate = Json.optionalString(params, "gate", "");
