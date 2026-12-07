@@ -3,6 +3,7 @@ package jp.amemaru.lostconnection.gametest;
 import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
 import jp.amemaru.lostconnection.AmemaruMod;
+import jp.amemaru.lostconnection.network.s2c.ReplayListS2C;
 import jp.amemaru.lostconnection.npc.NpcDefs;
 import jp.amemaru.lostconnection.player.PlayerData;
 import jp.amemaru.lostconnection.player.PlayerDataCapability;
@@ -661,6 +662,59 @@ public final class StoryTowerGameTests {
                 DialogueManager.onChoice(player, session, -2);
             }
         }
+        helper.succeed();
+    }
+
+    /**
+     * 記憶の再生の一覧（12月6日のご要望「過去に見たムービーなどを見ようとしても画面からはみ出ていて見れないものがある」）：組
+     * （はじまり → 1階 → … → 16階 → 街）に分かれて並び、組の中は本人が見た順。いちばん最後に見たものが focus（画面は、はじめに
+     * その組を開く）。送って受けても同じ（組と focus も届く）。画面の高さが出来事の数で伸びないことは、写真で確かめる。
+     */
+    @GameTest(template = EMPTY)
+    public static void replayListGroupsInSeenOrder(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "replay_list_p");
+        PlayerStory story = data(helper, player).getStory();
+        ResourceLocation f1Enter = AmemaruMod.id("floor1/enter");
+        ResourceLocation f1Boss = AmemaruMod.id("floor1/first_kill");
+        ResourceLocation f2Enter = AmemaruMod.id("floor2/enter");
+        ResourceLocation f16Enter = AmemaruMod.id("floor16/enter");
+        ResourceLocation raid = AmemaruMod.id("raid/raid1_start");
+        ResourceLocation twin = AmemaruMod.id("town/twin_forge_done");
+        // 見た順：2階に入る → 1階のボス → 1階に入る → 16階 → 街の襲撃 → 二人打ち → 目覚め（いちばん最後）
+        List<ResourceLocation> seen = List.of(f2Enter, f1Boss, f1Enter, f16Enter, raid, twin, OpeningService.OPENING);
+        for (ResourceLocation id : seen) {
+            check(helper, StoryEventManager.get(id) != null, "イベントがありません：" + id);
+            story.markSeen(id);
+        }
+        ReplayListS2C list = StoryEventManager.replayList(player);
+        List<ResourceLocation> ids = list.entries().stream().map(ReplayListS2C.Entry::event).toList();
+        for (ResourceLocation id : seen) {
+            check(helper, ids.contains(id), "見たイベントが一覧にありません：" + id);
+        }
+        check(helper, "ch1".equals(StoryEventManager.replayGroup(OpeningService.OPENING)) && "floor1".equals(StoryEventManager.replayGroup(f1Enter))
+                        && "floor16".equals(StoryEventManager.replayGroup(f16Enter)) && "town".equals(StoryEventManager.replayGroup(raid))
+                        && "town".equals(StoryEventManager.replayGroup(twin)) && "other".equals(StoryEventManager.replayGroup(AmemaruMod.id("misc"))),
+                "組の決め方が違います");
+        // 組の並び（はじまり → 階の順 → 街）。サーバーで起きただけの出来事も、組の中に入る
+        int last = -1;
+        for (ReplayListS2C.Entry entry : list.entries()) {
+            check(helper, entry.group().equals(StoryEventManager.replayGroup(entry.event())), "組が違います：" + entry);
+            int order = StoryEventManager.replayGroupOrder(entry.group());
+            check(helper, order >= last, "組の並びが違います：" + entry.event() + " が前の組より前にあります");
+            last = order;
+        }
+        check(helper, ids.indexOf(OpeningService.OPENING) < ids.indexOf(f1Boss) && ids.indexOf(f1Enter) < ids.indexOf(f2Enter)
+                && ids.indexOf(f2Enter) < ids.indexOf(f16Enter) && ids.indexOf(f16Enter) < ids.indexOf(raid), "組の並びが違います");
+        // 組の中は本人が見た順（1階：ボス → 入る。街：襲撃 → 二人打ち）
+        check(helper, ids.indexOf(f1Boss) < ids.indexOf(f1Enter), "1階の出来事が、見た順になっていません");
+        check(helper, ids.indexOf(raid) < ids.indexOf(twin), "街の出来事が、見た順になっていません");
+        // いちばん最後に見たもの（目覚め）が focus
+        check(helper, list.focus() >= 0 && OpeningService.OPENING.equals(list.entries().get(list.focus()).event()),
+                "いちばん最後に見たものが focus になっていません：" + list.focus());
+        // 送って受ける
+        net.minecraft.network.FriendlyByteBuf buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        list.encode(buf);
+        check(helper, ReplayListS2C.decode(buf).equals(list), "送って受けると、一覧が変わります");
         helper.succeed();
     }
 
