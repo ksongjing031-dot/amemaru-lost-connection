@@ -62,6 +62,7 @@ public final class FloorGearGameTests {
         map.put(16, List.of("skyglow_"));
         map.put(17, List.of("dewbloom_"));
         map.put(18, List.of("oathgold_"));
+        map.put(19, List.of("lightvein_"));
         return map;
     }
 
@@ -358,6 +359,36 @@ public final class FloorGearGameTests {
                 && armor.getEquipmentSlot() == net.minecraft.world.entity.EquipmentSlot.CHEST,
                 "問いの法衣が、胴に着る防具（見た目は question_robe）になっていません");
         check(helper, floors().keySet().containsAll(List.of(11, 12, 13, 14, 15, 16, 17, 18)), "11〜18階が、階ごとの装備の表にありません：" + floors().keySet());
+        helper.succeed();
+    }
+
+    /**
+     * 12月7日：19階の光脈シリーズ（Lv76・第4世代）。武器は職業ごとに一段豪華な形（GeckoLib）。19階のボスのレア「四門の印」
+     * （お守り。全ステータスが少し上がる〈all_stats 4%〉）は、工房では作れず、4つの門の番人がそれぞれ3%で落とす（Phase 0-A 21章）。
+     */
+    @GameTest(template = EMPTY)
+    public static void lightveinSeriesIsComplete(GameTestHelper helper) {
+        checkSeries(helper, "lightvein", 76, 4);
+        for (String w : List.of("sword", "greatsword", "staff", "bell_staff", "bow", "daggers", "gauntlets")) {
+            Item item = ForgeRegistries.ITEMS.getValue(AmemaruMod.id("lightvein_" + w));
+            check(helper, item instanceof jp.amemaru.lostconnection.item.GeoWeaponItem,
+                    "lightvein_" + w + " が、GeckoLib で描く武器（揺れる・めぐる・灯る部品のある形）になっていません");
+        }
+        List<WorkshopRecipe> recipes = helper.getLevel().getServer().getRecipeManager().getAllRecipesFor(ModRecipes.WORKSHOP_TYPE.get());
+        check(helper, recipes.stream().noneMatch(r -> r.getId().getPath().endsWith("four_gate_seal")), "四門の印を工房で作れます（ボスのレア）");
+        for (String keeper : List.of("sever_keeper", "oblivion_keeper", "silence_keeper", "null_keeper")) {
+            jp.amemaru.lostconnection.enemy.EnemyDef def = jp.amemaru.lostconnection.enemy.EnemyDefs.get(AmemaruMod.id(keeper));
+            check(helper, def != null && def.rare().stream().anyMatch(r -> r.item().equals(AmemaruMod.id("four_gate_seal"))
+                    && Math.abs(r.chance() - 3.0) < 1.0e-6), keeper + " が、四門の印を3%で落としません");
+        }
+        jp.amemaru.lostconnection.accessory.AccessoryDef seal = jp.amemaru.lostconnection.accessory.AccessoryDefs.all()
+                .get(AmemaruMod.id("four_gate_seal"));
+        check(helper, seal != null && seal.slot() == jp.amemaru.lostconnection.accessory.AccessorySlot.CHARM && seal.generation() == 4
+                && seal.floor() == 19 && seal.rarity() == jp.amemaru.lostconnection.equipment.Rarity.EPIC
+                && seal.effects().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.ALL_STATS
+                && Math.abs(e.percent() - 4.0) < 1.0e-6), "四門の印が、19階のエピックのお守り（全ステータス +4%）になっていません");
+        check(helper, floors().keySet().containsAll(List.of(11, 12, 13, 14, 15, 16, 17, 18, 19)),
+                "11〜19階が、階ごとの装備の表にありません：" + floors().keySet());
         helper.succeed();
     }
 

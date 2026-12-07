@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "光脈シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 76,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 18,
+    "hp": 92,
+    "crit": 2
+  },
+  "durability": 620,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:shell_plate",
+      "count": 2
+    }
+  ],
+  "description": "青緑の胴着に、外殻の板金の軽い胸当て。背に、導管を束ねた矢筒。"
+}

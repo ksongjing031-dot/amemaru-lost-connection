@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 4,
+  "series": "光脈シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 76,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 31,
+    "speed": 3
+  },
+  "durability": 550,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sever_edge",
+      "count": 1
+    }
+  ],
+  "description": "底に外殻の板を重ねた足袋。足音を、白にとかす。"
+}

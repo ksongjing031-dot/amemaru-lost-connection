@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 4,
+  "series": "光脈シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 76,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 38,
+    "speed": 1
+  },
+  "durability": 620,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:null_facet",
+      "count": 1
+    }
+  ],
+  "description": "やわらかい白い布の靴。"
+}

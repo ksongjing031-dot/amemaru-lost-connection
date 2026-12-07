@@ -1,0 +1,31 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 7,
+  "mastery_exp": 53,
+  "ingredients": [
+    {
+      "item": "amemaru:shell_plate",
+      "count": 6
+    },
+    {
+      "item": "amemaru:ring_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:pulse_crystal",
+      "count": 1
+    },
+    {
+      "item": "amemaru:gate_fragment",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:lightvein_knight_cuirass"
+  }
+}

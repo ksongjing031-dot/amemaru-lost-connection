@@ -499,6 +499,61 @@ public final class CoreGameTests {
         level.getChunk(BlockPos.containing(at).getX() >> 4, BlockPos.containing(at).getZ() >> 4);
     }
 
+    /**
+     * 12月7日：19階のボスのレア「四門の印」（お守り。特殊効果 all_stats 4%）：着けると、振り分けられるステータス（HP・MP・攻撃・魔力・
+     * 防御・素早さ・会心）が +4%（ここでは、数の大きい HP・攻撃・魔力・防御で確かめる）。外すと戻る。
+     */
+    @GameTest(template = EMPTY, batch = "core_gear")
+    public static void fourGateSealRaisesAllStats(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "four_gate_seal");
+        PlayerData data = setup(player);
+        top.theillusivec4.curios.api.type.capability.ICuriosItemHandler handler =
+                top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).resolve().orElse(null);
+        check(helper, handler != null, "Curios の持ち物がありません");
+        top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler charms =
+                handler.getCurios().get(jp.amemaru.lostconnection.accessory.AccessorySlot.CHARM.curiosId());
+        check(helper, charms != null, "お守りの枠がありません");
+        net.minecraft.world.item.Item sealItem = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(AmemaruMod.id("four_gate_seal"));
+        check(helper, sealItem != null && sealItem != net.minecraft.world.item.Items.AIR, "四門の印の品がありません");
+        List<jp.amemaru.lostconnection.player.StatType> types = List.of(jp.amemaru.lostconnection.player.StatType.HP,
+                jp.amemaru.lostconnection.player.StatType.ATTACK, jp.amemaru.lostconnection.player.StatType.MAGIC,
+                jp.amemaru.lostconnection.player.StatType.DEFENSE);
+        try {
+            for (int i = 0; i < charms.getStacks().getSlots(); i++) {
+                charms.getStacks().setStackInSlot(i, net.minecraft.world.item.ItemStack.EMPTY);
+            }
+            LevelService.recompute(player, data);
+            Map<jp.amemaru.lostconnection.player.StatType, Double> base = new java.util.EnumMap<>(jp.amemaru.lostconnection.player.StatType.class);
+            for (jp.amemaru.lostconnection.player.StatType type : types) {
+                base.put(type, data.getStats().get(type));
+            }
+            net.minecraft.world.item.ItemStack seal = new net.minecraft.world.item.ItemStack(sealItem);
+            check(helper, Math.abs(jp.amemaru.lostconnection.accessory.AccessoryService.allStatsPercent(seal) - 4.0) < EPSILON,
+                    "四門の印の「全ステータス」が +4% ではありません");
+            charms.getStacks().setStackInSlot(0, seal);
+            LevelService.recompute(player, data);
+            for (jp.amemaru.lostconnection.player.StatType type : types) {
+                double before = base.get(type);
+                double after = data.getStats().get(type);
+                check(helper, before >= 25.0, "比べるには " + type.id() + " が小さすぎます：" + before);
+                // ほかの品の数（メイン・サブ）は付いていない。+4%（切り捨てのぶん、1まで少なくてよい）
+                check(helper, after > before && after <= before * 1.04 + 1.0 && after >= before * 1.04 - 1.5,
+                        "四門の印を着けても、" + type.id() + " が +4% になりません：" + before + " → " + after);
+            }
+            charms.getStacks().setStackInSlot(0, net.minecraft.world.item.ItemStack.EMPTY);
+            LevelService.recompute(player, data);
+            for (jp.amemaru.lostconnection.player.StatType type : types) {
+                check(helper, Math.abs(data.getStats().get(type) - base.get(type)) < EPSILON, "四門の印を外しても、" + type.id() + " が戻りません");
+            }
+        } finally {
+            for (int i = 0; i < charms.getStacks().getSlots(); i++) {
+                charms.getStacks().setStackInSlot(i, net.minecraft.world.item.ItemStack.EMPTY);
+            }
+            LevelService.recompute(player, data);
+        }
+        helper.succeed();
+    }
+
     private static <T extends Entity> T spawn(GameTestHelper helper, T entity, Vec3 local) {
         check(helper, entity != null, "敵を作れません");
         Vec3 at = helper.absoluteVec(local);

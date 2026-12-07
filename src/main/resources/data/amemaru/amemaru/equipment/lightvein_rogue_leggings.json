@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 4,
+  "series": "光脈シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 76,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 10,
+    "hp": 59,
+    "speed": 1
+  },
+  "durability": 550,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sever_edge",
+      "count": 1
+    }
+  ],
+  "description": "すねに白い刃片の当ての、灰の細袴。"
+}

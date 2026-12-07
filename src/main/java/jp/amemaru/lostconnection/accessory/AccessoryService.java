@@ -103,6 +103,7 @@ public final class AccessoryService {
         if (player == null) {
             return;
         }
+        double allStats = 0.0;
         for (ItemStack stack : equipped(player)) {
             // メインは強化1段ごとに +5%（Phase 6 その4。Phase 0-A 21章）
             AccessoryData.StatLine main = AccessoryData.main(stack);
@@ -112,7 +113,35 @@ public final class AccessoryService {
             for (AccessoryData.StatLine line : AccessoryData.subs(stack)) {
                 event.addFlat(line.type(), line.value());
             }
+            allStats += allStatsPercent(stack);
         }
+        // 12月7日：特殊効果「全ステータス +%」（19階のボスのレア「四門の印」。いくつあっても20%まで）
+        if (allStats > 0.0) {
+            double percent = Math.min(ALL_STATS_CAP, allStats);
+            for (jp.amemaru.lostconnection.player.StatType type : jp.amemaru.lostconnection.player.StatType.all()) {
+                if (type.isAllocatable()) {
+                    event.addPercent(type, percent);
+                }
+            }
+        }
+    }
+
+    /** 特殊効果「全ステータス +%」の上限（いくつ着けても）。 */
+    public static final double ALL_STATS_CAP = 20.0;
+
+    /** その品の特殊効果「全ステータス +%」の値（ないものは0）。 */
+    public static double allStatsPercent(ItemStack stack) {
+        AccessoryDef def = AccessoryDefs.get(stack);
+        if (def == null) {
+            return 0.0;
+        }
+        double total = 0.0;
+        for (jp.amemaru.lostconnection.equipment.SpecialEffect effect : def.effects()) {
+            if (effect.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.ALL_STATS) {
+                total += effect.percent();
+            }
+        }
+        return total;
     }
 
     /** 付けかえたら、ステータスを計算し直す（Curios の知らせ）。 */

@@ -1,0 +1,28 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "光脈シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 76,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "magic": 82,
+    "mp": 205,
+    "heal_power": 18
+  },
+  "durability": 980,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:shell_plate",
+      "count": 1
+    },
+    {
+      "item": "amemaru:pulse_crystal",
+      "count": 1
+    }
+  ],
+  "description": "柄に光の糸をらせんに巻いた鈴杖。先の結節の枠の四隅に、四色の端子が立つ。枠の中で結晶が脈打ち、小さな鈴が鳴る。"
+}

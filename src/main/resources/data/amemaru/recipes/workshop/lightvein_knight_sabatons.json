@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 6,
+  "mastery_exp": 40,
+  "ingredients": [
+    {
+      "item": "amemaru:shell_plate",
+      "count": 4
+    },
+    {
+      "item": "amemaru:ring_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:pulse_crystal",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:lightvein_knight_sabatons"
+  }
+}

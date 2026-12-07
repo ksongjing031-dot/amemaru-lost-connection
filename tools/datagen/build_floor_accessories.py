@@ -90,6 +90,8 @@ def effect_text(effect):
         return "断絶の執行者の全断絶のあと、結び直してできた絆が続く時間 +%s%%" % fmt(effect["percent"])
     if kind == "pact_window":
         return "対の契り（墜ちた片方が蘇るまで）の時間 +%s%%" % fmt(effect["percent"])
+    if kind == "all_stats":
+        return "全ステータス +%s%%（HP・MP・攻撃・魔力・防御・素早さ・会心）" % fmt(effect["percent"])
     raise ValueError(kind)
 
 
@@ -493,6 +495,13 @@ ACCESSORIES = [
      [{"type": "lost_resist", "percent": 30}],
      "雲鯨の母の体にからまっていた、古い錨の鎖のかけら。どこにもつながっていないのに、握ると、足もとが重く落ち着く。持つ者を、"
      "白い空の薄れに呑ませない。16階の名のある魔物が落とす。"),
+    # 12月7日：19階のボスのレア（Phase 0-A 21章「四門の番人 → 四門の印（お守り：全ステータスが少し上がる）」。3%）。エピック・作れない。
+    # 「少し」は +4%【補完】（HP・MP・攻撃・魔力・防御・素早さ・会心。振り分けられるステータスのすべて）
+    ("four_gate_seal", "四門の印", "charm", None, 19, "epic", False, None, 0, 0,
+     [{"type": "all_stats", "percent": 4}],
+     "守護領域の四つの門の番人が、門の鍵として胸に抱いていた小さな印。環の金でふちどった黒い外殻の板の四隅に、断絶の赤・忘却の白・"
+     "静寂の青・零化の灰の四つの石がはまり、まん中の結晶が、かすかに脈を打つ。四つの門が、持つ者の力を少しずつ押し上げる。"
+     "19階のボス「守護領域の四門」の番人が落とす。"),
 ]
 
 # 1階の品（Phase 3 からある）：階の印と、効き目の説明だけ足す
@@ -604,6 +613,8 @@ def main():
     lang["effect.amemaru.bond_keep"] = "断絶の執行者の全断絶のあと、結び直してできた絆が続く時間 +%s%%"
     # 12月6日：特殊効果 pact_window（16階のレアのお守り「天翼長の誓い羽」。対の契りの時間が長くなる）
     lang["effect.amemaru.pact_window"] = "対の契り（墜ちた片方が蘇るまで）の時間 +%s%%"
+    # 12月7日：特殊効果 all_stats（19階のボスのレア「四門の印」。振り分けられるステータスのすべてが少し上がる）
+    lang["effect.amemaru.all_stats"] = "全ステータス +%s%%（HP・MP・攻撃・魔力・防御・素早さ・会心）"
     write_json(manifest_path, manifest)
     add_lang(lang)
     print("素材", len(MATERIALS), "アクセサリー", len(ACCESSORIES))

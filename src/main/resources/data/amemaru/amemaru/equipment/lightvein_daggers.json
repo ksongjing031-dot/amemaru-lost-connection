@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "光脈シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 76,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "attack": 67,
+    "crit": 10
+  },
+  "durability": 980,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sever_edge",
+      "count": 1
+    },
+    {
+      "item": "amemaru:pulse_crystal",
+      "count": 1
+    }
+  ],
+  "description": "白の多面片を、光の糸で一本の刃に止めた短剣。片はふだん少し浮いていて、振るうと、ひとつの刃に合わさる。"
+}
