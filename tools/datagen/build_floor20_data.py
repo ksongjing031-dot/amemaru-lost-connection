@@ -567,8 +567,29 @@ def item_models():
                                                                   "textures": {"layer0": "amemaru:item/" + mid}})
 
 
+def arrival_chest():
+    """降り口の宝箱（決戦の前の支度。回復薬と魔力の水・20階の素材。ときどき中枢の光粒と結晶果）"""
+    e = f19.e
+    return {
+        "type": "minecraft:chest",
+        "pools": [
+            {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 5},
+             "entries": [e("amemaru:healing_potion_medium", 20, 1, 2), e("amemaru:mana_water_medium", 18, 1, 2),
+                         e("amemaru:unravelled_thread", 14, 1, 3), e("amemaru:zero_mask_shard", 10, 1, 2),
+                         e("amemaru:white_shell_shard", 10, 1, 2), e("amemaru:herb_tea", 8, 1, 2), e("minecraft:bread", 6, 1, 3)]},
+            {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "amemaru:core_mote"}],
+             "conditions": [{"condition": "minecraft:random_chance", "chance": 0.25}]},
+            {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "amemaru:crystal_fruit_white", "weight": 3},
+                                     {"type": "minecraft:item", "name": "amemaru:crystal_fruit_azure", "weight": 2},
+                                     {"type": "minecraft:item", "name": "amemaru:crystal_fruit_gold", "weight": 2}],
+             "conditions": [{"condition": "minecraft:random_chance", "chance": 0.18}]},
+        ],
+    }
+
+
 def main():
     check_words()
+    write(os.path.join(DATA, "loot_tables/chests/floor20_arrival.json"), arrival_chest())
     for name, data in ENEMIES.items():
         write(os.path.join(DEFS, "enemies", name + ".json"), data)
     for name, pools in LOOT.items():

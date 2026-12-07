@@ -130,7 +130,8 @@ public final class FinaleGameTests {
 
     /**
      * 物語と品：20階の場面（入ったとき・コアの間・四つの環・出陣式）。出陣式には、ガルドの号令（防衛隊を率いる・支援隊はリリアに続け）と
-     * リンク・コアの声。エンディングと問いかけの言葉は、まだ出さない。敵の定義（白の眷属3つ・NULLの投影体4つ）と素材5つ。
+     * リンク・コアの声。エンディングと問いかけの言葉は、まだ出さない。敵の定義（白の眷属3つ・NULLの投影体4つ）と素材5つ・四つの環の曲・
+     * 降り口の宝箱。
      */
     @GameTest(template = EMPTY, batch = "finale_layout")
     public static void floor20StoryAndItems(GameTestHelper helper) {
@@ -168,6 +169,16 @@ public final class FinaleGameTests {
         for (String mid : List.of("unravelled_thread", "zero_mask_shard", "white_shell_shard", "core_mote", "projection_afterglow")) {
             check(helper, ForgeRegistries.ITEMS.containsKey(AmemaruMod.id(mid)), "20階の素材 " + mid + " がありません");
         }
+        // 四つの環の曲（投影体の戦い）
+        check(helper, ForgeRegistries.SOUND_EVENTS.containsKey(AmemaruMod.id("music.boss.finale")), "四つの環の曲（music.boss.finale）が登録されていません");
+        try (java.io.InputStream in = AmemaruMod.class.getResourceAsStream("/assets/amemaru/sounds/music/boss_finale.ogg")) {
+            check(helper, in != null && in.read() >= 0, "四つの環の曲の Ogg が Mod に入っていません");
+        } catch (java.io.IOException e) {
+            throw new GameTestAssertException("四つの環の曲の Ogg が読めません：" + e.getMessage());
+        }
+        // 降り口の宝箱（守り手なし）
+        FloorDef def = FloorDefs.byNumber(FLOOR);
+        check(helper, def != null && def.extras().chests().stream().anyMatch(c -> c.guardian().isEmpty()), "20階の降り口に、守り手のいない宝箱がありません");
         helper.succeed();
     }
 

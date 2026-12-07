@@ -18,7 +18,8 @@ NULLの白に侵され、表面に「∅」の紋が浮かぶ。17章：四つ�
   - 四つの環の足場（半径30。まん中から x と z に ±120）：北西＝断絶の環・北東＝忘却の環・南東＝静寂の環・南西＝零化の環。
     足場のまわりに低い環の縁（まん中の方だけ口）。環ごとの仕掛けの印（結び杭・四色の印・鳴らない鐘・力と守りの台。19階の門の間と
     同じ）と、白の眷属が湧く所（奥の縁）・転移で着く所（まん中寄り）
-  - 降り口（南。半径18）：戻りの円・旅の石・入口の碑。北へ、コアの間への光の橋（幅7）。コアの間から四つの環へ、光の橋（幅5）
+  - 降り口（南。半径18）：戻りの円・旅の石・入口の碑・宝箱（守り手なし）。北へ、コアの間への光の橋（幅7）。コアの間から四つの環へ、
+    光の橋（幅5）
 """
 import json
 import math
@@ -33,7 +34,7 @@ import build_floor11 as b11  # noqa: E402
 FLOOR = 20
 b11.FLOOR = FLOOR          # 11階の部品（旅の石の FloorThing など）を、20階の印で置く
 b11.SIZE = 576             # 20階は 576×576
-from build_floor11 import (Floor, Rand, block, carve, finalize, return_circle, save_pieces, sign, thing,  # noqa: E402
+from build_floor11 import (Floor, Rand, block, carve, chest, finalize, return_circle, save_pieces, sign, thing,  # noqa: E402
                            NEXT_DX)
 
 SIZE, HEIGHT, PIECE = b11.SIZE, b11.HEIGHT, b11.PIECE
@@ -45,6 +46,8 @@ REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 RES = os.path.join(REPO, "src", "main", "resources", "data", "amemaru")
 
 R = Rand(2020)
+# 降り口の宝箱（決戦の前の支度。守り手はいない）
+CHEST_LOOT = "amemaru:chests/floor20_arrival"
 
 # 足場の下（白い結晶の殻。ふちから遠いほど深い）
 b11.ROCK = [("calcite", 30), ("smooth_quartz", 18), ("diorite", 14), ("white_terracotta", 12), ("quartz_block", 14),
@@ -338,6 +341,11 @@ def arrival(f):
     f.reserved[ax + 7, az + 4] = True
     campfire(f, "arrival_rest", ax + 10, az - 4)
     tablet(f, "guide_tablet", ax - 8, az - 6, "中枢の縁の碑", sign_rot=0)
+    # 降り口の宝箱（光の橋の口の西。決戦の前の支度）
+    assert f.play[ax - 6, az - 12] and not f.reserved[ax - 6, az - 12], "降り口の宝箱の所がふさがっている"
+    i = chest(f, ax - 6, G + 1, az - 12, "east")
+    f.chest_loot[i] = CHEST_LOOT
+    f.reserved[ax - 6, az - 12] = True
     for (px, pz) in ((ax - 13, az - 10), (ax + 13, az - 10), (ax - 13, az + 10), (ax + 13, az + 10)):
         light_post(f, px, pz, G + 7)
 
@@ -568,7 +576,8 @@ def floor_json(f):
         "pillars": [],
         "spawns": [],
         "guardians": [],
-        "chests": [],
+        "chests": [dict({"pos": list(p), "loot": f.chest_loot.get(i, CHEST_LOOT)}, **({"guardian": g} if g else {}))
+                   for i, (p, g) in enumerate(f.chests)],
         # 虚空に浮かぶ白い足場（遠くは白い霧に溶ける）
         "environment": {"fog": [70, 300], "fog_color": "#C9CED9", "sky": "nexus", "weather": "threads"},
         "abyss_y": ABYSS,

@@ -39,7 +39,16 @@
   "pillars": [],
   "spawns": [],
   "guardians": [],
-  "chests": [],
+  "chests": [
+    {
+      "pos": [
+        282,
+        41,
+        474
+      ],
+      "loot": "amemaru:chests/floor20_arrival"
+    }
+  ],
   "environment": {
     "fog": [
       70,
@@ -407,7 +416,11 @@
       4,
       7
     ],
-    "wave_cap": 14
+    "wave_cap": 14,
+    "hp_per_extra_player": 0.45,
+    "attack_per_extra_player": 0.04,
+    "pace_per_extra_player": 0.02,
+    "hp_min_players": 2
   },
   "boss_marks": {
     "knots": [

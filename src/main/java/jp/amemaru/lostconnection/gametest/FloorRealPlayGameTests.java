@@ -290,8 +290,14 @@ public final class FloorRealPlayGameTests {
                     List<String> problems = structure(tower, def);
                     check(helper, problems.isEmpty(), floor + "階の仕掛けのブロックがおかしい（" + problems.size() + "）："
                             + String.join(" / ", problems.subList(0, Math.min(8, problems.size()))));
-                    check(helper, !sealOpen(tower, def, player), floor + "階：まだ何もしていないのに、ボスの部屋の封印を通れます");
-                });
+                    // 12月7日：20階（最終決戦の階）には、ボスの部屋も封印もない
+                    if (def.bossRoom() != null) {
+                        check(helper, !sealOpen(tower, def, player), floor + "階：まだ何もしていないのに、ボスの部屋の封印を通れます");
+                    }
+                })
+                // 12月7日：ここで失敗したら、そこで止める（続けて同じ tick に宝箱の確かめが走ると、はじめの失敗のわけが上書きされる。
+                // 20階の封印の確かめの失敗が「宝箱がありません」で隠れた）
+                .thenIdle(1);
         chests(helper, seq, tower, def, player, data);
         waypoints(helper, seq, tower, def, player);
         if (floor == 1) {

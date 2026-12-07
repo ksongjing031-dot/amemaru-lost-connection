@@ -115,6 +115,11 @@ public final class ImprovementGameTests {
         check(helper, FloorDefs.all().size() >= 3, "階の定義が3つより少ないです");
         for (FloorDef def : FloorDefs.all()) {
             int n = def.number();
+            // 12月7日：20階（最後の階）には、ボスの部屋も次の階もない（最終決戦は四つの環の足場。FinaleService）
+            if (def.features().finale() != null) {
+                check(helper, def.bossRoom() == null, n + "階は最終決戦の階なのに、ボスの部屋があります");
+                continue;
+            }
             check(helper, def.bossRoom() != null, n + "階にボスの部屋がありません");
             FloorDef.BossRoomDef boss = def.bossRoom();
             check(helper, boss.next() != null, n + "階のボスの部屋に、次の階への円がありません");
