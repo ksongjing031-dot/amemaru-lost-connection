@@ -270,20 +270,23 @@ PORTRAITS = OrderedDict([
                    "王女リーゼロッテ。北東の塔の上で、青い小鳥を育てていた。")),
 ])
 
+# 手がかりの文。キーは、階の定義の手がかりのID（tools/mapgen/build_floor9.py の clue(f, "founding", ...)・clue(f, "book", ...)。
+# 札の組 "clue:<ID>" で LineageService#showClue が読む）。12月6日：前は碑と書のブロックの名前（lineage_stele・lineage_book）を
+# キーにしていて、手がかりに触れると「lineage.amemaru.clue.founding.title」のような言葉のキーがそのまま出ていた
 CLUES = OrderedDict([
-    ("lineage_stele", ("建国の碑",
-                       "凍った谷に、初代の王ベルトラムが、最初の礎石を据えた。\n"
-                       "王妃ロザリンデは、冬にだけ咲く雪の花で冠を編み、それを王家の印とした。\n"
-                       "その子エドムントは、地図を広げ、羽ペンで国の境と村々の名を書き記した。\n\n"
-                       "――名を刻め。名を呼べ。名がある限り、この国は凍らない。")),
-    ("lineage_book", ("王家の系譜の書",
-                      "エドムント王の子らは三人。\n"
-                      "竪琴を愛し、礼拝堂で王家の歌を歌った王女シグリット。\n"
-                      "鷹を腕に、国じゅうを巡った王ハルヴァルト。\n"
-                      "塔の上で、夜ごと星を読んだアルブレヒト。\n\n"
-                      "ハルヴァルト王の子オスヴィンは、近衛に盾の誓いを立てさせた。\n"
-                      "王妃エルヴィーラは白い百合を植え、長女リーゼロッテは、北東の塔で青い小鳥を育てた。\n"
-                      "そして、末の娘――（ここから先の名は、霜に覆われて読めない）")),
+    ("founding", ("建国の碑",
+                  "凍った谷に、初代の王ベルトラムが、最初の礎石を据えた。\n"
+                  "王妃ロザリンデは、冬にだけ咲く雪の花で冠を編み、それを王家の印とした。\n"
+                  "その子エドムントは、地図を広げ、羽ペンで国の境と村々の名を書き記した。\n\n"
+                  "――名を刻め。名を呼べ。名がある限り、この国は凍らない。")),
+    ("book", ("王家の系譜の書",
+              "エドムント王の子らは三人。\n"
+              "竪琴を愛し、礼拝堂で王家の歌を歌った王女シグリット。\n"
+              "鷹を腕に、国じゅうを巡った王ハルヴァルト。\n"
+              "塔の上で、夜ごと星を読んだアルブレヒト。\n\n"
+              "ハルヴァルト王の子オスヴィンは、近衛に盾の誓いを立てさせた。\n"
+              "王妃エルヴィーラは白い百合を植え、長女リーゼロッテは、北東の塔で青い小鳥を育てた。\n"
+              "そして、末の娘――（ここから先の名は、霜に覆われて読めない）")),
 ])
 
 GROUP_DONE = OrderedDict([
@@ -660,6 +663,11 @@ def item_lang():
     return out
 
 
+#: 12月6日：もう使わない言葉のキー（手がかりの文を、手がかりのIDのキーに移した）
+OLD_LANG_KEYS = ["lineage.amemaru.clue.lineage_stele.title", "lineage.amemaru.clue.lineage_stele",
+                 "lineage.amemaru.clue.lineage_book.title", "lineage.amemaru.clue.lineage_book"]
+
+
 def merge_lang():
     LANG_AFTER["item.amemaru.lake_shrine_tablet.desc"] = item_lang()
     LANG_AFTER["message.amemaru.lineage.queen_close"] = portrait_lang()
@@ -667,6 +675,9 @@ def merge_lang():
         path = os.path.join(LANG, name)
         with open(path, encoding="utf-8") as fp:
             d = json.load(fp, object_pairs_hook=OrderedDict)
+        # 12月6日：前の手がかりのキー（ブロックの名前のキー）を消す
+        for old_key in OLD_LANG_KEYS:
+            d.pop(old_key, None)
         for anchor, entries in LANG_AFTER.items():
             items = [(k, v) for k, v in d.items() if k not in entries]
             keys = [k for k, _ in items]
