@@ -1,0 +1,12 @@
+{
+  "_comment": "幸運の結び目（Phase 0-A 23章のユニーク。お守り。幸運の連鎖：パーティのレアドロップの確率が元の確率の+2%。隠し条件：ルーレットの「0」に一点賭けして、1日に3回当てた最初の一人。譲渡のみ可。世代は、手にしたときの章のもの【補完】。equipment/GearEffects.partyRareLuck・equipment/UniqueGifts.onRouletteZero）",
+  "slot": "charm",
+  "generation": 1,
+  "rarity": "unique",
+  "effects": [
+    {
+      "type": "party_rare",
+      "percent": 2
+    }
+  ]
+}

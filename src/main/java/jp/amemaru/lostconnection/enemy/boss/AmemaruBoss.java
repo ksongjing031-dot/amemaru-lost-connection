@@ -159,6 +159,20 @@ public abstract class AmemaruBoss extends AmemaruMob {
                 .add(Attributes.FOLLOW_RANGE, 48.0);
     }
 
+    // ---------------------------------------------------------------- 12月7日（その19の3の5）：星図展開
+
+    /** 星図展開（23章のユニーク「観測者のまなざし」）で、技の溜めに足す tick（{@link jp.amemaru.lostconnection.equipment.StarChart}）。 */
+    private int starChart;
+
+    public int starChartTicks() {
+        return starChart;
+    }
+
+    /** 自動テスト：星図展開の tick を決める。 */
+    public void testStarChart(int ticks) {
+        starChart = ticks;
+    }
+
     // ---------------------------------------------------------------- 部屋と参加者
 
     public void setRoom(@Nullable BossRoom room) {
@@ -746,6 +760,13 @@ public abstract class AmemaruBoss extends AmemaruMob {
             bossEvent.removeAllPlayers();
             discard();
             return;
+        }
+        if (!level().isClientSide() && isAlive()) {
+            // 12月7日（その19の3の5）：星図展開。この tick に読む技の溜めを、持ち主がいれば長くする（予兆が早く見える）
+            if (tickCount % jp.amemaru.lostconnection.equipment.StarChart.RECHECK == 0) {
+                starChart = jp.amemaru.lostconnection.equipment.StarChart.compute(this);
+            }
+            jp.amemaru.lostconnection.equipment.StarChart.enter(this);
         }
         super.tick();
         if (level() instanceof ServerLevel level && isAlive()) {

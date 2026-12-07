@@ -96,6 +96,12 @@ public final class ItemManifest {
             }
             boolean visible = "geckolib".equals(optional(entry, "model", "none"));
             boolean ear = entry.has("warning_ear") && entry.get("warning_ear").getAsBoolean();
+            // 12月7日（その19の3の5）：kind「home_bookmark」＝23章のユニーク「おかえりのしおり」（手に持って右クリックで「帰る場所」）
+            if ("home_bookmark".equals(optional(entry, "kind", ""))) {
+                manifest.add(register, Category.ACCESSORY, id,
+                        () -> new jp.amemaru.lostconnection.accessory.BookmarkItem(slot, visible, new Item.Properties()));
+                continue;
+            }
             manifest.add(register, Category.ACCESSORY, id, () -> new AccessoryItem(slot, visible, ear, new Item.Properties()));
         }
         for (JsonObject entry : objects(json, "materials")) {
@@ -142,6 +148,9 @@ public final class ItemManifest {
                 case "emil_strike_hammer" -> () -> new jp.amemaru.lostconnection.town.EmilHammerItem(new Item.Properties());
                 // 12月7日：19日目の前夜祭で最も街を盛り上げた人に贈る「祭りの灯籠」（23章のユニーク。手に持つ飾り）
                 case "festival_lantern" -> () -> new jp.amemaru.lostconnection.town.FestivalLanternItem(new Item.Properties().stacksTo(1));
+                // 12月7日（その19の3の5）：23章のユニーク「ポッカの五十年竿」（釣り竿。壊れない）と「真眼の拡大鏡」（装飾師の道具）
+                case "pokka_rod" -> () -> new jp.amemaru.lostconnection.fishing.PokkaRodItem(new Item.Properties().stacksTo(1));
+                case "unique_tool" -> () -> new jp.amemaru.lostconnection.equipment.UniqueToolItem(new Item.Properties().stacksTo(1));
                 default -> throw new IllegalStateException(PATH + "：道具 " + id + " の kind が分かりません（" + kind + "）");
             };
             manifest.add(register, Category.CONSUMABLE, id, factory);

@@ -120,6 +120,22 @@ import java.util.Locale;
  *   <li>{@code sever_ward}：「断線よけ」。ロスト状態「断線」の時間 −{@code percent}%（ロスト耐性のあとに、断線だけにかける。合わせて
  *       90%まで）。12月7日：19階の祈願の★4「守り灯のお守り」（18階の「静寂よけ」と同じ働きを、断線に）。働きは
  *       {@code combat.LostService#inflict}・{@link GearEffects#severWard}</li>
+ *   <li>{@code home_return}：「帰る場所」。1日に {@code percent} 回、パーティ全員（つながっていて、ダウン・ボス戦・物語の場面の最中でない
+ *       人）が、コネリアの大結晶の前へ戻る（手に持って右クリック。着けているときは、固有スキルのキー〈固有スキルの武器を持っていない
+ *       とき〉）。12月7日：Phase 0-A 23章のユニーク「おかえりのしおり」。働きは {@link UniqueGifts#homeReturn}</li>
+ *   <li>{@code party_rare}：「幸運の連鎖」。本人か、32ブロック以内のパーティの仲間が着けていれば、レアドロップの確率が元の確率の
+ *       +{@code percent}%（いちばん大きい1つ）。12月7日：23章のユニーク「幸運の結び目」。働きは {@link GearEffects#partyRareLuck}</li>
+ *   <li>{@code far_retie}：「結び直し」。{@code threshold} ブロック先までのダウン中の味方を、しゃがんで見つめると（間に壁がない）、すぐに
+ *       起こす（{@code percent} 秒に1回）。12月7日：23章のユニーク「断ち切れぬ糸巻き」。働きは {@link UniqueGifts#farRetie}</li>
+ *   <li>{@code star_chart}：「星図展開」。持ち主がボス戦に加わっていると、ボスの技の溜め（予兆の出ている時間）が {@code percent} 秒
+ *       長くなる＝予兆が、戦っている味方みなに {@code percent} 秒早く見える（いちばん大きい1つ。1秒まで）。12月7日：23章のユニーク
+ *       「観測者のまなざし」。働きは {@link StarChart}</li>
+ *   <li>{@code decipher}：「解読」。塔の石板の余白の隠し文字が読め（石板を読むと、続きが出る）、隠し部屋（2〜19階の、選ぶ宝箱の部屋）の
+ *       ありかが {@code threshold} ブロックのうちで金の光の柱に見える。持ち主の {@code percent} ブロック以内にいるパーティの仲間にも
+ *       見える（案内）。12月7日：23章のユニーク「古代語の眼鏡『第一頁』」。働きは {@code tower.DecipherService}</li>
+ *   <li>{@code cheer}：「声援」。エモート（声援のキー）で、まわり8ブロックのほかのプレイヤーの移動の速さ +{@code percent}%
+ *       （{@code threshold} 秒。もっと強い足の速さの強化がかかっていれば、そのまま。声援は10秒に1回）。12月7日：23章のユニーク
+ *       「虹橋の旗」。働きは {@code social.EmoteService}</li>
  *   <li>{@code bond_keep}：15階のボス「断絶の執行者」の全断絶のあとに結び直してできた絆（臨時の強化）が続く時間 +{@code percent}%
  *       （いくつあっても 100% まで。15階の名のある魔物のレアのお守り「白鋏の糸留め」【補完】。12月1日。働きは
  *       {@code enemy.boss.Executor#onRetied}・{@link GearEffects#bondKeep}）</li>
@@ -204,7 +220,22 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         // 「誓いの残り火」の固有スキル「残り火の誓い」）
         EMBER_OATH("ember_oath"),
         // 12月7日（その19の3の4）：零位：1回の戦闘につき1回、受ける攻撃を無効にする（23章のユニーク「零の欠片「∅」」。percent は100）
-        ZERO_GUARD("zero_guard");
+        ZERO_GUARD("zero_guard"),
+        // 12月7日（その19の3の5）：帰る場所：1日1回、パーティ全員でコネリアの大結晶の前へ戻れる（手に持って右クリック。着けているときは
+        // 固有スキルのキー。23章のユニーク「おかえりのしおり」。percent は1日の回数）
+        HOME_RETURN("home_return"),
+        // 12月7日（その19の3の5）：幸運の連鎖：パーティのレアドロップの確率が、元の確率の percent% 上がる（23章のユニーク「幸運の結び目」）
+        PARTY_RARE("party_rare"),
+        // 12月7日（その19の3の5）：結び直し：threshold ブロック先までのダウン中の味方を、しゃがんで見つめると、すぐに起こす（percent 秒に1回。
+        // 23章のユニーク「断ち切れぬ糸巻き」）
+        FAR_RETIE("far_retie"),
+        // 12月7日（その19の3の5）：星図展開：ボスの予兆が、戦っている味方みなに percent 秒早く見える（23章のユニーク「観測者のまなざし」）
+        STAR_CHART("star_chart"),
+        // 12月7日（その19の3の5）：解読：塔の隠し文字が読め、隠し部屋のありかが threshold ブロックのうちで見える。percent ブロック以内の
+        // パーティの仲間にも見える（案内。23章のユニーク「古代語の眼鏡『第一頁』」）
+        DECIPHER("decipher"),
+        // 12月7日（その19の3の5）：声援：エモートで、まわり8ブロックの味方の移動の速さ +percent%（threshold 秒。23章のユニーク「虹橋の旗」）
+        CHEER("cheer");
 
         private final String id;
 
@@ -320,6 +351,19 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         if (type == Type.PAIR_GUARD && threshold <= 0) {
             throw new DefinitionException(where + "：pair_guard には「threshold」（味方を数える距離）が要ります");
         }
+        if (type == Type.FAR_RETIE && (threshold <= 0 || threshold > 32)) {
+            throw new DefinitionException(where + "：far_retie には「threshold」（起こせる距離。32ブロックまで）と「percent」（何秒に1回か）が要ります");
+        }
+        if (type == Type.STAR_CHART && percent > 1) {
+            throw new DefinitionException(where + "：star_chart の「percent」は1まで（予兆が何秒早く見えるか）にしてください");
+        }
+        if (type == Type.DECIPHER && (threshold <= 0 || threshold > 96 || percent > 32)) {
+            throw new DefinitionException(where + "：decipher には「threshold」（隠し部屋が見える距離。96ブロックまで）と、32までの「percent」"
+                    + "（案内できる仲間の距離）が要ります");
+        }
+        if (type == Type.CHEER && (threshold <= 0 || threshold > 30 || percent > 30)) {
+            throw new DefinitionException(where + "：cheer には「threshold」（足が速くなる秒。30秒まで）と、30までの「percent」が要ります");
+        }
         return new SpecialEffect(type, chance, percent, threshold, source);
     }
 
@@ -332,7 +376,8 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         if (type == Type.EXECUTE || type == Type.ALLY_POWER || type == Type.PARTY_WARD || type == Type.OATH_GUARD
                 || type == Type.KINDRED_POWER || type == Type.RECORD_SIGHT || type == Type.TWIN_RESONANCE || type == Type.SHARED_AIM
                 || type == Type.RETIE_EDGE || type == Type.LONE_GUARD || type == Type.PAIR_GUARD || type == Type.HELP_BLOOM
-                || type == Type.BELL_ECHO || type == Type.OATH_SCAR || type == Type.EMBER_OATH) {
+                || type == Type.BELL_ECHO || type == Type.OATH_SCAR || type == Type.EMBER_OATH || type == Type.FAR_RETIE
+                || type == Type.DECIPHER || type == Type.CHEER) {
             return Component.translatable(key, number(threshold), number(percent));
         }
         if (type == Type.MANA_RELAY) {

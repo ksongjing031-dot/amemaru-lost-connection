@@ -293,6 +293,9 @@ public final class LostService {
         // 12月1日：結び直した覚え（執行者シリーズの武器「結び手の刃」。ふたりとも）
         jp.amemaru.lostconnection.equipment.GearEffects.onRetied(player);
         jp.amemaru.lostconnection.equipment.GearEffects.onRetied(partner);
+        // 12月7日（その19の3の5）：執行者（15階）との戦いの、結び直しの数（初撃破で「断ち切れぬ糸巻き」）
+        jp.amemaru.lostconnection.enemy.boss.Executor.noteRetie(player);
+        jp.amemaru.lostconnection.enemy.boss.Executor.noteRetie(partner);
         return true;
     }
 

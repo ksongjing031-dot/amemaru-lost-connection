@@ -1,0 +1,6 @@
+{
+  "parent": "amemaru:item/pokka_rod",
+  "textures": {
+    "layer0": "amemaru:item/pokka_rod_cast"
+  }
+}

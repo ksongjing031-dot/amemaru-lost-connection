@@ -160,9 +160,15 @@ public final class TowerService {
 
     /** 石板の文字を出し、同じ階・同じ名前の古代記録を記録帳に残す（11月30日：2つ目からの石板 {@link FloorRoute#tablets} にも）。 */
     public static void showTablet(ServerPlayer player, FloorDef def, FloorDef.Tablet tablet) {
+        // 12月7日（その19の3の5）：古代語の眼鏡「第一頁」の解読。余白の隠し文字があれば、本文の続きに出す
+        String text = tablet.text();
+        String hidden = DecipherService.hiddenFor(player, def, tablet);
+        if (hidden != null) {
+            text = text + "\n" + hidden;
+        }
         // 長い文（2枚の記録）は、読む時間を少し長くする
-        int ticks = Math.max(160, Math.min(320, tablet.text().length() * 2));
-        ModNetwork.sendTo(player, new StoryTextS2C(StoryTextS2C.Kind.ANCIENT, tablet.title(), tablet.text(), ticks));
+        int ticks = Math.max(160, Math.min(hidden != null ? 400 : 320, text.length() * 2));
+        ModNetwork.sendTo(player, new StoryTextS2C(StoryTextS2C.Kind.ANCIENT, tablet.title(), text, ticks));
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS,
                 1.0F, 0.6F);
         // Phase 6 その3：古代記録として記録帳に残す（同じ階・同じ名前の記録。エルネストに渡すと解読済みになる）

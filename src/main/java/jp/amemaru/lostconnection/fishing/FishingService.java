@@ -131,17 +131,26 @@ public final class FishingService {
     /** かかる魚を決める（釣り場と今の章）。何もいなければ null。 */
     @Nullable
     public static FishDef roll(RandomSource random, String spot, int chapter) {
+        return roll(random, spot, chapter, 1.0);
+    }
+
+    /**
+     * かかる魚を決める。{@code lure}：珍しい魚（湖の主・記憶魚・★3）の出やすさに掛ける数（12月7日。その19の3の5：23章のユニーク
+     * 「ポッカの五十年竿」の「呼び寄せ」。ふつうは1）。
+     */
+    @Nullable
+    public static FishDef roll(RandomSource random, String spot, int chapter, double lure) {
         FishingRules rules = FishingRules.current();
         List<FishDef> defs = FishDefs.ordered();
         if (!"river".equals(spot)) {
-            if ("lake".equals(spot) && random.nextDouble() * 100.0 < rules.lordChance()) {
+            if ("lake".equals(spot) && random.nextDouble() * 100.0 < rules.lordChance() * lure) {
                 for (FishDef def : defs) {
                     if (def.legendary() && def.spots().contains(spot) && def.chapter() <= chapter) {
                         return def;
                     }
                 }
             }
-            if (random.nextDouble() * 100.0 < rules.memoryChance()) {
+            if (random.nextDouble() * 100.0 < rules.memoryChance() * lure) {
                 List<FishDef> memories = new ArrayList<>();
                 for (FishDef def : defs) {
                     if (def.isMemory() && def.chapter() <= chapter && def.spots().contains(spot)) {
@@ -169,6 +178,9 @@ public final class FishingService {
             double w = rules.rarityWeight(def.rarity()) / perRarity.get(def.rarity());
             if (def.chapter() == chapter) {
                 w *= rules.currentChapterWeight();
+            }
+            if (def.rarity() >= 3) {
+                w *= lure;
             }
             weights[i] = Math.max(0.0, w);
             total += weights[i];
@@ -249,7 +261,9 @@ public final class FishingService {
             return;
         }
         String spot = spotAt(level, hook.blockPosition());
-        FishDef def = roll(level.random, spot, ProgressionData.currentChapter(player.server));
+        // 12月7日（その19の3の5）：16ブロック以内で、ポッカの五十年竿を手に持って釣っている人がいれば、珍しい魚が出やすい
+        FishDef def = roll(level.random, spot, ProgressionData.currentChapter(player.server),
+                jp.amemaru.lostconnection.equipment.UniqueGifts.lure(player));
         if (def == null) {
             player.displayClientMessage(Component.translatable("fishing.amemaru.nothing").withStyle(ChatFormatting.GRAY), true);
             return;
@@ -403,6 +417,8 @@ public final class FishingService {
             TitleService.onFirst(server, "first_lake_lord", List.of(player));
             server.getPlayerList().broadcastSystemMessage(Component.translatable("fishing.amemaru.lord_first", name, sizeText)
                     .withStyle(ChatFormatting.GOLD), false);
+            // 12月7日（その19の3の5）：23章のユニーク「ポッカの五十年竿」（偉業：湖の主を最初に釣った人に、ポッカ爺が譲る）
+            jp.amemaru.lostconnection.equipment.UniqueGifts.giveRod(player);
             GuildState.get(server).chronicle(day, System.currentTimeMillis(), "chronicle.amemaru.lake_lord", List.of(name, sizeText));
         } else {
             server.getPlayerList().broadcastSystemMessage(Component.translatable("fishing.amemaru.lord_again", name, sizeText)

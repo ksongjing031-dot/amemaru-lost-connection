@@ -67,6 +67,22 @@ public final class ClientModEvents {
                     });
                 }
             }
+            // 12月7日（その19の3の5）：ポッカの五十年竿の、投げている間の見た目（バニラの釣り竿と同じ「cast」の切りかえ）
+            net.minecraft.world.item.Item pokkaRod = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(AmemaruMod.id("pokka_rod"));
+            if (pokkaRod != null && pokkaRod != net.minecraft.world.item.Items.AIR) {
+                ItemProperties.register(pokkaRod, ResourceLocation.withDefaultNamespace("cast"), (stack, level, entity, seed) -> {
+                    if (entity == null) {
+                        return 0.0F;
+                    }
+                    boolean main = entity.getMainHandItem() == stack;
+                    boolean off = entity.getOffhandItem() == stack;
+                    if (entity.getMainHandItem().getItem() instanceof net.minecraft.world.item.FishingRodItem) {
+                        off = false;
+                    }
+                    return (main || off) && entity instanceof net.minecraft.world.entity.player.Player player && player.fishing != null
+                            ? 1.0F : 0.0F;
+                });
+            }
             // 画面
             MenuScreens.register(ModMenus.WORKSHOP.get(), WorkshopScreen::new);
             MenuScreens.register(ModMenus.ACCESSORY.get(), AccessoryScreen::new);
@@ -89,6 +105,7 @@ public final class ClientModEvents {
         event.register(KeyBindings.LOCK_ON);
         event.register(KeyBindings.UNIQUE_SKILL);
         event.register(KeyBindings.MUSUBI);
+        event.register(KeyBindings.EMOTE);
         for (KeyMapping key : KeyBindings.SKILLS) {
             event.register(key);
         }

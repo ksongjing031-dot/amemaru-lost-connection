@@ -680,6 +680,13 @@ public final class CasinoService {
             if (straight) {
                 TitleService.onEvent(player, "roulette_straight_win");
             }
+            // 12月7日（その19の3の5）：23章のユニーク「幸運の結び目」（隠し条件：ルーレットの「0」に一点賭けして1日に3回当てる）
+            for (Bet b : table.bets.get(who)) {
+                if ("number".equals(b.kind()) && b.value() == 0 && table.wins(b)) {
+                    jp.amemaru.lostconnection.equipment.UniqueGifts.onRouletteZero(player);
+                    break;
+                }
+            }
             if (back == 0) {
                 rec.setLoseStreak(rec.loseStreak() + 1);
                 if (rec.loseStreak() >= 10) {

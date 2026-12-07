@@ -556,6 +556,17 @@ public final class ModNetwork {
                 .decoder(jp.amemaru.lostconnection.network.c2s.FinaleActionC2S::decode)
                 .consumerMainThread(jp.amemaru.lostconnection.network.c2s.FinaleActionC2S::handle)
                 .add();
+        // 12月7日（その19の3の5）：声援のエモート（23章のユニーク「虹橋の旗」の声援）
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.EmoteC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.EmoteC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.EmoteC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.EmoteC2S::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.EmoteS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.EmoteS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.EmoteS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.EmoteS2C::handle)
+                .add();
     }
 
     /** 1人のプレイヤーに送る。 */

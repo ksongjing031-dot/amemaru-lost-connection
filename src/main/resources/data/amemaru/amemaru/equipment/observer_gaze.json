@@ -1,0 +1,32 @@
+{
+  "_comment": "観測者のまなざし（Phase 0-A 23章のユニーク。杖〈ウィザード〉。星図展開：ボスの予兆が、戦っている味方みなに0.5秒早く見える〈ボスの技の溜めが0.5秒長くなる〉。隠し条件：15階の観測記録7枚をすべて集め、観測所の窓の前の台座に触れた最初の一人。譲渡のみ可。数値は15階の執行者シリーズの杖と同じくらい【補完】。equipment/StarChart・equipment/UniqueGifts.touchObservatory）",
+  "slot": "weapon",
+  "generation": 3,
+  "series": "23章のユニーク",
+  "rarity": "unique",
+  "required_level": 62,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "magic": 80,
+    "mp": 190
+  },
+  "fixed": true,
+  "durability": 1000,
+  "binding": "none",
+  "effects": [
+    {
+      "type": "star_chart",
+      "percent": 0.5
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crystal_shard",
+      "count": 3
+    }
+  ],
+  "description": "星図を刻んだ水晶の杖。先端に、七つの小さな光が灯っている。異界観測所の所長の杖だったという。七つの光の意味は、誰も知らない。かざすと、星図が開き、ボスの次の一手が、少しだけ早く見える。"
+}

@@ -1,0 +1,59 @@
+{
+  "_comment": "古代記録（1〜19階）を100%集めた人（本人の物語フラグ story/records_complete。記録を見つけたときと、エルネストに記録を読んでもらったときに立つ）が、まだ誰も持っていないとき（サーバーの物語フラグ unique/first_page がない）にエルネストと話す。Phase 0-A 23章のユニーク「古代語の眼鏡『第一頁』」（物語：古代記録を100%集めた最初の人にエルネストが贈る）。台詞は【補完】（15日目の確定の台詞「わしの四十年は、この一頁のためにあった」は使わない）",
+  "npc": "amemaru:ernesto",
+  "priority": 50,
+  "conditions": {
+    "opening": 2,
+    "flags_all": [
+      "amemaru:story/records_complete"
+    ],
+    "flags_none": [
+      "amemaru:unique/first_page"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "excited",
+      "text": "{player}！　……その記録帳、ずいぶん分厚くなったのう。見せてくれんか",
+      "choices": [
+        {
+          "text": "全部の階の記録を集めた",
+          "next": "s2"
+        }
+      ]
+    },
+    "s2": {
+      "expression": "happy",
+      "text": "一枚残らず、か。……わしが四十年かけて、集めきれなんだものを",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "わしの眼鏡は、三枚重ねでな。いちばん下の、いちばん古い一枚を……おぬしに譲りたい",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "「第一頁」と呼んでおる。わしが初めて古代語を読んだ日から、ずっとかけておった眼鏡じゃ",
+      "choices": [
+        {
+          "text": "受け取る",
+          "next": "s5",
+          "actions": [
+            {
+              "type": "amemaru:unique_gift",
+              "unique": "first_page"
+            }
+          ]
+        }
+      ]
+    },
+    "s5": {
+      "expression": "happy",
+      "text": "これをかければ、石板の余白の隠し文字が読める。隠し部屋のありかも、光って見えるはずじゃ",
+      "next": "s6"
+    },
+    "s6": {
+      "text": "……仲間を、案内してやってくれ。隠し部屋は、ひとりで見つけるより、仲間と見つけたほうが、ずっと面白いぞ"
+    }
+  }
+}

@@ -603,6 +603,53 @@ public final class GearEffects {
         return true;
     }
 
+    /** 12月7日（その19の3の5）：その種類の効果のうち、percent がいちばん大きい1つ（なければ null）。 */
+    @javax.annotation.Nullable
+    public static SpecialEffect best(ServerPlayer player, SpecialEffect.Type type) {
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (data == null) {
+            return null;
+        }
+        SpecialEffect best = null;
+        for (SpecialEffect effect : active(player, data)) {
+            if (effect.type() == type && (best == null || effect.percent() > best.percent())) {
+                best = effect;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * 12月7日（その19の3の5）：幸運の連鎖（23章のユニーク「幸運の結び目」）。本人か、32ブロック以内のパーティの仲間が着けていれば、
+     * レアドロップの確率に掛ける数（元の確率の +percent%。いちばん大きい1つ）。なければ 1。
+     */
+    public static double partyRareLuck(ServerPlayer player) {
+        double best = 0.0;
+        List<ServerPlayer> group = new ArrayList<>();
+        group.add(player);
+        jp.amemaru.lostconnection.party.Party party = jp.amemaru.lostconnection.party.PartyService.partyOf(player);
+        if (party != null) {
+            for (java.util.UUID id : party.members()) {
+                ServerPlayer other = player.server.getPlayerList().getPlayer(id);
+                if (other != null && other != player && other.level() == player.level() && other.distanceTo(player) <= 32.0) {
+                    group.add(other);
+                }
+            }
+        }
+        for (ServerPlayer p : group) {
+            PlayerData data = PlayerDataCapability.get(p).orElse(null);
+            if (data == null) {
+                continue;
+            }
+            for (SpecialEffect effect : active(p, data)) {
+                if (effect.type() == SpecialEffect.Type.PARTY_RARE) {
+                    best = Math.max(best, effect.percent());
+                }
+            }
+        }
+        return 1.0 + best / 100.0;
+    }
+
     /** 自動テスト：零位の記録を消す。 */
     public static void clearZeroGuard(java.util.UUID who) {
         ZERO_USED.remove(who);

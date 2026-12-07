@@ -1,0 +1,32 @@
+{
+  "_comment": "古代語の眼鏡「第一頁」（Phase 0-A 23章のユニーク。頭〈どの職業でもかけられる〉。解読：塔の隠し文字が読め、隠し部屋の場所が分かる。持ち主が仲間を案内すれば仲間も入れる〈そばのパーティの仲間にも隠し部屋の光が見える〉。物語：古代記録を100%集めた最初の人に、エルネストが贈る。取引不可。数値は記録者の眼鏡〈13階〉の一段上【補完】。tower/DecipherService）",
+  "slot": "head",
+  "generation": 4,
+  "series": "23章のユニーク",
+  "rarity": "unique",
+  "required_level": 76,
+  "jobs": [],
+  "stats": {
+    "defense": 5,
+    "hp": 50,
+    "crit": 4
+  },
+  "fixed": true,
+  "durability": 620,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "decipher",
+      "threshold": 64,
+      "percent": 12
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crystal_shard",
+      "count": 3
+    }
+  ],
+  "description": "エルネストが三枚重ねてかけている眼鏡の、いちばん古い一枚。四十年、古代語を読み続けたレンズ。かけると、石板の余白に、今まで見えなかった字が浮かび、隠し部屋のありかが、金の光になって見える。"
+}

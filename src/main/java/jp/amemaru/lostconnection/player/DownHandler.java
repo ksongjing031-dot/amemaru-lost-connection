@@ -162,6 +162,12 @@ public final class DownHandler {
             returnToChurch(player, data);
             return;
         }
+        // 12月7日（その19の3の5）：23章のユニーク「断ち切れぬ糸巻き」の結び直し（15ブロック先から、しゃがんで見つめると、すぐに起こす）
+        ServerPlayer far = jp.amemaru.lostconnection.equipment.UniqueGifts.farRetie(player);
+        if (far != null) {
+            revive(player, data, far);
+            return;
+        }
         ServerPlayer reviver = findReviver(player, down.reviver());
         if (reviver == null) {
             if (down.reviver() != null) {

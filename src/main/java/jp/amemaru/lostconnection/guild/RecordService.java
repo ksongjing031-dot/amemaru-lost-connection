@@ -80,6 +80,8 @@ public final class RecordService {
         player.level().playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 0.8F);
         QuestService.onRecord(player);
         TitleService.check(player);
+        // 12月7日（その19の3の5）：100%になったら、エルネストの会話「第一頁」（23章のユニーク）の印
+        jp.amemaru.lostconnection.equipment.UniqueGifts.checkRecords(player, data);
         GuildService.syncSelf(player, data);
         // Phase 7 その1：古代記録の発見（物語）
         jp.amemaru.lostconnection.connection.ConnectionService.award(player,
@@ -110,6 +112,8 @@ public final class RecordService {
             }
         }
         TitleService.check(player);
+        // 12月7日（その19の3の5）：前から100%だった人も、エルネストに記録を見せると「第一頁」の会話の印が立つ
+        jp.amemaru.lostconnection.equipment.UniqueGifts.checkRecords(player, data);
         GuildService.syncSelf(player, data);
         return count;
     }

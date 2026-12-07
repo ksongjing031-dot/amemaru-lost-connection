@@ -84,8 +84,10 @@ public final class RefineService {
         tag.putInt("locks", AccessoryData.lockedCount(stack));
         tag.putInt("maxLocks", AccessoryRefine.maxLocks(stack, rules));
         tag.putBoolean("canReroll", AccessoryRefine.canReroll(stack));
-        tag.put("values", costTag(AccessoryRefine.rerollCost(stack, rules, false, today, multiplier, discount)));
-        tag.put("types", costTag(AccessoryRefine.rerollCost(stack, rules, true, today, multiplier, discount)));
+        // 12月7日（その19の3の5）：真眼の拡大鏡を持っていれば、固定の留め糸が1つ減る
+        int lockSave = jp.amemaru.lostconnection.equipment.UniqueGifts.lockSave(player);
+        tag.put("values", costTag(AccessoryRefine.rerollCost(stack, rules, false, today, multiplier, discount, lockSave)));
+        tag.put("types", costTag(AccessoryRefine.rerollCost(stack, rules, true, today, multiplier, discount, lockSave)));
         AccessoryRefine.Cost enhance = AccessoryRefine.enhanceCost(stack, rules, multiplier, discount);
         if (enhance != null) {
             tag.put("enhance", costTag(enhance));
@@ -176,7 +178,8 @@ public final class RefineService {
             return Outcome.ALL_LOCKED;
         }
         AccessoryRules rules = AccessoryRules.current();
-        AccessoryRefine.Cost cost = AccessoryRefine.rerollCost(stack, rules, types, today(player), configMultiplier(), discountOf(player, data));
+        AccessoryRefine.Cost cost = AccessoryRefine.rerollCost(stack, rules, types, today(player), configMultiplier(), discountOf(player, data),
+                jp.amemaru.lostconnection.equipment.UniqueGifts.lockSave(player));
         Outcome paid = pay(player, data, cost, types ? "refine_types" : "refine_values");
         if (paid != Outcome.DONE) {
             return paid;

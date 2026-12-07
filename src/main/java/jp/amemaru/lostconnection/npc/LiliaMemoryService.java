@@ -168,6 +168,8 @@ public final class LiliaMemoryService {
                 data.total(), data.active(), percent, after);
         // 12月7日（その19の3の3）：隠し称号「ただいまを言った人」（Phase 0-A 22章「記憶を失ったリリアに『ただいま』と声をかける」）
         jp.amemaru.lostconnection.guild.TitleService.onEvent(player, TADAIMA_EVENT);
+        // 12月7日（その19の3の5）：23章のユニーク「おかえりのしおり」（物語：記憶を失ったリリアに、最初に「ただいま」と言った人）
+        jp.amemaru.lostconnection.equipment.UniqueGifts.giveBookmark(player);
         return true;
     }
 

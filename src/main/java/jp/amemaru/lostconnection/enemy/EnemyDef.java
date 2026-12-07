@@ -50,8 +50,13 @@ public record EnemyDef(ResourceLocation id, String name, String description, int
 
     /** 技の数値。 */
     public record Skill(double power, double windup, double cooldown, double range, Map<String, Double> params) {
+        /**
+         * 溜めの tick。12月7日（その19の3の5）：いま動いているボスの戦いに、星図展開（23章のユニーク「観測者のまなざし」）の持ち主が
+         * いれば、溜めのある技は {@link jp.amemaru.lostconnection.equipment.StarChart#extraTicks} だけ長い（予兆が早く見える）。
+         */
         public int windupTicks() {
-            return (int) Math.round(windup * 20.0);
+            int base = (int) Math.round(windup * 20.0);
+            return base > 0 ? base + jp.amemaru.lostconnection.equipment.StarChart.extraTicks() : base;
         }
 
         public int cooldownTicks() {

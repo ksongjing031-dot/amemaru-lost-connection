@@ -49,7 +49,10 @@ import java.util.Set;
  *       {@code amemaru:open_restaurant} の {@code stall}（前夜祭の屋台。決戦用の料理だけ）・{@code amemaru:noa_feather}（ノアの決戦前夜の
  *       言葉で、ノアとの親密度が一番高い人に「天門の羽根」を渡す。{@link jp.amemaru.lostconnection.town.NoaFeatherService}）・
  *       {@code amemaru:knight_names}（ガルドの依頼「団員の名前」を受ける）・{@code amemaru:ember_oath}（依頼を最初に終えた人に、旧団長の剣と盾
- *       「誓いの残り火」を託す。{@link jp.amemaru.lostconnection.town.KnightOathService}）</li>
+ *       「誓いの残り火」を託す。{@link jp.amemaru.lostconnection.town.KnightOathService}）・
+ *       {@code amemaru:unique_gift}（12月7日。その19の3の5：{@code unique} のユニーク装備を、まだ誰も持っていなければ渡す。いまは
+ *       {@code first_page}〈古代記録を100%集めた人に、エルネストが贈る古代語の眼鏡「第一頁」〉だけ。
+ *       {@link jp.amemaru.lostconnection.equipment.UniqueGifts#giftFromStory}）</li>
  * </ul>
  * 大結晶の「記憶の再生」で見返すときは、処理を行わない（見るだけ）。
  */
@@ -60,7 +63,8 @@ public record StoryAction(String type, JsonObject params) {
             "amemaru:decipher_records", "amemaru:grant_title", "amemaru:open_titles", "amemaru:open_record_book",
             "amemaru:open_connections", "amemaru:open_donation", "amemaru:open_fishing", "amemaru:rent_rod",
             "amemaru:open_casino", "amemaru:open_restaurant", "amemaru:greet_lilia", "amemaru:open_gacha", "amemaru:twin_forge",
-            "amemaru:forgive_bell", "amemaru:battle_roster", "amemaru:noa_feather", "amemaru:knight_names", "amemaru:ember_oath");
+            "amemaru:forgive_bell", "amemaru:battle_roster", "amemaru:noa_feather", "amemaru:knight_names", "amemaru:ember_oath",
+            "amemaru:unique_gift");
 
     public static List<StoryAction> parseList(JsonArray array) {
         List<StoryAction> list = new ArrayList<>();
@@ -154,6 +158,8 @@ public record StoryAction(String type, JsonObject params) {
                 }
             }
             case "amemaru:give_record_book" -> jp.amemaru.lostconnection.guild.RecordService.giveBook(player);
+            case "amemaru:unique_gift" -> jp.amemaru.lostconnection.equipment.UniqueGifts.giftFromStory(player,
+                    Json.optionalString(params, "unique", ""));
             case "amemaru:decipher_records" -> jp.amemaru.lostconnection.guild.RecordService.decipher(player);
             case "amemaru:grant_title" -> {
                 ResourceLocation title = Json.optionalId(params, "title");
