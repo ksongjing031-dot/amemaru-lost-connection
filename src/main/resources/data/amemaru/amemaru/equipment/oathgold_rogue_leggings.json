@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 4,
+  "series": "誓金シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 10,
+    "hp": 56,
+    "speed": 1
+  },
+  "durability": 530,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:eater_membrane",
+      "count": 1
+    }
+  ],
+  "description": "すねに金の当ての、灰の細袴。"
+}

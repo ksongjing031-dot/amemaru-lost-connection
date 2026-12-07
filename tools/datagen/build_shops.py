@@ -147,6 +147,13 @@ MATERIALS = {
     "amemaru:white_petal": 70,          # 白い花（ハナモリの白い種まきで咲く魔物）から
     "amemaru:memory_dew": 180,          # どの敵からも少し・ハナモリから（アンコモン）
     "amemaru:keeper_blossom": 1800,     # 名のある魔物とハナモリから（レア）
+    # 18階の素材（12月7日。tools/datagen/build_floor18_data.py と同じ値。誓金シリーズの材料にもなった）【補完】
+    "amemaru:oath_steel_shard": 90,     # 白の神殿騎士・神殿騎士団長・問いかけの像から
+    "amemaru:oath_stone_chip": 90,      # 誓約の石像から
+    "amemaru:hush_incense": 85,         # 沈黙の司祭・沈黙の大司祭から
+    "amemaru:eater_membrane": 85,       # 光喰い・大いなる光喰いから
+    "amemaru:temple_gold_leaf": 190,    # どの敵からも少し・問いかけの像から（アンコモン）
+    "amemaru:broken_halo": 1900,        # 名のある魔物と問いかけの像から（レア）
 }
 DROPS = {
     "amemaru:ancient_stone": 0.7 * 1.5,
@@ -214,6 +221,8 @@ FIXED = {
     "amemaru:twin_wing_mantle": 20900,
     # 12月7日：17階のボスのレア「庭守りの剪定鋏」（3%。レイド1回20分 → 667分 × 33）【補完】
     "amemaru:keeper_shears": 22000,
+    # 12月7日：18階のボスのレア「問いの法衣」（3%。レイド1回21分 → 700分 × 33）【補完】
+    "amemaru:question_robe": 23100,
     # 12月1日：14階の名のある魔物のレアのお守り（5%）【補完】。名札は14階の封印盤だけに効く新しい効き目
     "amemaru:same_date_tag": 5400,
     "amemaru:lacuna_core_charm": 5200,

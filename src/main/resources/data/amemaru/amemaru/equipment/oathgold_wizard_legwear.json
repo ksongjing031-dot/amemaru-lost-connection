@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 4,
+  "series": "誓金シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 10,
+    "mp": 88,
+    "magic": 3
+  },
+  "durability": 600,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:eater_membrane",
+      "count": 1
+    }
+  ],
+  "description": "すそに金の文字を縫った、紺の下衣。"
+}

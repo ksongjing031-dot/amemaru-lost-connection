@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "誓金シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 15,
+    "mp": 142,
+    "magic": 15
+  },
+  "durability": 670,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:eater_membrane",
+      "count": 2
+    }
+  ],
+  "description": "紺の書記の衣。すそと前に金で誓いの文を縫い、腰に巻物の筒。"
+}

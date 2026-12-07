@@ -777,6 +777,41 @@
       "id": "recall_bell",
       "kind": "bell_staff",
       "model": "geckolib"
+    },
+    {
+      "id": "oathgold_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "oathgold_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "oathgold_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "oathgold_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "oathgold_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "oathgold_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "oathgold_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -836,6 +871,9 @@
     },
     {
       "id": "dewbloom_shield"
+    },
+    {
+      "id": "oathgold_shield"
     }
   ],
   "armor": [
@@ -1890,6 +1928,66 @@
         "chest": "dewbloom_monk_gi",
         "legs": "dewbloom_monk_hakama",
         "feet": "dewbloom_monk_sandals"
+      }
+    },
+    {
+      "series": "oathgold_knight",
+      "pieces": {
+        "head": "oathgold_knight_helm",
+        "chest": "oathgold_knight_cuirass",
+        "legs": "oathgold_knight_greaves",
+        "feet": "oathgold_knight_sabatons"
+      }
+    },
+    {
+      "series": "oathgold_wizard",
+      "pieces": {
+        "head": "oathgold_wizard_hat",
+        "chest": "oathgold_wizard_robe",
+        "legs": "oathgold_wizard_legwear",
+        "feet": "oathgold_wizard_shoes"
+      }
+    },
+    {
+      "series": "oathgold_healer",
+      "pieces": {
+        "head": "oathgold_healer_hood",
+        "chest": "oathgold_healer_robe",
+        "legs": "oathgold_healer_legwear",
+        "feet": "oathgold_healer_shoes"
+      }
+    },
+    {
+      "series": "oathgold_archer",
+      "pieces": {
+        "head": "oathgold_archer_cap",
+        "chest": "oathgold_archer_jerkin",
+        "legs": "oathgold_archer_leggings",
+        "feet": "oathgold_archer_boots"
+      }
+    },
+    {
+      "series": "oathgold_rogue",
+      "pieces": {
+        "head": "oathgold_rogue_mask",
+        "chest": "oathgold_rogue_garb",
+        "legs": "oathgold_rogue_leggings",
+        "feet": "oathgold_rogue_tabi"
+      }
+    },
+    {
+      "series": "oathgold_monk",
+      "pieces": {
+        "head": "oathgold_monk_headband",
+        "chest": "oathgold_monk_gi",
+        "legs": "oathgold_monk_hakama",
+        "feet": "oathgold_monk_sandals"
+      }
+    },
+    {
+      "series": "question_robe",
+      "pieces": {
+        "chest": "question_robe"
       }
     }
   ],

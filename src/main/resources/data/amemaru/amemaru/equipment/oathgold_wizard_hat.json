@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 4,
+  "series": "誓金シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 88,
+    "magic": 10
+  },
+  "durability": 600,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:eater_membrane",
+      "count": 1
+    }
+  ],
+  "description": "紺の高い帽子。金の帯と、帯にさした白い羽根の筆。"
+}

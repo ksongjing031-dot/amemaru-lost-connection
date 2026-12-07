@@ -199,8 +199,9 @@ ENEMIES["great_eater"] = enemy(
 
 
 def boss_rare():
-    """問いかけの像のレア（問いの法衣〈0-A 21章。3%〉は18階の装備の組で足す）。欠けた光輪はかならず2つ"""
-    return [{"item": "amemaru:broken_halo", "chance": 100, "count": 2, "pity": False},
+    """問いかけの像のレア：問いの法衣（0-A 21章。3%。12月7日の18階の装備の組で足した）。欠けた光輪はかならず2つ"""
+    return [{"item": "amemaru:question_robe", "chance": 3, "rarity": "epic"},
+            {"item": "amemaru:broken_halo", "chance": 100, "count": 2, "pity": False},
             {"item": "amemaru:crystal_fruit_white", "chance": 20, "pity": False},
             {"item": "amemaru:crystal_fruit_azure", "chance": 20, "pity": False},
             {"item": "amemaru:crystal_fruit_gold", "chance": 18, "pity": False}]
