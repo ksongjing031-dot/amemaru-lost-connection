@@ -4536,6 +4536,18 @@ public final class CiScreenshots {
             {"cmd", null, "10", "amemaru admin raid finish failed"},
             {"snap_keep", null, "40", "phase8_raid_failed"},
             {"await_idle", null, "0"},
+            // 12月7日：3回目（18日目の夜「白き前触れの夜」。0-A の決戦の予行演習）。予告の字幕（最終断絶の計画書・白い旗・寄せ書きの
+            // 言葉）と、始まりの題とガルドの「決戦の稽古だ」。守りきった字幕（持ち場をひとつずつ数えるガルド）
+            {"cmd", null, "60", "tp @p {at:0.5,1,24.5} 180 -12"},
+            {"cmd", null, "10", "amemaru admin raid start amemaru:town_raid_3 5 20"},
+            {"await_text", null, "0"},
+            {"snap_keep", null, "30", "phase8_raid3_scene"},
+            {"await_idle", null, "0"},
+            {"await_raid", null, "0"},
+            {"snap_keep", null, "20", "phase8_raid3_start"},
+            {"cmd", null, "10", "amemaru admin raid finish held"},
+            {"snap_keep", null, "40", "phase8_raid3_held"},
+            {"await_idle", null, "0"},
             {"cmd", null, "10", "amemaru admin raid dim clear"},
             {"cmd", null, "5", "time set noon"},
             {"cmd", null, "5", "amemaru admin debug vitals @a 100 100"},

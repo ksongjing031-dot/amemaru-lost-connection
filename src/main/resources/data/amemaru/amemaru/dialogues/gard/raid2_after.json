@@ -1,0 +1,65 @@
+{
+  "_comment": "2回目の街の襲撃のあと（物語フラグ ch3/raid2_done）。3回目のあと（ch4/raid3_done）は出さない。10日目に団員の名前を取り戻したガルド（0-A 12章のガルド「9日目 団員の名前を思い出せなくなる」・15年前に団員を失った過去）。台詞は【補完】",
+  "npc": "amemaru:gard",
+  "priority": 40,
+  "conditions": {
+    "opening": 2,
+    "day_min": 14,
+    "flags_all": [
+      "amemaru:ch3/raid2_done"
+    ],
+    "flags_none": [
+      "amemaru:ch4/raid3_done",
+      "amemaru:story/gard_raid2_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "stern",
+      "text": "……昨夜は、全員の名前が出てきた。あたりまえのことが、ありがたかった",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "九日目の夜は、背中しか覚えられなかった。今度は、顔と名前がそろっていた",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "15年前の団員の名前も、今なら全部言える",
+      "next": "s3b"
+    },
+    "s3b": {
+      "text": "……あいつらにも、昨夜のことを話してやりたい",
+      "choices": [
+        {
+          "text": "話してあげて",
+          "next": "a1"
+        },
+        {
+          "text": "次も守る",
+          "next": "a2"
+        }
+      ]
+    },
+    "a1": {
+      "expression": "smile",
+      "text": "ああ。……墓の前で、ゆっくりな",
+      "next": "s4"
+    },
+    "a2": {
+      "text": "頼もしいな。だが、無茶はするな",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "行け。……命令は変わらん。生きて戻れ"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/gard_raid2_seen"
+      ]
+    }
+  ]
+}

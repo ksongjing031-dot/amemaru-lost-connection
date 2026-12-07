@@ -1,0 +1,309 @@
+{
+  "_comment": "3回目の街の襲撃（Phase 0-A 15章「街の襲撃イベント」・日ごとの表「18日目：3回目の襲撃（決戦の予行演習）」）。確定：15分間、大結晶の耐久を守りきる・輝き段階で敵の数と強さが変わる・役割（戦う／柱を直す／物資を運ぶ／灯をともす）・全員に記念品とCP・役割ごとの上位に称号・失敗したら一晩だけ一段下がる。18日目なので、NULLの目的（最終断絶）に触れてよい（12章 ○18日目）。名前・数・台詞は【補完】（12月7日）。tools/datagen/build_town_day18.py",
+  "type": "amemaru:town_raid",
+  "name": "白き前触れの夜",
+  "order": 3,
+  "day": 18,
+  "minutes": 15,
+  "countdown_seconds": 60,
+  "crystal": {
+    "durability": 1600
+  },
+  "pillar": {
+    "hp": 180,
+    "stand_back": 40,
+    "repair_per_second": 3.5,
+    "repair_radius": 4.0,
+    "helper_bonus": 0.6,
+    "helpers_max": 4,
+    "crystal_drain": 0.6,
+    "guard": 0.5
+  },
+  "lamp": {
+    "start_dark": 0.3,
+    "light_seconds": 2.0,
+    "light_radius": 4.5,
+    "suppress_radius": 12.0,
+    "suppress_factor": 0.25,
+    "protected_areas": [
+      "中央広場"
+    ]
+  },
+  "supply": {
+    "start_stock": 4,
+    "max_stock": 20,
+    "pack": 5,
+    "heal": 0.3,
+    "mana": 0.15,
+    "cooldown_seconds": 20
+  },
+  "frays": {
+    "interval_seconds": 20,
+    "lamps": 2,
+    "lamps_per_player": 0.15,
+    "near_player": 64.0,
+    "groups": [
+      {
+        "enemy": "amemaru:lost_soldier",
+        "weight": 8,
+        "count": 2
+      },
+      {
+        "enemy": "amemaru:lamp_snuffer",
+        "weight": 2,
+        "count": 1
+      }
+    ]
+  },
+  "scaling": {
+    "players_base": 0.5,
+    "players_per": 0.125,
+    "players_min": 0.5,
+    "players_max": 4.0,
+    "count": 1.15,
+    "count_per_stage": -0.035,
+    "strength": 2.8,
+    "strength_per_stage": -0.03,
+    "leader_base": 1.0,
+    "leader_per_player": 0.2,
+    "leader_max": 8.0
+  },
+  "cap": {
+    "base": 38,
+    "per_player": 0.8,
+    "max": 110
+  },
+  "waves": [
+    {
+      "at": 0,
+      "outside": [
+        {
+          "enemy": "amemaru:lost_soldier",
+          "count": 7
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "at": 105,
+      "dark_lamps": 4,
+      "snuffers": 2,
+      "outside": [
+        {
+          "enemy": "amemaru:lost_soldier",
+          "count": 7
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 3
+        },
+        {
+          "enemy": "amemaru:pillar_gnawer",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "at": 225,
+      "dark_lamps": 5,
+      "snuffers": 3,
+      "outside": [
+        {
+          "enemy": "amemaru:lost_soldier",
+          "count": 8
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 3
+        },
+        {
+          "enemy": "amemaru:pillar_gnawer",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "at": 345,
+      "dark_lamps": 5,
+      "snuffers": 3,
+      "outside": [
+        {
+          "enemy": "amemaru:lost_soldier",
+          "count": 8
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 4
+        },
+        {
+          "enemy": "amemaru:pillar_gnawer",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "at": 465,
+      "dark_lamps": 6,
+      "snuffers": 3,
+      "outside": [
+        {
+          "enemy": "amemaru:lost_soldier",
+          "count": 9
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 4
+        },
+        {
+          "enemy": "amemaru:pillar_gnawer",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "at": 585,
+      "dark_lamps": 6,
+      "snuffers": 4,
+      "outside": [
+        {
+          "enemy": "amemaru:lost_soldier",
+          "count": 10
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 4
+        },
+        {
+          "enemy": "amemaru:pillar_gnawer",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "at": 690,
+      "dark_lamps": 5,
+      "snuffers": 3,
+      "leader": "amemaru:lost_herald",
+      "outside": [
+        {
+          "enemy": "amemaru:lost_soldier",
+          "count": 8
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 3
+        },
+        {
+          "enemy": "amemaru:pillar_gnawer",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "badge": "amemaru:raid_badge",
+    "top_per_role": 3,
+    "min_fight": 10000,
+    "min_repair": 60,
+    "min_carry": 2,
+    "min_light": 3,
+    "presence_seconds": 120,
+    "leader_heal": 0.1
+  },
+  "lines": {
+    "announce": [
+      {
+        "npc": "amemaru:serena",
+        "text": "大結晶が、これまでになく揺らいでいます……。皆さん、どうか持ち場へ"
+      }
+    ],
+    "start": [
+      {
+        "npc": "amemaru:gard",
+        "text": "聞け！　これは決戦の稽古だ。決戦の日に誰がどこに立つか、今夜、体で覚えろ！"
+      },
+      {
+        "npc": "amemaru:lilia",
+        "text": "補給所は大結晶の前です！　決戦の日も、ここから運びます。道を覚えてください！"
+      }
+    ],
+    "wave": [
+      {
+        "npc": "amemaru:gard",
+        "text": "白い旗の軍勢だ……押し返せ！　北の門を空けるな！"
+      },
+      {
+        "npc": "amemaru:doran",
+        "text": "来やがれ！　断たせやしねぇよ、オレたちの糸は！"
+      },
+      {
+        "npc": "amemaru:lilia",
+        "text": "灯を消させないで！　ひとつでも多く、ともしてください！"
+      },
+      {
+        "npc": "amemaru:gard",
+        "text": "まだだ。本番は、これより長いぞ。踏みとどまれ！"
+      }
+    ],
+    "leader": [
+      {
+        "npc": "amemaru:gard",
+        "text": "白い旗手だ……あれを落とせば、霧が崩れる。決戦でも同じだ、頭を狙え！"
+      }
+    ],
+    "leader_down": [
+      {
+        "npc": "amemaru:gard",
+        "text": "旗手が落ちた！　覚えておけ、この手ごたえだ！"
+      }
+    ],
+    "pillar_broken": [
+      {
+        "npc": "amemaru:doran",
+        "text": "{pillar}が折れた！　打ち直すぞ、しゃがんで光を注げ！"
+      },
+      {
+        "npc": "amemaru:serena",
+        "text": "{pillar}が……！　近くの方、どうか光を"
+      }
+    ],
+    "pillar_restored": [
+      {
+        "npc": "amemaru:doran",
+        "text": "{pillar}、打ち直したぜ。……いい手だ"
+      }
+    ],
+    "crystal_half": [
+      {
+        "npc": "amemaru:serena",
+        "text": "大結晶の光が、半分に……。それでも、皆さんの寄せ書きの言葉が、まだ光っています"
+      }
+    ],
+    "crystal_low": [
+      {
+        "npc": "amemaru:gard",
+        "text": "ここが最後の線だ！　決戦の日も、ここは空けるな！"
+      }
+    ],
+    "held": [
+      {
+        "npc": "amemaru:gard",
+        "text": "……朝だ。稽古は終わりだ。次は、本番で会おう"
+      }
+    ],
+    "failed": [
+      {
+        "npc": "amemaru:serena",
+        "text": "結界が……。朝には光が戻ります。……稽古で倒れたことは、本番で立つ力になります"
+      }
+    ]
+  },
+  "flags": {
+    "done": "amemaru:ch4/raid3_done",
+    "held": "amemaru:ch4/raid3_held",
+    "failed": "amemaru:ch4/raid3_failed"
+  }
+}

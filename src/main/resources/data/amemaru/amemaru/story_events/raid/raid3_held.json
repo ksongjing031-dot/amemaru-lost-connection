@@ -1,0 +1,39 @@
+{
+  "_comment": "3回目の街の襲撃（決戦の予行演習）を守りきった（街と塔前広場にいる人の画面）。物語の印 ch4/raid3_done・ch4/raid3_held は襲撃の定義が立てる。台詞は【補完】",
+  "title": "白き前触れの夜　守りきった",
+  "trigger": {
+    "type": "amemaru:raid_held",
+    "raid": "amemaru:town_raid_3"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "霧が晴れていく。白い旗は、ひとつ残らず倒れていた。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルドは、柱から柱へ、持ち場をひとつずつ指さして数えた。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「……覚えたな。決戦の日も、ここに立つ」",
+      "ticks": 120,
+      "wait": false
+    }
+  ]
+}
