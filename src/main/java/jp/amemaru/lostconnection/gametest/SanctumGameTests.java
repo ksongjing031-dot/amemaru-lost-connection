@@ -497,24 +497,27 @@ public final class SanctumGameTests {
         ally.setPos(lone.getX() + 2.0, lone.getY(), lone.getZ());
         check(helper, !statue.lone(lone, List.of(lone, ally)), "仲間がそばにいるのに、ひとりとみなされました");
         check(helper, !statue.awake(), "誓約の石像が、はじめから目覚めています");
+        // 目覚めは、石の割れる動き（24 tick）のあと
         statue.wake();
-        check(helper, statue.awake() && statue.boneToggles().get("eyes") && !statue.boneToggles().get("moss"), "誓約の石像が目覚めないか、目が光りません");
-        // 誓約の鎖
-        ally.setPos(statue.getX() - 20.0, statue.getY(), statue.getZ());
-        ally.setShiftKeyDown(false);
-        lone.removeEffect(ModEffects.ROOTED.get());
-        ally.removeEffect(ModEffects.ROOTED.get());
-        check(helper, statue.startChain(lone), "誓約の石像が、誓約の鎖を始めません");
-        check(helper, statue.landChain(List.of(lone, ally)) == 1 && lone.hasEffect(ModEffects.ROOTED.get()) && statue.chained().contains(lone.getUUID())
-                && !ally.hasEffect(ModEffects.ROOTED.get()), "誓約の鎖が、円の中の人だけを縛りません");
-        ally.setPos(lone.getX() + 1.5, lone.getY(), lone.getZ());
-        check(helper, statue.testFree(List.of(lone, ally)) == 0 && lone.hasEffect(ModEffects.ROOTED.get()), "仲間がしゃがんでいないのに、鎖がほどけました");
-        ally.setShiftKeyDown(true);
-        check(helper, statue.testFree(List.of(lone, ally)) == 1 && !lone.hasEffect(ModEffects.ROOTED.get()) && statue.chained().isEmpty(),
-                "迎えに来た仲間がそばでしゃがんでも、鎖がほどけません");
-        ally.setShiftKeyDown(false);
-        statue.discard();
-        helper.succeed();
+        check(helper, !statue.awake(), "誓約の石像が、石の割れる動きの前に目覚めました");
+        helper.startSequence().thenIdle(34).thenExecute(() -> {
+            check(helper, statue.awake() && statue.boneToggles().get("eyes") && !statue.boneToggles().get("moss"), "誓約の石像が目覚めないか、目が光りません");
+            // 誓約の鎖
+            ally.setPos(statue.getX() - 20.0, statue.getY(), statue.getZ());
+            ally.setShiftKeyDown(false);
+            lone.removeEffect(ModEffects.ROOTED.get());
+            ally.removeEffect(ModEffects.ROOTED.get());
+            check(helper, statue.startChain(lone), "誓約の石像が、誓約の鎖を始めません");
+            check(helper, statue.landChain(List.of(lone, ally)) == 1 && lone.hasEffect(ModEffects.ROOTED.get()) && statue.chained().contains(lone.getUUID())
+                    && !ally.hasEffect(ModEffects.ROOTED.get()), "誓約の鎖が、円の中の人だけを縛りません");
+            ally.setPos(lone.getX() + 1.5, lone.getY(), lone.getZ());
+            check(helper, statue.testFree(List.of(lone, ally)) == 0 && lone.hasEffect(ModEffects.ROOTED.get()), "仲間がしゃがんでいないのに、鎖がほどけました");
+            ally.setShiftKeyDown(true);
+            check(helper, statue.testFree(List.of(lone, ally)) == 1 && !lone.hasEffect(ModEffects.ROOTED.get()) && statue.chained().isEmpty(),
+                    "迎えに来た仲間がそばでしゃがんでも、鎖がほどけません");
+            ally.setShiftKeyDown(false);
+            statue.discard();
+        }).thenSucceed();
     }
 
     /**

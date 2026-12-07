@@ -1095,8 +1095,8 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                     && !token.equals(SEAL_LIGHTS) && !token.equals(SEAL_PASSPHRASE) && !token.equals(SEAL_BELLS)
                     && !token.equals(SEAL_LINEAGE) && !token.equals(SEAL_LAMPS) && !token.equals(SEAL_TRACKS) && !token.equals(SEAL_FORGE)
                     && !token.equals(SEAL_ARCHIVE) && !token.equals(SEAL_BULKHEAD) && !token.equals(SEAL_KNOTS)
-                    && !token.equals(SEAL_BRIDGES) && !token.equals(SEAL_BLOOMS)) {
-                throw new DefinitionException("「seal_requires」は pillars・lost_woods・guardians・floodgates・murals・statues・lights・passphrase・bells・lineage・lamps・tracks・forge・archive・bulkhead・knots・bridges・blooms を"
+                    && !token.equals(SEAL_BRIDGES) && !token.equals(SEAL_BLOOMS) && !token.equals(SEAL_OATH)) {
+                throw new DefinitionException("「seal_requires」は pillars・lost_woods・guardians・floodgates・murals・statues・lights・passphrase・bells・lineage・lamps・tracks・forge・archive・bulkhead・knots・bridges・blooms・oath を"
                         + " + でつないだものにしてください（今は "
                         + seal + "）");
             }
