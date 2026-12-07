@@ -60,10 +60,10 @@ public final class ConnectionGameTests {
     private ConnectionGameTests() {
     }
 
-    /** 定義：行動25（13章の24と、15章の今日の相棒）・輝き段階の決まりが読める。しきい値・人数補正・星・効果（累積は、届いたいちばん上の段階の値）。 */
+    /** 定義：行動26（13章の24と、15章の今日の相棒と、12月7日の19階の「循環路をつなぐ」）・輝き段階の決まりが読める。しきい値・人数補正・星・効果（累積は、届いたいちばん上の段階の値）。 */
     @GameTest(template = EMPTY)
     public static void connectionDefinitionsLoad(GameTestHelper helper) {
-        check(helper, ConnectionActionDefs.loader().errors().isEmpty() && ConnectionActionDefs.all().size() == 25,
+        check(helper, ConnectionActionDefs.loader().errors().isEmpty() && ConnectionActionDefs.all().size() == 26,
                 "コネクションの行動の定義が読めません（" + ConnectionActionDefs.all().size() + "）：" + ConnectionActionDefs.loader().errors());
         for (ResourceLocation action : List.of(ConnectionActions.PARTY_KILL, ConnectionActions.FLOOR_BOSS, ConnectionActions.CHAPTER_BOSS,
                 ConnectionActions.LINK_COMBO, ConnectionActions.CRAFT_FOR_OTHER, ConnectionActions.REPAIR_FOR_OTHER,

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "amemaru:block/core_record"
+    },
+    "facing=west": {
+      "model": "amemaru:block/core_record",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "amemaru:block/core_record",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "amemaru:block/core_record",
+      "y": 270
+    }
+  }
+}

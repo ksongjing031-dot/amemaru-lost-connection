@@ -1,0 +1,37 @@
+{
+  "_comment": "白の軍勢の集結地（本人だけ。一人一度）。白の軍勢・白の軍勢の旗手・防衛のできごと【補完】",
+  "title": "白の軍勢の集結地",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 19,
+    "zone": "yard"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/core_yard_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "広場いっぱいに、白い兵が隊列を組んでいる。どの兵も、同じ方角を向いていた。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……コネリアの方角だ。NULLの白の軍勢が、ここに集まっている。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/core_yard_seen"
+      ]
+    }
+  ]
+}

@@ -74,12 +74,12 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                             @Nullable Passphrase passphrase, List<BellGroup> bells, @Nullable Lake lake, @Nullable Lineage lineage,
                             FloorRoute route, @Nullable MemoryLamps memoryLamps, @Nullable Heat heat, @Nullable Tracks tracks,
                             @Nullable Forge forge, @Nullable Archive archive, @Nullable Bulkhead bulkhead, @Nullable Nexus nexus,
-                            @Nullable Sky sky, @Nullable Garden garden, @Nullable Sanctum sanctum) {
+                            @Nullable Sky sky, @Nullable Garden garden, @Nullable Sanctum sanctum, @Nullable Core core) {
     /** 奈落のない階の {@link #abyssY}。 */
     public static final int NO_ABYSS = Integer.MIN_VALUE;
     public static final FloorFeatures NONE = new FloorFeatures(null, List.of(), List.of(), null, "pillars", List.of(), List.of(),
             List.of(), List.of(), List.of(), List.of(), java.util.Map.<String, List<BlockPos>>of(), NO_ABYSS, List.of(), List.of(),
-            List.of(), null, List.of(), null, null, FloorRoute.NONE, null, null, null, null, null, null, null, null, null, null);
+            List.of(), null, List.of(), null, null, FloorRoute.NONE, null, null, null, null, null, null, null, null, null, null, null);
     /** 11月25日（6階）：記憶の氷像がすべて溶けた（みんなで同じ。その日のうち）。 */
     public static final String SEAL_STATUES = "statues";
     /** 11月25日（7階）：光の迷路をすべて解いた（みんなで同じ。その日のうち）。 */
@@ -324,6 +324,11 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
 
     /** 12月7日（18階）：誓いの文が、その日のうちに完成した（みんなで同じ。欠片が4つそろった）。 */
     public static final String SEAL_OATH = "oath";
+    /**
+     * 12月7日（19階）：循環路が、その日のうちに決まった数つながったら（光の糸を運んで結節につないだ。みんな。その日のうち）。
+     * 何本つなげばよいかは {@link Core#need()}。働きは {@code tower.core.CoreService}。
+     */
+    public static final String SEAL_CIRCUITS = "circuits";
 
     /**
      * 18階「神域の神殿」の誓いの碑・逆さの回廊・天秤の扉・静寂の区画（12月7日。Phase 0-A 9章の18階「誓いの碑。各自が碑の欠片を
@@ -394,6 +399,95 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
 
     /** 静寂の区画（18階）。{@code complete}：完全な静寂（曲も消える）。 */
     public record Silence(String id, AABB box, boolean complete) {
+    }
+
+    /**
+     * 19階「リンク・コアの守護領域」の循環路と守護領域（12月7日。Phase 0-A 9章の19階のギミック「循環路の再接続。光の糸を運んで暗い
+     * 循環路をつなぐ。つないだ数だけ、サーバーのコネクション量が増える」・ボス「守護領域の四門」・ロストの侵食「暗い循環路」）【補完】。
+     *
+     * <ul>
+     *   <li>{@code circuits}：循環路（{@link Circuit}）。糸の泉 {@code well} を右クリックすると光の糸を受け取り、循環路の上を運んで、
+     *       結節 {@code node} を右クリックするとつながる（その日のうち。封印の条件 {@code circuits}：{@code need} 本つながった）。
+     *       糸は、循環路から {@code carryRange} より離れるとほどける（泉と結節から {@code endRange} のうちは、離れてもよい）</li>
+     *   <li>ロストの侵食：つながっていない循環路の上（{@code erosionWidth} のうち）に {@code erosionSeconds} 秒ごとに暗がりがたまり、
+     *       {@code erosionStacks} たまると「薄れ」{@code fadeSeconds} 秒</li>
+     *   <li>{@code cp}：1本つながるごとに増えるサーバーのコネクション量。{@code spiritRange}・{@code wardSeconds}：循環路の守り霊の
+     *       打つ範囲と、断ちの刃を受け止め直すまでの秒</li>
+     *   <li>{@code door}：中枢の扉（四門突破＝物語フラグ {@code ch4/core_gate} で開く。ずっと）。{@code noa}：扉の前のノアの立つ所と向き</li>
+     *   <li>{@code gates}：門の間（{@link Gate}）。{@code hall}：四門の環のまん中と半径。{@code windowSeconds}：最初の門が開いてから、
+     *       すべての門を開くまでの秒（参加者がひとり・ふたり・3人・4人から）</li>
+     * </ul>
+     * 働きは {@code tower.core.CoreService} と、ボスの {@code enemy.boss.GateCore}・{@code GateKeeper}。
+     */
+    public record Core(List<Circuit> circuits, int need, double carryRange, double endRange, double erosionWidth, int erosionSeconds,
+                       int erosionStacks, int fadeSeconds, int cp, double spiritRange, int wardSeconds, @Nullable Door door,
+                       @Nullable Vec3 noa, float noaYaw, List<Gate> gates, @Nullable Vec3 hall, double hallRadius,
+                       List<Integer> windowSeconds) {
+        @Nullable
+        public Circuit circuit(String id) {
+            for (Circuit c : circuits) {
+                if (c.id().equals(id)) {
+                    return c;
+                }
+            }
+            return null;
+        }
+
+        /** その所（階の位置）の泉か結節の循環路（なければ null）。 */
+        @Nullable
+        public Circuit circuitAt(BlockPos local) {
+            for (Circuit c : circuits) {
+                if (c.well().equals(local) || c.node().equals(local)) {
+                    return c;
+                }
+            }
+            return null;
+        }
+
+        @Nullable
+        public Gate gate(String id) {
+            for (Gate g : gates) {
+                if (g.id().equals(id)) {
+                    return g;
+                }
+            }
+            return null;
+        }
+
+        /** 参加者の数で決まる、すべての門を開くまでの秒（ひとり・ふたり・3人・4人から）。 */
+        public int windowFor(int participants) {
+            if (windowSeconds.isEmpty()) {
+                return 300;
+            }
+            int i = Math.max(1, Math.min(windowSeconds.size(), participants)) - 1;
+            return windowSeconds.get(i);
+        }
+    }
+
+    /**
+     * 循環路（19階）。{@code well}：糸の泉（外の環）・{@code node}：結節（中の環）・{@code from}〜{@code to}：循環路のまん中の線
+     * （階の x と z。y は使わない）・{@code studs}：橋の導管（つながると光る）。
+     */
+    public record Circuit(String id, String name, BlockPos well, BlockPos node, Vec3 from, Vec3 to, List<BlockPos> studs) {
+        /** その所（階の位置）から、循環路のまん中の線までの、横の距離（x と z だけで測る）。 */
+        public double distance(Vec3 local) {
+            double dx = to.x - from.x;
+            double dz = to.z - from.z;
+            double len2 = dx * dx + dz * dz;
+            double t = len2 < 1.0E-6 ? 0.0 : ((local.x - from.x) * dx + (local.z - from.z) * dz) / len2;
+            t = Math.max(0.0, Math.min(1.0, t));
+            double px = from.x + dx * t - local.x;
+            double pz = from.z + dz * t - local.z;
+            return Math.sqrt(px * px + pz * pz);
+        }
+    }
+
+    /**
+     * 門の間（19階）。{@code keeper}：門の番人の魔物・{@code center}：番人の立つ所（門の間のまん中）・{@code radius}：門の間の半径・
+     * {@code seal}：門の結界（番人が膝をつくと、開いた光になる）。
+     */
+    public record Gate(String id, String name, net.minecraft.resources.ResourceLocation keeper, Vec3 center, double radius,
+                       @Nullable Door seal) {
     }
 
     /**
@@ -1024,13 +1118,16 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
             String weather = Json.optionalString(e, "weather", "");
             // 12月6日（17階）：garden（16階の空と同じ雲の上の空。世界の縁の壁はない。地平線が少し桃色）
             // 12月7日（18階）：sanctum（雲の上の空。地平線が金色に明るい。世界の縁の壁はない）
-            if (!sky.isEmpty() && !sky.equals("aurora") && !sky.equals("heaven") && !sky.equals("garden") && !sky.equals("sanctum")) {
-                throw new DefinitionException("「environment.sky」は aurora・heaven・garden・sanctum にしてください（今は " + sky + "）");
+            // 12月7日（19階）：core（虚空。巨大な同心円の環がゆっくり回り、まん中の奥にリンク・コアの球がかすかに光る）
+            if (!sky.isEmpty() && !sky.equals("aurora") && !sky.equals("heaven") && !sky.equals("garden") && !sky.equals("sanctum")
+                    && !sky.equals("core")) {
+                throw new DefinitionException("「environment.sky」は aurora・heaven・garden・sanctum・core にしてください（今は " + sky + "）");
             }
             // 12月6日（17階）：花びら（petals。記憶の庭園に、花びらが舞う）。12月7日（18階）：金の光の粒（motes。ゆっくり昇る）
+            // 12月7日（19階）：光の糸くず（threads。リンク・コアの外殻に、水色の光が横へ流れる）
             if (!weather.isEmpty() && !weather.equals("snow") && !weather.equals("embers") && !weather.equals("petals")
-                    && !weather.equals("motes")) {
-                throw new DefinitionException("「environment.weather」は snow・embers・petals・motes にしてください（今は " + weather + "）");
+                    && !weather.equals("motes") && !weather.equals("threads")) {
+                throw new DefinitionException("「environment.weather」は snow・embers・petals・motes・threads にしてください（今は " + weather + "）");
             }
             // 11月30日（2階）：霧が特に濃い所（獣道）と、灯を持つと霧の奥が見えるか
             List<FogZone> thick = new ArrayList<>();
@@ -1095,8 +1192,9 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                     && !token.equals(SEAL_LIGHTS) && !token.equals(SEAL_PASSPHRASE) && !token.equals(SEAL_BELLS)
                     && !token.equals(SEAL_LINEAGE) && !token.equals(SEAL_LAMPS) && !token.equals(SEAL_TRACKS) && !token.equals(SEAL_FORGE)
                     && !token.equals(SEAL_ARCHIVE) && !token.equals(SEAL_BULKHEAD) && !token.equals(SEAL_KNOTS)
-                    && !token.equals(SEAL_BRIDGES) && !token.equals(SEAL_BLOOMS) && !token.equals(SEAL_OATH)) {
-                throw new DefinitionException("「seal_requires」は pillars・lost_woods・guardians・floodgates・murals・statues・lights・passphrase・bells・lineage・lamps・tracks・forge・archive・bulkhead・knots・bridges・blooms・oath を"
+                    && !token.equals(SEAL_BRIDGES) && !token.equals(SEAL_BLOOMS) && !token.equals(SEAL_OATH)
+                    && !token.equals(SEAL_CIRCUITS)) {
+                throw new DefinitionException("「seal_requires」は pillars・lost_woods・guardians・floodgates・murals・statues・lights・passphrase・bells・lineage・lamps・tracks・forge・archive・bulkhead・knots・bridges・blooms・oath・circuits を"
                         + " + でつないだものにしてください（今は "
                         + seal + "）");
             }
@@ -1362,10 +1460,14 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
         if (requires(seal, SEAL_OATH) && (sanctum == null || sanctum.phrases().isEmpty())) {
             throw new DefinitionException("「seal_requires」が oath なのに、「sanctum」に誓いの欠片（phrases）がありません");
         }
+        Core core = core(Json.optionalObject(json, "core"));
+        if (requires(seal, SEAL_CIRCUITS) && (core == null || core.circuits().isEmpty())) {
+            throw new DefinitionException("「seal_requires」が circuits なのに、「core」に循環路（circuits）がありません");
+        }
         return new FloorFeatures(env, List.copyOf(woods), List.copyOf(waypoints), travel, seal, List.copyOf(zones), List.copyOf(gates),
                 List.copyOf(sections), List.copyOf(murals), List.copyOf(songs), List.copyOf(relics), java.util.Map.copyOf(marks), abyss,
                 List.copyOf(hearths), List.copyOf(statues), List.copyOf(mazes), passphrase, List.copyOf(bellGroups), lake, lineage,
-                FloorRoute.parse(json), lamps, heat, tracks, forge, archive, bulkhead, nexus, sky, garden, sanctum);
+                FloorRoute.parse(json), lamps, heat, tracks, forge, archive, bulkhead, nexus, sky, garden, sanctum, core);
     }
 
     /** 17階の記憶の花・つぼみの門・白い花の野を読む（なければ null）。 */
@@ -1508,6 +1610,81 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
         return new Sanctum(List.copyOf(phrases), mon, door(Json.optionalObject(o, "door"), "sanctum.door"),
                 room.size() == 6 ? box(room, "sanctum.oath_room") : null, gravity, List.copyOf(balances), List.copyOf(silence), noaAt,
                 noaYaw, Json.optionalInt(o, "cloud_y", 28, -64, 256));
+    }
+
+    /** 19階の循環路・中枢の扉・門の間を読む（なければ null）。 */
+    @Nullable
+    private static Core core(@Nullable JsonObject o) {
+        if (o == null) {
+            return null;
+        }
+        List<Circuit> circuits = new ArrayList<>();
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (JsonElement element : Json.optionalArray(o, "circuits")) {
+            JsonObject c = Json.asObject(element, "core.circuits");
+            String id = Json.string(c, "id");
+            if (!ids.add(id)) {
+                throw new DefinitionException("「core.circuits」の id「" + id + "」が重なっています");
+            }
+            JsonArray from = Json.array(c, "from");
+            JsonArray to = Json.array(c, "to");
+            if (from.size() != 2 || to.size() != 2) {
+                throw new DefinitionException("「core.circuits.from」と「to」は [x, z] の2つの数にしてください");
+            }
+            List<BlockPos> studs = new ArrayList<>();
+            for (JsonElement e : Json.optionalArray(c, "studs")) {
+                studs.add(FloorDef.blockPos(e.getAsJsonArray(), "core.circuits.studs"));
+            }
+            circuits.add(new Circuit(id, Json.optionalString(c, "name", id), FloorDef.blockPos(Json.array(c, "well"), "core.circuits.well"),
+                    FloorDef.blockPos(Json.array(c, "node"), "core.circuits.node"),
+                    new Vec3(Json.asNumber(from.get(0), "core.circuits.from"), 0.0, Json.asNumber(from.get(1), "core.circuits.from")),
+                    new Vec3(Json.asNumber(to.get(0), "core.circuits.to"), 0.0, Json.asNumber(to.get(1), "core.circuits.to")),
+                    List.copyOf(studs)));
+        }
+        List<Gate> gates = new ArrayList<>();
+        java.util.Set<String> gateIds = new java.util.HashSet<>();
+        for (JsonElement element : Json.optionalArray(o, "gates")) {
+            JsonObject g = Json.asObject(element, "core.gates");
+            String id = Json.string(g, "id");
+            if (!gateIds.add(id)) {
+                throw new DefinitionException("「core.gates」の id「" + id + "」が重なっています");
+            }
+            gates.add(new Gate(id, Json.optionalString(g, "name", id), Json.id(g, "keeper"), FloorDef.vec(Json.array(g, "center"),
+                    "core.gates.center"), Json.optionalDouble(g, "radius", 22.0, 4.0, 80.0), door(Json.optionalObject(g, "seal"),
+                    "core.gates.seal")));
+        }
+        JsonArray noa = Json.optionalArray(o, "noa");
+        Vec3 noaAt = null;
+        float noaYaw = 0.0F;
+        if (noa.size() >= 3) {
+            noaAt = new Vec3(Json.asNumber(noa.get(0), "core.noa"), Json.asNumber(noa.get(1), "core.noa"), Json.asNumber(noa.get(2), "core.noa"));
+            noaYaw = noa.size() >= 4 ? (float) Json.asNumber(noa.get(3), "core.noa") : 0.0F;
+        }
+        JsonArray hall = Json.optionalArray(o, "hall");
+        Vec3 hallAt = null;
+        double hallR = 0.0;
+        if (hall.size() >= 4) {
+            hallAt = new Vec3(Json.asNumber(hall.get(0), "core.hall"), Json.asNumber(hall.get(1), "core.hall"), Json.asNumber(hall.get(2), "core.hall"));
+            hallR = Json.asNumber(hall.get(3), "core.hall");
+        }
+        List<Integer> window = new ArrayList<>();
+        for (JsonElement e : Json.optionalArray(o, "window_seconds")) {
+            int v = (int) Math.round(Json.asNumber(e, "core.window_seconds"));
+            if (v < 10 || v > 7200) {
+                throw new DefinitionException("「core.window_seconds」は 10〜7200 の秒にしてください（今は " + v + "）");
+            }
+            window.add(v);
+        }
+        int need = Json.optionalInt(o, "need", 4, 0, 64);
+        if (need > circuits.size()) {
+            throw new DefinitionException("「core.need」（" + need + "）が、循環路の数（" + circuits.size() + "）より多いです");
+        }
+        return new Core(List.copyOf(circuits), need, Json.optionalDouble(o, "carry_range", 6.0, 1.0, 64.0),
+                Json.optionalDouble(o, "end_range", 10.0, 1.0, 64.0), Json.optionalDouble(o, "erosion_width", 4.0, 0.0, 32.0),
+                Json.optionalInt(o, "erosion_seconds", 6, 1, 120), Json.optionalInt(o, "erosion_stacks", 3, 1, 20),
+                Json.optionalInt(o, "fade_seconds", 20, 1, 600), Json.optionalInt(o, "cp", 40, 0, 10000),
+                Json.optionalDouble(o, "spirit_range", 8.0, 1.0, 32.0), Json.optionalInt(o, "ward_seconds", 20, 1, 600),
+                door(Json.optionalObject(o, "door"), "core.door"), noaAt, noaYaw, List.copyOf(gates), hallAt, hallR, List.copyOf(window));
     }
 
     /** 16階の光の橋・風の流れ・白い空・天門を読む（なければ null）。 */

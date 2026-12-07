@@ -1,0 +1,62 @@
+{
+  "_comment": "環の守り手（19階の雑魚。Phase 0-A 9章の19階「環の守り手」。enemy/core/RingWarden.java）。リンク・コアを守る古代の防衛機構。暗い金属の体のまわりを、二つの環が回る。環の打ち（strike。前の扇）。環の投げ（throw：環を投げ、線の先 range まで飛んで戻ってくる。行きと帰りの2回当たる。radius・speed）。環の守り（guard：環を速く回して seconds 秒守る。near ブロックより遠くからの攻撃〈矢・魔法〉は ranged 倍。近くで打てば、ふつうに通る）。数値は【補完】",
+  "name": "環の守り手",
+  "floor": 19,
+  "level": 78,
+  "description": "暗い金属の体のまわりを、二つの金の環が回っている。千年、外殻の環の道を巡り続けてきた、古代の防衛機構。",
+  "stats": {
+    "hp": 10400,
+    "attack": 470,
+    "defense": 52,
+    "move_speed": 0.22,
+    "follow_range": 26,
+    "aggro_range": 16
+  },
+  "exp": 200,
+  "skills": {
+    "strike": {
+      "power": 1.2,
+      "windup": 0.9,
+      "cooldown": 3.0,
+      "range": 3.8,
+      "angle": 110
+    },
+    "throw": {
+      "power": 1.25,
+      "windup": 1.0,
+      "cooldown": 8.0,
+      "range": 14.0,
+      "radius": 1.4,
+      "speed": 0.9,
+      "count": 1,
+      "spread": 35
+    },
+    "guard": {
+      "power": 0.0,
+      "windup": 0.3,
+      "cooldown": 16.0,
+      "range": 0.0,
+      "seconds": 6.0,
+      "ranged": 0.3,
+      "near": 4.5
+    }
+  },
+  "behavior": {},
+  "drops": {
+    "loot_table": "amemaru:entities/ring_warden",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.25
+      },
+      {
+        "item": "amemaru:gate_fragment",
+        "chance": 0.4
+      }
+    ]
+  }
+}

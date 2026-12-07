@@ -1,0 +1,43 @@
+{
+  "_comment": "四門の環（本人だけ。一人一度）。ボスの前の物語。台詞は【補完】",
+  "title": "四門の環",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 19,
+    "zone": "domain"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/core_domain_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "円い広間のまん中に、黒い球が浮かんでいる。四色の環が、そのまわりを回る。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "広間の四方に、四つの門。……断絶、忘却、静寂、零化。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "球の奥で、古い機械が目を覚ます音がした。四つの門の奥で、何かが立ち上がる。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/core_domain_seen"
+      ]
+    }
+  ]
+}

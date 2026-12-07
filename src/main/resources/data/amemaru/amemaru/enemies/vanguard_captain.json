@@ -1,0 +1,69 @@
+{
+  "_comment": "断絶の尖兵長（19階の名のある魔物。中の環の北東。断絶の尖兵の体を借りる 1.5倍）。断ちの刃を twice 回続けて（2回めの予兆は second_windup 秒）。断絶の号令（order：まわりの円の印のあと、円の中の人みなを「断線」seconds 秒）。数値は【補完】",
+  "name": "断絶の尖兵長",
+  "model": "amemaru:sever_vanguard",
+  "floor": 19,
+  "level": 80,
+  "description": "断絶の尖兵たちの先頭に立つ、白い刃の兵。額に、赤い一本の筋。号令ひとつで、まわりの糸がいっせいに切れる。",
+  "stats": {
+    "hp": 54000,
+    "attack": 510,
+    "defense": 40,
+    "move_speed": 0.34,
+    "follow_range": 30,
+    "aggro_range": 20
+  },
+  "exp": 1100,
+  "skills": {
+    "cut": {
+      "power": 1.3,
+      "windup": 0.7,
+      "cooldown": 2.2,
+      "range": 3.6,
+      "angle": 110
+    },
+    "dash": {
+      "power": 1.5,
+      "windup": 0.9,
+      "cooldown": 9.0,
+      "range": 14.0,
+      "width": 1.5,
+      "speed": 1.15,
+      "seconds": 8.0,
+      "min_range": 4.0,
+      "recover": 0.8,
+      "twice": 2,
+      "second_windup": 0.6
+    },
+    "order": {
+      "power": 0.6,
+      "windup": 1.5,
+      "cooldown": 20.0,
+      "range": 10.0,
+      "seconds": 8.0
+    }
+  },
+  "behavior": {
+    "captain": 1.0,
+    "scale": 1.5,
+    "carrier_range": 20.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/sever_vanguard",
+    "rare": [
+      {
+        "item": "amemaru:gate_fragment",
+        "chance": 35.0
+      },
+      {
+        "item": "amemaru:sever_edge",
+        "chance": 60.0
+      },
+      {
+        "item": "amemaru:crystal_fruit_gold",
+        "chance": 12.0
+      }
+    ]
+  },
+  "lost": true
+}

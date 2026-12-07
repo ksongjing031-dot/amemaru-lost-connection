@@ -457,6 +457,28 @@ public final class StoryCommands {
                                             ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.floor.answers_cleared"), true);
                                             return 1;
                                         }))))
+                // 12月7日（19階）：循環路をつないだことにする・朝に戻す。中枢の扉（物語フラグ ch4/core_gate）を開ける・閉じる・ようす
+                // （0-A 11章「19階が攻略されていなくても、管理者が中枢の扉を開けられる」）
+                .then(Commands.literal("circuits")
+                        .then(Commands.argument("floor", IntegerArgumentType.integer(1, 99)).suggests(FLOORS)
+                                .then(Commands.literal("connect")
+                                        .then(Commands.argument("circuit", StringArgumentType.word())
+                                                .executes(ctx -> connectCircuit(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"),
+                                                        StringArgumentType.getString(ctx, "circuit")))))
+                                .then(Commands.literal("solve")
+                                        .executes(ctx -> solveCircuits(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"))))
+                                .then(Commands.literal("reset")
+                                        .executes(ctx -> {
+                                            jp.amemaru.lostconnection.tower.core.CoreService.onDayChanged(ctx.getSource().getServer());
+                                            AdminCommands.log(ctx.getSource(), "floor circuits reset");
+                                            ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.floor.circuits_reset"), true);
+                                            return 1;
+                                        }))))
+                .then(Commands.literal("gates")
+                        .then(Commands.argument("floor", IntegerArgumentType.integer(1, 99)).suggests(FLOORS)
+                                .then(Commands.literal("open").executes(ctx -> setCoreGate(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"), true)))
+                                .then(Commands.literal("close").executes(ctx -> setCoreGate(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"), false)))
+                                .then(Commands.literal("status").executes(ctx -> coreStatus(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"))))))
                 // 12月1日：14日目の剣の仕上げ（ドランとの二人打ち）。reset：台帳を空に・status：ようす・forge：打ったことにする・
                 // start：二人打ちを始める（条件を見る）・auto：拍に合わせてひとりでに刻む（CI の写真）
                 .then(Commands.literal("sword")
@@ -685,6 +707,75 @@ public final class StoryCommands {
         }
         AdminCommands.log(source, "floor blooms " + floor + " bloom " + gate + " " + count);
         source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.bloomed", gate, count), true);
+        return 1;
+    }
+
+    /** 19階の循環路 {@code circuit} を、その日のうちに、つないだことにする。 */
+    private static int connectCircuit(CommandSourceStack source, int floor, String circuit) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        if (def == null || def.features().core() == null) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_core", floor));
+            return 0;
+        }
+        if (!jp.amemaru.lostconnection.tower.core.CoreService.connectAdmin(source.getServer(), def, circuit, source.getTextName())) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_circuit", circuit));
+            return 0;
+        }
+        AdminCommands.log(source, "floor circuits " + floor + " connect " + circuit);
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.circuit_connected", circuit), true);
+        return 1;
+    }
+
+    /** 19階の循環路を、その日のうちに、すべてつないだことにする（封印の条件 circuits がそろう）。 */
+    private static int solveCircuits(CommandSourceStack source, int floor) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        if (def == null || def.features().core() == null) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_core", floor));
+            return 0;
+        }
+        jp.amemaru.lostconnection.tower.core.CoreService.solve(source.getServer(), def, source.getTextName());
+        AdminCommands.log(source, "floor circuits " + floor + " solve");
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.circuits_solved", floor), true);
+        return 1;
+    }
+
+    /** 19階の中枢の扉を開ける・閉じる（物語フラグ ch4/core_gate。四門を突破していなくても開けられる）。 */
+    private static int setCoreGate(CommandSourceStack source, int floor, boolean open) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        if (def == null || def.features().core() == null) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_core", floor));
+            return 0;
+        }
+        if (open) {
+            jp.amemaru.lostconnection.tower.core.CoreService.openCore(source.getServer());
+        } else {
+            jp.amemaru.lostconnection.tower.core.CoreService.closeCore(source.getServer());
+        }
+        AdminCommands.log(source, "floor gates " + floor + " " + (open ? "open" : "close"));
+        source.sendSuccess(() -> Component.translatable(open ? "commands.amemaru.floor.core_opened" : "commands.amemaru.floor.core_closed"), true);
+        return 1;
+    }
+
+    /** 19階のようす（つないだ循環路・中枢の扉・門の結界）。 */
+    private static int coreStatus(CommandSourceStack source, int floor) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        if (def == null || def.features().core() == null) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_core", floor));
+            return 0;
+        }
+        int[] count = jp.amemaru.lostconnection.tower.core.CoreService.count(source.getServer(), def);
+        boolean open = jp.amemaru.lostconnection.tower.core.CoreService.coreOpen(source.getServer());
+        StringBuilder gates = new StringBuilder();
+        for (jp.amemaru.lostconnection.tower.FloorFeatures.Gate g : def.features().core().gates()) {
+            if (gates.length() > 0) {
+                gates.append(" ");
+            }
+            gates.append(g.id()).append(jp.amemaru.lostconnection.tower.core.CoreService.gateOpen(def, g.id()) ? "○" : "×");
+        }
+        String gateText = gates.toString();
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.core_status", count[0], count[1],
+                Component.translatable(open ? "commands.amemaru.floor.core_state_open" : "commands.amemaru.floor.core_state_closed"),
+                gateText), false);
         return 1;
     }
 
@@ -1277,7 +1368,12 @@ public final class StoryCommands {
             source.sendFailure(Component.translatable("commands.amemaru.boss.none", floor));
             return 0;
         }
-        boss.setEnemyHp(boss.getEnemyMaxHp() * percent / 100.0);
+        if (boss instanceof jp.amemaru.lostconnection.enemy.boss.GateCore core) {
+            // 12月7日（19階）：守護領域の四門は、4つの門の番人のHPをそろえて変える（核のHPは、番人の平均）
+            core.setKeepersHp(percent / 100.0);
+        } else {
+            boss.setEnemyHp(boss.getEnemyMaxHp() * percent / 100.0);
+        }
         AdminCommands.log(source, "boss hp " + floor + " " + percent);
         source.sendSuccess(() -> Component.translatable("commands.amemaru.boss.hp", floor, percent), true);
         return 1;

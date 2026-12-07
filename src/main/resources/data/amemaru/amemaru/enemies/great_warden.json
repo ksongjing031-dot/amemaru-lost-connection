@@ -1,0 +1,67 @@
+{
+  "_comment": "大いなる環の守り手（19階の名のある魔物。中の環の北西。環の守り手の体を借りる 1.8倍）。環の投げを count 方向へ同時に。HPが半分を切ると、環の守りが long_seconds 秒になる。数値は【補完】",
+  "name": "大いなる環の守り手",
+  "model": "amemaru:ring_warden",
+  "floor": 19,
+  "level": 80,
+  "description": "環の守り手を束ねる、ひときわ大きな防衛機構。三つの金の環が、ゆっくりと体のまわりを回っている。",
+  "stats": {
+    "hp": 62000,
+    "attack": 500,
+    "defense": 58,
+    "move_speed": 0.22,
+    "follow_range": 30,
+    "aggro_range": 18
+  },
+  "exp": 1100,
+  "skills": {
+    "strike": {
+      "power": 1.35,
+      "windup": 0.9,
+      "cooldown": 2.8,
+      "range": 4.4,
+      "angle": 120
+    },
+    "throw": {
+      "power": 1.35,
+      "windup": 1.1,
+      "cooldown": 8.0,
+      "range": 16.0,
+      "radius": 1.6,
+      "speed": 0.95,
+      "count": 3,
+      "spread": 35
+    },
+    "guard": {
+      "power": 0.0,
+      "windup": 0.3,
+      "cooldown": 15.0,
+      "range": 0.0,
+      "seconds": 6.0,
+      "long_seconds": 10.0,
+      "ranged": 0.3,
+      "near": 5.0
+    }
+  },
+  "behavior": {
+    "great": 1.0,
+    "scale": 1.8
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/ring_warden",
+    "rare": [
+      {
+        "item": "amemaru:gate_fragment",
+        "chance": 35.0
+      },
+      {
+        "item": "amemaru:ring_shard",
+        "chance": 60.0
+      },
+      {
+        "item": "amemaru:crystal_fruit_gold",
+        "chance": 12.0
+      }
+    ]
+  }
+}

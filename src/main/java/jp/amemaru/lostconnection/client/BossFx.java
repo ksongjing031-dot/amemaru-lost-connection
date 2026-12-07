@@ -65,7 +65,7 @@ public final class BossFx {
     private static final int BANNER_TICKS = 56;
     /** 時を刻む・赤いふちを出す、ボスの様子（ギミックの構え）。 */
     private static final Set<String> DANGER = Set.of("earth_roar", "flood", "echo", "sever", "gaze", "veil", "march",
-            "oblivion", "meltdown");
+            "oblivion", "meltdown", "gate_sever", "gate_oblivion", "gate_silence", "gate_null");
     /** ボスごとの色（名前・光の波・段階の字）。 */
     private static final Map<String, Integer> ACCENT = Map.ofEntries(
             Map.entry("veldhorn", 0xF2B25C),
@@ -93,7 +93,9 @@ public final class BossFx {
             // 12月6日：17階の庭守りの人形ハナモリ（花の桃色）
             Map.entry("hanamori", 0xFFB6D6),
             // 12月7日：18階の問いかけの像（白と金）
-            Map.entry("inquirer", 0xFFE9A8));
+            Map.entry("inquirer", 0xFFE9A8),
+            // 12月7日：19階の守護領域の四門（リンク・コアの青）
+            Map.entry("gate_core", 0x8EE8FF));
 
     // 今の戦い
     private static int bossEntity = -1;
@@ -201,6 +203,10 @@ public final class BossFx {
     }
 
     private static String keyOf(AmemaruBoss boss) {
+        // 12月7日（19階）：門の番人は、守護領域の核と同じ戦い（同じ曲・同じ名乗り・同じ色）
+        if (boss instanceof jp.amemaru.lostconnection.enemy.boss.GateKeeper) {
+            return "gate_core";
+        }
         ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType());
         return id == null ? "" : id.getPath();
     }

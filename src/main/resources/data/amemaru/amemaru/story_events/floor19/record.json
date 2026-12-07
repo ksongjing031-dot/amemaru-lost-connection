@@ -1,0 +1,37 @@
+{
+  "_comment": "記録の間（本人だけ。一人一度）。古代記録「リンク・コアの声（断片）」の台【補完】",
+  "title": "記録の間",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 19,
+    "zone": "record"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/core_record_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "小さな丸い間。まん中の台の上で、石がかすかに脈打っている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "台のまわりの壁に、消えかけた文字。……声が、記録されているらしい。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/core_record_seen"
+      ]
+    }
+  ]
+}

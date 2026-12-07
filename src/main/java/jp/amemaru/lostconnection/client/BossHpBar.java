@@ -71,7 +71,13 @@ public final class BossHpBar {
             // 12月6日（17階）：庭守りの人形ハナモリ（花の桃色・葉の緑・陶器の白・剪定の赤・白い花）
             Map.entry("hanamori", new int[]{0xFFB6D6, 0x8CCB7A, 0xF6EEE4, 0xFF5A6A, 0xE8ECF2}),
             // 12月7日（18階）：問いかけの像（金・大理石の白・天秤の銀・裁きの赤・影の灰）
-            Map.entry("inquirer", new int[]{0xF2C94C, 0xF6F4EE, 0xB8C4D4, 0xFF5A4A, 0x8A8E98}));
+            Map.entry("inquirer", new int[]{0xF2C94C, 0xF6F4EE, 0xB8C4D4, 0xFF5A4A, 0x8A8E98}),
+            // 12月7日（19階）：守護領域の四門（核の水色・断絶の赤・忘却の白・静寂の青）と、4つの門の番人（それぞれの門の色の濃淡）
+            Map.entry("gate_core", new int[]{0x8EE8FF, 0xE0604E, 0xF0F1F3, 0x6A8CD2, 0x9898A2}),
+            Map.entry("sever_keeper", new int[]{0xE0604E, 0xF08A76, 0x8A1C1A}),
+            Map.entry("oblivion_keeper", new int[]{0xF0F1F3, 0xC8CCD4, 0xA2A6AE}),
+            Map.entry("silence_keeper", new int[]{0x6A8CD2, 0x90AEE4, 0x2C4486}),
+            Map.entry("null_keeper", new int[]{0x9898A2, 0xBABAC2, 0x4E4E58}));
     private static final int[] DEFAULT_PALETTE = {0xE0C89A, 0xB8A27A, 0x9C8A6A, 0x8A7A5E};
 
     /** 減った分の、遅れて縮む明るい帯（バーごと）。 */

@@ -532,6 +532,12 @@ public final class ModNetwork {
                 .decoder(jp.amemaru.lostconnection.network.s2c.SanctumS2C::decode)
                 .consumerMainThread(jp.amemaru.lostconnection.network.s2c.SanctumS2C::handle)
                 .add();
+        // 12月7日（19階）：循環路・中枢の扉・ボスの四門のようす
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.CoreS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.CoreS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.CoreS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.CoreS2C::handle)
+                .add();
     }
 
     /** 1人のプレイヤーに送る。 */

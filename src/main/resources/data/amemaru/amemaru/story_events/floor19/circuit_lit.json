@@ -1,0 +1,49 @@
+{
+  "_comment": "循環路がはじめてつながったとき（階にいる人。tower/core/CoreService.connect が物語の場所 circuit_lit として流す。一人一度）。Phase 0-A 9章の19階「光の糸を運んで暗い循環路をつなぐ。つないだ数だけ、サーバーのコネクション量が増える」。台詞は【補完】",
+  "title": "光の戻った循環路",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 19,
+    "zone": "circuit_lit"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/core_circuit_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.activate",
+      "volume": 1.0,
+      "pitch": 1.2
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "結節から泉へ、光が走った。暗かった橋の導管が、ひとつずつ灯っていく。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "どこか遠くで、かすかな脈の音がした。……外殻が、息をしている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "光が戻るたびに、街の結晶も、少しだけ明るくなるという。",
+      "ticks": 110,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/core_circuit_seen"
+      ]
+    }
+  ]
+}

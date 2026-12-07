@@ -193,6 +193,12 @@ public final class FloorRealPlayGameTests {
         run(helper, 18);
     }
 
+    // 12月7日：19階「リンク・コアの守護領域」（循環路の再接続：糸の泉で光の糸を受け取り、橋の上を運んで結節につなぐ。4本で封印の条件）
+    @GameTest(template = EMPTY, batch = "floor_real_19", timeoutTicks = REAL_TICKS_LARGE)
+    public static void floor19RealPlay(GameTestHelper helper) {
+        run(helper, 19);
+    }
+
     /**
      * 11階から先の広い階を通しで遊ぶテストの時間（tick）。12月1日：14階が 6000 tick で時間切れ（防衛のできごとを始めたところで
      * 「Waiting」）になったので、11階から先は倍にした（時間内に終われば、長くはかからない）。
@@ -272,6 +278,8 @@ public final class FloorRealPlayGameTests {
                         jp.amemaru.lostconnection.tower.garden.GardenService.reconcile(tower, def);
                     } else if (floor == 18) {
                         jp.amemaru.lostconnection.tower.sanctum.SanctumService.reconcile(tower, def);
+                    } else if (floor == 19) {
+                        jp.amemaru.lostconnection.tower.core.CoreService.reconcile(tower, def);
                     }
                     List<String> problems = structure(tower, def);
                     check(helper, problems.isEmpty(), floor + "階の仕掛けのブロックがおかしい（" + problems.size() + "）："
@@ -320,6 +328,7 @@ public final class FloorRealPlayGameTests {
             case 16 -> sky(helper, seq, tower, def, player);
             case 17 -> garden(helper, seq, tower, def, player);
             case 18 -> sanctum(helper, seq, tower, def, player);
+            case 19 -> core(helper, seq, tower, def, player);
             default -> {
             }
         }
@@ -750,6 +759,56 @@ public final class FloorRealPlayGameTests {
             }
             for (BlockPos g : sanctum.gravity().ceilingGlyphs()) {
                 glyph(out, tower, def, g, jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.GravityGlyph.class, true, "天井の天秤の紋");
+            }
+        }
+        // 19階：糸の泉（番号は循環路の順・組は循環路）は光っていて、結節（同じ）は暗い。中枢の扉と門の結界は閉じている。
+        // 鳴らない鐘（組 silence）が4つ
+        if (fx.core() != null) {
+            FloorFeatures.Core core = fx.core();
+            for (int i = 0; i < core.circuits().size(); i++) {
+                FloorFeatures.Circuit c = core.circuits().get(i);
+                thing(out, tower, def, c.well(), jp.amemaru.lostconnection.tower.core.CoreBlocks.ThreadWell.class, i, c.id(), "糸の泉 " + c.id());
+                thing(out, tower, def, c.node(), jp.amemaru.lostconnection.tower.core.CoreBlocks.ThreadNode.class, i, c.id(), "結節 " + c.id());
+                BlockState well = tower.getBlockState(def.world(c.well()));
+                if (well.hasProperty(jp.amemaru.lostconnection.tower.core.CoreBlocks.LIT) && !well.getValue(jp.amemaru.lostconnection.tower.core.CoreBlocks.LIT)) {
+                    out.add("糸の泉 " + c.id() + "が、はじめから消えている");
+                }
+                BlockState node = tower.getBlockState(def.world(c.node()));
+                if (node.hasProperty(jp.amemaru.lostconnection.tower.core.CoreBlocks.LIT) && node.getValue(jp.amemaru.lostconnection.tower.core.CoreBlocks.LIT)) {
+                    out.add("結節 " + c.id() + "が、はじめから光っている");
+                }
+                if (c.studs().isEmpty()) {
+                    out.add("循環路 " + c.id() + "に導管がない");
+                } else {
+                    BlockState stud = tower.getBlockState(def.world(c.studs().get(0)));
+                    if (!(stud.getBlock() instanceof jp.amemaru.lostconnection.tower.core.CoreBlocks.Conduit)) {
+                        out.add("循環路 " + c.id() + "の導管が " + name(stud) + " " + local(c.studs().get(0)));
+                    }
+                }
+            }
+            if (core.door() != null && tower.getBlockState(def.world(core.door().min())).isAir()) {
+                out.add("中枢の扉が、はじめから開いている " + local(core.door().min()));
+            }
+            for (int k = 0; k < core.gates().size(); k++) {
+                FloorFeatures.Gate gate = core.gates().get(k);
+                if (gate.seal() == null) {
+                    out.add(gate.name() + "に結界がない");
+                    continue;
+                }
+                BlockState seal = tower.getBlockState(def.world(gate.seal().min()));
+                if (!(seal.getBlock() instanceof jp.amemaru.lostconnection.tower.core.CoreBlocks.GateSeal)) {
+                    out.add(gate.name() + "の結界が " + name(seal) + " " + local(gate.seal().min()));
+                } else if (seal.getValue(jp.amemaru.lostconnection.tower.core.CoreBlocks.GATE) != k
+                        || seal.getValue(jp.amemaru.lostconnection.tower.core.CoreBlocks.OPEN)) {
+                    out.add(gate.name() + "の結界の門の番号か、開き方がおかしい " + local(gate.seal().min()));
+                }
+            }
+            List<BlockPos> bells = fx.bossMarks("bells");
+            if (bells.size() != 4) {
+                out.add("鳴らない鐘が " + bells.size() + " つ（4つのはず）");
+            }
+            for (int i = 0; i < bells.size(); i++) {
+                thing(out, tower, def, bells.get(i), jp.amemaru.lostconnection.tower.core.CoreBlocks.SilentBell.class, i, "silence", "鳴らない鐘#" + i);
             }
         }
         // 8階：歌の碑と鐘（組・番号）。開く所は閉じていて、浮かぶ所はまだない。湖心の鳴り石（組 arena）
@@ -1966,6 +2025,77 @@ public final class FloorRealPlayGameTests {
         });
     }
 
+    /**
+     * 19階：循環路の再接続を、遊ぶ人と同じ手順で（糸の泉を右クリックして光の糸を受け取る・橋の上に立つと守り霊が付く・結節を右クリックして
+     * つなぐ）。封印に要る本数をつなぐと、封印の条件がそろう。糸は橋を外れるとほどけ、断ちの刃は守り霊が一度だけ受け止める。古い記録の台。
+     */
+    private static void core(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def, FakePlayer player) {
+        int n = def.number();
+        MinecraftServer server = tower.getServer();
+        FloorFeatures.Core core = def.features().core();
+        PlayerData data = PlayerDataCapability.get(player).orElseThrow(() -> new GameTestAssertException("プレイヤーデータが付いていません"));
+        seq.thenExecute(() -> {
+            check(helper, core != null && core.circuits().size() == 8 && core.gates().size() == 4 && core.door() != null && core.need() == 4,
+                    n + "階の循環路8本・門4つ・中枢の扉がありません");
+            check(helper, !jp.amemaru.lostconnection.tower.core.CoreService.enough(server, def), n + "階：何もしていないのに、循環路がつながっています");
+            // 自動テストの人は、まわりの区画を読み込まない。泉と結節の区画を、この確かめの間だけ読み込んでおく（18階と同じ）
+            loadBox(tower, def.world(core.door().min()), def.world(core.door().max()));
+            player.getInventory().clearContent();
+            for (int i = 0; i < core.need(); i++) {
+                FloorFeatures.Circuit c = core.circuits().get(i);
+                loadBox(tower, def.world(c.well()), def.world(c.well()));
+                loadBox(tower, def.world(c.node()), def.world(c.node()));
+                jp.amemaru.lostconnection.tower.core.CoreService.clearLive();
+                use(helper, tower, player, def.world(c.well()), "糸の泉 " + c.id());
+                check(helper, c.id().equals(jp.amemaru.lostconnection.tower.core.CoreService.carrying(player)), "糸の泉 " + c.id() + "：光の糸を受け取れません");
+                // 橋のまん中に立つ：糸はほどけず、守り霊が付く
+                BlockPos node = def.world(c.node());
+                Vec3 mid = def.originVec().add(c.from().add(c.to()).scale(0.5));
+                player.setPos(mid.x, node.getY() + 0.1, mid.z);
+                loadBox(tower, BlockPos.containing(mid), BlockPos.containing(mid));
+                jp.amemaru.lostconnection.tower.core.CoreService.testTickCarriers(tower, def, List.of(player));
+                check(helper, c.id().equals(jp.amemaru.lostconnection.tower.core.CoreService.carrying(player)), "循環路 " + c.id() + "：橋の上なのに、糸がほどけました");
+                if (i == 0) {
+                    // 断ちの刃：はじめの一度は守り霊が受け止める（守り霊がいれば）。二度目は糸が切れる
+                    if (jp.amemaru.lostconnection.tower.core.CoreService.spiritOf(player) != null) {
+                        check(helper, !jp.amemaru.lostconnection.tower.core.CoreService.cutBy(player)
+                                && !jp.amemaru.lostconnection.tower.core.CoreService.carrying(player).isEmpty(), "守り霊が、断ちの刃を受け止めません");
+                    }
+                    check(helper, jp.amemaru.lostconnection.tower.core.CoreService.cutBy(player)
+                            && jp.amemaru.lostconnection.tower.core.CoreService.carrying(player).isEmpty(), "断ちの刃に二度当たっても、糸が切れません");
+                    jp.amemaru.lostconnection.tower.core.CoreService.clearLive();
+                    use(helper, tower, player, def.world(c.well()), "糸の泉 " + c.id() + "（受け取り直す）");
+                    check(helper, c.id().equals(jp.amemaru.lostconnection.tower.core.CoreService.carrying(player)), "糸の泉 " + c.id() + "：受け取り直せません");
+                }
+                jp.amemaru.lostconnection.tower.core.CoreService.clearLive();
+                use(helper, tower, player, node, "結節 " + c.id());
+                check(helper, jp.amemaru.lostconnection.tower.core.CoreService.connected(server, def, c.id()), "循環路 " + c.id() + "：結節に結んでも、つながりません");
+                check(helper, jp.amemaru.lostconnection.tower.core.CoreService.carrying(player).isEmpty(), "循環路 " + c.id() + "：つないだのに、糸が手に残っています");
+                check(helper, tower.getBlockState(node).getValue(jp.amemaru.lostconnection.tower.core.CoreBlocks.LIT)
+                        && !tower.getBlockState(def.world(c.well())).getValue(jp.amemaru.lostconnection.tower.core.CoreBlocks.LIT),
+                        "循環路 " + c.id() + "：つながったのに、結節が光らないか、泉が光ったままです");
+            }
+            check(helper, jp.amemaru.lostconnection.tower.core.CoreService.enough(server, def), n + "階：" + core.need() + "本つないでも、封印の条件がそろいません");
+            // 糸は、橋を外れるとほどける
+            FloorFeatures.Circuit last = core.circuits().get(core.circuits().size() - 1);
+            loadBox(tower, def.world(last.well()), def.world(last.well()));
+            jp.amemaru.lostconnection.tower.core.CoreService.clearLive();
+            use(helper, tower, player, def.world(last.well()), "糸の泉 " + last.id());
+            check(helper, last.id().equals(jp.amemaru.lostconnection.tower.core.CoreService.carrying(player)), "糸の泉 " + last.id() + "：光の糸を受け取れません");
+            Vec3 away = def.world(def.bossRoom().arenaCenter());
+            player.setPos(away.x, away.y, away.z);
+            jp.amemaru.lostconnection.tower.core.CoreService.testTickCarriers(tower, def, List.of(player));
+            check(helper, jp.amemaru.lostconnection.tower.core.CoreService.carrying(player).isEmpty(), n + "階：橋を外れても、光の糸がほどけません");
+            // 古い記録（リンク・コアの声）
+            for (FloorFeatures.Relic relic : def.features().relics()) {
+                use(helper, tower, player, def.world(relic.pos()), "古い記録の台 " + relic.id());
+                check(helper, data.getStory().has(relic.flag()), "古い記録の台 " + relic.id() + "：記録を受け取れません");
+            }
+            player.getInventory().clearContent();
+            jp.amemaru.lostconnection.tower.core.CoreService.clearLive();
+        });
+    }
+
     private static void throne(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def, FakePlayer player,
                                PlayerData data) {
         int n = def.number();
@@ -2750,6 +2880,19 @@ public final class FloorRealPlayGameTests {
                 ServerLevel tower = FloorDefs.towerLevel(server);
                 if (tower != null) {
                     jp.amemaru.lostconnection.tower.sanctum.SanctumService.reconcile(tower, def);
+                }
+            }
+            case 19 -> {
+                jp.amemaru.lostconnection.tower.core.CoreService.onDayChanged(server);
+                jp.amemaru.lostconnection.tower.core.CoreService.clearLive();
+                jp.amemaru.lostconnection.tower.core.CoreService.closeCore(server);
+                player.getInventory().clearContent();
+                for (FloorFeatures.Relic relic : def.features().relics()) {
+                    data.getStory().remove(relic.flag());
+                }
+                ServerLevel tower = FloorDefs.towerLevel(server);
+                if (tower != null) {
+                    jp.amemaru.lostconnection.tower.core.CoreService.reconcile(tower, def);
                 }
             }
             case 17 -> {

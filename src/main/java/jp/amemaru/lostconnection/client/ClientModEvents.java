@@ -134,6 +134,7 @@ public final class ClientModEvents {
         event.registerAboveAll("garden_blooms", ClientGarden.HUD);
         // 12月7日（18階）：誓いの碑の欠片と、ボスの問い
         event.registerAboveAll("sanctum_oath", ClientSanctum.HUD);
+        event.registerAboveAll("core_circuits", ClientCore.HUD);
     }
 
     @SubscribeEvent
@@ -275,6 +276,16 @@ public final class ClientModEvents {
         event.registerEntityRenderer(ModEntities.LIGHT_EATER.get(), context -> new AmemaruMobRenderer<>(context, "light_eater", 0.3F, true));
         event.registerEntityRenderer(ModEntities.DOUBT_SHADOW.get(), context -> new AmemaruMobRenderer<>(context, "doubt_shadow", 0.0F, true));
         event.registerEntityRenderer(ModEntities.INQUIRER.get(), context -> new AmemaruMobRenderer<>(context, "inquirer", 1.6F, true));
+        // 12月7日：19階
+        event.registerEntityRenderer(ModEntities.RING_WARDEN.get(), context -> new AmemaruMobRenderer<>(context, "ring_warden", 0.7F, true));
+        event.registerEntityRenderer(ModEntities.SEVER_VANGUARD.get(), context -> new AmemaruMobRenderer<>(context, "sever_vanguard", 0.5F, true));
+        event.registerEntityRenderer(ModEntities.WHITE_HOST.get(), context -> new AmemaruMobRenderer<>(context, "white_host", 0.5F, true));
+        event.registerEntityRenderer(ModEntities.CIRCUIT_SPIRIT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.GATE_CORE.get(), context -> new AmemaruMobRenderer<>(context, "gate_core", 0.0F, true));
+        event.registerEntityRenderer(ModEntities.SEVER_KEEPER.get(), context -> new AmemaruMobRenderer<>(context, "sever_keeper", 1.2F, true));
+        event.registerEntityRenderer(ModEntities.OBLIVION_KEEPER.get(), context -> new AmemaruMobRenderer<>(context, "oblivion_keeper", 1.2F, true));
+        event.registerEntityRenderer(ModEntities.SILENCE_KEEPER.get(), context -> new AmemaruMobRenderer<>(context, "silence_keeper", 1.2F, true));
+        event.registerEntityRenderer(ModEntities.NULL_KEEPER.get(), context -> new AmemaruMobRenderer<>(context, "null_keeper", 1.2F, true));
         event.registerEntityRenderer(ModEntities.EXECUTOR_CAGE.get(), context -> new AmemaruMobRenderer<>(context, "executor_cage", 0.8F, true));
         event.registerEntityRenderer(ModEntities.YODOMI_SLIME.get(), context -> new AmemaruMobRenderer<>(context, "yodomi_slime", 0.6F));
         event.registerEntityRenderer(ModEntities.SOUJIKIHEI.get(), context -> new AmemaruMobRenderer<>(context, "soujikihei", 0.7F));

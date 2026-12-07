@@ -154,9 +154,13 @@ TOUCH_PATHS = {
     "garden/flowers/pos", "garden/gates/basin",
     # 12月7日（18階）：誓いの碑の欠片をはめる所・欠片の祠
     "sanctum/phrases/slot", "sanctum/phrases/shrine",
+    # 12月7日（19階）：糸の泉・結節・鳴らない鐘
+    "core/circuits/well", "core/circuits/node", "boss_marks/bells", "boss_marks/knots",
 }
 # 12月7日（18階）：床の天秤の紋と、天秤の扉の床の皿（乗る。天井の紋と皿は、天井を歩いて触れるので見ない）
-STEP_PATHS = {"songs/plates", "boss_marks/sound_plates", "sanctum/gravity/floor_glyphs", "sanctum/balances/floor"}
+STEP_PATHS = {"songs/plates", "boss_marks/sound_plates", "sanctum/gravity/floor_glyphs", "sanctum/balances/floor",
+              # 12月7日（19階）：門の間の四色の印・力と守りの台（上に立つ）。結び杭は柱なので、手が届けばよい（そばに立つ）
+              "boss_marks/sigils", "boss_marks/pedestals"}
 
 
 def raised_boxes(data):

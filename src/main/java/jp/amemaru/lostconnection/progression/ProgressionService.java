@@ -145,6 +145,8 @@ public final class ProgressionService {
         jp.amemaru.lostconnection.tower.sky.SkyService.onDayChanged(server);
         jp.amemaru.lostconnection.tower.garden.GardenService.onDayChanged(server);
         jp.amemaru.lostconnection.tower.sanctum.SanctumService.onDayChanged(server);
+        // 12月7日（19階）：つないだ循環路は暗くなり、運んでいた光の糸は切れる（中枢の扉は、物語フラグなので開いたまま）
+        jp.amemaru.lostconnection.tower.core.CoreService.onDayChanged(server);
         broadcastWorldState(server);
         TowerHall.update(server);
         return now;

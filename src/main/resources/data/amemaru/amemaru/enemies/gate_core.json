@@ -1,0 +1,29 @@
+{
+  "_comment": "19階のボス「守護領域の四門」の、守護領域の核（enemy/boss/GateCore.java）。四門の環のまん中に浮かぶ、古代の防衛機構の心臓。打てない。戦いが始まると、4つの門の間に門の番人（sever_keeper・oblivion_keeper・silence_keeper・null_keeper）を呼ぶ。最初の門が開いてから、階の定義の core.window_seconds（参加者の数で決まる。4人から5分＝0-A の確定。3人は7分・ふたりは10分・ひとりは20分【補完】）のうちに4つの門がすべて開くと四門突破：核が砕け、ボスを倒したことになる（物語フラグ ch4/core_gate。場面 core_gate）。間に合わなければ、番人は立ち上がり、門は閉じ直す。核のHPの帯は、4つの番人の残りのHPの平均（膝をついた番人は0）。戦いの間、host.cooldown 秒ごとに、四門の環へ白の軍勢を host.count 体（host.max 体まで）送る。落とし物と経験値は、それぞれの門の番人が出す（核は出さない）。数値は【補完】",
+  "name": "守護領域の四門",
+  "floor": 19,
+  "level": 81,
+  "description": "四門の環のまん中に浮かぶ黒い球と、そのまわりを回る四色の環。リンク・コアの中枢を守る、古代の防衛機構の心臓。",
+  "stats": {
+    "hp": 100000,
+    "attack": 0,
+    "defense": 0,
+    "move_speed": 0.0,
+    "follow_range": 64,
+    "aggro_range": 0
+  },
+  "exp": 0,
+  "skills": {
+    "host": {
+      "power": 0.0,
+      "windup": 0.0,
+      "cooldown": 60.0,
+      "range": 0.0,
+      "count": 3,
+      "max": 9
+    }
+  },
+  "behavior": {
+    "hp_bars": 4
+  }
+}

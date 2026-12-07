@@ -437,6 +437,46 @@ public final class ModBlocks {
             new jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.Record(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).lightLevel(state -> 8)
                     .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
+    // ---------------------------------------------------------------- 12月7日：19階「リンク・コアの守護領域」（tower.core.CoreBlocks）
+    /** 糸の泉（右クリックで光の糸を受け取る）。 */
+    public static final RegistryObject<Block> THREAD_WELL = BLOCKS.register("thread_well", () ->
+            new jp.amemaru.lostconnection.tower.core.CoreBlocks.ThreadWell(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN).strength(-1.0F, 3600000.0F).sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(jp.amemaru.lostconnection.tower.core.CoreBlocks.LIT) ? 12 : 3)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 結節（右クリックで、持っている光の糸をつなぐ）。 */
+    public static final RegistryObject<Block> THREAD_NODE = BLOCKS.register("thread_node", () ->
+            new jp.amemaru.lostconnection.tower.core.CoreBlocks.ThreadNode(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK).strength(-1.0F, 3600000.0F).sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(jp.amemaru.lostconnection.tower.core.CoreBlocks.LIT) ? 13 : 2)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 循環路の橋の導管（つながると光る）。 */
+    public static final RegistryObject<Block> CORE_CONDUIT = BLOCKS.register("core_conduit", () ->
+            new jp.amemaru.lostconnection.tower.core.CoreBlocks.Conduit(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK).strength(-1.0F, 3600000.0F).sound(SoundType.GLASS)
+                    .lightLevel(state -> state.getValue(jp.amemaru.lostconnection.tower.core.CoreBlocks.LIT) ? 12 : 1)
+                    .isValidSpawn((state, level, pos, type) -> false).pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 中枢の扉（四門突破で開くと消える）。 */
+    public static final RegistryObject<Block> CORE_DOOR = BLOCKS.register("core_door", () ->
+            new jp.amemaru.lostconnection.tower.core.CoreBlocks.CoreDoor(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).lightLevel(state -> 7)
+                    .isValidSpawn((state, level, pos, type) -> false).pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 門の結界（番人が膝をつくと、開いた光になる。いつも通れない）。 */
+    public static final RegistryObject<Block> GATE_SEAL = BLOCKS.register("gate_seal", () ->
+            new jp.amemaru.lostconnection.tower.core.CoreBlocks.GateSeal(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY).strength(-1.0F, 3600000.0F).sound(SoundType.AMETHYST)
+                    .lightLevel(state -> state.getValue(jp.amemaru.lostconnection.tower.core.CoreBlocks.OPEN) ? 14 : 6)
+                    .isValidSpawn((state, level, pos, type) -> false).pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 鳴らない鐘（静寂の門の間。右クリックで鳴らす）。 */
+    public static final RegistryObject<Block> SILENT_BELL = BLOCKS.register("silent_bell", () ->
+            new jp.amemaru.lostconnection.tower.core.CoreBlocks.SilentBell(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).sound(SoundType.ANVIL).lightLevel(state -> 4)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
+    /** 古い記録の台（記録の間の「リンク・コアの声（断片）」）。 */
+    public static final RegistryObject<Block> CORE_RECORD = BLOCKS.register("core_record", () ->
+            new jp.amemaru.lostconnection.tower.core.CoreBlocks.Record(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.AMETHYST).lightLevel(state -> 8)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK).noLootTable()));
     /** 凍った村人の氷像（人の形は、ブロックの実体が描く）。 */
     public static final RegistryObject<Block> VILLAGE_STATUE = BLOCKS.register("village_statue", () ->
             new jp.amemaru.lostconnection.tower.village.VillageBlocks.Statue(BlockBehaviour.Properties.of()

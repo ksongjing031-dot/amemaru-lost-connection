@@ -586,6 +586,54 @@ public final class ModEntities {
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.Inquirer>of(jp.amemaru.lostconnection.enemy.boss.Inquirer::new, MobCategory.MONSTER)
                     .sized(1.2F, 3.2F).fireImmune().clientTrackingRange(20).updateInterval(2).build(AmemaruMod.id("inquirer").toString()));
 
+    // ---------------------------------------------------------------- 12月7日：19階「リンク・コアの守護領域」
+    /** 環の守り手（環の打ち・環の投げ・環の守り）。名のある魔物「大いなる環の守り手」も同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.core.RingWarden>> RING_WARDEN =
+            ENTITIES.register("ring_warden", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.core.RingWarden>of(jp.amemaru.lostconnection.enemy.core.RingWarden::new, MobCategory.MONSTER)
+                    .sized(1.0F, 2.6F).clientTrackingRange(10).build(AmemaruMod.id("ring_warden").toString()));
+    /** 断絶の尖兵（断ち・断ちの刃。糸を運ぶ人を先にねらう）。名のある魔物「断絶の尖兵長」も同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.core.SeverVanguard>> SEVER_VANGUARD =
+            ENTITIES.register("sever_vanguard", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.core.SeverVanguard>of(jp.amemaru.lostconnection.enemy.core.SeverVanguard::new, MobCategory.MONSTER)
+                    .sized(0.7F, 1.9F).clientTrackingRange(10).build(AmemaruMod.id("sever_vanguard").toString()));
+    /** 白の軍勢（群れ。隊列）。名のある魔物「白の軍勢の旗手」・追跡の「糸をくわえた白い影」も同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.core.WhiteHost>> WHITE_HOST =
+            ENTITIES.register("white_host", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.core.WhiteHost>of(jp.amemaru.lostconnection.enemy.core.WhiteHost::new, MobCategory.MONSTER)
+                    .sized(0.8F, 1.6F).clientTrackingRange(10).build(AmemaruMod.id("white_host").toString()));
+    /** 循環路の守り霊（味方。光の糸を運ぶ人について飛ぶ。粒だけ）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.tower.core.CircuitSpirit>> CIRCUIT_SPIRIT =
+            ENTITIES.register("circuit_spirit", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.tower.core.CircuitSpirit>of(jp.amemaru.lostconnection.tower.core.CircuitSpirit::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).clientTrackingRange(8).updateInterval(2).noSave().fireImmune()
+                    .build(AmemaruMod.id("circuit_spirit").toString()));
+    /** 19階のボス、守護領域の核（打てない。4つの門の番人を呼ぶ）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.GateCore>> GATE_CORE =
+            ENTITIES.register("gate_core", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.GateCore>of(jp.amemaru.lostconnection.enemy.boss.GateCore::new, MobCategory.MONSTER)
+                    .sized(2.0F, 2.0F).fireImmune().clientTrackingRange(24).updateInterval(2).build(AmemaruMod.id("gate_core").toString()));
+    /** 断絶の門番（守護領域の四門の、北西の門）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.GateKeeper>> SEVER_KEEPER =
+            ENTITIES.register("sever_keeper", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.GateKeeper>of(jp.amemaru.lostconnection.enemy.boss.GateKeeper::new, MobCategory.MONSTER)
+                    .sized(1.4F, 3.6F).fireImmune().clientTrackingRange(20).updateInterval(2).build(AmemaruMod.id("sever_keeper").toString()));
+    /** 忘却の門番（北東の門）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.GateKeeper>> OBLIVION_KEEPER =
+            ENTITIES.register("oblivion_keeper", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.GateKeeper>of(jp.amemaru.lostconnection.enemy.boss.GateKeeper::new, MobCategory.MONSTER)
+                    .sized(1.4F, 3.6F).fireImmune().clientTrackingRange(20).updateInterval(2).build(AmemaruMod.id("oblivion_keeper").toString()));
+    /** 静寂の門番（南東の門）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.GateKeeper>> SILENCE_KEEPER =
+            ENTITIES.register("silence_keeper", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.GateKeeper>of(jp.amemaru.lostconnection.enemy.boss.GateKeeper::new, MobCategory.MONSTER)
+                    .sized(1.4F, 3.6F).fireImmune().clientTrackingRange(20).updateInterval(2).build(AmemaruMod.id("silence_keeper").toString()));
+    /** 零化の門番（南西の門）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.GateKeeper>> NULL_KEEPER =
+            ENTITIES.register("null_keeper", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.GateKeeper>of(jp.amemaru.lostconnection.enemy.boss.GateKeeper::new, MobCategory.MONSTER)
+                    .sized(1.4F, 3.6F).fireImmune().clientTrackingRange(20).updateInterval(2).build(AmemaruMod.id("null_keeper").toString()));
+
     // ---------------------------------------------------------------- 11月30日：街の襲撃（ロストの軍勢）
     /** 白抜けの兵（柱か大結晶へ歩き、叩く。近くの人を斬る）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.raid.LostSoldier>> LOST_SOLDIER =
@@ -807,5 +855,17 @@ public final class ModEntities {
         event.put(DOUBT_SHADOW.get(), AmemaruMob.createAttributes().add(
                 net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.6).build());
         event.put(INQUIRER.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
+        // 12月7日：19階
+        event.put(RING_WARDEN.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.8).build());
+        event.put(SEVER_VANGUARD.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.2).build());
+        event.put(WHITE_HOST.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.3).build());
+        event.put(GATE_CORE.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
+        event.put(SEVER_KEEPER.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
+        event.put(OBLIVION_KEEPER.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
+        event.put(SILENCE_KEEPER.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
+        event.put(NULL_KEEPER.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
     }
 }
