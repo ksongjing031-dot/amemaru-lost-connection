@@ -338,8 +338,12 @@ public final class LabGameTests {
     /**
      * 警報ドローン：前の扇の中で見えている人を見張る（後ろは見えない）。警報を鳴らすと、警報の区画の外では、応援の隔離兵器が
      * call_count 体駆けつける。
+     *
+     * <p>12月6日：まわりの区画の読みこみを待つ時間が、テストの決まりの 60 tick では足りないことがあった（テストの置き場所は
+     * テストの数で変わり、まだ作られていない区画を読みこむときは遅い。「応援の出る所の区画が、読みこまれません」）。区画を待つ
+     * ほかのテスト（160〜260 tick）にそろえて 200 tick にする。読みこまれればすぐ進むので、ふだんの長さは変わらない。</p>
      */
-    @GameTest(template = EMPTY, batch = "lab_alarm", timeoutTicks = 60)
+    @GameTest(template = EMPTY, batch = "lab_alarm", timeoutTicks = 200)
     public static void alarmDroneRings(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         FakePlayer player = fake(helper, "alarm");

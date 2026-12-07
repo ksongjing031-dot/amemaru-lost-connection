@@ -583,7 +583,8 @@ public class HeavenWing extends AmemaruBoss {
     private void fall(ServerLevel level, HeavenWing other) {
         EnemyDef.Skill pact = pactSkill();
         double seconds = pact.param("seconds", 10.0) * (alone() ? pact.param("solo", 2.0) : 1.0);
-        fallenTicks = ticks(seconds);
+        // 12月6日：戦っている人のだれかが「天翼長の誓い羽」を持っていれば、対の契りの時間が長くなる
+        fallenTicks = pactTicks(ticks(seconds), targets(level));
         extended = false;
         setHealth(getMaxHealth());
         setEnemyHp(Math.max(1.0, getEnemyMaxHp() * 0.001));
@@ -605,6 +606,14 @@ public class HeavenWing extends AmemaruBoss {
         announce("boss.amemaru.heaven_wing.fallen", ChatFormatting.GOLD, def == null ? "" : def.name(), odef == null ? "" : odef.name(),
                 (fallenTicks + 19) / 20);
         tipOnce("pact");
+    }
+
+    /**
+     * 対の契りの時間（tick）：戦っている人の中で、いちばん大きい {@code pact_window}（16階のレアのお守り「天翼長の誓い羽」）の分だけ
+     * 長くなる（自動テストからも）。
+     */
+    public static int pactTicks(int base, Iterable<ServerPlayer> players) {
+        return (int) Math.round(base * (1.0 + jp.amemaru.lostconnection.equipment.GearEffects.pactWindow(players) / 100.0));
     }
 
     /** 呼び戻しの歌を歌う（崩せる構え。その場から動かない）。 */

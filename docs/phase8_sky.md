@@ -6,7 +6,8 @@ Phase 0-A 9章の16階・4章の天門・5章のNULLの「遍在」（16日目�
 [`docs/boss_standard.md`](boss_standard.md)、道中は [`docs/route_standard.md`](route_standard.md) の基準で作りました。
 
 16階の装備（天輝シリーズ）とボスのレア（双翼の外套 3%。0-A 21章「防具：落下がゆっくりになる」）は、次の組で作りました
-（[`docs/gear/skyglow.md`](gear/skyglow.md)・[`docs/gear/rare_f16.md`](gear/rare_f16.md)）。第4章のアクセサリー・16階の祈願は、
+（[`docs/gear/skyglow.md`](gear/skyglow.md)・[`docs/gear/rare_f16.md`](gear/rare_f16.md)）。第4章のアクセサリー（0-A 21章の第4章の一覧と、
+名のある魔物のレアのお守り2つ）も、その次の組で作りました（[`docs/gear/floor_accessories.md`](gear/floor_accessories.md)）。16階の祈願は、
 このあとの組で作ります（階ごとの順：階 → 装備 → アクセサリー → 祈願）。
 
 ## 0-A の16階（確定）
@@ -215,7 +216,7 @@ Phase 0-A 9章の16階・4章の天門・5章のNULLの「遍在」（16日目�
 | ギルドの鍵 | rare（物語の品） | 16日目にガルドから | 売れない |
 
 宝箱：`chests/floor16_sky`（ふつう）・`floor16_deep`（奥。双翼の羽根飾り）・`floor16_choice_medicine`・`floor16_choice_tools`（選ぶ宝箱）。
-16階（第4章）のアクセサリーは、アクセサリーの組で奥の宝箱・選ぶ宝箱に足します（それまでは15階のアクセサリー）。
+16階（第4章）のアクセサリーは、アクセサリーの組で奥の宝箱・選ぶ宝箱に入れました（それまでは15階のアクセサリー）。
 
 ## 見た目と音【補完】
 

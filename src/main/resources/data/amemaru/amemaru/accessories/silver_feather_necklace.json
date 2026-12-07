@@ -1,0 +1,7 @@
+{
+  "_comment": "白銀羽の首飾り（16階。11月24日「階層ごとにアクセサリーも追加しましょう」【補完】。tools/datagen/build_floor_accessories.py）",
+  "slot": "necklace",
+  "generation": 4,
+  "floor": 16,
+  "rarity": "uncommon"
+}

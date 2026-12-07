@@ -1,0 +1,7 @@
+{
+  "_comment": "天門の留め具（16階。11月24日「階層ごとにアクセサリーも追加しましょう」【補完】。tools/datagen/build_floor_accessories.py）",
+  "slot": "clasp",
+  "generation": 4,
+  "floor": 16,
+  "rarity": "uncommon"
+}
