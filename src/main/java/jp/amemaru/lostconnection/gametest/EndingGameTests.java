@@ -179,7 +179,9 @@ public final class EndingGameTests {
         check(helper, !state.has(EndingService.DOOR), "場面の途中で、光の扉が立っています");
         check(helper, EndingService.advance(server, data, now) && data.endingStep() == 4 && state.has(EndingService.DOOR)
                 && state.has(EndingService.EPILOGUE) && state.has(EndingService.ENDING_DONE), "場面のあと、光の扉とエピローグになりません");
-        check(helper, !EndingService.advance(server, data, now), "終わったあとも、段取りが進みます");
+        // 12月7日（その19の3の2）：光の扉の1分あとに、スタッフロール
+        check(helper, EndingService.advance(server, data, now) && data.endingStep() == 5, "光の扉のあと、スタッフロールが流れません");
+        check(helper, !EndingService.advance(server, data, now), "スタッフロールのあとも、段取りが進みます");
         check(helper, FinaleService.describe(server).stream().anyMatch(c -> c.getString().contains("エンディング")),
                 "管理者の決戦のようすに、エンディングの行がありません");
         EndingService.reset(server);

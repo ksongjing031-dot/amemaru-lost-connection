@@ -245,6 +245,8 @@ public final class FinaleQuestion {
         light(player, choice);
         if (!text.isEmpty()) {
             floatText(server, text, name);
+            // 12月7日（その19の3の2）：隠し称号「答えた人」（最終決戦の問いに、自分の言葉で答える）
+            jp.amemaru.lostconnection.guild.TitleService.onEvent(player, EndingService.ANSWERED_EVENT);
         }
         player.displayClientMessage(Component.translatable("finale.amemaru.question.answered",
                 Component.translatable("finale.amemaru.answer." + choice)).withStyle(ChatFormatting.AQUA), true);

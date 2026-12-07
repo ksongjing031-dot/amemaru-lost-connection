@@ -49,6 +49,8 @@ public final class ConnectionHandover {
         tag.putBoolean(HANDED, true);
         ConnectionService.awardLater(player.server, crafter, ConnectionActions.CRAFT_FOR_OTHER, player.getUUID(), 1);
         addHelped(player.server, crafter);
+        // 12月7日（その19の3の2）：スタッフロールの「〇〇人のために、〇〇個の装備を打った」
+        jp.amemaru.lostconnection.tower.finale.CreditsService.helped(player.server, crafter, player.getUUID());
     }
 
     /** 装備を使って耐久が減った（GearService の耐久から）：使った人を、その装備の持ち主として覚える。 */
@@ -77,6 +79,7 @@ public final class ConnectionHandover {
         }
         if (ConnectionService.award(player, ConnectionActions.REPAIR_FOR_OTHER, owner) > 0) {
             addHelped(player.server, player.getUUID());
+            jp.amemaru.lostconnection.tower.finale.CreditsService.helped(player.server, player.getUUID(), owner);
         }
     }
 

@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Collection;
+import java.util.List;
 
 /**
  * 管理者のコマンド：最終決戦（12月7日。Phase 0-B 10章「決戦｜finale prepare・finale start・finale stage &lt;段階&gt;｜出陣式を始める、
@@ -164,11 +165,22 @@ public final class FinaleCommands {
                             jp.amemaru.lostconnection.tower.finale.EndingService.reset(ctx.getSource().getServer());
                             return result(ctx.getSource(), true, "ending reset");
                         })))
+                // 12月7日（その19の3の2）：スタッフロールを流す（いる人すべてか、決めた人へ）
+                .then(Commands.literal("credits").executes(ctx -> credits(ctx.getSource(), List.of()))
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .executes(ctx -> credits(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets")))))
                 .then(Commands.literal("status").executes(ctx -> status(ctx.getSource())))
                 .then(Commands.literal("stop").executes(ctx -> {
                     FinaleService.stop(ctx.getSource().getServer());
                     return result(ctx.getSource(), true, "stop");
                 }));
+    }
+
+    private static int credits(CommandSourceStack source, Collection<ServerPlayer> players) {
+        int n = jp.amemaru.lostconnection.tower.finale.CreditsService.send(source.getServer(), players);
+        AdminCommands.log(source, "finale credits (" + n + ")");
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.finale.credits", n), true);
+        return n;
     }
 
     private static int answer(CommandSourceStack source, Collection<ServerPlayer> players, int choice, String text) {

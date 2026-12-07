@@ -49,7 +49,9 @@ import java.util.UUID;
  *       療養所のマルグリットとリリア・大結晶の前のガルド・工房のドラン・教会の鐘のセレナ・エルネストの石板・リンク・コアの最後の台詞・
  *       大結晶の前の光の扉と、ノアの「またね」（台詞は 0-A の確定のまま。つなぎの地の文は【補完】）</li>
  *   <li>終わり：光の扉は大結晶の南に残る（{@link #DOOR}）。触れても何も起きず「この先は、まだ誰も知らない」とだけ出る【確定】。
- *       街はエピローグ（{@link #EPILOGUE}。NPC の台詞が変わる）。スタッフロールは、次の組（その19の3の2）</li>
+ *       街はエピローグ（{@link #EPILOGUE}。NPC の台詞が変わる）</li>
+ *   <li>スタッフロール（その19の3の2。{@link CreditsService}）：場面の1分あと（光の扉に触れる間【補完】）。流れ終わると、リンク・コアの
+ *       記録に一瞬だけ「∅」</li>
  * </ol>
  */
 public final class EndingService {
@@ -76,6 +78,11 @@ public final class EndingService {
     public static final double DOOR_HEIGHT = 5.0;
     /** 扉に触れたときの知らせを、もう一度出すまで（tick）。 */
     public static final int TOUCH_COOLDOWN = 160;
+    /** 場面が終わってから、スタッフロールを流すまで（光の扉に触れる間。tick。1分）【補完】。 */
+    public static final int CREDITS_TICKS = 1200;
+    /** 称号「中枢に至りし者」（最終決戦に参加する。どの役割でもよい）と「答えた人」（問いに自分の言葉で答える）のできごと。 */
+    public static final String JOINED_EVENT = "final_battle_joined";
+    public static final String ANSWERED_EVENT = "final_question_answered";
     /** 帰ってから、コネリアの場面を始めるまで（区画が届くのを待つ。tick）。 */
     public static final int RETURN_TICKS = 80;
     /** 再起動のとき、灯台をひとつずつ灯す間（tick）。 */
@@ -101,6 +108,11 @@ public final class EndingService {
         data.endingAt = now;
         data.endingNext = now + FinaleQuestion.sceneTicks(FinaleSeverance.PIERCE_EVENT, 300) + 20L;
         data.setDirty();
+        // 12月7日（その19の3の2）：称号「中枢に至りし者」（今いる人は、どこにいても決戦に加わっていた。いない人は、次に入ったとき）
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            jp.amemaru.lostconnection.guild.TitleService.onEvent(p, JOINED_EVENT);
+            data.fighters.add(p.getUUID());
+        }
     }
 
     /** 決戦が「終わった」の間（5 tick ごと。{@link FinaleService#onServerTick}）。 */
@@ -108,7 +120,7 @@ public final class EndingService {
         if (data.endingStep == 1) {
             lightBeacons(server, (int) Math.min(12L, (now - data.endingAt) / BEACON_TICKS + 1L));
         }
-        if (data.endingStep >= 0 && data.endingStep < 4 && now >= data.endingNext) {
+        if (data.endingStep >= 0 && data.endingStep < 5 && now >= data.endingNext) {
             advance(server, data, now);
         }
         tickLate(server, data, now);
@@ -121,6 +133,7 @@ public final class EndingService {
             case 1 -> gatherAll(server, data, now);
             case 2 -> playEnding(server, data, now);
             case 3 -> finish(server, data, now);
+            case 4 -> credits(server, data, now);
             default -> {
                 return false;
             }
@@ -131,7 +144,7 @@ public final class EndingService {
     /** 管理者：決戦を「終わった」にして、すぐ再起動から始める（核を貫いた場面は流さない）。始めたら true。 */
     public static boolean start(MinecraftServer server) {
         FinaleData data = FinaleData.get(server);
-        if (FinaleService.def() == null || data.endingStep >= 0 && data.endingStep < 4) {
+        if (FinaleService.def() == null || data.endingStep >= 0 && data.endingStep < 5) {
             return false;
         }
         long now = server.overworld().getGameTime();
@@ -257,16 +270,32 @@ public final class EndingService {
         state.add(EPILOGUE);
         data.endingStep = 4;
         data.endingAt = now;
-        data.endingNext = 0L;
+        data.endingNext = now + CREDITS_TICKS;
         data.setDirty();
         ProgressionService.broadcast(server, Component.translatable("finale.amemaru.ending.epilogue"), AnnouncementS2C.Kind.STORY);
         AmemaruMod.LOGGER.info("[amemaru] Ending: finished. The light door stands in Conelia (epilogue)");
         FinaleService.syncAll(server);
     }
 
+    /**
+     * 12月7日（その19の3の2）：スタッフロール（{@link CreditsService}。全員の名前・称号・その人らしい一行・寄付者の銘板・NPC・制作者。
+     * 流れ終わると、リンク・コアの記録に一瞬だけ「∅」）。エピローグはそのまま続く。
+     */
+    private static void credits(MinecraftServer server, FinaleData data, long now) {
+        data.endingStep = 5;
+        data.endingAt = now;
+        data.endingNext = 0L;
+        data.setDirty();
+        CreditsService.send(server, List.of());
+    }
+
     /** エンディングの途中に入った人：3秒待ってから（区画が届くのを待つ）、コネリアへ帰し、場面の最中なら、はじめから流す。 */
     static void onLoggedIn(ServerPlayer player) {
         FinaleData data = FinaleData.get(player.server);
+        // 12月7日（その19の3の2）：決戦に加わっていた人（いなかった間に終わった）に、称号「中枢に至りし者」
+        if (data.endingStep >= 0 && (data.fighters.contains(player.getUUID()) || data.answers.containsKey(player.getUUID()))) {
+            jp.amemaru.lostconnection.guild.TitleService.onEvent(player, JOINED_EVENT);
+        }
         if (data.endingStep < 1 || data.endingStep > 3) {
             return;
         }

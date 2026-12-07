@@ -618,6 +618,8 @@ public final class CommissionBoard {
         if (worked) {
             // 依頼実績（称号「誰かのための槌」：ほかの人のための制作・修理・厳選を合わせて30回）と縁帳
             addCounter(server, c.crafter, GuildCounters.HELPED, 1);
+            // 12月7日（その19の3の2）：スタッフロールの「〇〇人のために、〇〇個の装備を打った」
+            jp.amemaru.lostconnection.tower.finale.CreditsService.helped(server, c.crafter, c.owner);
             connect(server, c.owner, c.crafter, c.crafterName, day);
             connect(server, c.crafter, c.owner, c.ownerName, day);
             // Phase 7 その1：ほかの人のアクセサリーの厳選の依頼を終えた（装飾師に。同じ相手は1日3回）
