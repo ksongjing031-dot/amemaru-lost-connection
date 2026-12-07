@@ -7,8 +7,9 @@ Phase 0-A 9章の16階・4章の天門・5章のNULLの「遍在」（16日目�
 
 16階の装備（天輝シリーズ）とボスのレア（双翼の外套 3%。0-A 21章「防具：落下がゆっくりになる」）は、次の組で作りました
 （[`docs/gear/skyglow.md`](gear/skyglow.md)・[`docs/gear/rare_f16.md`](gear/rare_f16.md)）。第4章のアクセサリー（0-A 21章の第4章の一覧と、
-名のある魔物のレアのお守り2つ）も、その次の組で作りました（[`docs/gear/floor_accessories.md`](gear/floor_accessories.md)）。16階の祈願は、
-このあとの組で作ります（階ごとの順：階 → 装備 → アクセサリー → 祈願）。
+名のある魔物のレアのお守り2つ）も、その次の組で作りました（[`docs/gear/floor_accessories.md`](gear/floor_accessories.md)）。16階の祈願
+（「天空の祈願」。★5「風見の鈴杖」と★4「比翼の指輪」「綿雲のお守り」）も、そのあとの組で作りました
+（[`docs/gear/gacha_f16.md`](gear/gacha_f16.md)。階ごとの順：階 → 装備 → アクセサリー → 祈願）。
 
 ## 0-A の16階（確定）
 

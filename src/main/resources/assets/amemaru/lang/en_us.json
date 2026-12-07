@@ -5483,5 +5483,19 @@
   "item.amemaru.anchor_chain_charm": "錨鎖のかけら",
   "item.amemaru.anchor_chain_charm.desc": "雲鯨の母の体にからまっていた、古い錨の鎖のかけら。どこにもつながっていないのに、握ると、足もとが重く落ち着く。持つ者を、白い空の薄れに呑ませない。16階の名のある魔物が落とす。（16階の品）",
   "item.amemaru.anchor_chain_charm.effect": "ロスト耐性 +30%（ロスト状態の時間が短くなる）",
-  "effect.amemaru.pact_window": "対の契り（墜ちた片方が蘇るまで）の時間 +%s%%"
+  "effect.amemaru.pact_window": "対の契り（墜ちた片方が蘇るまで）の時間 +%s%%",
+  "item.amemaru.wish_tag_sky": "天空の祈願札",
+  "item.amemaru.wish_tag_sky.desc": "天門の双翼の記憶が、白と灰の羽のふちの札になったもの。16階のボス（天門の双翼アルエとルエ）を2回目から倒すと手に入る。塔の入口の祈願所で「天空の祈願」を1回引ける。",
+  "item.amemaru.weathervane_bell": "風見の鈴杖",
+  "item.amemaru.paired_wing_ring": "比翼の指輪",
+  "item.amemaru.paired_wing_ring.desc": "白い羽根と灰の羽根を一枚ずつ並べ、根もとを金の糸で結んだ指輪。片方の翼だけでは飛べない一対の鳥のように、そばに仲間がいるときほど、強く守る。（16階の祈願の品）",
+  "item.amemaru.paired_wing_ring.effect": "まわり6ブロックに味方がいるとき、受けるダメージ −5%（同じ効果は重ならず、いちばん大きいものが効く）",
+  "item.amemaru.cotton_cloud_charm": "綿雲のお守り",
+  "item.amemaru.cotton_cloud_charm.desc": "雲海の上の、ひとつまみの綿雲を、白金の細い輪に閉じこめたお守り。落ちる人の下に、ふわりと集まってくる。（16階の祈願の品）",
+  "item.amemaru.cotton_cloud_charm.effect": "落ちたときのダメージ −50%",
+  "effect.amemaru.quick_revive": "倒れた仲間を起こすのにかかる時間 −%s%%・起こした仲間は、最大HPの %s%% 多く戻って起き上がる",
+  "effect.amemaru.quick_revive.time": "倒れた仲間を起こすのにかかる時間 −%s%%",
+  "effect.amemaru.heal_haste": "スキルで味方を回復すると、その味方の移動の速さ +%s%%（4秒）",
+  "effect.amemaru.pair_guard": "まわり%sブロックに味方がいるとき、受けるダメージ −%s%%",
+  "effect.amemaru.fall_guard": "落ちたときのダメージ −%s%%"
 }

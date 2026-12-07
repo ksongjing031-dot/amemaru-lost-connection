@@ -2049,6 +2049,12 @@ public final class CiScreenshots {
             {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:star_tie_bow"},
             {"p6_front", null, "10"},
             {"snap", null, "20", "p8g_unique_star_tie_bow"},
+            // 12月6日：16階の祈願の★5「風見の鈴杖」（ヒーラー。GeckoLib：白い柱の上でまわる金の風見・矢じりの下に下がる鈴・
+            // 燕の尾の白い旗・柱に巻く光の糸と、のぼっては消える上昇気流の輪）
+            {"cmd", null, "3", "amemaru admin job set @p amemaru:healer"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:weathervane_bell"},
+            {"p6_front", null, "10"},
+            {"snap", null, "20", "p8g_unique_weathervane_bell"},
             // 11月28日「ユニーク武器には特殊スキルを」：固有スキル（Y）。60ブロック上の空に床を作り、訓練人形を前に置いて、
             // 8本（11月29日から9本）それぞれの技を後ろから撮る（武器の色の星の陣・技の演出・右下のスキル枠のとなりの固有スキルの枠）
             {"view", null, "3", "third"},
@@ -2169,6 +2175,15 @@ public final class CiScreenshots {
             {"snap", null, "6", "p8u_star_tie_burst"},
             {"cmd", null, "5", "kill @e[type=amemaru:training_dummy]"},
             {"cmd", null, "5", "execute as @p at @p run amemaru admin dummy 20"},
+            // 12月6日：風見の鈴杖の「見送りの風」（鈴杖を掲げると、頭の上で日の玉が光り、足もとから追い風の輪が二つ広がる。
+            // 持ち主のまわりを二本の風の筋がらせんにのぼり、白い羽根が舞い、背から前へ追い風の粒が吹きぬける）。鈴杖は Lv70 から
+            {"cmd", null, "5", "amemaru admin level set @p 70"},
+            {"cmd", null, "3", "amemaru admin job set @p amemaru:healer"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:weathervane_bell"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"p8u_use", null, "3"},
+            {"snap", null, "4", "p8u_weathervane"},
+            {"snap", null, "10", "p8u_weathervane_swirl"},
             {"cmd", null, "5", "amemaru admin level set @p 40"},
             // 一人称：右下の固有スキルの枠（クールダウンの影と秒・Yのキー）と、手に持った大剣の説明文（固有スキルの段）
             {"cmd", null, "3", "amemaru admin job set @p amemaru:knight"},
@@ -2232,6 +2247,11 @@ public final class CiScreenshots {
             {"cmd", null, "5", "amemaru admin gacha tokens @p nexus 10"},
             {"cmd", null, "20", "amemaru admin gacha open @p nexus"},
             {"snap", null, "30", "p8g_banner_nexus"},
+            // 12月6日：16階の祈願（左の祈願の札が16になっても枠に収まるか・★5の風見の鈴杖・★4の比翼の指輪と綿雲のお守り）
+            {"screen", null, "10", "hold"},
+            {"cmd", null, "5", "amemaru admin gacha tokens @p sky 10"},
+            {"cmd", null, "20", "amemaru admin gacha open @p sky"},
+            {"snap", null, "30", "p8g_banner_sky"},
             {"screen", null, "10", "hold"},
             {"cmd", null, "40", "amemaru admin city tp plaza @p"},
             // 第七の門鍵（お守りの枠）：左の腰に下がる翠の立方体と、まわりを回る細い環。広場の台に腰が隠れないよう、

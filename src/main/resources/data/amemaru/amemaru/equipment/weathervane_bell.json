@@ -1,0 +1,38 @@
+{
+  "_comment": "風見の鈴杖（16階の祈願の★5。ガチャ限のユニーク武器。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "weapon",
+  "generation": 4,
+  "series": "16階の祈願",
+  "rarity": "unique",
+  "required_level": 70,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "magic": 74,
+    "mp": 187,
+    "heal_power": 16
+  },
+  "fixed": true,
+  "durability": 1080,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "quick_revive",
+      "percent": 40,
+      "threshold": 20
+    },
+    {
+      "type": "heal_haste",
+      "percent": 15
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crystal_shard",
+      "count": 3
+    }
+  ],
+  "description": "風見の島の白い柱の上で、千年、風の向きを指してきた金の風見を、鈴杖の頭に移したもの。白い旗の尾が風をとらえ、矢じりの先で鈴が鳴る。鈴の音は、倒れた仲間を呼び戻す風になり、癒した仲間の背を押す追い風になる。……風見は、だれかを先へ送るために、ここに残る。（16階の祈願の品）"
+}

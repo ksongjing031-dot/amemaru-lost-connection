@@ -1,0 +1,39 @@
+{
+  "_comment": "ユニーク武器の固有スキル（11月28日【補完】。tools/datagen/build_unique_skills.py）",
+  "item": "amemaru:weathervane_bell",
+  "name": "見送りの風",
+  "description": "鈴杖を高く掲げると、金の風見がまわり、まわりの仲間（自分も）の背に追い風が吹く。仲間を癒し、しばらく足を速くする。風が吹いている間に倒れるほどの攻撃を受けると、風が一度だけ受け止める（HPが4割戻る）。",
+  "color": "#F5E3A3",
+  "cost": {
+    "mp": 46
+  },
+  "cooldown": 50,
+  "delivery": {
+    "type": "around",
+    "radius": 10,
+    "affects": "allies",
+    "include_self": true
+  },
+  "effects": [
+    {
+      "type": "heal",
+      "stat": "magic",
+      "coefficient": 1.4
+    },
+    {
+      "type": "buff",
+      "buff": "guardian",
+      "duration": 10,
+      "value": 40
+    },
+    {
+      "type": "buff",
+      "buff": "haste",
+      "duration": 6,
+      "value": 20
+    }
+  ],
+  "animation": "healer_raise",
+  "sound": "amemaru:skill.healer.swift_prayer",
+  "fx": "unique_weathervane"
+}

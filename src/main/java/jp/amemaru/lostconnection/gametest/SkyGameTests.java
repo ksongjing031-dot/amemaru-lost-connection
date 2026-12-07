@@ -53,7 +53,7 @@ import java.util.UUID;
  * 架ける・人が残れば消えない・離れると薄れて消える・ひとりの橋は時間で消える・台にひとりでも、ほかに人がいれば架からない）、天門の灯と
  * 封印・ギルドの鍵・天門（鍵は応えず、場面の終わりで開く）・NULLの声、先駆けの風・横風・白い空、敵（天翼兵の急降下と対の契り・
  * 雲鯨の霧吹きと母の呼び声・風切りの残響のつむじと巣へ逃げる追跡・白の伝令の白の告知と言葉）、ボス（対の契り・蘇り・2体とも墜ちる・
- * 比翼の守り・挟撃・入れ替わり）、物語と素材。
+ * 比翼の守り・挟撃・入れ替わり）、物語と素材。12月6日：16階の装備のあとのアクセサリーと祈願（風見の鈴杖・比翼の指輪・綿雲のお守り）。
  *
  * <p>自動テストの人（FakePlayer）は、サーバーの人の一覧にも世界の人の一覧にもいないので、橋・風・白い空は
  * {@link SkyService#testTickBridge} などに、人を渡して呼ぶ。双翼には {@link HeavenWing#testTargets} で、戦っている人を渡す。</p>
@@ -666,7 +666,8 @@ public final class SkyGameTests {
                 floor16++;
             }
         }
-        check(helper, floor16 == 8, "16階のアクセサリーが8（作る6つ・レアのお守り2つ）ではありません：" + floor16);
+        // 12月6日：16階の祈願の★4（比翼の指輪と綿雲のお守り）の2つを足して10
+        check(helper, floor16 == 10, "16階のアクセサリーが10（作る6つ・レアのお守り2つ・祈願の★4の2つ）ではありません：" + floor16);
         jp.amemaru.lostconnection.accessory.AccessoryDef vow = accessory("captain_vow_feather");
         check(helper, vow != null && vow.rarity() == jp.amemaru.lostconnection.equipment.Rarity.RARE && vow.effects().stream()
                         .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.PACT_WINDOW
@@ -741,6 +742,224 @@ public final class SkyGameTests {
             check(helper, HeavenWing.pactTicks(200, List.of(player)) == 200, "誓い羽を外しても、対の契りが長いままです");
         } finally {
             charm.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+        }
+        helper.succeed();
+    }
+
+    // ---------------------------------------------------------------- 祈願（12月6日）
+
+    /**
+     * 16階の祈願（12月6日）：天空の祈願と祈願札。★5「風見の鈴杖」（Lv70・ヒーラー・いつも上限で本人専用のユニーク。GeckoLib）と、
+     * 特殊効果（倒れた仲間を起こす時間 −40%・起こした仲間の HP +20%／スキルで回復した味方の足 +15%）と説明文、固有スキル
+     * 「見送りの風」（まわりの仲間を癒し・身代わり・足を速く。MP46・50秒）。★4 の比翼の指輪（まわり6ブロックに味方がいるとき −5%）と
+     * 綿雲のお守り（落ちたときのダメージ −50%）と説明文、白と琥珀の結晶果。★3 は16階の素材。
+     */
+    @GameTest(template = EMPTY, batch = "sky_layout")
+    public static void floor16Wish(GameTestHelper helper) {
+        jp.amemaru.lostconnection.gacha.GachaRules.Banner banner = jp.amemaru.lostconnection.gacha.GachaRules.current().bannerOfFloor(16);
+        check(helper, banner != null && "sky".equals(banner.id()) && banner.token().equals(AmemaruMod.id("wish_tag_sky"))
+                && ForgeRegistries.ITEMS.containsKey(banner.token()), "16階の祈願（天空の祈願と祈願札）がありません");
+        check(helper, banner.pool(5).size() == 1 && banner.pool(5).get(0).item().equals(AmemaruMod.id("weathervane_bell")),
+                "16階の祈願の★5が、風見の鈴杖ではありません");
+        jp.amemaru.lostconnection.equipment.EquipmentDef weapon =
+                jp.amemaru.lostconnection.equipment.EquipmentDefs.server().get(AmemaruMod.id("weathervane_bell"));
+        check(helper, weapon != null && weapon.rarity() == jp.amemaru.lostconnection.equipment.Rarity.UNIQUE && weapon.fixed()
+                        && weapon.binding() == jp.amemaru.lostconnection.equipment.EquipmentDef.Binding.BOUND
+                        && weapon.requiredLevel() == 70 && weapon.jobs().contains(AmemaruMod.id("healer")),
+                "風見の鈴杖が、Lv70・ヒーラーの、いつも上限・本人専用のユニーク武器ではありません");
+        jp.amemaru.lostconnection.equipment.SpecialEffect revive = weapon.effects().stream()
+                .filter(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.QUICK_REVIVE).findFirst().orElse(null);
+        jp.amemaru.lostconnection.equipment.SpecialEffect haste = weapon.effects().stream()
+                .filter(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.HEAL_HASTE).findFirst().orElse(null);
+        check(helper, revive != null && Math.abs(revive.percent() - 40.0) < EPSILON && Math.abs(revive.threshold() - 20.0) < EPSILON
+                        && haste != null && Math.abs(haste.percent() - 15.0) < EPSILON,
+                "風見の鈴杖の特殊効果が、起こす時間 −40%・起こした仲間の HP +20% と、回復した味方の足 +15% ではありません");
+        String reviveText = revive.describe().getString();
+        String hasteText = haste.describe().getString();
+        check(helper, reviveText.contains("起こすのにかかる時間 −40%") && reviveText.contains("最大HPの 20% 多く戻って"),
+                "起こす時間の説明文がありません：" + reviveText);
+        check(helper, hasteText.contains("その味方の移動の速さ +15%（4秒）"), "送り風の説明文がありません：" + hasteText);
+        check(helper, ForgeRegistries.ITEMS.getValue(AmemaruMod.id("weathervane_bell")) instanceof jp.amemaru.lostconnection.item.GeoWeaponItem,
+                "風見の鈴杖が、GeckoLib で描く武器になっていません（11階からの豪華な形）");
+        jp.amemaru.lostconnection.equipment.UniqueSkillDef skill =
+                jp.amemaru.lostconnection.equipment.UniqueSkills.forItem(AmemaruMod.id("weathervane_bell"));
+        check(helper, skill != null && "unique_weathervane".equals(skill.skill().fx())
+                        && skill.skill().delivery().type() == jp.amemaru.lostconnection.job.def.DeliveryDef.Type.AROUND,
+                "風見の鈴杖の固有スキル「見送りの風」（まわりの仲間に）がありません");
+        List<jp.amemaru.lostconnection.job.def.EffectDef> effects = skill.skill().effects();
+        check(helper, effects.stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.job.def.EffectDef.Type.HEAL)
+                        && effects.stream().anyMatch(e -> e.buff() == jp.amemaru.lostconnection.job.def.BuffKind.GUARDIAN)
+                        && effects.stream().anyMatch(e -> e.buff() == jp.amemaru.lostconnection.job.def.BuffKind.HASTE),
+                "見送りの風に、回復・身代わり・足の速さがありません");
+        check(helper, skill.skill().cooldown(1) == 50 && skill.skill().mpCost(1) == 46, "見送りの風が、MP46・50秒ではありません");
+        int accessories = 0;
+        for (jp.amemaru.lostconnection.gacha.GachaRules.Entry entry : banner.pool(4)) {
+            jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory(entry.item().getPath());
+            if (def != null) {
+                accessories++;
+                check(helper, def.floor() == 16 && def.rarity() == jp.amemaru.lostconnection.equipment.Rarity.LEGENDARY,
+                        entry.item() + " が、16階のレジェンダリーではありません");
+            }
+        }
+        check(helper, accessories == 2, "16階の祈願の★4のアクセサリーが2つ（比翼の指輪と綿雲のお守り）ではありません：" + accessories);
+        jp.amemaru.lostconnection.accessory.AccessoryDef ring = accessory("paired_wing_ring");
+        check(helper, ring != null && ring.slot() == jp.amemaru.lostconnection.accessory.AccessorySlot.RING && ring.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.PAIR_GUARD
+                                && Math.abs(e.percent() - 5.0) < EPSILON && Math.abs(e.threshold() - 6.0) < EPSILON),
+                "比翼の指輪の効き目が「まわり6ブロックに味方がいるとき −5%」ではありません");
+        jp.amemaru.lostconnection.accessory.AccessoryDef charm = accessory("cotton_cloud_charm");
+        check(helper, charm != null && charm.slot() == jp.amemaru.lostconnection.accessory.AccessorySlot.CHARM && charm.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.FALL_GUARD
+                                && Math.abs(e.percent() - 50.0) < EPSILON),
+                "綿雲のお守りの効き目が「落ちたときのダメージ −50%」ではありません");
+        String ringText = net.minecraft.network.chat.Component.translatable("item.amemaru.paired_wing_ring.effect").getString();
+        String charmText = net.minecraft.network.chat.Component.translatable("item.amemaru.cotton_cloud_charm.effect").getString();
+        check(helper, ringText.contains("まわり6ブロックに味方がいるとき、受けるダメージ −5%") && ringText.contains("いちばん大きいものが効く"),
+                "比翼の指輪の説明文がありません：" + ringText);
+        check(helper, charmText.contains("落ちたときのダメージ −50%"), "綿雲のお守りの説明文がありません：" + charmText);
+        for (String fruit : List.of("crystal_fruit_white", "crystal_fruit_amber")) {
+            check(helper, banner.pool(4).stream().anyMatch(e -> e.item().equals(AmemaruMod.id(fruit))), "16階の祈願の★4に " + fruit + " がありません");
+        }
+        for (String material : List.of("silver_feather", "skyglow_stone")) {
+            check(helper, banner.pool(3).stream().anyMatch(e -> e.item().equals(AmemaruMod.id(material))),
+                    "16階の祈願の★3に、16階の素材（" + material + "）がありません");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 風見の鈴杖（12月6日。16階の祈願の★5）：手に持ったヒーラーは、倒れた仲間を 40% 早く起こし（1.5秒が0.9秒）、起こした仲間は
+     * 最大HPの50%で起き上がる（ふだんは30%。スキルの呼び戻しも +20%）。スキルで回復した味方の足が 4秒 +15%（もっと強い足の強化は
+     * そのまま）。持ちかえると、もとに戻る。
+     */
+    @GameTest(template = EMPTY, batch = "sky_pair")
+    public static void weathervaneBellRevive(GameTestHelper helper) {
+        FakePlayer healer = fake(helper, "vane_healer");
+        FakePlayer downed = fake(helper, "vane_down");
+        PlayerData data = setup(healer);
+        PlayerData downData = setup(downed);
+        LevelService.setLevel(healer, data, 70);
+        jp.amemaru.lostconnection.job.JobService.setJobForced(healer, data,
+                jp.amemaru.lostconnection.job.def.SkillRegistry.get().job(AmemaruMod.id("healer")));
+        LevelService.recompute(healer, data);
+        jp.amemaru.lostconnection.equipment.EquipmentDef def =
+                jp.amemaru.lostconnection.equipment.EquipmentDefs.server().get(AmemaruMod.id("weathervane_bell"));
+        check(helper, def != null, "風見の鈴杖の定義がありません");
+        try {
+            healer.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            LevelService.recompute(healer, data);
+            check(helper, jp.amemaru.lostconnection.player.DownHandler.reviveTicks(healer) == 30,
+                    "ヒーラーの起こす時間が1.5秒ではありません：" + jp.amemaru.lostconnection.player.DownHandler.reviveTicks(healer));
+            ItemStack staff = new ItemStack(jp.amemaru.lostconnection.core.registry.ModItems.MANIFEST.get("weathervane_bell").get());
+            jp.amemaru.lostconnection.equipment.GearData.roll(staff, def, jp.amemaru.lostconnection.equipment.EquipmentDefs.server().rules(),
+                    net.minecraft.util.RandomSource.create(16L), null, false, null);
+            healer.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, staff);
+            LevelService.recompute(healer, data);
+            check(helper, Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.quickRevive(healer) - 40.0) < EPSILON
+                            && Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.reviveBonus(healer) - 20.0) < EPSILON,
+                    "風見の鈴杖で、起こす時間 −40%・HP +20% になりません：" + jp.amemaru.lostconnection.equipment.GearEffects.quickRevive(healer)
+                            + "・" + jp.amemaru.lostconnection.equipment.GearEffects.reviveBonus(healer));
+            check(helper, jp.amemaru.lostconnection.player.DownHandler.reviveTicks(healer) == 18,
+                    "風見の鈴杖で、起こす時間が0.9秒になりません：" + jp.amemaru.lostconnection.player.DownHandler.reviveTicks(healer));
+            double half = Math.floor(downData.getStats().maxHp() * 50.0 / 100.0);
+            jp.amemaru.lostconnection.player.DownHandler.goDown(downed, downData);
+            jp.amemaru.lostconnection.player.DownHandler.revive(downed, downData, healer);
+            check(helper, !downData.down().isDown() && Math.abs(downData.getHp() - half) < EPSILON,
+                    "風見の鈴杖で起こした仲間のHPが、最大の50%ではありません：" + downData.getHp() + "／" + downData.getStats().maxHp());
+            jp.amemaru.lostconnection.player.DownHandler.goDown(downed, downData);
+            jp.amemaru.lostconnection.job.HealService.revive(downed, 30.0, healer);
+            check(helper, !downData.down().isDown() && Math.abs(downData.getHp() - half) < EPSILON,
+                    "スキルの呼び戻し（30%）でも、HPが +20% になりません：" + downData.getHp());
+            // 送り風：スキルで回復した味方の足が、4秒 +15%
+            jp.amemaru.lostconnection.player.BuffState buffs = downData.getBuffs();
+            buffs.haste = 0.0;
+            buffs.hasteUntil = 0L;
+            long now = downed.level().getGameTime();
+            jp.amemaru.lostconnection.job.HealService.healBySkill(healer, downed, 10.0);
+            check(helper, Math.abs(buffs.haste(now) - 15.0) < EPSILON && buffs.hasteUntil == now + 80,
+                    "風見の鈴杖で回復した味方の足が、4秒 +15% になりません：" + buffs.haste(now) + "・" + (buffs.hasteUntil - now));
+            buffs.haste = 30.0;
+            buffs.hasteUntil = now + 200L;
+            jp.amemaru.lostconnection.job.HealService.healBySkill(healer, downed, 10.0);
+            check(helper, Math.abs(buffs.haste(now) - 30.0) < EPSILON && buffs.hasteUntil == now + 200L,
+                    "もっと強い足の速さの強化が、送り風で弱くなりました：" + buffs.haste(now) + "・" + (buffs.hasteUntil - now));
+            // 持ちかえると、もとに戻る
+            healer.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            LevelService.recompute(healer, data);
+            check(helper, jp.amemaru.lostconnection.player.DownHandler.reviveTicks(healer) == 30
+                            && jp.amemaru.lostconnection.equipment.GearEffects.reviveBonus(healer) < EPSILON,
+                    "風見の鈴杖を持ちかえても、起こす時間か HP の上乗せが残っています");
+        } finally {
+            healer.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            if (downData.down().isDown()) {
+                jp.amemaru.lostconnection.player.DownHandler.revive(downed, downData, null);
+            }
+            downed.removeAllEffects();
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 比翼の指輪と綿雲のお守り（12月6日。16階の祈願の★4）：比翼の指輪は、まわり6ブロックに味方がいるとき −5%（遠い味方は数えない・
+     * ひとりのときは効かない）。綿雲のお守りは、落ちたときのダメージ −50%。外すと効かない。
+     */
+    @GameTest(template = EMPTY, batch = "sky_pair")
+    public static void pairedWingAndCottonCloud(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "pair_ring");
+        FakePlayer ally = fake(helper, "pair_ring_b");
+        PlayerData data = setup(player);
+        top.theillusivec4.curios.api.type.capability.ICuriosItemHandler handler =
+                top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).resolve().orElse(null);
+        check(helper, handler != null, "Curios の持ち物がありません");
+        top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler rings =
+                handler.getCurios().get(jp.amemaru.lostconnection.accessory.AccessorySlot.RING.curiosId());
+        top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler charms =
+                handler.getCurios().get(jp.amemaru.lostconnection.accessory.AccessorySlot.CHARM.curiosId());
+        check(helper, rings != null && charms != null, "指輪かお守りの枠がありません");
+        jp.amemaru.lostconnection.accessory.AccessoryDef ringDef = accessory("paired_wing_ring");
+        jp.amemaru.lostconnection.accessory.AccessoryDef charmDef = accessory("cotton_cloud_charm");
+        check(helper, ringDef != null && charmDef != null, "比翼の指輪か綿雲のお守りの定義がありません");
+        try {
+            for (int i = 0; i < rings.getStacks().getSlots(); i++) {
+                rings.getStacks().setStackInSlot(i, ItemStack.EMPTY);
+            }
+            for (int i = 0; i < charms.getStacks().getSlots(); i++) {
+                charms.getStacks().setStackInSlot(i, ItemStack.EMPTY);
+            }
+            ally.setPos(player.getX() + 3.0, player.getY(), player.getZ());
+            check(helper, jp.amemaru.lostconnection.equipment.GearEffects.pairGuard(player, data, List.of(player, ally)) < EPSILON
+                            && jp.amemaru.lostconnection.equipment.GearEffects.fallGuard(player) < EPSILON,
+                    "何も付けていないのに、比翼の守りか綿雲の守りが効いています");
+            double base = jp.amemaru.lostconnection.equipment.GearEffects.incomingMultiplier(player, data);
+            ItemStack ring = new ItemStack(jp.amemaru.lostconnection.core.registry.ModItems.MANIFEST.get("paired_wing_ring").get());
+            jp.amemaru.lostconnection.accessory.AccessoryRoller.roll(ring, ringDef, jp.amemaru.lostconnection.accessory.AccessoryRules.current(),
+                    net.minecraft.util.RandomSource.create(16L), false, null, 1);
+            rings.getStacks().setStackInSlot(0, ring);
+            double near = jp.amemaru.lostconnection.equipment.GearEffects.pairGuard(player, data, List.of(player, ally));
+            check(helper, Math.abs(near - 5.0) < EPSILON, "そばに味方がいるのに、−5% になりません：" + near);
+            check(helper, jp.amemaru.lostconnection.equipment.GearEffects.pairGuard(player, data, List.of(player)) < EPSILON,
+                    "ひとりなのに、比翼の守りが効いています");
+            ally.setPos(player.getX() + 9.0, player.getY(), player.getZ());
+            check(helper, jp.amemaru.lostconnection.equipment.GearEffects.pairGuard(player, data, List.of(player, ally)) < EPSILON,
+                    "遠い味方を数えています");
+            // 自動テストの人は世界の人の一覧にいないので、受けるダメージの倍率は「ひとり」のとき（比翼の守りは効かない）になる
+            double alone = jp.amemaru.lostconnection.equipment.GearEffects.incomingMultiplier(player, data);
+            check(helper, Math.abs(alone - base) < 1.0e-6, "ひとりのとき、受けるダメージが変わりました：" + base + " → " + alone);
+            ItemStack cloud = new ItemStack(jp.amemaru.lostconnection.core.registry.ModItems.MANIFEST.get("cotton_cloud_charm").get());
+            jp.amemaru.lostconnection.accessory.AccessoryRoller.roll(cloud, charmDef, jp.amemaru.lostconnection.accessory.AccessoryRules.current(),
+                    net.minecraft.util.RandomSource.create(16L), false, null, 1);
+            charms.getStacks().setStackInSlot(0, cloud);
+            check(helper, Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.fallGuard(player) - 50.0) < EPSILON,
+                    "綿雲のお守りで、落ちたときのダメージが −50% になりません：" + jp.amemaru.lostconnection.equipment.GearEffects.fallGuard(player));
+            rings.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+            charms.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+            ally.setPos(player.getX() + 3.0, player.getY(), player.getZ());
+            check(helper, jp.amemaru.lostconnection.equipment.GearEffects.pairGuard(player, data, List.of(player, ally)) < EPSILON
+                            && jp.amemaru.lostconnection.equipment.GearEffects.fallGuard(player) < EPSILON,
+                    "外しても、比翼の守りか綿雲の守りが効いています");
+        } finally {
+            rings.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+            charms.getStacks().setStackInSlot(0, ItemStack.EMPTY);
         }
         helper.succeed();
     }
