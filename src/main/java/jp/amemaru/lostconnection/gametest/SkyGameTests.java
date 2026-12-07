@@ -531,9 +531,11 @@ public final class SkyGameTests {
         helper.startSequence().thenIdle(2).thenExecute(() -> {
             arue.testTargets(List.of(player));
             rue[0] = arue.summonPartner(level);
-            check(helper, rue[0] != null && rue[0].partner() == arue && arue.partner() == rue[0], "ルエが来ないか、2体が相方になっていません");
-            // 自動テストの場（3×3×3）の外は、地面や壁のこともある。ルエを、アルエと同じ所へ寄せる（壁にうまって傷つかないように）
+            check(helper, rue[0] != null, "ルエが来ません");
+            // 自動テストの場（3×3×3）の外は、地面や壁のこともある。ルエを、アルエと同じ所へ寄せる（壁にうまって傷つかないように）。
+            // 12マス東は隣のチャンクのこともあり、遅いマシンではまだ読み込まれず、ルエが見つからない（相方を確かめるのは、寄せてから）
             rue[0].moveTo(arue.getX(), arue.getY(), arue.getZ(), 180.0F, 0.0F);
+            check(helper, rue[0].partner() == arue && arue.partner() == rue[0], "2体が相方になっていません");
             check(helper, arue.leader() && !rue[0].leader() && rue[0].bow() && !arue.bow(), "アルエが槍、ルエが弓になっていません");
             check(helper, arue.boneToggles().get("arue") && !arue.boneToggles().get("rue") && rue[0].boneToggles().get("rue")
                     && !rue[0].boneToggles().get("arue"), "2体の鎧の組が、アルエとルエで分かれていません");
