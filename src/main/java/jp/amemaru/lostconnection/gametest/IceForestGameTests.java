@@ -386,7 +386,8 @@ public final class IceForestGameTests {
             }
         }
         // 11月27日：祈願（ガチャ）の★4、7階の祈願のガチャ限のアクセサリー（指輪とお守り）2つで9
-        check(helper, floor7 == 9, "7階のアクセサリーが9つ（作る5つ・レアのお守り2つ・ガチャ限2つ）ではありません：" + floor7);
+        // 12月7日（その19の3の5）：23章のユニーク「おかえりのしおり」（7階。リリアに最初に「ただいま」と言った人）で10
+        check(helper, floor7 == 10, "7階のアクセサリーが10（作る5つ・レアのお守り2つ・ガチャ限2つ・ユニークのしおり）ではありません：" + floor7);
         for (String named : new String[]{"ice_stag_lord", "blizzard_great_spirit"}) {
             EnemyDef def = EnemyDefs.get(AmemaruMod.id(named));
             check(helper, def != null && def.rare().stream().anyMatch(r -> r.item().getPath().endsWith("_charm")),
