@@ -161,12 +161,19 @@ public final class ClientCore {
             head = Component.translatable("hud.amemaru.core.gates_head", gates.getInt("window") / 60).getString();
         }
         graphics.drawCenteredString(font, head, width / 2, by + 4, endsAt > 0 ? 0xFFFFD27A : 0xFFE8ECF8);
+        // 12月7日：ギルドで決めた四門の担当（自分の門に枠と印）
+        String mine = ClientFestival.gate();
         for (int i = 0; i < list.size(); i++) {
             CompoundTag g = list.getCompound(i);
             int x = bx + 8 + i * cw;
             int color = GATE_COLORS[Math.max(0, Math.min(3, g.getInt("color")))];
             boolean fallen = g.getBoolean("fallen");
-            graphics.drawString(font, font.plainSubstrByWidth(g.getString("name"), cw - 4), x, by + 16, fallen ? 0xFFFFE9A8 : color, false);
+            boolean my = !mine.isEmpty() && mine.equals(g.getString("id"));
+            if (my) {
+                graphics.renderOutline(x - 3, by + 13, cw - 2, 24, 0xFFFFD27A);
+            }
+            graphics.drawString(font, font.plainSubstrByWidth((my ? "▶" : "") + g.getString("name"), cw - 4), x, by + 16,
+                    fallen ? 0xFFFFE9A8 : color, false);
             double hp = Math.max(0.0, Math.min(1.0, g.getDouble("hp")));
             graphics.fill(x, by + 28, x + cw - 8, by + 33, 0xFF141820);
             if (fallen) {

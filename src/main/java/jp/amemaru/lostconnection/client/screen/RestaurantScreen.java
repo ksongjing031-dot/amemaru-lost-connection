@@ -5,16 +5,19 @@ import jp.amemaru.lostconnection.network.c2s.ProjectC2S;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
  * ペトラ・ポムの料理屋の画面（Phase 7 その4。共同事業③のあと）。料理ごとに、食べると上がる力・材料（持っている数／要る数）・代金と、
  * 「作ってもらう」のボタン。上に、いま効いている料理の強化。
+ * <p>12月7日：19日目の前夜祭の間は、決戦用の料理も並ぶ（いつもの料理と、左上の札で切りかえる）。リリアの案内で開く「前夜祭の屋台」は、
+ * 決戦用の料理だけ。</p>
  */
 public class RestaurantScreen extends Screen {
     private static final int W = 380;
@@ -24,10 +27,13 @@ public class RestaurantScreen extends Screen {
     private CompoundTag data;
     private int left;
     private int top;
+    /** 決戦用の料理の札を見ているか（いつもの料理と決戦用の料理の両方があるときだけ使う）。 */
+    private boolean festivalTab;
 
     public RestaurantScreen(CompoundTag data) {
-        super(Component.translatable("screen.amemaru.restaurant.title"));
+        super(Component.translatable(data.getBoolean("stall") ? "screen.amemaru.restaurant.stall_title" : "screen.amemaru.restaurant.title"));
         this.data = data;
+        this.festivalTab = data.getBoolean("festival");
     }
 
     public void update(CompoundTag next) {
@@ -35,12 +41,45 @@ public class RestaurantScreen extends Screen {
         rebuild();
     }
 
-    /** 自動の確認の写真：index 番目の料理を作ってもらう。 */
+    /** 自動の確認の写真：index 番目の料理（いま見ている札の中で）を作ってもらう。 */
     public void ciCook(int index) {
-        ListTag dishes = data.getList("dishes", Tag.TAG_COMPOUND);
+        List<CompoundTag> dishes = rows();
         if (index >= 0 && index < dishes.size()) {
-            cook(dishes.getCompound(index).getString("item"));
+            cook(dishes.get(index).getString("item"));
         }
+    }
+
+    /** 自動の確認の写真：決戦用の料理の札にする。 */
+    public void ciFestivalTab(boolean festival) {
+        festivalTab = festival;
+        rebuild();
+    }
+
+    /** いつもの料理と決戦用の料理の両方が並ぶか（前夜祭の間の料理屋）。 */
+    private boolean both() {
+        boolean festival = false;
+        boolean regular = false;
+        for (Tag t : data.getList("dishes", Tag.TAG_COMPOUND)) {
+            if (((CompoundTag) t).getBoolean("festival")) {
+                festival = true;
+            } else {
+                regular = true;
+            }
+        }
+        return festival && regular;
+    }
+
+    /** いま並べる料理（両方あるときは、札で選んだほう）。 */
+    private List<CompoundTag> rows() {
+        boolean both = both();
+        List<CompoundTag> out = new ArrayList<>();
+        for (Tag t : data.getList("dishes", Tag.TAG_COMPOUND)) {
+            CompoundTag one = (CompoundTag) t;
+            if (!both || one.getBoolean("festival") == festivalTab) {
+                out.add(one);
+            }
+        }
+        return out;
     }
 
     @Override
@@ -56,9 +95,25 @@ public class RestaurantScreen extends Screen {
         }
         clearWidgets();
         addRenderableWidget(new CrystalButton(left + W - 20, top + 5, 14, 12, Component.literal("×"), b -> onClose()));
-        ListTag dishes = data.getList("dishes", Tag.TAG_COMPOUND);
+        if (both()) {
+            CrystalButton regular = new CrystalButton(left + 8, top + 5, 62, 12, Component.translatable("screen.amemaru.restaurant.tab_regular"),
+                    b -> {
+                        festivalTab = false;
+                        rebuild();
+                    });
+            CrystalButton festival = new CrystalButton(left + 72, top + 5, 62, 12, Component.translatable("screen.amemaru.restaurant.tab_festival"),
+                    b -> {
+                        festivalTab = true;
+                        rebuild();
+                    });
+            regular.active = festivalTab;
+            festival.active = !festivalTab;
+            addRenderableWidget(regular);
+            addRenderableWidget(festival);
+        }
+        List<CompoundTag> dishes = rows();
         for (int i = 0; i < dishes.size(); i++) {
-            CompoundTag one = dishes.getCompound(i);
+            CompoundTag one = dishes.get(i);
             CrystalButton b = new CrystalButton(left + W - 78, top + 38 + i * ROW + 6, 68, 14,
                     Component.translatable("screen.amemaru.restaurant.cook"), x -> cook(one.getString("item")));
             b.active = one.getBoolean("can");
@@ -87,11 +142,11 @@ public class RestaurantScreen extends Screen {
                 left + 10, top + 22, food != null ? UiStyle.TEXT_GOLD : UiStyle.TEXT_DIM, false);
         String knots = Component.translatable("screen.amemaru.restaurant.knots", String.format(Locale.ROOT, "%,d", data.getLong("knots"))).getString();
         graphics.drawString(font, knots, left + W - 10 - font.width(knots), top + 22, UiStyle.TEXT, false);
-        ListTag dishes = data.getList("dishes", Tag.TAG_COMPOUND);
+        List<CompoundTag> dishes = rows();
         for (int i = 0; i < dishes.size(); i++) {
-            CompoundTag one = dishes.getCompound(i);
+            CompoundTag one = dishes.get(i);
             int y = top + 38 + i * ROW;
-            UiStyle.card(graphics, left + 8, y, left + W - 8, y + ROW - 2, 0xE08A3C, false);
+            UiStyle.card(graphics, left + 8, y, left + W - 8, y + ROW - 2, one.getBoolean("festival") ? 0xD8434F : 0xE08A3C, false);
             ItemStack stack = ItemStack.of(one.getCompound("stack"));
             graphics.renderItem(stack, left + 12, y + 5);
             graphics.drawString(font, UiStyle.clip(font, stack.getHoverName().getString(), 120), left + 32, y + 3, UiStyle.TEXT, false);

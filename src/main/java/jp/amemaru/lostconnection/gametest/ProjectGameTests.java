@@ -171,7 +171,10 @@ public final class ProjectGameTests {
         FakePlayer a = fake(helper, "proj_cook");
         PlayerData data = data(helper, a);
         try {
-            check(helper, RestaurantRules.loader().errors().isEmpty() && RestaurantRules.current().dishes().size() == 6,
+            // 12月7日：いつもの料理6つと、前夜祭の決戦の料理4つ
+            check(helper, RestaurantRules.loader().errors().isEmpty()
+                            && RestaurantRules.current().dishes().stream().filter(d -> !d.festival()).count() == 6
+                            && RestaurantRules.current().dishes().stream().filter(RestaurantRules.Dish::festival).count() == 4,
                     "料理屋の決まりが読めません：" + RestaurantRules.loader().errors());
             for (RestaurantRules.Dish dish : RestaurantRules.current().dishes()) {
                 check(helper, !RestaurantService.dishStack(dish, 20).isEmpty(), "料理のアイテムがありません：" + dish.item());

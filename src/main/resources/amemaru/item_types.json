@@ -3719,6 +3719,18 @@
     },
     {
       "id": "dish_lake_feast"
+    },
+    {
+      "id": "dish_festival_skewer"
+    },
+    {
+      "id": "dish_festival_herbfish"
+    },
+    {
+      "id": "dish_festival_stew"
+    },
+    {
+      "id": "dish_festival_glaze"
     }
   ]
 }

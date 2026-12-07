@@ -25,8 +25,16 @@ public final class RestaurantRules {
     public record Ingredient(int fishStars, @Nullable ResourceLocation item, int count) {
     }
 
-    /** 料理（食べると、stat を amount だけ上げる。mode：percent か flat）。 */
-    public record Dish(ResourceLocation item, StatType stat, boolean percent, double amount, long fee, List<Ingredient> ingredients) {
+    /**
+     * 料理（食べると、stat を amount だけ上げる。mode：percent か flat）。12月7日：{@code festival} は前夜祭「結びの夜」の屋台だけの
+     * 決戦用の料理（前夜祭の間だけ作れる）。{@code minutes} はその料理だけの効く分（0 なら全体の {@link #minutes()}）。
+     */
+    public record Dish(ResourceLocation item, StatType stat, boolean percent, double amount, long fee, List<Ingredient> ingredients,
+                       boolean festival, int minutes) {
+        /** 効く分（この料理の分。なければ全体の分）。 */
+        public int minutesOr(int fallback) {
+            return minutes > 0 ? minutes : fallback;
+        }
     }
 
     private final ResourceLocation flag;
@@ -69,7 +77,8 @@ public final class RestaurantRules {
                 ingredients.add(new Ingredient(stars, item, Json.intInRange(one, "count", 1, 64)));
             }
             dishes.add(new Dish(Json.id(d, "item"), stat, "percent".equals(mode), Json.doubleInRange(d, "amount", 0.1, 1000),
-                    (long) Json.optionalDouble(d, "fee", 0, 0, 1.0E9), List.copyOf(ingredients)));
+                    (long) Json.optionalDouble(d, "fee", 0, 0, 1.0E9), List.copyOf(ingredients),
+                    Json.optionalBoolean(d, "festival", false), Json.optionalInt(d, "minutes", 0, 0, 24 * 60)));
         }
         return new RestaurantRules(Json.parseId(Json.string(json, "flag"), "flag"), Json.optionalInt(json, "minutes", 20, 1, 24 * 60),
                 List.copyOf(dishes));

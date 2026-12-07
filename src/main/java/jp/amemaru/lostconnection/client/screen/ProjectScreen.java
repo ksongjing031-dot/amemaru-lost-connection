@@ -162,6 +162,7 @@ public class ProjectScreen extends Screen {
             case "waiting" -> Component.translatable("screen.amemaru.project.status.waiting", cur.getInt("needStage"));
             case "complete" -> Component.translatable("screen.amemaru.project.status.complete");
             case "built" -> Component.translatable("screen.amemaru.project.status.built", cur.getInt("builtDay"));
+            case "closed" -> Component.translatable("screen.amemaru.project.status.closed", cur.getInt("closedDay"));
             default -> Component.translatable("screen.amemaru.project.status.open");
         };
         graphics.drawString(font, st, x0, y + 14, statusColor(status), false);

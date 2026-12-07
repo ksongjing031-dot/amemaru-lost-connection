@@ -110,8 +110,10 @@ public class ConnectionsScreen extends Screen {
         renderBackground(graphics);
         UiStyle.panel(graphics, left, top, left + W, top + H);
         graphics.drawCenteredString(font, title, left + W / 2, top + 7, UiStyle.TEXT_HEADER);
-        graphics.drawString(font, Component.translatable("screen.amemaru.connections.total", data.getInt("total")), left + 14, top + 20,
-                UiStyle.TEXT_DIM, false);
+        // 12月7日：前夜祭の「縁帳の見返し」（ともに過ごした多い順）
+        boolean festival = data.getBoolean("festival");
+        graphics.drawString(font, Component.translatable(festival ? "screen.amemaru.connections.total_festival" : "screen.amemaru.connections.total",
+                data.getInt("total")), left + 14, top + 20, festival ? 0xFFFFD27A : UiStyle.TEXT_DIM, false);
         if (data.contains("thanksLeft")) {
             Component thanksText = Component.translatable("screen.amemaru.connections.thanks_left", data.getInt("thanksLeft"));
             graphics.drawString(font, thanksText, left + W - 26 - font.width(thanksText), top + 20, 0xFFE3A6FF, false);

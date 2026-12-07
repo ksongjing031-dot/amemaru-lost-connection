@@ -40,5 +40,9 @@ public class DishItem extends Item {
                     tag.getInt("minutes")).withStyle(ChatFormatting.GOLD));
         }
         tooltip.add(Component.translatable("item.amemaru.dish.desc").withStyle(ChatFormatting.GRAY));
+        // 12月7日：前夜祭「結びの夜」の決戦用の料理（右クリックで、ほかの人に渡せる）
+        if (tag != null && tag.getBoolean("festival")) {
+            tooltip.add(Component.translatable("item.amemaru.dish.festival_desc").withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
     }
 }

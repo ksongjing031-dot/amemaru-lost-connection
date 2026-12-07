@@ -295,6 +295,11 @@ public final class GuildService {
         ModNetwork.sendTo(player, new GuildS2C("screen", tag));
     }
 
+    /** ともに過ごした回数（組んだ・取引・起こした・起こしてくれた・依頼・決闘）。 */
+    static int together(GuildData.Connection c) {
+        return c.party() + c.trades() + c.revived() + c.revivedBy() + c.commissions() + c.duels();
+    }
+
     /** 縁帳の画面（Phase 0-A 15章【提案】：組んだ人・取引した人・助けてくれた人）。 */
     public static void openConnections(ServerPlayer player) {
         PlayerData data = PlayerDataCapability.get(player).orElse(null);
@@ -303,6 +308,11 @@ public final class GuildService {
         }
         List<Map.Entry<UUID, GuildData.Connection>> list = new ArrayList<>(data.getGuild().connections().entrySet());
         list.sort(Comparator.comparingInt((Map.Entry<UUID, GuildData.Connection> e) -> e.getValue().lastDay()).reversed());
+        // 12月7日：前夜祭の「縁帳の見返し」（20日間で組んだ人・助けてくれた人を見返す）は、ともに過ごした多い順
+        if (jp.amemaru.lostconnection.town.FestivalService.running(player.server)) {
+            list.sort(Comparator.comparingInt((Map.Entry<UUID, GuildData.Connection> e) -> together(e.getValue())).reversed()
+                    .thenComparing(Comparator.comparingInt((Map.Entry<UUID, GuildData.Connection> e) -> e.getValue().lastDay()).reversed()));
+        }
         ListTag people = new ListTag();
         for (int i = 0; i < Math.min(CONNECTIONS_SEND, list.size()); i++) {
             GuildData.Connection c = list.get(i).getValue();
@@ -328,8 +338,11 @@ public final class GuildService {
         tag.put("people", people);
         tag.putInt("total", list.size());
         data.getConnection().rollover(jp.amemaru.lostconnection.connection.ConnectionService.today());
-        tag.putInt("thanksLeft", Math.max(0, jp.amemaru.lostconnection.connection.ConnectionService.thanksDailyLimit()
+        tag.putInt("thanksLeft", Math.max(0, jp.amemaru.lostconnection.connection.ConnectionService.thanksDailyLimit(player.server)
                 - data.getConnection().actionsToday(jp.amemaru.lostconnection.connection.ConnectionActions.THANKS_SEND)));
+        // 12月7日：前夜祭の「縁帳の見返し」（今夜は結び札を多く贈れる。見返しの並びは画面の側で）
+        tag.putBoolean("festival", jp.amemaru.lostconnection.town.FestivalService.running(player.server));
+        tag.putInt("thanksLimit", jp.amemaru.lostconnection.connection.ConnectionService.thanksDailyLimit(player.server));
         ModNetwork.sendTo(player, new GuildS2C("screen", tag));
     }
 

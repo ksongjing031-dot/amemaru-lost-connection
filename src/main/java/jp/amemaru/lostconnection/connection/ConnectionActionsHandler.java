@@ -76,7 +76,7 @@ public final class ConnectionActionsHandler {
         }
         ConnectionRecord record = data.getConnection();
         record.rollover(ConnectionService.today());
-        if (record.actionsToday(ConnectionActions.THANKS_SEND) >= ConnectionService.thanksDailyLimit()) {
+        if (record.actionsToday(ConnectionActions.THANKS_SEND) >= ConnectionService.thanksDailyLimit(player.server)) {
             return "connection.amemaru.thanks.limit";
         }
         if (record.targetToday(ConnectionActions.THANKS_SEND, to) > 0) {
@@ -89,7 +89,7 @@ public final class ConnectionActionsHandler {
     public static boolean sendThanks(ServerPlayer player, UUID to) {
         String problem = thanksProblem(player, to);
         if (problem != null) {
-            player.sendSystemMessage(Component.translatable(problem, ConnectionService.thanksDailyLimit()).withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(Component.translatable(problem, ConnectionService.thanksDailyLimit(player.server)).withStyle(ChatFormatting.RED));
             return false;
         }
         MinecraftServer server = player.server;
@@ -125,6 +125,8 @@ public final class ConnectionActionsHandler {
         player.sendSystemMessage(Component.translatable("connection.amemaru.thanks.sent", toName).withStyle(ChatFormatting.LIGHT_PURPLE));
         player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8F, 1.2F);
         data.markDirty(PlayerData.SYNC_CONNECTION | PlayerData.SYNC_GUILD);
+        // 12月7日：前夜祭の「縁帳の見返し」の盛り上げ
+        jp.amemaru.lostconnection.town.FestivalService.onThanks(player);
         AmemaruMod.LOGGER.info("[amemaru] {} sent a thanks card to {} (day {})", fromName, toName, ProgressionData.get(server).day());
         return true;
     }

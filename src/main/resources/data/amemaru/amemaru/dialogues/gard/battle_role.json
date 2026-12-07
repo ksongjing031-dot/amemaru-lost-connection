@@ -1,0 +1,106 @@
+{
+  "_comment": "19日目の前夜祭「結びの夜」の役割登録（Phase 0-A 16章の前夜祭「役割登録：ギルドで、本隊・防衛隊・支援隊のどれに参加するかを選ぶ（17章）」・17章「本隊（中枢の四つの環）・防衛隊（コネリア、白の軍勢の防衛）・支援隊（工房・教会・料理屋で補給・修理・祈り）。役割は前夜祭で登録し、途中で入れ替えられる（倒れた本隊の人が支援隊へ移る、など）」）。前夜祭の最中（物語の印 ch4/festival）。決めた役割は amemaru:battle_roster の role。どの隊の先頭にだれが立つかは、ここでは言わない（20日目の物語）。台詞は【補完】",
+  "npc": "amemaru:gard",
+  "priority": 47,
+  "conditions": {
+    "opening": 2,
+    "day_min": 19,
+    "flags_all": [
+      "amemaru:ch4/festival"
+    ],
+    "flags_none": [
+      "amemaru:story/gard_battle_role_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "stern",
+      "text": "前夜祭か。……リリアのやつ、朝から張り切っていたな",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "明日の話をしておく。役割は三つだ",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "本隊。中枢へ進み、四つの環を越えて、奥へ行く",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "防衛隊。この街に残り、大結晶を守る。……昨夜の稽古の、本番だ",
+      "next": "s5"
+    },
+    "s5": {
+      "text": "支援隊。工房で直し、教会で祈り、料理屋で腹を満たす。前に立つ者を、後ろから支える",
+      "next": "s6"
+    },
+    "s6": {
+      "expression": "stern",
+      "text": "おまえは、どこに立つ",
+      "choices": [
+        {
+          "text": "本隊（中枢へ進む）",
+          "next": "r_main",
+          "actions": [
+            {
+              "type": "amemaru:battle_roster",
+              "role": "main"
+            }
+          ]
+        },
+        {
+          "text": "防衛隊（街で大結晶を守る）",
+          "next": "r_defense",
+          "actions": [
+            {
+              "type": "amemaru:battle_roster",
+              "role": "defense"
+            }
+          ]
+        },
+        {
+          "text": "支援隊（補給・修理・祈り）",
+          "next": "r_support",
+          "actions": [
+            {
+              "type": "amemaru:battle_roster",
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "text": "まだ決められない",
+          "next": "r_wait"
+        }
+      ]
+    },
+    "r_main": {
+      "text": "本隊だな。……前だけを見ろ。後ろは、街が支える",
+      "next": "r_end"
+    },
+    "r_defense": {
+      "text": "防衛隊か。……この街を、頼む",
+      "next": "r_end"
+    },
+    "r_support": {
+      "text": "支援隊だな。おまえの手が、明日いちばん多くの者を救うかもしれん",
+      "next": "r_end"
+    },
+    "r_wait": {
+      "text": "迷っていい。前夜祭のうちに決めろ。決めたら、俺に言え",
+      "next": "r_end"
+    },
+    "r_end": {
+      "text": "役割は、途中で入れ替えてもいい。倒れた者が支える側に回る。それも戦いだ"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/gard_battle_role_seen"
+      ]
+    }
+  ]
+}

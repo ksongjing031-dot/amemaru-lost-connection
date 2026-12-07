@@ -688,6 +688,8 @@ public final class CasinoService {
             } else {
                 rec.setLoseStreak(0);
             }
+            // 12月7日：前夜祭の特別ルーレット（当たりの記念に、前夜祭だけの見た目の品）
+            jp.amemaru.lostconnection.town.FestivalService.onRoulette(player, back > stake, straight);
         }
         // CP：4人以上の卓（13章「カジノで4人以上の卓に参加：1回ごとに1」）・カジノナイトに参加（1夜に1回）
         if (full) {

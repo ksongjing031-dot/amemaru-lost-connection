@@ -96,7 +96,9 @@ public final class StoryTowerGameTests {
         // 12月7日（17日目の街）：告白に誘うセレナ・鐘の支度を待つセレナ・鐘を鳴らす日を聞くリリア・鐘の舌を直すドランで86
         // 12月7日（18階）：18日目、最終断絶の計画書を読んだあとのエルネスト・誓いの碑の前でNULLに呼ばれたあとのノアで88
         // 12月7日（18日目の街）：18日目のドラン（それでも、あいつと打った日々はオレの宝だ）・2回目と3回目の襲撃のあとのガルドで91
-        check(helper, DialogueDefs.all().size() == 93, "会話の数が93ではありません：" + DialogueDefs.all().size() + " " + DialogueDefs.all().keySet());
+        // 12月7日（19日目の街）：四門の担当隊の編成・前夜祭の役割登録・19日目からのガルドのいつもの会話・前夜祭を仕切るリリア・
+        // 前夜祭のペトラで98
+        check(helper, DialogueDefs.all().size() == 98, "会話の数が98ではありません：" + DialogueDefs.all().size() + " " + DialogueDefs.all().keySet());
         // Phase 8 その1：2階に入る・2階の初撃破・霧の奥の少女（ノアの初目撃）。その2：3階に入る・3階の初撃破・白い流れ。
         // 11月24日：4階に入る・初撃破・騎士団の野営の跡・遺品・白い壁画、5階に入る・初撃破・奈落のふち・格子の空で19
         // 11月25日：6階に入る・村の入口・凍った市場・オーロラの見晴らし・記憶の氷像4つ・初撃破で28
@@ -123,7 +125,8 @@ public final class StoryTowerGameTests {
         // 12月7日（18階）：18階に入る・区画15か所・誓いの文・誓いの碑の前（ノア）・創設者たちの誓い・最終断絶の計画書・NULLの声・
         // 初撃破で225
         // 12月7日（18日目の街）：2回目の襲撃（灰霧の夜）と3回目の襲撃（白き前触れの夜）の始まり・守りきった・破られたで231
-        check(helper, StoryEventManager.all().size() == 245, "ストーリーイベントの数が245ではありません：" + StoryEventManager.all().size());
+        // 12月7日（19日目の街）：前夜祭のガルドの演説で246
+        check(helper, StoryEventManager.all().size() == 246, "ストーリーイベントの数が246ではありません：" + StoryEventManager.all().size());
         for (DialogueDef dialogue : DialogueDefs.all().values()) {
             check(helper, NpcDefs.get(dialogue.npc()) != null, "会話 " + dialogue.id() + " のNPC " + dialogue.npc() + " の定義がありません");
         }

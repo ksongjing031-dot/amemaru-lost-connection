@@ -112,7 +112,10 @@ public final class ProjectService {
         return Math.max(1L, Math.round(def.goal() * ConnectionService.scale(server)));
     }
 
-    /** 状態：locked（受付前）・open（受付中）・waiting（寄付は届いた。輝き段階を待つ）・complete（完成。次の朝に変わる）・built（変わった）。 */
+    /**
+     * 状態：locked（受付前）・open（受付中）・waiting（寄付は届いた。輝き段階を待つ）・complete（完成。次の朝に変わる）・built（変わった）・
+     * closed（12月7日：前夜祭で寄付を締め切った。目標に届かなかった）。
+     */
     public static String status(MinecraftServer server, ProjectDef def) {
         TownData.Project p = TownData.get(server).project(def.id());
         if (p.built()) {
@@ -120,6 +123,9 @@ public final class ProjectService {
         }
         if (p.completed()) {
             return "complete";
+        }
+        if (p.closed()) {
+            return "closed";
         }
         if (day(server) < def.startDay()) {
             return "locked";
@@ -222,6 +228,7 @@ public final class ProjectService {
             one.putInt("donors", p.plate().size());
             one.putInt("completedDay", p.completedDay());
             one.putInt("builtDay", p.builtDay());
+            one.putInt("closedDay", p.closedDay());
             ListTag plate = new ListTag();
             for (TownData.Donor d : p.plate()) {
                 if (plate.size() >= 8) {
@@ -278,6 +285,9 @@ public final class ProjectService {
             case "complete", "built" -> {
                 return "project.amemaru.error.done";
             }
+            case "closed" -> {
+                return "project.amemaru.error.closed";
+            }
             default -> {
             }
         }
@@ -312,7 +322,7 @@ public final class ProjectService {
     public static void check(MinecraftServer server, ProjectDef def) {
         TownData town = TownData.get(server);
         TownData.Project p = town.project(def.id());
-        if (p.completed() || day(server) < def.startDay()) {
+        if (p.completed() || p.closed() || day(server) < def.startDay()) {
             return;
         }
         boolean money = p.donated() >= goal(server, def);
@@ -456,6 +466,30 @@ public final class ProjectService {
     @SubscribeEvent
     public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         OPEN.remove(event.getEntity().getUUID());
+    }
+
+    /**
+     * 12月7日：寄付を締め切る（19日目の前夜祭の「共同事業の締め切り」）。寄付が目標に届いていれば、輝き段階を待たずに、
+     * その場で完成させて施設を変える（決戦は次の日なので、次の朝を待たない）【補完】。届いていなければ締め切る（完成しない）。
+     *
+     * @return 完成した（もう完成していた）なら true
+     */
+    public static boolean closeDonations(MinecraftServer server, ProjectDef def) {
+        TownData town = TownData.get(server);
+        TownData.Project p = town.project(def.id());
+        if (p.built()) {
+            return true;
+        }
+        if (p.completed() || p.donated() >= goal(server, def)) {
+            build(server, def);
+            return true;
+        }
+        if (!p.closed()) {
+            town.close(def.id(), day(server));
+            GuildState.get(server).chronicle(day(server), System.currentTimeMillis(), "chronicle.amemaru.project_closed",
+                    List.of(def.shortName()));
+        }
+        return false;
     }
 
     /** 管理者・自動テスト：共同事業を初めに戻す（寄付も消える。重ねた形は、街を建て直すと消える）。 */
