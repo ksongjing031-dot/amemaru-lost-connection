@@ -59,6 +59,9 @@ public class SeverVanguard extends AmemaruMob {
     private int dashesLeft;
     private final Set<UUID> dashHit = new HashSet<>();
     private int orderTimer = -1;
+    /** 自動テスト：号令の円に入っているかを調べる人（自動テストの人は、世界の人の一覧に入らないので）。 */
+    @Nullable
+    private java.util.List<ServerPlayer> testTargets;
 
     public SeverVanguard(EntityType<? extends SeverVanguard> type, Level level) {
         super(type, level);
@@ -283,6 +286,11 @@ public class SeverVanguard extends AmemaruMob {
         return true;
     }
 
+    /** 自動テスト：号令の円に入っているかを調べる人を決める（null で、世界の人に戻す）。 */
+    public void testTargets(@Nullable java.util.List<ServerPlayer> players) {
+        testTargets = players == null ? null : java.util.List.copyOf(players);
+    }
+
     /** 断絶の号令：円の中の人みなを「断線」にする。当たった人の数（自動テストからも）。 */
     public int landOrder() {
         orderTimer = -1;
@@ -294,7 +302,9 @@ public class SeverVanguard extends AmemaruMob {
         startCooldown("order", s.cooldownTicks());
         double r = s.range() + getBbWidth() / 2.0;
         int hit = 0;
-        for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(r))) {
+        java.util.List<ServerPlayer> inRange = testTargets != null ? testTargets
+                : level.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(r));
+        for (ServerPlayer p : inRange) {
             if (!p.isAlive() || p.isSpectator() || p.isCreative() || p.distanceTo(this) > r) {
                 continue;
             }
