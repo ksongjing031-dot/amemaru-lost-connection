@@ -1,0 +1,56 @@
+{
+  "_comment": "最終決戦の間のセレナ（教会で、結界を支える祈りを指揮。Phase 0-A 8章）。何度でも。祈りを手伝う（支援隊に加わる）・祈り方（礼拝堂でしゃがむ。4人で満ちる。その19の2）。台詞は【補完】",
+  "npc": "amemaru:serena",
+  "priority": 51,
+  "conditions": {
+    "opening": 2,
+    "flags_all": [
+      "amemaru:ch4/finale_started"
+    ],
+    "flags_none": [
+      "amemaru:ch4/finale_musubi",
+      "amemaru:ch4/ending_done",
+      "amemaru:ch4/epilogue"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "{player}さん。……白い波が来るたびに、皆さんの祈りが結界を支えています",
+      "choices": [
+        {
+          "text": "祈りを手伝う（支援隊）",
+          "next": "p1",
+          "actions": [
+            {
+              "type": "amemaru:battle_roster",
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "text": "祈り方を聞く",
+          "next": "t1"
+        },
+        {
+          "text": "なんでもない",
+          "next": "bye"
+        }
+      ]
+    },
+    "p1": {
+      "expression": "smile",
+      "text": "ありがとうございます。礼拝堂で、膝をついて祈ってください"
+    },
+    "t1": {
+      "text": "礼拝堂の中で、しゃがんで祈ってください。四人そろえば、祈りが満ちます",
+      "next": "t2"
+    },
+    "t2": {
+      "text": "祈りが満ちていれば、白い波はずいぶん和らぎます。大結晶も、少しずつ戻ります"
+    },
+    "bye": {
+      "text": "つながりは、灯りです。……どうか、ご無事で"
+    }
+  }
+}

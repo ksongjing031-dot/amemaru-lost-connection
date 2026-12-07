@@ -53,6 +53,8 @@ import java.util.Set;
  *       {@code amemaru:unique_gift}（12月7日。その19の3の5：{@code unique} のユニーク装備を、まだ誰も持っていなければ渡す。いまは
  *       {@code first_page}〈古代記録を100%集めた人に、エルネストが贈る古代語の眼鏡「第一頁」〉だけ。
  *       {@link jp.amemaru.lostconnection.equipment.UniqueGifts#giftFromStory}）</li>
+ *   <li>12月8日（20日目）：{@code amemaru:battle_repair}（最終決戦の間、工房のドランが、身につけている装備をただで直す。ひとり10分に1回。
+ *       {@link jp.amemaru.lostconnection.town.BattleDayService#repairByDoran}）</li>
  * </ul>
  * 大結晶の「記憶の再生」で見返すときは、処理を行わない（見るだけ）。
  */
@@ -64,7 +66,7 @@ public record StoryAction(String type, JsonObject params) {
             "amemaru:open_connections", "amemaru:open_donation", "amemaru:open_fishing", "amemaru:rent_rod",
             "amemaru:open_casino", "amemaru:open_restaurant", "amemaru:greet_lilia", "amemaru:open_gacha", "amemaru:twin_forge",
             "amemaru:forgive_bell", "amemaru:battle_roster", "amemaru:noa_feather", "amemaru:knight_names", "amemaru:ember_oath",
-            "amemaru:unique_gift");
+            "amemaru:unique_gift", "amemaru:battle_repair");
 
     public static List<StoryAction> parseList(JsonArray array) {
         List<StoryAction> list = new ArrayList<>();
@@ -196,6 +198,8 @@ public record StoryAction(String type, JsonObject params) {
             case "amemaru:knight_names" -> jp.amemaru.lostconnection.town.KnightOathService.startQuest(player);
             // 12月7日：19日目、ガルドの依頼を最初に終えた人に、旧団長の剣と盾「誓いの残り火」を託す（23章）
             case "amemaru:ember_oath" -> jp.amemaru.lostconnection.town.KnightOathService.oath(player);
+            // 12月8日：20日目、最終決戦の間のドランの修理（身につけている装備を、ただで直す。ひとり10分に1回）
+            case "amemaru:battle_repair" -> jp.amemaru.lostconnection.town.BattleDayService.repairByDoran(player);
             // 12月7日：19日目の四門の担当と、前夜祭の決戦の役割（ガルドの会話）
             case "amemaru:battle_roster" -> {
                 String gate = Json.optionalString(params, "gate", "");

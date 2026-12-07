@@ -1,0 +1,59 @@
+{
+  "_comment": "20日目の朝の門番バルド（第七次遠征の数少ない生き残り・ガルドの元部下・無口。口ぐせ「……行くのか」）。一人一度。15年前は団長と門をくぐり、今日は団長が街に残る【補完】。行くと答えると、行く階を選ぶ画面を開く（いつもの会話と同じ）",
+  "npc": "amemaru:bard",
+  "priority": 51,
+  "conditions": {
+    "opening": 2,
+    "day_min": 20,
+    "flags_none": [
+      "amemaru:ch4/finale_started",
+      "amemaru:ch4/ending_done",
+      "amemaru:ch4/epilogue",
+      "amemaru:story/bard_day20_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "……来たか",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "十五年前、俺は団長と、この門をくぐった。……帰ってきたのは、わずかだった",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "今日、団長は街に残る。俺は、この門を開けておく",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "……行くのか",
+      "choices": [
+        {
+          "text": "行く",
+          "next": "end",
+          "actions": [
+            {
+              "type": "amemaru:open_floor_select"
+            }
+          ]
+        },
+        {
+          "text": "まだ準備がある",
+          "next": "a2"
+        }
+      ]
+    },
+    "a2": {
+      "text": "……そうか。準備のできた者から、行け"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/bard_day20_seen"
+      ]
+    }
+  ]
+}

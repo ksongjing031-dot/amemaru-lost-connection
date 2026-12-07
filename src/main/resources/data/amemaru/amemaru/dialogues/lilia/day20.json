@@ -1,0 +1,67 @@
+{
+  "_comment": "20日目の朝のリリア（Phase 0-A 8章「20日目 支援隊を率いる」）。一人一度。補給結晶・工房・教会の三つの持ち場と、19日目のガルドの演説「前に立つ者だけが、戦うのではない」を受ける。台詞は【補完】。エンディングの「ただいま」には触れない",
+  "npc": "amemaru:lilia",
+  "priority": 51,
+  "conditions": {
+    "opening": 2,
+    "has_job": true,
+    "day_min": 20,
+    "flags_none": [
+      "amemaru:ch4/finale_started",
+      "amemaru:ch4/ending_done",
+      "amemaru:ch4/epilogue",
+      "amemaru:story/lilia_day20_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "smile",
+      "text": "{player}さん、おかえりなさい！……今日は、朝いちばんに言いたくて",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "今日は、わたしが支援隊を率います。マスターに、任されたんです",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "補給結晶から前線へ運んで、工房ではドランさんが直して、教会ではセレナさんが祈ります",
+      "next": "s4"
+    },
+    "s4": {
+      "expression": "worried",
+      "text": "前に立つ人だけが戦うんじゃないって、マスターも言ってましたよね",
+      "choices": [
+        {
+          "text": "支援隊を、頼りにしてる",
+          "next": "a1"
+        },
+        {
+          "text": "リリアも、無理しないで",
+          "next": "a2"
+        }
+      ]
+    },
+    "a1": {
+      "expression": "smile",
+      "text": "はい！ 一皿だって一本の薬だって、途切れさせません",
+      "next": "s5"
+    },
+    "a2": {
+      "text": "わたしは街にいますから。……今日は、わたしが心配する番です",
+      "next": "s5"
+    },
+    "s5": {
+      "expression": "smile",
+      "text": "帰ってきたら、また『おかえりなさい』を言わせてくださいね"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/lilia_day20_seen"
+      ]
+    }
+  ]
+}

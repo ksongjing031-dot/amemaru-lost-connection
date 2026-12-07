@@ -314,10 +314,12 @@ public final class ConnectionService {
         if (times <= 0) {
             return 0;
         }
-        // 12月7日：前夜祭の「職人の夜なべ」（修理・強化・厳選の依頼の CP が2倍）と、盛り上げ
+        // 12月7日：前夜祭の「職人の夜なべ」（修理・強化・厳選の依頼の CP が2倍）と、盛り上げ。12月8日：最終決戦の間の「ドランの修理の
+        // 指揮」（ほかの人の装備の修理の CP が2倍）。重ならず、大きい方
         jp.amemaru.lostconnection.town.FestivalService.onAward(player, action, times);
         int want = (int) Math.round(def.cp() * times * ServerConfig.CONNECTION_MULTIPLIER.get()
-                * jp.amemaru.lostconnection.town.FestivalService.cpMultiplier(player.server, action));
+                * Math.max(jp.amemaru.lostconnection.town.FestivalService.cpMultiplier(player.server, action),
+                jp.amemaru.lostconnection.town.BattleDayService.cpMultiplier(player.server, action)));
         int categoryRoom = ServerConfig.CONNECTION_DAILY_CATEGORY.get() - record.today(def.category());
         int totalRoom = ServerConfig.CONNECTION_DAILY_TOTAL.get() - record.todayTotal();
         int granted = Math.max(0, Math.min(want, Math.min(categoryRoom, totalRoom)));
