@@ -28,8 +28,11 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -55,6 +58,12 @@ public final class BossRoom {
     @Nullable
     private UUID bossId;
     private final Set<UUID> participants = new LinkedHashSet<>();
+    /**
+     * 12月7日（その19の3の3）：ボス戦の間に一度でもダウンした人と、受けたダメージ（受け止めた量）。章ボスの称号「倒れぬ心」（一度も
+     * ダウンせずに章ボスを倒した）と「最後の砦」（章ボス戦で一番多く攻撃を受け止めて勝った）に使う。戦いが始まるたびに空にする。
+     */
+    private final Set<UUID> downed = new HashSet<>();
+    private final Map<UUID, Double> taken = new HashMap<>();
     private long respawnAt;
     private long stateSince;
     private boolean sealed;
@@ -260,6 +269,8 @@ public final class BossRoom {
         setState(State.FIGHT, level);
         setSealed(level, true);
         boss.setParticipants(inside);
+        downed.clear();
+        taken.clear();
         for (ServerPlayer player : inside) {
             player.sendSystemMessage(Component.translatable("message.amemaru.boss.start", Component.literal(bossName(boss)), inside.size())
                     .withStyle(ChatFormatting.RED));
@@ -428,6 +439,59 @@ public final class BossRoom {
         jp.amemaru.lostconnection.guild.GuildHooks.onBossDefeated(winners, floor.number(),
                 boss.def() == null ? AmemaruMod.id("unknown") : boss.def().id(), name, floor.title(),
                 first);
+        // 12月7日（その19の3の3）：章ボス（5・10・15階）の称号「倒れぬ心」「最後の砦」と、隠し称号「名もなき英雄」
+        if (floor.number() % 5 == 0 && boss.def() != null) {
+            UUID guard = null;
+            double most = 0.0;
+            for (ServerPlayer player : winners) {
+                double value = taken.getOrDefault(player.getUUID(), 0.0);
+                if (value > most) {
+                    most = value;
+                    guard = player.getUUID();
+                }
+            }
+            jp.amemaru.lostconnection.guild.TitleService.onBossKilled(winners, boss.def().id(), true, new HashSet<>(downed), guard);
+            jp.amemaru.lostconnection.guild.TitleService.onChapterBossNameless(winners, floor.number());
+        }
+        downed.clear();
+        taken.clear();
+    }
+
+    /** 12月7日（その19の3の3）：その人がいるボスの部屋（戦いの最中で、戦いの場の中なら）。 */
+    @Nullable
+    public static BossRoom fightingRoomOf(ServerPlayer player) {
+        FloorDef def = FloorDefs.floorAt(player.level(), player.position());
+        FloorRuntime runtime = def == null ? null : TowerService.runtime(def.number());
+        BossRoom room = runtime == null ? null : runtime.bossRoom();
+        return room != null && room.fighting() && room.insideFight(player.position()) ? room : null;
+    }
+
+    /** ボス戦の間にダウンした（{@code DownHandler.goDown}）。 */
+    public static void onPlayerDowned(ServerPlayer player) {
+        BossRoom room = fightingRoomOf(player);
+        if (room != null) {
+            room.downed.add(player.getUUID());
+        }
+    }
+
+    /** ボス戦の間に、敵からダメージを受けた（受け止めた量。{@code CombatService}）。 */
+    public static void onPlayerHurt(ServerPlayer player, double damage) {
+        if (damage <= 0.0) {
+            return;
+        }
+        BossRoom room = fightingRoomOf(player);
+        if (room != null) {
+            room.taken.merge(player.getUUID(), damage, Double::sum);
+        }
+    }
+
+    /** 自動テスト：ボス戦の間にダウンした人と、受けた量。 */
+    public Set<UUID> downedInFight() {
+        return Set.copyOf(downed);
+    }
+
+    public Map<UUID, Double> takenInFight() {
+        return Map.copyOf(taken);
     }
 
     private static String bossName(AmemaruBoss boss) {

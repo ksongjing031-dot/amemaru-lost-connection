@@ -370,6 +370,38 @@ public final class TitleService {
         }
     }
 
+    /**
+     * 12月7日（その19の3の3）：隠し称号「名もなき英雄」（Phase 0-A 22章「称号を表示しないまま、章ボスを3体倒す」）。章ボス（5・10・15・
+     * 20階）を、称号を表示しないまま倒した階を本人の印に残し（同じボスは数えない）、3つそろうと与える。
+     */
+    public static void onChapterBossNameless(List<ServerPlayer> winners, int floor) {
+        for (ServerPlayer player : winners) {
+            PlayerData data = PlayerDataCapability.get(player).orElse(null);
+            if (data == null || data.getGuild().displayedTitle() != null) {
+                continue;
+            }
+            ResourceLocation mark = jp.amemaru.lostconnection.AmemaruMod.id("story/nameless_boss_" + floor);
+            if (!data.getStory().has(mark)) {
+                data.getStory().add(mark);
+                data.markDirty(PlayerData.SYNC_STORY);
+                data.getGuild().addCounter(GuildCounters.HIDDEN_CHAPTER_BOSSES, 1);
+            }
+            int count = 0;
+            for (int f = 5; f <= 20; f += 5) {
+                if (data.getStory().has(jp.amemaru.lostconnection.AmemaruMod.id("story/nameless_boss_" + f))) {
+                    count++;
+                }
+            }
+            if (count >= NAMELESS_BOSSES) {
+                onEvent(player, NAMELESS_EVENT);
+            }
+        }
+    }
+
+    /** 「名もなき英雄」に要る章ボスの数と、できごと。 */
+    public static final int NAMELESS_BOSSES = 3;
+    public static final String NAMELESS_EVENT = "nameless_hero";
+
     // ================================================================ 効果
 
     /** 持っている称号の効果の合計（例：{@code listing_bonus} はフリマの出品の枠を増やす）。 */

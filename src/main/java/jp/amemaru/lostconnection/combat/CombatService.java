@@ -548,6 +548,8 @@ public final class CombatService {
                 GearEffects.onTaken(player, damage, now);
                 // 11月24日：防具と盾の耐久は、受けたダメージ（最大HPに対する割合）に合わせて減る
                 GearService.wearArmor(player, damage / maxHp);
+                // 12月7日（その19の3の3）：ボス戦で受け止めた量（章ボスの称号「最後の砦」）
+                jp.amemaru.lostconnection.tower.BossRoom.onPlayerHurt(player, damage);
             }
             CombatTextS2C.send(player, damage, CombatTextS2C.Kind.TAKEN);
             // HPが減った後に見るもの（命の糸・守り手の心）は、tick の終わりに（独自のHPは、この後で減る）

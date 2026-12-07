@@ -122,6 +122,8 @@ public final class DownHandler {
         data.down().start(now, downSeconds * 20);
         data.setHp(0);
         data.countDown();
+        // 12月7日（その19の3の3）：ボス戦の間のダウン（章ボスの称号「倒れぬ心」）
+        jp.amemaru.lostconnection.tower.BossRoom.onPlayerDowned(player);
         SkillService.cancelCast(player, data, false);
         player.stopUsingItem();
         player.stopRiding();

@@ -414,6 +414,8 @@ public final class LostWoodsService {
         player.displayClientMessage(Component.translatable("message.amemaru.lost_woods.looped", woods.name()).withStyle(ChatFormatting.GRAY),
                 false);
         INSIDE.put(player.getUUID(), woods.id());
+        // 12月7日（その19の3の3）：森で迷った（隠し称号「迷子の案内人」）
+        LostGuideService.onLooped(player);
     }
 
     @SubscribeEvent
