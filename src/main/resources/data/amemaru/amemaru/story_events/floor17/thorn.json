@@ -1,0 +1,37 @@
+{
+  "_comment": "棘の小道（本人だけ。一人一度）。棘の残響・古い棘の残響【補完】",
+  "title": "棘の小道",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 17,
+    "zone": "thorn"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/garden_thorn_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "細い道の両わきに、黒ずんだ薔薇が茂っている。棘が、こちらへ伸びてくる。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "道の奥で、何かが、ゆっくりと身を起こした。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/garden_thorn_seen"
+      ]
+    }
+  ]
+}

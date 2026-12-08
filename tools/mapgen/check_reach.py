@@ -150,6 +150,8 @@ TOUCH_PATHS = {
     "nexus/gates/pedestals", "nexus/observatory/recess", "pillars/pos", "relics/pos", "route/defenses/altar",
     "route/fragments/pieces/pos", "route/fragments/frame", "route/rest_spots/pos", "route/tablets/pos", "songs/chime",
     "switches/stones", "tablet/pos", "tracks/lines/junctions/lever", "travel_stone", "waypoints/pos",
+    # 12月6日（17階）：記憶の花・門の水盤
+    "garden/flowers/pos", "garden/gates/basin",
 }
 STEP_PATHS = {"songs/plates", "boss_marks/sound_plates"}
 

@@ -21,7 +21,8 @@ import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 
 /**
- * 16階「天空の回廊」の空（12月6日。階の定義の {@code environment.sky} が {@code heaven}）【補完】。
+ * 16階「天空の回廊」の空（12月6日。階の定義の {@code environment.sky} が {@code heaven}）【補完】。17階「記憶の庭園」も、同じ雲の
+ * 上の空（{@code garden}：世界の縁の壁は描かない・地平線が少し桃色・雲海の高さは {@link ClientGarden}・白さは白い花の野のそば）。
  *
  * <ul>
  *   <li>空：上は澄んだ青、地平線の近くは白く明るい。下半分は雲の白（足の下の暗い虚空を見せない）。高い所に、日の光のにじみ</li>
@@ -45,12 +46,20 @@ public final class HeavenSky {
     }
 
     private static boolean on() {
-        return "heaven".equals(ClientTowerEnv.sky());
+        return "heaven".equals(ClientTowerEnv.sky()) || garden();
+    }
+
+    /** 12月6日（17階）：記憶の庭園の空（16階と同じ雲の上の空。世界の縁の壁はない。地平線が少し桃色）。 */
+    private static boolean garden() {
+        return "garden".equals(ClientTowerEnv.sky());
     }
 
     private static float whiteness() {
         Minecraft mc = Minecraft.getInstance();
-        return mc.player == null ? 0.0F : ClientSky.whiteness(mc.player.getEyePosition());
+        if (mc.player == null) {
+            return 0.0F;
+        }
+        return garden() ? ClientGarden.whiteness(mc.player.getEyePosition()) * 0.6F : ClientSky.whiteness(mc.player.getEyePosition());
     }
 
     @SubscribeEvent
@@ -87,7 +96,10 @@ public final class HeavenSky {
         float r = 60.0F;
         int segments = 32;
         float[] rings = {-1.5708F, -0.5F, -0.12F, 0.0F, 0.1F, 0.35F, 0.8F, 1.5708F};
-        float[][] colors = {
+        float[][] colors = garden() ? new float[][]{
+                {0.95F, 0.93F, 0.96F, 1.0F}, {0.97F, 0.94F, 0.97F, 1.0F}, {0.99F, 0.95F, 0.97F, 1.0F}, {0.99F, 0.91F, 0.94F, 1.0F},
+                {0.88F, 0.88F, 0.98F, 1.0F}, {0.68F, 0.78F, 0.96F, 1.0F}, {0.50F, 0.66F, 0.93F, 1.0F}, {0.40F, 0.56F, 0.88F, 1.0F}}
+                : new float[][]{
                 {0.93F, 0.95F, 0.99F, 1.0F}, {0.95F, 0.96F, 1.0F, 1.0F}, {0.97F, 0.98F, 1.0F, 1.0F}, {0.92F, 0.96F, 1.0F, 1.0F},
                 {0.80F, 0.89F, 0.99F, 1.0F}, {0.62F, 0.78F, 0.97F, 1.0F}, {0.47F, 0.67F, 0.94F, 1.0F}, {0.38F, 0.58F, 0.90F, 1.0F}};
         for (int ring = 0; ring < rings.length - 1; ring++) {
@@ -120,6 +132,14 @@ public final class HeavenSky {
         }
         tesselator.end();
         RenderSystem.defaultBlendFunc();
+        if (garden()) {
+            // 17階の空には、世界の縁の壁はない（16階だけ。Phase 0-A 9章の16階・伏線4）
+            RenderSystem.enableCull();
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthMask(true);
+            RenderSystem.disableBlend();
+            return;
+        }
         // 世界の縁：東の空の、古代文字の壁（白い空の中では、白さに溶けて見えにくい）
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, EDGE);
@@ -172,7 +192,7 @@ public final class HeavenSky {
     // ---------------------------------------------------------------- 雲海
 
     private static void renderClouds(RenderLevelStageEvent event, Minecraft minecraft) {
-        double cloudY = ClientSky.cloudWorldY();
+        double cloudY = garden() ? ClientGarden.cloudWorldY() : ClientSky.cloudWorldY();
         if (Double.isNaN(cloudY)) {
             return;
         }

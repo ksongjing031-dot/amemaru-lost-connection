@@ -1,0 +1,60 @@
+{
+  "_comment": "17日目、思い出の花壇の場面を見たあとのノア（story/garden_flowerbed_seen）。自分の花がないことを、静かに受けとめる。なぜないのかは、ノアにも分からない（正体には触れない ✕）。台詞は【補完】",
+  "npc": "amemaru:noa",
+  "priority": 40,
+  "conditions": {
+    "day_min": 17,
+    "flags_all": [
+      "amemaru:story/garden_flowerbed_seen"
+    ],
+    "flags_none": [
+      "amemaru:story/noa_garden_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "{player}。……庭の花壇のこと、気にしてくれてるの？",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "わたしの花がなかったのは、どうしてかな。わたしにも、わからない",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "でもね、みんなの花は、ちゃんと咲いてた。それが、うれしかったの",
+      "choices": [
+        {
+          "text": "ノアの花も、いつか咲く",
+          "actions": [
+            {
+              "type": "amemaru:set_flags",
+              "add": [
+                "amemaru:story/noa_garden_seen"
+              ]
+            }
+          ],
+          "next": "s4"
+        },
+        {
+          "text": "ノアは、ここにいる",
+          "actions": [
+            {
+              "type": "amemaru:set_flags",
+              "add": [
+                "amemaru:story/noa_garden_seen"
+              ]
+            }
+          ],
+          "next": "s5"
+        }
+      ]
+    },
+    "s4": {
+      "text": "……うん。じゃあ、そのときは、いっしょに見てね"
+    },
+    "s5": {
+      "text": "……うん。{player}が覚えていてくれるなら、それでいいの"
+    }
+  }
+}

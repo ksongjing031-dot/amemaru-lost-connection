@@ -181,6 +181,12 @@ public final class FloorRealPlayGameTests {
         run(helper, 16);
     }
 
+    // 12月6日：17階「記憶の庭園」（記憶の花：助け合いで花が咲き、そばの花の数でつぼみの門が開く。階じゅうの花で大つぼみの門）
+    @GameTest(template = EMPTY, batch = "floor_real_17", timeoutTicks = REAL_TICKS_LARGE)
+    public static void floor17RealPlay(GameTestHelper helper) {
+        run(helper, 17);
+    }
+
     /**
      * 11階から先の広い階を通しで遊ぶテストの時間（tick）。12月1日：14階が 6000 tick で時間切れ（防衛のできごとを始めたところで
      * 「Waiting」）になったので、11階から先は倍にした（時間内に終われば、長くはかからない）。
@@ -256,6 +262,8 @@ public final class FloorRealPlayGameTests {
                         jp.amemaru.lostconnection.tower.nexus.NexusService.reconcile(tower, def);
                     } else if (floor == 16) {
                         jp.amemaru.lostconnection.tower.sky.SkyService.reconcile(tower, def);
+                    } else if (floor == 17) {
+                        jp.amemaru.lostconnection.tower.garden.GardenService.reconcile(tower, def);
                     }
                     List<String> problems = structure(tower, def);
                     check(helper, problems.isEmpty(), floor + "階の仕掛けのブロックがおかしい（" + problems.size() + "）："
@@ -302,6 +310,7 @@ public final class FloorRealPlayGameTests {
             case 14 -> lab(helper, seq, tower, def, player);
             case 15 -> nexus(helper, seq, tower, def, player);
             case 16 -> sky(helper, seq, tower, def, player);
+            case 17 -> garden(helper, seq, tower, def, player);
             default -> {
             }
         }
@@ -382,7 +391,9 @@ public final class FloorRealPlayGameTests {
                     : relicBlock instanceof jp.amemaru.lostconnection.tower.nexus.NexusBlocks.SummonPedestal
                     ? jp.amemaru.lostconnection.tower.nexus.NexusBlocks.SummonPedestal.class
                     : relicBlock instanceof jp.amemaru.lostconnection.tower.nexus.NexusBlocks.ObservationPlate
-                    ? jp.amemaru.lostconnection.tower.nexus.NexusBlocks.ObservationPlate.class : TempleBlocks.KnightRelic.class;
+                    ? jp.amemaru.lostconnection.tower.nexus.NexusBlocks.ObservationPlate.class
+                    : relicBlock instanceof jp.amemaru.lostconnection.tower.garden.GardenBlocks.RecordStand
+                    ? jp.amemaru.lostconnection.tower.garden.GardenBlocks.RecordStand.class : TempleBlocks.KnightRelic.class;
             thing(out, tower, def, relic.pos(), type, -1, relic.id(), "遺品 " + relic.id());
         }
         // 6階：熱の炉（右クリックで結晶をもらう）・記憶の氷像（どの記憶か）・オルドの結晶の台（乗れる）
@@ -661,6 +672,37 @@ public final class FloorRealPlayGameTests {
                 if (keyhole.hasProperty(jp.amemaru.lostconnection.tower.sky.SkyBlocks.MODE)
                         && keyhole.getValue(jp.amemaru.lostconnection.tower.sky.SkyBlocks.MODE) != jp.amemaru.lostconnection.tower.sky.SkyBlocks.DARK) {
                     out.add("天門の鍵穴が、はじめから光っている " + local(gate.keyhole()));
+                }
+            }
+        }
+        // 17階：つぼみの門の水盤（組は門のID・番号0）は開いていない。門の扉は閉じている。記憶の花（番号は花の順・組は種類）。
+        // ボスの円庭の守りの花は、刈られていない
+        if (fx.garden() != null) {
+            for (FloorFeatures.BudGate gate : fx.garden().gates()) {
+                if (gate.basin() != null) {
+                    thing(out, tower, def, gate.basin(), jp.amemaru.lostconnection.tower.garden.GardenBlocks.Basin.class, 0, gate.id(),
+                            gate.name() + "の水盤");
+                    BlockState basin = tower.getBlockState(def.world(gate.basin()));
+                    if (basin.hasProperty(jp.amemaru.lostconnection.tower.garden.GardenBlocks.OPEN)
+                            && basin.getValue(jp.amemaru.lostconnection.tower.garden.GardenBlocks.OPEN)) {
+                        out.add(gate.name() + "の水盤が、はじめから光っている " + local(gate.basin()));
+                    }
+                }
+                if (tower.getBlockState(def.world(gate.door().min())).isAir()) {
+                    out.add(gate.name() + "が、はじめから開いている " + local(gate.door().min()));
+                }
+            }
+            List<FloorFeatures.MemoryFlower> memories = fx.garden().flowers();
+            for (int i = 0; i < memories.size(); i++) {
+                thing(out, tower, def, memories.get(i).pos(), jp.amemaru.lostconnection.tower.garden.GardenBlocks.MemoryFlower.class, i,
+                        memories.get(i).kind(), "記憶の花#" + i);
+            }
+            for (BlockPos guard : fx.bossMarks(jp.amemaru.lostconnection.enemy.boss.Hanamori.FLOWERS)) {
+                BlockState state = tower.getBlockState(def.world(guard));
+                if (!(state.getBlock() instanceof jp.amemaru.lostconnection.tower.garden.GardenBlocks.GuardFlower)) {
+                    out.add("守りの花が " + name(state) + " " + local(guard));
+                } else if (state.getValue(jp.amemaru.lostconnection.tower.garden.GardenBlocks.CUT)) {
+                    out.add("守りの花が、はじめから刈られている " + local(guard));
                 }
             }
         }
@@ -1714,6 +1756,72 @@ public final class FloorRealPlayGameTests {
         });
     }
 
+    /**
+     * 17階：記憶の花。仮の人はひとりなので、つぼみの門の水盤のそばでしゃがみ続けて、花を咲かせる（仮の人は階の人の一覧にいないので、
+     * 水盤の処理を人を渡して呼ぶ）。はじめ・西・東・北の門を開けても、大つぼみの門はまだ閉じている（階じゅうの花が足りない）。
+     * 大つぼみの門の水盤で咲かせて、階じゅうの花がそろうと開く。開いた門の扉は空き、水盤は光り、咲いた花が並ぶ。記憶の花に触れると、
+     * その記憶が流れる（ブロックは変わらない）。庭師の道具小屋と管理者の東屋の古い記録を受け取れる。
+     */
+    private static void garden(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def, FakePlayer player) {
+        int n = def.number();
+        MinecraftServer server = tower.getServer();
+        FloorFeatures.Garden garden = def.features().garden();
+        PlayerData data = PlayerDataCapability.get(player).orElseThrow(() -> new GameTestAssertException("プレイヤーデータが付いていません"));
+        seq.thenExecute(() -> {
+            check(helper, garden != null && garden.great() != null && garden.gates().size() == 5, n + "階のつぼみの門がありません");
+            check(helper, !jp.amemaru.lostconnection.tower.garden.GardenService.greatOpen(server, def),
+                    n + "階：何もしていないのに、大つぼみの門が開いています");
+            long now = tower.getGameTime() + 1;
+            player.setShiftKeyDown(true);
+            for (FloorFeatures.BudGate gate : garden.gates()) {
+                BlockPos basin = def.world(gate.basin());
+                BlockPos door = def.world(gate.door().min());
+                tower.getChunk(basin.getX() >> 4, basin.getZ() >> 4);
+                tower.getChunk(door.getX() >> 4, door.getZ() >> 4);
+                for (BlockPos spot : gate.blooms()) {
+                    BlockPos at = def.world(spot);
+                    tower.getChunk(at.getX() >> 4, at.getZ() >> 4);
+                }
+                if (gate.total()) {
+                    check(helper, !jp.amemaru.lostconnection.tower.garden.GardenService.greatOpen(server, def),
+                            n + "階：まわりの4つの門を開けただけで、大つぼみの門が開きました");
+                }
+                player.setPos(basin.getX() + 1.5, basin.getY(), basin.getZ() + 0.5);
+                int calls = 0;
+                while (!jp.amemaru.lostconnection.tower.garden.GardenService.openToday(server, def, gate.id()) && calls < 3000) {
+                    jp.amemaru.lostconnection.tower.garden.GardenService.testTickBasins(server, def, List.of(player), now);
+                    now += 2;
+                    calls++;
+                }
+                check(helper, jp.amemaru.lostconnection.tower.garden.GardenService.openToday(server, def, gate.id()),
+                        gate.name() + "：水盤のそばでしゃがみ続けても、門が開きません");
+                jp.amemaru.lostconnection.tower.garden.GardenService.reconcile(tower, def);
+                check(helper, tower.getBlockState(door).isAir(), gate.name() + "：門が開いたのに、扉が消えません " + local(gate.door().min()));
+                check(helper, tower.getBlockState(basin).getValue(jp.amemaru.lostconnection.tower.garden.GardenBlocks.OPEN),
+                        gate.name() + "：門が開いたのに、水盤が光りません");
+                check(helper, tower.getBlockState(def.world(gate.blooms().get(0))).is(jp.amemaru.lostconnection.core.registry.ModBlocks.BLOOM_FLOWER.get()),
+                        gate.name() + "：花が咲いたのに、門のそばに咲いた花が並びません " + local(gate.blooms().get(0)));
+            }
+            player.setShiftKeyDown(false);
+            check(helper, jp.amemaru.lostconnection.tower.garden.GardenService.greatOpen(server, def),
+                    n + "階：すべてのつぼみの門を開けても、大つぼみの門が開きません");
+            // 記憶の花に触れる：記憶が流れる（ブロックは変わらない）
+            FloorFeatures.MemoryFlower ancient = garden.flowers().stream()
+                    .filter(f -> FloorFeatures.MemoryFlower.ANCIENT.equals(f.kind())).findFirst().orElse(null);
+            check(helper, ancient != null, n + "階：古代の人々の記憶の花がありません");
+            BlockPos flower = def.world(ancient.pos());
+            BlockState before = tower.getBlockState(flower);
+            use(helper, tower, player, flower, "記憶の花");
+            check(helper, tower.getBlockState(flower) == before, "記憶の花に触れると、ブロックが変わりました");
+            // 古い記録（庭師のメモ・NULLの観察記録）
+            for (FloorFeatures.Relic relic : def.features().relics()) {
+                use(helper, tower, player, def.world(relic.pos()), "古い記録の台 " + relic.id());
+                check(helper, data.getStory().has(relic.flag()), "古い記録の台 " + relic.id() + "：記録を受け取れません");
+            }
+            player.getInventory().clearContent();
+        });
+    }
+
     private static void throne(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def, FakePlayer player,
                                PlayerData data) {
         int n = def.number();
@@ -2476,6 +2584,19 @@ public final class FloorRealPlayGameTests {
                 ServerLevel tower = FloorDefs.towerLevel(server);
                 if (tower != null) {
                     jp.amemaru.lostconnection.tower.sky.SkyService.reconcile(tower, def);
+                }
+            }
+            case 17 -> {
+                jp.amemaru.lostconnection.tower.garden.GardenService.onDayChanged(server);
+                jp.amemaru.lostconnection.tower.garden.GardenService.clearLive();
+                jp.amemaru.lostconnection.tower.garden.GardenService.setNullPast(server, false);
+                data.getStory().remove(jp.amemaru.lostconnection.tower.garden.GardenService.WHITE_TOUCHED);
+                for (FloorFeatures.Relic relic : def.features().relics()) {
+                    data.getStory().remove(relic.flag());
+                }
+                ServerLevel tower = FloorDefs.towerLevel(server);
+                if (tower != null) {
+                    jp.amemaru.lostconnection.tower.garden.GardenService.reconcile(tower, def);
                 }
             }
             default -> {

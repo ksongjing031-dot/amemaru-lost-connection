@@ -1,0 +1,65 @@
+{
+  "_comment": "大翅の記憶喰い（17階の名のある魔物。温室の奥。温室のつぼみの門の先。記憶喰いの蝶の体を借りる 2.6倍）。記憶喰いをふたりへ同時に。鱗粉の嵐（storm：みなの足もとに円の印。radius）。数値は【補完】",
+  "name": "大翅の記憶喰い",
+  "model": "amemaru:memory_moth",
+  "floor": 17,
+  "level": 72,
+  "description": "温室の奥に棲む、両の翅を広げると人の背丈ほどもある蝶。翅に浮かぶ顔は、ひとつではない。",
+  "stats": {
+    "hp": 40000,
+    "attack": 440,
+    "defense": 36,
+    "move_speed": 0.3,
+    "follow_range": 30,
+    "aggro_range": 18
+  },
+  "exp": 950,
+  "skills": {
+    "needle": {
+      "power": 1.2,
+      "windup": 0.8,
+      "cooldown": 2.4,
+      "range": 15.0,
+      "speed": 1.0
+    },
+    "devour": {
+      "power": 0.8,
+      "windup": 2.2,
+      "cooldown": 14.0,
+      "range": 12.0,
+      "break": 0.08
+    },
+    "storm": {
+      "power": 1.2,
+      "windup": 1.4,
+      "cooldown": 13.0,
+      "range": 20.0,
+      "radius": 2.6
+    }
+  },
+  "behavior": {
+    "great": 1.0,
+    "scale": 2.6,
+    "keep_distance": 7,
+    "hover_height": 3.0,
+    "oblivion_seconds": 8.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/memory_moth",
+    "rare": [
+      {
+        "item": "amemaru:keeper_blossom",
+        "chance": 35.0
+      },
+      {
+        "item": "amemaru:moth_scale",
+        "chance": 60.0
+      },
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 12.0
+      }
+    ]
+  },
+  "lost": true
+}

@@ -576,6 +576,11 @@ public final class SkillExecutor {
                     for (LivingEntity ally : SkillTargeting.around(caster, area, jp.amemaru.lostconnection.job.def.Affects.ALLIES, true)) {
                         if (ally instanceof ServerPlayer player) {
                             applyBuff(player, effect.buff(), ticks, Math.min(95.0, effect.value("value", rank) * ctx.multiplier), now, caster);
+                            if (player != caster) {
+                                // 12月6日（17階）：記憶の庭園では、仲間を強める・守ると記憶の花が咲く
+                                jp.amemaru.lostconnection.tower.garden.GardenService.onHelp(caster, player,
+                                        jp.amemaru.lostconnection.tower.garden.GardenService.SUPPORT);
+                            }
                         }
                     }
                 }
@@ -589,6 +594,10 @@ public final class SkillExecutor {
     private static final java.util.EnumSet<EffectDef.Type> SUPPORT = java.util.EnumSet.of(EffectDef.Type.BUFF, EffectDef.Type.BARRIER,
             EffectDef.Type.SHIELD_BOND, EffectDef.Type.HEAL, EffectDef.Type.HEAL_PERCENT, EffectDef.Type.REGEN, EffectDef.Type.MP_TRANSFER);
 
+    /** 12月6日（17階）：記憶の花が咲く、ほかの人への支え（回復は HealService が、回復した量があるときだけ数える）。 */
+    private static final java.util.EnumSet<EffectDef.Type> GARDEN_SUPPORT = java.util.EnumSet.of(EffectDef.Type.BUFF, EffectDef.Type.BARRIER,
+            EffectDef.Type.SHIELD_BOND, EffectDef.Type.MP_TRANSFER, EffectDef.Type.CLEANSE);
+
     /** ほかの人からの支え（回復・強化）が、その人に届かないか（断ち切り・孤立。Phase 0-A 10章・13章）。 */
     private static boolean supportBlocked(EffectDef effect, LivingEntity target, @Nullable ServerPlayer caster) {
         return caster != null && target != caster && target instanceof ServerPlayer ally && SUPPORT.contains(effect.type())
@@ -601,6 +610,11 @@ public final class SkillExecutor {
         boolean enemy = CombatTargets.isEnemyOf(caster, target);
         if (!enemy && supportBlocked(effect, target, caster)) {
             return;
+        }
+        if (!enemy && caster != null && target != caster && target instanceof ServerPlayer ally && GARDEN_SUPPORT.contains(effect.type())
+                && !(effect.type() == EffectDef.Type.BUFF && effect.value("area", rank) > 0)) {
+            // 12月6日（17階）：記憶の庭園では、仲間を強める・守る・清める・魔力を分けると記憶の花が咲く（回復は HealService が数える）
+            jp.amemaru.lostconnection.tower.garden.GardenService.onHelp(caster, ally, jp.amemaru.lostconnection.tower.garden.GardenService.SUPPORT);
         }
         switch (effect.type()) {
             case DAMAGE -> {

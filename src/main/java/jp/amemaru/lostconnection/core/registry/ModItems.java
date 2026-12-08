@@ -288,6 +288,17 @@ public final class ModItems {
             new ForgeSpawnEggItem(ModEntities.WHITE_HERALD, 0xFFFFFF, 0xC8D0DC, new Item.Properties()));
     public static final RegistryObject<Item> HEAVEN_WING_SPAWN_EGG = ITEMS.register("heaven_wing_spawn_egg", () ->
             new ForgeSpawnEggItem(ModEntities.HEAVEN_WING, 0xFFF4DC, 0xB8C2D2, new Item.Properties()));
+    // 12月6日：17階「記憶の庭園」
+    public static final RegistryObject<Item> GARDEN_DOLL_SPAWN_EGG = ITEMS.register("garden_doll_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.GARDEN_DOLL, 0xF2E6D8, 0x6E8C5A, new Item.Properties()));
+    public static final RegistryObject<Item> MEMORY_MOTH_SPAWN_EGG = ITEMS.register("memory_moth_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.MEMORY_MOTH, 0xE8C8F0, 0x7A5C9C, new Item.Properties()));
+    public static final RegistryObject<Item> THORN_ECHO_SPAWN_EGG = ITEMS.register("thorn_echo_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.THORN_ECHO, 0x4A3A44, 0xC86A8C, new Item.Properties()));
+    public static final RegistryObject<Item> WHITE_BLOOM_SPAWN_EGG = ITEMS.register("white_bloom_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.WHITE_BLOOM, 0xFFFFFF, 0xD8DCE4, new Item.Properties()));
+    public static final RegistryObject<Item> HANAMORI_SPAWN_EGG = ITEMS.register("hanamori_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.HANAMORI, 0xF6EEE4, 0xD88AA8, new Item.Properties()));
     /** 冷却材の瓶（12階の冷却材のタンクで汲む。投げると割れて、まわりを冷やす）。 */
     public static final RegistryObject<Item> COOLANT_FLASK = ITEMS.register("coolant_flask", () ->
             new jp.amemaru.lostconnection.tower.forge.CoolantFlaskItem(new Item.Properties().stacksTo(4)));
@@ -389,6 +400,19 @@ public final class ModItems {
             new BlockItem(ModBlocks.LIGHT_BRIDGE.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> HEAVEN_GATE_PANEL = ITEMS.register("heaven_gate_panel", () ->
             new BlockItem(ModBlocks.HEAVEN_GATE_PANEL.get(), new Item.Properties().rarity(Rarity.RARE)));
+    // 12月6日：17階「記憶の庭園」
+    public static final RegistryObject<Item> MEMORY_FLOWER = ITEMS.register("memory_flower", () ->
+            new BlockItem(ModBlocks.MEMORY_FLOWER.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> BUD_DOOR = ITEMS.register("bud_door", () ->
+            new BlockItem(ModBlocks.BUD_DOOR.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> GARDEN_BASIN = ITEMS.register("garden_basin", () ->
+            new BlockItem(ModBlocks.GARDEN_BASIN.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> BLOOM_FLOWER = ITEMS.register("bloom_flower", () ->
+            new BlockItem(ModBlocks.BLOOM_FLOWER.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> GARDEN_RECORD = ITEMS.register("garden_record", () ->
+            new BlockItem(ModBlocks.GARDEN_RECORD.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> GUARD_FLOWER = ITEMS.register("guard_flower", () ->
+            new BlockItem(ModBlocks.GUARD_FLOWER.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> MURAL_PANEL = ITEMS.register("mural_panel", () ->
             new BlockItem(ModBlocks.MURAL_PANEL.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> SOUND_PLATE = ITEMS.register("sound_plate", () ->

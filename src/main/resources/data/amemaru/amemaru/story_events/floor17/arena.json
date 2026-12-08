@@ -1,0 +1,43 @@
+{
+  "_comment": "庭守りの円庭（本人だけ。一人一度）。ボスの前の物語。台詞は【補完】",
+  "title": "庭守りの円庭",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 17,
+    "zone": "arena"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/garden_arena_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "円い庭のまわりに、金色の花が6本。まん中に、背の高い人形が立っている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "人形は、大きな鋏を鳴らした。「……咲きすぎた記憶は、庭を荒らします」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「切りそろえましょう。ひとつずつ」",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/garden_arena_seen"
+      ]
+    }
+  ]
+}

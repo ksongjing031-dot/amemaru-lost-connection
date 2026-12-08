@@ -81,7 +81,8 @@ public final class GuildGameTests {
         // 12月1日（14階）：「最終日の記録」（エルネスト）で38
         // 12月1日（15階）：「召喚記録」（エルネスト）で39
         // 12月6日（16階）：「天門」（ガルド）と「NULLの起動記録」（エルネスト）で41
-        check(helper, QuestDefs.loader().errors().isEmpty() && QuestDefs.all().size() == 41,
+        // 12月6日（17階）：「NULLの観察記録」（エルネスト）で42
+        check(helper, QuestDefs.loader().errors().isEmpty() && QuestDefs.all().size() == 42,
                 "クエストの定義が読めません（" + QuestDefs.all().size() + "）：" + QuestDefs.loader().errors());
         check(helper, DialogueDefs.loader().errors().isEmpty(), "会話の定義に問題があります：" + DialogueDefs.loader().errors());
         for (String name : new String[]{"lilia", "gard", "doran", "serena", "ernesto", "noa"}) {

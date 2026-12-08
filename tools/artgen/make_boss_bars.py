@@ -520,6 +520,53 @@ def heaven_wing():
     return img
 
 
+def hanamori():
+    """17階：生成りの板（庭師の服の色）。下の縁に、緑の蔓が這い、ところどころ桃色の小さな花が咲く。上の縁に、散った花びら（桃と白）。
+    両はしは五弁の花：左は桃色の花に金の芯（咲いている記憶）、右は白い花に灰の芯（白い花＝記憶が消えていく）"""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    plate(img, hexc("EEE7D6"), hexc("9A9078"), hexc("FBF8EE"), hexc("4A4234"))
+    d = ImageDraw.Draw(img)
+    speckle(img, hexc("D8CFBA"), 60, 37)
+    # 上の縁：散った花びら（桃と白が交互。2ピクセルの小さな粒）
+    for k, x in enumerate(range(20, 236, 7)):
+        y = 4 + (k * 3) % 2
+        col = hexc("F0AEC4") if k % 2 == 0 else hexc("FFFFFF")
+        d.point((x, y), fill=col)
+        d.point((x + 1, y), fill=hexc("D06E8E") if k % 2 == 0 else hexc("BEC2C8"))
+    # 下の縁：波打つ緑の蔓と、葉。14ピクセルごとに桃色の花
+    for x in range(16, 240):
+        y = 17 if (x // 4) % 2 == 0 else 18
+        d.point((x, y), fill=hexc("417236"))
+        if x % 9 == 4:
+            d.point((x, y - 1), fill=hexc("6C9E5C"))
+    for x in range(24, 236, 14):
+        d.point((x, 16), fill=hexc("F0AEC4"))
+        d.point((x - 1, 17), fill=hexc("E28CA8"))
+        d.point((x + 1, 17), fill=hexc("E28CA8"))
+        d.point((x, 17), fill=hexc("F0D07C"))
+
+    def flower(c, petal, edge, core):
+        d = ImageDraw.Draw(c)
+        cx, cy = 10, 11
+        for k in range(5):
+            a = k * 2 * math.pi / 5 - math.pi / 2
+            px, py = cx + math.cos(a) * 5.0, cy + math.sin(a) * 5.0
+            d.ellipse([px - 3.2, py - 3.2, px + 3.2, py + 3.2], fill=petal, outline=OUT)
+        for k in range(5):
+            a = k * 2 * math.pi / 5 - math.pi / 2
+            d.line([(cx, cy), (cx + math.cos(a) * 4.5, cy + math.sin(a) * 4.5)], fill=edge)
+        d.ellipse([cx - 2.4, cy - 2.4, cx + 2.4, cy + 2.4], fill=core, outline=OUT)
+
+    left = Image.new("RGBA", (24, H), (0, 0, 0, 0))
+    flower(left, hexc("F0AEC4"), hexc("D06E8E"), hexc("F0D07C"))
+    right = Image.new("RGBA", (24, H), (0, 0, 0, 0))
+    flower(right, hexc("F3F5F6"), hexc("BEC2C8"), hexc("A6AAB2"))
+    img.alpha_composite(left, (0, 0))
+    img.alpha_composite(right.transpose(Image.FLIP_LEFT_RIGHT), (W - 24, 0))
+    slot(img)
+    return img
+
+
 def default():
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     plate(img, hexc("3A3D4A"), hexc("22242C"), hexc("5A5E70"), hexc("14151A"))
@@ -535,7 +582,7 @@ def default():
 BARS = {"veldhorn": veldhorn, "old_ward": old_ward, "hydram": hydram, "cantare": cantare,
         "ancient_guardian": ancient_guardian, "ordo": ordo, "reflecta": reflecta, "mune": mune, "valgrim": valgrim,
         "forgotten_queen": forgotten_queen, "grand_borer": grand_borer, "forgeheart": forgeheart, "archivist": archivist,
-        "chorus": chorus, "executor": executor, "heaven_wing": heaven_wing, "default": default}
+        "chorus": chorus, "executor": executor, "heaven_wing": heaven_wing, "hanamori": hanamori, "default": default}
 
 
 def sheet(images, out):
@@ -546,7 +593,7 @@ def sheet(images, out):
     colors = {"veldhorn": "E2B65A", "old_ward": "7ED957", "hydram": "4FB6F0", "cantare": "F2C94C", "ancient_guardian": "4FCC9E",
               "ordo": "BFEFFF", "reflecta": "C9A8FF", "mune": "A8F7FF", "valgrim": "9CC8FF", "forgotten_queen": "C6B4EA",
               "grand_borer": "FFB458", "forgeheart": "FF7A2A", "archivist": "7EC8FF", "chorus": "9AD8FF", "executor": "F4F6FA",
-              "heaven_wing": "FFE6A8", "default": "E0C89A"}
+              "heaven_wing": "FFE6A8", "hanamori": "FFB6D6", "default": "E0C89A"}
     for i, (name, img) in enumerate(images.items()):
         filled = img.copy()
         d = ImageDraw.Draw(filled)

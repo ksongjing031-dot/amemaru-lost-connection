@@ -1,0 +1,37 @@
+{
+  "_comment": "はじめの小径（本人だけ。一人一度）。はじめのつぼみの門と水盤【補完】",
+  "title": "はじめの小径",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 17,
+    "zone": "path"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/garden_path_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "小径の先に、固く閉じたつぼみの門がある。門のそばに、小さな水盤。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "仲間を助けると、足もとに花がひとつ咲いた。……門が、少しふくらんだ気がする。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/garden_path_seen"
+      ]
+    }
+  ]
+}

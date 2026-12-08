@@ -1,0 +1,37 @@
+{
+  "_comment": "藤棚の奥の東屋（本人だけ。一人一度）。生け垣の陰の細い道の先【補完】",
+  "title": "藤棚の奥の東屋",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 17,
+    "zone": "hidden"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/garden_hidden_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "生け垣の陰の細い道を抜けると、紫の花が垂れる、静かな棚に出た。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ここまで来た冒険者が、ほかにもいたらしい。……書きつけが残っている。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/garden_hidden_seen"
+      ]
+    }
+  ]
+}

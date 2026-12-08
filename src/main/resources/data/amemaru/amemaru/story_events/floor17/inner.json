@@ -1,0 +1,37 @@
+{
+  "_comment": "温室の奥（本人だけ。一人一度）。大翅の記憶喰い（名のある魔物）【補完】",
+  "title": "温室の奥",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 17,
+    "zone": "inner"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/garden_inner_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "温室の奥の離れ。大きな影が、ゆっくり翅を開いた。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "翅に浮かぶ顔が、こちらを見た気がした。……ひとつではない。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/garden_inner_seen"
+      ]
+    }
+  ]
+}

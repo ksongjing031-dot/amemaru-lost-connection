@@ -1,0 +1,61 @@
+{
+  "_comment": "庭師頭（17階の名のある魔物。庭師の道具小屋の前の庭。花畑のつぼみの門の先。庭師人形の体を借りる 1.6倍）。剪定の嵐（spin：まわりの円）。HPが半分を切ると一度だけ、庭師人形を call_count 体呼ぶ。数値は【補完】",
+  "name": "庭師頭",
+  "model": "amemaru:garden_doll",
+  "floor": 17,
+  "level": 72,
+  "description": "庭師人形を束ねる、ひときわ大きな人形。胸に、色あせた庭師の名札。鋏の刃だけが、今も新しく光っている。",
+  "stats": {
+    "hp": 46000,
+    "attack": 448,
+    "defense": 44,
+    "move_speed": 0.3,
+    "follow_range": 30,
+    "aggro_range": 18
+  },
+  "exp": 950,
+  "skills": {
+    "shears": {
+      "power": 1.35,
+      "windup": 0.85,
+      "cooldown": 2.4,
+      "range": 4.0,
+      "angle": 120
+    },
+    "lunge": {
+      "power": 1.5,
+      "windup": 1.0,
+      "cooldown": 7.0,
+      "range": 11.0,
+      "width": 2.0
+    },
+    "spin": {
+      "power": 1.5,
+      "windup": 1.4,
+      "cooldown": 11.0,
+      "range": 4.5
+    }
+  },
+  "behavior": {
+    "head": 1.0,
+    "scale": 1.6,
+    "call_count": 2
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/garden_doll",
+    "rare": [
+      {
+        "item": "amemaru:keeper_blossom",
+        "chance": 35.0
+      },
+      {
+        "item": "amemaru:shear_shard",
+        "chance": 60.0
+      },
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 12.0
+      }
+    ]
+  }
+}

@@ -1,0 +1,2233 @@
+{
+  "_comment": "塔の17階「記憶の庭園」（tools/mapgen/build_floor17.py が書き出す。手で直すときは、スクリプトを直して作り直す）",
+  "floor": 17,
+  "chapter": 4,
+  "name": "記憶の庭園",
+  "chapter_title": "第4章　忘却された神域",
+  "recommended_level": [
+    68,
+    75
+  ],
+  "origin": [
+    69200,
+    60,
+    -432
+  ],
+  "size": [
+    864,
+    128,
+    864
+  ],
+  "structure": "amemaru:map/floor17/",
+  "piece_size": 48,
+  "entrance": {
+    "pos": [
+      432.5,
+      41,
+      818.5
+    ],
+    "yaw": 180
+  },
+  "return_circle": {
+    "center": [
+      432.5,
+      41,
+      826.5
+    ],
+    "radius": 2.6
+  },
+  "boss_room": {
+    "boss": "amemaru:hanamori",
+    "name": "庭守りの円庭",
+    "spawn": {
+      "pos": [
+        432.5,
+        41,
+        97.5
+      ],
+      "yaw": 0
+    },
+    "arena": {
+      "center": [
+        432.5,
+        41,
+        110.5
+      ],
+      "radius": 53.0,
+      "y_min": 38,
+      "y_max": 80
+    },
+    "seal": [
+      [
+        427,
+        41,
+        178
+      ],
+      [
+        437,
+        49,
+        178
+      ]
+    ],
+    "start_radius": 44,
+    "respawn_seconds": 180,
+    "max_players": 6,
+    "hp_min_players": 2,
+    "hp_per_extra_player": 0.45,
+    "attack_per_extra_player": 0.05,
+    "pace_per_extra_player": 0.03,
+    "enrage_seconds": 1080,
+    "exit": {
+      "center": [
+        402.5,
+        41,
+        76.5
+      ],
+      "radius": 2.6
+    },
+    "next": {
+      "center": [
+        409.5,
+        41,
+        76.5
+      ],
+      "radius": 2.6
+    }
+  },
+  "pillars": [],
+  "pillars_done": "大つぼみの門が開いた。円庭の封印が、ほどけていく……",
+  "spawns": [
+    {
+      "id": "landing_doll",
+      "enemy": "amemaru:garden_doll",
+      "center": [
+        432,
+        41,
+        792
+      ],
+      "radius": 4,
+      "max": 1,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 24
+    },
+    {
+      "id": "court_doll",
+      "enemy": "amemaru:garden_doll",
+      "center": [
+        432,
+        41,
+        730
+      ],
+      "radius": 8,
+      "max": 2,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28
+    },
+    {
+      "id": "court_moth",
+      "enemy": "amemaru:memory_moth",
+      "center": [
+        424,
+        44,
+        726
+      ],
+      "radius": 6,
+      "max": 1,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 26
+    },
+    {
+      "id": "hub_doll",
+      "enemy": "amemaru:garden_doll",
+      "center": [
+        432,
+        41,
+        608
+      ],
+      "radius": 12,
+      "max": 3,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30,
+      "daily": [
+        {},
+        {
+          "center": [
+            416,
+            41,
+            614
+          ]
+        },
+        {
+          "center": [
+            450,
+            41,
+            612
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hub_moth",
+      "enemy": "amemaru:memory_moth",
+      "center": [
+        452,
+        44,
+        648
+      ],
+      "radius": 8,
+      "max": 2,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 28
+    },
+    {
+      "id": "fields_doll_e",
+      "enemy": "amemaru:garden_doll",
+      "center": [
+        300,
+        41,
+        660
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32,
+      "daily": [
+        {},
+        {
+          "center": [
+            280,
+            41,
+            600
+          ]
+        },
+        {
+          "center": [
+            310,
+            41,
+            680
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fields_doll_w",
+      "enemy": "amemaru:garden_doll",
+      "center": [
+        196,
+        41,
+        640
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32
+    },
+    {
+      "id": "fields_moth",
+      "enemy": "amemaru:memory_moth",
+      "center": [
+        246,
+        44,
+        610
+      ],
+      "radius": 12,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "west_gate_thorn",
+      "enemy": "amemaru:thorn_echo",
+      "center": [
+        220,
+        41,
+        586
+      ],
+      "radius": 8,
+      "max": 2,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 28
+    },
+    {
+      "id": "shed_doll",
+      "enemy": "amemaru:garden_doll",
+      "center": [
+        260,
+        41,
+        504
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28
+    },
+    {
+      "id": "green_moth_w",
+      "enemy": "amemaru:memory_moth",
+      "center": [
+        620,
+        44,
+        640
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32,
+      "daily": [
+        {},
+        {
+          "center": [
+            640,
+            44,
+            600
+          ]
+        },
+        {
+          "center": [
+            600,
+            44,
+            670
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "green_moth_e",
+      "enemy": "amemaru:memory_moth",
+      "center": [
+        720,
+        44,
+        660
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32
+    },
+    {
+      "id": "green_doll",
+      "enemy": "amemaru:garden_doll",
+      "center": [
+        660,
+        41,
+        600
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28
+    },
+    {
+      "id": "east_gate_thorn",
+      "enemy": "amemaru:thorn_echo",
+      "center": [
+        712,
+        41,
+        586
+      ],
+      "radius": 8,
+      "max": 2,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 28
+    },
+    {
+      "id": "inner_moth",
+      "enemy": "amemaru:memory_moth",
+      "center": [
+        680,
+        44,
+        500
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28
+    },
+    {
+      "id": "north_gate_doll",
+      "enemy": "amemaru:garden_doll",
+      "center": [
+        432,
+        41,
+        584
+      ],
+      "radius": 6,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 26
+    },
+    {
+      "id": "bed_moth",
+      "enemy": "amemaru:memory_moth",
+      "center": [
+        460,
+        44,
+        470
+      ],
+      "radius": 12,
+      "max": 2,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 28
+    },
+    {
+      "id": "bed_doll",
+      "enemy": "amemaru:garden_doll",
+      "center": [
+        404,
+        41,
+        486
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 28
+    },
+    {
+      "id": "gazebo_thorn",
+      "enemy": "amemaru:thorn_echo",
+      "center": [
+        300,
+        41,
+        410
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28
+    },
+    {
+      "id": "white_bloom_n",
+      "enemy": "amemaru:white_bloom",
+      "center": [
+        650,
+        41,
+        340
+      ],
+      "radius": 18,
+      "max": 5,
+      "respawn_seconds": 70,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 36,
+      "daily": [
+        {},
+        {
+          "center": [
+            630,
+            41,
+            360
+          ]
+        },
+        {
+          "center": [
+            700,
+            41,
+            330
+          ],
+          "group": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "white_bloom_s",
+      "enemy": "amemaru:white_bloom",
+      "center": [
+        690,
+        41,
+        404
+      ],
+      "radius": 16,
+      "max": 4,
+      "respawn_seconds": 70,
+      "group": [
+        2,
+        2
+      ],
+      "activation": 34
+    },
+    {
+      "id": "white_moth",
+      "enemy": "amemaru:memory_moth",
+      "center": [
+        620,
+        44,
+        370
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 80,
+      "group": [
+        2,
+        2
+      ],
+      "activation": 34
+    },
+    {
+      "id": "white_thorn",
+      "enemy": "amemaru:thorn_echo",
+      "center": [
+        720,
+        41,
+        330
+      ],
+      "radius": 12,
+      "max": 2,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "fields_white",
+      "enemy": "amemaru:white_bloom",
+      "center": [
+        210,
+        41,
+        676
+      ],
+      "radius": 8,
+      "max": 2,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 26
+    },
+    {
+      "id": "thorn_s",
+      "enemy": "amemaru:thorn_echo",
+      "center": [
+        432,
+        41,
+        404
+      ],
+      "radius": 6,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28,
+      "daily": [
+        {},
+        {
+          "center": [
+            426,
+            41,
+            390
+          ]
+        },
+        {
+          "center": [
+            432,
+            41,
+            418
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thorn_n",
+      "enemy": "amemaru:thorn_echo",
+      "center": [
+        440,
+        41,
+        356
+      ],
+      "radius": 6,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28
+    },
+    {
+      "id": "plaza_doll",
+      "enemy": "amemaru:garden_doll",
+      "center": [
+        432,
+        41,
+        222
+      ],
+      "radius": 6,
+      "max": 2,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 26
+    }
+  ],
+  "guardians": [
+    {
+      "id": "great_moth",
+      "enemy": "amemaru:memory_moth",
+      "variant": "amemaru:great_moth",
+      "pos": [
+        700.5,
+        44,
+        486.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 32,
+      "pillar": -1
+    },
+    {
+      "id": "head",
+      "enemy": "amemaru:garden_doll",
+      "variant": "amemaru:head_gardener",
+      "pos": [
+        232.5,
+        41,
+        506.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 30,
+      "pillar": -1
+    },
+    {
+      "id": "old_thorn",
+      "enemy": "amemaru:thorn_echo",
+      "variant": "amemaru:old_thorn",
+      "pos": [
+        432.5,
+        41,
+        304.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 28,
+      "pillar": -1
+    }
+  ],
+  "chests": [
+    {
+      "pos": [
+        400,
+        41,
+        812
+      ],
+      "loot": "amemaru:chests/floor17_garden"
+    },
+    {
+      "pos": [
+        426,
+        41,
+        724
+      ],
+      "loot": "amemaru:chests/floor17_garden"
+    },
+    {
+      "pos": [
+        410,
+        41,
+        616
+      ],
+      "loot": "amemaru:chests/floor17_garden"
+    },
+    {
+      "pos": [
+        328,
+        41,
+        692
+      ],
+      "loot": "amemaru:chests/floor17_garden"
+    },
+    {
+      "pos": [
+        102,
+        41,
+        606
+      ],
+      "loot": "amemaru:chests/floor17_deep"
+    },
+    {
+      "pos": [
+        180,
+        41,
+        460
+      ],
+      "loot": "amemaru:chests/floor17_garden",
+      "guardian": "head"
+    },
+    {
+      "pos": [
+        570,
+        41,
+        690
+      ],
+      "loot": "amemaru:chests/floor17_garden"
+    },
+    {
+      "pos": [
+        752,
+        41,
+        514
+      ],
+      "loot": "amemaru:chests/floor17_garden",
+      "guardian": "great_moth"
+    },
+    {
+      "pos": [
+        400,
+        41,
+        490
+      ],
+      "loot": "amemaru:chests/floor17_garden"
+    },
+    {
+      "pos": [
+        244,
+        41,
+        432
+      ],
+      "loot": "amemaru:chests/floor17_garden"
+    },
+    {
+      "pos": [
+        660,
+        41,
+        308
+      ],
+      "loot": "amemaru:chests/floor17_deep"
+    },
+    {
+      "pos": [
+        402,
+        41,
+        296
+      ],
+      "loot": "amemaru:chests/floor17_garden",
+      "guardian": "old_thorn"
+    },
+    {
+      "pos": [
+        454,
+        41,
+        236
+      ],
+      "loot": "amemaru:chests/floor17_choice_medicine",
+      "choice": "plaza"
+    },
+    {
+      "pos": [
+        454,
+        41,
+        232
+      ],
+      "loot": "amemaru:chests/floor17_choice_tools",
+      "choice": "plaza"
+    }
+  ],
+  "environment": {
+    "fog": [
+      64,
+      260
+    ],
+    "fog_color": "#F3E8EE",
+    "sky": "garden",
+    "weather": "petals"
+  },
+  "abyss_y": 22,
+  "waypoints": [
+    {
+      "id": "hub",
+      "name": "噴水の灯",
+      "pos": [
+        424,
+        41,
+        652
+      ],
+      "arrive": {
+        "pos": [
+          424.5,
+          41,
+          654.5
+        ],
+        "yaw": 0
+      }
+    },
+    {
+      "id": "bed",
+      "name": "花壇の灯",
+      "pos": [
+        424,
+        41,
+        512
+      ],
+      "arrive": {
+        "pos": [
+          424.5,
+          41,
+          514.5
+        ],
+        "yaw": 0
+      }
+    },
+    {
+      "id": "plaza",
+      "name": "大つぼみの門前の灯",
+      "pos": [
+        418,
+        41,
+        250
+      ],
+      "arrive": {
+        "pos": [
+          418.5,
+          41,
+          248.5
+        ],
+        "yaw": 180
+      }
+    }
+  ],
+  "travel_stone": [
+    424,
+    41,
+    820
+  ],
+  "seal_requires": "blooms+guardians",
+  "garden": {
+    "pair_seconds": 8,
+    "basin_seconds": 3,
+    "basin_cooldown_seconds": 6,
+    "basin_radius": 2.2,
+    "white_seconds": 8,
+    "oblivion_seconds": 6,
+    "cloud_y": 28,
+    "gates": [
+      {
+        "id": "first",
+        "name": "はじめのつぼみの門",
+        "where": "はじめの小径",
+        "door": {
+          "box": [
+            429,
+            41,
+            716,
+            435,
+            46,
+            716
+          ],
+          "block": "amemaru:bud_door"
+        },
+        "center": [
+          432,
+          41,
+          732
+        ],
+        "radius": 28,
+        "need": 3,
+        "basin": [
+          432,
+          41,
+          735
+        ],
+        "blooms": [
+          [
+            435,
+            41,
+            735
+          ],
+          [
+            434,
+            41,
+            737
+          ],
+          [
+            432,
+            41,
+            738
+          ],
+          [
+            430,
+            41,
+            737
+          ],
+          [
+            429,
+            41,
+            735
+          ],
+          [
+            430,
+            41,
+            733
+          ],
+          [
+            432,
+            41,
+            732
+          ],
+          [
+            434,
+            41,
+            733
+          ]
+        ]
+      },
+      {
+        "id": "west",
+        "name": "花畑のつぼみの門",
+        "where": "古い人々の花畑",
+        "door": {
+          "box": [
+            229,
+            41,
+            540,
+            235,
+            46,
+            540
+          ],
+          "block": "amemaru:bud_door"
+        },
+        "center": [
+          232,
+          41,
+          576
+        ],
+        "radius": 30,
+        "need": 4,
+        "basin": [
+          244,
+          41,
+          572
+        ],
+        "blooms": [
+          [
+            238,
+            41,
+            566
+          ],
+          [
+            239,
+            41,
+            566
+          ],
+          [
+            240,
+            41,
+            566
+          ],
+          [
+            241,
+            41,
+            566
+          ],
+          [
+            238,
+            41,
+            568
+          ],
+          [
+            239,
+            41,
+            568
+          ],
+          [
+            240,
+            41,
+            568
+          ],
+          [
+            241,
+            41,
+            568
+          ]
+        ]
+      },
+      {
+        "id": "east",
+        "name": "温室のつぼみの門",
+        "where": "蝶の温室",
+        "door": {
+          "box": [
+            697,
+            41,
+            540,
+            703,
+            46,
+            540
+          ],
+          "block": "amemaru:bud_door"
+        },
+        "center": [
+          700,
+          41,
+          576
+        ],
+        "radius": 30,
+        "need": 4,
+        "basin": [
+          688,
+          41,
+          572
+        ],
+        "blooms": [
+          [
+            682,
+            41,
+            566
+          ],
+          [
+            683,
+            41,
+            566
+          ],
+          [
+            684,
+            41,
+            566
+          ],
+          [
+            685,
+            41,
+            566
+          ],
+          [
+            682,
+            41,
+            568
+          ],
+          [
+            683,
+            41,
+            568
+          ],
+          [
+            684,
+            41,
+            568
+          ],
+          [
+            685,
+            41,
+            568
+          ]
+        ]
+      },
+      {
+        "id": "north",
+        "name": "花壇のつぼみの門",
+        "where": "噴水の広場の北",
+        "door": {
+          "box": [
+            429,
+            41,
+            566,
+            435,
+            46,
+            566
+          ],
+          "block": "amemaru:bud_door"
+        },
+        "center": [
+          432,
+          41,
+          596
+        ],
+        "radius": 28,
+        "need": 5,
+        "basin": [
+          444,
+          41,
+          604
+        ],
+        "blooms": [
+          [
+            437,
+            41,
+            600
+          ],
+          [
+            438,
+            41,
+            600
+          ],
+          [
+            439,
+            41,
+            600
+          ],
+          [
+            440,
+            41,
+            600
+          ],
+          [
+            437,
+            41,
+            602
+          ],
+          [
+            438,
+            41,
+            602
+          ],
+          [
+            439,
+            41,
+            602
+          ],
+          [
+            440,
+            41,
+            602
+          ]
+        ]
+      },
+      {
+        "id": "great",
+        "name": "大つぼみの門",
+        "where": "大つぼみの門前",
+        "door": {
+          "box": [
+            426,
+            41,
+            199,
+            438,
+            51,
+            199
+          ],
+          "block": "amemaru:bud_door"
+        },
+        "center": [
+          432,
+          41,
+          232
+        ],
+        "radius": 30,
+        "need": 20,
+        "basin": [
+          446,
+          41,
+          222
+        ],
+        "blooms": [
+          [
+            420,
+            41,
+            230
+          ],
+          [
+            421,
+            41,
+            225
+          ],
+          [
+            424,
+            41,
+            222
+          ],
+          [
+            427,
+            41,
+            219
+          ],
+          [
+            432,
+            41,
+            218
+          ],
+          [
+            437,
+            41,
+            219
+          ],
+          [
+            440,
+            41,
+            222
+          ],
+          [
+            443,
+            41,
+            225
+          ],
+          [
+            444,
+            41,
+            230
+          ],
+          [
+            443,
+            41,
+            235
+          ],
+          [
+            440,
+            41,
+            238
+          ],
+          [
+            437,
+            41,
+            241
+          ],
+          [
+            432,
+            41,
+            242
+          ],
+          [
+            427,
+            41,
+            241
+          ],
+          [
+            424,
+            41,
+            238
+          ],
+          [
+            421,
+            41,
+            235
+          ]
+        ],
+        "total": true
+      }
+    ],
+    "flowers": [
+      {
+        "pos": [
+          173,
+          41,
+          583
+        ],
+        "kind": "ancient",
+        "key": "a1"
+      },
+      {
+        "pos": [
+          173,
+          41,
+          611
+        ],
+        "kind": "ancient",
+        "key": "a2"
+      },
+      {
+        "pos": [
+          173,
+          41,
+          639
+        ],
+        "kind": "ancient",
+        "key": "a3"
+      },
+      {
+        "pos": [
+          173,
+          41,
+          667
+        ],
+        "kind": "ancient",
+        "key": "a4"
+      },
+      {
+        "pos": [
+          203,
+          41,
+          583
+        ],
+        "kind": "ancient",
+        "key": "a5"
+      },
+      {
+        "pos": [
+          203,
+          41,
+          611
+        ],
+        "kind": "ancient",
+        "key": "a6"
+      },
+      {
+        "pos": [
+          203,
+          41,
+          639
+        ],
+        "kind": "ancient",
+        "key": "a7"
+      },
+      {
+        "pos": [
+          203,
+          41,
+          667
+        ],
+        "kind": "ancient",
+        "key": "a8"
+      },
+      {
+        "pos": [
+          233,
+          41,
+          583
+        ],
+        "kind": "ancient",
+        "key": "a9"
+      },
+      {
+        "pos": [
+          233,
+          41,
+          611
+        ],
+        "kind": "ancient",
+        "key": "a10"
+      },
+      {
+        "pos": [
+          233,
+          41,
+          639
+        ],
+        "kind": "ancient",
+        "key": "a11"
+      },
+      {
+        "pos": [
+          233,
+          41,
+          667
+        ],
+        "kind": "ancient",
+        "key": "a12"
+      },
+      {
+        "pos": [
+          120,
+          41,
+          610
+        ],
+        "kind": "ancient",
+        "key": "a13"
+      },
+      {
+        "pos": [
+          276,
+          41,
+          511
+        ],
+        "kind": "ancient",
+        "key": "a14"
+      },
+      {
+        "pos": [
+          588,
+          41,
+          586
+        ],
+        "kind": "ancient",
+        "key": "a15"
+      },
+      {
+        "pos": [
+          661,
+          41,
+          468
+        ],
+        "kind": "ancient",
+        "key": "a16"
+      },
+      {
+        "pos": [
+          432,
+          41,
+          454
+        ],
+        "kind": "empty"
+      },
+      {
+        "pos": [
+          440,
+          41,
+          455
+        ],
+        "kind": "player",
+        "floor": 1
+      },
+      {
+        "pos": [
+          447,
+          41,
+          460
+        ],
+        "kind": "player",
+        "floor": 2
+      },
+      {
+        "pos": [
+          452,
+          41,
+          466
+        ],
+        "kind": "player",
+        "floor": 3
+      },
+      {
+        "pos": [
+          454,
+          41,
+          474
+        ],
+        "kind": "player",
+        "floor": 4
+      },
+      {
+        "pos": [
+          453,
+          41,
+          482
+        ],
+        "kind": "player",
+        "floor": 5
+      },
+      {
+        "pos": [
+          450,
+          41,
+          489
+        ],
+        "kind": "player",
+        "floor": 6
+      },
+      {
+        "pos": [
+          444,
+          41,
+          495
+        ],
+        "kind": "player",
+        "floor": 7
+      },
+      {
+        "pos": [
+          436,
+          41,
+          498
+        ],
+        "kind": "player",
+        "floor": 8
+      },
+      {
+        "pos": [
+          428,
+          41,
+          498
+        ],
+        "kind": "player",
+        "floor": 9
+      },
+      {
+        "pos": [
+          420,
+          41,
+          495
+        ],
+        "kind": "player",
+        "floor": 10
+      },
+      {
+        "pos": [
+          414,
+          41,
+          489
+        ],
+        "kind": "player",
+        "floor": 11
+      },
+      {
+        "pos": [
+          411,
+          41,
+          482
+        ],
+        "kind": "player",
+        "floor": 12
+      },
+      {
+        "pos": [
+          410,
+          41,
+          474
+        ],
+        "kind": "player",
+        "floor": 13
+      },
+      {
+        "pos": [
+          412,
+          41,
+          466
+        ],
+        "kind": "player",
+        "floor": 14
+      },
+      {
+        "pos": [
+          417,
+          41,
+          460
+        ],
+        "kind": "player",
+        "floor": 15
+      },
+      {
+        "pos": [
+          424,
+          41,
+          455
+        ],
+        "kind": "player",
+        "floor": 16
+      },
+      {
+        "pos": [
+          590,
+          41,
+          330
+        ],
+        "kind": "white"
+      },
+      {
+        "pos": [
+          612,
+          41,
+          352
+        ],
+        "kind": "white"
+      },
+      {
+        "pos": [
+          640,
+          41,
+          322
+        ],
+        "kind": "white"
+      },
+      {
+        "pos": [
+          662,
+          41,
+          368
+        ],
+        "kind": "white"
+      },
+      {
+        "pos": [
+          690,
+          41,
+          334
+        ],
+        "kind": "white"
+      },
+      {
+        "pos": [
+          716,
+          41,
+          360
+        ],
+        "kind": "white"
+      },
+      {
+        "pos": [
+          738,
+          41,
+          330
+        ],
+        "kind": "white"
+      },
+      {
+        "pos": [
+          600,
+          41,
+          396
+        ],
+        "kind": "white"
+      },
+      {
+        "pos": [
+          628,
+          41,
+          414
+        ],
+        "kind": "white"
+      },
+      {
+        "pos": [
+          656,
+          41,
+          400
+        ],
+        "kind": "white"
+      },
+      {
+        "pos": [
+          684,
+          41,
+          418
+        ],
+        "kind": "white"
+      },
+      {
+        "pos": [
+          712,
+          41,
+          400
+        ],
+        "kind": "white"
+      },
+      {
+        "pos": [
+          740,
+          41,
+          410
+        ],
+        "kind": "white"
+      },
+      {
+        "pos": [
+          674,
+          41,
+          344
+        ],
+        "kind": "white"
+      }
+    ],
+    "white_fields": [
+      [
+        554,
+        34,
+        294,
+        766,
+        80,
+        446
+      ]
+    ],
+    "noa": [
+      432.5,
+      41,
+      457.5,
+      180.0
+    ]
+  },
+  "relics": [
+    {
+      "id": "gardener",
+      "pos": [
+        232,
+        41,
+        474
+      ],
+      "items": [],
+      "flag": "amemaru:story/f17_gardener_read",
+      "event": "amemaru:floor17/gardener",
+      "record": "amemaru:f17_gardener"
+    },
+    {
+      "id": "null_watch",
+      "pos": [
+        283,
+        41,
+        410
+      ],
+      "items": [],
+      "flag": "amemaru:story/f17_null_watch_read",
+      "event": "amemaru:floor17/null_watch",
+      "record": "amemaru:f17_null_watch"
+    }
+  ],
+  "boss_marks": {
+    "center": [
+      [
+        432,
+        41,
+        110
+      ]
+    ],
+    "flowers": [
+      [
+        456,
+        41,
+        124
+      ],
+      [
+        432,
+        41,
+        138
+      ],
+      [
+        408,
+        41,
+        124
+      ],
+      [
+        408,
+        41,
+        96
+      ],
+      [
+        432,
+        41,
+        82
+      ],
+      [
+        456,
+        41,
+        96
+      ]
+    ]
+  },
+  "story_zones": [
+    {
+      "id": "enter",
+      "box": [
+        392,
+        40,
+        776,
+        472,
+        60,
+        840
+      ]
+    },
+    {
+      "id": "landing",
+      "box": [
+        392,
+        40,
+        776,
+        472,
+        60,
+        840
+      ]
+    },
+    {
+      "id": "path",
+      "box": [
+        414,
+        40,
+        718,
+        450,
+        60,
+        774
+      ]
+    },
+    {
+      "id": "hub",
+      "box": [
+        398,
+        40,
+        596,
+        466,
+        64,
+        664
+      ]
+    },
+    {
+      "id": "hidden",
+      "box": [
+        96,
+        40,
+        600,
+        128,
+        52,
+        640
+      ]
+    },
+    {
+      "id": "fields",
+      "box": [
+        150,
+        40,
+        560,
+        340,
+        64,
+        700
+      ]
+    },
+    {
+      "id": "shed",
+      "box": [
+        172,
+        40,
+        452,
+        292,
+        60,
+        522
+      ]
+    },
+    {
+      "id": "greenhouse",
+      "box": [
+        560,
+        40,
+        560,
+        760,
+        64,
+        700
+      ]
+    },
+    {
+      "id": "inner",
+      "box": [
+        640,
+        40,
+        452,
+        760,
+        64,
+        522
+      ]
+    },
+    {
+      "id": "flowerbed",
+      "box": [
+        388,
+        40,
+        432,
+        476,
+        60,
+        520
+      ]
+    },
+    {
+      "id": "gazebo",
+      "box": [
+        236,
+        40,
+        380,
+        330,
+        56,
+        440
+      ]
+    },
+    {
+      "id": "white",
+      "box": [
+        560,
+        40,
+        300,
+        760,
+        64,
+        440
+      ]
+    },
+    {
+      "id": "thorn",
+      "box": [
+        396,
+        40,
+        290,
+        468,
+        60,
+        434
+      ]
+    },
+    {
+      "id": "plaza",
+      "box": [
+        402,
+        40,
+        202,
+        462,
+        64,
+        262
+      ]
+    },
+    {
+      "id": "arena",
+      "box": [
+        380,
+        40,
+        64,
+        484,
+        70,
+        158
+      ]
+    }
+  ],
+  "route": {
+    "rest_spots": [
+      {
+        "id": "landing",
+        "name": "降り口のたき火",
+        "pos": [
+          454,
+          41,
+          806
+        ],
+        "radius": 6.0
+      },
+      {
+        "id": "hub",
+        "name": "噴水の広場のたき火",
+        "pos": [
+          442,
+          41,
+          652
+        ],
+        "radius": 6.0
+      },
+      {
+        "id": "bed",
+        "name": "花壇のたき火",
+        "pos": [
+          442,
+          41,
+          512
+        ],
+        "radius": 6.0
+      },
+      {
+        "id": "plaza",
+        "name": "大つぼみの門前のたき火",
+        "pos": [
+          448,
+          41,
+          250
+        ],
+        "radius": 6.0
+      }
+    ],
+    "tablets": [
+      {
+        "pos": [
+          412,
+          41,
+          800
+        ],
+        "title": "庭の入口の碑",
+        "text": "庭の入口の碑。「ここより先は、記憶の庭園。咲いているのは、花ではない。だれかの記憶だ」\n古い碑文の下に、新しい走り書き。「花に触れると、だれかの記憶が、ほんの少し流れてくる」\n「道は、つぼみの門でふさがれている。門は、ひとりでは開かないらしい」"
+      },
+      {
+        "pos": [
+          426,
+          41,
+          730
+        ],
+        "title": "記憶の花の手引き",
+        "text": "記憶の花の手引き。つぼみの門のそばで、仲間を助けると、記憶の花がひとつ咲く。\n癒やす・守る・強める・倒れた人を起こす・ふたりで技をつなぐ・しゃがんで結び直す・縛めをほどく。どれでもいい。\n同じふたりの助け合いは、少し間をあけないと、次の花にならない。花が門の数だけ咲けば、門が開く。\n門の水盤のそばで、ふたり並んでしゃがんでも咲く。ひとりで来たなら、水盤のそばでしゃがんで待て"
+      },
+      {
+        "pos": [
+          450,
+          41,
+          640
+        ],
+        "title": "噴水の銘",
+        "text": "噴水の銘。「この庭の門は五つ。はじめの門・花畑の門・温室の門・花壇の門、そして、大つぼみの門」。\n「大つぼみの門は、庭じゅうで咲いた花の数に応えて開く。……今日の花は、今日のうちに」"
+      },
+      {
+        "pos": [
+          300,
+          41,
+          620
+        ],
+        "title": "花畑の書きつけ",
+        "text": "花畑の書きつけ。「古い人たちの花。市場の朝も、婚礼の鐘も、裏切りも、別れも、ここに咲いている」。\n「見たくない記憶もある。それでも、刈り取ってはいけない」"
+      },
+      {
+        "pos": [
+          600,
+          41,
+          612
+        ],
+        "title": "温室の札",
+        "text": "温室の札。「記憶喰いの蝶に、ご注意を。蝶が光の糸を伸ばしたら、その蝶を叩くこと」。\n「記憶を吸われたら、仲間と並んでしゃがみ、結び直すこと。……花びらを運ぶ蝶は、北東のすみの寝床へ逃げます」"
+      },
+      {
+        "pos": [
+          462,
+          41,
+          488
+        ],
+        "title": "花壇の碑",
+        "text": "花壇の碑。「この花壇には、塔を登った人たちの記憶が咲く。主を倒した日と、倒した人の名前だけを、花は覚えている」。\n「まだ咲いていないつぼみは、だれかが、その階の主を倒す日を待っている」"
+      },
+      {
+        "pos": [
+          574,
+          41,
+          420
+        ],
+        "title": "白い花の野の注意書き",
+        "text": "白い花の野の注意書き。かすれた字で。「白い花に、触れてはならない。白い花は、記憶を吸いつくした花だ」\n「触れれば、技をひとつ忘れる。……遠くから、弓や魔法で散らせ。素手や刃で打てば、触れたことになる」"
+      },
+      {
+        "pos": [
+          442,
+          41,
+          440
+        ],
+        "title": "棘の小道の札",
+        "text": "棘の小道の札。「棘の残響が、足もとに棘の檻を作る。閉じこめられたら、仲間にそばでしゃがんでもらえ」。\n「檻をほどくのも、助け合い。……花が咲く」"
+      },
+      {
+        "pos": [
+          410,
+          41,
+          236
+        ],
+        "title": "庭守りの注意書き",
+        "text": "庭守りの注意書き。円庭に、庭守りの人形ハナモリがいる。記憶の花を、剪定して消そうとする。\nハナモリが守りの花のそばへ跳んだら、花のまわりの円に立て。円の中に人がいれば、花は守られる。分けて受ければ軽い。\nだれもいないと、花は刈られ、白い風が吹く。剪定の構えは、強く打つか、よろめかせれば止まる。\n刈られた花も、そばで助け合えば、また咲く"
+      },
+      {
+        "pos": [
+          301,
+          41,
+          422
+        ],
+        "title": "東屋の銘",
+        "text": "東屋の銘。「管理者の東屋。ここから、庭のすべてが見えた」。\n「管理者は毎日、ここで記録を読んだ。……痛みの記録も、ひとつ残らず」"
+      },
+      {
+        "pos": [
+          104,
+          41,
+          632
+        ],
+        "title": "藤棚の書きつけ",
+        "text": "藤棚の書きつけ。「生け垣の陰に、だれも来ない棚がある。紫の花が、雨のように垂れている」\n「ここの花は、だれの記憶でもない。……ただ、咲いている」"
+      }
+    ],
+    "chases": [
+      {
+        "id": "petal_bearer",
+        "name": "記憶の花びらを運ぶ蝶",
+        "enemy": "amemaru:memory_moth",
+        "variant": "amemaru:petal_bearer",
+        "spots": [
+          [
+            600,
+            41,
+            650
+          ],
+          [
+            660,
+            41,
+            670
+          ],
+          [
+            720,
+            41,
+            620
+          ]
+        ],
+        "den": [
+          740,
+          42,
+          580
+        ],
+        "activation": 40,
+        "notice": 12,
+        "respawn_seconds": 240,
+        "exp": 340,
+        "items": [
+          {
+            "item": "amemaru:moth_scale",
+            "count": 3
+          },
+          {
+            "item": "amemaru:memory_dew",
+            "count": 1
+          }
+        ],
+        "escaped": "%sは、温室の奥の花びらの寝床へ、ひらひらと逃げこんでいった……",
+        "caught": "%sがほどけた！ 抱えていた記憶の花びらが、ひらひらと降ってきた"
+      }
+    ],
+    "defenses": [
+      {
+        "id": "fountain_guard",
+        "name": "噴水の守り",
+        "altar": [
+          432,
+          41,
+          630
+        ],
+        "radius": 30,
+        "reach": 8,
+        "seconds": 60,
+        "hp": 100,
+        "wear": 2.5,
+        "cooldown_seconds": 30,
+        "waves": [
+          {
+            "at": 0,
+            "enemy": "amemaru:garden_doll",
+            "count": 2
+          },
+          {
+            "at": 10,
+            "enemy": "amemaru:memory_moth",
+            "count": 2
+          },
+          {
+            "at": 20,
+            "enemy": "amemaru:thorn_echo",
+            "count": 1
+          },
+          {
+            "at": 30,
+            "enemy": "amemaru:garden_doll",
+            "count": 3
+          },
+          {
+            "at": 40,
+            "enemy": "amemaru:memory_moth",
+            "count": 2
+          }
+        ],
+        "spawns": [
+          [
+            412,
+            41,
+            612
+          ],
+          [
+            452,
+            41,
+            612
+          ],
+          [
+            412,
+            41,
+            648
+          ],
+          [
+            452,
+            41,
+            648
+          ]
+        ],
+        "exp": 420,
+        "items": [
+          {
+            "item": "amemaru:memory_dew",
+            "count": 2
+          },
+          {
+            "item": "amemaru:shear_shard",
+            "count": 2
+          }
+        ],
+        "start": "噴水を守れ！ %s秒、人形たちに噴水の像を倒させるな",
+        "done": "%sを守りきった！ 噴水の水が、また澄んだ音を立てはじめた",
+        "failed": "%sの水が、白く濁ってしまった……"
+      }
+    ],
+    "scatter": {
+      "guardian": "great_moth",
+      "enemy": "amemaru:memory_moth",
+      "seconds": 600,
+      "message": "大翅の記憶喰いが落ちると、温室の蝶たちは、主を探すように花畑の方へ散っていった……"
+    }
+  }
+}

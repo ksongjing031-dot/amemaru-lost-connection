@@ -1,0 +1,37 @@
+{
+  "_comment": "白い花の野（本人だけ。一人一度）。ロストの侵食（Phase 0-A 9章の17階「白い花が記憶を消していく」）。中継の灯から遠い深い所（撤退か前進か）【補完】",
+  "title": "白い花の野",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 17,
+    "zone": "white"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/garden_white_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "一面の、白い花。色も、香りも、声もない。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ここの花は、記憶を吸いつくして白くなったらしい。……触れないほうがいい。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/garden_white_seen"
+      ]
+    }
+  ]
+}

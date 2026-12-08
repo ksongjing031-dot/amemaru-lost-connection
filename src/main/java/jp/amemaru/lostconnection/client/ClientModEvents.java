@@ -130,6 +130,8 @@ public final class ClientModEvents {
         event.registerAboveAll("lab_seals", ClientLab.HUD);
         event.registerAboveAll("nexus_knots", ClientNexus.HUD);
         event.registerAboveAll("sky_lamps", ClientSky.HUD);
+        // 12月6日（17階）：記憶の花（つぼみの門ごとの咲いた数と、大つぼみの門）
+        event.registerAboveAll("garden_blooms", ClientGarden.HUD);
     }
 
     @SubscribeEvent
@@ -258,6 +260,12 @@ public final class ClientModEvents {
         event.registerEntityRenderer(ModEntities.GALE_ECHO.get(), context -> new AmemaruMobRenderer<>(context, "gale_echo", 0.3F, true));
         event.registerEntityRenderer(ModEntities.WHITE_HERALD.get(), context -> new AmemaruMobRenderer<>(context, "white_herald", 0.4F, true));
         event.registerEntityRenderer(ModEntities.HEAVEN_WING.get(), context -> new AmemaruMobRenderer<>(context, "heaven_wing", 1.6F, true));
+        // 12月6日：17階
+        event.registerEntityRenderer(ModEntities.GARDEN_DOLL.get(), context -> new AmemaruMobRenderer<>(context, "garden_doll", 0.5F, true));
+        event.registerEntityRenderer(ModEntities.MEMORY_MOTH.get(), context -> new AmemaruMobRenderer<>(context, "memory_moth", 0.4F, true));
+        event.registerEntityRenderer(ModEntities.THORN_ECHO.get(), context -> new AmemaruMobRenderer<>(context, "thorn_echo", 0.6F, true));
+        event.registerEntityRenderer(ModEntities.WHITE_BLOOM.get(), context -> new AmemaruMobRenderer<>(context, "white_bloom", 0.4F, true));
+        event.registerEntityRenderer(ModEntities.HANAMORI.get(), context -> new AmemaruMobRenderer<>(context, "hanamori", 1.6F, true));
         event.registerEntityRenderer(ModEntities.EXECUTOR_CAGE.get(), context -> new AmemaruMobRenderer<>(context, "executor_cage", 0.8F, true));
         event.registerEntityRenderer(ModEntities.YODOMI_SLIME.get(), context -> new AmemaruMobRenderer<>(context, "yodomi_slime", 0.6F));
         event.registerEntityRenderer(ModEntities.SOUJIKIHEI.get(), context -> new AmemaruMobRenderer<>(context, "soujikihei", 0.7F));

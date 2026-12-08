@@ -406,6 +406,28 @@ public final class StoryCommands {
                                     ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.floor.null_voice"), true);
                                     return 1;
                                 }))))
+                // 12月6日（17階）：つぼみの門をすべて開けたことにする・朝に戻す・門のそばで花を咲かせる・NULLの過去の物語フラグ
+                .then(Commands.literal("blooms")
+                        .then(Commands.argument("floor", IntegerArgumentType.integer(1, 99)).suggests(FLOORS)
+                                .then(Commands.literal("solve")
+                                        .executes(ctx -> solveBlooms(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"))))
+                                .then(Commands.literal("reset")
+                                        .executes(ctx -> {
+                                            jp.amemaru.lostconnection.tower.garden.GardenService.onDayChanged(ctx.getSource().getServer());
+                                            AdminCommands.log(ctx.getSource(), "floor blooms reset");
+                                            ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.floor.blooms_reset"), true);
+                                            return 1;
+                                        }))
+                                .then(Commands.literal("bloom")
+                                        .then(Commands.argument("gate", StringArgumentType.word())
+                                                .executes(ctx -> bloomGate(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"),
+                                                        StringArgumentType.getString(ctx, "gate"), 1))
+                                                .then(Commands.argument("count", IntegerArgumentType.integer(1, 64))
+                                                        .executes(ctx -> bloomGate(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"),
+                                                                StringArgumentType.getString(ctx, "gate"), IntegerArgumentType.getInteger(ctx, "count"))))))
+                                .then(Commands.literal("null_past")
+                                        .then(Commands.literal("on").executes(ctx -> setNullPast(ctx.getSource(), true)))
+                                        .then(Commands.literal("off").executes(ctx -> setNullPast(ctx.getSource(), false))))))
                 // 12月1日：14日目の剣の仕上げ（ドランとの二人打ち）。reset：台帳を空に・status：ようす・forge：打ったことにする・
                 // start：二人打ちを始める（条件を見る）・auto：拍に合わせてひとりでに刻む（CI の写真）
                 .then(Commands.literal("sword")
@@ -607,6 +629,41 @@ public final class StoryCommands {
         }
         AdminCommands.log(source, "floor bridges " + floor + " raise " + bridge + (solo ? " solo" : ""));
         source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.bridge_raised", bridge), true);
+        return 1;
+    }
+
+    /** 17階のつぼみの門を、すべて開けたことにする（大つぼみの門も。封印の条件 blooms がそろう）。 */
+    private static int solveBlooms(CommandSourceStack source, int floor) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        if (def == null || def.features().garden() == null) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_garden", floor));
+            return 0;
+        }
+        jp.amemaru.lostconnection.tower.garden.GardenService.solve(source.getServer(), def);
+        AdminCommands.log(source, "floor blooms " + floor + " solve");
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.blooms_solved", floor), true);
+        return 1;
+    }
+
+    /** 17階のつぼみの門のそばで、記憶の花を {@code count} 咲かせる（{@code gate} が「none」なら、門のない所。階じゅうの数だけ）。 */
+    private static int bloomGate(CommandSourceStack source, int floor, String gate, int count) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        String id = "none".equals(gate) ? "" : gate;
+        if (def == null || def.features().garden() == null
+                || !jp.amemaru.lostconnection.tower.garden.GardenService.bloomAdmin(source.getServer(), def, id, count)) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_bud_gate", gate));
+            return 0;
+        }
+        AdminCommands.log(source, "floor blooms " + floor + " bloom " + gate + " " + count);
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.bloomed", gate, count), true);
+        return 1;
+    }
+
+    /** 17階の物語フラグ null_past（NULLの観察記録を読んだ）を立てる・消す。 */
+    private static int setNullPast(CommandSourceStack source, boolean on) {
+        jp.amemaru.lostconnection.tower.garden.GardenService.setNullPast(source.getServer(), on);
+        AdminCommands.log(source, "floor blooms null_past " + (on ? "on" : "off"));
+        source.sendSuccess(() -> Component.translatable(on ? "commands.amemaru.floor.null_past_on" : "commands.amemaru.floor.null_past_off"), true);
         return 1;
     }
 
