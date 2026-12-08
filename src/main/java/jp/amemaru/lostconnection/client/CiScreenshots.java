@@ -66,7 +66,13 @@ import java.util.Locale;
  */
 @Mod.EventBusSubscriber(modid = AmemaruMod.MOD_ID, value = Dist.CLIENT)
 public final class CiScreenshots {
-    private static final boolean ENABLED = Boolean.getBoolean("amemaru.ci.screenshots");
+    /**
+     * 写真を撮るか。CIの確かめ（{@code -Damemaru.ci.screenshots=true}）のうち、{@code -Damemaru.ci.photos=false} のときは撮らない
+     * （12月8日：20階までで写真が数時間かかり、CIのジョブの時間に収まらないため。ふだんの CI は起動の確かめとクライアントでの自動テスト
+     * だけにして、写真は手で頼んだときに撮る）。{@code amemaru.ci.photos} を付けなければ、これまでどおり撮る。
+     */
+    private static final boolean ENABLED = Boolean.getBoolean("amemaru.ci.screenshots")
+            && !"false".equalsIgnoreCase(System.getProperty("amemaru.ci.photos", "true"));
     private static final int CHUNK = 4000;
     /**
      * 次の段階に進むまでに、少なくとも描くフレームの数。写真を撮った直後はゲームが遅れを取り戻すために1フレームで何tickも進むため、

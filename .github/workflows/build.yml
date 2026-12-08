@@ -7,6 +7,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      photos:
+        description: CIの写真も撮る（20階までで数時間かかる。ふだんは起動の確かめとクライアントでの自動テストだけ）
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -178,7 +183,13 @@ jobs:
           echo "ALSOFT_CONF=$RUNNER_TEMP/alsoft-ci.conf" >> "$GITHUB_ENV"
           echo "ALSOFT_DRIVERS=wave" >> "$GITHUB_ENV"
 
-      - name: クライアントを起動し、ワールドに入って出る（画面写真も撮る）
+      # 12月8日：mc-runtime-test は、ゲームを起動する直前に画面の部品（mesa-vulkan-drivers など）を、部品の一覧を新しくせずに入れる。
+      # 12月5日から、CIの機械の一覧にある古い版が配布元から消えて（404）、ゲームを起動する前に止まっていた（起動の確かめが
+      # 一度も動かず、12月7日に足した19階の武器の動きで起動時に落ちるのを見逃した）。先に一覧を新しくする
+      - name: 画面の部品の一覧を新しくする
+        run: sudo apt-get update
+
+      - name: クライアントを起動し、ワールドに入って出る（写真は頼んだときだけ）
         timeout-minutes: 150
         uses: headlesshq/mc-runtime-test@5.0.0
         with:
@@ -187,8 +198,10 @@ jobs:
           regex: .*forge.*
           mc-runtime-test: forge
           java: 17
-          # -Damemaru.ci.screenshots=true で、HUD・ステータス画面・スキルの写真をログに書く（CiScreenshots.java）
-          headlessmc-command: --jvm "-Djava.awt.headless=true -Damemaru.ci.screenshots=true"
+          # -Damemaru.ci.screenshots=true：CIの確かめ（はじめのオープニングと街の自動建設を止める・音をファイルに録る）。
+          # -Damemaru.ci.photos：HUD・ステータス画面・建物・階の写真をログに書くか（CiScreenshots.java）。12月8日：20階までで写真が
+          # 数時間かかり、ジョブの時間に収まらない（11月30日は10階まででも時間切れ）。手で動かして photos を選んだときだけ撮る
+          headlessmc-command: --jvm "-Djava.awt.headless=true -Damemaru.ci.screenshots=true -Damemaru.ci.photos=${{ github.event_name == 'workflow_dispatch' && inputs.photos && 'true' || 'false' }}"
 
       - name: 画面写真を取り出す
         if: always()
