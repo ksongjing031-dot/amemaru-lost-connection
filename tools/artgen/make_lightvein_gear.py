@@ -277,28 +277,34 @@ class LightveinWeaponPainter(LightveinPaint, RyumonPaint, Painter):
 
 # ================================================================ 動き
 
+def _key(t):
+    """キーフレームの時刻の書き方を一つにそろえる（0秒は「0.0」）。12月8日：「0.0」と「0.00」の二つの0秒ができると、GeckoLib が
+    「multiple starting keyframes」で読めず、起動時に落ちていた。"""
+    return "0.0" if abs(t) < 1e-9 else "%.2f" % t
+
+
 def flashes(times, length, big=1.8, small=1.0, width=0.22):
     """times の秒ごとに、ひととき大きく灯る（光の脈が通る）。"""
-    frames = {"0.0": [small] * 3}
+    frames = {_key(0.0): [small] * 3}
     for t in sorted(times):
         a, b = max(0.0, t - width), min(length, t + width)
         if a > 0.0:
-            frames["%.2f" % a] = [small] * 3
-        frames["%.2f" % t] = [big] * 3
+            frames[_key(a)] = [small] * 3
+        frames[_key(t)] = [big] * 3
         if b < length:
-            frames["%.2f" % b] = [small] * 3
-    frames["%.2f" % length] = [small] * 3
+            frames[_key(b)] = [small] * 3
+    frames[_key(length)] = [small] * 3
     return {"scale": dict(sorted(frames.items(), key=lambda kv: float(kv[0])))}
 
 
 def heartbeat(length, beats=(0.0,), big=1.3, small=1.0):
     """脈を打つ（beats の秒ごとに、二度ずつふくらむ。トクン、トクン）。"""
-    frames = {"0.0": [small] * 3}
+    frames = {_key(0.0): [small] * 3}
     for t in beats:
         for dt, s in ((0.0, small), (0.1, big), (0.2, small), (0.3, small + (big - small) * 0.6), (0.45, small)):
             if t + dt <= length:
-                frames["%.2f" % (t + dt)] = [round(s, 3)] * 3
-    frames["%.2f" % length] = [small] * 3
+                frames[_key(t + dt)] = [round(s, 3)] * 3
+    frames[_key(length)] = [small] * 3
     return {"scale": dict(sorted(frames.items(), key=lambda kv: float(kv[0])))}
 
 
@@ -309,8 +315,8 @@ def run_up(count, start, step, length, big=1.9, waves=(0.0,)):
 
 def snap_open(t_open, t_close, length, small=1.0, shut=0.12):
     """戸を外がわのちょうつがいへ縮めて開ける（x の大きさ）。"""
-    frames = {"0.0": [small, 1, 1], "%.2f" % t_open: [small, 1, 1], "%.2f" % (t_open + 0.25): [shut, 1, 1],
-              "%.2f" % t_close: [shut, 1, 1], "%.2f" % min(length, t_close + 0.25): [small, 1, 1], "%.2f" % length: [small, 1, 1]}
+    frames = {_key(0.0): [small, 1, 1], _key(t_open): [small, 1, 1], _key(t_open + 0.25): [shut, 1, 1],
+              _key(t_close): [shut, 1, 1], _key(min(length, t_close + 0.25)): [small, 1, 1], _key(length): [small, 1, 1]}
     return {"scale": dict(sorted(frames.items(), key=lambda kv: float(kv[0])))}
 
 
@@ -359,7 +365,7 @@ def build_sword():
     use = {"heart": {"scale": {"0.0": [1, 1, 1], "0.08": [1.8, 1.8, 1.8], "0.3": [1, 1, 1], "0.6": [1, 1, 1]}}}
     for k in range(len(SWORD_PULSES)):
         t = 0.08 + 0.05 * k
-        use[f"pulse_{k}"] = {"scale": {"0.0": [1, 1, 1], "%.2f" % t: [2.2, 2.2, 2.2], "%.2f" % (t + 0.2): [1, 1, 1], "0.6": [1, 1, 1]}}
+        use[f"pulse_{k}"] = {"scale": {"0.0": [1, 1, 1], _key(t): [2.2, 2.2, 2.2], _key(t + 0.2): [1, 1, 1], "0.6": [1, 1, 1]}}
     return w, anim(w.name, 4.0, idle, 0.6, use)
 
 
@@ -501,7 +507,7 @@ def build_grimoire():
     for v in range(4):
         for s in range(VEIN_SEGS):
             t = 0.05 + 0.06 * s
-            use[f"vein_{v}_{s}"] = {"scale": {"0.0": [1, 1, 1], "%.2f" % t: [2.2, 2.2, 2.2], "%.2f" % (t + 0.2): [1, 1, 1],
+            use[f"vein_{v}_{s}"] = {"scale": {"0.0": [1, 1, 1], _key(t): [2.2, 2.2, 2.2], _key(t + 0.2): [1, 1, 1],
                                               "0.7": [1, 1, 1]}}
     return w, anim(w.name, 6.0, idle, 0.7, use)
 
@@ -561,7 +567,7 @@ def build_bell_staff():
            "frame": {"rotation": {"0.0": [0, 0, 0], "0.8": [0, 90, 0]}}}
     for k in range(SPIRAL):
         t = 0.04 + 0.04 * k
-        use[f"spiral_{k}"] = {"scale": {"0.0": [1, 1, 1], "%.2f" % t: [2.2, 2.2, 2.2], "%.2f" % (t + 0.16): [1, 1, 1],
+        use[f"spiral_{k}"] = {"scale": {"0.0": [1, 1, 1], _key(t): [2.2, 2.2, 2.2], _key(t + 0.16): [1, 1, 1],
                                         "0.8": [1, 1, 1]}}
     return w, anim(w.name, 6.0, idle, 0.8, use)
 
@@ -611,7 +617,7 @@ def build_bow():
     for k in range(len(BOW_PLATES)):
         t = 0.04 + 0.05 * k
         for b in ("upper", "lower"):
-            use[f"{b}_pulse_{k}"] = {"scale": {"0.0": [1, 1, 1], "%.2f" % t: [2.3, 2.3, 2.3], "%.2f" % (t + 0.16): [1, 1, 1],
+            use[f"{b}_pulse_{k}"] = {"scale": {"0.0": [1, 1, 1], _key(t): [2.3, 2.3, 2.3], _key(t + 0.16): [1, 1, 1],
                                                "0.5": [1, 1, 1]}}
     return w, anim(w.name, 4.0, idle, 0.5, use)
 
@@ -700,7 +706,7 @@ def build_gauntlets():
     for k in range(len(KNUCKLES)):
         for s in range(2):
             t = 0.06 + 0.06 * s
-            use[f"duct_{k}_{s}"] = {"scale": {"0.0": [1, 1, 1], "%.2f" % t: [2.3, 2.3, 2.3], "%.2f" % (t + 0.16): [1, 1, 1],
+            use[f"duct_{k}_{s}"] = {"scale": {"0.0": [1, 1, 1], _key(t): [2.3, 2.3, 2.3], _key(t + 0.16): [1, 1, 1],
                                               "0.5": [1, 1, 1]}}
     return w, anim(w.name, 2.4, idle, 0.5, use)
 
