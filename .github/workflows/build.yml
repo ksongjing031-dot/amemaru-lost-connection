@@ -134,7 +134,9 @@ jobs:
     runs-on: ubuntu-latest
     # 11月30日：写真が9階までで約85分、そのあとのクライアントの自動テストで90分を超えた（#56・#57）。10階を建てて写真を足すので、
     # 写真とテストの段を150分、ジョブを165分にした
-    timeout-minutes: 165
+    # 12月8日：写真はふだん撮らない（頼んだときだけ）。写真なしなら、起動からクライアントでの自動テストまで十数分。止まったときに
+    # 2時間半待たないよう、写真なしは段を45分・ジョブを60分にする（写真ありは、これまでどおり150分・165分）
+    timeout-minutes: ${{ (github.event_name == 'workflow_dispatch' && inputs.photos) && 165 || 60 }}
     steps:
       # 11月26日：録った音を確かめるスクリプト（tools/ci）だけを取り出す
       - name: 確かめのスクリプトを取り出す
@@ -189,8 +191,43 @@ jobs:
       - name: 画面の部品の一覧を新しくする
         run: sudo apt-get update
 
+      # 12月8日：クライアントでの自動テストの途中で、ログが止まったまま時間切れになった（11月30日・12月8日。どちらも、あるテストが
+      # 落ちた直後から、どのスレッドのログも出なくなった）。ログが4分止まったら、ゲームの Java のスレッドのようすとメモリを
+      # 書き出しておき、どこで止まっているかを見られるようにする（最大3回。下の「止まったときのようすを出す」で表示する）
+      - name: 止まったときの見張りを置く
+        run: |
+          mkdir -p run/logs watchdog
+          nohup bash -c '
+            dumps=0
+            while [ "$dumps" -lt 3 ]; do
+              sleep 30
+              f=run/logs/latest.log
+              [ -f "$f" ] || continue
+              age=$(( $(date +%s) - $(stat -c %Y "$f") ))
+              [ "$age" -gt 240 ] || continue
+              # ゲームの Java（ForgeのBootstrapLauncher）。見つからなければ、いちばんメモリを使っている Java
+              pid=$(pgrep -f "bootstraplauncher|forgeclient" | head -1)
+              [ -n "$pid" ] || pid=$(ps -C java -o pid=,rss= --sort=-rss | awk "NR==1{print \$1}")
+              [ -n "$pid" ] || continue
+              dumps=$((dumps + 1))
+              out="watchdog/dump-$dumps.txt"
+              {
+                echo "== $(date -u) ログが ${age} 秒止まっている（pid $pid）"
+                ps -o pid,rss,etime,args -C java | cut -c1-300
+                free -m
+                top -b -n 1 | head -n 15
+                "$JAVA_HOME/bin/jcmd" "$pid" GC.heap_info
+                "$JAVA_HOME/bin/jcmd" "$pid" Thread.print
+              } > "$out" 2>&1
+              # jcmd がつながらないときのため、スレッドのようすをゲームの標準出力にも出させる（この段のログに出る）
+              kill -QUIT "$pid" 2>/dev/null || true
+              sleep 240
+            done
+          ' > watchdog/watchdog.log 2>&1 &
+          echo "見張りを置きました"
+
       - name: クライアントを起動し、ワールドに入って出る（写真は頼んだときだけ）
-        timeout-minutes: 150
+        timeout-minutes: ${{ (github.event_name == 'workflow_dispatch' && inputs.photos) && 150 || 45 }}
         uses: headlesshq/mc-runtime-test@5.0.0
         with:
           mc: 1.20.1
@@ -201,7 +238,20 @@ jobs:
           # -Damemaru.ci.screenshots=true：CIの確かめ（はじめのオープニングと街の自動建設を止める・音をファイルに録る）。
           # -Damemaru.ci.photos：HUD・ステータス画面・建物・階の写真をログに書くか（CiScreenshots.java）。12月8日：20階までで写真が
           # 数時間かかり、ジョブの時間に収まらない（11月30日は10階まででも時間切れ）。手で動かして photos を選んだときだけ撮る
-          headlessmc-command: --jvm "-Djava.awt.headless=true -Damemaru.ci.screenshots=true -Damemaru.ci.photos=${{ github.event_name == 'workflow_dispatch' && inputs.photos && 'true' || 'false' }}"
+          # -DMcRuntimeGameTestCloseAnyScreen=true：自動テストがこの人（本物のプレイヤー）に開いた画面（スタッフロールなど）を閉じる。
+          # 閉じないと、mc-runtime-test は画面が閉じるまでテストの進みを見ない（12月8日：スタッフロールが開いたまま待っていた）
+          headlessmc-command: --jvm "-Djava.awt.headless=true -DMcRuntimeGameTestCloseAnyScreen=true -Damemaru.ci.screenshots=true -Damemaru.ci.photos=${{ github.event_name == 'workflow_dispatch' && inputs.photos && 'true' || 'false' }}"
+
+      - name: 止まったときのようすを出す
+        if: always()
+        run: |
+          cat watchdog/watchdog.log 2>/dev/null || true
+          for f in watchdog/dump-*.txt; do
+            [ -f "$f" ] || continue
+            echo "::group::$f"
+            cat "$f"
+            echo "::endgroup::"
+          done
 
       - name: 画面写真を取り出す
         if: always()
