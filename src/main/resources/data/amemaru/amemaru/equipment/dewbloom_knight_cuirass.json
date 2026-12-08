@@ -1,0 +1,23 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "露花シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 68,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 21,
+    "hp": 102
+  },
+  "durability": 1000,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:shear_shard",
+      "count": 2
+    }
+  ],
+  "description": "緑の七宝の胸甲。青銅の縁と、胸に花窓の印。肩に青銅の葉の当て。"
+}

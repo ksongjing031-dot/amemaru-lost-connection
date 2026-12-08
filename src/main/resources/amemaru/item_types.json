@@ -727,6 +727,46 @@
       "id": "weathervane_bell",
       "kind": "bell_staff",
       "model": "geckolib"
+    },
+    {
+      "id": "dewbloom_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "dewbloom_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "dewbloom_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "dewbloom_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "dewbloom_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "dewbloom_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "dewbloom_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
+    },
+    {
+      "id": "keeper_shears",
+      "kind": "fist",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -783,6 +823,9 @@
     },
     {
       "id": "skyglow_shield"
+    },
+    {
+      "id": "dewbloom_shield"
     }
   ],
   "armor": [
@@ -1783,6 +1826,60 @@
       "series": "twin_wing_mantle",
       "pieces": {
         "chest": "twin_wing_mantle"
+      }
+    },
+    {
+      "series": "dewbloom_knight",
+      "pieces": {
+        "head": "dewbloom_knight_helm",
+        "chest": "dewbloom_knight_cuirass",
+        "legs": "dewbloom_knight_greaves",
+        "feet": "dewbloom_knight_sabatons"
+      }
+    },
+    {
+      "series": "dewbloom_wizard",
+      "pieces": {
+        "head": "dewbloom_wizard_hat",
+        "chest": "dewbloom_wizard_robe",
+        "legs": "dewbloom_wizard_legwear",
+        "feet": "dewbloom_wizard_shoes"
+      }
+    },
+    {
+      "series": "dewbloom_healer",
+      "pieces": {
+        "head": "dewbloom_healer_hood",
+        "chest": "dewbloom_healer_robe",
+        "legs": "dewbloom_healer_legwear",
+        "feet": "dewbloom_healer_shoes"
+      }
+    },
+    {
+      "series": "dewbloom_archer",
+      "pieces": {
+        "head": "dewbloom_archer_cap",
+        "chest": "dewbloom_archer_jerkin",
+        "legs": "dewbloom_archer_leggings",
+        "feet": "dewbloom_archer_boots"
+      }
+    },
+    {
+      "series": "dewbloom_rogue",
+      "pieces": {
+        "head": "dewbloom_rogue_mask",
+        "chest": "dewbloom_rogue_garb",
+        "legs": "dewbloom_rogue_leggings",
+        "feet": "dewbloom_rogue_tabi"
+      }
+    },
+    {
+      "series": "dewbloom_monk",
+      "pieces": {
+        "head": "dewbloom_monk_headband",
+        "chest": "dewbloom_monk_gi",
+        "legs": "dewbloom_monk_hakama",
+        "feet": "dewbloom_monk_sandals"
       }
     }
   ],

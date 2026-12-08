@@ -1,0 +1,23 @@
+{
+  "slot": "legs",
+  "generation": 4,
+  "series": "露花シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 68,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 14,
+    "hp": 74
+  },
+  "durability": 550,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_petal",
+      "count": 1
+    }
+  ],
+  "description": "緑の袴。すそに花びらの刺繍。"
+}

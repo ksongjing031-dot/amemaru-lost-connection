@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "露花シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 68,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "attack": 60,
+    "crit": 9
+  },
+  "durability": 910,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:shear_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:white_petal",
+      "count": 1
+    }
+  ],
+  "description": "二本の蔓をより合わせた腕の弓。腕の先で小さな花が咲き、葉が風にそよぐ。弦は、記憶の露をつないだ光る糸。"
+}

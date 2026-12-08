@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 4,
+  "series": "露花シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 68,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 28,
+    "speed": 3
+  },
+  "durability": 510,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:moth_scale",
+      "count": 1
+    }
+  ],
+  "description": "底に花びらの布を張った足袋。足音が、葉ずれにまぎれる。"
+}

@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 4,
+  "series": "露花シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 68,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 28,
+    "speed": 2
+  },
+  "durability": 510,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_petal",
+      "count": 1
+    }
+  ],
+  "description": "足首に葉の飾りの、緑の長靴。"
+}

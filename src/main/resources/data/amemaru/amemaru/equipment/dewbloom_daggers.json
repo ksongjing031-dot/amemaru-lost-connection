@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "露花シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 68,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "attack": 60,
+    "crit": 9
+  },
+  "durability": 910,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:shear_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:white_petal",
+      "count": 1
+    }
+  ],
+  "description": "薔薇の棘を写した、反りのある黒緑の刃。刃の背に小さな棘が並び、つけ根に紅い花びら。振るうたびに、花びらがこぼれる。"
+}

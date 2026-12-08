@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 4,
+  "series": "露花シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 68,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 35,
+    "crit": 3
+  },
+  "durability": 510,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:moth_scale",
+      "count": 1
+    }
+  ],
+  "description": "蝶の翅の形の面。記憶喰いの鱗粉で、白紫に染めてある。"
+}

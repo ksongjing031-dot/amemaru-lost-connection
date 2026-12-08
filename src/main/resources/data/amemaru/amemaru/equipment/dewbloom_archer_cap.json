@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 4,
+  "series": "露花シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 68,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 39,
+    "crit": 3
+  },
+  "durability": 510,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_petal",
+      "count": 1
+    }
+  ],
+  "description": "葉を重ねた形の、緑の帽子。横に一輪の花。"
+}

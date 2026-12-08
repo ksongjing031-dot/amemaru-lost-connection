@@ -177,8 +177,9 @@ ENEMIES["old_thorn"] = enemy(
 
 
 def boss_rare():
-    """庭守りの人形ハナモリのレア（17階の装備の組で、ボスのレア装備を足す）。花冠はかならず2つ"""
-    return [{"item": "amemaru:keeper_blossom", "chance": 100, "count": 2, "pity": False},
+    """庭守りの人形ハナモリのレア：庭守りの剪定鋏（0-A 21章。3%。12月7日の17階の装備の組で足した）。花冠はかならず2つ"""
+    return [{"item": "amemaru:keeper_shears", "chance": 3, "rarity": "epic"},
+            {"item": "amemaru:keeper_blossom", "chance": 100, "count": 2, "pity": False},
             {"item": "amemaru:crystal_fruit_white", "chance": 20, "pity": False},
             {"item": "amemaru:crystal_fruit_azure", "chance": 20, "pity": False},
             {"item": "amemaru:crystal_fruit_gold", "chance": 15, "pity": False}]

@@ -140,6 +140,13 @@ MATERIALS = {
     "amemaru:light_thread": 80,         # 白の伝令から
     "amemaru:skyglow_stone": 170,       # どの敵からも少し・追跡と防衛のごほうび・天門の双翼から（アンコモン）
     "amemaru:twin_wing_plume": 1700,    # 名のある魔物と天門の双翼から（レア）
+    # 17階の素材（12月6日。tools/datagen/build_floor17_data.py と同じ値。12月7日に露花シリーズの材料にもなった）【補完】
+    "amemaru:shear_shard": 85,          # 庭師人形・庭師頭・ハナモリから
+    "amemaru:moth_scale": 85,           # 記憶喰いの蝶・大翅の記憶喰いから
+    "amemaru:echo_thorn": 80,           # 棘の残響・古い棘の残響から
+    "amemaru:white_petal": 70,          # 白い花（ハナモリの白い種まきで咲く魔物）から
+    "amemaru:memory_dew": 180,          # どの敵からも少し・ハナモリから（アンコモン）
+    "amemaru:keeper_blossom": 1800,     # 名のある魔物とハナモリから（レア）
 }
 DROPS = {
     "amemaru:ancient_stone": 0.7 * 1.5,
@@ -205,6 +212,8 @@ FIXED = {
     "amemaru:retie_mantle": 19800,
     # 12月6日：16階のボスのレア「双翼の外套」（3%。レイド1回19分 → 633分 × 33）【補完】
     "amemaru:twin_wing_mantle": 20900,
+    # 12月7日：17階のボスのレア「庭守りの剪定鋏」（3%。レイド1回20分 → 667分 × 33）【補完】
+    "amemaru:keeper_shears": 22000,
     # 12月1日：14階の名のある魔物のレアのお守り（5%）【補完】。名札は14階の封印盤だけに効く新しい効き目
     "amemaru:same_date_tag": 5400,
     "amemaru:lacuna_core_charm": 5200,

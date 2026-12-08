@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "露花シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 68,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "magic": 81,
+    "mp": 186
+  },
+  "durability": 910,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:shear_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:white_petal",
+      "count": 1
+    }
+  ],
+  "description": "押し花をはさんだ、緑の革の表紙の書。上に大きな記憶の露がひと粒浮かび、その中で小さな花が咲いては閉じる。まわりを花びらがめぐる。"
+}

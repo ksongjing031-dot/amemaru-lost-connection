@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 4,
+  "series": "露花シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 68,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 9,
+    "mp": 67,
+    "hp": 35
+  },
+  "durability": 580,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_petal",
+      "count": 1
+    }
+  ],
+  "description": "クリーム色の裾。すそに緑の筋。"
+}
