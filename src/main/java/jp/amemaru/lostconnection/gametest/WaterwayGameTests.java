@@ -247,7 +247,11 @@ public final class WaterwayGameTests {
 
     // ---------------------------------------------------------------- 分かれる・呼ぶ
 
-    @GameTest(template = EMPTY, timeoutTicks = 60)
+    /*
+     * 12月8日：組なしのテストの並びによって、となりのテストの技や片づけが、分かれたばかりの小さなスライム（HPが少ない）に届き、
+     * 「2匹に分かれません：1」で何度も落ちた（その19の3のPRで3回続けて）。このテストだけの組にして、となりのテストと同時に動かさない。
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 60, batch = "waterway_split")
     public static void slimeSplitsAndRatsCall(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
