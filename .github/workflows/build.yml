@@ -205,9 +205,8 @@ jobs:
               [ -f "$f" ] || continue
               age=$(( $(date +%s) - $(stat -c %Y "$f") ))
               [ "$age" -gt 240 ] || continue
-              # ゲームの Java（ForgeのBootstrapLauncher）。見つからなければ、いちばんメモリを使っている Java
-              pid=$(pgrep -f "bootstraplauncher|forgeclient" | head -1)
-              [ -n "$pid" ] || pid=$(ps -C java -o pid=,rss= --sort=-rss | awk "NR==1{print \$1}")
+              # ゲームの Java（いちばんメモリを使っている Java。HeadlessMC 自身の Java は小さい）
+              pid=$(ps -C java -o pid=,rss= --sort=-rss | awk "NR==1{print \$1}")
               [ -n "$pid" ] || continue
               dumps=$((dumps + 1))
               out="watchdog/dump-$dumps.txt"
@@ -240,7 +239,10 @@ jobs:
           # 数時間かかり、ジョブの時間に収まらない（11月30日は10階まででも時間切れ）。手で動かして photos を選んだときだけ撮る
           # -DMcRuntimeGameTestCloseAnyScreen=true：自動テストがこの人（本物のプレイヤー）に開いた画面（スタッフロールなど）を閉じる。
           # 閉じないと、mc-runtime-test は画面が閉じるまでテストの進みを見ない（12月8日：スタッフロールが開いたまま待っていた）
-          headlessmc-command: --jvm "-Djava.awt.headless=true -DMcRuntimeGameTestCloseAnyScreen=true -Damemaru.ci.screenshots=true -Damemaru.ci.photos=${{ github.event_name == 'workflow_dispatch' && inputs.photos && 'true' || 'false' }}"
+          # -Xmx8G：12月8日、クライアントでの自動テストの途中で、ゲームの Java がメモリの上限（何も付けないと、機械の4分の1の4GB）に
+          # 張りついて、ガベージコレクションだけを回し続けて止まっていた（見張りのようす：使っているメモリ4.0〜4.2GB・CPU 260〜320%）。
+          # サーバーでの自動テスト（build）は6GB。クライアントは描くぶんも要るので8GB（機械は16GB）
+          headlessmc-command: --jvm "-Xmx8G -Djava.awt.headless=true -DMcRuntimeGameTestCloseAnyScreen=true -Damemaru.ci.screenshots=true -Damemaru.ci.photos=${{ github.event_name == 'workflow_dispatch' && inputs.photos && 'true' || 'false' }}"
 
       - name: 止まったときのようすを出す
         if: always()
