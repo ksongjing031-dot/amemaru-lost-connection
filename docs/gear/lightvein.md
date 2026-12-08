@@ -89,6 +89,12 @@
 - 左右に動く部品：四門大剣の門の戸は、はじめ位置（x）で左右へ開くつもりだったが、Java 版と GeckoLib で x の向きが逆になり、戸が
   まん中へ寄って重なるおそれがあった。戸の中心を外がわのちょうつがいに置き、x の大きさを縮めて開くようにした（向きによらない）
 - 防具のウィザードの衣の循環路の縫い取りは、はじめ白い糸で、太い白い縦じまに見えた。淡い青灰の糸にした
+- **12月8日（起動時に落ちる直し）**：剣・杖・鈴杖・短剣・籠手の待機の動きの「脈」（`heartbeat`）に、0秒のキーフレームが2つ（「0.0」と
+  「0.00」）あり、GeckoLib が「multiple starting keyframes」で読めず、クライアントが起動の途中（Rendering overlay）で落ちた
+  （`GeckoLibException: amemaru:animations/item/lightvein_staff.animation.json: Error loading animation file`）。
+  `make_lightvein_gear.py` のキーフレームの時刻の書き方を一つにそろえ（`_key`）、5つの動きを作り直した（重なった0秒の1つが消えただけで、
+  動きは変わらない）。同じことが起きないよう、自動テスト `GeoAssetsGameTests.geckoFilesLoad`（動きと形のファイルを全部、GeckoLib と
+  同じ読み方で読む）を足した
 
 ## ゲームの中での確認
 
