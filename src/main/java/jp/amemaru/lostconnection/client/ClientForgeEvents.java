@@ -35,8 +35,21 @@ public final class ClientForgeEvents {
             java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
     /**
+     * CIでクライアントを確かめるとき（{@code -Damemaru.ci.screenshots=true}）で、写真を撮らないとき（{@code -Damemaru.ci.photos=false}）。
+     * このときは、自動テストをサーバーでの自動テストと同じ世界で行う（{@link #onScreenInit}）。
+     */
+    private static final boolean CI_GAMETEST_WORLD = Boolean.getBoolean("amemaru.ci.screenshots")
+            && "false".equalsIgnoreCase(System.getProperty("amemaru.ci.photos", "true"));
+
+    /**
      * 11月23日【補完】：新しいワールドを作るとき、ワールドの種類を、はじめから「コネリアの街」（このModの平地。開くと街が
      * 建っている）にしておく。画面を開いたときに1度だけ選ぶので、ほかの種類にも変えられる。
+     *
+     * <p>12月8日：CIでクライアントを確かめるとき（写真なし）は、自動テストのワールドを、サーバーでの自動テストのワールドに
+     * そろえる：ふつうの平地（地面がいちばん下）・建物なし・クリエイティブ・敵が自然にわかない・天気が変わらない。自動テストは
+     * 置き場所のまわりを下3ブロックまで空気にし、いちばん下のあたりだけ平地の地面を敷き直す。「コネリアの街」は地面が高いので、
+     * どのテストも3ブロックの穴の中に置かれ、鍵をくわえた水門ネズミのテストが落ちていた（穴の底へ降りて、巣との距離が開いた）。
+     * 写真を撮るとき（{@code -Damemaru.ci.photos=true}）は、これまでどおり「コネリアの街」で撮る。
      */
     @SubscribeEvent
     public static void onScreenInit(net.minecraftforge.client.event.ScreenEvent.Init.Post event) {
@@ -45,11 +58,20 @@ public final class ClientForgeEvents {
             return;
         }
         net.minecraft.client.gui.screens.worldselection.WorldCreationUiState state = screen.getUiState();
+        ResourceLocation type = CI_GAMETEST_WORLD ? new ResourceLocation("minecraft", "flat") : AmemaruMod.id("conelia_check");
         for (net.minecraft.client.gui.screens.worldselection.WorldCreationUiState.WorldTypeEntry entry : state.getNormalPresetList()) {
-            if (entry.preset() != null && entry.preset().is(AmemaruMod.id("conelia_check"))) {
+            if (entry.preset() != null && entry.preset().is(type)) {
                 state.setWorldType(entry);
-                return;
+                break;
             }
+        }
+        if (CI_GAMETEST_WORLD) {
+            state.setGameMode(net.minecraft.client.gui.screens.worldselection.WorldCreationUiState.SelectedGameMode.CREATIVE);
+            state.setGenerateStructures(false);
+            net.minecraft.world.level.GameRules rules = state.getGameRules();
+            rules.getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, null);
+            rules.getRule(net.minecraft.world.level.GameRules.RULE_WEATHER_CYCLE).set(false, null);
+            AmemaruMod.LOGGER.info("[amemaru] CI: the game test world is a plain flat world (same as the game test server)");
         }
     }
 
