@@ -100,7 +100,8 @@ public class GateCore extends AmemaruBoss {
 
     @Override
     protected double defaultScale(EnemyDef def) {
-        return BOSS_SCALE;
+        // 12月9日：後半のボスとして19階の分だけ大きく
+        return BOSS_SCALE * lateFloorFactor(19);
     }
 
     @Override

@@ -119,7 +119,26 @@ public abstract class AmemaruBoss extends AmemaruMob {
     @Override
     protected double defaultScale(EnemyDef def) {
         double base = def.raid() ? RAID_SCALE : BOSS_SCALE;
-        return room == null ? base : roomScale(base, room.def().arenaRadius());
+        if (room == null) {
+            return base;
+        }
+        // 12月9日：後半（11階から）は、階が進むほどさらに大きく（{@link #lateFloorFactor}）
+        return Math.min(AmemaruMob.MAX_SCALE, roomScale(base, room.def().arenaRadius()) * lateFloorFactor(room.floor().number()));
+    }
+
+    /** 12月9日のご要望「後半のボスの大きさをもっと大きく」【提案】：この階から（{@link #lateFloorFactor}）。 */
+    public static final int LATE_FLOOR_FROM = 11;
+    /** 12月9日：後半の1階ごとに足す大きさの割合（11階で1.06倍、19階で1.54倍）。 */
+    public static final double LATE_FLOOR_GROWTH = 0.06;
+
+    /**
+     * 12月9日のご要望「後半のボスの大きさをもっと大きく」【提案】：後半（{@value #LATE_FLOOR_FROM} 階から）のボスにかける大きさの倍率。
+     * 1階ごとに {@value #LATE_FLOOR_GROWTH} ずつ（11階 1.06倍・14階 1.24倍・18階 1.48倍・19階 1.54倍）。10階までは1。
+     * 部屋のボス（{@link #defaultScale}）と19階の門番・中枢（{@code GateKeeper}・{@code GateCore}）にかける。見た目と当たりの
+     * 上限（{@link AmemaruMob#MAX_SCALE} 倍）は変えない。20階の NULL と投影体は、設計（0-A 5章「NULL は人の1.5倍ほど」）の大きさのまま。
+     */
+    public static double lateFloorFactor(int floor) {
+        return floor < LATE_FLOOR_FROM ? 1.0 : 1.0 + LATE_FLOOR_GROWTH * (floor - LATE_FLOOR_FROM + 1);
     }
 
     /**
@@ -331,6 +350,11 @@ public abstract class AmemaruBoss extends AmemaruMob {
         enraged = false;
         setAttackMultiplier(baseAttackMultiplier);
         resetShare();
+    }
+
+    /** 怒るまでの tick（0 なら怒らない。自動テスト・管理者の確かめ用。12月9日）。 */
+    public int enrageTicks() {
+        return enrageTicks;
     }
 
     /** 技の間の倍率（人数補正と怒り）。技のクールダウンにかける。 */

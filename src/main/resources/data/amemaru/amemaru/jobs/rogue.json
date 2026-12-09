@@ -12,6 +12,7 @@
     "melee",
     "rogue"
   ],
+  "basic_attack": 135,
   "stats": {
     "percent": {
       "attack": 20,

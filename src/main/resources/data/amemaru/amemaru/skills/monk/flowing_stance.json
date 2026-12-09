@@ -40,8 +40,8 @@
         {
           "type": "damage",
           "stat": "attack",
-          "coefficient": 1.15,
-          "coefficient_per_rank": 0.125
+          "coefficient": 1.495,
+          "coefficient_per_rank": 0.1625
         },
         {
           "type": "gauge",

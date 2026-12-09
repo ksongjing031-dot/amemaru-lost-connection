@@ -179,8 +179,8 @@ public class GateKeeper extends AmemaruBoss {
 
     @Override
     protected double defaultScale(EnemyDef def) {
-        // 門の間（半径22）に合わせる（部屋の広さ＝守護領域全体では大きくしない）
-        return BOSS_SCALE * 1.1;
+        // 門の間（半径22）に合わせる（部屋の広さ＝守護領域全体では大きくしない）。12月9日：後半のボスとして19階の分だけ大きく
+        return BOSS_SCALE * 1.1 * lateFloorFactor(19);
     }
 
     @Override
