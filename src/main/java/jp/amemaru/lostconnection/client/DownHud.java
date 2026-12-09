@@ -57,7 +57,8 @@ public final class DownHud {
                                    int height) {
         Font font = minecraft.font;
         // ふちを暗い赤に（上下は濃く、左右は帯を重ねる）
-        graphics.fill(0, 0, width, height, 0x38200008);
+        // 12月9日：ボスのHPの帯の場所はよける
+        BossHpBar.fillAround(graphics, 0, 0, width, height, 0x38200008);
         graphics.fillGradient(0, 0, width, height / 3, 0xA0180006, 0x00180006);
         graphics.fillGradient(0, height - height / 3, width, height, 0x00180006, 0xA0180006);
         for (int i = 0; i < 6; i++) {

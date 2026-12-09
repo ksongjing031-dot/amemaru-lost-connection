@@ -41,6 +41,18 @@ public class NpcRenderer extends EntityRenderer<NpcEntity> {
         return def != null && def.slim() ? slim : wide;
     }
 
+    /**
+     * 12月9日のご要望「最後の映像の時にドランが2人になって重なっていた」：場面の役者が同じ人を演じている間は、本物の NPC を描かない
+     * （影も名前も。{@link jp.amemaru.lostconnection.client.ScenePlayer#hidesReal}）。
+     */
+    @Override
+    public boolean shouldRender(NpcEntity entity, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) {
+        if (jp.amemaru.lostconnection.client.ScenePlayer.hidesReal(entity)) {
+            return false;
+        }
+        return super.shouldRender(entity, frustum, x, y, z);
+    }
+
     @Override
     public void render(NpcEntity entity, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         NpcDef def = NpcDefs.client(entity.npcId());

@@ -42,6 +42,12 @@ public class WhiteKin extends AmemaruMob {
         return "white_kin";
     }
 
+    /** 12月9日：20階の白い床の上で戦う（予兆を、暗い影の上に濃い赤で描く）。 */
+    @Override
+    public boolean whiteGround() {
+        return true;
+    }
+
     @Override
     protected String[] actionNames() {
         return new String[]{"skill_grasp"};

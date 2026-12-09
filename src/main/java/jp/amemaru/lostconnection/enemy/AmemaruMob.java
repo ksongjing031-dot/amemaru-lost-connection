@@ -73,6 +73,16 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
     public static final int TELEGRAPH_ALERT = 4;
     /** 地面に、向きを持つ扇形（薙ぎ払い・後ろ蹴り。開きの角度は {@link #telegraphArg}）。11月22日 */
     public static final int TELEGRAPH_CONE = 5;
+    /**
+     * 12月9日（20階の NULL の「ほどけの環」）：地面に輪（内の半径 {@link #telegraphArg}〜外の半径 {@link #telegraphSize}）。
+     * 輪の内側の円は打たれない。
+     */
+    public static final int TELEGRAPH_DONUT = 6;
+    /**
+     * 12月9日（20階の NULL の「零の格子」）：地面に市松の升目（半径 {@link #telegraphSize} の円の中。升の一辺は
+     * {@link #telegraphArg} の大きさ。arg が負なら、もう一方の色の升）。升は世界の東西南北にそろえ、体の真下の升がまん中。
+     */
+    public static final int TELEGRAPH_GRID = 7;
 
     private static final EntityDataAccessor<Float> DATA_HP = SynchedEntityData.defineId(AmemaruMob.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_MAX_HP = SynchedEntityData.defineId(AmemaruMob.class, EntityDataSerializers.FLOAT);
@@ -798,6 +808,34 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
     /** クライアント：予兆が始まってからの時間（tick）。 */
     public float telegraphAge(float partialTick) {
         return (float) (level().getGameTime() - telegraphStartClient) + partialTick;
+    }
+
+    /**
+     * 12月9日のご要望「NULLの攻撃が少し見ずらい」：白い床（20階「世界の中枢」の白い虚空）の上で戦う敵か。クライアントは、予兆を
+     * 暗い影の上に濃い赤で描く（ふつうの赤は、白い床ではうすい桃色に見えて分かりにくい）。ふつうは false。
+     */
+    public boolean whiteGround() {
+        return false;
+    }
+
+    /** 浮かぶ敵の予兆は床に描く（クライアント）。その床をさがす深さ（ブロック）。 */
+    public static final int TELEGRAPH_DROP_MAX = 12;
+
+    /**
+     * 12月9日：地面の予兆（線・円・扇・輪・升目）は体より大きい。体が画面の外にあっても予兆が見えるように、画面の外かどうかは
+     * 予兆の大きさで決める（{@code GroundMarker} と同じ。20階の NULL の零化の波は、コアの間いっぱいの円。NULL から目を離すと
+     * 円が消えていた）。浮かぶ敵の予兆は床に描くので、下へも広げる。
+     */
+    @Override
+    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
+        net.minecraft.world.phys.AABB box = super.getBoundingBoxForCulling();
+        int kind = telegraph();
+        if (kind == TELEGRAPH_NONE || kind == TELEGRAPH_WINDUP || kind == TELEGRAPH_ALERT) {
+            return box;
+        }
+        double r = telegraphSize() + 1.0;
+        return box.minmax(new net.minecraft.world.phys.AABB(getX() - r, getY() - TELEGRAPH_DROP_MAX - 1.0, getZ() - r,
+                getX() + r, getY() + 1.0, getZ() + r));
     }
 
     @Override

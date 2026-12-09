@@ -1,5 +1,5 @@
 {
-  "_comment": "NULL（20階の最終決戦の段階2「白の侵攻」から。Phase 0-A 17章・5章。enemy/finale/NullBody.java）。コアの間の∅の紋の上に浮かび、歩かない。HPは決戦の共有HP（tower/finale/FinaleService。四つの環で削った残り。stats.hp は人数補正の土台で、決戦が共有HPに合わせる）。段階2では共有HPの invasion_floor より下には削れない。白い指（finger。前の扇）・断ちの白線（line：いちばん遠い人へ長い線。width）・零の輪（rings：何人かの足もとに灰の輪。share_need 人以上で分けて受ける。ひとりなら強化をすべて失い「届かぬ手」unreached 秒。max まで）・全断絶（all_sever：コアの間の人みなのつながりが seconds 秒切れる。近くのだれとでも、しゃがんで結び直す〈15階と同じ〉と、2人組の絆）・零化の波（zero_wave：コアの間に白い波。強化をひとつ消して打つ。だれかとつながっている人〈絆か、link_range ブロックに切られていない仲間〉は linked 倍。波は大結晶へ届き、大結晶と決戦のコネクション量を削る〈教会の祈りが防ぐ〉）・零化の障壁（barrier：seconds 秒、何も通らない。決戦の加護で短くなる〈段階3から。その19の2の2〉）。first は出てから最初に使うまでの秒。数値は【補完】",
+  "_comment": "NULL（20階の最終決戦の段階2「白の侵攻」から。Phase 0-A 17章・5章。enemy/finale/NullBody.java）。コアの間の∅の紋の上に浮かび、歩かない。HPは決戦の共有HP（tower/finale/FinaleService。四つの環で削った残り。stats.hp は人数補正の土台で、決戦が共有HPに合わせる）。段階2では共有HPの invasion_floor より下には削れない。白い指（finger。前の扇）・断ちの白線（line：いちばん遠い人へ長い線。width）・零の輪（rings：何人かの足もとに灰の輪。share_need 人以上で分けて受ける。ひとりなら強化をすべて失い「届かぬ手」unreached 秒。max まで）・全断絶（all_sever：コアの間の人みなのつながりが seconds 秒切れる。近くのだれとでも、しゃがんで結び直す〈15階と同じ〉と、2人組の絆）・零化の波（zero_wave：コアの間に白い波。強化をひとつ消して打つ。だれかとつながっている人〈絆か、link_range ブロックに切られていない仲間〉は linked 倍。波は大結晶へ届き、大結晶と決戦のコネクション量を削る〈教会の祈りが防ぐ〉）・零化の障壁（barrier：seconds 秒、何も通らない。決戦の加護で短くなる〈段階3から。その19の2の2〉）。first は出てから最初に使うまでの秒。12月9日のご要望「NULLの攻撃のレパートリーが少ない・避けやすい（後半の攻撃を）・地味」【補完】：技の段（共有HPが late_ratio を切ると後半、30%を切ると終盤〈段階4も〉）。前半から：糸の雨（thread_rain：volleys 度に分けて〈gap 秒ごと〉、みなの足もとへ上から糸が降る〈半径 range・max 人まで〉）・ほどけの環（unravel：内の円〈半径 range〉のあと、second 秒で外の輪〈コアの間のふちまで〉。後半は順が入れ替わることがある）。後半から：断ちの十字（sever_cross：コアの間を横切る十字〈幅 width・長さは真ん中から range まで〉のあと、second 秒で斜めの十字）・追う白線（line_chain：いちばん遠い人を count 度追う〈2度目から next 秒〉）・白い指の返し（finger の back_angle 度・back_windup 秒）。終盤から：ひとりの印（lone_mark：4人に1人〈max 人まで〉に印。windup 秒のあと、まわり range の仲間を打って強化をひとつ食う。印のついた人は self 倍）・零の格子（zero_grid：一辺 range の市松の升目。片方の升のあと、second 秒でもう一方）・三条の白線（line の左右に side_angle 度でもう2本）。技と技の間は pattern_gap・pattern_gap_late・pattern_gap_end 秒。数値は【補完】",
   "name": "NULL",
   "floor": 20,
   "level": 88,
@@ -19,7 +19,9 @@
       "windup": 1.0,
       "cooldown": 3.0,
       "range": 7.0,
-      "angle": 70
+      "angle": 70,
+      "back_angle": 110,
+      "back_windup": 0.6
     },
     "line": {
       "power": 1.8,
@@ -27,7 +29,8 @@
       "cooldown": 11.0,
       "range": 26.0,
       "width": 2.5,
-      "first": 6.0
+      "first": 6.0,
+      "side_angle": 25
     },
     "rings": {
       "power": 1.4,
@@ -63,9 +66,63 @@
       "range": 0.0,
       "seconds": 10.0,
       "first": 35.0
+    },
+    "thread_rain": {
+      "power": 0.9,
+      "windup": 1.1,
+      "cooldown": 16.0,
+      "range": 2.2,
+      "volleys": 3,
+      "gap": 0.7,
+      "max": 10,
+      "first": 8.0
+    },
+    "unravel": {
+      "power": 1.4,
+      "windup": 2.0,
+      "cooldown": 18.0,
+      "range": 8.0,
+      "second": 1.5,
+      "first": 12.0
+    },
+    "sever_cross": {
+      "power": 1.6,
+      "windup": 1.6,
+      "cooldown": 20.0,
+      "range": 40.0,
+      "width": 3.0,
+      "second": 1.1
+    },
+    "line_chain": {
+      "power": 1.4,
+      "windup": 1.2,
+      "cooldown": 17.0,
+      "range": 30.0,
+      "width": 2.5,
+      "count": 3,
+      "next": 0.8
+    },
+    "lone_mark": {
+      "power": 1.6,
+      "windup": 4.0,
+      "cooldown": 24.0,
+      "range": 5.0,
+      "self": 0.4,
+      "max": 4
+    },
+    "zero_grid": {
+      "power": 1.8,
+      "windup": 2.4,
+      "cooldown": 30.0,
+      "range": 6.0,
+      "second": 1.4
     }
   },
   "behavior": {
-    "hp_bars": 5
+    "hp_bars": 5,
+    "late_ratio": 0.5,
+    "pattern_gap": 1.5,
+    "pattern_gap_late": 1.0,
+    "pattern_gap_end": 0.6
   }
 }

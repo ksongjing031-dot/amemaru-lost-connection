@@ -94,6 +94,12 @@ public final class BossImpactFx {
         if (minecraft.level == null) {
             return;
         }
+        if ("null_body".equals(message.boss())) {
+            // 12月9日のご要望「NULLの攻撃が少し見ずらい」「地味」：白い虚空では、光を足し合わせる演出は白に溶ける。NULL の技は、
+            // 墨の黒・切れた糸の紅・光輪の金で、技ごとに形のちがう演出を出す（NullFx）
+            NullFx.play(minecraft.level, message);
+            return;
+        }
         Theme theme = THEMES.getOrDefault(message.boss(), DEFAULT);
         boolean big = BIG.contains(message.boss() + ":" + message.skill());
         Vec3 at = message.at();
@@ -111,6 +117,10 @@ public final class BossImpactFx {
             default -> burst(message.entityId(), at, size, theme, big);
         }
         signature(minecraft.level, message.boss(), at, size, message.yaw(), message.shape(), theme, big);
+        if (message.boss().endsWith("_projection")) {
+            // 12月9日：NULL の投影体（四つの環の白い床）：白い光は白い床に溶けるので、墨の下敷きを重ねる
+            NullFx.underlay(minecraft.level, message);
+        }
         if (big || size >= 6.0F) {
             FxWorld.shake(at, big ? 14 : 8, big ? 0.9F : 0.45F);
         }

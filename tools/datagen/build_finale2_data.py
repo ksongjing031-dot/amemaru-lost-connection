@@ -46,21 +46,37 @@ ENEMIES["null_body"] = enemy(
     "max まで）・全断絶（all_sever：コアの間の人みなのつながりが seconds 秒切れる。近くのだれとでも、しゃがんで結び直す〈15階と同じ〉と、"
     "2人組の絆）・零化の波（zero_wave：コアの間に白い波。強化をひとつ消して打つ。だれかとつながっている人〈絆か、link_range ブロックに"
     "切られていない仲間〉は linked 倍。波は大結晶へ届き、大結晶と決戦のコネクション量を削る〈教会の祈りが防ぐ〉）・零化の障壁（barrier："
-    "seconds 秒、何も通らない。決戦の加護で短くなる〈段階3から。その19の2の2〉）。first は出てから最初に使うまでの秒。数値は【補完】",
+    "seconds 秒、何も通らない。決戦の加護で短くなる〈段階3から。その19の2の2〉）。first は出てから最初に使うまでの秒。"
+    "12月9日のご要望「NULLの攻撃のレパートリーが少ない・避けやすい（後半の攻撃を）・地味」【補完】：技の段（共有HPが late_ratio を"
+    "切ると後半、30%を切ると終盤〈段階4も〉）。前半から：糸の雨（thread_rain：volleys 度に分けて〈gap 秒ごと〉、みなの足もとへ上から"
+    "糸が降る〈半径 range・max 人まで〉）・ほどけの環（unravel：内の円〈半径 range〉のあと、second 秒で外の輪〈コアの間のふちまで〉。"
+    "後半は順が入れ替わることがある）。後半から：断ちの十字（sever_cross：コアの間を横切る十字〈幅 width・長さは真ん中から range まで〉の"
+    "あと、second 秒で斜めの十字）・追う白線（line_chain：いちばん遠い人を count 度追う〈2度目から next 秒〉）・白い指の返し"
+    "（finger の back_angle 度・back_windup 秒）。終盤から：ひとりの印（lone_mark：4人に1人〈max 人まで〉に印。windup 秒のあと、"
+    "まわり range の仲間を打って強化をひとつ食う。印のついた人は self 倍）・零の格子（zero_grid：一辺 range の市松の升目。片方の升の"
+    "あと、second 秒でもう一方）・三条の白線（line の左右に side_angle 度でもう2本）。技と技の間は pattern_gap・pattern_gap_late・"
+    "pattern_gap_end 秒。数値は【補完】",
     "NULL", 88,
     "白い長衣の人型。目鼻のない白い面に、細い一本の線。背に、壊れたリンク・コアの環の欠片が光輪のように浮かび、袖とすその先は、"
     "切れた糸になってほどけている。",
     st(100000, 520, 50, 0.1, 64, 48), 0,
     OrderedDict([
-        ("finger", {"power": 1.3, "windup": 1.0, "cooldown": 3.0, "range": 7.0, "angle": 70}),
-        ("line", {"power": 1.8, "windup": 1.6, "cooldown": 11.0, "range": 26.0, "width": 2.5, "first": 6.0}),
+        ("finger", {"power": 1.3, "windup": 1.0, "cooldown": 3.0, "range": 7.0, "angle": 70, "back_angle": 110, "back_windup": 0.6}),
+        ("line", {"power": 1.8, "windup": 1.6, "cooldown": 11.0, "range": 26.0, "width": 2.5, "first": 6.0, "side_angle": 25}),
         ("rings", {"power": 1.4, "windup": 2.0, "cooldown": 14.0, "range": 2.8, "share_need": 2, "unreached": 5.0, "max": 6,
                    "first": 10.0}),
         ("all_sever", {"power": 0.0, "windup": 3.0, "cooldown": 55.0, "range": 0.0, "seconds": 20.0, "first": 25.0}),
         ("zero_wave", {"power": 1.2, "windup": 4.0, "cooldown": 45.0, "range": 0.0, "linked": 0.5, "link_range": 4.0, "first": 15.0}),
         ("barrier", {"power": 0.0, "windup": 0.0, "cooldown": 50.0, "range": 0.0, "seconds": 10.0, "first": 35.0}),
+        # 12月9日：増やした技【補完】
+        ("thread_rain", {"power": 0.9, "windup": 1.1, "cooldown": 16.0, "range": 2.2, "volleys": 3, "gap": 0.7, "max": 10, "first": 8.0}),
+        ("unravel", {"power": 1.4, "windup": 2.0, "cooldown": 18.0, "range": 8.0, "second": 1.5, "first": 12.0}),
+        ("sever_cross", {"power": 1.6, "windup": 1.6, "cooldown": 20.0, "range": 40.0, "width": 3.0, "second": 1.1}),
+        ("line_chain", {"power": 1.4, "windup": 1.2, "cooldown": 17.0, "range": 30.0, "width": 2.5, "count": 3, "next": 0.8}),
+        ("lone_mark", {"power": 1.6, "windup": 4.0, "cooldown": 24.0, "range": 5.0, "self": 0.4, "max": 4}),
+        ("zero_grid", {"power": 1.8, "windup": 2.4, "cooldown": 30.0, "range": 6.0, "second": 1.4}),
     ]),
-    OrderedDict([("hp_bars", 5)]), 20)
+    OrderedDict([("hp_bars", 5), ("late_ratio", 0.5), ("pattern_gap", 1.5), ("pattern_gap_late", 1.0), ("pattern_gap_end", 0.6)]), 20)
 ENEMIES["white_raider"] = enemy(
     "白の軍勢の兵（20日目の最終決戦の「大結晶の防衛」の敵。Phase 0-A 17章の防衛隊「NULLが大結晶へ送り込む白の軍勢を防ぐ波状の防衛戦」。"
     "enemy/raid/WhiteRaider.java。19階の白の軍勢〈white_host〉の形を借りる）。街の襲撃の白抜けの兵と同じ動き：結界の柱か大結晶へ歩き、"
@@ -242,6 +258,13 @@ NULL_BODY_LINES = OrderedDict([
     ("zero_wave", "この波は、街まで届きます。光も、声も、ゼロへ"),
     ("barrier", "……その手は、届きません"),
     ("floor", "……ここから先へは、まだ届きません"),
+    # 12月9日：増やした技の声（【補完】。です・ます、「！」なし。ひとつにつき一度）
+    ("late", "……まだ、ほどけないのですね。では、すこし強く切ります"),
+    ("thread_rain", "切った糸を、お返しします"),
+    ("unravel", "結び目から、ほどきます"),
+    ("sever_cross", "つなぐ道を、断ちます"),
+    ("lone_mark", "ひとりになれば、もう痛みません"),
+    ("zero_grid", "白と黒に、分けます。あなたがたの立つ所も"),
 ])
 
 LANG_FINALE = OrderedDict([
@@ -278,6 +301,18 @@ LANG_BOSS = OrderedDict([
     ("boss.amemaru.null_body.zero_wave_linked", "つながっていた。零化の波を、半分で受けた"),
     ("boss.amemaru.null_body.zero_wave_alone", "ひとりで、零化の波を受けた……"),
     ("boss.amemaru.null_body.barrier", "零化の障壁（%s秒）― 今は、何も届かない"),
+    # 12月9日：増やした技【補完】
+    ("boss.amemaru.null_body.tier_late", "NULL が、新しい技を使いはじめた"),
+    ("boss.amemaru.null_body.line_triple", "三条の白線 ― 三本の線の外へ"),
+    ("boss.amemaru.null_body.thread_rain", "糸の雨 ― 足もとに糸が降る。止まらずに動く"),
+    ("boss.amemaru.null_body.unravel", "ほどけの環 ― 内の円のあとは、外の輪。輪が来たら内へ戻る"),
+    ("boss.amemaru.null_body.unravel_out", "ほどけの環 ― 外の輪のあとは、内の円。円が来たら外へ出る"),
+    ("boss.amemaru.null_body.sever_cross", "断ちの十字 ― 十字のあとは、斜めの十字。線と線の間へ"),
+    ("boss.amemaru.null_body.line_chain", "追う白線 ― 白線が三度、同じ人を追う。線の外へ"),
+    ("boss.amemaru.null_body.line_chain_you", "追う白線が、あなたを追う ― 横へ動き続ける"),
+    ("boss.amemaru.null_body.lone_mark", "ひとりの印 ― 印のついた人から離れる（%s秒）"),
+    ("boss.amemaru.null_body.lone_mark_you", "ひとりの印がついた ― %s秒後、まわりの仲間を打つ。ひとりで離れて"),
+    ("boss.amemaru.null_body.zero_grid", "零の格子 ― 赤い升から、となりの升へ。すぐに、もう一方の升"),
 ])
 LANG_CAST = OrderedDict([
     ("cast.amemaru.null_body.finger", "白い指"),
@@ -286,6 +321,15 @@ LANG_CAST = OrderedDict([
     ("cast.amemaru.null_body.all_sever", "全断絶"),
     ("cast.amemaru.null_body.zero_wave", "零化の波"),
     ("cast.amemaru.null_body.barrier", "零化の障壁"),
+    # 12月9日：増やした技【補完】
+    ("cast.amemaru.null_body.finger_back", "白い指・返し"),
+    ("cast.amemaru.null_body.line_triple", "三条の白線"),
+    ("cast.amemaru.null_body.thread_rain", "糸の雨"),
+    ("cast.amemaru.null_body.unravel", "ほどけの環"),
+    ("cast.amemaru.null_body.sever_cross", "断ちの十字"),
+    ("cast.amemaru.null_body.line_chain", "追う白線"),
+    ("cast.amemaru.null_body.lone_mark", "ひとりの印"),
+    ("cast.amemaru.null_body.zero_grid", "零の格子"),
 ])
 LANG_STATUS = OrderedDict([
     ("status.amemaru.null_body.barrier", "零化の障壁（あと %1$s 秒）"),

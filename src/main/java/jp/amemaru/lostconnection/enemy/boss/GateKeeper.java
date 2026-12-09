@@ -779,7 +779,7 @@ public class GateKeeper extends AmemaruBoss {
         for (ServerPlayer p : players) {
             Vec3 at = p.position();
             marks.add(at);
-            GroundMarker.place(level, at, (float) s.range(), timer);
+            GroundMarker.place(level, at, (float) s.range(), timer, GroundMarker.KIND_DANGER, whiteGround());
         }
         playAction("skill_volley");
         cue(level, Cue.AREA);
@@ -852,7 +852,7 @@ public class GateKeeper extends AmemaruBoss {
             case KIND_OBLIVION -> {
                 Vec3 at = top.position();
                 marks.add(at);
-                GroundMarker.place(level, at, (float) s.param("radius", 4.0), timer);
+                GroundMarker.place(level, at, (float) s.param("radius", 4.0), timer, GroundMarker.KIND_DANGER, whiteGround());
             }
             case KIND_SILENCE -> {
                 int count = players.size() >= 3 ? 2 : 1;
@@ -861,7 +861,7 @@ public class GateKeeper extends AmemaruBoss {
                     ServerPlayer p = i == 0 && pool.contains(top) ? top : pool.get(random.nextInt(pool.size()));
                     pool.remove(p);
                     marks.add(p.position());
-                    GroundMarker.place(level, p.position(), (float) s.param("radius", 3.5), timer);
+                    GroundMarker.place(level, p.position(), (float) s.param("radius", 3.5), timer, GroundMarker.KIND_DANGER, whiteGround());
                 }
             }
             default -> setTelegraph(TELEGRAPH_CIRCLE, timer, getYRot(), (float) (s.param("radius", 7.0) + getBbWidth() / 2.0));
@@ -1117,7 +1117,7 @@ public class GateKeeper extends AmemaruBoss {
                 marks.addAll(chamberMarks("knots"));
                 timer = ticks(s.param("seconds", 8.0) * solo);
                 for (Vec3 m : marks) {
-                    GroundMarker.place(level, m, (float) s.range(), timer, GroundMarker.KIND_SAFE);
+                    GroundMarker.place(level, m, (float) s.range(), timer, GroundMarker.KIND_SAFE, whiteGround());
                 }
                 announce(keyBase() + "gate.sever", ChatFormatting.GOLD, gateNeed());
             }
@@ -1141,7 +1141,8 @@ public class GateKeeper extends AmemaruBoss {
                 marks.addAll(chamberMarks("pedestals"));
                 timer = ticks(s.param("seconds", 8.0) * solo);
                 for (int i = 0; i < marks.size(); i++) {
-                    GroundMarker.place(level, marks.get(i), (float) s.range(), timer, i == 0 ? GroundMarker.KIND_DANGER : GroundMarker.KIND_SHARE);
+                    GroundMarker.place(level, marks.get(i), (float) s.range(), timer, i == 0 ? GroundMarker.KIND_DANGER : GroundMarker.KIND_SHARE,
+                            whiteGround());
                 }
                 announce(keyBase() + "gate.null", ChatFormatting.GOLD);
             }
