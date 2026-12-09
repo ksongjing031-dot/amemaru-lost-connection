@@ -38,6 +38,11 @@ jobs:
       - name: Gradle を用意する（ラッパーの検証とキャッシュ）
         uses: gradle/actions/setup-gradle@v5
 
+      # 12月9日：武器の待機の動きが脈打っていないか（心臓のような大きさの変化・粒のかわりのブロック）と、待機の動きのある武器に
+      # 持っている間の小さな演出（client/WeaponAura.java）があるか。どちらも tools/artgen/calm_idle.py
+      - name: 武器の待機の動きと演出を確かめる
+        run: python3 -I tools/artgen/calm_idle.py --check
+
       # build/dist に、遊ぶときに mods に置く jar（このMod ＋ playerAnimator・GeckoLib・Curios）がそろう
       - name: ビルドする
         run: |

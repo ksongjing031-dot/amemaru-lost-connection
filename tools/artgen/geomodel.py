@@ -243,6 +243,10 @@ class GeoModel(JavaModel):
         elif os.path.exists(glow_path):
             os.remove(glow_path)
         anim = animations or {"animation.%s.idle" % self.name: {"loop": True, "animation_length": 1.0, "bones": {}}}
+        if kind == "item":
+            # 12月9日：武器の待機の動きは、脈打たせず、粒のかわりのブロックを隠す（calm_idle.py。粒は WeaponAura.java）
+            from calm_idle import calm_animations
+            anim = calm_animations(anim)
         os.makedirs(os.path.join(base, "animations", kind), exist_ok=True)
         with open(os.path.join(base, "animations", kind, self.name + ".animation.json"), "w", encoding="utf-8") as fp:
             json.dump({"format_version": "1.8.0", "animations": anim}, fp, ensure_ascii=False, indent=1)
