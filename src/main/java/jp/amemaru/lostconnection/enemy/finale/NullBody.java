@@ -1122,15 +1122,16 @@ public class NullBody extends AmemaruBoss {
         return Math.min(s.range(), hallReach());
     }
 
-    /** 十字の予兆（コアの間を横切る、白い床の上の帯を2本）。 */
+    /**
+     * 十字の予兆（コアの間を横切る、白い床の上の帯）。真ん中から4方向へ、ふちまでの帯を4本（明るい線が、NULL の足もとから外へ
+     * 進む。印は NULL の足もとに置く）。
+     */
     private void placeCross(ServerLevel level, EnemyDef.Skill s, float yaw, int ticks) {
         double reach = crossReach(s);
         float width = (float) s.param("width", 3.0);
         Vec3 center = floorPos();
-        for (int k = 0; k < 2; k++) {
-            float y = yaw + k * 90.0F;
-            Vec3 dir = dirOf(y);
-            GroundMarker.placeLane(level, center.subtract(dir.scale(reach)), y, (float) (reach * 2.0), width, ticks, true);
+        for (int k = 0; k < 4; k++) {
+            GroundMarker.placeLane(level, center, yaw + k * 90.0F, (float) reach, width, ticks, true);
         }
     }
 
@@ -1403,12 +1404,6 @@ public class NullBody extends AmemaruBoss {
     /** その人の方の向き（度。体の向きと同じ決まり）。 */
     private float yawTo(Entity target) {
         return (float) (Math.toDegrees(Math.atan2(target.getZ() - getZ(), target.getX() - getX())) - 90.0);
-    }
-
-    /** 向き（度）の、前への向き（xz）。 */
-    private static Vec3 dirOf(float yaw) {
-        double r = Math.toRadians(yaw);
-        return new Vec3(-Math.sin(r), 0.0, Math.cos(r));
     }
 
     @Nullable
