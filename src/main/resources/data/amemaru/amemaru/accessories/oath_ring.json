@@ -1,0 +1,14 @@
+{
+  "_comment": "誓いの指輪（18階の祈願の★4。ガチャ限のアクセサリー。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "ring",
+  "generation": 4,
+  "floor": 18,
+  "rarity": "legendary",
+  "effects": [
+    {
+      "type": "oath_scar",
+      "threshold": 8,
+      "percent": 2
+    }
+  ]
+}

@@ -542,6 +542,8 @@ public final class CombatService {
             data.markCombat(now);
             if (fromEnemy) {
                 GaugeService.onDamageTaken(player, data, damage, now);
+                // 12月7日：誓痕（受けた傷の重さ。18階の祈願の★5「誓痕の拳」）
+                GearEffects.onTaken(player, damage, now);
                 // 11月24日：防具と盾の耐久は、受けたダメージ（最大HPに対する割合）に合わせて減る
                 GearService.wearArmor(player, damage / maxHp);
             }
@@ -709,6 +711,8 @@ public final class CombatService {
         }
         data.markCombat(now);
         GaugeService.onBondAbsorbed(knight, data, damage, now);
+        // 12月7日：仲間の代わりに受けた傷も、誓痕に数える（18階の祈願の★5「誓痕の拳」）
+        GearEffects.onTaken(knight, damage, now);
         CombatTextS2C.send(knight, damage, CombatTextS2C.Kind.SHARED);
         knight.level().playSound(null, knight.getX(), knight.getY(), knight.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS,
                 0.5F, 1.3F);

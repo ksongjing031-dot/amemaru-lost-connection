@@ -812,6 +812,11 @@
       "id": "oathgold_gauntlets",
       "kind": "fist",
       "model": "geckolib"
+    },
+    {
+      "id": "oath_scar_fists",
+      "kind": "fist",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -2644,6 +2649,14 @@
     {
       "id": "forget_me_not_charm",
       "slot": "charm"
+    },
+    {
+      "id": "oath_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "hush_sachet",
+      "slot": "charm"
     }
   ],
   "materials": [
@@ -3236,6 +3249,10 @@
     {
       "id": "broken_halo",
       "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_sanctum",
+      "rarity": "epic"
     }
   ],
   "fruits": [

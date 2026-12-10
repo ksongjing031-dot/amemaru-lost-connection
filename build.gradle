@@ -60,6 +60,8 @@ minecraft {
         // gradlew runGameTestServer ： 自動テスト（GameTest）をすべて動かして終わるサーバー
         gameTestServer {
             property 'forge.enabledGameTestNamespaces', mod_id
+            // 12月7日：階が18まで増え、最後の街のテスト（city_edits）でヒープ（既定の4GB）が足りなくなったので6GBに
+            jvmArg '-Xmx6G'
         }
     }
 }

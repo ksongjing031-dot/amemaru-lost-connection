@@ -97,6 +97,13 @@ import java.util.Locale;
  *       持ち主の刃に写した。助け合いの知らせは {@code tower.garden.GardenService#onHelp}（どの階でも。17階の水盤にふたり以上で
  *       並んでしゃがむのも）、働きは
  *       {@link GearEffects#outgoingMultiplier}・{@link GearEffects#onHelped}</li>
+ *   <li>{@code oath_scar}：直前の {@code threshold} 秒に受けたダメージ（敵から受けたものと、仲間の代わりに受けたもの）が、最大HPの10%に
+ *       なるごとに、与えるダメージ +{@code percent}%（5段まで。近接もスキルも）。12月7日：18階の祈願の★5「誓痕の拳」と★4「誓いの指輪」。
+ *       誓いの文「我らはつながる。傷つくことを、知りながら」から、傷を受けるほど拳が重くなる。働きは {@link GearEffects#outgoingMultiplier}・
+ *       {@link GearEffects#onTaken}</li>
+ *   <li>{@code hush_ward}：「静寂よけ」。ロスト状態「静寂」の時間 −{@code percent}%（ロスト耐性のあとに、静寂だけにかける。合わせて
+ *       90%まで。静寂の聖堂の「完全な静寂の区画」の中では途切れない）。12月7日：18階の祈願の★4「静けさの香袋」（ヒーラーの「静寂払い」
+ *       〈ほどく〉とは別のもの）。働きは {@code combat.LostService#inflict}・{@link GearEffects#hushWard}</li>
  *   <li>{@code bell_echo}：固有スキル「鐘の余韻」。スキルで回復した相手のまわり（半径 {@link GearEffects#BELL_RING_RADIUS}）に、
  *       {@code threshold} 秒、光の輪ができる。輪の中のプレイヤー（味方）の受けるダメージ −{@code percent}%（いくつ重なっても、いちばん
  *       大きいものだけ）。12月7日：Phase 0-A 23章のユニーク「呼び戻しの鐘（鈴杖）」（17日目のクエスト「許しの鐘」を最初に終えた人に
@@ -165,7 +172,12 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         // 12月7日：仲間と助け合うと、threshold 秒のあいだ、与えるダメージ +%（17階の祈願の★5「返り花の双刃」と★4「押し花の指輪」）
         HELP_BLOOM("help_bloom"),
         // 12月7日：スキルで回復した相手のまわりに、threshold 秒、受けるダメージ −% の光の輪（23章のユニーク「呼び戻しの鐘」）
-        BELL_ECHO("bell_echo");
+        BELL_ECHO("bell_echo"),
+        // 12月7日：直前の threshold 秒に受けたダメージが、最大HPの10%ごとに、与えるダメージ +%（5段まで。18階の祈願の★5「誓痕の拳」と
+        // ★4「誓いの指輪」）
+        OATH_SCAR("oath_scar"),
+        // 12月7日：ロスト状態「静寂」の時間 −%（18階の祈願の★4「静けさの香袋」）
+        HUSH_WARD("hush_ward");
 
         private final String id;
 
@@ -187,7 +199,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
                     + "damage_reduction・regen・move_speed・heal_ward・ally_power・party_ward・cold_resist・double_hit・lost_resist・"
                     + "warning_ear・oath_guard・kindred_power・armor_pierce・heat_resist・link_finisher・forge_rhythm・record_sight・key_carry・"
                     + "twin_resonance・shared_aim・seal_hold・lost_bane・quick_retie・retie_edge・lone_guard・bond_keep・slow_fall・pact_window・"
-                    + "quick_revive・heal_haste・pair_guard・fall_guard・help_bloom・bell_echo のどれかに"
+                    + "quick_revive・heal_haste・pair_guard・fall_guard・help_bloom・bell_echo・oath_scar・hush_ward のどれかに"
                     + "してください）");
         }
     }
@@ -246,6 +258,12 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         if (type == Type.HELP_BLOOM && (threshold <= 0 || threshold > 30)) {
             throw new DefinitionException(where + "：help_bloom には「threshold」（助け合ってから効く秒。30秒まで）が要ります");
         }
+        if (type == Type.OATH_SCAR && (threshold <= 0 || threshold > 30)) {
+            throw new DefinitionException(where + "：oath_scar には「threshold」（受けたダメージを数える秒。30秒まで）が要ります");
+        }
+        if (type == Type.HUSH_WARD && percent > 100) {
+            throw new DefinitionException(where + "：hush_ward の「percent」は100まで（静寂の時間を何%短くするか）にしてください");
+        }
         if (type == Type.BELL_ECHO && (threshold <= 0 || threshold > 30 || percent <= 0 || percent >= 100)) {
             throw new DefinitionException(where + "：bell_echo には「threshold」（輪の残る秒。30秒まで）と「percent」（1〜99）が要ります");
         }
@@ -270,7 +288,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         if (type == Type.EXECUTE || type == Type.ALLY_POWER || type == Type.PARTY_WARD || type == Type.OATH_GUARD
                 || type == Type.KINDRED_POWER || type == Type.RECORD_SIGHT || type == Type.TWIN_RESONANCE || type == Type.SHARED_AIM
                 || type == Type.RETIE_EDGE || type == Type.LONE_GUARD || type == Type.PAIR_GUARD || type == Type.HELP_BLOOM
-                || type == Type.BELL_ECHO) {
+                || type == Type.BELL_ECHO || type == Type.OATH_SCAR) {
             return Component.translatable(key, number(threshold), number(percent));
         }
         if (type == Type.QUICK_REVIVE) {

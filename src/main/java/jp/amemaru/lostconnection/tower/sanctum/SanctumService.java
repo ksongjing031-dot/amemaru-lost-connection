@@ -111,6 +111,8 @@ public final class SanctumService {
     private static final Map<String, long[]> BALANCES = new HashMap<>();
     /** 祠と碑に最後に触れた tick（人 → tick）。 */
     private static final Map<UUID, Long> TOUCHED = new HashMap<>();
+    /** 静寂の区画の中で、少なくとも残す「静寂」の長さ（tick。1秒ごとにかけ直すので、20 より長く。12月7日）。 */
+    public static final int SILENCE_KEEP = 25;
     /** 静寂の区画に入っている人（はじめの一言のため）。 */
     private static final Set<UUID> HUSHED = new HashSet<>();
     /** 天井へ落ちたことのある人（はじめの一言のため。その日のうち）。 */
@@ -783,7 +785,10 @@ public final class SanctumService {
         return false;
     }
 
-    /** 静寂の区画：中にいる人は、ロスト状態「静寂」（1秒ごとにかけ直す。出れば3秒ほどで解ける）。 */
+    /**
+     * 静寂の区画：中にいる人は、ロスト状態「静寂」（1秒ごとにかけ直す。出れば3秒ほどで解ける）。12月7日：中にいる間は、ロスト耐性と
+     * 18階の祈願の★4「静けさの香袋」で短くなっても途切れない（0-A の「完全な静寂の区画」。短くなるのは、出たあとに残る時間だけ）。
+     */
     private static void tickSilence(FloorDef def, FloorFeatures.Sanctum sanctum, List<ServerPlayer> players) {
         if (sanctum.silence().isEmpty()) {
             return;
@@ -798,6 +803,7 @@ public final class SanctumService {
                 p.displayClientMessage(Component.translatable("message.amemaru.sanctum.silence").withStyle(ChatFormatting.GRAY), true);
             }
             LostService.inflict(p, ModEffects.LOST_SILENCE.get(), 60);
+            LostService.keep(p, ModEffects.LOST_SILENCE.get(), SILENCE_KEEP);
         }
     }
 

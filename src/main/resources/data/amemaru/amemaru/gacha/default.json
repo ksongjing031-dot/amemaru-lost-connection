@@ -1887,6 +1887,122 @@
           }
         ]
       }
+    },
+    {
+      "id": "sanctum",
+      "floor": 18,
+      "name": "神域の祈願",
+      "text": "問いかけの像の記憶を引く。★5は「誓痕の拳」（モンク）。",
+      "token": "amemaru:wish_tag_sanctum",
+      "color": "#FFF4D6",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:oath_scar_fists"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:oath_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:hush_sachet",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_amber",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_violet",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:oath_steel_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:oath_stone_chip",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:hush_incense",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:eater_membrane",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:temple_gold_leaf",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
     }
   ]
 }

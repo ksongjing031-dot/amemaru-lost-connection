@@ -172,7 +172,10 @@ public final class LostService {
         if (!player.isAlive() || player.isCreative() || player.isSpectator() || ticks <= 0) {
             return;
         }
-        int length = (int) Math.round(ticks * (1.0 - resist(player) / 100.0));
+        double ward = state == jp.amemaru.lostconnection.core.registry.ModEffects.LOST_SILENCE.get()
+                ? jp.amemaru.lostconnection.equipment.GearEffects.hushWard(player) : 0.0;
+        // 12月7日：静寂だけは、18階の祈願の★4「静けさの香袋」（静寂よけ）でさらに短くなる（ロスト耐性のあとにかける）
+        int length = (int) Math.round(ticks * (1.0 - resist(player) / 100.0) * (1.0 - ward / 100.0));
         MobEffectInstance current = player.getEffect(state);
         if (length <= 0 || current != null && current.getDuration() >= length && current.getAmplifier() >= amplifier) {
             return;
@@ -195,6 +198,22 @@ public final class LostService {
                 player.sendSystemMessage(Component.translatable("message.amemaru.lost.retie_hint").withStyle(ChatFormatting.GRAY));
             }
         }
+    }
+
+    /**
+     * 12月7日：場所のしくみのロスト状態（18階の静寂の聖堂の「完全な静寂の区画」）：中にいる間は、ロスト耐性や装備（18階の祈願の★4
+     * 「静けさの香袋」）で時間が短くなっても途切れないよう、少なくとも {@code ticks} は残す（1秒ごとにかけ直すので、20 tick より長く）。
+     * 耐性や装備で短くなるのは、出たあとに残る時間だけ。強さは今のまま（なければ 0）。
+     */
+    public static void keep(ServerPlayer player, MobEffect state, int ticks) {
+        if (!player.isAlive() || player.isCreative() || player.isSpectator() || ticks <= 0) {
+            return;
+        }
+        MobEffectInstance current = player.getEffect(state);
+        if (current != null && current.getDuration() >= ticks) {
+            return;
+        }
+        player.addEffect(new MobEffectInstance(state, ticks, current == null ? 0 : current.getAmplifier(), false, true, true));
     }
 
     /** ロスト状態をすべて解く（解いた数）。 */
