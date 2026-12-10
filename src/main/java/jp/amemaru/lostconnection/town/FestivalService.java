@@ -458,6 +458,8 @@ public final class FestivalService {
             awardLantern(server, null);
         }
         NoaFeatherService.onFestivalEnd(server);
+        // ガルドの依頼を最初に終えた人に「誓いの残り火」（まだ託していなければ）
+        KnightOathService.onFestivalEnd(server);
         data.on = false;
         data.endMillis = 0;
         data.photoAt = 0;

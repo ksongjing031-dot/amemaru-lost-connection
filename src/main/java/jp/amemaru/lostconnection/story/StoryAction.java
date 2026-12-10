@@ -47,7 +47,9 @@ import java.util.Set;
  *   <li>12月7日（19日目）：{@code amemaru:battle_roster}（ガルドの会話。{@code role}：main・defense・support・none で決戦の役割、
  *       {@code gate}：sever・oblivion・silence・null・auto で四門の担当を決める。{@link jp.amemaru.lostconnection.town.BattleRoster}）・
  *       {@code amemaru:open_restaurant} の {@code stall}（前夜祭の屋台。決戦用の料理だけ）・{@code amemaru:noa_feather}（ノアの決戦前夜の
- *       言葉で、ノアとの親密度が一番高い人に「天門の羽根」を渡す。{@link jp.amemaru.lostconnection.town.NoaFeatherService}）</li>
+ *       言葉で、ノアとの親密度が一番高い人に「天門の羽根」を渡す。{@link jp.amemaru.lostconnection.town.NoaFeatherService}）・
+ *       {@code amemaru:knight_names}（ガルドの依頼「団員の名前」を受ける）・{@code amemaru:ember_oath}（依頼を最初に終えた人に、旧団長の剣と盾
+ *       「誓いの残り火」を託す。{@link jp.amemaru.lostconnection.town.KnightOathService}）</li>
  * </ul>
  * 大結晶の「記憶の再生」で見返すときは、処理を行わない（見るだけ）。
  */
@@ -58,7 +60,7 @@ public record StoryAction(String type, JsonObject params) {
             "amemaru:decipher_records", "amemaru:grant_title", "amemaru:open_titles", "amemaru:open_record_book",
             "amemaru:open_connections", "amemaru:open_donation", "amemaru:open_fishing", "amemaru:rent_rod",
             "amemaru:open_casino", "amemaru:open_restaurant", "amemaru:greet_lilia", "amemaru:open_gacha", "amemaru:twin_forge",
-            "amemaru:forgive_bell", "amemaru:battle_roster", "amemaru:noa_feather");
+            "amemaru:forgive_bell", "amemaru:battle_roster", "amemaru:noa_feather", "amemaru:knight_names", "amemaru:ember_oath");
 
     public static List<StoryAction> parseList(JsonArray array) {
         List<StoryAction> list = new ArrayList<>();
@@ -184,6 +186,10 @@ public record StoryAction(String type, JsonObject params) {
             case "amemaru:forgive_bell" -> jp.amemaru.lostconnection.town.RecallBellService.ceremony(player);
             // 12月7日：19日目のノアの決戦前夜の言葉で、ノアとの親密度が一番高い人に「天門の羽根」を渡す（23章）
             case "amemaru:noa_feather" -> jp.amemaru.lostconnection.town.NoaFeatherService.offer(player);
+            // 12月7日：ガルドの依頼「団員の名前」を受ける（結晶騎士団の遺品11個の回収）
+            case "amemaru:knight_names" -> jp.amemaru.lostconnection.town.KnightOathService.startQuest(player);
+            // 12月7日：19日目、ガルドの依頼を最初に終えた人に、旧団長の剣と盾「誓いの残り火」を託す（23章）
+            case "amemaru:ember_oath" -> jp.amemaru.lostconnection.town.KnightOathService.oath(player);
             // 12月7日：19日目の四門の担当と、前夜祭の決戦の役割（ガルドの会話）
             case "amemaru:battle_roster" -> {
                 String gate = Json.optionalString(params, "gate", "");

@@ -31,7 +31,8 @@ import net.minecraft.server.level.ServerPlayer;
  *       {@code balance}：まだ担当の門を決めていない人を、少ない門へ振り分ける・{@code cheer <人> <点>}：盛り上げを足す・
  *       {@code force_start}：19日目でなくてもひらく（確かめ）・{@code reset}：前夜祭の記録と物語の印を消す・{@code lantern [人]}：
  *       23章のユニーク「祭りの灯籠」を贈る（人を書かなければ、盛り上げのいちばん多い人）・{@code feather status|give <人>|reset}：
- *       23章のユニーク「天門の羽根」。ひらく・おひらきは
+ *       23章のユニーク「天門の羽根」・{@code oath status|give <人>|relic <人> <階>|reset}：ガルドの依頼「団員の名前」と、23章のユニーク
+ *       「誓いの残り火」（{@code relic}：その階の遺品をひとつ持ち物へ）。ひらく・おひらきは
  *       {@code event start festival}・{@code event stop festival}</li>
  * </ul>
  */
@@ -241,6 +242,44 @@ public final class TownCommands {
                                     .remove(jp.amemaru.lostconnection.town.NoaFeatherService.GIVEN);
                             AdminCommands.log(ctx.getSource(), "festival feather reset");
                             ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.heaven_feather.reset"), true);
+                            return 1;
+                        })))
+                // 12月7日：ガルドの依頼「団員の名前」と、23章のユニーク「誓いの残り火」（最初に終えた人・託す・遺品をひとつ渡す・台帳を消す）
+                .then(Commands.literal("oath")
+                        .then(Commands.literal("status").executes(ctx -> {
+                            for (Component line : jp.amemaru.lostconnection.town.KnightOathService.describe(ctx.getSource().getServer())) {
+                                ctx.getSource().sendSuccess(() -> line, false);
+                            }
+                            return 1;
+                        }))
+                        .then(Commands.literal("give").then(Commands.argument("target", EntityArgument.player()).executes(ctx -> {
+                            ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
+                            boolean ok = jp.amemaru.lostconnection.town.KnightOathService.give(target,
+                                    PlayerDataCapability.get(target).orElse(null), true);
+                            AdminCommands.log(ctx.getSource(), "festival oath give " + target.getGameProfile().getName());
+                            ctx.getSource().sendSuccess(() -> Component.translatable(ok ? "commands.amemaru.ember_oath.given"
+                                    : "commands.amemaru.ember_oath.already", target.getDisplayName()), true);
+                            return ok ? 1 : 0;
+                        })))
+                        .then(Commands.literal("relic").then(Commands.argument("target", EntityArgument.player())
+                                .then(Commands.argument("floor", IntegerArgumentType.integer(1, 5)).executes(ctx -> {
+                                    ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
+                                    int floor = IntegerArgumentType.getInteger(ctx, "floor");
+                                    jp.amemaru.lostconnection.town.KnightOathService.Relic relic =
+                                            jp.amemaru.lostconnection.town.KnightOathService.grant(target, floor, null, target.getRandom());
+                                    AdminCommands.log(ctx.getSource(), "festival oath relic " + target.getGameProfile().getName() + " " + floor);
+                                    if (relic == null) {
+                                        ctx.getSource().sendFailure(Component.translatable("commands.amemaru.ember_oath.relic_none", floor));
+                                        return 0;
+                                    }
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.ember_oath.relic",
+                                            target.getDisplayName(), Component.translatable("item.amemaru.knight_relic_" + relic.key())), true);
+                                    return 1;
+                                }))))
+                        .then(Commands.literal("reset").executes(ctx -> {
+                            jp.amemaru.lostconnection.town.KnightOathService.reset(ctx.getSource().getServer());
+                            AdminCommands.log(ctx.getSource(), "festival oath reset");
+                            ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.ember_oath.reset"), true);
                             return 1;
                         })))
                 .then(Commands.literal("reset").executes(ctx -> {

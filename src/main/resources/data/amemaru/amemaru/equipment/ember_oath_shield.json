@@ -1,0 +1,33 @@
+{
+  "_comment": "誓いの残り火（ナイトの盾。剣と対の品。Phase 0-A 23章のユニーク。固有スキル「残り火の誓い」は剣と同じで、どちらかを持っていれば働く〈重ねても強くならない〉。12月7日【補完】。tools/datagen/build_gard_oath.py）",
+  "slot": "offhand",
+  "generation": 4,
+  "series": "誓いの残り火",
+  "rarity": "unique",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 29,
+    "hp": 103
+  },
+  "fixed": true,
+  "durability": 1280,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "ember_oath",
+      "threshold": 30,
+      "percent": 2
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crystal_shard",
+      "count": 3
+    }
+  ],
+  "description": "焦げたワタリガラスの紋章の盾。結晶騎士団の団長が、15年前の第七次塔遠征で掲げていた盾。ふちの焦げあとに、まだ温もりが残っている。（23章のユニーク。サーバーにひとつだけ）"
+}

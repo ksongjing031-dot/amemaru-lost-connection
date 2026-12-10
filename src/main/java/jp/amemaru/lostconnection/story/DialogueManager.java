@@ -71,6 +71,10 @@ public final class DialogueManager {
         if (jp.amemaru.lostconnection.town.NoaFeatherService.NOA.equals(npcId)) {
             jp.amemaru.lostconnection.town.NoaFeatherService.refreshCandidate(player);
         }
+        // 12月7日：19日目のガルド（ガルドの依頼を最初に終えた人に、旧団長の剣と盾を託す印）
+        if (jp.amemaru.lostconnection.town.KnightOathService.GARD.equals(npcId)) {
+            jp.amemaru.lostconnection.town.KnightOathService.refreshCandidate(player);
+        }
         DialogueDef dialogue = DialogueDefs.choose(player, npcId);
         if (dialogue == null) {
             // 会話がまだないNPC：名前だけの短いあいさつ

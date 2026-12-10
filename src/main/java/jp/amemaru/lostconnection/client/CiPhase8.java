@@ -177,6 +177,10 @@ final class CiPhase8 {
                     // 12月7日：持ち物の中の、受け取った品（名前の入った品）を手に持つ
                     String path = shot[3].substring(5);
                     CiPhase3.onServer(minecraft, player -> holdFromInventory(player, path));
+                } else if (shot[3].startsWith("offhand:")) {
+                    // 12月7日：持ち物の中の、受け取った品（盾）を、もう一方の手に持つ
+                    String path = shot[3].substring(8);
+                    CiPhase3.onServer(minecraft, player -> offhandFromInventory(player, path));
                 } else if (shot[3].startsWith("wear:")) {
                     // 12月7日：持ち物の中の、受け取ったアクセサリーを留め具の枠に着ける（先に「p8_clasp +」）
                     String path = shot[3].substring(5);
@@ -427,6 +431,18 @@ final class CiPhase8 {
         net.minecraft.world.item.ItemStack held = inventory.getItem(inventory.selected);
         inventory.setItem(inventory.selected, inventory.getItem(slot));
         inventory.setItem(slot, held);
+    }
+
+    /** 12月7日：持ち物の中の、その品を、もう一方の手（盾の手）に持つ（それまで持っていた物は、その枠へ）。 */
+    private static void offhandFromInventory(ServerPlayer player, String path) {
+        net.minecraft.world.entity.player.Inventory inventory = player.getInventory();
+        int slot = findInInventory(inventory, path);
+        if (slot < 0) {
+            return;
+        }
+        net.minecraft.world.item.ItemStack off = player.getOffhandItem().copy();
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, inventory.getItem(slot));
+        inventory.setItem(slot, off);
     }
 
     /** 12月7日：持ち物の中の、その品を留め具の枠に着ける（持ち物からは取り出す）。 */
