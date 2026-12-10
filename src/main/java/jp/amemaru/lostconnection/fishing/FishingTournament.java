@@ -68,6 +68,8 @@ public final class FishingTournament {
                 .withStyle(ChatFormatting.GOLD));
         titleAll(server, Component.translatable("fishing.amemaru.tournament.title", fd.held()),
                 Component.translatable("fishing.amemaru.tournament.soon", countdownSeconds));
+        // 12月7日：前夜祭の最中なら「最後の釣り大会」（上位3人に前夜祭だけの見た目の品）
+        jp.amemaru.lostconnection.town.FestivalService.onTournamentStart(server);
         syncAll(server);
         AmemaruMod.LOGGER.info("[amemaru] Fishing tournament #{} announced ({} min, starts in {} s, lake {})", fd.held(), minutes,
                 countdownSeconds, lake);
@@ -168,11 +170,17 @@ public final class FishingTournament {
                 }
             }
             UUID eventKey = UUID.nameUUIDFromBytes(("amemaru-fishing-tournament:" + number).getBytes(StandardCharsets.UTF_8));
+            List<UUID> order = new java.util.ArrayList<>();
+            List<UUID> anglers = new java.util.ArrayList<>();
             for (FishingData.Best b : ranking) {
+                order.add(b.who());
                 if (b.catches() > 0) {
+                    anglers.add(b.who());
                     ConnectionService.awardLater(server, b.who(), ConnectionActions.EVENT_JOIN, eventKey, 1);
                 }
             }
+            // 12月7日：前夜祭の最後の釣り大会（上位3人に「結びの夜の釣り羽織」。釣った人に盛り上げ）
+            jp.amemaru.lostconnection.town.FestivalService.onTournamentFinished(server, order, anglers);
             if (!ranking.isEmpty()) {
                 FishingData.Best w = ranking.get(0);
                 GuildState.get(server).chronicle(day, System.currentTimeMillis(), "chronicle.amemaru.fishing_tournament",

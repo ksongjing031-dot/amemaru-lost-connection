@@ -135,6 +135,8 @@ public final class ClientModEvents {
         // 12月7日（18階）：誓いの碑の欠片と、ボスの問い
         event.registerAboveAll("sanctum_oath", ClientSanctum.HUD);
         event.registerAboveAll("core_circuits", ClientCore.HUD);
+        // 12月7日（19日目の街）：前夜祭「結びの夜」の札（左上）・記念撮影の残りの秒と白い光
+        event.registerAboveAll("festival", ClientFestival.HUD);
     }
 
     @SubscribeEvent

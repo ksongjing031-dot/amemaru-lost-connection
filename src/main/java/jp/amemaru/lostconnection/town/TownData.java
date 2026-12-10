@@ -36,6 +36,8 @@ public final class TownData extends SavedData {
         /** 施設が変わった（物語の印・育ったあとの形）。 */
         boolean built;
         int builtDay;
+        /** 12月7日：寄付を締め切った進行日（0 ＝ 締め切っていない。19日目の前夜祭「共同事業の締め切り」）。 */
+        int closedDay;
 
         public long donated() {
             return donated;
@@ -55,6 +57,15 @@ public final class TownData extends SavedData {
 
         public int builtDay() {
             return builtDay;
+        }
+
+        /** 寄付を締め切ったか（12月7日。前夜祭の「共同事業の締め切り」）。 */
+        public boolean closed() {
+            return closedDay > 0;
+        }
+
+        public int closedDay() {
+            return closedDay;
         }
 
         /** 銘板の並び（額の多い順。同じなら先に寄付した順）。 */
@@ -119,6 +130,13 @@ public final class TownData extends SavedData {
         setDirty();
     }
 
+    /** 12月7日：寄付を締め切る（前夜祭の「共同事業の締め切り」）。 */
+    void close(ResourceLocation id, int day) {
+        Project p = project(id);
+        p.closedDay = Math.max(1, day);
+        setDirty();
+    }
+
     void reset(ResourceLocation id) {
         projects.remove(id.toString());
         setDirty();
@@ -159,6 +177,7 @@ public final class TownData extends SavedData {
             one.putLong("completedGameDay", p.completedGameDay);
             one.putBoolean("built", p.built);
             one.putInt("builtDay", p.builtDay);
+            one.putInt("closedDay", p.closedDay);
             ListTag donors = new ListTag();
             for (Donor d : p.donors.values()) {
                 CompoundTag dt = new CompoundTag();
@@ -187,6 +206,7 @@ public final class TownData extends SavedData {
             p.completedGameDay = one.contains("completedGameDay") ? one.getLong("completedGameDay") : -1;
             p.built = one.getBoolean("built");
             p.builtDay = one.getInt("builtDay");
+            p.closedDay = one.getInt("closedDay");
             for (Tag t : one.getList("donors", Tag.TAG_COMPOUND)) {
                 CompoundTag dt = (CompoundTag) t;
                 if (dt.hasUUID("who")) {

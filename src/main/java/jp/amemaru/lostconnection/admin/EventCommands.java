@@ -30,7 +30,8 @@ import java.util.Set;
  *   <li>{@code event stop <催し>}：終える（釣り大会は、順位と賞品を出して終える）</li>
  * </ul>
  *
- * <p>催しは Phase 7 その2の「釣り大会」と、その3の「カジノナイト」、Phase 8 の「街の襲撃」（11月30日）。祭り・品評会も
+ * <p>催しは Phase 7 その2の「釣り大会」と、その3の「カジノナイト」、Phase 8 の「街の襲撃」（11月30日）、19日目の前夜祭「結びの夜」
+ * （12月7日）。品評会も
  * {@link #register} で足す。
  * 催しごとの細かい操作（釣り大会を何も渡さずに取りやめる、など）は、それぞれのコマンド（{@code fishing tournament …}）で。
  */
@@ -105,6 +106,23 @@ public final class EventCommands {
             @Override
             public boolean stop(MinecraftServer server) {
                 return jp.amemaru.lostconnection.raid.TownRaidEvent.cancel(server);
+            }
+        });
+        // 12月7日：前夜祭「結びの夜」（Phase 0-A 16章の19日目。19日目から。分を書けば、その分のあとに自動でおひらき）。止めるとおひらき（解散）
+        register(jp.amemaru.lostconnection.town.FestivalService.EVENT_ID, new AdminEvent() {
+            @Override
+            public boolean running(MinecraftServer server) {
+                return jp.amemaru.lostconnection.town.FestivalService.running(server);
+            }
+
+            @Override
+            public boolean start(MinecraftServer server, int minutes) {
+                return jp.amemaru.lostconnection.town.FestivalService.start(server, minutes, false);
+            }
+
+            @Override
+            public boolean stop(MinecraftServer server) {
+                return jp.amemaru.lostconnection.town.FestivalService.stop(server);
             }
         });
     }

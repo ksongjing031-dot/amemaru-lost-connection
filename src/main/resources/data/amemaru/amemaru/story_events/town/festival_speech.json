@@ -1,0 +1,194 @@
+{
+  "_comment": "19日目の前夜祭「結びの夜」の、大結晶の前のガルドの演説（Phase 0-A 16章の19日目「5 大結晶前でガルドの演説、役割の発表」）。管理者の /amemaru admin festival speech で、入っている人の画面で流す。見終えた人に、役割の発表（それぞれの役割の人数と名前・自分の役割。town/FestivalService）。ガルドは役者で、大結晶の西に立って広場を向く。どの隊の先頭にだれが立つか・20日目に何が来るかは言わない。台詞は【補完】",
+  "title": "前夜祭のガルドの演説",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:actor",
+      "id": "gard",
+      "npc": "amemaru:gard",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -10.0,
+          2.0,
+          0.0
+        ]
+      },
+      "yaw": 90.0,
+      "expression": "stern"
+    },
+    {
+      "type": "amemaru:camera",
+      "look_at": {
+        "anchor": "crystal",
+        "offset": [
+          -10.0,
+          3.6,
+          0.0
+        ]
+      },
+      "ticks": 30,
+      "wait": false
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.bell.use",
+      "volume": 0.7,
+      "pitch": 0.8
+    },
+    {
+      "type": "amemaru:particles",
+      "particle": "minecraft:end_rod",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          0,
+          10,
+          0
+        ]
+      },
+      "count": 60,
+      "spread": 4.0
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "大結晶の前に、ガルドが立った。広場のざわめきが、少しずつ静まっていく。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルド「……集まってくれて、ありがとう」",
+      "ticks": 80,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルド「十五年前、俺たちは塔の5階で、隣にいる仲間の名前を見失った。呼ぼうにも、名前が出てこなかった」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルド「だが今、この街には、互いの名前を呼べる者が、これだけいる」",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:camera",
+      "look_at": {
+        "anchor": "crystal",
+        "offset": [
+          0,
+          12,
+          0
+        ]
+      },
+      "ticks": 40,
+      "wait": false
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルド「明日、中枢へ向かう。……役割を言う」",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:camera",
+      "look_at": {
+        "anchor": "crystal",
+        "offset": [
+          -10.0,
+          3.6,
+          0.0
+        ]
+      },
+      "ticks": 30,
+      "wait": false
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルド「本隊。中枢へ進み、四つの環を越えて、奥へ行く」",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルド「防衛隊。この街に残り、大結晶を守る」",
+      "ticks": 90,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルド「支援隊。工房で直し、教会で祈り、料理屋で腹を満たす。前に立つ者を、後ろから支える」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルド「どの役割にも、欠けていい場所はない。前に立つ者だけが、戦うのではない」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルド「……ひとつだけ、命令だ」",
+      "ticks": 80,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.chime",
+      "volume": 0.8,
+      "pitch": 0.9
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルド「生きて戻れ。そして、戻ったら、互いの名前を呼べ」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:particles",
+      "particle": "minecraft:end_rod",
+      "shape": "ring",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          0,
+          6,
+          0
+        ]
+      },
+      "radius": 6.0,
+      "count": 60
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "広場のあちこちで、拳が上がった。だれかが仲間の名前を呼び、また別のだれかが応えた。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor_remove",
+      "id": "gard"
+    },
+    {
+      "type": "amemaru:camera",
+      "mode": "release"
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    }
+  ]
+}

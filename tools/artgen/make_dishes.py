@@ -98,6 +98,76 @@ def lake_feast(d):
     d.point((9, 22), fill=rgb("#4A8A3A"))
 
 
+# ---------------------------------------------------------------- 12月7日：前夜祭「結びの夜」の決戦用の料理（屋台）
+
+
+def festival_skewer(d):
+    """前夜の焼き串：木の板に、魚の身と人参を刺した串が3本。紅白の結び紐を板の角に結ぶ。"""
+    d.rectangle((2, 14, 29, 29), fill=rgb("#6A4A2A"))                           # 木の板
+    d.rectangle((3, 15, 28, 27), fill=rgb("#A67C52"))
+    d.line((3, 21, 28, 21), fill=rgb("#94704A"))                                # 木目
+    for y in (16, 20, 24):
+        d.line((4, y + 1, 27, y + 1), fill=rgb("#E8D8B0"))                     # 串
+        for k, (c, dark) in enumerate((("#D69A5A", "#8A5A2E"), ("#E8762E", "#A84E22"), ("#D69A5A", "#8A5A2E"),
+                                       ("#E8762E", "#A84E22"))):
+            x = 7 + k * 5
+            d.rectangle((x, y, x + 3, y + 2), fill=rgb(c))
+            d.point((x + 1, y), fill=rgb(dark))                                 # 焼き目
+            d.point((x + 3, y + 2), fill=rgb(dark))
+    d.line((26, 12, 28, 16), fill=rgb("#D8434F"))                               # 紅白の結び紐
+    d.line((27, 12, 29, 16), fill=rgb("#F4F1EA"))
+    d.point((25, 12), fill=rgb("#D8434F"))
+    d.point((29, 12), fill=rgb("#F4F1EA"))
+
+
+def festival_herbfish(d):
+    """星見の香草包み：大きな葉で包んで焼いた魚。結んだ紐と、葉のすき間から見える身。"""
+    plate(d, color="#E9EEF2", rim="#B8C2CC", shadow="#8E98A4")
+    d.ellipse((5, 14, 26, 25), fill=rgb("#3E7A3A"))                             # 包んだ葉
+    d.ellipse((6, 15, 25, 23), fill=rgb("#5A9A48"))
+    d.line((7, 19, 24, 19), fill=rgb("#2E5E2A"))                                # 葉すじ
+    for x in (10, 14, 18, 21):
+        d.line((x, 19, x - 2, 16), fill=rgb("#2E5E2A"))
+    d.rectangle((12, 20, 17, 22), fill=rgb("#F0CFA0"))                          # 見える身
+    d.line((15, 14, 15, 25), fill=rgb("#C9A85E"))                               # 結んだ紐
+    d.point((14, 14), fill=rgb("#C9A85E"))
+    d.point((16, 13), fill=rgb("#C9A85E"))
+    for (x, y) in ((24, 13), (27, 16), (22, 11)):                               # 星のような香草の花
+        d.point((x, y), fill=rgb("#FFF4A0"))
+
+
+def festival_stew(d):
+    """灯の大鍋汁：黒い鉄鍋に、魚と根菜の汁。縁に小さな灯（ろうそく）を立てる。"""
+    d.ellipse((2, 15, 29, 25), fill=rgb("#1E1E24"))
+    d.chord((2, 9, 29, 31), 0, 180, fill=rgb("#33333C"))
+    d.ellipse((2, 15, 29, 25), fill=rgb("#26262E"))
+    d.ellipse((4, 16, 27, 23), fill=rgb("#D9893A"))                             # 汁
+    for (x, y, c) in ((8, 18, "#F4F1EA"), (13, 19, "#E07A3A"), (18, 18, "#F4F1EA"), (11, 21, "#B83A5A"), (21, 20, "#E8C15A"),
+                      (16, 21, "#7CB04A")):
+        d.rectangle((x, y, x + 1, y + 1), fill=rgb(c))
+    d.rectangle((1, 18, 2, 20), fill=rgb("#33333C"))                            # 取っ手
+    d.rectangle((29, 18, 30, 20), fill=rgb("#33333C"))
+    d.rectangle((24, 11, 25, 15), fill=rgb("#F4F1EA"))                          # 灯（ろうそく）
+    d.point((24, 10), fill=rgb("#FFD27A"))
+    d.point((25, 9), fill=rgb("#FFF0B0"))
+    for x, h in ((9, 4), (15, 6)):                                              # 湯気
+        d.line((x, 13 - h, x + 1, 13), fill=(255, 255, 255, 150))
+
+
+def festival_glaze(d):
+    """結びの甘露煮：朱の小鉢に、照りのある魚の甘露煮。紅白の水引を添える。"""
+    d.ellipse((4, 17, 27, 26), fill=rgb("#7A1E1E"))
+    d.chord((4, 11, 27, 31), 0, 180, fill=rgb("#B8342C"))
+    d.ellipse((4, 17, 27, 26), fill=rgb("#7A1E1E"))
+    d.ellipse((6, 18, 25, 24), fill=rgb("#5A2E14"))                             # たれ
+    fish(d, 8, 17, 22, 22, "#9A5A22", "#6A3A14", "#C07A3A")
+    d.point((12, 18), fill=rgb("#FFE0A0"))                                      # 照り
+    d.point((17, 18), fill=rgb("#FFE0A0"))
+    d.arc((20, 8, 28, 16), 180, 360, fill=rgb("#D8434F"))                       # 水引（紅白）
+    d.arc((21, 9, 29, 17), 180, 360, fill=rgb("#F4F1EA"))
+    d.line((24, 12, 24, 15), fill=rgb("#D8434F"))
+
+
 DISHES = {
     "dish_grilled_fish": grilled_fish,
     "dish_fish_soup": fish_soup,
@@ -105,6 +175,10 @@ DISHES = {
     "dish_simmered_fish": simmered_fish,
     "dish_honey_glazed": honey_glazed,
     "dish_lake_feast": lake_feast,
+    "dish_festival_skewer": festival_skewer,
+    "dish_festival_herbfish": festival_herbfish,
+    "dish_festival_stew": festival_stew,
+    "dish_festival_glaze": festival_glaze,
 }
 
 

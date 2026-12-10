@@ -121,6 +121,8 @@ public final class ProgressionService {
         jp.amemaru.lostconnection.economy.MarketService.onDayChanged(server, before, now);
         // Phase 7 その4：共同事業の受付の始まりと、完成していた共同事業の施設が変わる（次の朝）
         jp.amemaru.lostconnection.town.ProjectService.onDayChanged(server, before, now);
+        // 12月7日：前夜祭のおひらきのあとのリリアの一言は、その日のうちだけ（画面に送り直す）
+        jp.amemaru.lostconnection.town.FestivalService.syncAll(server);
         // Phase 8 その1：迷いの森の結び目の灯は、進行日が変わると消える
         jp.amemaru.lostconnection.tower.forest.LostWoodsService.onDayChanged(server);
         // Phase 8 その2：3階の水門は、進行日が変わると閉じる（水が戻る）

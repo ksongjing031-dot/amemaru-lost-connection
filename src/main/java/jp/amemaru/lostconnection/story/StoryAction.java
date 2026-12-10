@@ -44,6 +44,9 @@ import java.util.Set;
  *   <li>Phase 7 その3：{@code amemaru:open_casino}（カジノの画面。{@code tab}：roulette・highlow・cashier・prizes。11月27日に魚レースはやめた）</li>
  *   <li>Phase 7 その4：{@code amemaru:open_restaurant}（ペトラ・ポムの料理屋の画面）</li>
  *   <li>11月25日（7日目）：{@code amemaru:greet_lilia}（リリアに「ただいま」と声をかける。{@link jp.amemaru.lostconnection.npc.LiliaMemoryService}）</li>
+ *   <li>12月7日（19日目）：{@code amemaru:battle_roster}（ガルドの会話。{@code role}：main・defense・support・none で決戦の役割、
+ *       {@code gate}：sever・oblivion・silence・null・auto で四門の担当を決める。{@link jp.amemaru.lostconnection.town.BattleRoster}）・
+ *       {@code amemaru:open_restaurant} の {@code stall}（前夜祭の屋台。決戦用の料理だけ）</li>
  * </ul>
  * 大結晶の「記憶の再生」で見返すときは、処理を行わない（見るだけ）。
  */
@@ -54,7 +57,7 @@ public record StoryAction(String type, JsonObject params) {
             "amemaru:decipher_records", "amemaru:grant_title", "amemaru:open_titles", "amemaru:open_record_book",
             "amemaru:open_connections", "amemaru:open_donation", "amemaru:open_fishing", "amemaru:rent_rod",
             "amemaru:open_casino", "amemaru:open_restaurant", "amemaru:greet_lilia", "amemaru:open_gacha", "amemaru:twin_forge",
-            "amemaru:forgive_bell");
+            "amemaru:forgive_bell", "amemaru:battle_roster");
 
     public static List<StoryAction> parseList(JsonArray array) {
         List<StoryAction> list = new ArrayList<>();
@@ -164,7 +167,13 @@ public record StoryAction(String type, JsonObject params) {
             case "amemaru:rent_rod" -> jp.amemaru.lostconnection.fishing.FishingService.rentRod(player);
             case "amemaru:open_casino" -> jp.amemaru.lostconnection.casino.CasinoService.open(player,
                     Json.optionalString(params, "tab", "roulette"), false);
-            case "amemaru:open_restaurant" -> jp.amemaru.lostconnection.town.RestaurantService.open(player, false);
+            case "amemaru:open_restaurant" -> {
+                if (Json.optionalBoolean(params, "stall", false)) {
+                    jp.amemaru.lostconnection.town.RestaurantService.openStall(player);
+                } else {
+                    jp.amemaru.lostconnection.town.RestaurantService.open(player, false);
+                }
+            }
             // 11月27日：祈願所の巫女（ガチャ）
             case "amemaru:open_gacha" -> jp.amemaru.lostconnection.gacha.GachaService.open(player,
                     Json.optionalString(params, "banner", ""), false);
@@ -172,6 +181,18 @@ public record StoryAction(String type, JsonObject params) {
             case "amemaru:twin_forge" -> jp.amemaru.lostconnection.town.TwinForgeService.start(player);
             // 12月7日：17日目のクエスト「許しの鐘」の報告のあと、セレナが清めた鐘を鳴らす（最初に終えた人には鐘を託す場面）
             case "amemaru:forgive_bell" -> jp.amemaru.lostconnection.town.RecallBellService.ceremony(player);
+            // 12月7日：19日目の四門の担当と、前夜祭の決戦の役割（ガルドの会話）
+            case "amemaru:battle_roster" -> {
+                String gate = Json.optionalString(params, "gate", "");
+                if (!gate.isEmpty()) {
+                    jp.amemaru.lostconnection.town.FestivalService.setGate(player, gate);
+                }
+                String role = Json.optionalString(params, "role", "");
+                if (!role.isEmpty()) {
+                    jp.amemaru.lostconnection.town.FestivalService.setRole(player,
+                            "none".equals(role) ? null : jp.amemaru.lostconnection.town.BattleRoster.Role.byId(role));
+                }
+            }
             default -> {
                 // close は会話の側で扱う
             }

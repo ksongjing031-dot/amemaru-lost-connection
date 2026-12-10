@@ -62,7 +62,7 @@ final class CiPhase8 {
         String kind = shot[0];
         if (!List.of("p8_bell", "p8_listen", "p8_knot", "p8_hold", "p8_valve", "p8_bench", "p8_bench_open", "p8_charm", "p8_necklace",
                 "p8_bracelet", "p8_clasp", "p8_forge", "p8_lock", "p8_bossfx", "p8_tooltip", "p8_say", "p8_settings", "p8_tips", "p8_eat", "p8_tabs",
-                "p8_song", "p8_route", "p8_archive", "p8_lab")
+                "p8_song", "p8_route", "p8_archive", "p8_lab", "p8_festival")
                 .contains(kind)) {
             return false;
         }
@@ -166,6 +166,17 @@ final class CiPhase8 {
             });
             // 11月29日：クリエイティブの6つのタブの中身（先頭の品）を並べた確かめの画面（「-」で閉じる）
             case "p8_tabs" -> minecraft.setScreen("-".equals(shot[3]) ? CiScreenshots.screenAfterClose() : new TabsScreen());
+            // 12月7日（19日目）：前夜祭のおひらきのあと、ログアウトしたときのリリアの一言（farewell）・縁帳（connections）・
+            // 料理屋の札（regular：いつもの料理。ほかは決戦の料理）
+            case "p8_festival" -> {
+                if ("farewell".equals(shot[3])) {
+                    ClientFestival.ciFarewell();
+                } else if ("connections".equals(shot[3])) {
+                    CiPhase3.onServer(minecraft, jp.amemaru.lostconnection.guild.GuildService::openConnections);
+                } else if (minecraft.screen instanceof jp.amemaru.lostconnection.client.screen.RestaurantScreen screen) {
+                    screen.ciFestivalTab(!"regular".equals(shot[3]));
+                }
+            }
             // 11月29日：4階のボスの選律の歌を、遊ぶ人と同じに歩いて踏む（光った床を見て覚え、体を動かして乗る）。
             // eager は光ったらすぐ向かう（歌の途中から踏み始める）、after は聞き終えてから。終わりは await_song で待つ
             case "p8_song" -> startSongWalk(minecraft, "eager".equals(shot[3]));

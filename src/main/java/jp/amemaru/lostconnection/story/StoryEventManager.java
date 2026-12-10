@@ -176,6 +176,8 @@ public final class StoryEventManager {
         OpeningService.onSceneFinished(player, def.id(), playing.replay());
         jp.amemaru.lostconnection.tower.nexus.NexusService.onSceneFinished(player, def.id(), playing.replay());
         jp.amemaru.lostconnection.tower.sky.SkyService.onSceneFinished(player, def.id(), playing.replay());
+        // 12月7日：前夜祭のガルドの演説を見終えた人に、役割の発表
+        jp.amemaru.lostconnection.town.FestivalService.onSceneFinished(player, def.id(), playing.replay());
     }
 
     /**

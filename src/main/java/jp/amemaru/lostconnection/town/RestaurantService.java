@@ -48,6 +48,9 @@ import java.util.UUID;
  *   <li>ペトラの会話から料理屋の画面を開き、材料（釣った魚と、商店街で買える野菜など）と代金で料理を作ってもらう</li>
  *   <li>料理を食べると、しばらく（20分）強くなる。強化は1つだけで、新しく食べると入れかわり、倒れると消える【補完】</li>
  *   <li>魚は「★がその数以上」の魚から、★の低い・安い魚を先に使う。記憶魚と湖の主は使わない【補完】</li>
+ *   <li>12月7日：19日目の前夜祭「結びの夜」の屋台通り（Phase 0-A 16章「料理屋と屋台で、決戦用の料理（一時強化）を作って配る。
+ *       釣った魚が材料」）。決戦用の料理（{@code festival}）は前夜祭の間だけ作れる。料理屋が開いていない街でも、前夜祭の間は
+ *       リリアの案内で屋台（決戦用の料理だけ）を使える【補完】。作った料理は、ほかの人に右クリックで渡せる（{@link FestivalService}）</li>
  * </ul>
  */
 @Mod.EventBusSubscriber(modid = AmemaruMod.MOD_ID)
@@ -57,7 +60,8 @@ public final class RestaurantService {
     private static final long OPEN_TICKS = 20L * 60 * 30;
     private static final double OPEN_RANGE = 12.0;
 
-    private record Open(Vec3 at, long tick, boolean admin) {
+    /** 開いた画面（{@code stall}：前夜祭の屋台。決戦用の料理だけ）。 */
+    private record Open(Vec3 at, long tick, boolean admin, boolean stall) {
     }
 
     private static final Map<UUID, Open> OPEN = new HashMap<>();
@@ -74,11 +78,37 @@ public final class RestaurantService {
 
     public static void open(ServerPlayer player, boolean admin) {
         if (!admin && !isOpen(player.server)) {
+            // 12月7日：前夜祭の間は、料理屋が開いていなくても屋台を使える
+            if (FestivalService.running(player.server)) {
+                openStall(player);
+                return;
+            }
             player.displayClientMessage(Component.translatable("restaurant.amemaru.closed").withStyle(ChatFormatting.GOLD), true);
             return;
         }
-        OPEN.put(player.getUUID(), new Open(player.position(), player.server.getTickCount(), admin));
+        OPEN.put(player.getUUID(), new Open(player.position(), player.server.getTickCount(), admin, false));
         ModNetwork.sendTo(player, new ProjectS2C("restaurant", screenTag(player)));
+    }
+
+    /** 12月7日：前夜祭の屋台（決戦用の料理だけ。前夜祭の間だけ開く）。 */
+    public static void openStall(ServerPlayer player) {
+        if (!FestivalService.running(player.server)) {
+            player.displayClientMessage(Component.translatable("restaurant.amemaru.stall_closed").withStyle(ChatFormatting.GOLD), true);
+            return;
+        }
+        OPEN.put(player.getUUID(), new Open(player.position(), player.server.getTickCount(), false, true));
+        ModNetwork.sendTo(player, new ProjectS2C("restaurant", screenTag(player)));
+    }
+
+    /** その画面に出す料理か（決戦用の料理は前夜祭の間だけ。屋台は決戦用の料理だけ）。 */
+    static boolean shown(MinecraftServer server, @Nullable Open open, RestaurantRules.Dish dish) {
+        if (dish.festival()) {
+            return FestivalService.running(server);
+        }
+        if (open != null && open.stall()) {
+            return false;
+        }
+        return isOpen(server) || (open != null && open.admin());
     }
 
     static boolean canUse(ServerPlayer player) {
@@ -95,13 +125,21 @@ public final class RestaurantService {
         CompoundTag tag = new CompoundTag();
         tag.putLong("knots", Wallet.balance(data));
         tag.putInt("minutes", rules.minutes());
+        Open open = OPEN.get(player.getUUID());
+        tag.putBoolean("stall", open != null && open.stall());
+        tag.putBoolean("festival", FestivalService.running(player.server));
         ListTag dishes = new ListTag();
         for (RestaurantRules.Dish dish : rules.dishes()) {
+            if (!shown(player.server, open, dish)) {
+                continue;
+            }
+            int minutes = dish.minutesOr(rules.minutes());
             CompoundTag one = new CompoundTag();
             one.putString("item", dish.item().toString());
-            one.put("stack", dishStack(dish, rules.minutes()).save(new CompoundTag()));
-            one.putString("effect", Component.Serializer.toJson(effectText(dish.stat().id(), dish.percent(), dish.amount(), rules.minutes())));
+            one.put("stack", dishStack(dish, minutes).save(new CompoundTag()));
+            one.putString("effect", Component.Serializer.toJson(effectText(dish.stat().id(), dish.percent(), dish.amount(), minutes)));
             one.putLong("fee", dish.fee());
+            one.putBoolean("festival", dish.festival());
             boolean all = Wallet.balance(data) >= dish.fee();
             ListTag ing = new ListTag();
             for (RestaurantRules.Ingredient in : dish.ingredients()) {
@@ -139,7 +177,8 @@ public final class RestaurantService {
             return;
         }
         RestaurantRules.Dish dish = RestaurantRules.current().dish(ResourceLocation.tryParse(args.getString("dish")));
-        String error = dish == null ? "restaurant.amemaru.error.dish" : cook(player, dish);
+        String error = dish == null || !shown(player.server, OPEN.get(player.getUUID()), dish) ? "restaurant.amemaru.error.dish"
+                : cook(player, dish);
         if (error != null) {
             player.displayClientMessage(Component.translatable(error).withStyle(ChatFormatting.RED), true);
         }
@@ -157,6 +196,9 @@ public final class RestaurantService {
         if (data == null) {
             return "restaurant.amemaru.error.dish";
         }
+        if (dish.festival() && !FestivalService.running(player.server)) {
+            return "restaurant.amemaru.error.festival";
+        }
         for (RestaurantRules.Ingredient in : dish.ingredients()) {
             if (count(player, in) < in.count()) {
                 return "restaurant.amemaru.error.ingredients";
@@ -171,13 +213,18 @@ public final class RestaurantService {
         for (RestaurantRules.Ingredient in : dish.ingredients()) {
             take(player, in);
         }
-        ItemStack stack = dishStack(dish, RestaurantRules.current().minutes());
+        ItemStack stack = dishStack(dish, dish.minutesOr(RestaurantRules.current().minutes()));
         Component name = stack.getHoverName();
         if (!player.getInventory().add(stack)) {
             player.drop(stack, false);
         }
-        player.sendSystemMessage(Component.translatable("restaurant.amemaru.cooked", name).withStyle(ChatFormatting.GOLD));
+        Open open = OPEN.get(player.getUUID());
+        player.sendSystemMessage(Component.translatable(open != null && open.stall() ? "restaurant.amemaru.cooked_stall"
+                : "restaurant.amemaru.cooked", name).withStyle(ChatFormatting.GOLD));
         player.level().playSound(null, player.blockPosition(), SoundEvents.SMOKER_SMOKE, SoundSource.PLAYERS, 0.8F, 1.1F);
+        if (dish.festival()) {
+            FestivalService.onCooked(player);
+        }
         return null;
     }
 
@@ -193,6 +240,9 @@ public final class RestaurantService {
         tag.putBoolean("percent", dish.percent());
         tag.putDouble("amount", dish.amount());
         tag.putInt("minutes", minutes);
+        if (dish.festival()) {
+            tag.putBoolean("festival", true);
+        }
         return stack;
     }
 
@@ -262,7 +312,7 @@ public final class RestaurantService {
             stat = dish.stat().id();
             percent = dish.percent();
             amount = dish.amount();
-            minutes = rules.minutes();
+            minutes = dish.minutesOr(rules.minutes());
         } else {
             return;
         }

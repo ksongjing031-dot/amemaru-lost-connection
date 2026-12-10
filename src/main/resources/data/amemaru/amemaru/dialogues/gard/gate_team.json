@@ -1,0 +1,115 @@
+{
+  "_comment": "19日目：ギルドで四門の担当隊を編成する（Phase 0-A 16章の19日目「1 管理者が19階を解放する。ギルドで四門の担当隊を編成（4隊。25人なら1隊6人前後）」）。担当の門を選ぶ（amemaru:battle_roster の gate。任せると、いちばん人の少ない門）。あとからガルドの会話 battle_roster で変えられる。19階のボスの四門の欄で、自分の門に印が付く。台詞は【補完】",
+  "npc": "amemaru:gard",
+  "priority": 48,
+  "conditions": {
+    "opening": 2,
+    "day_min": 19,
+    "flags_none": [
+      "amemaru:story/gard_gate_team_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "stern",
+      "text": "来たか。……19階の封が解かれた",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "中枢の扉の前には、四つの門がある。断絶、忘却、静寂、零化",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "四つを、同じ時のうちに落とさねばならん。一つの門に人が偏れば、ほかが間に合わん",
+      "next": "s4"
+    },
+    "s4": {
+      "expression": "stern",
+      "text": "だから隊を四つに分ける。……おまえは、どの門を受け持つ",
+      "choices": [
+        {
+          "text": "自分で選ぶ",
+          "next": "g_pick"
+        },
+        {
+          "text": "任せる（人の少ない門へ）",
+          "next": "g_ok",
+          "actions": [
+            {
+              "type": "amemaru:battle_roster",
+              "gate": "auto"
+            }
+          ]
+        },
+        {
+          "text": "あとで決める",
+          "next": "g_later"
+        }
+      ]
+    },
+    "g_pick": {
+      "text": "選べ",
+      "choices": [
+        {
+          "text": "断絶の門",
+          "next": "g_ok",
+          "actions": [
+            {
+              "type": "amemaru:battle_roster",
+              "gate": "sever"
+            }
+          ]
+        },
+        {
+          "text": "忘却の門",
+          "next": "g_ok",
+          "actions": [
+            {
+              "type": "amemaru:battle_roster",
+              "gate": "oblivion"
+            }
+          ]
+        },
+        {
+          "text": "静寂の門",
+          "next": "g_ok",
+          "actions": [
+            {
+              "type": "amemaru:battle_roster",
+              "gate": "silence"
+            }
+          ]
+        },
+        {
+          "text": "零化の門",
+          "next": "g_ok",
+          "actions": [
+            {
+              "type": "amemaru:battle_roster",
+              "gate": "null"
+            }
+          ]
+        }
+      ]
+    },
+    "g_ok": {
+      "text": "{battle_gate}だな。……門の前で迷ったら、隣の者の名前を呼べ",
+      "next": "g_end"
+    },
+    "g_later": {
+      "text": "いいだろう。決めたら俺に言え。担当は、あとからでも変えられる"
+    },
+    "g_end": {
+      "text": "担当は、あとからでも変えられる。行け"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/gard_gate_team_seen"
+      ]
+    }
+  ]
+}

@@ -314,7 +314,10 @@ public final class ConnectionService {
         if (times <= 0) {
             return 0;
         }
-        int want = (int) Math.round(def.cp() * times * ServerConfig.CONNECTION_MULTIPLIER.get());
+        // 12月7日：前夜祭の「職人の夜なべ」（修理・強化・厳選の依頼の CP が2倍）と、盛り上げ
+        jp.amemaru.lostconnection.town.FestivalService.onAward(player, action, times);
+        int want = (int) Math.round(def.cp() * times * ServerConfig.CONNECTION_MULTIPLIER.get()
+                * jp.amemaru.lostconnection.town.FestivalService.cpMultiplier(player.server, action));
         int categoryRoom = ServerConfig.CONNECTION_DAILY_CATEGORY.get() - record.today(def.category());
         int totalRoom = ServerConfig.CONNECTION_DAILY_TOTAL.get() - record.todayTotal();
         int granted = Math.max(0, Math.min(want, Math.min(categoryRoom, totalRoom)));
@@ -453,7 +456,9 @@ public final class ConnectionService {
         tag.put("lifetime", new LongArrayTag(lifetime));
         tag.putInt("capTotal", ServerConfig.CONNECTION_DAILY_TOTAL.get());
         tag.putInt("capCategory", ServerConfig.CONNECTION_DAILY_CATEGORY.get());
-        tag.putInt("thanksLeft", Math.max(0, thanksDailyLimit() - record.actionsToday(ConnectionActions.THANKS_SEND)));
+        tag.putInt("thanksLeft", Math.max(0, thanksDailyLimit(player.server) - record.actionsToday(ConnectionActions.THANKS_SEND)));
+        tag.putInt("thanksLimit", thanksDailyLimit(player.server));
+        tag.putBoolean("festival", jp.amemaru.lostconnection.town.FestivalService.running(player.server));
         // 交流の常設の仕組み：今日の相棒・はじめましてボーナス（15章）
         tag.put("partner", ConnectionSocial.partnerTag(player));
         tag.putInt("firstMeets", record.firstMeetCount());
@@ -468,6 +473,11 @@ public final class ConnectionService {
     public static int thanksDailyLimit() {
         ConnectionActionDef def = ConnectionActionDefs.get(ConnectionActions.THANKS_SEND);
         return def == null || def.dailyLimit() <= 0 ? 3 : def.dailyLimit();
+    }
+
+    /** 今日、結び札を贈れる枚数（12月7日：前夜祭の夜は {@link jp.amemaru.lostconnection.town.FestivalService#THANKS_LIMIT} 枚）。 */
+    public static int thanksDailyLimit(MinecraftServer server) {
+        return jp.amemaru.lostconnection.town.FestivalService.thanksLimit(server, thanksDailyLimit());
     }
 
     /** サーバー全体の輝き（全員に同じ）。 */

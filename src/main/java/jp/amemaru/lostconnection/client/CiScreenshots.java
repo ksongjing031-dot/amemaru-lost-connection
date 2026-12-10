@@ -427,7 +427,7 @@ public final class CiScreenshots {
      */
     private static final String[][] CITY_SHOTS = joinShots(cityShots1(), cityShots2(), cityShots3(), cityShots4(), cityShots5(),
             cityShots6(), cityShots6b(), cityShots7(), cityShots8(), cityShots9(), cityShots10(), cityShots11(), cityShots12(), cityShots13(), cityShots14(), cityShots15(),
-            cityShots16(), cityShotsEnd());
+            cityShots16(), cityShots17(), cityShotsEnd());
 
     /** 写真の台本を、いくつかに分けて作る（11月30日：ひとつの配列では、メソッドの大きさの上限（64KB）を超えたので）。 */
     private static String[][] joinShots(String[][]... parts) {
@@ -6332,7 +6332,8 @@ public final class CiScreenshots {
             // 四門の環と中枢の扉の塔（ボスの戦いが始まらない所から）
             {"cmd", null, "40", "execute in amemaru:tower run tp @p {f19:432.5,52,506.5} facing {f19:432.5,46,432.5}"},
             {"snap", null, "40", "phase8_f19_domain"},
-            // 守護領域の四門：四門の環に入ると、4つの門の間に番人が立つ（右上に四門の欄）
+            // 守護領域の四門：四門の環に入ると、4つの門の間に番人が立つ（右上に四門の欄。12月7日：ギルドで決めた担当の門〈静寂の門〉に枠と印）
+            {"cmd", null, "5", "amemaru admin festival gate @p silence"},
             {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
             {"cmd", null, "20", "execute in amemaru:tower run tp @p {f19:432.5,41,470.5} 180 0"},
             {"await_intro", null, "0", "phase8_f19_boss_intro"},
@@ -6390,6 +6391,83 @@ public final class CiScreenshots {
             {"cmd", null, "5", "amemaru admin floor gates 19 close"},
             {"cmd", null, "5", "amemaru admin floor circuits 19 reset"},
             {"cmd", null, "5", "amemaru admin floor guardians 19 reset @p"},
+        };
+    }
+
+    private static String[][] cityShots17() {
+        return new String[][]{
+            // ---- 12月7日：19日目の街（その18の2）。前夜祭「結びの夜」：ひらく（題と花火・左上の札）・リリアの案内・ガルドの役割登録・
+            // 屋台の決戦の料理（料理屋の「決戦の料理」の札）・記念撮影の合図・共同事業の締め切りと満開の大結晶・ガルドの演説と役割の発表・
+            // 縁帳の見返し・おひらき・ログアウトのときのリリアの一言
+            {"view", null, "5", "first"},
+            {"cmd", null, "5", "amemaru admin day set 19"},
+            {"cmd", null, "5", "time set 14500"},
+            {"cmd", null, "5", "amemaru admin festival reset"},
+            {"cmd", null, "5", "amemaru admin project reset amemaru:crystal"},
+            {"cmd", null, "40", "amemaru admin city tp plaza @p"},
+            {"cmd", null, "40", "execute in minecraft:overworld run tp @p {at:-24.5,2,0.5} -90 -14"},
+            {"cmd", null, "5", "amemaru admin event start festival"},
+            {"snap", null, "30", "phase8_d19_festival_start"},
+            {"snap", null, "60", "phase8_d19_fireworks"},
+            {"cmd", null, "5", "amemaru admin festival role @p main"},
+            {"cmd", null, "5", "amemaru admin festival cheer @p 12"},
+            {"snap", null, "80", "phase8_d19_festival_hud"},
+            // リリア（ギルドの受付）：前夜祭の案内
+            {"cmd", null, "60", "tp @p {at:23.5,3,-78.5} -90 5"},
+            {"p6g_talk", null, "10", "lilia"},
+            {"await_dialogue", null, "0"},
+            {"snap", null, "30", "phase8_d19_lilia"},
+            {"dialogue_finish", null, "10"},
+            {"screen", null, "10", "hold"},
+            // ガルド（ギルドの奥）：決戦の役割の登録（本隊・防衛隊・支援隊）
+            {"cmd", null, "2", "amemaru admin flag add amemaru:story/promotion_ceremony_done @p"},
+            {"cmd", null, "2", "amemaru admin flag add amemaru:story/gard_gate_team_seen @p"},
+            {"cmd", null, "2", "amemaru admin flag remove amemaru:story/gard_battle_role_seen @p"},
+            {"cmd", null, "60", "tp @p {at:23.5,3,-82.5} -90 5"},
+            {"p6g_talk", null, "10", "gard"},
+            {"await_dialogue", null, "0"},
+            {"snap", null, "30", "phase8_d19_gard_role"},
+            {"dialogue_finish", null, "10"},
+            {"screen", null, "10", "hold"},
+            // 屋台通り：料理屋の画面に「決戦の料理」の札（前夜祭の間だけ）
+            {"cmd", null, "5", "give @p minecraft:carrot 2"},
+            {"cmd", null, "20", "amemaru admin project restaurant @p"},
+            {"snap", null, "20", "phase8_d19_stall"},
+            {"p8_festival", null, "10", "regular"},
+            {"snap", null, "20", "phase8_d19_stall_regular"},
+            {"screen", null, "10", "hold"},
+            // 記念撮影の合図（大結晶の前。真ん中に残りの秒）
+            {"cmd", null, "40", "amemaru admin city tp plaza @p"},
+            {"cmd", null, "40", "execute in minecraft:overworld run tp @p {at:-24.5,2,0.5} -90 -14"},
+            {"cmd", null, "5", "amemaru admin festival photo 5"},
+            {"snap", null, "30", "phase8_d19_photo"},
+            {"cmd", null, "140", "amemaru admin festival status"},
+            // 共同事業の締め切り：目標に届いた大結晶の強化が、その場で完成して満開になる（花びらと光）
+            {"cmd", null, "5", "amemaru admin project add amemaru:crystal 400000"},
+            {"cmd", null, "5", "amemaru admin festival deadline"},
+            {"snap", null, "40", "phase8_d19_bloom"},
+            {"snap", null, "100", "phase8_d19_bloom_after"},
+            // ガルドの演説（大結晶の前）と、見終えたあとの役割の発表
+            {"cmd", null, "5", "amemaru admin festival speech"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "200", "phase8_d19_speech"},
+            {"snap_keep", null, "900", "phase8_d19_speech_order"},
+            {"await_idle", null, "0"},
+            {"snap", null, "20", "phase8_d19_roles"},
+            // 縁帳の見返し（ともに過ごした多い順。今夜は結び札を多く贈れる）
+            {"cmd", null, "20", "amemaru admin festival status"},
+            {"p8_festival", null, "20", "connections"},
+            {"snap", null, "20", "phase8_d19_connections"},
+            {"screen", null, "10", "hold"},
+            // おひらき（題と花火）と、ログアウトのときのリリアの一言
+            {"cmd", null, "5", "amemaru admin event stop festival"},
+            {"snap", null, "40", "phase8_d19_festival_end"},
+            {"p8_festival", null, "5", "farewell"},
+            {"screen", null, "10", "hold"},
+            {"snap", null, "40", "phase8_d19_farewell"},
+            {"cmd", null, "120", "amemaru admin festival reset"},
+            {"cmd", null, "5", "amemaru admin project reset amemaru:crystal"},
+            {"cmd", null, "5", "time set noon"},
         };
     }
 

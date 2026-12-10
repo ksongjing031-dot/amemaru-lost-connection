@@ -97,6 +97,8 @@ public final class AdminCommands {
                         // 12月7日（その16の2）：寄せ書き・呼び戻しの鐘
                         .then(TownCommands.boardCommand())
                         .then(TownCommands.bellCommand())
+                        // 12月7日（19日目）：前夜祭「結びの夜」・決戦の役割・四門の担当
+                        .then(TownCommands.festivalCommand())
                         // Phase 6：経済
                         .then(EconomyCommands.economyCommand())
                         .then(EconomyCommands.storageCommand())
