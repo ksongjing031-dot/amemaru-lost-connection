@@ -35,6 +35,8 @@ import java.util.Set;
  */
 @Mod.EventBusSubscriber(modid = AmemaruMod.MOD_ID)
 public final class LiliaMemoryService {
+    /** 隠し称号「ただいまを言った人」のできごと（12月7日。その19の3の3）。 */
+    public static final String TADAIMA_EVENT = "said_tadaima";
     public static final ResourceLocation FORGOT = AmemaruMod.id("ch2/lilia_forgot");
     public static final ResourceLocation NAME = AmemaruMod.id("ch2/lilia_name");
     public static final ResourceLocation FACE = AmemaruMod.id("ch2/lilia_face");
@@ -164,6 +166,8 @@ public final class LiliaMemoryService {
         }
         AmemaruMod.LOGGER.info("[amemaru] {} said tadaima to Lilia (total {}, active {}, {}%, stage {})", player.getGameProfile().getName(),
                 data.total(), data.active(), percent, after);
+        // 12月7日（その19の3の3）：隠し称号「ただいまを言った人」（Phase 0-A 22章「記憶を失ったリリアに『ただいま』と声をかける」）
+        jp.amemaru.lostconnection.guild.TitleService.onEvent(player, TADAIMA_EVENT);
         return true;
     }
 
