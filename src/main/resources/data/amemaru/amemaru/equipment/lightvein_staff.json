@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "光脈シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 76,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "magic": 90,
+    "mp": 205
+  },
+  "durability": 980,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:null_facet",
+      "count": 1
+    },
+    {
+      "item": "amemaru:pulse_crystal",
+      "count": 1
+    }
+  ],
+  "description": "外殻の板金の表紙に、環の金の角をつけた書。上に脈打つ結晶の心臓が浮かび、頁から四本の光の脈が、心臓へ光を運ぶ。"
+}

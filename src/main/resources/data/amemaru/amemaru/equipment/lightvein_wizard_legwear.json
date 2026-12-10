@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 4,
+  "series": "光脈シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 76,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 10,
+    "mp": 92,
+    "magic": 3
+  },
+  "durability": 620,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:null_facet",
+      "count": 1
+    }
+  ],
+  "description": "すそに白い循環路の線を縫った、青緑の下衣。"
+}

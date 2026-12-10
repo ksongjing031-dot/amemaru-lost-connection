@@ -1,0 +1,27 @@
+{
+  "slot": "offhand",
+  "generation": 4,
+  "series": "光脈シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 76,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 26,
+    "hp": 92
+  },
+  "durability": 1140,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:shell_plate",
+      "count": 2
+    },
+    {
+      "item": "amemaru:pulse_crystal",
+      "count": 1
+    }
+  ],
+  "description": "外殻の板金の盾。黒い十字で四つに分けた面に、断絶の赤・忘却の白・静寂の青・零化の灰がならぶ。ふちは環の金。"
+}

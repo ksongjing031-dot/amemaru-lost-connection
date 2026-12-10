@@ -108,6 +108,9 @@ import java.util.Locale;
  *       {@code threshold} 秒、光の輪ができる。輪の中のプレイヤー（味方）の受けるダメージ −{@code percent}%（いくつ重なっても、いちばん
  *       大きいものだけ）。12月7日：Phase 0-A 23章のユニーク「呼び戻しの鐘（鈴杖）」（17日目のクエスト「許しの鐘」を最初に終えた人に
  *       セレナが託す）。働きは {@code job.HealService#healBySkill}・{@link GearEffects#ringBell}・{@link GearEffects#bellGuard}</li>
+ *   <li>{@code all_stats}：振り分けられるステータスのすべて（HP・MP・攻撃・魔力・防御・素早さ・会心）+{@code percent}%（いくつあっても
+ *       20% まで）。12月7日：19階のボスのレア「四門の印」（Phase 0-A 21章「お守り：全ステータスが少し上がる」。+4%【補完】）。
+ *       アクセサリーに付く。働きは {@code accessory.AccessoryService#onCollectStats}</li>
  *   <li>{@code bond_keep}：15階のボス「断絶の執行者」の全断絶のあとに結び直してできた絆（臨時の強化）が続く時間 +{@code percent}%
  *       （いくつあっても 100% まで。15階の名のある魔物のレアのお守り「白鋏の糸留め」【補完】。12月1日。働きは
  *       {@code enemy.boss.Executor#onRetied}・{@link GearEffects#bondKeep}）</li>
@@ -177,7 +180,9 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         // ★4「誓いの指輪」）
         OATH_SCAR("oath_scar"),
         // 12月7日：ロスト状態「静寂」の時間 −%（18階の祈願の★4「静けさの香袋」）
-        HUSH_WARD("hush_ward");
+        HUSH_WARD("hush_ward"),
+        // 12月7日：振り分けられるステータスのすべて +%（19階のボスのレア「四門の印」）
+        ALL_STATS("all_stats");
 
         private final String id;
 
@@ -199,7 +204,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
                     + "damage_reduction・regen・move_speed・heal_ward・ally_power・party_ward・cold_resist・double_hit・lost_resist・"
                     + "warning_ear・oath_guard・kindred_power・armor_pierce・heat_resist・link_finisher・forge_rhythm・record_sight・key_carry・"
                     + "twin_resonance・shared_aim・seal_hold・lost_bane・quick_retie・retie_edge・lone_guard・bond_keep・slow_fall・pact_window・"
-                    + "quick_revive・heal_haste・pair_guard・fall_guard・help_bloom・bell_echo・oath_scar・hush_ward のどれかに"
+                    + "quick_revive・heal_haste・pair_guard・fall_guard・help_bloom・bell_echo・oath_scar・hush_ward・all_stats のどれかに"
                     + "してください）");
         }
     }
@@ -260,6 +265,9 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         }
         if (type == Type.OATH_SCAR && (threshold <= 0 || threshold > 30)) {
             throw new DefinitionException(where + "：oath_scar には「threshold」（受けたダメージを数える秒。30秒まで）が要ります");
+        }
+        if (type == Type.ALL_STATS && percent > 20) {
+            throw new DefinitionException(where + "：all_stats の「percent」は20まで（全ステータスを何%上げるか）にしてください");
         }
         if (type == Type.HUSH_WARD && percent > 100) {
             throw new DefinitionException(where + "：hush_ward の「percent」は100まで（静寂の時間を何%短くするか）にしてください");

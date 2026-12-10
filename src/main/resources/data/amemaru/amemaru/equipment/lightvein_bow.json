@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "光脈シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 76,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "attack": 67,
+    "crit": 10
+  },
+  "durability": 980,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sever_edge",
+      "count": 1
+    },
+    {
+      "item": "amemaru:pulse_crystal",
+      "count": 1
+    }
+  ],
+  "description": "外殻の板を三枚ずつ重ねた腕の弓。腕のふちの導管を、握りから先へ光が走る。弦は、循環路からほどいた光の糸。"
+}

@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "光脈シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 76,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 18,
+    "hp": 113,
+    "speed": 1
+  },
+  "durability": 660,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:shell_plate",
+      "count": 2
+    }
+  ],
+  "description": "青緑の道着に、黒い帯。胸に、くもった結晶の数珠をかけている。"
+}

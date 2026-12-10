@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "光脈シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 76,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 15,
+    "mp": 113,
+    "hp": 56,
+    "heal_power": 3
+  },
+  "durability": 690,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:null_facet",
+      "count": 2
+    }
+  ],
+  "description": "白い衣。肩から青緑の帯を垂らし、胸に小さな結節の印。"
+}

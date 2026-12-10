@@ -235,8 +235,11 @@ KEEPERS = OrderedDict([
 
 
 def keeper_rare():
-    """門の番人のレア（0-A 21章「四門の番人 → 四門の印」は、19階の装備の組で足す）。門の破片はかならず1つ"""
-    return [{"item": "amemaru:gate_fragment", "chance": 100, "count": 1, "pity": False},
+    """門の番人のレア：四門の印（0-A 21章「四門の番人 → 四門の印（お守り：全ステータスが少し上がる）」。3%。12月7日の19階の装備の組で
+    足した）。どの番人も3%（番人を削った人ごとに、削った番人の数だけ引く。4つの隊に分かれれば、ひとりにつき1つの番人）【補完】。
+    門の破片はかならず1つ"""
+    return [{"item": "amemaru:four_gate_seal", "chance": 3, "rarity": "epic"},
+            {"item": "amemaru:gate_fragment", "chance": 100, "count": 1, "pity": False},
             {"item": "amemaru:crystal_fruit_white", "chance": 20, "pity": False},
             {"item": "amemaru:crystal_fruit_azure", "chance": 20, "pity": False},
             {"item": "amemaru:crystal_fruit_gold", "chance": 18, "pity": False}]

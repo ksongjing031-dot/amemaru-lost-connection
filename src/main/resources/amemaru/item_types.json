@@ -817,6 +817,41 @@
       "id": "oath_scar_fists",
       "kind": "fist",
       "model": "geckolib"
+    },
+    {
+      "id": "lightvein_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "lightvein_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "lightvein_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "lightvein_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "lightvein_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "lightvein_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "lightvein_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -879,6 +914,9 @@
     },
     {
       "id": "oathgold_shield"
+    },
+    {
+      "id": "lightvein_shield"
     }
   ],
   "armor": [
@@ -1994,6 +2032,60 @@
       "pieces": {
         "chest": "question_robe"
       }
+    },
+    {
+      "series": "lightvein_knight",
+      "pieces": {
+        "head": "lightvein_knight_helm",
+        "chest": "lightvein_knight_cuirass",
+        "legs": "lightvein_knight_greaves",
+        "feet": "lightvein_knight_sabatons"
+      }
+    },
+    {
+      "series": "lightvein_wizard",
+      "pieces": {
+        "head": "lightvein_wizard_hat",
+        "chest": "lightvein_wizard_robe",
+        "legs": "lightvein_wizard_legwear",
+        "feet": "lightvein_wizard_shoes"
+      }
+    },
+    {
+      "series": "lightvein_healer",
+      "pieces": {
+        "head": "lightvein_healer_hood",
+        "chest": "lightvein_healer_robe",
+        "legs": "lightvein_healer_legwear",
+        "feet": "lightvein_healer_shoes"
+      }
+    },
+    {
+      "series": "lightvein_archer",
+      "pieces": {
+        "head": "lightvein_archer_cap",
+        "chest": "lightvein_archer_jerkin",
+        "legs": "lightvein_archer_leggings",
+        "feet": "lightvein_archer_boots"
+      }
+    },
+    {
+      "series": "lightvein_rogue",
+      "pieces": {
+        "head": "lightvein_rogue_mask",
+        "chest": "lightvein_rogue_garb",
+        "legs": "lightvein_rogue_leggings",
+        "feet": "lightvein_rogue_tabi"
+      }
+    },
+    {
+      "series": "lightvein_monk",
+      "pieces": {
+        "head": "lightvein_monk_headband",
+        "chest": "lightvein_monk_gi",
+        "legs": "lightvein_monk_hakama",
+        "feet": "lightvein_monk_sandals"
+      }
     }
   ],
   "accessories": [
@@ -2656,6 +2748,10 @@
     },
     {
       "id": "hush_sachet",
+      "slot": "charm"
+    },
+    {
+      "id": "four_gate_seal",
       "slot": "charm"
     }
   ],

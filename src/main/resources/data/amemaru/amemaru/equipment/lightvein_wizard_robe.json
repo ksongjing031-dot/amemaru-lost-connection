@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "光脈シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 76,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 15,
+    "mp": 148,
+    "magic": 15
+  },
+  "durability": 690,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:null_facet",
+      "count": 2
+    }
+  ],
+  "description": "青緑の長い衣。白い糸で、循環路の線を縫い取ってある。高い襟と、結晶の留め具。"
+}

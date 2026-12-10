@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "光脈シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 76,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 15,
+    "hp": 82,
+    "speed": 1,
+    "crit": 2
+  },
+  "durability": 620,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sever_edge",
+      "count": 2
+    }
+  ],
+  "description": "白の多面片を縫いつけた、白と灰の装束。胸に、青緑の帯を交差させる。"
+}

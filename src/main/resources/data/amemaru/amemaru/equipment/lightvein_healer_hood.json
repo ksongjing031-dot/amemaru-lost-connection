@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 4,
+  "series": "光脈シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 76,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 10,
+    "mp": 74,
+    "heal_power": 1
+  },
+  "durability": 620,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:null_facet",
+      "count": 1
+    }
+  ],
+  "description": "白の多面片を織りこんだ白い頭巾。上に、環の金の弧を三つ重ねた飾り。"
+}

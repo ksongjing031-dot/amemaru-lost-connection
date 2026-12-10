@@ -426,7 +426,7 @@ public final class CiScreenshots {
      * 遠くへ移ると、まわりの形を作り直すのに時間がかかる（上からと斜めは長めに待つ）。
      */
     private static final String[][] CITY_SHOTS = joinShots(cityShots1(), cityShots2(), cityShots3(), cityShots4(), cityShots5(),
-            cityShots6(), cityShots7(), cityShots8(), cityShots9(), cityShots10(), cityShots11(), cityShots12(), cityShots13(), cityShots14(), cityShots15(),
+            cityShots6(), cityShots6b(), cityShots7(), cityShots8(), cityShots9(), cityShots10(), cityShots11(), cityShots12(), cityShots13(), cityShots14(), cityShots15(),
             cityShots16(), cityShotsEnd());
 
     /** 写真の台本を、いくつかに分けて作る（11月30日：ひとつの配列では、メソッドの大きさの上限（64KB）を超えたので）。 */
@@ -4445,6 +4445,77 @@ public final class CiScreenshots {
             {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:oathgold_gauntlets"},
             {"p6_front", null, "10"},
             {"snap", null, "30", "phase8_gear_f18_monk"},
+        };
+    }
+
+    /** 12月7日：19階からの装備の写真と、そのあとの片づけ（cityShots6 が、メソッドの大きさの上限（64KB）に近づいたので分けた）。 */
+    private static String[][] cityShots6b() {
+        return new String[][]{
+            // 12月7日：19階の「光脈シリーズ」（6職業の防具一式と武器。ナイトは盾も。Lv76 から）。武器は職業ごとに一段豪華な形
+            // （導管剣の走る光の脈と脈打つ心臓・四門大剣のひらく四色の門と白の多面体・循環書の浮かぶ心臓とのぼる四本の脈・
+            // 結節杖の回る枠と四色の端子とらせんの光・外殻弓の重ねた板と走る光・断ち刃の浮いては合わさる白い片・脈拳の手の甲の結晶と
+            // 拳へ走る光）。導管剣と循環書は一人称でも撮る。19階のボスのレア「四門の印」（お守り）は、持ち物の絵（手に持つ）を撮る
+            {"cmd", null, "5", "amemaru admin level set @p 76"},
+            {"cmd", null, "5", "amemaru admin job set @p amemaru:knight"},
+            {"cmd", null, "3", "item replace entity @a armor.head with amemaru:lightvein_knight_helm"},
+            {"cmd", null, "3", "item replace entity @a armor.chest with amemaru:lightvein_knight_cuirass"},
+            {"cmd", null, "3", "item replace entity @a armor.legs with amemaru:lightvein_knight_greaves"},
+            {"cmd", null, "3", "item replace entity @a armor.feet with amemaru:lightvein_knight_sabatons"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:lightvein_sword"},
+            {"cmd", null, "3", "item replace entity @a weapon.offhand with amemaru:lightvein_shield"},
+            {"p6_front", null, "10"},
+            {"snap", null, "30", "phase8_gear_f19_knight"},
+            {"cmd", null, "3", "item replace entity @a weapon.offhand with minecraft:air"},
+            {"view", null, "5", "first"},
+            {"snap", null, "40", "phase8_gear_f19_sword_fp"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:lightvein_greatsword"},
+            {"p6_front", null, "10"},
+            {"snap", null, "30", "phase8_gear_f19_greatsword"},
+            {"cmd", null, "5", "amemaru admin job set @p amemaru:wizard"},
+            {"cmd", null, "3", "item replace entity @a armor.head with amemaru:lightvein_wizard_hat"},
+            {"cmd", null, "3", "item replace entity @a armor.chest with amemaru:lightvein_wizard_robe"},
+            {"cmd", null, "3", "item replace entity @a armor.legs with amemaru:lightvein_wizard_legwear"},
+            {"cmd", null, "3", "item replace entity @a armor.feet with amemaru:lightvein_wizard_shoes"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:lightvein_staff"},
+            {"p6_front", null, "10"},
+            {"snap", null, "30", "phase8_gear_f19_wizard"},
+            {"view", null, "5", "first"},
+            {"snap", null, "40", "phase8_gear_f19_grimoire_fp"},
+            {"cmd", null, "5", "amemaru admin job set @p amemaru:healer"},
+            {"cmd", null, "3", "item replace entity @a armor.head with amemaru:lightvein_healer_hood"},
+            {"cmd", null, "3", "item replace entity @a armor.chest with amemaru:lightvein_healer_robe"},
+            {"cmd", null, "3", "item replace entity @a armor.legs with amemaru:lightvein_healer_legwear"},
+            {"cmd", null, "3", "item replace entity @a armor.feet with amemaru:lightvein_healer_shoes"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:lightvein_bell_staff"},
+            {"p6_front", null, "10"},
+            {"snap", null, "30", "phase8_gear_f19_healer"},
+            {"cmd", null, "5", "amemaru admin job set @p amemaru:archer"},
+            {"cmd", null, "3", "item replace entity @a armor.head with amemaru:lightvein_archer_cap"},
+            {"cmd", null, "3", "item replace entity @a armor.chest with amemaru:lightvein_archer_jerkin"},
+            {"cmd", null, "3", "item replace entity @a armor.legs with amemaru:lightvein_archer_leggings"},
+            {"cmd", null, "3", "item replace entity @a armor.feet with amemaru:lightvein_archer_boots"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:lightvein_bow"},
+            {"p6_front", null, "10"},
+            {"snap", null, "30", "phase8_gear_f19_archer"},
+            {"cmd", null, "5", "amemaru admin job set @p amemaru:rogue"},
+            {"cmd", null, "3", "item replace entity @a armor.head with amemaru:lightvein_rogue_mask"},
+            {"cmd", null, "3", "item replace entity @a armor.chest with amemaru:lightvein_rogue_garb"},
+            {"cmd", null, "3", "item replace entity @a armor.legs with amemaru:lightvein_rogue_leggings"},
+            {"cmd", null, "3", "item replace entity @a armor.feet with amemaru:lightvein_rogue_tabi"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:lightvein_daggers"},
+            {"p6_front", null, "10"},
+            {"snap", null, "30", "phase8_gear_f19_rogue"},
+            {"cmd", null, "5", "amemaru admin job set @p amemaru:monk"},
+            {"cmd", null, "3", "item replace entity @a armor.head with amemaru:lightvein_monk_headband"},
+            {"cmd", null, "3", "item replace entity @a armor.chest with amemaru:lightvein_monk_gi"},
+            {"cmd", null, "3", "item replace entity @a armor.legs with amemaru:lightvein_monk_hakama"},
+            {"cmd", null, "3", "item replace entity @a armor.feet with amemaru:lightvein_monk_sandals"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:lightvein_gauntlets"},
+            {"p6_front", null, "10"},
+            {"snap", null, "30", "phase8_gear_f19_monk"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:four_gate_seal"},
+            {"view", null, "5", "first"},
+            {"snap", null, "30", "phase8_gear_f19_four_gate_seal"},
             {"cmd", null, "3", "item replace entity @a armor.head with minecraft:air"},
             {"cmd", null, "3", "item replace entity @a armor.chest with minecraft:air"},
             {"cmd", null, "3", "item replace entity @a armor.legs with minecraft:air"},

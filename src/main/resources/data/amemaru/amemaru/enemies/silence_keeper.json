@@ -91,6 +91,11 @@
     "pity": true,
     "rare": [
       {
+        "item": "amemaru:four_gate_seal",
+        "chance": 3,
+        "rarity": "epic"
+      },
+      {
         "item": "amemaru:gate_fragment",
         "chance": 100,
         "count": 1,

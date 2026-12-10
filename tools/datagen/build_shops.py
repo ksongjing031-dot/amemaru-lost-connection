@@ -154,6 +154,13 @@ MATERIALS = {
     "amemaru:eater_membrane": 85,       # 光喰い・大いなる光喰いから
     "amemaru:temple_gold_leaf": 190,    # どの敵からも少し・問いかけの像から（アンコモン）
     "amemaru:broken_halo": 1900,        # 名のある魔物と問いかけの像から（レア）
+    # 19階の素材（12月7日。tools/datagen/build_floor19_data.py と同じ値。光脈シリーズの材料にもなった）【補完】
+    "amemaru:ring_shard": 95,           # 環の守り手・大いなる環の守り手・門の番人から
+    "amemaru:sever_edge": 95,           # 断絶の尖兵・断絶の尖兵長・門の番人から
+    "amemaru:null_facet": 90,           # 白の軍勢・白の軍勢の旗手・門の番人から
+    "amemaru:shell_plate": 100,         # 環の守り手・門の番人から
+    "amemaru:pulse_crystal": 200,       # どの敵からも少し・門の番人から（アンコモン）
+    "amemaru:gate_fragment": 2000,      # 名のある魔物と門の番人から（レア）
 }
 DROPS = {
     "amemaru:ancient_stone": 0.7 * 1.5,
@@ -223,6 +230,8 @@ FIXED = {
     "amemaru:keeper_shears": 22000,
     # 12月7日：18階のボスのレア「問いの法衣」（3%。レイド1回21分 → 700分 × 33）【補完】
     "amemaru:question_robe": 23100,
+    # 12月7日：19階のボスのレア「四門の印」（どの門の番人も3%。四門の同時攻略1回22分 → 733分 × 33）【補完】
+    "amemaru:four_gate_seal": 24200,
     # 12月1日：14階の名のある魔物のレアのお守り（5%）【補完】。名札は14階の封印盤だけに効く新しい効き目
     "amemaru:same_date_tag": 5400,
     "amemaru:lacuna_core_charm": 5200,
