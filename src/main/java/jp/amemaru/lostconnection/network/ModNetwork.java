@@ -32,7 +32,8 @@ import net.minecraftforge.network.simple.SimpleChannel;
  * {@link #PROTOCOL_VERSION} を上げる。クライアントが送るのは「何をしたいか」だけで、数値の計算はサーバーで行う。</p>
  */
 public final class ModNetwork {
-    public static final String PROTOCOL_VERSION = "8";
+    // 12月7日（その19の3の7）：世界の様子（イベント期間）と会話（テストモードの「公開前」）の形を変えたので 9
+    public static final String PROTOCOL_VERSION = "9";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             AmemaruMod.id("main"),
@@ -555,6 +556,12 @@ public final class ModNetwork {
                 .encoder(jp.amemaru.lostconnection.network.c2s.FinaleActionC2S::encode)
                 .decoder(jp.amemaru.lostconnection.network.c2s.FinaleActionC2S::decode)
                 .consumerMainThread(jp.amemaru.lostconnection.network.c2s.FinaleActionC2S::handle)
+                .add();
+        // 12月7日（その19の3の7）：管理者の確かめ用の表示（debug hitbox）
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.DebugS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.DebugS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.DebugS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.DebugS2C::handle)
                 .add();
         // 12月7日（その19の3の5）：声援のエモート（23章のユニーク「虹橋の旗」の声援）
         CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.EmoteC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)

@@ -339,6 +339,8 @@ final class JobCommands {
     }
 
     private static int setDay(CommandSourceStack source, int day) {
+        // 12月7日（その19の3の7）：大きな変更（進行日）の前に、バックアップを取る（Phase 0-B 10章）
+        BackupService.backup(source.getServer(), "day" + day);
         // その日の予定（階層の解放・知らせ）もまとめて行う（Phase 5）
         int result = jp.amemaru.lostconnection.progression.ProgressionService.setDay(source.getServer(), day);
         AdminCommands.log(source, "day set " + result);

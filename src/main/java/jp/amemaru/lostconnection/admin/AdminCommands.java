@@ -136,6 +136,12 @@ public final class AdminCommands {
                         .then(RouteCommands.routeCommand())
                         // 11月27日：祈願（ガチャ）
                         .then(GachaCommands.gachaCommand())
+                        // 12月7日（その19の3の7）：進行の仕上げ（エピローグ・バックアップ・リセット・テストモード・操作の記録）
+                        .then(ProgressCommands.epilogueCommand())
+                        .then(ProgressCommands.backupCommand())
+                        .then(ProgressCommands.resetCommand())
+                        .then(ProgressCommands.testmodeCommand())
+                        .then(ProgressCommands.logCommand())
                         .then(debugCommand())));
     }
 
@@ -291,12 +297,52 @@ public final class AdminCommands {
                                                         EntityArgument.getPlayers(ctx, "targets"),
                                                         IntegerArgumentType.getInteger(ctx, "hp"),
                                                         IntegerArgumentType.getInteger(ctx, "mp")))))))
+                // 12月7日（その19の3の7）：当たり判定とヘイトを表示する（Phase 0-B 10章 debug hitbox・debug hate）
+                .then(Commands.literal("hitbox")
+                        .then(Commands.literal("on").executes(ctx -> hitbox(ctx.getSource(), List.of(ctx.getSource().getPlayerOrException()), true))
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(ctx -> hitbox(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), true))))
+                        .then(Commands.literal("off").executes(ctx -> hitbox(ctx.getSource(), List.of(ctx.getSource().getPlayerOrException()), false))
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(ctx -> hitbox(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), false)))))
+                .then(Commands.literal("hate")
+                        .then(Commands.literal("on").executes(ctx -> hate(ctx.getSource(), ctx.getSource().getPlayerOrException(), true)))
+                        .then(Commands.literal("off").executes(ctx -> hate(ctx.getSource(), ctx.getSource().getPlayerOrException(), false)))
+                        // その場で1回だけ、チャットに出す
+                        .executes(ctx -> hateOnce(ctx.getSource(), ctx.getSource().getPlayerOrException())))
                 // 11月25日：倒れない（HPは1まで）。ボスの技の確かめ・CIの写真用。サーバーを止めると消える
                 .then(Commands.literal("guard")
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .then(Commands.literal("on").executes(ctx -> setGuard(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), true)))
                                 .then(Commands.literal("off").executes(ctx -> setGuard(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"),
                                         false)))));
+    }
+
+    /** 当たり判定の箱を、その人たちの画面に出す・消す。 */
+    private static int hitbox(CommandSourceStack source, Collection<ServerPlayer> targets, boolean on) {
+        for (ServerPlayer player : targets) {
+            DebugWatch.hitbox(player, on);
+            log(source, "debug hitbox " + player.getGameProfile().getName() + " " + (on ? "on" : "off"));
+        }
+        source.sendSuccess(() -> Component.translatable(on ? "commands.amemaru.debug.hitbox_on" : "commands.amemaru.debug.hitbox_off",
+                targets.size()), true);
+        return targets.size();
+    }
+
+    /** ヘイトの表を、画面の下の行に出し続ける・消す。 */
+    private static int hate(CommandSourceStack source, ServerPlayer player, boolean on) {
+        DebugWatch.hate(player, on);
+        log(source, "debug hate " + (on ? "on" : "off"));
+        source.sendSuccess(() -> Component.translatable(on ? "commands.amemaru.debug.hate_on" : "commands.amemaru.debug.hate_off",
+                (int) DebugWatch.HATE_RANGE), true);
+        return 1;
+    }
+
+    /** ヘイトの表を、その場で1回だけチャットに出す。 */
+    private static int hateOnce(CommandSourceStack source, ServerPlayer player) {
+        Component line = DebugWatch.line(player);
+        source.sendSuccess(() -> line, false);
+        return 1;
     }
 
     /** 倒れない（HPは1まで）を、付ける・外す。 */
@@ -381,5 +427,9 @@ public final class AdminCommands {
 
     public static void log(CommandSourceStack source, String action) {
         AmemaruMod.LOGGER.info("[amemaru][admin] {} : {}", source.getTextName(), action);
+        // 12月7日（その19の3の7）：誰が・いつ・何をしたかを、ワールドのファイルにも残す（Phase 0-B 10章）
+        if (source.getServer() != null) {
+            AdminLog.append(source.getServer(), source.getTextName(), action);
+        }
     }
 }

@@ -174,6 +174,7 @@ public final class EndingService {
         data.setDirty();
         TOUCHED.clear();
         LATE.clear();
+        jp.amemaru.lostconnection.progression.ProgressionData.get(server).setEpilogue(false, 0L);
         // 20階の12の環の灯台も、はじめの灯り方（コネリアだけ）に戻す
         setBeacons(server, -1);
         FinaleService.syncAll(server);
@@ -275,6 +276,8 @@ public final class EndingService {
         data.endingNext = now + CREDITS_TICKS;
         data.setDirty();
         ProgressionService.broadcast(server, Component.translatable("finale.amemaru.ending.epilogue"), AnnouncementS2C.Kind.STORY);
+        // 12月7日（その19の3の7）：エピローグ中（Phase 0-B 4章の進行の正本）
+        jp.amemaru.lostconnection.progression.EpilogueService.onEndingFinished(server);
         AmemaruMod.LOGGER.info("[amemaru] Ending: finished. The light door stands in Conelia (epilogue)");
         FinaleService.syncAll(server);
     }

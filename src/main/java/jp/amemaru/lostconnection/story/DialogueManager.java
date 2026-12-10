@@ -37,11 +37,19 @@ import java.util.UUID;
  */
 @Mod.EventBusSubscriber(modid = AmemaruMod.MOD_ID)
 public final class DialogueManager {
-    /** 会話の続き。{@code npcEntity} はNPCのエンティティ（オープニングの役者のように、いなければ null）。 */
+    /**
+     * 会話の続き。{@code npcEntity} はNPCのエンティティ（オープニングの役者のように、いなければ null）。
+     * {@code preview}：12月7日（その19の3の7）。テストモードの管理者が、まだ公開していない会話を見ている（{@code replay} と同じく見るだけ。
+     * 選択肢も公開の時期を見ない）。
+     */
     private record Session(int id, ResourceLocation dialogue, ResourceLocation npc, @Nullable UUID npcEntity, String node,
-                           boolean replay) {
+                           boolean replay, boolean preview) {
         Session at(String next) {
-            return new Session(id, dialogue, npc, npcEntity, next, replay);
+            return new Session(id, dialogue, npc, npcEntity, next, replay, preview);
+        }
+
+        boolean allows(Conditions conditions, ServerPlayer player) {
+            return preview ? conditions.testPreview(player, npc) : conditions.test(player, npc);
         }
     }
 
@@ -76,6 +84,9 @@ public final class DialogueManager {
             jp.amemaru.lostconnection.town.KnightOathService.refreshCandidate(player);
         }
         DialogueDef dialogue = DialogueDefs.choose(player, npcId);
+        // 12月7日（その19の3の7）：テストモードの管理者には、まだ公開していない会話も選ばれる（見るだけで流す。ほかの人には送らない）
+        boolean preview = dialogue != null && jp.amemaru.lostconnection.admin.TestMode.active(player)
+                && dialogue.conditions().unreleased(player, npcId);
         if (dialogue == null) {
             // 会話がまだないNPC：名前だけの短いあいさつ
             player.displayClientMessage(Component.translatable("message.amemaru.npc.no_dialogue",
@@ -83,7 +94,12 @@ public final class DialogueManager {
             return;
         }
         npc.startTalking(player);
-        start(player, dialogue, npc.getUUID(), false);
+        start(player, dialogue, npc.getUUID(), preview, preview);
+        if (preview) {
+            player.displayClientMessage(Component.translatable("message.amemaru.testmode.preview", dialogue.id().toString()), true);
+            AmemaruMod.LOGGER.info("[amemaru] Test mode: {} previews {}", player.getGameProfile().getName(), dialogue.id());
+            return;
+        }
         // 親密度：会った・今日はじめて話した（Phase 6 その3）。クエストの「話す」の目標も進める
         jp.amemaru.lostconnection.guild.BondService.onTalk(player, npcId);
         jp.amemaru.lostconnection.guild.QuestService.onTalk(player, npcId);
@@ -96,12 +112,15 @@ public final class DialogueManager {
             AmemaruMod.LOGGER.warn("[amemaru] No dialogue {} for {}", dialogueId, npc);
             return false;
         }
-        start(player, dialogue, null, replay);
+        // テストモードの管理者に、まだ公開していない会話が選ばれたときは、見るだけで流す
+        boolean preview = dialogueId == null && jp.amemaru.lostconnection.admin.TestMode.active(player)
+                && dialogue.conditions().unreleased(player, npc);
+        start(player, dialogue, null, replay, preview);
         return true;
     }
 
-    private static void start(ServerPlayer player, DialogueDef dialogue, @Nullable UUID npcEntity, boolean replay) {
-        Session session = new Session(nextId++, dialogue.id(), dialogue.npc(), npcEntity, dialogue.start(), replay);
+    private static void start(ServerPlayer player, DialogueDef dialogue, @Nullable UUID npcEntity, boolean replay, boolean preview) {
+        Session session = new Session(nextId++, dialogue.id(), dialogue.npc(), npcEntity, dialogue.start(), replay || preview, preview);
         SESSIONS.put(player.getUUID(), session);
         sendFrom(player, session, dialogue);
     }
@@ -129,7 +148,7 @@ public final class DialogueManager {
             if (node.hasChoices()) {
                 for (int i = 0; i < node.choices().size(); i++) {
                     DialogueDef.Choice choice = node.choices().get(i);
-                    if (choice.conditions().test(player, dialogue.npc())) {
+                    if (session.allows(choice.conditions(), player)) {
                         choices.add(new DialogueS2C.ChoiceView(i, fill(player, choice.text())));
                     }
                 }
@@ -150,7 +169,7 @@ public final class DialogueManager {
         boolean read = data != null && data.getStory().read(dialogue.id());
         NpcDef def = NpcDefs.get(dialogue.npc());
         ModNetwork.sendTo(player, new DialogueS2C(session.id(), dialogue.npc(), def == null ? "" : def.name(),
-                def == null ? "" : def.title(), List.copyOf(pages), List.copyOf(choices), ends, read, session.replay()));
+                def == null ? "" : def.title(), List.copyOf(pages), List.copyOf(choices), ends, read, session.replay(), session.preview()));
     }
 
     private static DialogueS2C.Page page(ServerPlayer player, DialogueDef dialogue, DialogueDef.Node node) {
@@ -218,7 +237,7 @@ public final class DialogueManager {
             }
         }
         DialogueDef.Choice picked = node.choices().get(choice);
-        if (!picked.conditions().test(player, session.npc())) {
+        if (!session.allows(picked.conditions(), player)) {
             return;
         }
         boolean close = false;

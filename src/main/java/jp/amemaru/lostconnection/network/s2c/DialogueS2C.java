@@ -17,7 +17,7 @@ import java.util.function.Supplier;
  * 物語の文章は、開いたときに必要な分だけ送る（クライアントのファイルには入れない。Phase 0-B 5章）。
  */
 public record DialogueS2C(int session, ResourceLocation npc, String npcName, String npcTitle, List<Page> pages,
-                          List<ChoiceView> choices, boolean ends, boolean read, boolean replay) {
+                          List<ChoiceView> choices, boolean ends, boolean read, boolean replay, boolean preview) {
     /** 吹き出し1つ。{@code portrait} は立ち絵のNPC（地の文・本人の台詞は null）。 */
     public record Page(String speakerKind, String speaker, @Nullable ResourceLocation portrait, String expression, String text) {
     }
@@ -30,7 +30,7 @@ public record DialogueS2C(int session, ResourceLocation npc, String npcName, Str
 
     /** 会話を閉じる知らせ。 */
     public static DialogueS2C close(int session) {
-        return new DialogueS2C(session, NONE, "", "", List.of(), List.of(), true, false, false);
+        return new DialogueS2C(session, NONE, "", "", List.of(), List.of(), true, false, false, false);
     }
 
     public boolean isClose() {
@@ -61,6 +61,7 @@ public record DialogueS2C(int session, ResourceLocation npc, String npcName, Str
         buf.writeBoolean(ends);
         buf.writeBoolean(read);
         buf.writeBoolean(replay);
+        buf.writeBoolean(preview);
     }
 
     public static DialogueS2C decode(FriendlyByteBuf buf) {
@@ -82,7 +83,7 @@ public record DialogueS2C(int session, ResourceLocation npc, String npcName, Str
             choices.add(new ChoiceView(buf.readVarInt(), buf.readUtf(128)));
         }
         return new DialogueS2C(session, npc, name, title, List.copyOf(pages), List.copyOf(choices), buf.readBoolean(),
-                buf.readBoolean(), buf.readBoolean());
+                buf.readBoolean(), buf.readBoolean(), buf.readBoolean());
     }
 
     public void handle(Supplier<NetworkEvent.Context> context) {

@@ -581,6 +581,11 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         return threat.getOrDefault(player, 0.0);
     }
 
+    /** 12月7日（その19の3の7）：敵視の表の写し（管理者の {@code debug hate} で見せる）。 */
+    public Map<UUID, Double> threatTable() {
+        return Map.copyOf(threat);
+    }
+
     /** 攻撃を当てた人（UUID → 与えたダメージ）。 */
     public Map<UUID, Double> contributions() {
         return Map.copyOf(contributions);

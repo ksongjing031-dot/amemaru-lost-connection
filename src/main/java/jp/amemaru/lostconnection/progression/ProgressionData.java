@@ -55,6 +55,20 @@ public final class ProgressionData extends SavedData {
     private final TreeMap<Integer, FirstKill> firstKills = new TreeMap<>();
     private final TreeMap<Integer, Integer> blessings = new TreeMap<>();
     private int nextScheduleId = 1;
+    // 12月7日（その19の3の7）：進行の仕上げ（Phase 0-B 4章「エピローグ中か」・設定「イベント期間」「加護の自動強化」「時刻を決めた自動解放」）
+    /** エピローグ中か（エンディングのあと・管理者の epilogue start）。 */
+    private boolean epilogue;
+    /** エピローグに入った時（ミリ秒。0 なら入っていない）。 */
+    private long epilogueSince;
+    /** イベント期間の始まりと終わり（ミリ秒。0 なら決まっていない。終わりは、始まりから決まった日数か、エピローグを終えた時）。 */
+    private long eventStart;
+    private long eventEnd;
+    /** イベント期間が終わったか（管理者の epilogue end）。 */
+    private boolean eventEnded;
+    /** 決まった時刻に進行日を自動で進めた、最後の日付（yyyyMMdd）。 */
+    private int autoDayStamp;
+    /** 階が開いた進行日（加護の自動強化で使う）。 */
+    private final TreeMap<Integer, Integer> unlockDays = new TreeMap<>();
 
     /** 予告をつけた操作の種類。 */
     public enum ScheduleKind {
@@ -125,6 +139,20 @@ public final class ProgressionData extends SavedData {
                 // 読めない記録は飛ばす
             }
         }
+        data.epilogue = tag.getBoolean("epilogue");
+        data.epilogueSince = tag.getLong("epilogueSince");
+        data.eventStart = tag.getLong("eventStart");
+        data.eventEnd = tag.getLong("eventEnd");
+        data.eventEnded = tag.getBoolean("eventEnded");
+        data.autoDayStamp = tag.getInt("autoDayStamp");
+        CompoundTag opened = tag.getCompound("unlockDays");
+        for (String key : opened.getAllKeys()) {
+            try {
+                data.unlockDays.put(Integer.parseInt(key), opened.getInt(key));
+            } catch (NumberFormatException ignored) {
+                // 読めない記録は飛ばす
+            }
+        }
         return data;
     }
 
@@ -176,7 +204,119 @@ public final class ProgressionData extends SavedData {
             bless.putInt(Integer.toString(entry.getKey()), entry.getValue());
         }
         tag.put("blessings", bless);
+        tag.putBoolean("epilogue", epilogue);
+        tag.putLong("epilogueSince", epilogueSince);
+        tag.putLong("eventStart", eventStart);
+        tag.putLong("eventEnd", eventEnd);
+        tag.putBoolean("eventEnded", eventEnded);
+        tag.putInt("autoDayStamp", autoDayStamp);
+        CompoundTag opened = new CompoundTag();
+        unlockDays.forEach((floor, d) -> opened.putInt(Integer.toString(floor), d));
+        tag.put("unlockDays", opened);
         return tag;
+    }
+
+    // ---------------------------------------------------------------- 12月7日（その19の3の7）：エピローグ・イベント期間・自動の進行
+
+    public boolean epilogue() {
+        return epilogue;
+    }
+
+    public long epilogueSince() {
+        return epilogueSince;
+    }
+
+    public void setEpilogue(boolean value, long millis) {
+        if (epilogue != value) {
+            epilogue = value;
+            epilogueSince = value ? millis : epilogueSince;
+            setDirty();
+        }
+    }
+
+    public long eventStart() {
+        return eventStart;
+    }
+
+    public long eventEnd() {
+        return eventEnd;
+    }
+
+    public boolean eventEnded() {
+        return eventEnded;
+    }
+
+    /** イベント期間を決める（始まり・終わり。0 は決めない）。 */
+    public void setEventPeriod(long start, long end) {
+        eventStart = start;
+        eventEnd = end;
+        setDirty();
+    }
+
+    public void setEventEnded(boolean value) {
+        if (eventEnded != value) {
+            eventEnded = value;
+            setDirty();
+        }
+    }
+
+    public int autoDayStamp() {
+        return autoDayStamp;
+    }
+
+    public void setAutoDayStamp(int value) {
+        if (autoDayStamp != value) {
+            autoDayStamp = value;
+            setDirty();
+        }
+    }
+
+    /** 階が開いた進行日（覚えていなければ 0）。 */
+    public int unlockDay(int floor) {
+        return unlockDays.getOrDefault(floor, 0);
+    }
+
+    /** 階が開いた進行日を決める（テスト・管理者の直し）。0 で忘れる。 */
+    public void setUnlockDay(int floor, int day) {
+        if (day <= 0) {
+            unlockDays.remove(floor);
+        } else {
+            unlockDays.put(floor, day);
+        }
+        setDirty();
+    }
+
+    /**
+     * 12月7日（その19の3の7）：管理者のリセット（{@code reset progress}）。進行日を1日目に戻し、開いた階・予告・初撃破・加護・エピローグ・
+     * イベント期間・自動の進行の記録を消して、1日目の予定の階だけを開き直す。プレイヤーのレベル（経験値の追いつき補正用）は残す。
+     */
+    public void resetProgress(java.util.Collection<Integer> firstDayFloors) {
+        day = 1;
+        unlockedFloors.clear();
+        unlockDays.clear();
+        scheduled.clear();
+        firstKills.clear();
+        blessings.clear();
+        epilogue = false;
+        epilogueSince = 0L;
+        eventStart = 0L;
+        eventEnd = 0L;
+        eventEnded = false;
+        autoDayStamp = 0;
+        for (int floor : firstDayFloors) {
+            unlockedFloors.add(floor);
+            unlockDays.put(floor, 1);
+        }
+        floorsInitialized = true;
+        setDirty();
+    }
+
+    /** イベント期間を消す（{@code reset period}。次に進行日が決まった時から、また数える）。 */
+    public void clearEventPeriod() {
+        eventStart = 0L;
+        eventEnd = 0L;
+        eventEnded = false;
+        setDirty();
     }
 
     /** サーバーの進行のデータ（オーバーワールドに置く）。 */
@@ -241,6 +381,7 @@ public final class ProgressionData extends SavedData {
     public boolean unlock(int floor) {
         boolean added = unlockedFloors.add(floor);
         if (added) {
+            unlockDays.put(floor, day);
             setDirty();
         }
         return added;
