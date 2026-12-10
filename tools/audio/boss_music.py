@@ -95,6 +95,7 @@ TITLES = {
     "inquirer": "問いの天秤",
     "gate_core": "四門の脈",
     "finale": "四つの環",
+    "null_body": "白の侵攻",
 }
 
 
@@ -2116,6 +2117,89 @@ def finale():
     return song, S.reverb_ir(3.4, 0.035, 6400.0, seed=101)
 
 
+def null_body():
+    """20階の最終決戦の段階2「白の侵攻」（12月7日。その19の2）：コアの間に降りた NULL との戦い。ヘ短調・4拍子・116。NULL の気配
+    （高い耳鳴りのような細く長い音。0-A 5章）が、四つの環の曲より近く、二つの音で揺れる。リンク・コアの心音は、ときどき途切れる
+    （零化の波）。Aは NULL：合唱が、下へほどけていく「断ちの動機」（結びの動機を逆さにした4つの音）を歌い、オルガンの和音が痩せる。
+    Bは全断絶：弦の刻みと太鼓。断ちの動機を金管が強く吹き、鐘が遠く答える（コネリアの鐘）。Cは結び直し：金管と合唱が、四つの環の曲の
+    「結びの動機」で、断ちの動機に答える。最後の2小節は心音とティンパニで、はじめへ戻る"""
+    song = S.Song(116, 40, beats_per_bar=4, seed=202)
+    rng = song.rng
+    song.bus("heart", -18.5, 0.25)
+    song.bus("ring", -30.0, 0.7)
+    song.bus("pad", -25.5, 0.55)
+    song.bus("bass", -21.0, 0.25)
+    song.bus("brass", -20.0, 0.35)
+    song.bus("choir", -20.0, 0.7)
+    song.bus("bell", -22.0, 0.6, echo_beats=1.5, echo_fb=0.32)
+    song.bus("organ", -22.0, 0.6)
+    song.bus("strings", -22.5, 0.45)
+    song.bus("drum", -21.0, 0.3)
+    song.bus("timp", -19.0, 0.4)
+    song.bus("riser", -27.0, 0.45)
+
+    names = (["Fm", "Fm", "Db", "Db", "Bbm", "Bbm", "C", "C", "Fm", "Ab", "Db", "C", "Bbm", "Db", "C", "C"]
+             + ["Fm", "Db", "Bbm", "C", "Fm", "Db", "Eb", "C", "Fm", "Ab", "Bbm", "C"]
+             + ["Db", "Eb", "Fm", "Ab", "Bbm", "C", "Db", "Eb", "Fm", "C", "Fm", "Fm"])
+    voice = {"Fm": "F3 Ab3 C4 F4", "Db": "Db3 F3 Ab3 Db4", "Bbm": "Bb2 Db3 F3 Bb3", "C": "C3 E3 G3 C4", "Ab": "Ab2 C3 Eb3 Ab3",
+             "Eb": "Eb3 G3 Bb3 Eb4"}
+    low = {"Fm": "F1", "Db": "Db2", "Bbm": "Bb1", "C": "C2", "Ab": "Ab1", "Eb": "Eb2"}
+    beat = [S.taiko(rng, 58.0, 1.0, 1.0) for _ in range(2)]
+    drums = [S.taiko(rng, 92.0, 0.7, 0.6) for _ in range(3)]
+    pick = lambda xs: (lambda: xs[int(rng.integers(len(xs)))])  # noqa: E731
+    bell = lambda f, on: S.bell(f, 3.2, index=2.4, ratio=3.5)  # noqa: E731
+
+    for bar in range(40):
+        sec = 0 if bar < 16 else 1 if bar < 28 else 2
+        name = names[bar]
+        chord = triad(voice[name])
+        r = S.freq(low[name])
+        # リンク・コアの心音（零化の波：4小節ごとに、ひと拍だけ途切れる）
+        if bar % 4 != 3:
+            song.put("heart", song.beat(bar), pick(beat)(), gain=0.85)
+        song.put("heart", song.beat(bar, 0.5), pick(beat)(), gain=0.5)
+        # NULL の気配：二つの高い音で、ゆっくり揺れる
+        if bar % 2 == 0:
+            song.put("ring", song.beat(bar), S.pad([S.freq("C7" if bar % 4 == 0 else "Db7")], song.dur(8.0) * 0.98, bright=9500.0),
+                     gain=0.55 if sec == 0 else 0.4)
+        song.put("pad", song.beat(bar), S.pad(chord, song.dur(4.0) * 0.98, bright=1200.0 if sec == 0 else 1700.0), gain=0.62)
+        song.put("bass", song.beat(bar), S.bass(r, song.dur(2.0), rng, bright=380.0, kind="sine", sub=0.95))
+        song.put("bass", song.beat(bar, 2), S.bass(r, song.dur(2.0), rng, bright=380.0, kind="sine", sub=0.95), gain=0.7)
+        if sec == 0 and bar % 2 == 1:
+            # オルガンの和音が、一音ずつ痩せる
+            thin = chord[:max(1, 4 - (bar // 2) % 4)]
+            song.put("organ", song.beat(bar), S.organ(thin, song.dur(4.0) * 0.98), gain=0.65)
+        if sec >= 1:
+            for k in (0, 1, 1.5, 2, 3, 3.5):
+                song.put("drum", song.beat(bar, k), pick(drums)(), pan=-0.2 if k % 2 else 0.2, gain=0.7 if k in (0, 2) else 0.38)
+            song.put("strings", song.beat(bar), S.strings(chord, song.dur(4.0) * 0.98, a=0.25, bright=2400.0),
+                     gain=0.45 if sec == 1 else 0.55)
+            if bar % 4 == 0:
+                song.put("timp", song.beat(bar), S.timpani(rng, r * 2))
+        if bar in (15, 19, 23, 27):
+            song.put("riser", song.beat(bar), S.riser(rng, song.dur(4), 6400.0), gain=0.7)
+        if bar in (38, 39):
+            for k in range(8):
+                song.put("timp", song.beat(bar, k * 0.5), S.timpani(rng, S.freq("C2") * 2, 0.6), gain=0.35 + 0.05 * k + 0.25 * (bar - 38))
+
+    # A：断ちの動機（結びの動機を逆さに。上から、下へほどける4つの音）を合唱が歌う
+    cut = "C6:1 Ab5:1 F5:1 C5:1 | Db5:2 C5:2"
+    for bar in range(0, 16, 4):
+        play(song, "choir", bar, cut, lambda f, on: S.choir([f], on, vowel="o", a=0.35, r=0.8, voices=3), gain=0.7)
+    # B：全断絶。断ちの動機を金管が強く吹き、遠くの鐘（コネリアの鐘）が答える
+    for bar in (16, 20, 24):
+        play(song, "brass", bar, cut, lambda f, on: S.brass([f, f * 1.5], on, bright=2200.0), pan=-0.3, gain=0.8)
+        play(song, "bell", bar + 2, "F5:2 Ab5:2 | G5:4", bell, pan=0.4, gain=0.55)
+    # C：結び直し。結びの動機（上がって、上でほどける）で答える
+    knot = "C5:1 F5:1 Ab5:1 C6:1 | Bb5:2 Ab5:2 | Db6:1 C6:1 Bb5:1 Ab5:1 | G5:4"
+    for bar in (28, 32):
+        play(song, "brass", bar, knot, lambda f, on: S.brass([f, f * 1.5], on, bright=2500.0), pan=-0.1, gain=0.85)
+        play(song, "choir", bar, "F4:4 | Db4:4 | Bb3:4 | C4:4",
+             lambda f, on: S.choir([f, f * 1.25], on, vowel="a", a=0.4, r=0.8, voices=3), gain=0.5)
+    play(song, "bell", 36, "C6:2 Ab5:2 | G5:4", bell, pan=0.3, gain=0.4)
+    return song, S.reverb_ir(3.8, 0.035, 6000.0, seed=102)
+
+
 def hsh_drop(k, bars):
     """名を奪う：旋律の k 番めの音が抜けるか（前の半分は少しずつ、後ろの半分はほとんど抜ける。決まった並び）"""
     pattern = [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1,
@@ -2144,6 +2228,7 @@ SONGS = {
     "inquirer": inquirer,
     "gate_core": gate_core,
     "finale": finale,
+    "null_body": null_body,
 }
 
 

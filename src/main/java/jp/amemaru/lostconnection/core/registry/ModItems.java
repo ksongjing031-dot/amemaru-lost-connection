@@ -344,6 +344,13 @@ public final class ModItems {
             new ForgeSpawnEggItem(ModEntities.SILENCE_PROJECTION, 0xF6F6F4, 0x8CA4E8, new Item.Properties()));
     public static final RegistryObject<Item> ZERO_PROJECTION_SPAWN_EGG = ITEMS.register("zero_projection_spawn_egg", () ->
             new ForgeSpawnEggItem(ModEntities.ZERO_PROJECTION, 0xF6F6F4, 0x3A3A44, new Item.Properties()));
+    // 12月7日（その19の2）：NULL・白の軍勢の兵・白の軍勢の大旗手
+    public static final RegistryObject<Item> NULL_BODY_SPAWN_EGG = ITEMS.register("null_body_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.NULL_BODY, 0xFAFAF8, 0x101014, new Item.Properties()));
+    public static final RegistryObject<Item> WHITE_RAIDER_SPAWN_EGG = ITEMS.register("white_raider_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.WHITE_RAIDER, 0xE8EAF0, 0xB8BCC8, new Item.Properties()));
+    public static final RegistryObject<Item> WHITE_STANDARD_SPAWN_EGG = ITEMS.register("white_standard_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.WHITE_STANDARD, 0xE8EAF0, 0xD8C690, new Item.Properties()));
     /**
      * 循環路の光の糸（19階の糸の泉で受け取り、循環路の上を運んで結節につなぐ。日が変わると切れる）。16階の素材「光の糸」
      * （{@code light_thread}）とは別の品（IDが重ならないように {@code circuit_thread}）。

@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import jp.amemaru.lostconnection.core.data.DefinitionException;
 import jp.amemaru.lostconnection.core.data.Json;
 import jp.amemaru.lostconnection.story.DialogueDef;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nullable;
@@ -34,12 +35,36 @@ import java.util.Set;
  *   <li>{@code waves}：外の軍勢の波（始まってからの秒・消える灯の数・灯消しの数・敵・頭）</li>
  *   <li>{@code rewards}：記念品・役割ごとの上位の人数と、上位に入るのに要る量・参加に数える秒・頭を倒したときに戻る大結晶の割合</li>
  *   <li>{@code lines}：そのときどきの、街の人の一言（{@code npc} と {@code text}）。{@code flags}：終わったときの物語の印</li>
+ *   <li>{@code finale}（12月7日。20日目の最終決戦の「大結晶の防衛」だけ）：最終決戦（{@code tower.finale.FinaleService}）が始めて
+ *       終える。白の侵攻の波（{@code invasion}：間の秒と波）・零化の波が大結晶と決戦のコネクション量を削る量（{@code zero_wave}）・
+ *       教会の祈り（{@code prayer}：祈る所の箱〈中央広場の真ん中から。y は足もと〉・満ちる人数・零化の波を防ぐ割合・大結晶が戻る速さ）・
+ *       補給結晶を置く所（{@code supply_crystal}）。破られても輝きは下がらない（本隊の加護が弱まる）。進行日の襲撃には選ばれない</li>
  * </ul>
  */
 public record RaidDef(ResourceLocation id, String name, int order, int day, int minutes, int countdownSeconds, double crystalDurability,
                       PillarRules pillar, LampRules lamp, SupplyRules supply, FrayRules frays, Scaling scaling, Cap cap, List<Wave> waves,
-                      Rewards rewards, Map<String, List<Line>> lines, Flags flags) {
+                      Rewards rewards, Map<String, List<Line>> lines, Flags flags, @Nullable Finale finale) {
     public static final String TYPE = "amemaru:town_raid";
+
+    /**
+     * 最終決戦の「大結晶の防衛」（12月7日）。{@code invasionWaves} は白の侵攻の波（{@code invasionInterval} 秒ごとに、順にくり返す）。
+     * 零化の波：大結晶を {@code zeroCrystal}・決戦のコネクション量を {@code zeroErosion}（割合）削る。祈り：{@code prayerMin}〜
+     * {@code prayerMax}（中央広場の真ん中から。y は足もと）でしゃがむ人。{@code prayerFull} 人で満ち、零化の波を {@code prayerGuard}
+     * だけ防ぎ、ひとりにつき毎秒 {@code prayerRestore} だけ大結晶が戻る。補給結晶は {@code supplyCrystal}。
+     */
+    public record Finale(int invasionInterval, List<Wave> invasionWaves, double zeroCrystal, double zeroErosion, BlockPos prayerMin,
+                         BlockPos prayerMax, int prayerFull, double prayerGuard, double prayerRestore, BlockPos supplyCrystal) {
+        /** 祈る所の中か（中央広場の真ん中からの位置。y は足もと）。 */
+        public boolean inPrayer(double x, double y, double z) {
+            return x >= prayerMin.getX() && x < prayerMax.getX() + 1 && z >= prayerMin.getZ() && z < prayerMax.getZ() + 1
+                    && y >= prayerMin.getY() - 0.5 && y < prayerMax.getY() + 1;
+        }
+
+        /** 祈りの強さ（0〜1。{@code praying} 人で）。 */
+        public double prayer(int praying) {
+            return Math.max(0.0, Math.min(1.0, praying / (double) Math.max(1, prayerFull)));
+        }
+    }
 
     public record PillarRules(double hp, double standBack, double repairPerSecond, double repairRadius, double helperBonus, int helpersMax,
                               double crystalDrain, double guard) {
@@ -128,6 +153,8 @@ public record RaidDef(ResourceLocation id, String name, int order, int day, int 
     /** 台詞を書いてよい場面。 */
     public static final Set<String> MOMENTS = Set.of("announce", "start", "wave", "pillar_broken", "pillar_restored", "crystal_half",
             "crystal_low", "leader", "leader_down", "held", "failed");
+    /** 12月7日：最終決戦の「大結晶の防衛」だけの場面（白の侵攻の波・零化の波が大結晶を打った・祈りが和らげた）。 */
+    public static final Set<String> FINALE_MOMENTS = Set.of("invasion", "zero_wave", "prayer");
 
     public static RaidDef parse(ResourceLocation id, JsonObject json) {
         String type = Json.optionalString(json, "type", TYPE);
@@ -225,8 +252,9 @@ public record RaidDef(ResourceLocation id, String name, int order, int day, int 
         JsonObject lineJson = Json.optionalObject(json, "lines");
         if (lineJson != null) {
             for (Map.Entry<String, JsonElement> e : lineJson.entrySet()) {
-                if (!MOMENTS.contains(e.getKey())) {
-                    throw new DefinitionException("「lines」の「" + e.getKey() + "」は知らない場面です（" + String.join("・", MOMENTS) + "）");
+                if (!MOMENTS.contains(e.getKey()) && !FINALE_MOMENTS.contains(e.getKey())) {
+                    throw new DefinitionException("「lines」の「" + e.getKey() + "」は知らない場面です（" + String.join("・", MOMENTS) + "・"
+                            + String.join("・", FINALE_MOMENTS) + "）");
                 }
                 List<Line> list = new ArrayList<>();
                 JsonArray array = e.getValue().getAsJsonArray();
@@ -245,6 +273,50 @@ public record RaidDef(ResourceLocation id, String name, int order, int day, int 
         Flags flags = fl == null ? new Flags(null, null, null)
                 : new Flags(Json.optionalId(fl, "done"), Json.optionalId(fl, "held"), Json.optionalId(fl, "failed"));
         return new RaidDef(id, name, order, day, minutes, countdown, durability, pillar, lamp, supply, frays, scaling, cap, List.copyOf(waves),
-                rewards, Map.copyOf(lines), flags);
+                rewards, Map.copyOf(lines), flags, finale(Json.optionalObject(json, "finale")));
+    }
+
+    @Nullable
+    private static Finale finale(@Nullable JsonObject f) {
+        if (f == null) {
+            return null;
+        }
+        JsonObject inv = Json.object(f, "invasion");
+        int interval = Json.optionalInt(inv, "interval_seconds", 70, 10, 3600);
+        List<Wave> waves = new ArrayList<>();
+        JsonArray waveJson = Json.array(inv, "waves");
+        for (int i = 0; i < waveJson.size(); i++) {
+            JsonObject one = Json.asObject(waveJson.get(i), "finale.invasion.waves[" + i + "]");
+            List<Spawn> outside = new ArrayList<>();
+            JsonArray spawnJson = Json.optionalArray(one, "outside");
+            for (int k = 0; k < spawnJson.size(); k++) {
+                JsonObject sp = Json.asObject(spawnJson.get(k), "finale.invasion.waves[" + i + "].outside");
+                outside.add(new Spawn(Json.id(sp, "enemy"), Json.optionalInt(sp, "count", 1, 0, 200)));
+            }
+            waves.add(new Wave(i * interval, Json.optionalInt(one, "dark_lamps", 0, 0, 200), Json.optionalInt(one, "snuffers", 0, 0, 100),
+                    List.copyOf(outside), Json.optionalId(one, "leader")));
+        }
+        if (waves.isEmpty()) {
+            throw new DefinitionException("「finale.invasion.waves」に波を1つ以上書いてください");
+        }
+        JsonObject zero = Json.object(f, "zero_wave");
+        JsonObject prayer = Json.object(f, "prayer");
+        BlockPos min = blockPos(Json.array(prayer, "min"), "finale.prayer.min");
+        BlockPos max = blockPos(Json.array(prayer, "max"), "finale.prayer.max");
+        if (max.getX() < min.getX() || max.getY() < min.getY() || max.getZ() < min.getZ()) {
+            throw new DefinitionException("「finale.prayer」の max は min 以上にしてください");
+        }
+        return new Finale(interval, List.copyOf(waves), Json.optionalDouble(zero, "crystal", 140.0, 0.0, 1.0e6),
+                Json.optionalDouble(zero, "erosion", 0.025, 0.0, 1.0), min, max, Json.optionalInt(prayer, "full", 4, 1, 64),
+                Json.optionalDouble(prayer, "guard", 0.75, 0.0, 1.0), Json.optionalDouble(prayer, "restore_per_second", 0.6, 0.0, 1000.0),
+                blockPos(Json.array(f, "supply_crystal"), "finale.supply_crystal"));
+    }
+
+    private static BlockPos blockPos(JsonArray a, String where) {
+        if (a.size() != 3) {
+            throw new DefinitionException("「" + where + "」は [x, y, z] にしてください");
+        }
+        return new BlockPos((int) Math.floor(Json.asNumber(a.get(0), where)), (int) Math.floor(Json.asNumber(a.get(1), where)),
+                (int) Math.floor(Json.asNumber(a.get(2), where)));
     }
 }

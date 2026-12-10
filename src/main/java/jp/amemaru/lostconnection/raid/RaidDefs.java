@@ -27,6 +27,17 @@ public final class RaidDefs {
         return id == null ? null : LOADER.get(id).orElse(null);
     }
 
+    /** 最終決戦の「大結晶の防衛」（{@code events/finale_defense.json}。なければ null）。 */
+    @Nullable
+    public static RaidDef finale() {
+        for (RaidDef def : ordered()) {
+            if (def.finale() != null) {
+                return def;
+            }
+        }
+        return null;
+    }
+
     /** 回の順（order）。 */
     public static List<RaidDef> ordered() {
         List<RaidDef> list = new ArrayList<>(LOADER.all().values());
@@ -42,6 +53,10 @@ public final class RaidDefs {
     public static RaidDef forDay(int day) {
         RaidDef best = null;
         for (RaidDef def : ordered()) {
+            // 12月7日：最終決戦の「大結晶の防衛」は、最終決戦が始める（進行日の襲撃には選ばない）
+            if (def.finale() != null) {
+                continue;
+            }
             if (best == null || def.day() <= day) {
                 best = def;
             }

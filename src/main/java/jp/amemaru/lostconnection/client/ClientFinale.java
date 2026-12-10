@@ -18,6 +18,9 @@ import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * 最終決戦（クライアント。12月7日：20日目。{@code FinaleS2C}）【補完】。
  *
@@ -100,9 +103,11 @@ public final class ClientFinale {
         ListTag rings = state.getList("rings", Tag.TAG_COMPOUND);
         boolean ringStage = "rings".equals(stage);
         int left = secondsLeft();
-        // 行の高さ：題・段階・（残りの時間）・共有HPの字・帯。四つの環の間は、その下に環ごとの行
+        // 12月7日（その19の2）：下の行（コネリアの大結晶と祈り・決戦のコネクション量と補給・NULL の障壁・控え）
+        List<Component> notes = notes(stage);
+        // 行の高さ：題・段階・（残りの時間）・共有HPの字・帯。四つの環の間は、その下に環ごとの行。そのあとに下の行
         int ly = 27 + (left > 0 ? 11 : 0);
-        int h = ringStage ? ly + 25 + rings.size() * 12 : ly + 22;
+        int h = (ringStage ? ly + 25 + rings.size() * 12 : ly + 22) + notes.size() * 10 + (notes.isEmpty() ? 0 : 2);
         UiStyle.panel(graphics, x0, y0, x0 + W, y0 + h);
         graphics.drawString(font, Component.translatable("hud.amemaru.finale.title"), x0 + 6, y0 + 5, 0xFFFFD27A, false);
         Component stageName = Component.translatable("finale.amemaru.stage." + stage);
@@ -130,11 +135,46 @@ public final class ClientFinale {
             int tx = bx + bw * k / 10;
             graphics.fill(tx, by, tx + 1, by + 6, 0x60000000);
         }
-        if (!ringStage) {
-            return;
+        if ("invasion".equals(stage)) {
+            // 段階2で削れる下限（それより先は、段階4・5）
+            int fx = bx + Math.round(bw * Mth.clamp(state.getFloat("floor"), 0.0F, 1.0F));
+            graphics.fill(fx, by - 2, fx + 1, by + 8, 0xFFFF8A6A);
         }
-        String mine = state.getString("mine");
         int y = by + 12;
+        if (ringStage) {
+            y = ringRows(graphics, font, x0, y, rings);
+        }
+        for (Component note : notes) {
+            graphics.drawString(font, UiStyle.clip(font, note.getString(), W - 12), x0 + 6, y, 0xFFD8DCE8, false);
+            y += 10;
+        }
+    }
+
+    /** 下の行（コネリアの大結晶と祈り・決戦のコネクション量と補給・NULL の障壁・控え）。 */
+    private static List<Component> notes(String stage) {
+        List<Component> out = new ArrayList<>();
+        if (state.getBoolean("reserve")) {
+            out.add(Component.translatable("hud.amemaru.finale.reserve"));
+        }
+        if (state.getBoolean("crystalBroken")) {
+            out.add(Component.translatable("hud.amemaru.finale.crystal_broken"));
+        } else if (state.getBoolean("defense")) {
+            out.add(Component.translatable("hud.amemaru.finale.crystal", Math.round(state.getFloat("crystal") * 100.0F),
+                    state.getInt("praying"), state.getInt("prayerFull")));
+        }
+        if (!"rings".equals(stage) || state.getFloat("erosion") > 0.0F || state.getInt("supply") > 0) {
+            out.add(Component.translatable("hud.amemaru.finale.erosion", Math.round(state.getFloat("erosion") * 100.0F),
+                    state.getInt("supply")));
+        }
+        if (state.getInt("barrier") > 0) {
+            out.add(Component.translatable("hud.amemaru.finale.barrier", state.getInt("barrier")));
+        }
+        return out;
+    }
+
+    /** 四つの環の行。次の行の高さを返す。 */
+    private static int ringRows(GuiGraphics graphics, Font font, int x0, int y, ListTag rings) {
+        String mine = state.getString("mine");
         for (int i = 0; i < rings.size(); i++) {
             CompoundTag r = rings.getCompound(i);
             String id = r.getString("id");
@@ -161,6 +201,7 @@ public final class ClientFinale {
             }
             y += 12;
         }
+        return y;
     }
 
     // ================================================================ リンク・コアの球
@@ -216,6 +257,24 @@ public final class ClientFinale {
                 Vec3 l = new Vec3(leftV.x(), leftV.y(), leftV.z()).scale(radius * 0.7);
                 VertexConsumer slash = draw.translucent(FxTextures.BEAM);
                 draw.beam(slash, front.add(u).subtract(l), front.subtract(u).add(l), 0.8F, 0F, 1F, 0x22242E, flicker);
+            }
+        }
+        // 12月7日（その19の2）：NULL の零化の障壁（白い膜）と、核（段階4の終わりから。白と金の光）
+        for (net.minecraft.world.entity.Entity e : level.entitiesForRendering()) {
+            if (!(e instanceof jp.amemaru.lostconnection.enemy.finale.NullBody body) || !body.isAlive()
+                    || draw.cameraPos().distanceToSqr(body.position()) > 160.0 * 160.0) {
+                continue;
+            }
+            Vec3 mid = body.getPosition(draw.partialTick()).add(0.0, body.getBbHeight() * 0.55, 0.0);
+            if (body.barrier()) {
+                float r = body.getBbWidth() * 1.6F + 1.6F;
+                float shimmer = 0.35F + 0.12F * Mth.sin(time * 4.0F);
+                draw.sphere(draw.glow(FxTextures.DOME), mid, r, 12, 20, false, time * 0.08F, 0xF4F6FA, shimmer);
+                draw.sphere(draw.glow(FxTextures.SIGIL_ARCANE), mid, r * 1.01F, 10, 18, false, -time * 0.12F, 0xE8D49A, 0.25F);
+            }
+            if (body.coreShown()) {
+                float beat = 0.6F + 0.4F * Mth.sin(time * 5.0F);
+                draw.sphere(draw.glow(FxTextures.DOME), mid, 1.1F + 0.2F * beat, 8, 12, false, time * 0.2F, 0xFFF2CC, 0.7F * beat);
             }
         }
     }

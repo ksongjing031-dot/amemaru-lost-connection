@@ -315,6 +315,13 @@ def core_hall(f):
             sign(f, sx, G + 1, sz, (rot + 8) % 16, ["環の灯台", BEACON_NAMES[k], "", ""])
             f.reserved[sx, sz] = True
     f.core_beacons = beacons
+    # 前線の補給箱の所（最終決戦の間だけ、決戦が置く。ここでは場所だけ決める。灯台と橋の口のあいだ）
+    f.supply_boxes = []
+    for deg in (-75, 15, 165, 255):
+        x, z = ipolar(31, deg)
+        assert f.play[x, z] and not f.reserved[x, z], "コアの間の補給箱の所がふさがっている"
+        f.reserved[x, z] = True
+        f.supply_boxes.append([x, G + 1, z])
     # 欄干（橋の口をあけて）
     def rail(x, z):
         if (x * 3 + z * 5) % 9 == 0:
@@ -457,6 +464,11 @@ def ring(f, rid, name, proj, sx, sz, style):
                         f.put(xx, G, zz, block(mat))
             marks.append([x, G + 1, z])
     f.boss_marks[key] = marks
+    # 前線の補給箱の所（着く所のそば。最終決戦の間だけ、決戦が置く）
+    bx, bz = ipolar(RING_R - 8, to_c - 16.0, (cx, cz))
+    assert f.play[bx, bz] and not f.reserved[bx, bz], name + "の補給箱の所がふさがっている"
+    f.reserved[bx, bz] = True
+    f.supply_boxes.append([bx, G + 1, bz])
     # 転移で着く所（まん中の方の縁の内がわ）と、眷属の湧く所（奥の縁）
     ax, az = polar(RING_R - 7, to_c, (cx, cz))
     arrive = [math.floor(ax) + 0.5, G + 1, math.floor(az) + 0.5]
@@ -545,6 +557,11 @@ def finale_json(f):
         "attack_per_extra_player": 0.04,
         "pace_per_extra_player": 0.02,
         "hp_min_players": 2,
+        # 段階2「白の侵攻」（その19の2）：長さ（秒）と、NULL を削れる下限（共有HPの割合）
+        "invasion_seconds": 600,
+        "invasion_floor": 0.2,
+        # 前線の補給箱（コアの間に4つ・環の足場に1つずつ。最終決戦の間だけ置く）
+        "supply_boxes": f.supply_boxes,
     }
 
 

@@ -126,8 +126,9 @@ public final class StoryTowerGameTests {
         // 12月7日（18階）：18階に入る・区画15か所・誓いの文・誓いの碑の前（ノア）・創設者たちの誓い・最終断絶の計画書・NULLの声・
         // 初撃破で225
         // 12月7日（18日目の街）：2回目の襲撃（灰霧の夜）と3回目の襲撃（白き前触れの夜）の始まり・守りきった・破られたで231
-        // 12月7日（19日目の街）：前夜祭のガルドの演説で246
-        check(helper, StoryEventManager.all().size() == 253, "ストーリーイベントの数が253ではありません：" + StoryEventManager.all().size());
+        // 12月7日（19日目の街）：前夜祭のガルドの演説で246。12月7日（20階）：20階に入る・出陣式・コアの間・四つの環の始まり4つで253。
+        // 最終決戦の段階2「白の侵攻」で254
+        check(helper, StoryEventManager.all().size() == 254, "ストーリーイベントの数が254ではありません：" + StoryEventManager.all().size());
         for (DialogueDef dialogue : DialogueDefs.all().values()) {
             check(helper, NpcDefs.get(dialogue.npc()) != null, "会話 " + dialogue.id() + " のNPC " + dialogue.npc() + " の定義がありません");
         }

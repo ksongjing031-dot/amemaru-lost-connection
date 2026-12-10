@@ -5,7 +5,13 @@ import jp.amemaru.lostconnection.core.registry.ModEntities;
 import jp.amemaru.lostconnection.enemy.AmemaruMob;
 import jp.amemaru.lostconnection.enemy.EnemyDef;
 import jp.amemaru.lostconnection.enemy.EnemyDefs;
+import jp.amemaru.lostconnection.combat.CutService;
+import jp.amemaru.lostconnection.core.registry.ModEffects;
+import jp.amemaru.lostconnection.enemy.finale.NullBody;
 import jp.amemaru.lostconnection.enemy.finale.NullProjection;
+import jp.amemaru.lostconnection.raid.RaidDef;
+import jp.amemaru.lostconnection.raid.RaidDefs;
+import jp.amemaru.lostconnection.raid.TownRaidEvent;
 import jp.amemaru.lostconnection.network.ModNetwork;
 import jp.amemaru.lostconnection.network.s2c.AnnouncementS2C;
 import jp.amemaru.lostconnection.network.s2c.FinaleS2C;
@@ -31,6 +37,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -128,6 +135,28 @@ public final class FinaleService {
     /** 環ごとの白の眷属の波（保存しない）。 */
     private static final Map<String, List<UUID>> KIN = new HashMap<>();
     private static final Map<String, Long> NEXT_WAVE = new HashMap<>();
+
+    // ---- 12月7日（その19の2）：段階2「白の侵攻」
+    /** 段階2の場面（NULL がコアの間に降りる）。 */
+    public static final ResourceLocation INVASION_EVENT = AmemaruMod.id("floor20/invasion");
+    /** 段階2が始まったことの、サーバーの物語の印。 */
+    public static final ResourceLocation INVASION_DONE = AmemaruMod.id("ch4/finale_invasion");
+    /** 全断絶の出どころ（結び直すと、2人組の絆。{@link CutService}）。 */
+    public static final String CUT_SOURCE = "finale";
+    /** 零化の波が削れる、決戦のコネクション量の割合の上限。 */
+    public static final double EROSION_MAX = 0.6;
+    /** 1つの環に入れる本隊の人の数（Phase 0-A 17章「1環の上限は18人」）。 */
+    public static final int RING_CAP = 18;
+    /** 全断絶のあとの、2人組の絆の秒。 */
+    public static final int BOND_SECONDS = 30;
+    /** NULL（コアの間の体）。保存しない（いなければ出し直す）。 */
+    @Nullable
+    private static UUID body;
+
+    static {
+        CutService.listen(FinaleService::onRetied);
+        TownRaidEvent.onFinish(FinaleService::onDefenseFinished);
+    }
 
     private FinaleService() {
     }
@@ -323,7 +352,9 @@ public final class FinaleService {
         data.openingEnd = 0L;
         data.teams.clear();
         data.names.clear();
+        data.reserves.clear();
         assignTeams(server, data, main, mode);
+        capRings(data, mode);
         // 共有HP：環ごとの受けもち（投影体の最大のHP）は、その環で戦う隊の人数で決める
         data.quota.clear();
         data.dealt.clear();
@@ -350,9 +381,68 @@ public final class FinaleService {
         ProgressionService.broadcast(server, Component.translatable("finale.amemaru.rings_begin." + mode, seconds / 60),
                 AnnouncementS2C.Kind.BOSS);
         startStep(server, tower, data, f);
-        AmemaruMod.LOGGER.info("[amemaru] Finale: rings begin ({} main, {} team(s), pool {})", main.size(), mode, Math.round(data.poolTotal));
+        // 12月7日（その19の2）：コネリアでは白の軍勢の第1波（0-A 17章の進行の表）。防衛隊の「大結晶の防衛」と、支援隊の補給結晶・
+        // 前線の補給箱
+        startDefense(server);
+        FinaleSupport.place(server);
+        AmemaruMod.LOGGER.info("[amemaru] Finale: rings begin ({} main, {} team(s), {} reserve(s), pool {})", main.size(), mode,
+                data.reserves.size(), Math.round(data.poolTotal));
         syncAll(server);
         return true;
+    }
+
+    /**
+     * 1つの環に入れるのは {@link #RING_CAP} 人まで（0-A 17章「1環の上限は18人」「61人以上は4隊で1環18人まで」）。あふれた人は
+     * 控え（コアの間で待ち、環の人が抜けると、空いた環へ入る）【補完】。
+     */
+    private static void capRings(FinaleData data, int mode) {
+        int teams = mode == 4 ? 4 : mode == 2 ? 2 : 1;
+        for (int t = 0; t < teams; t++) {
+            List<UUID> members = new ArrayList<>();
+            for (Map.Entry<UUID, Integer> e : data.teams.entrySet()) {
+                if (e.getValue() == t) {
+                    members.add(e.getKey());
+                }
+            }
+            for (int i = RING_CAP; i < members.size(); i++) {
+                data.teams.remove(members.get(i));
+                data.reserves.add(members.get(i));
+            }
+        }
+        data.setDirty();
+    }
+
+    /** 隊の、いまサーバーにいる人の数。 */
+    private static int onlineIn(MinecraftServer server, FinaleData data, int team) {
+        int n = 0;
+        for (Map.Entry<UUID, Integer> e : data.teams.entrySet()) {
+            if (e.getValue() == team && server.getPlayerList().getPlayer(e.getKey()) != null) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** コネリアの「大結晶の防衛」を始める（ほかの襲撃をしていれば、取りやめてから）。始められたら true。 */
+    public static boolean startDefense(MinecraftServer server) {
+        RaidDef defense = RaidDefs.finale();
+        if (defense == null) {
+            return false;
+        }
+        RaidDef now = TownRaidEvent.current();
+        if (now != null && now.finale() != null) {
+            return true;
+        }
+        if (now != null) {
+            TownRaidEvent.cancel(server);
+        }
+        return TownRaidEvent.start(server, defense, 0, 0);
+    }
+
+    /** コネリアの「大結晶の防衛」をしているか。 */
+    public static boolean defenseRunning() {
+        RaidDef now = TownRaidEvent.current();
+        return now != null && now.finale() != null;
     }
 
     /** 次の区切りへ（最後の区切りなら、四つの環を終える）。管理者の {@code finale next} からも。 */
@@ -380,10 +470,10 @@ public final class FinaleService {
         return true;
     }
 
-    /** 四つの環を終える：本隊をコアの間へ転移し、白の侵攻の段階へ（白の侵攻から先は、次の組）。 */
+    /** 四つの環を終える：本隊をコアの間へ転移し、段階2「白の侵攻」へ。 */
     private static void endRings(MinecraftServer server, ServerLevel tower, FinaleData data, FloorFeatures.Finale f) {
         long now = server.overworld().getGameTime();
-        data.setStage(Stage.INVASION, now, 0L);
+        data.setStage(Stage.INVASION, now, now + f.invasionSeconds() * 20L);
         StoryState.get(server).add(RINGS_DONE);
         int cleared = data.cleared.size();
         ProgressionService.broadcast(server, Component.translatable("finale.amemaru.rings_done", cleared,
@@ -398,7 +488,310 @@ public final class FinaleService {
             clearKin(tower, ring);
         }
         AmemaruMod.LOGGER.info("[amemaru] Finale: rings done ({} cleared, pool {}%)", cleared, Math.round(data.poolRatio() * 100.0));
+        beginInvasion(server, tower, data, f);
         syncAll(server);
+    }
+
+    // ================================================================ 段階2「白の侵攻」（その19の2）
+
+    /**
+     * 段階2「白の侵攻」を始める（0-A 17章「NULLが『零化の波』で大結晶とサーバーのコネクション量を削りにくる。防衛隊と祈りの支援隊が
+     * 守り、本隊は『全断絶』を耐える」）。コアの間に NULL が降り、コネリアには白の侵攻の波が来る。{@code invasion_seconds} 秒か、
+     * 共有HPが {@code invasion_floor} まで減ると、段階3「問いかけ」へ。
+     */
+    private static void beginInvasion(MinecraftServer server, ServerLevel tower, FinaleData data, FloorFeatures.Finale f) {
+        long now = server.overworld().getGameTime();
+        if (data.stage() != Stage.INVASION) {
+            data.setStage(Stage.INVASION, now, now + f.invasionSeconds() * 20L);
+        }
+        StoryState.get(server).add(INVASION_DONE);
+        // コネリアの防衛が、四つの環のあいだに破られていたら、やり直さない（大結晶は砕けたまま）
+        if (!data.defenseDone) {
+            startDefense(server);
+            TownRaidEvent.startInvasion(server);
+        }
+        ProgressionService.broadcast(server, Component.translatable("finale.amemaru.invasion_begin", f.invasionSeconds() / 60),
+                AnnouncementS2C.Kind.BOSS);
+        List<ServerPlayer> hall = fieldPlayers(server, data);
+        StoryEventManager.adminTrigger(INVASION_EVENT, hall, true);
+        FloorDef def = floorDef();
+        if (def != null) {
+            ensureBody(tower, def, f, data);
+        }
+        AmemaruMod.LOGGER.info("[amemaru] Finale: invasion begins ({} in the hall, pool {}%)", hall.size(), Math.round(data.poolRatio() * 100.0));
+    }
+
+    /** 管理者：段階2「白の侵攻」を、すぐ始める（四つの環の最中なら、残りの環を閉じる）。始められたら true。 */
+    public static boolean invasion(MinecraftServer server) {
+        FinaleData data = FinaleData.get(server);
+        Stage stage = data.stage();
+        if (stage == Stage.IDLE || stage == Stage.ASSEMBLY) {
+            if (!beginRings(server)) {
+                return false;
+            }
+        }
+        ServerLevel tower = FloorDefs.towerLevel(server);
+        FloorFeatures.Finale f = def();
+        if (tower == null || f == null || data.stage() != Stage.RINGS) {
+            return false;
+        }
+        while (data.stage() == Stage.RINGS) {
+            if (!nextStep(server)) {
+                return false;
+            }
+        }
+        return data.stage() == Stage.INVASION;
+    }
+
+    private static void tickInvasion(MinecraftServer server, FinaleData data, long now) {
+        FloorFeatures.Finale f = def();
+        FloorDef def = floorDef();
+        ServerLevel tower = FloorDefs.towerLevel(server);
+        if (f == null || def == null || tower == null) {
+            return;
+        }
+        if (now >= data.stageEnd || data.poolRatio() <= f.invasionFloor() + 1.0E-6) {
+            beginQuestion(server);
+            return;
+        }
+        if (!hallPlayers(tower).isEmpty()) {
+            ensureBody(tower, def, f, data);
+        }
+    }
+
+    /**
+     * 段階3「問いかけ」へ（0-A 17章「戦闘が止まり、NULLが全員に問う」）。コネリアの防衛を終え（守りきった）、白の軍勢と白の眷属は
+     * 消え、全断絶はほどけ、NULL は動きを止める。問いかけそのもの（答えの画面・答えの光・NULL の返答・決戦の加護）は、
+     * 次の組（その19の2の2）。始められたら true。
+     */
+    public static boolean beginQuestion(MinecraftServer server) {
+        FinaleData data = FinaleData.get(server);
+        if (data.stage() != Stage.INVASION) {
+            return false;
+        }
+        long now = server.overworld().getGameTime();
+        data.setStage(Stage.QUESTION, now, 0L);
+        if (defenseRunning()) {
+            TownRaidEvent.finishNow(server, true);
+        }
+        clearFinaleCuts(server);
+        ServerLevel tower = FloorDefs.towerLevel(server);
+        if (tower != null) {
+            NullBody b = body(tower);
+            if (b != null) {
+                b.setQuiet(true);
+            }
+            for (String ring : BattleRoster.GATES) {
+                clearKin(tower, ring);
+            }
+        }
+        ProgressionService.broadcast(server, Component.translatable("finale.amemaru.question_hush"), AnnouncementS2C.Kind.STORY);
+        AmemaruMod.LOGGER.info("[amemaru] Finale: battle stops for the question (pool {}%, erosion {}%, crystal {})",
+                Math.round(data.poolRatio() * 100.0), Math.round(data.erosion * 100.0), data.crystalBroken ? "broken" : "held");
+        syncAll(server);
+        return true;
+    }
+
+    /** NULL（コアの間の体）。いなければ null。 */
+    @Nullable
+    public static NullBody body(ServerLevel tower) {
+        return body != null && tower.getEntity(body) instanceof NullBody b && b.isAlive() && !b.isRemoved() ? b : null;
+    }
+
+    /** NULL を出す（区画が動いていて、まだいなければ。前の NULL が残っていれば、消してから）。 */
+    @Nullable
+    private static NullBody ensureBody(ServerLevel tower, FloorDef def, FloorFeatures.Finale f, FinaleData data) {
+        NullBody b = body(tower);
+        if (b != null) {
+            return b;
+        }
+        Vec3 at = def.world(f.center()).add(0.0, NullBody.HOVER, 0.0);
+        if (!tower.isPositionEntityTicking(BlockPos.containing(at))) {
+            return null;
+        }
+        for (NullBody old : tower.getEntitiesOfClass(NullBody.class, new AABB(at, at).inflate(f.radius() + 8.0, 24.0, f.radius() + 8.0))) {
+            old.discard();
+        }
+        NullBody nb = ModEntities.NULL_BODY.get().create(tower);
+        if (nb == null) {
+            return null;
+        }
+        Vec3 face = def.world(f.hall().pos());
+        float yaw = (float) (Math.toDegrees(Math.atan2(face.z - at.z, face.x - at.x)) - 90.0);
+        nb.moveTo(at.x, at.y, at.z, yaw, 0.0F);
+        nb.setYHeadRot(yaw);
+        nb.setHome(BlockPos.containing(at));
+        nb.markFinale();
+        nb.finalizeSpawn(tower, tower.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.MOB_SUMMONED, null, null);
+        tower.addFreshEntity(nb);
+        EnemyDef bodyDef = EnemyDefs.get(AmemaruMod.id("null_body"));
+        if (bodyDef != null && data.poolTotal > 0.0) {
+            nb.setHpMultiplier(data.poolTotal / Math.max(1.0, bodyDef.hp()));
+            nb.setEnemyHp(nb.getEnemyMaxHp() * data.poolRatio());
+        }
+        int people = Math.max(1, hallPlayers(tower).size());
+        nb.setFightScaling(f.scaling().attackMultiplier(people), f.scaling().pace(people), 0);
+        nb.armCooldowns();
+        if (data.stage() != Stage.INVASION) {
+            nb.setQuiet(true);
+        }
+        body = nb.getUUID();
+        tower.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 2.0, at.z, 200, 2.0, 3.0, 2.0, 0.08);
+        tower.sendParticles(ParticleTypes.WHITE_ASH, at.x, at.y + 2.0, at.z, 300, 5.0, 4.0, 5.0, 0.02);
+        tower.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 3.0F, 0.6F);
+        return nb;
+    }
+
+    /** コアの間の上の本隊（倒れている人・観戦の人・クリエイティブの人は入れない）。 */
+    public static List<ServerPlayer> hallPlayers(ServerLevel tower) {
+        FloorDef def = floorDef();
+        FloorFeatures.Finale f = def();
+        List<ServerPlayer> out = new ArrayList<>();
+        if (def == null || f == null) {
+            return out;
+        }
+        for (ServerPlayer p : tower.players()) {
+            if (p.isAlive() && !p.isSpectator() && !p.isCreative() && !BossRoom.isDown(p)
+                    && f.inHall(p.position().subtract(def.originVec()))) {
+                out.add(p);
+            }
+        }
+        return out;
+    }
+
+    /** 本隊（隊の人と控え）の、いまサーバーにいる人。 */
+    private static List<ServerPlayer> fieldPlayers(MinecraftServer server, FinaleData data) {
+        List<ServerPlayer> out = teamPlayers(server, data);
+        for (UUID id : data.reserves) {
+            ServerPlayer p = server.getPlayerList().getPlayer(id);
+            if (p != null) {
+                out.add(p);
+            }
+        }
+        return out;
+    }
+
+    /** NULL（コアの間の体）が戦っているか（段階2）。 */
+    public static boolean bodyFighting(ServerLevel level) {
+        return stage(level.getServer()) == Stage.INVASION;
+    }
+
+    /** NULL（コアの間の体）が、いてよい段階か（段階2から、結びまで）。 */
+    public static boolean bodyPresent(MinecraftServer server) {
+        Stage s = stage(server);
+        return s == Stage.INVASION || s == Stage.QUESTION || s == Stage.SEVERANCE || s == Stage.MUSUBI;
+    }
+
+    /** 共有HPの全体（決戦の前は 0）。 */
+    public static double poolTotal(MinecraftServer server) {
+        return FinaleData.get(server).poolTotal;
+    }
+
+    /** 共有HPの残りの割合（0〜1）。 */
+    public static double poolRatio(MinecraftServer server) {
+        return FinaleData.get(server).poolRatio();
+    }
+
+    /** NULL を削れる下限（共有HPの割合。段階2は {@code invasion_floor}）。 */
+    public static double bodyFloor(MinecraftServer server) {
+        FloorFeatures.Finale f = def();
+        return f == null ? 0.2 : f.invasionFloor();
+    }
+
+    /** コアの間の半径。 */
+    public static double hallRadius() {
+        FloorFeatures.Finale f = def();
+        return f == null ? 38.0 : f.radius();
+    }
+
+    /**
+     * 零化の障壁が短くなる割合（0-A 13章「決戦の加護で、NULLの『零化の障壁』が短くなる」）。決戦の加護は段階3「問いかけ」で決まる
+     * （次の組。その19の2の2）ので、段階2では 0。
+     */
+    public static double barrierShorten(MinecraftServer server) {
+        return 0.0;
+    }
+
+    /** NULL（コアの間の体）を削った（共有HPから減る。段階の下限より下には減らない）。 */
+    public static void reportBodyDamage(ServerLevel level, double dealt) {
+        FinaleData data = FinaleData.get(level.getServer());
+        if (data.poolTotal <= 0.0 || dealt <= 0.0) {
+            return;
+        }
+        double floor = bodyFloor(level.getServer());
+        double room = Math.max(0.0, data.poolTotal * (1.0 - floor) - data.dealtTotal());
+        double add = Math.min(room, dealt);
+        if (add > 0.0) {
+            data.bodyDealt += add;
+            data.setDirty();
+        }
+    }
+
+    /**
+     * 零化の波が、大結晶へ届く（{@link NullBody} の零化の波のあと）。教会の祈りが防ぐ：祈る人が満ちる人数で、防ぐ割合が
+     * {@code prayer.guard}（決まりは75%）。大結晶を削り（「大結晶の防衛」の耐久）、決戦のコネクション量を削る（段階3で決戦の加護に
+     * 変わる量。{@link #EROSION_MAX} まで）。大結晶が砕けたあとは、波はそのまま決戦のコネクション量を削る（1.5倍）。
+     */
+    public static void zeroWave(MinecraftServer server) {
+        FinaleData data = FinaleData.get(server);
+        RaidDef raid = RaidDefs.finale();
+        RaidDef.Finale rf = raid == null ? null : raid.finale();
+        int praying = TownRaidEvent.praying();
+        double guard = rf == null ? 0.0 : rf.prayerGuard() * rf.prayer(praying);
+        double crystal = (rf == null ? 140.0 : rf.zeroCrystal()) * (1.0 - guard);
+        TownRaidEvent.zeroWave(server, crystal);
+        double eroded = (rf == null ? 0.025 : rf.zeroErosion()) * (1.0 - guard) * (data.crystalBroken ? 1.5 : 1.0);
+        data.erosion = Math.min(EROSION_MAX, data.erosion + eroded);
+        data.zeroWaves++;
+        data.guarded += guard;
+        data.setDirty();
+        Component line = Component.translatable(guard > 0.0 ? "finale.amemaru.zero_wave_guarded" : "finale.amemaru.zero_wave", praying,
+                (int) Math.round(guard * 100.0), (int) Math.round(data.erosion * 100.0)).withStyle(guard > 0.0 ? ChatFormatting.AQUA
+                : ChatFormatting.GRAY);
+        server.getPlayerList().broadcastSystemMessage(line, false);
+        TownRaidEvent.sayLine(guard > 0.0 ? "prayer" : "zero_wave");
+        syncAll(server);
+    }
+
+    /** 「大結晶の防衛」が終わった（{@link TownRaidEvent}）。破られたら、大結晶が砕け、本隊の加護が弱まる。 */
+    private static void onDefenseFinished(MinecraftServer server, RaidDef raid, boolean held) {
+        if (raid.finale() == null) {
+            return;
+        }
+        FinaleData data = FinaleData.get(server);
+        data.defenseDone = true;
+        if (!held && running(server)) {
+            data.crystalBroken = true;
+            ProgressionService.broadcast(server, Component.translatable("finale.amemaru.crystal_broken"), AnnouncementS2C.Kind.BOSS);
+        }
+        data.setDirty();
+        syncAll(server);
+    }
+
+    /** 結び直した（{@link CutService}）：全断絶のあとなら、2人組の絆と、結び直しの数（段階4でも数える）。 */
+    private static void onRetied(ServerPlayer a, @Nullable ServerPlayer b, CutService.Cut cut) {
+        if (!CUT_SOURCE.equals(cut.source())) {
+            return;
+        }
+        int ticks = BOND_SECONDS * 20;
+        a.addEffect(new MobEffectInstance(ModEffects.PAIR_BOND.get(), ticks, 0, false, true, true));
+        if (b != null) {
+            b.addEffect(new MobEffectInstance(ModEffects.PAIR_BOND.get(), ticks, 0, false, true, true));
+        }
+        FinaleData data = FinaleData.get(a.server);
+        data.rebinds++;
+        data.setDirty();
+        a.serverLevel().sendParticles(ParticleTypes.END_ROD, a.getX(), a.getY() + 1.0, a.getZ(), 20, 0.5, 0.6, 0.5, 0.04);
+    }
+
+    /** 決戦の全断絶を、ほどく（ほかの断ち切りはそのまま）。 */
+    private static void clearFinaleCuts(MinecraftServer server) {
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            CutService.Cut cut = CutService.cutOf(p.getUUID());
+            if (cut != null && CUT_SOURCE.equals(cut.source())) {
+                CutService.uncut(p);
+            }
+        }
     }
 
     /** 環を越えたことにする（管理者：投影体を消し、受けもちを削りきったことにする）。 */
@@ -421,7 +814,7 @@ public final class FinaleService {
         return true;
     }
 
-    /** 決戦をやめて、はじめからにする（投影体と白の眷属を消す）。 */
+    /** 決戦をやめて、はじめからにする（投影体・NULL・白の眷属を消し、コネリアの防衛を取りやめ、補給の箱をしまう）。 */
     public static void stop(MinecraftServer server) {
         ServerLevel tower = FloorDefs.towerLevel(server);
         if (tower != null) {
@@ -432,14 +825,34 @@ public final class FinaleService {
                 }
                 clearKin(tower, ring);
             }
+            NullBody b = body(tower);
+            if (b != null) {
+                b.discard();
+            }
         }
+        if (defenseRunning()) {
+            TownRaidEvent.cancel(server);
+        }
+        clearFinaleCuts(server);
+        FinaleSupport.remove(server);
         PROJECTIONS.clear();
         KIN.clear();
         NEXT_WAVE.clear();
+        body = null;
         FinaleData.get(server).reset();
         StoryState story = StoryState.get(server);
         story.remove(STARTED);
         story.remove(RINGS_DONE);
+        story.remove(INVASION_DONE);
+        // コネリアの「大結晶の防衛」の物語の印も戻す（はじめからやり直す）
+        RaidDef defense = RaidDefs.finale();
+        if (defense != null) {
+            for (ResourceLocation flag : new ResourceLocation[]{defense.flags().done(), defense.flags().held(), defense.flags().failed()}) {
+                if (flag != null) {
+                    story.remove(flag);
+                }
+            }
+        }
         syncAll(server);
     }
 
@@ -568,6 +981,14 @@ public final class FinaleService {
                 best = t;
             }
         }
+        if (counts[best] >= RING_CAP) {
+            // どの環もいっぱい：控えとして、コアの間で待つ
+            data.reserves.add(player.getUUID());
+            data.names.put(player.getUUID(), player.getGameProfile().getName());
+            data.fighters.add(player.getUUID());
+            data.setDirty();
+            return true;
+        }
         data.teams.put(player.getUUID(), best);
         data.names.put(player.getUUID(), player.getGameProfile().getName());
         data.fighters.add(player.getUUID());
@@ -623,6 +1044,14 @@ public final class FinaleService {
                 spawnProjection(tower, def, f, data, r);
             }
             NEXT_WAVE.put(ring, now + 200L);
+        }
+        // 控えは、コアの間で待つ
+        for (UUID id : data.reserves) {
+            ServerPlayer p = server.getPlayerList().getPlayer(id);
+            if (p != null) {
+                send(p, tower, def.world(f.hall().pos()), f.hall().yaw());
+                p.sendSystemMessage(Component.translatable("finale.amemaru.reserve").withStyle(ChatFormatting.GOLD));
+            }
         }
         // 本隊を、それぞれの環へ
         for (ServerPlayer p : teamPlayers(server, data)) {
@@ -873,6 +1302,8 @@ public final class FinaleService {
             }
         } else if (stage == Stage.RINGS) {
             tickRings(server, data, now);
+        } else if (stage == Stage.INVASION) {
+            tickInvasion(server, data, now);
         }
         if (now % 10 == 2) {
             syncAll(server);
@@ -893,6 +1324,9 @@ public final class FinaleService {
             nextStep(server);
             return;
         }
+        if (now % 100 == 2) {
+            keepTeams(server, tower, def, f, data);
+        }
         List<String> rings = steps(data.mode).get(Math.max(0, Math.min(steps(data.mode).size() - 1, data.step)));
         for (String id : rings) {
             FloorFeatures.Ring ring = f.ring(id);
@@ -909,6 +1343,59 @@ public final class FinaleService {
                 NEXT_WAVE.put(id, now + f.waveSeconds() * 20L);
                 spawnWave(tower, id);
             }
+        }
+    }
+
+    /**
+     * 隊を見直す（5秒ごと）：役割を本隊からほかへ変えた人は隊から外れ（0-A 17章「倒れた本隊の人が支援隊へ移る」）、役割を本隊に
+     * 変えた人は少ない隊へ入る。控えは、環の人が抜けて空いた隊へ入り、その環へ送られる（1環18人まで）。
+     */
+    private static void keepTeams(MinecraftServer server, ServerLevel tower, FloorDef def, FloorFeatures.Finale f, FinaleData data) {
+        BattleRoster roster = BattleRoster.get(server);
+        boolean changed = false;
+        for (UUID id : List.copyOf(data.teams.keySet())) {
+            BattleRoster.Role role = roster.role(id);
+            if (role != null && role != BattleRoster.Role.MAIN) {
+                data.teams.remove(id);
+                changed = true;
+                ServerPlayer p = server.getPlayerList().getPlayer(id);
+                if (p != null) {
+                    p.sendSystemMessage(Component.translatable("finale.amemaru.left_team").withStyle(ChatFormatting.GRAY));
+                }
+            }
+        }
+        data.reserves.removeIf(id -> {
+            BattleRoster.Role role = roster.role(id);
+            return role != null && role != BattleRoster.Role.MAIN;
+        });
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (roster.role(p.getUUID()) == BattleRoster.Role.MAIN && !data.teams.containsKey(p.getUUID())
+                    && !data.reserves.contains(p.getUUID()) && !p.isSpectator() && !p.isCreative() && join(p)) {
+                p.sendSystemMessage(Component.translatable("finale.amemaru.joined").withStyle(ChatFormatting.GOLD));
+                changed = true;
+            }
+        }
+        // 控えを、空いた隊へ
+        int teams = data.mode == 4 ? 4 : data.mode == 2 ? 2 : 1;
+        for (UUID id : List.copyOf(data.reserves)) {
+            ServerPlayer p = server.getPlayerList().getPlayer(id);
+            if (p == null) {
+                continue;
+            }
+            for (int t = 0; t < teams; t++) {
+                if (onlineIn(server, data, t) < RING_CAP) {
+                    data.reserves.remove(id);
+                    data.teams.put(id, t);
+                    data.names.put(id, p.getGameProfile().getName());
+                    sendToRing(p);
+                    changed = true;
+                    break;
+                }
+            }
+        }
+        if (changed) {
+            data.setDirty();
+            syncAll(server);
         }
     }
 
@@ -967,6 +1454,20 @@ public final class FinaleService {
             }
         }
         tag.put("rings", rings);
+        // 12月7日（その19の2）：段階2「白の侵攻」とコネリアの防衛・支援
+        tag.putBoolean("reserve", data.reserves.contains(player.getUUID()));
+        tag.putFloat("floor", (float) (f == null ? 0.2 : f.invasionFloor()));
+        tag.putBoolean("defense", defenseRunning());
+        tag.putFloat("crystal", (float) (defenseRunning() ? Math.max(0.0, TownRaidEvent.crystalRatio()) : data.crystalBroken ? 0.0 : 1.0));
+        tag.putBoolean("crystalBroken", data.crystalBroken);
+        tag.putInt("praying", TownRaidEvent.praying());
+        RaidDef raid = RaidDefs.finale();
+        tag.putInt("prayerFull", raid == null || raid.finale() == null ? 4 : raid.finale().prayerFull());
+        tag.putFloat("erosion", (float) data.erosion);
+        tag.putInt("supply", data.supplyCount());
+        ServerLevel tower = FloorDefs.towerLevel(server);
+        NullBody b = tower == null ? null : body(tower);
+        tag.putInt("barrier", b != null && b.barrier() ? Math.max(1, b.statusSeconds()) : 0);
         return tag;
     }
 
@@ -1054,6 +1555,14 @@ public final class FinaleService {
                 .add(data.names.getOrDefault(id, id.toString().substring(0, 8))));
         byTeam.forEach((t, names) -> out.add(Component.translatable("commands.amemaru.finale.status.team", t + 1, names.size(),
                 String.join("・", names.subList(0, Math.min(12, names.size()))))));
+        // 12月7日（その19の2）：控え・NULL の体・コネリアの防衛・零化の波・補給
+        if (!data.reserves.isEmpty()) {
+            out.add(Component.translatable("commands.amemaru.finale.status.reserves", data.reserves.size()));
+        }
+        out.add(Component.translatable("commands.amemaru.finale.status.invasion", Math.round(data.bodyDealt),
+                defenseRunning() ? Math.round(Math.max(0.0, TownRaidEvent.crystalRatio()) * 100.0) + "%" : data.crystalBroken ? "砕けた"
+                        : data.defenseDone ? "守りきった" : "―", TownRaidEvent.praying(), data.zeroWaves,
+                (int) Math.round(data.erosion * 100.0), data.rebinds, data.supplyCount()));
         return out;
     }
 
@@ -1062,6 +1571,23 @@ public final class FinaleService {
         ServerLevel tower = FloorDefs.towerLevel(server);
         NullProjection p = tower == null ? null : projection(tower, ring);
         return p != null && p.forceSkill(skill);
+    }
+
+    /**
+     * 管理者・CIの写真：NULL（コアの間の体）に、すぐ技を出させる（{@link NullBody#SKILLS}。段階2で、コアの間に人がいるとき）。
+     * 零化の波だけは、コアの間に人がいなくても（ひとりで教会の祈りを確かめるとき）、波が大結晶へ届いたことにする。
+     */
+    public static boolean forceBodySkill(MinecraftServer server, String skill) {
+        ServerLevel tower = FloorDefs.towerLevel(server);
+        NullBody b = tower == null ? null : body(tower);
+        if (b != null && b.forceSkill(skill)) {
+            return true;
+        }
+        if ("zero_wave".equals(skill) && stage(server) == Stage.INVASION) {
+            zeroWave(server);
+            return true;
+        }
+        return false;
     }
 
     /** 管理者：その人の隊を決める（四つの環の段階で）。 */
@@ -1096,6 +1622,22 @@ public final class FinaleService {
         }
         data.poolTotal = quota * 4 / Math.max(0.01, (f == null ? 0.15 : f.ringQuota()) * 4);
         data.setStage(Stage.RINGS, now, data.stepEnd);
+    }
+
+    /**
+     * 自動テスト：NULL も転移もなしに、段階2「白の侵攻」にする（共有HPの全体 {@code total}・四つの環で削った割合 {@code ringsDealt}）。
+     * 段階の終わりは1時間後。
+     */
+    public static void testInvasion(MinecraftServer server, double total, double ringsDealt) {
+        FinaleData data = FinaleData.get(server);
+        long now = server.overworld().getGameTime();
+        data.reset();
+        data.mode = 1;
+        data.poolTotal = total;
+        data.quota.put("sever", total * ringsDealt);
+        data.dealt.put("sever", total * ringsDealt);
+        data.cleared.add("sever");
+        data.setStage(Stage.INVASION, now, now + 20L * 3600L);
     }
 
     /** 自動テスト：決戦の流れの記録を、そのまま返す。 */

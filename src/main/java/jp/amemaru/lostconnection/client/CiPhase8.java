@@ -62,7 +62,7 @@ final class CiPhase8 {
         String kind = shot[0];
         if (!List.of("p8_bell", "p8_listen", "p8_knot", "p8_hold", "p8_valve", "p8_bench", "p8_bench_open", "p8_charm", "p8_necklace",
                 "p8_bracelet", "p8_clasp", "p8_forge", "p8_lock", "p8_bossfx", "p8_tooltip", "p8_say", "p8_settings", "p8_tips", "p8_eat", "p8_tabs",
-                "p8_song", "p8_route", "p8_archive", "p8_lab", "p8_festival")
+                "p8_song", "p8_route", "p8_archive", "p8_lab", "p8_festival", "p8_finale")
                 .contains(kind)) {
             return false;
         }
@@ -187,6 +187,33 @@ final class CiPhase8 {
                     CiPhase3.onServer(minecraft, player -> wearClasp(player, path));
                 } else if (minecraft.screen instanceof jp.amemaru.lostconnection.client.screen.RestaurantScreen screen) {
                     screen.ciFestivalTab(!"regular".equals(shot[3]));
+                }
+            }
+            // 12月7日（その19の2）：最終決戦の支援。pray はしゃがむ（シフトを押したまま。教会の祈り）・stand は立つ・deposit は
+            // パンを補給結晶へ入れる（支援隊）・take は前線の補給箱からひとつ受け取る（本隊）・wave は零化の波が大結晶へ届いたのと同じ
+            // （NULL のいるコアの間を離れていても）
+            case "p8_finale" -> {
+                switch (shot[3]) {
+                    // シフトのキーを押したままにし、サーバーの側でもしゃがんでいることにする（キーが届かない画面でも数えられるように）
+                    case "pray" -> {
+                        minecraft.options.keyShift.setDown(true);
+                        CiPhase3.onServer(minecraft, player -> player.setShiftKeyDown(true));
+                    }
+                    case "stand" -> {
+                        minecraft.options.keyShift.setDown(false);
+                        CiPhase3.onServer(minecraft, player -> player.setShiftKeyDown(false));
+                    }
+                    case "wave" -> CiPhase3.onServer(minecraft, player -> jp.amemaru.lostconnection.tower.finale.FinaleService.zeroWave(
+                            player.server));
+                    case "deposit" -> CiPhase3.onServer(minecraft, player -> jp.amemaru.lostconnection.AmemaruMod.LOGGER.info(
+                            "[amemaru-ci] finale deposit: {}", jp.amemaru.lostconnection.tower.finale.FinaleSupport.deposit(player,
+                                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 16))));
+                    case "take" -> CiPhase3.onServer(minecraft, player -> {
+                        jp.amemaru.lostconnection.tower.finale.FinaleSupport.resetCooldowns();
+                        jp.amemaru.lostconnection.AmemaruMod.LOGGER.info("[amemaru-ci] finale take: {}",
+                                jp.amemaru.lostconnection.tower.finale.FinaleSupport.take(player));
+                    });
+                    default -> jp.amemaru.lostconnection.AmemaruMod.LOGGER.warn("[amemaru-ci] unknown finale action {}", shot[3]);
                 }
             }
             // 11月29日：4階のボスの選律の歌を、遊ぶ人と同じに歩いて踏む（光った床を見て覚え、体を動かして乗る）。

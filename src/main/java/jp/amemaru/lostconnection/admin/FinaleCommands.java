@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import jp.amemaru.lostconnection.tower.FloorDefs;
+import jp.amemaru.lostconnection.tower.finale.FinaleData;
 import jp.amemaru.lostconnection.tower.finale.FinaleService;
 import jp.amemaru.lostconnection.town.BattleRoster;
 import net.minecraft.commands.CommandSourceStack;
@@ -31,6 +32,9 @@ import java.util.Collection;
  *   <li>{@code finale team <人> <隊>}：隊を決める（1から）・{@code finale send <人>}：今の自分の環へ送る</li>
  *   <li>{@code finale seconds <秒>}：今の区切りの残りを、その秒にする（確かめ用）</li>
  *   <li>{@code finale status}：ようす・{@code finale stop}：やめて、はじめからにする</li>
+ *   <li>12月7日（その19の2）：{@code finale invasion}：段階2「白の侵攻」をすぐ始める（残りの環を閉じる）・{@code finale question}：
+ *       段階3「問いかけ」へ（戦いが止まる）・{@code finale null <技>}：NULL にすぐ技を出させる（finger・line・rings・all_sever・
+ *       zero_wave・barrier）・{@code finale crystal <割合>}：コネリアの大結晶の耐久（%）・{@code finale supply}：前線の補給</li>
  * </ul>
  */
 public final class FinaleCommands {
@@ -76,6 +80,24 @@ public final class FinaleCommands {
                             FinaleService.setStepSeconds(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "seconds"));
                             return result(ctx.getSource(), true, "seconds " + IntegerArgumentType.getInteger(ctx, "seconds"));
                         })))
+                .then(Commands.literal("invasion").executes(ctx -> result(ctx.getSource(),
+                        FinaleService.invasion(ctx.getSource().getServer()), "invasion")))
+                .then(Commands.literal("question").executes(ctx -> result(ctx.getSource(),
+                        FinaleService.beginQuestion(ctx.getSource().getServer()), "question")))
+                .then(Commands.literal("null").then(Commands.argument("skill", StringArgumentType.word()).suggests((ctx, builder) ->
+                                SharedSuggestionProvider.suggest(jp.amemaru.lostconnection.enemy.finale.NullBody.SKILLS, builder))
+                        .executes(ctx -> result(ctx.getSource(), FinaleService.forceBodySkill(ctx.getSource().getServer(),
+                                StringArgumentType.getString(ctx, "skill")), "null " + StringArgumentType.getString(ctx, "skill")))))
+                .then(Commands.literal("crystal").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
+                        .executes(ctx -> result(ctx.getSource(), jp.amemaru.lostconnection.raid.TownRaidEvent.setCrystal(
+                                ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "percent") / 100.0),
+                                "crystal " + IntegerArgumentType.getInteger(ctx, "percent")))))
+                .then(Commands.literal("supply").executes(ctx -> {
+                    FinaleData data = FinaleService.data(ctx.getSource().getServer());
+                    ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.finale.supply", data.supplyCount(),
+                            data.suppliers()), false);
+                    return data.supplyCount();
+                }))
                 .then(Commands.literal("status").executes(ctx -> status(ctx.getSource())))
                 .then(Commands.literal("stop").executes(ctx -> {
                     FinaleService.stop(ctx.getSource().getServer());

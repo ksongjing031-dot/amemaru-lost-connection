@@ -671,6 +671,22 @@ public final class ModEntities {
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.finale.NullProjection>of(jp.amemaru.lostconnection.enemy.finale.NullProjection::new, MobCategory.MONSTER)
                     .sized(1.4F, 3.4F).fireImmune().clientTrackingRange(24).updateInterval(2).build(AmemaruMod.id("zero_projection").toString()));
 
+    /** 12月7日（その19の2）：NULL（コアの間の∅の紋の上に浮かぶ。段階2「白の侵攻」から）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.finale.NullBody>> NULL_BODY =
+            ENTITIES.register("null_body", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.finale.NullBody>of(jp.amemaru.lostconnection.enemy.finale.NullBody::new, MobCategory.MONSTER)
+                    .sized(1.4F, 3.6F).fireImmune().clientTrackingRange(32).updateInterval(2).build(AmemaruMod.id("null_body").toString()));
+    /** 12月7日（その19の2）：白の軍勢の兵（最終決戦の「大結晶の防衛」）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.raid.WhiteRaider>> WHITE_RAIDER =
+            ENTITIES.register("white_raider", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.raid.WhiteRaider>of(jp.amemaru.lostconnection.enemy.raid.WhiteRaider::new, MobCategory.MONSTER)
+                    .sized(0.8F, 2.0F).clientTrackingRange(10).build(AmemaruMod.id("white_raider").toString()));
+    /** 12月7日（その19の2）：白の軍勢の大旗手（最終決戦の「大結晶の防衛」の頭）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.raid.WhiteStandard>> WHITE_STANDARD =
+            ENTITIES.register("white_standard", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.raid.WhiteStandard>of(jp.amemaru.lostconnection.enemy.raid.WhiteStandard::new, MobCategory.MONSTER)
+                    .sized(0.9F, 2.4F).clientTrackingRange(14).build(AmemaruMod.id("white_standard").toString()));
+
     // ---------------------------------------------------------------- 11月30日：街の襲撃（ロストの軍勢）
     /** 白抜けの兵（柱か大結晶へ歩き、叩く。近くの人を斬る）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.raid.LostSoldier>> LOST_SOLDIER =
@@ -914,5 +930,11 @@ public final class ModEntities {
         event.put(OBLIVION_PROJECTION.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
         event.put(SILENCE_PROJECTION.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
         event.put(ZERO_PROJECTION.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
+        // 12月7日（その19の2）
+        event.put(NULL_BODY.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
+        event.put(WHITE_RAIDER.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.3).build());
+        event.put(WHITE_STANDARD.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.9).build());
     }
 }
