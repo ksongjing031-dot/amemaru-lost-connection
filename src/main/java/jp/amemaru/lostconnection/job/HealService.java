@@ -167,6 +167,11 @@ public final class HealService {
         if (target.hasEffect(jp.amemaru.lostconnection.core.registry.ModEffects.LOST_UNREACHED.get())) {
             return 0.0;
         }
+        // 12月10日：NULL の「零化」が重なっているほど、回復が届きにくい
+        amount *= jp.amemaru.lostconnection.enemy.finale.ZeroRot.healMultiplier(target);
+        if (amount <= 0) {
+            return 0.0;
+        }
         double before = data.getHp();
         data.setHp(before + amount);
         double healed = data.getHp() - before;

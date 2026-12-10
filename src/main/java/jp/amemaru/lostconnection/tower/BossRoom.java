@@ -254,7 +254,12 @@ public final class BossRoom {
             return;
         }
         beginFight(level, boss, inside);
+        // 12月10日（「ムービー中に攻撃される」）：ボスの名前が出る間（クライアントの BossFx の登場の演出。黒い帯の 3.5 秒）は、技を出さない
+        boss.setBusy(INTRO_GRACE_TICKS);
     }
+
+    /** 戦いが始まってから、ボスが技を出さずに待つ tick（名前が出る演出の間。12月10日【補完】）。 */
+    public static final int INTRO_GRACE_TICKS = 60;
 
     /** 自動テスト：この人たちを参加者にして、戦いを始める（部屋の中にいるかは見ない。12月9日）。 */
     public void startFightForTest(ServerLevel level, AmemaruBoss boss, List<ServerPlayer> players) {

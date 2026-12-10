@@ -597,14 +597,17 @@ public final class BossFx {
         String place = introPlace.getString();
         graphics.drawString(font, place, (width - font.width(place)) / 2, y - 18, argb(a, 0xE0E0E0), true);
         String name = introName.getString();
-        float scale = 2.6F * (1.0F + 0.12F * (1.0F - ease(in)));
+        // 12月10日（ご指示「戦闘中のUIが邪魔くさい」）：大きな字は、画面が狭いほど小さく
+        float big = 2.6F * CombatHud.panelScale(height);
+        float scale = big * (1.0F + 0.12F * (1.0F - ease(in)));
         graphics.pose().pushPose();
         graphics.pose().translate(width / 2.0F, y, 0.0F);
         graphics.pose().scale(scale, scale, 1.0F);
         graphics.drawString(font, name, -font.width(name) / 2, 0, argb(a, accent), true);
         graphics.pose().popPose();
-        int lineW = Math.round((font.width(name) * 2.6F + 60.0F) * ease(in));
-        graphics.fill(width / 2 - lineW / 2, y + 27, width / 2 + lineW / 2, y + 28, argb(a * 0.8F, accent));
+        int lineW = Math.round((font.width(name) * big + 60.0F) * ease(in));
+        int under = Math.round(font.lineHeight * big) + 4;
+        graphics.fill(width / 2 - lineW / 2, y + under, width / 2 + lineW / 2, y + under + 1, argb(a * 0.8F, accent));
     }
 
     /** 段階・追いこんだ の字。 */
@@ -615,9 +618,11 @@ public final class BossFx {
         }
         String text = bannerText.getString();
         int y = Math.round(height * 0.25F);
+        // 12月10日（ご指示「戦闘中のUIが邪魔くさい」）：段階の字は、画面が狭いほど小さく
+        float big = 2.0F * CombatHud.panelScale(height);
         graphics.pose().pushPose();
         graphics.pose().translate(width / 2.0F, y, 0.0F);
-        graphics.pose().scale(2.0F, 2.0F, 1.0F);
+        graphics.pose().scale(big, big, 1.0F);
         graphics.drawString(font, text, -font.width(text) / 2, 0, argb(a, bannerColor), true);
         graphics.pose().popPose();
     }

@@ -352,6 +352,59 @@ public abstract class AmemaruBoss extends AmemaruMob {
         resetShare();
     }
 
+    // ---------------------------------------------------------------- 守りを通る技（12月10日）
+
+    /**
+     * ボスの技が、受ける人の防御のいくらを通り抜けるか（12月10日のご指示「アクセサリー、防具をしっかりと積んだ時に敵の攻撃が
+     * ほとんど効かない。NULLやボスには防御貫通の攻撃などをつけてしっかりとHPが削れるようにする」【補完】）。定義の
+     * {@code behavior.pierce} で、ボスごとに変えられる。
+     */
+    public static final double BOSS_PIERCE = 0.25;
+    /** ボスの技が、技の倍率 1 あたり、受ける人の最大HPのいくらは必ず削るか（{@code behavior.hp_floor}。12月10日【補完】）。 */
+    public static final double BOSS_FLOOR = 0.05;
+    /** 下限は、受ける人のレベルがボスのレベルよりこれだけ高いと、弱まりはじめる（12月10日【補完】）。 */
+    public static final int FLOOR_FADE_FROM = 10;
+    /** 下限は、受ける人のレベルがボスのレベルよりこれだけ高いと、なくなる（12月10日【補完】）。 */
+    public static final int FLOOR_FADE_TO = 30;
+
+    @Override
+    public double strikePierce() {
+        EnemyDef def = def();
+        return Math.max(0.0, Math.min(1.0, def == null ? BOSS_PIERCE : def.behavior("pierce", BOSS_PIERCE)));
+    }
+
+    /**
+     * ボスの技の、最大HPの下限（技の倍率 1 あたり）。人数補正・怒り・かんたんモードの攻撃の倍率もかける。受ける人のレベルがボスより
+     * {@link #FLOOR_FADE_FROM} 以上高いと弱まり、{@link #FLOOR_FADE_TO} 以上高いとなくなる（前の階のボスを、強くなってから倒すとき）。
+     * {@code behavior.floor_fade} が 0 のボス（NULL）は、レベルで弱まらない。
+     */
+    @Override
+    public double strikeFloor(ServerPlayer player) {
+        EnemyDef def = def();
+        double floor = def == null ? BOSS_FLOOR : def.behavior("hp_floor", BOSS_FLOOR);
+        if (floor <= 0.0) {
+            return 0.0;
+        }
+        double fade = 1.0;
+        if (def == null || def.behavior("floor_fade", 1.0) > 0.0) {
+            int level = jp.amemaru.lostconnection.player.PlayerDataCapability.get(player)
+                    .map(jp.amemaru.lostconnection.player.PlayerData::getLevel).orElse(1);
+            fade = floorFade(level - (def == null ? level : def.level()));
+        }
+        return floor * fade * attackMultiplier();
+    }
+
+    /** レベルの差（受ける人 − ボス）による、下限の倍率（0〜1）。 */
+    public static double floorFade(int gap) {
+        if (gap <= FLOOR_FADE_FROM) {
+            return 1.0;
+        }
+        if (gap >= FLOOR_FADE_TO) {
+            return 0.0;
+        }
+        return 1.0 - (gap - FLOOR_FADE_FROM) / (double) (FLOOR_FADE_TO - FLOOR_FADE_FROM);
+    }
+
     /** 怒るまでの tick（0 なら怒らない。自動テスト・管理者の確かめ用。12月9日）。 */
     public int enrageTicks() {
         return enrageTicks;

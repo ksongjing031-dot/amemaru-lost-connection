@@ -452,6 +452,16 @@ public final class CombatService {
         }
     }
 
+    /**
+     * このModの敵の技の、防御と防具・装飾品までのダメージ（12月10日）：元のダメージ {@code raw} を、防御 {@code defense} の
+     * {@code pierce} を通り抜けて減らし、防具・装飾品の倍率 {@code gear} をかける。ただし、最大HP {@code maxHp} の {@code floor} より
+     * 少なくはしない（ボスと NULL の技。ほかの敵は 0）。
+     */
+    public static double enemyHit(double raw, double defense, double pierce, double gear, double maxHp, double floor) {
+        double damage = raw * DamageCalculator.mitigation(defense * (1.0 - Math.max(0.0, Math.min(1.0, pierce)))) * gear;
+        return Math.max(damage, maxHp * Math.max(0.0, floor));
+    }
+
     /** プレイヤーがダメージを受けたとき。 */
     private static void onPlayerDamaged(LivingDamageEvent event, ServerPlayer player, DamageSource source) {
         if (source.is(ModDamageTypes.BOND_SHARE)) {
@@ -475,12 +485,15 @@ public final class CombatService {
         if (fromEnemy) {
             // このModの敵の技は「敵の攻撃 × 技の倍率」、バニラの魔物は「バニラの値 × config の倍率」
             double pierce = EnemyCombat.pendingPierce(player);
+            double floor = EnemyCombat.pendingFloor(player);
             double raw = EnemyCombat.takePending(player);
             if (raw < 0) {
                 raw = event.getAmount() * ServerConfig.VANILLA_MOB_DAMAGE_MULTIPLIER.get();
             }
+            // 12月10日：最大HPの割合で打つ一撃（NULL の零の刻）は、外れず、かわせない（結び目の中へ入るのが、よけ方）
+            boolean share = raw == 0.0 && floor > 0.0;
             // 煙・影走り：攻撃が外れる（Phase 6 その2）
-            if (attacker instanceof LivingEntity living && CombatBonuses.misses(player, data, living, now)) {
+            if (!share && attacker instanceof LivingEntity living && CombatBonuses.misses(player, data, living, now)) {
                 event.setAmount(0.0F);
                 data.markCombat(now);
                 CombatTextS2C.send(player, 0, CombatTextS2C.Kind.MISS);
@@ -489,7 +502,7 @@ public final class CombatService {
                 return;
             }
             // 素早さの回避：かわせば、受けるダメージは0（防具の耐久も減らない）。身軽・柔の理で上がる
-            if (SpeedService.dodges(player, data)) {
+            if (!share && SpeedService.dodges(player, data)) {
                 event.setAmount(0.0F);
                 data.markCombat(now);
                 CombatTextS2C.send(player, 0, CombatTextS2C.Kind.DODGE);
@@ -499,8 +512,8 @@ public final class CombatService {
                 return;
             }
             // 11月28日：守りを通り抜ける魔法（9階の書架霊の頁）は、防御の一部を無いものとして計算する
-            damage = raw * DamageCalculator.mitigation(data.getStats().get(StatType.DEFENSE) * (1.0 - pierce))
-                    * GearEffects.incomingMultiplier(player, data);
+            // 12月10日：ボスと NULL の技は、防具と装飾品をどれだけ積んでも、最大HPのいくらかは削る（構え・障壁などの技の守りは、このあと）
+            damage = enemyHit(raw, data.getStats().get(StatType.DEFENSE), pierce, GearEffects.incomingMultiplier(player, data), maxHp, floor);
             damage *= CombatBonuses.incoming(player, data, attacker, now);
             damage = tauntMastery(player, damage, attacker, now);
             damage = reduce(player, data, damage, attacker, now, true);
@@ -673,7 +686,8 @@ public final class CombatService {
             return damage;
         }
         ServerPlayer knight = player.server.getPlayerList().getPlayer(buffs.bondGiver);
-        if (knight == null || !knight.isAlive() || knight.level() != player.level() || knight.distanceToSqr(player) > BOND_RANGE * BOND_RANGE) {
+        if (knight == null || !knight.isAlive() || knight.level() != player.level() || knight.distanceToSqr(player) > BOND_RANGE * BOND_RANGE
+                || jp.amemaru.lostconnection.story.SceneGuard.watching(knight)) {
             return damage;
         }
         double shared = damage * buffs.bondShare / 100.0;
@@ -693,7 +707,7 @@ public final class CombatService {
             return damage;
         }
         java.util.Map.Entry<ServerPlayer, Double> guard = jp.amemaru.lostconnection.equipment.GearEffects.oathGuard(player);
-        if (guard == null) {
+        if (guard == null || jp.amemaru.lostconnection.story.SceneGuard.watching(guard.getKey())) {
             return damage;
         }
         double shared = damage * guard.getValue() / 100.0;

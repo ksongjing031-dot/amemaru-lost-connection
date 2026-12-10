@@ -53,6 +53,17 @@ public final class PartyHud {
             bottom = 0;
             return;
         }
+        // 12月10日（ご指示「戦闘中のUIが邪魔くさい」）：画面が狭いほど小さく描く
+        float scale = CombatHud.panelScale(screenHeight);
+        CombatHud.begin(graphics, scale);
+        try {
+            drawAll(graphics, minecraft, scale);
+        } finally {
+            CombatHud.end(graphics);
+        }
+    }
+
+    private static void drawAll(GuiGraphics graphics, Minecraft minecraft, float scale) {
         PartyStateS2C state = ClientParty.state();
         Font font = minecraft.font;
         UUID self = minecraft.player.getUUID();
@@ -94,7 +105,7 @@ public final class PartyHud {
             graphics.drawString(font, text, X + 2, y, 0xFF8FD3FF, true);
             y += 15;
         }
-        bottom = y > Y ? y : 0;
+        bottom = y > Y ? Math.round(y * scale) : 0;
     }
 
     private static final java.util.Random NOISE = new java.util.Random();

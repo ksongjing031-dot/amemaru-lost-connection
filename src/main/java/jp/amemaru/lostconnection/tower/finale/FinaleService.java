@@ -504,7 +504,8 @@ public final class FinaleService {
     private static void beginInvasion(MinecraftServer server, ServerLevel tower, FinaleData data, FloorFeatures.Finale f) {
         long now = server.overworld().getGameTime();
         if (data.stage() != Stage.INVASION) {
-            data.setStage(Stage.INVASION, now, now + f.invasionSeconds() * 20L);
+            // 12月10日（「ムービー中に攻撃される」）：降臨の場面の間は、NULL は場面を見ている人を打たないので、その分だけ段階を長くする
+            data.setStage(Stage.INVASION, now, now + f.invasionSeconds() * 20L + FinaleQuestion.sceneTicks(INVASION_EVENT, 0));
         }
         StoryState.get(server).add(INVASION_DONE);
         // コネリアの防衛が、四つの環のあいだに破られていたら、やり直さない（大結晶は砕けたまま）

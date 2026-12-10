@@ -55,7 +55,14 @@ ENEMIES["null_body"] = enemy(
     "（finger の back_angle 度・back_windup 秒）。終盤から：ひとりの印（lone_mark：4人に1人〈max 人まで〉に印。windup 秒のあと、"
     "まわり range の仲間を打って強化をひとつ食う。印のついた人は self 倍）・零の格子（zero_grid：一辺 range の市松の升目。片方の升の"
     "あと、second 秒でもう一方）・三条の白線（line の左右に side_angle 度でもう2本）。技と技の間は pattern_gap・pattern_gap_late・"
-    "pattern_gap_end 秒。数値は【補完】",
+    "pattern_gap_end 秒。"
+    "12月10日のご指示「アクセサリー、防具をしっかりと積んだ時に敵の攻撃がほとんど効かない。NULLやボスには防御貫通の攻撃などをつけて"
+    "しっかりとHPが削れるようにする」「NULLは今までとは違うハラハラするような戦いにする」【補完】：技は受ける人の防御の pierce を"
+    "通り抜け、技の倍率 1 あたり最大HPの hp_floor は必ず削る（floor_fade 0：レベルの差で弱まらない。ほかのボスは pierce 0.25・"
+    "hp_floor 0.05）。NULL の技に当たるたびに「零化」が重なり（5まで。15秒で消える）、重なるほど NULL から受けるダメージ +6%・受ける"
+    "回復 −8%。後半から、零の刻（zero_hour：windup 秒を数え、金の結び目〈半径 range〉が人数＋1〈3〜max〉結ばれ、ひとつずつほどける。"
+    "数え終えたとき結び目の外の人は最大HPの hit を受け、零化が stacks 重なる。中の人は零化がほどける。first は後半になってから最初に"
+    "使うまでの秒）。数値は【補完】",
     "NULL", 88,
     "白い長衣の人型。目鼻のない白い面に、細い一本の線。背に、壊れたリンク・コアの環の欠片が光輪のように浮かび、袖とすその先は、"
     "切れた糸になってほどけている。",
@@ -75,8 +82,11 @@ ENEMIES["null_body"] = enemy(
         ("line_chain", {"power": 1.4, "windup": 1.2, "cooldown": 17.0, "range": 30.0, "width": 2.5, "count": 3, "next": 0.8}),
         ("lone_mark", {"power": 1.6, "windup": 4.0, "cooldown": 24.0, "range": 5.0, "self": 0.4, "max": 4}),
         ("zero_grid", {"power": 1.8, "windup": 2.4, "cooldown": 30.0, "range": 6.0, "second": 1.4}),
+        # 12月10日：零の刻【補完】
+        ("zero_hour", {"power": 0.0, "windup": 9.0, "cooldown": 42.0, "range": 3.5, "hit": 0.6, "stacks": 3, "max": 7, "first": 8.0}),
     ]),
-    OrderedDict([("hp_bars", 5), ("late_ratio", 0.5), ("pattern_gap", 1.5), ("pattern_gap_late", 1.0), ("pattern_gap_end", 0.6)]), 20)
+    OrderedDict([("hp_bars", 5), ("late_ratio", 0.5), ("pattern_gap", 1.5), ("pattern_gap_late", 1.0), ("pattern_gap_end", 0.6),
+                 ("pierce", 0.5), ("hp_floor", 0.07), ("floor_fade", 0)]), 20)
 ENEMIES["white_raider"] = enemy(
     "白の軍勢の兵（20日目の最終決戦の「大結晶の防衛」の敵。Phase 0-A 17章の防衛隊「NULLが大結晶へ送り込む白の軍勢を防ぐ波状の防衛戦」。"
     "enemy/raid/WhiteRaider.java。19階の白の軍勢〈white_host〉の形を借りる）。街の襲撃の白抜けの兵と同じ動き：結界の柱か大結晶へ歩き、"
@@ -265,6 +275,8 @@ NULL_BODY_LINES = OrderedDict([
     ("sever_cross", "つなぐ道を、断ちます"),
     ("lone_mark", "ひとりになれば、もう痛みません"),
     ("zero_grid", "白と黒に、分けます。あなたがたの立つ所も"),
+    # 12月10日：零の刻の声（【補完】。です・ます、「！」なし）
+    ("zero_hour", "零の刻です。結ばれていない所から、ほどけていきます"),
 ])
 
 LANG_FINALE = OrderedDict([
@@ -313,6 +325,11 @@ LANG_BOSS = OrderedDict([
     ("boss.amemaru.null_body.lone_mark", "ひとりの印 ― 印のついた人から離れる（%s秒）"),
     ("boss.amemaru.null_body.lone_mark_you", "ひとりの印がついた ― %s秒後、まわりの仲間を打つ。ひとりで離れて"),
     ("boss.amemaru.null_body.zero_grid", "零の格子 ― 赤い升から、となりの升へ。すぐに、もう一方の升"),
+    # 12月10日：零化と零の刻【補完】
+    ("boss.amemaru.null_body.zero_rot", "零化 ― NULL の技に当たるほど重なり、受ける傷が重く、回復が届きにくくなる（%s秒当たらなければ消える）"),
+    ("boss.amemaru.null_body.zero_hour", "零の刻 ― 金の結び目の中へ。結び目は、紅く瞬いてひとつずつほどける"),
+    ("boss.amemaru.null_body.zero_hour_safe", "結び目が、零の刻を受けとめた。零化がほどけた"),
+    ("boss.amemaru.null_body.zero_hour_hit", "結び目の外で、零の刻を受けた……零化が重なる"),
 ])
 LANG_CAST = OrderedDict([
     ("cast.amemaru.null_body.finger", "白い指"),
@@ -330,9 +347,11 @@ LANG_CAST = OrderedDict([
     ("cast.amemaru.null_body.line_chain", "追う白線"),
     ("cast.amemaru.null_body.lone_mark", "ひとりの印"),
     ("cast.amemaru.null_body.zero_grid", "零の格子"),
+    ("cast.amemaru.null_body.zero_hour", "零の刻"),
 ])
 LANG_STATUS = OrderedDict([
     ("status.amemaru.null_body.barrier", "零化の障壁（あと %1$s 秒）"),
+    ("status.amemaru.null_body.zero_hour", "零の刻（あと %1$s 秒）― 金の結び目の中へ"),
 ])
 LANG_RAID = OrderedDict([
     ("message.amemaru.raid.invasion_wave", "白の侵攻 ― 第%s波が、北の門へ"),

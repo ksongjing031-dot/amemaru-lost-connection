@@ -57,11 +57,26 @@ public final class ClientRaid {
         if (minecraft.options.hideGui || minecraft.player == null || state.isEmpty()) {
             return;
         }
+        // 12月10日（ご指示「戦闘中のUIが邪魔くさい」）：最終決戦の「大結晶の防衛」の札は、塔の中（本隊）では出さない（右の決戦の札に、
+        // 大結晶と祈りの行がある。上の真ん中は、ボスのHPの帯の場所）
+        if (state.getBoolean("finale") && CombatHud.inTower()) {
+            return;
+        }
+        // 12月10日：画面が狭いほど小さく描く
+        float scale = CombatHud.panelScale(height);
+        CombatHud.begin(graphics, scale);
+        try {
+            draw(graphics, minecraft.font, CombatHud.virtual(width, scale), Math.round((StoryHud.countdownBottom() + 3) / scale));
+        } finally {
+            CombatHud.end(graphics);
+        }
+    }
+
+    private static void draw(GuiGraphics graphics, Font font, int width, int top) {
         long passed = System.currentTimeMillis() - receivedAt;
         String phase = state.getString("phase");
-        Font font = minecraft.font;
         int x0 = Math.max(124, Math.min((width - W) / 2, width - 150 - 10 - W));
-        int y0 = Math.max(6, StoryHud.countdownBottom() + 3);
+        int y0 = Math.max(6, top);
         if ("ended".equals(phase)) {
             if (passed < RESULT_SHOW) {
                 renderResult(graphics, font, x0, y0);

@@ -138,6 +138,14 @@ public final class ModEffects {
     public static final RegistryObject<MobEffect> PAIR_BOND = EFFECTS.register("pair_bond", () ->
             new AmemaruEffect(MobEffectCategory.BENEFICIAL, 0x8EEADF, false));
 
+    /**
+     * 零化（12月10日。20階の NULL。ご指示「NULLは今までとは違うハラハラするような戦いにする」【補完】）。NULL の技に当たるたびに
+     * ひとつ重なり（{@link jp.amemaru.lostconnection.enemy.finale.ZeroRot#MAX} まで。強さ＝重なりの数 − 1）、重なるほど NULL から
+     * 受けるダメージが増え、受ける回復が減る。しばらく当たらなければ消え、「零の刻」の金の結び目の中で受けきると、ほどける。
+     */
+    public static final RegistryObject<MobEffect> ZERO_ROT = EFFECTS.register("zero_rot", () ->
+            new AmemaruEffect(MobEffectCategory.HARMFUL, 0xD8D4E6, false));
+
     /** 凍結：凍えが5つ重なると、しばらく動けず、攻撃もできない。 */
     public static final RegistryObject<MobEffect> FROZEN = EFFECTS.register("frozen", () ->
             new AmemaruEffect(MobEffectCategory.HARMFUL, 0xBFF2FF, true).freezing()
