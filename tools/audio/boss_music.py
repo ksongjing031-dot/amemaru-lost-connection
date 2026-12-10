@@ -94,6 +94,7 @@ TITLES = {
     "hanamori": "花守りの剪定",
     "inquirer": "問いの天秤",
     "gate_core": "四門の脈",
+    "finale": "四つの環",
 }
 
 
@@ -2020,6 +2021,101 @@ def gate_core():
     return song, S.reverb_ir(3.0, 0.03, 6500.0, seed=91)
 
 
+def finale():
+    """20階の最終決戦の段階1「四つの環」（12月7日）：NULL の投影体と戦う四つの環。嬰ハ短調・4拍子・132。どの節にも、リンク・コアの心音
+    （19階より少し温かい、低い太鼓の「どくん・どくん」）と、NULL の気配（高い耳鳴りのような、細く長い一音。0-A 5章「無音に近い、
+    高い耳鳴りのような音」）。Aは四つの環：1小節ずつ、断絶（金管。左）・忘却（合唱）・静寂（鐘。ところどころ音が消える）・零化（オルガン。
+    和音が痩せる）の動機が、19階より速く入れ替わる。Bは戦い：16分の弦の刻みと太鼓。金管が「結びの動機」（上がって、上でほどける
+    4つの音）を吹き、鐘が答える。白の眷属の波のように、4小節ごとにライザー。Cは共有HP：結びの動機を、金管・合唱・弦で同じ和音に重ね、
+    ティンパニ。最後の2小節は心音とティンパニの連打で、はじめへ戻る"""
+    song = S.Song(132, 48, beats_per_bar=4, seed=201)
+    rng = song.rng
+    song.bus("heart", -18.0, 0.25)
+    song.bus("ring", -31.0, 0.7)                                    # NULL の気配（高い耳鳴り）
+    song.bus("pad", -26.0, 0.55)
+    song.bus("bass", -21.5, 0.25)
+    song.bus("brass", -20.0, 0.35)
+    song.bus("choir", -20.5, 0.65)
+    song.bus("bell", -21.0, 0.55, echo_beats=1.0, echo_fb=0.28)
+    song.bus("organ", -22.5, 0.6)
+    song.bus("ost", -24.0, 0.3)
+    song.bus("strings", -23.0, 0.45)
+    song.bus("drum", -21.0, 0.3)
+    song.bus("timp", -19.0, 0.4)
+    song.bus("riser", -27.0, 0.45)
+
+    names = (["C#m", "C#m", "A", "A", "F#m", "F#m", "G#", "G#", "C#m", "E", "A", "G#", "F#m", "A", "G#", "G#"]
+             + ["C#m", "A", "F#m", "G#", "C#m", "A", "B", "G#", "C#m", "E", "F#m", "G#", "A", "B", "G#", "G#"]
+             + ["C#m", "A", "E", "B", "C#m", "A", "F#m", "G#", "A", "B", "C#m", "E", "F#m", "G#", "C#m", "C#m"])
+    voice = {"C#m": "C#3 E3 G#3 C#4", "A": "A2 C#3 E3 A3", "F#m": "F#2 A2 C#3 F#3", "G#": "G#2 C3 D#3 G#3", "E": "E3 G#3 B3 E4",
+             "B": "B2 D#3 F#3 B3"}
+    low = {"C#m": "C#2", "A": "A1", "F#m": "F#1", "G#": "G#1", "E": "E2", "B": "B1"}
+    ost = {"C#m": "C#5 E5 G#5", "A": "C#5 E5 A5", "F#m": "C#5 F#5 A5", "G#": "C5 D#5 G#5", "E": "B4 E5 G#5", "B": "B4 D#5 F#5"}
+    beat = [S.taiko(rng, 62.0, 1.0, 1.0) for _ in range(2)]
+    drums = [S.taiko(rng, 96.0, 0.7, 0.6) for _ in range(3)]
+    pick = lambda xs: (lambda: xs[int(rng.integers(len(xs)))])  # noqa: E731
+    bell = lambda f, on: S.bell(f, 2.6, index=2.6, ratio=3.5)  # noqa: E731
+
+    for bar in range(48):
+        sec = bar // 16
+        name = names[bar]
+        chord = triad(voice[name])
+        r = S.freq(low[name])
+        song.put("heart", song.beat(bar), pick(beat)(), gain=0.9)
+        song.put("heart", song.beat(bar, 0.5), pick(beat)(), gain=0.55)
+        # NULL の気配：小節の頭から、細く長い高い一音（C は少し弱く。結びの動機が勝る）
+        if bar % 2 == 0:
+            song.put("ring", song.beat(bar), S.pad([S.freq("G#6")], song.dur(8.0) * 0.98, bright=9000.0),
+                     gain=0.5 if sec < 2 else 0.3)
+        song.put("pad", song.beat(bar), S.pad(chord, song.dur(4.0) * 0.98, bright=1300.0 if sec == 0 else 1800.0), gain=0.65)
+        song.put("bass", song.beat(bar), S.bass(r, song.dur(2.0), rng, bright=400.0, kind="sine", sub=0.9))
+        song.put("bass", song.beat(bar, 2), S.bass(r, song.dur(2.0), rng, bright=400.0, kind="sine", sub=0.9), gain=0.75)
+        if sec == 0 and bar % 4 == 3:
+            # 零化：オルガンの和音が、一音ずつ痩せる（四つの環のひとつめぐりの終わりに）
+            thin = chord[:max(1, 4 - (bar // 4) % 4)]
+            song.put("organ", song.beat(bar), S.organ(thin, song.dur(4.0) * 0.98), gain=0.7)
+        if sec >= 1:
+            arpeggio(song, "ost", bar, ost[name], [0, 1, 2, 1, 0, 2, 1, 2], 0.5, S.staccato_strings, pan=0.25,
+                     gain=0.4 if sec == 1 else 0.5)
+            for k in (0, 1.5, 2, 3, 3.5):
+                song.put("drum", song.beat(bar, k), pick(drums)(), pan=-0.2 if k % 2 else 0.2, gain=0.7 if k in (0, 2) else 0.4)
+        if sec == 2:
+            song.put("strings", song.beat(bar), S.strings(chord, song.dur(4.0) * 0.98, a=0.3, bright=2700.0), gain=0.55)
+            if bar % 4 == 0:
+                song.put("timp", song.beat(bar), S.timpani(rng, r * 2))
+        if bar in (15, 19, 23, 27, 31):
+            song.put("riser", song.beat(bar), S.riser(rng, song.dur(4), 6800.0), gain=0.7)
+        if bar in (46, 47):
+            for k in range(8):
+                song.put("timp", song.beat(bar, k * 0.5), S.timpani(rng, S.freq("G#2") * 2, 0.6), gain=0.35 + 0.05 * k + 0.25 * (bar - 46))
+
+    sever = "C#5:1 C#5:0.5 E5:0.5 G#5:2"
+    oblivion = "G#4:2 A4:1 G#4:1"
+    silence = "E5:1 r:1 G#5:1 r:1"
+    # A：四つの環。1小節ずつ受け持ち、4小節でひとめぐり
+    for bar in range(0, 16, 4):
+        play(song, "brass", bar, sever, lambda f, on: S.brass([f, f * 1.5], on, bright=2200.0), pan=-0.4, gain=0.8)
+        play(song, "choir", bar + 1, oblivion, lambda f, on: S.choir([f], on, vowel="o", a=0.3, r=0.6, voices=3), gain=0.75)
+        play(song, "bell", bar + 2, silence, bell, pan=0.4, gain=0.75)
+    # B：結びの動機（上がって、上でほどける4つの音）を金管が吹き、鐘が答える
+    knot = "C#5:1 E5:1 G#5:1 C#6:1 | B5:2 G#5:2"
+    answer = "E5:1 G#5:1 B5:1 E6:1 | D#6:2 B5:2"
+    for bar in (16, 20, 24, 28):
+        play(song, "brass", bar, knot, lambda f, on: S.brass([f], on, bright=2300.0), pan=-0.2, gain=0.8)
+        play(song, "bell", bar + 2, answer, bell, pan=0.3, gain=0.6)
+    # C：結びの動機を同じ和音で重ねる
+    melody_c = ("C#5:1 E5:1 G#5:1 C#6:1 | B5:2 G#5:2 | A5:1 G#5:1 F#5:1 E5:1 | D#5:2 B4:2 |"
+                " C#5:1 E5:1 G#5:1 C#6:1 | E6:2 D#6:2 | C#6:1 B5:1 A5:1 G#5:1 | G#5:4 |"
+                " A5:2 G#5:1 F#5:1 | B5:2 A5:1 G#5:1 | C#6:2 B5:1 G#5:1 | E5:2 G#5:2 |"
+                " F#5:1 A5:1 C#6:1 A5:1 | G#5:2 D#5:2 | E5:1 D#5:1 C#5:2 | C#5:4")
+    play(song, "brass", 32, melody_c, lambda f, on: S.brass([f, f * 1.5], on, bright=2600.0), pan=-0.1, gain=0.85)
+    play(song, "bell", 32, melody_c, bell, pan=0.3, gain=0.35, octave=1)
+    for bar in range(32, 46, 2):
+        play(song, "choir", bar, "C#5:4 | B4:4" if bar % 4 == 0 else "A4:4 | G#4:4",
+             lambda f, on: S.choir([f, f * 1.25], on, vowel="a", a=0.4, r=0.8, voices=3), gain=0.5)
+    return song, S.reverb_ir(3.4, 0.035, 6400.0, seed=101)
+
+
 def hsh_drop(k, bars):
     """名を奪う：旋律の k 番めの音が抜けるか（前の半分は少しずつ、後ろの半分はほとんど抜ける。決まった並び）"""
     pattern = [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1,
@@ -2047,6 +2143,7 @@ SONGS = {
     "hanamori": hanamori,
     "inquirer": inquirer,
     "gate_core": gate_core,
+    "finale": finale,
 }
 
 

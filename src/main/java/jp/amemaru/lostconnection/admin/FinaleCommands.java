@@ -1,0 +1,146 @@
+package jp.amemaru.lostconnection.admin;
+
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
+import jp.amemaru.lostconnection.tower.FloorDefs;
+import jp.amemaru.lostconnection.tower.finale.FinaleService;
+import jp.amemaru.lostconnection.town.BattleRoster;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.Collection;
+
+/**
+ * 管理者のコマンド：最終決戦（12月7日。Phase 0-B 10章「決戦｜finale prepare・finale start・finale stage &lt;段階&gt;｜出陣式を始める、
+ * 開戦する、詰まったときに段階を進める」）。
+ *
+ * <ul>
+ *   <li>{@code finale prepare [分]}：出陣式の予告（決まりは30分。0 ならすぐ出陣式の場面）</li>
+ *   <li>{@code finale start}：予告を待たずに、出陣式の場面（終わると四つの環）</li>
+ *   <li>{@code finale rings}：出陣式を飛ばして、四つの環を始める</li>
+ *   <li>{@code finale next}（{@code finale stage next}）：次の区切り（2隊なら後半）へ。最後なら四つの環を終える</li>
+ *   <li>{@code finale clear <環>}：その環を越えたことにする・{@code finale wave <環>}：白の眷属の波をすぐ出す・
+ *       {@code finale skill <環> <技>}：投影体にすぐ技を出させる（strike・slash・wave・volley・special・bind・gate）</li>
+ *   <li>{@code finale team <人> <隊>}：隊を決める（1から）・{@code finale send <人>}：今の自分の環へ送る</li>
+ *   <li>{@code finale seconds <秒>}：今の区切りの残りを、その秒にする（確かめ用）</li>
+ *   <li>{@code finale status}：ようす・{@code finale stop}：やめて、はじめからにする</li>
+ * </ul>
+ */
+public final class FinaleCommands {
+    private static final SuggestionProvider<CommandSourceStack> RINGS = (ctx, builder) ->
+            SharedSuggestionProvider.suggest(BattleRoster.GATES, builder);
+
+    private FinaleCommands() {
+    }
+
+    static LiteralArgumentBuilder<CommandSourceStack> finaleCommand() {
+        return Commands.literal("finale")
+                .then(Commands.literal("prepare")
+                        .executes(ctx -> prepare(ctx.getSource(), FinaleService.DEFAULT_ASSEMBLY_MINUTES))
+                        .then(Commands.argument("minutes", IntegerArgumentType.integer(0, 240))
+                                .executes(ctx -> prepare(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "minutes")))))
+                .then(Commands.literal("start").executes(ctx -> result(ctx.getSource(), FinaleService.start(ctx.getSource().getServer()),
+                        "start")))
+                .then(Commands.literal("rings").executes(ctx -> result(ctx.getSource(),
+                        FinaleService.beginRings(ctx.getSource().getServer()), "rings")))
+                .then(Commands.literal("next").executes(ctx -> result(ctx.getSource(), FinaleService.nextStep(ctx.getSource().getServer()),
+                        "next")))
+                .then(Commands.literal("stage").then(Commands.literal("next").executes(ctx -> result(ctx.getSource(),
+                        FinaleService.nextStep(ctx.getSource().getServer()), "next"))))
+                .then(Commands.literal("clear").then(Commands.argument("ring", StringArgumentType.word()).suggests(RINGS)
+                        .executes(ctx -> result(ctx.getSource(), FinaleService.clearRing(ctx.getSource().getServer(),
+                                StringArgumentType.getString(ctx, "ring")), "clear " + StringArgumentType.getString(ctx, "ring")))))
+                .then(Commands.literal("skill").then(Commands.argument("ring", StringArgumentType.word()).suggests(RINGS)
+                        .then(Commands.argument("skill", StringArgumentType.word()).suggests((ctx, builder) ->
+                                        SharedSuggestionProvider.suggest(jp.amemaru.lostconnection.enemy.boss.GateKeeper.SKILLS, builder))
+                                .executes(ctx -> result(ctx.getSource(), FinaleService.forceSkill(ctx.getSource().getServer(),
+                                        StringArgumentType.getString(ctx, "ring"), StringArgumentType.getString(ctx, "skill")),
+                                        "skill " + StringArgumentType.getString(ctx, "ring") + "." + StringArgumentType.getString(ctx, "skill"))))))
+                .then(Commands.literal("wave").then(Commands.argument("ring", StringArgumentType.word()).suggests(RINGS)
+                        .executes(ctx -> wave(ctx.getSource(), StringArgumentType.getString(ctx, "ring")))))
+                .then(Commands.literal("team").then(Commands.argument("targets", EntityArgument.players())
+                        .then(Commands.argument("team", IntegerArgumentType.integer(1, 4))
+                                .executes(ctx -> team(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"),
+                                        IntegerArgumentType.getInteger(ctx, "team") - 1)))))
+                .then(Commands.literal("send").then(Commands.argument("targets", EntityArgument.players())
+                        .executes(ctx -> send(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets")))))
+                .then(Commands.literal("seconds").then(Commands.argument("seconds", IntegerArgumentType.integer(1, 7200))
+                        .executes(ctx -> {
+                            FinaleService.setStepSeconds(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "seconds"));
+                            return result(ctx.getSource(), true, "seconds " + IntegerArgumentType.getInteger(ctx, "seconds"));
+                        })))
+                .then(Commands.literal("status").executes(ctx -> status(ctx.getSource())))
+                .then(Commands.literal("stop").executes(ctx -> {
+                    FinaleService.stop(ctx.getSource().getServer());
+                    return result(ctx.getSource(), true, "stop");
+                }));
+    }
+
+    private static int prepare(CommandSourceStack source, int minutes) {
+        return result(source, FinaleService.prepare(source.getServer(), minutes), "prepare " + minutes);
+    }
+
+    private static int result(CommandSourceStack source, boolean ok, String what) {
+        if (ok) {
+            AdminCommands.log(source, "finale " + what);
+            source.sendSuccess(() -> Component.translatable("commands.amemaru.finale.done", what,
+                    Component.translatable("finale.amemaru.stage." + FinaleService.stage(source.getServer()).id())), true);
+            return 1;
+        }
+        source.sendFailure(Component.translatable("commands.amemaru.finale.failed", what,
+                Component.translatable("finale.amemaru.stage." + FinaleService.stage(source.getServer()).id())));
+        return 0;
+    }
+
+    private static int wave(CommandSourceStack source, String ring) {
+        ServerLevel tower = FloorDefs.towerLevel(source.getServer());
+        if (tower == null) {
+            source.sendFailure(Component.translatable("commands.amemaru.finale.failed", "wave", ring));
+            return 0;
+        }
+        int n = FinaleService.spawnWave(tower, ring);
+        AdminCommands.log(source, "finale wave " + ring + " (" + n + ")");
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.finale.wave", ring, n), true);
+        return n;
+    }
+
+    private static int team(CommandSourceStack source, Collection<ServerPlayer> players, int team) {
+        int n = 0;
+        for (ServerPlayer p : players) {
+            if (FinaleService.setTeam(p, team)) {
+                n++;
+            }
+        }
+        int done = n;
+        AdminCommands.log(source, "finale team " + (team + 1) + " (" + done + ")");
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.finale.team", team + 1, done), true);
+        return done;
+    }
+
+    private static int send(CommandSourceStack source, Collection<ServerPlayer> players) {
+        int n = 0;
+        for (ServerPlayer p : players) {
+            FinaleService.join(p);
+            if (FinaleService.sendToRing(p)) {
+                n++;
+            }
+        }
+        int done = n;
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.finale.send", done), true);
+        return done;
+    }
+
+    private static int status(CommandSourceStack source) {
+        for (Component line : FinaleService.describe(source.getServer())) {
+            source.sendSuccess(() -> line, false);
+        }
+        return 1;
+    }
+}

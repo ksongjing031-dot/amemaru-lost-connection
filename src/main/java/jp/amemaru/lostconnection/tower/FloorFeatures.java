@@ -74,12 +74,13 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
                             @Nullable Passphrase passphrase, List<BellGroup> bells, @Nullable Lake lake, @Nullable Lineage lineage,
                             FloorRoute route, @Nullable MemoryLamps memoryLamps, @Nullable Heat heat, @Nullable Tracks tracks,
                             @Nullable Forge forge, @Nullable Archive archive, @Nullable Bulkhead bulkhead, @Nullable Nexus nexus,
-                            @Nullable Sky sky, @Nullable Garden garden, @Nullable Sanctum sanctum, @Nullable Core core) {
+                            @Nullable Sky sky, @Nullable Garden garden, @Nullable Sanctum sanctum, @Nullable Core core,
+                            @Nullable Finale finale) {
     /** 奈落のない階の {@link #abyssY}。 */
     public static final int NO_ABYSS = Integer.MIN_VALUE;
     public static final FloorFeatures NONE = new FloorFeatures(null, List.of(), List.of(), null, "pillars", List.of(), List.of(),
             List.of(), List.of(), List.of(), List.of(), java.util.Map.<String, List<BlockPos>>of(), NO_ABYSS, List.of(), List.of(),
-            List.of(), null, List.of(), null, null, FloorRoute.NONE, null, null, null, null, null, null, null, null, null, null, null);
+            List.of(), null, List.of(), null, null, FloorRoute.NONE, null, null, null, null, null, null, null, null, null, null, null, null);
     /** 11月25日（6階）：記憶の氷像がすべて溶けた（みんなで同じ。その日のうち）。 */
     public static final String SEAL_STATUES = "statues";
     /** 11月25日（7階）：光の迷路をすべて解いた（みんなで同じ。その日のうち）。 */
@@ -488,6 +489,66 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
      */
     public record Gate(String id, String name, net.minecraft.resources.ResourceLocation keeper, Vec3 center, double radius,
                        @Nullable Door seal) {
+    }
+
+    /**
+     * 20階「世界の中枢」の最終決戦の戦場（12月7日。Phase 0-A 17章「戦場を中枢の四つの環とコネリアに分け」・6章のリンク・コア）【補完】。
+     *
+     * <ul>
+     *   <li>{@code center}・{@code radius}：コアの間（まん中の円い足場）。{@code core}・{@code core_radius}：リンク・コアの球の
+     *       まん中と半径（クライアントが描く）。{@code arrival}：降り口の着く所。{@code hall}：コアの間の着く所（環のあと）</li>
+     *   <li>{@code beacons}：12の環の灯台（大陸の12の中継都市。{@code conelia_beacon} がコネリアの灯台。はじめから灯っている）</li>
+     *   <li>{@code rings}：四つの環の足場（{@link Ring}）</li>
+     *   <li>段階1「四つの環」の数：{@code half_seconds}（2隊のときの前半・後半の秒）・{@code all_seconds}（4隊で四つを同時に開く
+     *       ときの秒）・{@code two_team_max}（本隊がこの人数までなら2隊）・{@code ring_quota}（環ひとつが受けもつ共有HPの割合）・
+     *       白の眷属の波（{@code wave_seconds} 秒ごとに {@code wave_size} 体〈人数で増える〉。環に {@code wave_cap} 体まで）・
+     *       人数の補正（{@code hp_per_extra_player}・{@code attack_per_extra_player}・{@code pace_per_extra_player}・
+     *       {@code hp_min_players}。環にいる人の数で）</li>
+     * </ul>
+     * 働きは {@code tower.finale.FinaleService} と、ボスの {@code enemy.finale.NullProjection}。
+     */
+    public record Finale(Vec3 center, double radius, Vec3 core, double coreRadius, FloorDef.Spot arrival, FloorDef.Spot hall,
+                         List<Beacon> beacons, int coneliaBeacon, List<Ring> rings, int halfSeconds, int allSeconds, int twoTeamMax,
+                         double ringQuota, int waveSeconds, int waveMin, int waveMax, int waveCap, FloorDef.Scaling scaling,
+                         double hpPerExtraPlayer) {
+        @Nullable
+        public Ring ring(String id) {
+            for (Ring r : rings) {
+                if (r.id().equals(id)) {
+                    return r;
+                }
+            }
+            return null;
+        }
+
+        /** その所（階の位置）がどの環の足場の上か（なければ null）。高さは足場から 12 ブロックのうち。 */
+        @Nullable
+        public Ring ringAt(Vec3 local) {
+            for (Ring r : rings) {
+                if (Math.hypot(local.x - r.center().x, local.z - r.center().z) <= r.radius() + 2.0 && Math.abs(local.y - r.center().y) < 12.0) {
+                    return r;
+                }
+            }
+            return null;
+        }
+
+        /** コアの間の上か（階の位置）。 */
+        public boolean inHall(Vec3 local) {
+            return Math.hypot(local.x - center.x, local.z - center.z) <= radius + 1.0 && Math.abs(local.y - center.y) < 14.0;
+        }
+    }
+
+    /**
+     * 環の足場（20階）。{@code projection}：NULL の投影体の魔物・{@code center}・{@code radius}：足場のまん中と半径・{@code arrive}：
+     * 転移で着く所（まん中寄り）・{@code spawns}：白の眷属が湧く所（奥の縁）・{@code marks}：環のギミックの印の種類（{@code boss_marks} の
+     * knots・sigils・bells・pedestals）。
+     */
+    public record Ring(String id, String name, net.minecraft.resources.ResourceLocation projection, Vec3 center, double radius,
+                       FloorDef.Spot arrive, List<Vec3> spawns, String marks) {
+    }
+
+    /** 環の灯台（20階のコアの間。大陸の12の中継都市）。{@code pos}：灯（光るブロック）の所。 */
+    public record Beacon(String id, String name, BlockPos pos, boolean lit) {
     }
 
     /**
@@ -1119,9 +1180,10 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
             // 12月6日（17階）：garden（16階の空と同じ雲の上の空。世界の縁の壁はない。地平線が少し桃色）
             // 12月7日（18階）：sanctum（雲の上の空。地平線が金色に明るい。世界の縁の壁はない）
             // 12月7日（19階）：core（虚空。巨大な同心円の環がゆっくり回り、まん中の奥にリンク・コアの球がかすかに光る）
+            // 12月7日（20階）：nexus（虚空の淡い灰白。遠くに細い環の影。リンク・コアの球はコアの間の上に描く）
             if (!sky.isEmpty() && !sky.equals("aurora") && !sky.equals("heaven") && !sky.equals("garden") && !sky.equals("sanctum")
-                    && !sky.equals("core")) {
-                throw new DefinitionException("「environment.sky」は aurora・heaven・garden・sanctum・core にしてください（今は " + sky + "）");
+                    && !sky.equals("core") && !sky.equals("nexus")) {
+                throw new DefinitionException("「environment.sky」は aurora・heaven・garden・sanctum・core・nexus にしてください（今は " + sky + "）");
             }
             // 12月6日（17階）：花びら（petals。記憶の庭園に、花びらが舞う）。12月7日（18階）：金の光の粒（motes。ゆっくり昇る）
             // 12月7日（19階）：光の糸くず（threads。リンク・コアの外殻に、水色の光が横へ流れる）
@@ -1467,7 +1529,65 @@ public record FloorFeatures(@Nullable Environment environment, List<LostWoods> l
         return new FloorFeatures(env, List.copyOf(woods), List.copyOf(waypoints), travel, seal, List.copyOf(zones), List.copyOf(gates),
                 List.copyOf(sections), List.copyOf(murals), List.copyOf(songs), List.copyOf(relics), java.util.Map.copyOf(marks), abyss,
                 List.copyOf(hearths), List.copyOf(statues), List.copyOf(mazes), passphrase, List.copyOf(bellGroups), lake, lineage,
-                FloorRoute.parse(json), lamps, heat, tracks, forge, archive, bulkhead, nexus, sky, garden, sanctum, core);
+                FloorRoute.parse(json), lamps, heat, tracks, forge, archive, bulkhead, nexus, sky, garden, sanctum, core,
+                finale(Json.optionalObject(json, "finale")));
+    }
+
+    /** 20階の最終決戦の戦場を読む（なければ null）。 */
+    @Nullable
+    private static Finale finale(@Nullable JsonObject o) {
+        if (o == null) {
+            return null;
+        }
+        List<Ring> rings = new ArrayList<>();
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (JsonElement element : Json.optionalArray(o, "rings")) {
+            JsonObject r = Json.asObject(element, "finale.rings");
+            String id = Json.string(r, "id");
+            if (!ids.add(id)) {
+                throw new DefinitionException("「finale.rings」の id「" + id + "」が重なっています");
+            }
+            List<Vec3> spawns = new ArrayList<>();
+            for (JsonElement e : Json.optionalArray(r, "spawns")) {
+                spawns.add(FloorDef.vec(e.getAsJsonArray(), "finale.rings.spawns"));
+            }
+            if (spawns.isEmpty()) {
+                throw new DefinitionException("「finale.rings」の「" + id + "」に、白の眷属の湧く所（spawns）がありません");
+            }
+            rings.add(new Ring(id, Json.optionalString(r, "name", id), Json.id(r, "projection"),
+                    FloorDef.vec(Json.array(r, "center"), "finale.rings.center"), Json.optionalDouble(r, "radius", 30.0, 8.0, 80.0),
+                    finaleSpot(Json.object(r, "arrive"), "finale.rings.arrive"), List.copyOf(spawns), Json.optionalString(r, "marks", "")));
+        }
+        if (rings.size() != 4) {
+            throw new DefinitionException("「finale.rings」は四つの環（sever・oblivion・silence・null）にしてください（今は " + rings.size() + "）");
+        }
+        List<Beacon> beacons = new ArrayList<>();
+        for (JsonElement element : Json.optionalArray(o, "beacons")) {
+            JsonObject b = Json.asObject(element, "finale.beacons");
+            beacons.add(new Beacon(Json.string(b, "id"), Json.optionalString(b, "name", ""), FloorDef.blockPos(Json.array(b, "pos"),
+                    "finale.beacons.pos"), Json.optionalBoolean(b, "lit", false)));
+        }
+        JsonArray size = Json.optionalArray(o, "wave_size");
+        int waveMin = size.size() >= 1 ? (int) Math.round(Json.asNumber(size.get(0), "finale.wave_size")) : 4;
+        int waveMax = size.size() >= 2 ? (int) Math.round(Json.asNumber(size.get(1), "finale.wave_size")) : waveMin;
+        if (waveMin < 0 || waveMax < waveMin || waveMax > 40) {
+            throw new DefinitionException("「finale.wave_size」は [少ない, 多い]（0〜40）にしてください");
+        }
+        FloorDef.Scaling scaling = new FloorDef.Scaling(Json.optionalDouble(o, "attack_per_extra_player", 0.04, 0.0, 1.0),
+                Json.optionalDouble(o, "pace_per_extra_player", 0.02, 0.0, 0.5), 0,
+                Json.optionalInt(o, "hp_min_players", 2, 1, 64));
+        return new Finale(FloorDef.vec(Json.array(o, "center"), "finale.center"), Json.optionalDouble(o, "radius", 38.0, 8.0, 120.0),
+                FloorDef.vec(Json.array(o, "core"), "finale.core"), Json.optionalDouble(o, "core_radius", 10.0, 1.0, 60.0),
+                finaleSpot(Json.object(o, "arrival"), "finale.arrival"), finaleSpot(Json.object(o, "hall"), "finale.hall"),
+                List.copyOf(beacons), Json.optionalInt(o, "conelia_beacon", 6, 0, 63), List.copyOf(rings),
+                Json.optionalInt(o, "half_seconds", 600, 30, 7200), Json.optionalInt(o, "all_seconds", 1200, 30, 7200),
+                Json.optionalInt(o, "two_team_max", 30, 1, 400), Json.optionalDouble(o, "ring_quota", 0.15, 0.01, 0.25),
+                Json.optionalInt(o, "wave_seconds", 45, 5, 600), waveMin, waveMax, Json.optionalInt(o, "wave_cap", 14, 0, 80), scaling,
+                Json.optionalDouble(o, "hp_per_extra_player", 0.45, 0.0, 4.0));
+    }
+
+    private static FloorDef.Spot finaleSpot(JsonObject json, String name) {
+        return new FloorDef.Spot(FloorDef.vec(Json.array(json, "pos"), name), (float) Json.optionalDouble(json, "yaw", 0.0, -360.0, 360.0));
     }
 
     /** 17階の記憶の花・つぼみの門・白い花の野を読む（なければ null）。 */

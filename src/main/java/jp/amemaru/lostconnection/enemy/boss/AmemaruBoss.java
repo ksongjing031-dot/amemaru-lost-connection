@@ -221,9 +221,17 @@ public abstract class AmemaruBoss extends AmemaruMob {
         return phase;
     }
 
+    /**
+     * 戦っているか（戦いの曲と演出）。ふつうは部屋が戦いの間で、部屋のボスか、その相方。12月7日：部屋のないボス（20階の最終決戦の
+     * NULL の投影体）は、上書きして決める。
+     */
+    protected boolean fightOn() {
+        return room != null && room.fighting() && (room.owns(this) || companionOf(room));
+    }
+
     /** 11月25日：戦いの様子と段階を、クライアントへ（変わったときだけ）。 */
     private void syncFight(double ratio) {
-        boolean on = room != null && room.fighting() && (room.owns(this) || companionOf(room));
+        boolean on = fightOn();
         byte fight = (byte) (!on ? FIGHT_NONE : enraged || ratio <= INTENSE_RATIO ? FIGHT_INTENSE : FIGHT_ON);
         if (entityData.get(DATA_FIGHT) != fight) {
             entityData.set(DATA_FIGHT, fight);

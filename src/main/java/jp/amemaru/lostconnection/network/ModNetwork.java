@@ -544,6 +544,12 @@ public final class ModNetwork {
                 .decoder(jp.amemaru.lostconnection.network.s2c.FestivalS2C::decode)
                 .consumerMainThread(jp.amemaru.lostconnection.network.s2c.FestivalS2C::handle)
                 .add();
+        // 12月7日（20階）：最終決戦の段階・共有HP・四つの環
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.FinaleS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.FinaleS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.FinaleS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.FinaleS2C::handle)
+                .add();
     }
 
     /** 1人のプレイヤーに送る。 */

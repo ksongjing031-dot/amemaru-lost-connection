@@ -1681,5 +1681,13 @@
         "stream": true
       }
     ]
+  },
+  "music.boss.finale": {
+    "sounds": [
+      {
+        "name": "amemaru:music/boss_finale",
+        "stream": true
+      }
+    ]
   }
 }

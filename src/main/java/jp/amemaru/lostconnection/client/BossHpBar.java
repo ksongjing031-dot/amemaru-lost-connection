@@ -77,7 +77,12 @@ public final class BossHpBar {
             Map.entry("sever_keeper", new int[]{0xE0604E, 0xF08A76, 0x8A1C1A}),
             Map.entry("oblivion_keeper", new int[]{0xF0F1F3, 0xC8CCD4, 0xA2A6AE}),
             Map.entry("silence_keeper", new int[]{0x6A8CD2, 0x90AEE4, 0x2C4486}),
-            Map.entry("null_keeper", new int[]{0x9898A2, 0xBABAC2, 0x4E4E58}));
+            Map.entry("null_keeper", new int[]{0x9898A2, 0xBABAC2, 0x4E4E58}),
+            // 12月7日：20階の NULL の投影体（白い長衣に、環の力の色）
+            Map.entry("sever_projection", new int[]{0xF4F6FA, 0xE0604E, 0xC8CCD4}),
+            Map.entry("oblivion_projection", new int[]{0xF4F6FA, 0xD4DAE3, 0xA2A6AE}),
+            Map.entry("silence_projection", new int[]{0xF4F6FA, 0x90AEE4, 0x4E70BC}),
+            Map.entry("zero_projection", new int[]{0xF4F6FA, 0x9898A2, 0x4E4E58}));
     private static final int[] DEFAULT_PALETTE = {0xE0C89A, 0xB8A27A, 0x9C8A6A, 0x8A7A5E};
 
     /** 減った分の、遅れて縮む明るい帯（バーごと）。 */

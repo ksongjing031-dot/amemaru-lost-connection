@@ -1,0 +1,41 @@
+{
+  "_comment": "零の眷属（20階の雑魚。enemy/finale/ZeroKin.java）。宙に浮かぶ白い面。相手から keep_distance ほど離れて浮く。零の輪（zero：狙った人の足もとに灰の輪〈range〉。windup 秒。輪の中に share_need 人以上いれば、みなで分けて受け、強化をひとつずつ失うだけ。ひとりで受けると、強化をすべて失い「届かぬ手」unreached 秒。溜めの間に break × 最大HP を削るか、よろめかせると止まる）。数値は【補完】",
+  "name": "零の眷属",
+  "floor": 20,
+  "level": 83,
+  "description": "体のない、白い面だけの眷属。面のまわりを白い糸が回る。見つめられると、身につけた力が少しずつ抜けていく。",
+  "stats": {
+    "hp": 4200,
+    "attack": 380,
+    "defense": 24,
+    "move_speed": 0.3,
+    "follow_range": 28,
+    "aggro_range": 18
+  },
+  "exp": 160,
+  "skills": {
+    "zero": {
+      "power": 1.1,
+      "windup": 2.0,
+      "cooldown": 9.0,
+      "range": 2.8,
+      "share_need": 2,
+      "unreached": 5.0,
+      "break": 0.35,
+      "cast_range": 16.0
+    }
+  },
+  "behavior": {
+    "keep_distance": 7.0,
+    "hover_height": 2.5
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/zero_kin",
+    "rare": [
+      {
+        "item": "amemaru:core_mote",
+        "chance": 5.0
+      }
+    ]
+  }
+}

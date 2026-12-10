@@ -634,6 +634,43 @@ public final class ModEntities {
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.GateKeeper>of(jp.amemaru.lostconnection.enemy.boss.GateKeeper::new, MobCategory.MONSTER)
                     .sized(1.4F, 3.6F).fireImmune().clientTrackingRange(20).updateInterval(2).build(AmemaruMod.id("null_keeper").toString()));
 
+    // ---------------------------------------------------------------- 12月7日：20階「世界の中枢」（最終決戦）
+    /** 白の眷属（白い指・ひとりの者を狙う。波のように押し寄せる）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.finale.WhiteKin>> WHITE_KIN =
+            ENTITIES.register("white_kin", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.finale.WhiteKin>of(jp.amemaru.lostconnection.enemy.finale.WhiteKin::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.5F).clientTrackingRange(10).build(AmemaruMod.id("white_kin").toString()));
+    /** 零の眷属（宙に浮かぶ白い面。零の輪）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.finale.ZeroKin>> ZERO_KIN =
+            ENTITIES.register("zero_kin", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.finale.ZeroKin>of(jp.amemaru.lostconnection.enemy.finale.ZeroKin::new, MobCategory.MONSTER)
+                    .sized(0.8F, 0.9F).fireImmune().clientTrackingRange(10).build(AmemaruMod.id("zero_kin").toString()));
+    /** 白の巨眷属（白の殻。三人で打つと割れる）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.finale.WhiteColossus>> WHITE_COLOSSUS =
+            ENTITIES.register("white_colossus", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.finale.WhiteColossus>of(jp.amemaru.lostconnection.enemy.finale.WhiteColossus::new, MobCategory.MONSTER)
+                    .sized(1.4F, 3.2F).clientTrackingRange(12).build(AmemaruMod.id("white_colossus").toString()));
+    /** NULL の投影体（断絶の環）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.finale.NullProjection>> SEVER_PROJECTION =
+            ENTITIES.register("sever_projection", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.finale.NullProjection>of(jp.amemaru.lostconnection.enemy.finale.NullProjection::new, MobCategory.MONSTER)
+                    .sized(1.4F, 3.4F).fireImmune().clientTrackingRange(24).updateInterval(2).build(AmemaruMod.id("sever_projection").toString()));
+    /** NULL の投影体（忘却の環）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.finale.NullProjection>> OBLIVION_PROJECTION =
+            ENTITIES.register("oblivion_projection", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.finale.NullProjection>of(jp.amemaru.lostconnection.enemy.finale.NullProjection::new, MobCategory.MONSTER)
+                    .sized(1.4F, 3.4F).fireImmune().clientTrackingRange(24).updateInterval(2).build(AmemaruMod.id("oblivion_projection").toString()));
+    /** NULL の投影体（静寂の環）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.finale.NullProjection>> SILENCE_PROJECTION =
+            ENTITIES.register("silence_projection", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.finale.NullProjection>of(jp.amemaru.lostconnection.enemy.finale.NullProjection::new, MobCategory.MONSTER)
+                    .sized(1.4F, 3.4F).fireImmune().clientTrackingRange(24).updateInterval(2).build(AmemaruMod.id("silence_projection").toString()));
+    /** NULL の投影体（零化の環）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.finale.NullProjection>> ZERO_PROJECTION =
+            ENTITIES.register("zero_projection", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.finale.NullProjection>of(jp.amemaru.lostconnection.enemy.finale.NullProjection::new, MobCategory.MONSTER)
+                    .sized(1.4F, 3.4F).fireImmune().clientTrackingRange(24).updateInterval(2).build(AmemaruMod.id("zero_projection").toString()));
+
     // ---------------------------------------------------------------- 11月30日：街の襲撃（ロストの軍勢）
     /** 白抜けの兵（柱か大結晶へ歩き、叩く。近くの人を斬る）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.raid.LostSoldier>> LOST_SOLDIER =
@@ -867,5 +904,15 @@ public final class ModEntities {
         event.put(OBLIVION_KEEPER.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
         event.put(SILENCE_KEEPER.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
         event.put(NULL_KEEPER.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
+        // 12月7日：20階
+        event.put(WHITE_KIN.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.1).build());
+        event.put(ZERO_KIN.get(), CrystalBee.createBeeAttributes().build());
+        event.put(WHITE_COLOSSUS.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.9).build());
+        event.put(SEVER_PROJECTION.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
+        event.put(OBLIVION_PROJECTION.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
+        event.put(SILENCE_PROJECTION.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
+        event.put(ZERO_PROJECTION.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
     }
 }

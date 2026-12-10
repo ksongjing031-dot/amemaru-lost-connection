@@ -1,0 +1,182 @@
+{
+  "_comment": "最終決戦の段階0「出陣式」（Phase 0-A 17章「大結晶前に集合。ガルドの号令とリンク・コアの声。各隊が転移する」）。管理者の finale start（予告の時間が来たときも）で、入っている人の画面で流す（tower/finale/FinaleService）。場面が終わると、本隊が20階の環の足場へ転移する。ガルドは役者で、大結晶の西に立って広場を向く（前夜祭の演説と同じ所）。ガルドの20日目（防衛隊を率いる）・リリアの20日目（支援隊を率いる）は20日目なので出してよい。リンク・コアの声は字幕の style core（20日目は完全な文。0-A 6章の声の変化）。エンディングの台詞は使わない。台詞は【補完】",
+  "title": "出陣式",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:actor",
+      "id": "gard",
+      "npc": "amemaru:gard",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -10.0,
+          2.0,
+          0.0
+        ]
+      },
+      "yaw": 90.0,
+      "expression": "stern"
+    },
+    {
+      "type": "amemaru:camera",
+      "look_at": {
+        "anchor": "crystal",
+        "offset": [
+          -10.0,
+          3.6,
+          0.0
+        ]
+      },
+      "ticks": 30,
+      "wait": false
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.bell.use",
+      "volume": 0.9,
+      "pitch": 0.6
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "大結晶の前に、冒険者たちが集まっている。だれも、何も言わない。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルド「――時間だ」",
+      "ticks": 80,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルド「本隊は、中枢へ。四つの環を越えて、奥へ進め」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルド「防衛隊は、俺とここに残る。大結晶には、指一本触れさせん」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルド「支援隊は、リリアに続け。工房、教会、料理屋。前に立つ者を、後ろから支えろ」",
+      "ticks": 150,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルド「……昨日の命令を、覚えているな」",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルド「生きて戻れ。そして、戻ったら、互いの名前を呼べ」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルド「――出陣だ！」",
+      "ticks": 80,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.activate",
+      "volume": 1.0,
+      "pitch": 0.8
+    },
+    {
+      "type": "amemaru:particles",
+      "particle": "minecraft:end_rod",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          0,
+          10,
+          0
+        ]
+      },
+      "count": 80,
+      "spread": 5.0
+    },
+    {
+      "type": "amemaru:camera",
+      "look_at": {
+        "anchor": "crystal",
+        "offset": [
+          0.0,
+          12.0,
+          0.0
+        ]
+      },
+      "ticks": 40,
+      "wait": false
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "大結晶が、ひときわ強く光った。光の奥から、声が聞こえる。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……みなさんの声が、ここまで、届いています。",
+      "ticks": 120,
+      "wait": true,
+      "style": "core"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……道を、開きます。わたしのところまで、来てください。",
+      "ticks": 130,
+      "wait": true,
+      "style": "core"
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "white",
+      "ticks": 30
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "white",
+      "to": "none",
+      "ticks": 30
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "大結晶から、光の柱が立ちのぼった。本隊の足もとに、転移の光が灯る。",
+      "ticks": 100,
+      "wait": false
+    },
+    {
+      "type": "amemaru:actor_remove",
+      "id": "gard"
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/finale_assembly_seen"
+      ]
+    }
+  ]
+}

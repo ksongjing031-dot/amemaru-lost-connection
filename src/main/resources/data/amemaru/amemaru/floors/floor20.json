@@ -1,0 +1,607 @@
+{
+  "_comment": "塔の20階「世界の中枢」（tools/mapgen/build_floor20.py が書き出す。手で直すときは、スクリプトを直して作り直す）",
+  "floor": 20,
+  "chapter": 4,
+  "name": "世界の中枢",
+  "chapter_title": "第4章　忘却された神域",
+  "recommended_level": [
+    80,
+    86
+  ],
+  "origin": [
+    81632,
+    60,
+    -288
+  ],
+  "size": [
+    576,
+    128,
+    576
+  ],
+  "structure": "amemaru:map/floor20/",
+  "piece_size": 48,
+  "entrance": {
+    "pos": [
+      288.5,
+      41,
+      488.5
+    ],
+    "yaw": 180
+  },
+  "return_circle": {
+    "center": [
+      288.5,
+      41,
+      496.5
+    ],
+    "radius": 2.6
+  },
+  "pillars": [],
+  "spawns": [],
+  "guardians": [],
+  "chests": [
+    {
+      "pos": [
+        282,
+        41,
+        474
+      ],
+      "loot": "amemaru:chests/floor20_arrival"
+    }
+  ],
+  "environment": {
+    "fog": [
+      70,
+      300
+    ],
+    "fog_color": "#C9CED9",
+    "sky": "nexus",
+    "weather": "threads"
+  },
+  "abyss_y": 22,
+  "waypoints": [],
+  "travel_stone": [
+    279,
+    41,
+    490
+  ],
+  "finale": {
+    "center": [
+      288.5,
+      41,
+      288.5
+    ],
+    "radius": 38,
+    "core": [
+      288.5,
+      76,
+      288.5
+    ],
+    "core_radius": 10.0,
+    "arrival": {
+      "pos": [
+        288.5,
+        41,
+        479.5
+      ],
+      "yaw": 180
+    },
+    "hall": {
+      "pos": [
+        288.5,
+        41,
+        312.5
+      ],
+      "yaw": 180
+    },
+    "beacons": [
+      {
+        "id": "beacon_0",
+        "name": "ヴェスタ",
+        "pos": [
+          288,
+          44,
+          261
+        ],
+        "lit": false
+      },
+      {
+        "id": "beacon_1",
+        "name": "アルノー",
+        "pos": [
+          302,
+          44,
+          265
+        ],
+        "lit": false
+      },
+      {
+        "id": "beacon_2",
+        "name": "セレシア",
+        "pos": [
+          311,
+          44,
+          275
+        ],
+        "lit": false
+      },
+      {
+        "id": "beacon_3",
+        "name": "ドゥーラ",
+        "pos": [
+          315,
+          44,
+          288
+        ],
+        "lit": false
+      },
+      {
+        "id": "beacon_4",
+        "name": "イルミナ",
+        "pos": [
+          311,
+          44,
+          302
+        ],
+        "lit": false
+      },
+      {
+        "id": "beacon_5",
+        "name": "カナン",
+        "pos": [
+          302,
+          44,
+          311
+        ],
+        "lit": false
+      },
+      {
+        "id": "beacon_6",
+        "name": "コネリア",
+        "pos": [
+          288,
+          44,
+          315
+        ],
+        "lit": true
+      },
+      {
+        "id": "beacon_7",
+        "name": "ソルヴェ",
+        "pos": [
+          275,
+          44,
+          311
+        ],
+        "lit": false
+      },
+      {
+        "id": "beacon_8",
+        "name": "ミルネア",
+        "pos": [
+          265,
+          44,
+          302
+        ],
+        "lit": false
+      },
+      {
+        "id": "beacon_9",
+        "name": "ラスト",
+        "pos": [
+          261,
+          44,
+          288
+        ],
+        "lit": false
+      },
+      {
+        "id": "beacon_10",
+        "name": "オルフェ",
+        "pos": [
+          265,
+          44,
+          275
+        ],
+        "lit": false
+      },
+      {
+        "id": "beacon_11",
+        "name": "ティエラ",
+        "pos": [
+          275,
+          44,
+          265
+        ],
+        "lit": false
+      }
+    ],
+    "conelia_beacon": 6,
+    "rings": [
+      {
+        "id": "sever",
+        "name": "断絶の環",
+        "projection": "amemaru:sever_projection",
+        "center": [
+          168.5,
+          41,
+          168.5
+        ],
+        "radius": 30,
+        "arrive": {
+          "pos": [
+            184.5,
+            41,
+            184.5
+          ],
+          "yaw": 135.0
+        },
+        "spawns": [
+          [
+            145,
+            41,
+            179
+          ],
+          [
+            143,
+            41,
+            164
+          ],
+          [
+            150,
+            41,
+            150
+          ],
+          [
+            164,
+            41,
+            143
+          ],
+          [
+            179,
+            41,
+            145
+          ]
+        ],
+        "marks": "knots"
+      },
+      {
+        "id": "oblivion",
+        "name": "忘却の環",
+        "projection": "amemaru:oblivion_projection",
+        "center": [
+          408.5,
+          41,
+          168.5
+        ],
+        "radius": 30,
+        "arrive": {
+          "pos": [
+            391.5,
+            41,
+            184.5
+          ],
+          "yaw": -133.3
+        },
+        "spawns": [
+          [
+            397,
+            41,
+            145
+          ],
+          [
+            412,
+            41,
+            143
+          ],
+          [
+            426,
+            41,
+            150
+          ],
+          [
+            433,
+            41,
+            164
+          ],
+          [
+            431,
+            41,
+            179
+          ]
+        ],
+        "marks": "sigils"
+      },
+      {
+        "id": "silence",
+        "name": "静寂の環",
+        "projection": "amemaru:silence_projection",
+        "center": [
+          408.5,
+          41,
+          408.5
+        ],
+        "radius": 30,
+        "arrive": {
+          "pos": [
+            391.5,
+            41,
+            391.5
+          ],
+          "yaw": -45.0
+        },
+        "spawns": [
+          [
+            431,
+            41,
+            397
+          ],
+          [
+            433,
+            41,
+            412
+          ],
+          [
+            426,
+            41,
+            426
+          ],
+          [
+            412,
+            41,
+            433
+          ],
+          [
+            397,
+            41,
+            431
+          ]
+        ],
+        "marks": "bells"
+      },
+      {
+        "id": "null",
+        "name": "零化の環",
+        "projection": "amemaru:zero_projection",
+        "center": [
+          168.5,
+          41,
+          408.5
+        ],
+        "radius": 30,
+        "arrive": {
+          "pos": [
+            184.5,
+            41,
+            391.5
+          ],
+          "yaw": 43.3
+        },
+        "spawns": [
+          [
+            179,
+            41,
+            431
+          ],
+          [
+            164,
+            41,
+            433
+          ],
+          [
+            150,
+            41,
+            426
+          ],
+          [
+            143,
+            41,
+            412
+          ],
+          [
+            145,
+            41,
+            397
+          ]
+        ],
+        "marks": "pedestals"
+      }
+    ],
+    "half_seconds": 600,
+    "all_seconds": 1200,
+    "two_team_max": 30,
+    "ring_quota": 0.15,
+    "wave_seconds": 45,
+    "wave_size": [
+      4,
+      7
+    ],
+    "wave_cap": 14,
+    "hp_per_extra_player": 0.45,
+    "attack_per_extra_player": 0.04,
+    "pace_per_extra_player": 0.02,
+    "hp_min_players": 2
+  },
+  "boss_marks": {
+    "knots": [
+      [
+        154,
+        41,
+        168
+      ],
+      [
+        182,
+        41,
+        168
+      ],
+      [
+        168,
+        41,
+        154
+      ],
+      [
+        168,
+        41,
+        182
+      ]
+    ],
+    "sigils": [
+      [
+        395,
+        41,
+        155
+      ],
+      [
+        421,
+        41,
+        155
+      ],
+      [
+        421,
+        41,
+        181
+      ],
+      [
+        395,
+        41,
+        181
+      ]
+    ],
+    "bells": [
+      [
+        394,
+        41,
+        408
+      ],
+      [
+        422,
+        41,
+        408
+      ],
+      [
+        408,
+        41,
+        394
+      ],
+      [
+        408,
+        41,
+        422
+      ]
+    ],
+    "pedestals": [
+      [
+        158,
+        41,
+        408
+      ],
+      [
+        178,
+        41,
+        408
+      ]
+    ]
+  },
+  "story_zones": [
+    {
+      "id": "core_hall",
+      "box": [
+        250,
+        40,
+        250,
+        326,
+        70,
+        326
+      ]
+    },
+    {
+      "id": "enter",
+      "box": [
+        270,
+        40,
+        468,
+        306,
+        60,
+        504
+      ]
+    },
+    {
+      "id": "ring_sever",
+      "box": [
+        138,
+        40,
+        138,
+        198,
+        64,
+        198
+      ]
+    },
+    {
+      "id": "ring_oblivion",
+      "box": [
+        378,
+        40,
+        138,
+        438,
+        64,
+        198
+      ]
+    },
+    {
+      "id": "ring_silence",
+      "box": [
+        378,
+        40,
+        378,
+        438,
+        64,
+        438
+      ]
+    },
+    {
+      "id": "ring_null",
+      "box": [
+        138,
+        40,
+        378,
+        198,
+        64,
+        438
+      ]
+    }
+  ],
+  "route": {
+    "rest_spots": [
+      {
+        "id": "arrival",
+        "name": "中枢の縁のたき火",
+        "pos": [
+          298,
+          41,
+          482
+        ],
+        "radius": 6.0
+      }
+    ],
+    "tablets": [
+      {
+        "pos": [
+          280,
+          41,
+          480
+        ],
+        "title": "中枢の縁の碑",
+        "text": "ここは、世界の中枢。リンク・コアの間。\n……環の足場は、四つ。断ち切り、忘れさせ、黙らせ、ゼロに戻す。\n……どの足場にも、ひとりで立つ者は、いなかった。"
+      },
+      {
+        "pos": [
+          288,
+          41,
+          306
+        ],
+        "title": "コアの間の銘",
+        "text": "……十二の環は、十二の街。ひとつの街に、ひとつの環。\n……糸は、ここで巡り、ここで記される。\n……いま灯っているのは、ひとつだけ。"
+      }
+    ]
+  }
+}

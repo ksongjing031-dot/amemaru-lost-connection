@@ -227,7 +227,7 @@ public final class EquipmentGameTests {
         // 大いなる光喰い）、ボス「問いかけの像」と、白い影・金箔をかかえた光喰い（どちらも図鑑には載せない）で176。12月7日の19階：雑魚3（環の守り手・
         // 断絶の尖兵・白の軍勢）、名のある魔物3（大いなる環の守り手・断絶の尖兵長・白の軍勢の旗手）、追跡の糸をくわえた白い影、ボスの守護領域の核と
         // 4つの門の番人で188
-        check(helper, EnemyDefs.all().size() == 188, "敵の定義が188ではありません：" + EnemyDefs.all().keySet());
+        check(helper, EnemyDefs.all().size() == 195, "敵の定義が195ではありません：" + EnemyDefs.all().keySet());
         EnemyDef alpha = EnemyDefs.get(AmemaruMod.id("tsunomofu_alpha"));
         check(helper, alpha != null && AmemaruMod.id("tsunomofu").equals(alpha.entity()) && alpha.behavior().getOrDefault("scale", 1.0) > 1.0,
                 "群れの長が、ツノモフの見た目を借りる大きな個体になっていません");

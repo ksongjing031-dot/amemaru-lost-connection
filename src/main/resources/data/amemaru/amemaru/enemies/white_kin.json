@@ -1,0 +1,40 @@
+{
+  "_comment": "白の眷属（20階の雑魚。Phase 0-A 9章の20階「白の眷属（波のように押し寄せる）」・3章の白の眷属「切れた糸から白い兵を作る」。enemy/finale/WhiteKin.java）。小さな NULL のような白い人型。白い指（grasp。前の扇。当たると fade_chance % で「薄れ」fade_seconds 秒）。ひとりの者を狙う：まわり alone_range ブロックに仲間のいない人を先にねらい、その人へは alone_power 倍。最終決戦の環の足場に、波で押し寄せる（tower/finale/FinaleService）。数値は【補完】",
+  "name": "白の眷属",
+  "floor": 20,
+  "level": 83,
+  "description": "目鼻のない白い面に、一本の線。手の先は、ほどけた白い糸。ひとりでいる者のもとへ、音もなく集まってくる。",
+  "stats": {
+    "hp": 5200,
+    "attack": 450,
+    "defense": 30,
+    "move_speed": 0.3,
+    "follow_range": 26,
+    "aggro_range": 16
+  },
+  "exp": 140,
+  "skills": {
+    "grasp": {
+      "power": 1.05,
+      "windup": 0.7,
+      "cooldown": 1.8,
+      "range": 3.0,
+      "angle": 90
+    }
+  },
+  "behavior": {
+    "alone_range": 6.0,
+    "alone_power": 1.3,
+    "fade_chance": 30.0,
+    "fade_seconds": 4.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/white_kin",
+    "rare": [
+      {
+        "item": "amemaru:core_mote",
+        "chance": 4.0
+      }
+    ]
+  }
+}
