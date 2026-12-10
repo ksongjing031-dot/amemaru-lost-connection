@@ -71,7 +71,8 @@ public final class GuildGameTests {
      */
     @GameTest(template = EMPTY)
     public static void guildDefinitionsLoad(GameTestHelper helper) {
-        check(helper, TitleDefs.loader().errors().isEmpty() && TitleDefs.all().size() == 65,
+        // 12月7日（その19の3の4）：ユニーク装備にちなんだ称号「〇〇の継承者」17で82
+        check(helper, TitleDefs.loader().errors().isEmpty() && TitleDefs.all().size() == 82,
                 "称号の定義が読めません（" + TitleDefs.all().size() + "）：" + TitleDefs.loader().errors());
         check(helper, RecordDefs.loader().errors().isEmpty() && RecordDefs.all().size() == 55,
                 "古代記録の定義が読めません（" + RecordDefs.all().size() + "）：" + RecordDefs.loader().errors());

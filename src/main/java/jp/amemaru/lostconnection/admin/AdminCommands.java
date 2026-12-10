@@ -108,6 +108,8 @@ public final class AdminCommands {
                         .then(EconomyCommands.marketCommand())
                         // Phase 6 その3：称号・古代記録・親密度・クエスト・露店の区画の寄付・冒険日誌
                         .then(GuildCommands.titleCommand())
+                        // 12月7日（その19の3の4）：ユニーク装備の台帳
+                        .then(UniqueCommands.uniqueCommand())
                         .then(GuildCommands.recordCommand())
                         .then(GuildCommands.bondCommand())
                         .then(GuildCommands.questCommand())

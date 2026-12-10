@@ -202,7 +202,9 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         PARTY_SIGHT("party_sight"),
         // 12月7日：自分のHPが threshold% を切ると、まわり8ブロックの味方のHPが、1秒ごとに最大HPの percent% ずつ回復する（23章のユニーク
         // 「誓いの残り火」の固有スキル「残り火の誓い」）
-        EMBER_OATH("ember_oath");
+        EMBER_OATH("ember_oath"),
+        // 12月7日（その19の3の4）：零位：1回の戦闘につき1回、受ける攻撃を無効にする（23章のユニーク「零の欠片「∅」」。percent は100）
+        ZERO_GUARD("zero_guard");
 
         private final String id;
 

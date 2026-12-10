@@ -176,8 +176,9 @@ public final class EquipmentGameTests {
         // 12月7日：17階の祈願の★4、ガチャ限のアクセサリー（押し花の指輪と忘れな草のお守り）の2で149（17階で作るアクセサリーはない。
         // 第4章の一覧は16階の組）。18階の祈願の★4、ガチャ限のアクセサリー（誓いの指輪と静けさの香袋）の2で151（18階で作る
         // アクセサリーはない）。19階のボスのレア「四門の印」（お守り）の1で152。19階の祈願の★4、ガチャ限のアクセサリー（結節の指輪と
-        // 守り灯のお守り）の2で154。19日目の23章のユニーク「天門の羽根」（留め具。ノアが渡す）の1で155
-        check(helper, AccessoryDefs.all().size() == 155, "アクセサリーの定義が155ではありません：" + AccessoryDefs.all().size());
+        // 守り灯のお守り）の2で154。19日目の23章のユニーク「天門の羽根」（留め具。ノアが渡す）の1で155。
+        // 12月7日（その19の3の4）：23章のユニーク「零の欠片「∅」」（お守り。最終決戦の「結び」）の1で156
+        check(helper, AccessoryDefs.all().size() == 156, "アクセサリーの定義が156ではありません：" + AccessoryDefs.all().size());
         for (RegistryObject<Item> item : ModItems.MANIFEST.category(ItemManifest.Category.ACCESSORY)) {
             check(helper, AccessoryDefs.get(item.get()) != null, "アクセサリーの定義がありません：" + item.getId());
         }

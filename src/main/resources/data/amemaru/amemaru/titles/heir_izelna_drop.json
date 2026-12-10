@@ -1,0 +1,11 @@
+{
+  "_comment": "ユニーク装備「女王の涙「イゼルナの雫」」にちなんだ称号（Phase 0-A 22章・23章「入手の演出：…ちなんだ称号『〇〇の継承者』を贈る【確定】」）。手にした人（譲渡で受けついだ人も）に、equipment/UniqueService が渡す",
+  "name": "イゼルナの雫の継承者",
+  "field": "story",
+  "kind": "unique",
+  "condition": {
+    "type": "admin"
+  },
+  "description": "女王の涙「イゼルナの雫」を手にした",
+  "order": 903
+}

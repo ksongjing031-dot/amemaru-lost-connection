@@ -113,6 +113,8 @@ public final class EndingService {
             jp.amemaru.lostconnection.guild.TitleService.onEvent(p, JOINED_EVENT);
             data.fighters.add(p.getUUID());
         }
+        // 12月7日（その19の3の4）：ユニーク「零の欠片」（結びの瞬間、一番多くの仲間と結び直しの絆を結んでいた人）
+        ZeroShardService.award(server, data);
     }
 
     /** 決戦が「終わった」の間（5 tick ごと。{@link FinaleService#onServerTick}）。 */
@@ -292,6 +294,7 @@ public final class EndingService {
     /** エンディングの途中に入った人：3秒待ってから（区画が届くのを待つ）、コネリアへ帰し、場面の最中なら、はじめから流す。 */
     static void onLoggedIn(ServerPlayer player) {
         FinaleData data = FinaleData.get(player.server);
+        ZeroShardService.onLoggedIn(player, data);
         // 12月7日（その19の3の2）：決戦に加わっていた人（いなかった間に終わった）に、称号「中枢に至りし者」
         if (data.endingStep >= 0 && (data.fighters.contains(player.getUUID()) || data.answers.containsKey(player.getUUID()))) {
             jp.amemaru.lostconnection.guild.TitleService.onEvent(player, JOINED_EVENT);

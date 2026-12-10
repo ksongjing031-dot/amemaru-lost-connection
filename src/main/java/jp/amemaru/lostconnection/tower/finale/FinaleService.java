@@ -820,6 +820,13 @@ public final class FinaleService {
         }
         FinaleData data = FinaleData.get(a.server);
         data.rebinds++;
+        // 12月7日（その19の3の4）：結び直しの絆の相手と回数（ユニーク「零の欠片」）
+        data.retieCounts.merge(a.getUUID(), 1, Integer::sum);
+        if (b != null) {
+            data.retieCounts.merge(b.getUUID(), 1, Integer::sum);
+            data.retiePartners.computeIfAbsent(a.getUUID(), k -> new java.util.LinkedHashSet<>()).add(b.getUUID());
+            data.retiePartners.computeIfAbsent(b.getUUID(), k -> new java.util.LinkedHashSet<>()).add(a.getUUID());
+        }
         data.setDirty();
         a.serverLevel().sendParticles(ParticleTypes.END_ROD, a.getX(), a.getY() + 1.0, a.getZ(), 20, 0.5, 0.6, 0.5, 0.04);
         // 12月7日（その19の2の2）：段階4「最終断絶」では、結び直しが積み上がる（しきい値で NULL の核が現れる）

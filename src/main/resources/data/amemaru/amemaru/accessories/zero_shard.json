@@ -1,0 +1,13 @@
+{
+  "_comment": "零の欠片「∅」（Phase 0-A 23章のユニーク。お守り。零位：1回の戦闘につき1回、受ける攻撃を無効にする。偉業：最終決戦の「結び」の瞬間、一番多くの仲間と結び直しの絆を結んでいた人。取引不可。tower/finale/ZeroShardService・equipment/GearEffects.zeroGuard）",
+  "slot": "charm",
+  "generation": 4,
+  "floor": 20,
+  "rarity": "unique",
+  "effects": [
+    {
+      "type": "zero_guard",
+      "percent": 100
+    }
+  ]
+}

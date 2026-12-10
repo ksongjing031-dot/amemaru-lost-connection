@@ -69,7 +69,48 @@ public final class GearTooltips {
             accessoryLines(stack, accessory, lines);
         }
         tooltip.addAll(Math.min(1, tooltip.size()), lines);
+        // 12月7日（その19の3の4）：ユニーク装備の台帳の番号と、名前の刻印・譲渡の記録（0-A 23章の共通のルール）
+        uniqueLedgerLines(stack, tooltip);
         wrapLongLines(tooltip);
+    }
+
+    /**
+     * ユニーク装備の台帳の番号・「〇〇が手にした（n日目）」・「〇〇から△△へ（n日目）」。零の欠片は、持ち主の名前がときどき一度消え、
+     * また書かれる（0-A 23章「持ち主の名前を刻もうとすると一度消え、また書かれる」。伏線2）。
+     */
+    private static void uniqueLedgerLines(ItemStack stack, List<Component> tooltip) {
+        net.minecraft.nbt.CompoundTag mark = stack.getTagElement(jp.amemaru.lostconnection.equipment.UniqueService.TAG);
+        if (mark == null) {
+            return;
+        }
+        String id = mark.getString("id");
+        jp.amemaru.lostconnection.equipment.UniqueService.Entry entry = jp.amemaru.lostconnection.equipment.UniqueService.entry(id);
+        tooltip.add(Component.translatable("tooltip.amemaru.unique.serial", mark.getLong("serial")).withStyle(ChatFormatting.LIGHT_PURPLE));
+        if (entry != null && !entry.stamped()) {
+            String name = mark.getString("first");
+            if (jp.amemaru.lostconnection.tower.finale.ZeroShardService.UNIQUE.equals(id)) {
+                name = flicker(name);
+            }
+            tooltip.add(Component.translatable("tooltip.amemaru.unique.first", name, mark.getInt("day")).withStyle(ChatFormatting.GRAY));
+        }
+        for (net.minecraft.nbt.Tag t : mark.getList("history", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            net.minecraft.nbt.CompoundTag move = (net.minecraft.nbt.CompoundTag) t;
+            tooltip.add(Component.translatable("tooltip.amemaru.unique.moved", move.getString("from"), move.getString("to"), move.getInt("day"))
+                    .withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    /** 零の欠片の持ち主の名前：5秒ごとに、一度消えて（0.4秒）、一文字ずつ書きなおされる（0.6秒）。 */
+    private static String flicker(String name) {
+        long t = System.currentTimeMillis() % 5000L;
+        if (t < 400L) {
+            return "";
+        }
+        if (t < 1000L && !name.isEmpty()) {
+            int shown = (int) Math.min(name.length(), Math.max(1L, (t - 400L) * name.length() / 600L));
+            return name.substring(0, shown);
+        }
+        return name;
     }
 
     /** このModの品の説明文で、長すぎる行を折り返す（説明・特殊効果の文が画面の端まで伸びないように）。色と書式は保つ。 */

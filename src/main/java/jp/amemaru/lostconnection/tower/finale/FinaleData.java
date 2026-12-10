@@ -112,6 +112,14 @@ public final class FinaleData extends SavedData {
      * 12月7日（その19の3）：エンディングの段取り（{@link EndingService}。−1 ＝ まだ・0 再起動・1 帰還・2 コネリアの場面・3 場面の終わりを待つ・
      * 4 終わった）と、次へ進む時刻。
      */
+    /**
+     * 12月7日（その19の3の4）：決戦の結び直しの絆（段階2と4）。人ごとの、結び直した相手（ちがう人）と回数。ユニーク「零の欠片」（偉業：
+     * 「結び」の瞬間、一番多くの仲間と結び直しの絆を結んでいた人）に使う。届けられなかったら、次に入ったときに渡す人。
+     */
+    final Map<UUID, Set<UUID>> retiePartners = new LinkedHashMap<>();
+    final Map<UUID, Integer> retieCounts = new HashMap<>();
+    @Nullable
+    UUID zeroPending;
     int endingStep = -1;
     long endingNext;
     /** 今の段取りが始まった時刻（再起動の灯台を、ひとつずつ灯すため）。 */
@@ -370,6 +378,8 @@ public final class FinaleData extends SavedData {
         endingStep = -1;
         endingNext = 0L;
         endingAt = 0L;
+        retiePartners.clear();
+        retieCounts.clear();
         setDirty();
     }
 
@@ -482,6 +492,29 @@ public final class FinaleData extends SavedData {
         data.endingStep = tag.contains("EndingStep") ? tag.getInt("EndingStep") : -1;
         data.endingNext = tag.getLong("EndingNext");
         data.endingAt = tag.getLong("EndingAt");
+        CompoundTag partners = tag.getCompound("RetiePartners");
+        for (String key : partners.getAllKeys()) {
+            try {
+                Set<UUID> set = new LinkedHashSet<>();
+                for (Tag t : partners.getList(key, Tag.TAG_STRING)) {
+                    set.add(UUID.fromString(t.getAsString()));
+                }
+                data.retiePartners.put(UUID.fromString(key), set);
+            } catch (IllegalArgumentException ignored) {
+                // 壊れた記録は飛ばす
+            }
+        }
+        CompoundTag counts = tag.getCompound("RetieCounts");
+        for (String key : counts.getAllKeys()) {
+            try {
+                data.retieCounts.put(UUID.fromString(key), counts.getInt(key));
+            } catch (IllegalArgumentException ignored) {
+                // 壊れた記録は飛ばす
+            }
+        }
+        if (tag.hasUUID("ZeroPending")) {
+            data.zeroPending = tag.getUUID("ZeroPending");
+        }
         return data;
     }
 
@@ -587,6 +620,21 @@ public final class FinaleData extends SavedData {
         tag.putInt("EndingStep", endingStep);
         tag.putLong("EndingNext", endingNext);
         tag.putLong("EndingAt", endingAt);
+        CompoundTag partners = new CompoundTag();
+        retiePartners.forEach((who, set) -> {
+            ListTag list = new ListTag();
+            for (UUID id : set) {
+                list.add(StringTag.valueOf(id.toString()));
+            }
+            partners.put(who.toString(), list);
+        });
+        tag.put("RetiePartners", partners);
+        CompoundTag counts = new CompoundTag();
+        retieCounts.forEach((who, n) -> counts.putInt(who.toString(), n));
+        tag.put("RetieCounts", counts);
+        if (zeroPending != null) {
+            tag.putUUID("ZeroPending", zeroPending);
+        }
         return tag;
     }
 }
