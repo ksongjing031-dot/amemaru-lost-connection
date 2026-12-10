@@ -84,6 +84,17 @@ public final class KeyBindings {
             GLFW.GLFW_KEY_N,
             CATEGORY);
 
+    /**
+     * 声援のエモート（初期値：O。12月7日。その19の3の5：Phase 0-A 23章のユニーク「虹橋の旗」の「エモートで」【補完】）。両手を上げて
+     * 振る。虹橋の旗を着けていると、まわりの味方の足が速くなる。O はバニラでもこのModでも使っていないキー。
+     */
+    public static final KeyMapping EMOTE = new KeyMapping(
+            "key.amemaru.emote",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_O,
+            CATEGORY);
+
     private static final int[] SKILL_DEFAULTS = {
             GLFW.GLFW_KEY_R, GLFW.GLFW_KEY_G, GLFW.GLFW_KEY_V, GLFW.GLFW_KEY_Z, GLFW.GLFW_KEY_X, GLFW.GLFW_KEY_C};
 

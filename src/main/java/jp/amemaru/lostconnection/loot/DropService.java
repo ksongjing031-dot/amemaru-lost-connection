@@ -91,7 +91,8 @@ public final class DropService {
                 continue;
             }
             dropNormal(mob, def, source, level, player, data, meet);
-            dropRare(mob, def, level, player, data, meet);
+            // 12月7日（その19の3の5）：幸運の結び目の「幸運の連鎖」（パーティのレアドロップ +2%）
+            dropRare(mob, def, level, player, data, meet * jp.amemaru.lostconnection.equipment.GearEffects.partyRareLuck(player));
             // 階の中だけのドロップ（1階の光のかけら。11月22日）
             jp.amemaru.lostconnection.tower.TowerService.extraDrops(mob, level, player, data);
             // 12月7日：ガルドの依頼「団員の名前」を受けている人に、1〜5階の結晶騎士団の遺品（その人だけが拾える）

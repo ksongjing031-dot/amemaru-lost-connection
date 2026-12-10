@@ -59,6 +59,15 @@ public final class AccessoryRefine {
     /** 振り直しの費用（今の固定の数と、振り直すほどの上乗せを入れて）。 */
     public static Cost rerollCost(ItemStack stack, AccessoryRules rules, boolean types, int today, double configMultiplier,
                                   int discountPercent) {
+        return rerollCost(stack, rules, types, today, configMultiplier, discountPercent, 0);
+    }
+
+    /**
+     * 振り直しの費用。{@code lockSave}：固定に使う留め糸を、いくつ減らすか（12月7日。その19の3の5：23章のユニーク「真眼の拡大鏡」の
+     * 「真眼」で1。0より少なくはしない）。
+     */
+    public static Cost rerollCost(ItemStack stack, AccessoryRules rules, boolean types, int today, double configMultiplier,
+                                  int discountPercent, int lockSave) {
         AccessoryRules.Refine refine = rules.refine();
         AccessoryRules.OpCost base = types ? refine.rerollTypes() : refine.rerollValues();
         double knots = base.knots() * refine.knotsFactor(AccessoryData.generation(stack));
@@ -66,7 +75,10 @@ public final class AccessoryRefine {
         int locks = Math.min(AccessoryData.lockedCount(stack), refine.maxLocks());
         if (locks > 0) {
             knots *= refine.lockKnots()[locks - 1];
-            items = with(items, new EquipmentDef.Cost(refine.lockItem(), scaleCount(refine.lockCounts()[locks - 1], configMultiplier)));
+            int threads = Math.max(0, scaleCount(refine.lockCounts()[locks - 1], configMultiplier) - Math.max(0, lockSave));
+            if (threads > 0) {
+                items = with(items, new EquipmentDef.Cost(refine.lockItem(), threads));
+            }
         }
         knots *= 1.0 + AccessoryData.costUp(stack, today) / 100.0;
         return new Cost(knots(knots, configMultiplier, discountPercent), items);

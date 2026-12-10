@@ -862,6 +862,11 @@
       "id": "ember_oath_sword",
       "kind": "sword",
       "model": "geckolib"
+    },
+    {
+      "id": "observer_gaze",
+      "kind": "staff",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -2099,6 +2104,12 @@
         "legs": "lightvein_monk_hakama",
         "feet": "lightvein_monk_sandals"
       }
+    },
+    {
+      "series": "first_page",
+      "pieces": {
+        "head": "first_page"
+      }
     }
   ],
   "accessories": [
@@ -2783,6 +2794,27 @@
     {
       "id": "zero_shard",
       "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "unbroken_spool",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "okaeri_bookmark",
+      "slot": "charm",
+      "model": "geckolib",
+      "kind": "home_bookmark"
+    },
+    {
+      "id": "lucky_knot",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "rainbow_banner",
+      "slot": "clasp",
       "model": "geckolib"
     }
   ],
@@ -3623,6 +3655,16 @@
     {
       "id": "festival_lantern",
       "kind": "festival_lantern",
+      "stack": 1
+    },
+    {
+      "id": "pokka_rod",
+      "kind": "pokka_rod",
+      "stack": 1
+    },
+    {
+      "id": "true_eye_loupe",
+      "kind": "unique_tool",
       "stack": 1
     }
   ],

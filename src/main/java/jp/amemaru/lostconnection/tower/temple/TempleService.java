@@ -667,6 +667,15 @@ public final class TempleService {
         if (relic == null || data == null) {
             return;
         }
+        // 12月7日（その19の3の5）：観測所の窓の前の台座（召喚記録の台座）に、観測記録7枚をすべて集めて触れた最初の一人に「観測者のまなざし」
+        // （23章のユニーク。召喚記録を受け取ったあとも、触れられる）
+        if (floor == jp.amemaru.lostconnection.equipment.UniqueGifts.GAZE_FLOOR
+                && jp.amemaru.lostconnection.equipment.UniqueGifts.GAZE_RELIC.equals(relic.id())
+                && jp.amemaru.lostconnection.equipment.UniqueGifts.touchObservatory(player)) {
+            if (data.getStory().has(relic.flag())) {
+                return;
+            }
+        }
         if (data.getStory().has(relic.flag())) {
             player.displayClientMessage(Component.translatable("message.amemaru.relic.already").withStyle(ChatFormatting.GRAY), true);
             return;

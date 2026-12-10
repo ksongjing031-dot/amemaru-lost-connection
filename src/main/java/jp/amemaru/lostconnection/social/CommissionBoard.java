@@ -441,7 +441,8 @@ public final class CommissionBoard {
             }
             AccessoryRefine.Cost cost = c.kind == Commission.Kind.ENHANCE
                     ? AccessoryRefine.enhanceCost(c.item, rules, RefineService.configMultiplier(), discount)
-                    : AccessoryRefine.rerollCost(c.item, rules, c.kind == Commission.Kind.TYPES, today, RefineService.configMultiplier(), discount);
+                    : AccessoryRefine.rerollCost(c.item, rules, c.kind == Commission.Kind.TYPES, today, RefineService.configMultiplier(), discount,
+                    jp.amemaru.lostconnection.equipment.UniqueGifts.lockSave(crafter));
             if (cost == null || !canPay(c, cost)) {
                 finish(server, c, Commission.EndReason.NO_FUNDS);
                 break;
@@ -565,6 +566,8 @@ public final class CommissionBoard {
         if (state.markFeat("first_commission_perfect", new GuildState.Holder(crafter.getUUID(), crafter.getGameProfile().getName(), day))) {
             state.chronicle(day, System.currentTimeMillis(), "chronicle.amemaru.first_commission_perfect",
                     List.of(crafter.getGameProfile().getName(), c.ownerName));
+            // 12月7日（その19の3の5）：23章のユニーク「真眼の拡大鏡」（偉業：他人からの依頼で、完璧なアクセサリーを最初に仕上げた装飾師）
+            jp.amemaru.lostconnection.equipment.UniqueGifts.giveLoupe(crafter);
             AmemaruMod.LOGGER.info("[amemaru][commission] First perfect accessory by commission: {} for {}", c.crafterName, c.ownerName);
         }
     }

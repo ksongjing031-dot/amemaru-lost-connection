@@ -92,6 +92,12 @@ public final class UniqueSkillGameTests {
                 check(helper, UniqueSkills.forItem(def.id()) == null, def.id() + "：残り火の剣に、使う固有スキルもあります");
                 continue;
             }
+            // 12月7日（その19の3の5）：23章のユニーク「観測者の眼差し」の固有スキル「星図」も、使う技ではなく、持ち主が戦っているボスの
+            // 技の前触れを長くする働き（特殊効果 star_chart）
+            if (def.effects().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.STAR_CHART)) {
+                check(helper, UniqueSkills.forItem(def.id()) == null, def.id() + "：星図の杖に、使う固有スキルもあります");
+                continue;
+            }
             weapons++;
             check(helper, UniqueSkills.forItem(def.id()) != null, "ユニークの武器「" + def.id() + "」に固有スキルがありません");
         }

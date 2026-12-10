@@ -144,7 +144,8 @@ public final class EquipmentGameTests {
         // 12月7日：18階の「誓金シリーズ」（32）で687、18階のボスのレア「問いの法衣」で688、18階の祈願の★5「誓痕の拳」で689
         // 12月7日：19階の「光脈シリーズ」（32）で721（19階のボスのレア「四門の印」はアクセサリー）、19階の祈願の★5「八路の大魔導書」で722
         // 12月7日：23章のユニーク「誓いの残り火」（片手剣と盾）で724
-        check(helper, gear.equipment().size() == 724, "装備の定義が724ではありません：" + gear.equipment().size());
+        // 12月7日（その19の3の5）：23章のユニーク「観測者の眼差し」（杖）と「最初の一頁」（頭）で726
+        check(helper, gear.equipment().size() == 726, "装備の定義が726ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
@@ -177,8 +178,10 @@ public final class EquipmentGameTests {
         // 第4章の一覧は16階の組）。18階の祈願の★4、ガチャ限のアクセサリー（誓いの指輪と静けさの香袋）の2で151（18階で作る
         // アクセサリーはない）。19階のボスのレア「四門の印」（お守り）の1で152。19階の祈願の★4、ガチャ限のアクセサリー（結節の指輪と
         // 守り灯のお守り）の2で154。19日目の23章のユニーク「天門の羽根」（留め具。ノアが渡す）の1で155。
-        // 12月7日（その19の3の4）：23章のユニーク「零の欠片「∅」」（お守り。最終決戦の「結び」）の1で156
-        check(helper, AccessoryDefs.all().size() == 156, "アクセサリーの定義が156ではありません：" + AccessoryDefs.all().size());
+        // 12月7日（その19の3の4）：23章のユニーク「零の欠片「∅」」（お守り。最終決戦の「結び」）の1で156。
+        // 12月7日（その19の3の5）：23章のユニーク「断ち切れぬ糸巻き」（腕輪）・「おかえりのしおり」「幸運の結び目」（お守り）・
+        // 「虹橋の旗」（背中の飾り。留め具の枠）の4で160
+        check(helper, AccessoryDefs.all().size() == 160, "アクセサリーの定義が160ではありません：" + AccessoryDefs.all().size());
         for (RegistryObject<Item> item : ModItems.MANIFEST.category(ItemManifest.Category.ACCESSORY)) {
             check(helper, AccessoryDefs.get(item.get()) != null, "アクセサリーの定義がありません：" + item.getId());
         }

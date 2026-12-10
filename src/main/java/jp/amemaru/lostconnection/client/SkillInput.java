@@ -218,7 +218,10 @@ public final class SkillInput {
         }
         jp.amemaru.lostconnection.network.s2c.SyncUniqueSkillsS2C.Entry entry = ClientUniqueSkills.forStack(player.getMainHandItem());
         if (entry == null) {
-            fail(minecraft, Component.translatable("message.amemaru.unique.no_weapon"));
+            // 12月7日（その19の3の5）：手に固有スキルの武器がなければ、着けているアクセサリーの働き（おかえりのしおりの「帰る場所」）を
+            // サーバーに頼む（働きのあるものを着けていなければ、サーバーが「固有スキルの武器を持っていない」と返す）
+            ModNetwork.sendToServer(new jp.amemaru.lostconnection.network.c2s.AccessoryActionC2S(
+                    jp.amemaru.lostconnection.network.c2s.AccessoryActionC2S.Action.ACTIVE, 0, false));
             return;
         }
         SyncDefinitionsS2C.SkillInfo skill = entry.skill();

@@ -19,7 +19,9 @@ import java.util.function.Supplier;
  */
 public record AccessoryActionC2S(Action action, int slot, boolean value) {
     public enum Action {
-        OPEN, SET_VISIBLE
+        // 12月7日（その19の3の5）：ACTIVE＝着けているアクセサリーの働き（固有スキルのキーで、手に固有スキルの武器がないとき。
+        // 23章のユニーク「おかえりのしおり」の帰る場所）
+        OPEN, SET_VISIBLE, ACTIVE
     }
 
     public void encode(FriendlyByteBuf buf) {
@@ -57,6 +59,7 @@ public record AccessoryActionC2S(Action action, int slot, boolean value) {
                     AccessoryService.setVisible(player, AccessorySlot.byIndex(slot), value);
                 }
             }
+            case ACTIVE -> jp.amemaru.lostconnection.equipment.UniqueGifts.useWorn(player);
         }
     }
 }

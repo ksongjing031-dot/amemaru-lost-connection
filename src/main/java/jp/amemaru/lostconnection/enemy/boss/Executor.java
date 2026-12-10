@@ -93,6 +93,11 @@ public class Executor extends AmemaruBoss {
     private int allSeverTicks;
     private int nextAllSever;
     private final Set<String> bonds = new LinkedHashSet<>();
+    /**
+     * 12月7日（その19の3の5）：この戦いで結び直した数（人ごと。断ち切りの結び直しと、ロスト状態の結び直し。ふたりで結び直せば、ふたりとも
+     * 1つ）。初撃破のとき、いちばん多い人に23章のユニーク「断ち切れぬ糸巻き」。
+     */
+    private final java.util.Map<UUID, Integer> reties = new java.util.HashMap<>();
     private int bondsNeeded;
     private int breaks;
     private int namelessCount;
@@ -375,6 +380,10 @@ public class Executor extends AmemaruBoss {
         clearState(level);
         line("boss.amemaru.executor.line.defeat");
         ACTIVE.remove(this);
+        // 12月7日（その19の3の5）：初撃破のレイドで、結び直しをいちばん多くした人に「断ち切れぬ糸巻き」（23章のユニーク）
+        if (first) {
+            giveSpool(winners);
+        }
         // 断ち切られたまま終わらないように（戦いの断ち切りは、みなほどける）
         for (ServerPlayer p : winners) {
             if (CutService.isCut(p)) {
@@ -606,11 +615,64 @@ public class Executor extends AmemaruBoss {
 
     /** 結び直した（CutService から）：全断絶の間の、戦っている人どうしなら、新しい2人組の絆。 */
     private static void onRetiedAny(ServerPlayer a, @Nullable ServerPlayer b, CutService.Cut cut) {
+        noteRetie(a);
+        if (b != null) {
+            noteRetie(b);
+        }
         for (Executor executor : List.copyOf(ACTIVE)) {
             if (executor.isAlive() && !executor.isRemoved() && executor.level() instanceof ServerLevel level) {
                 executor.onRetied(level, a, b);
             }
         }
+    }
+
+    /**
+     * 12月7日（その19の3の5）：結び直した（断ち切りの結び直しは {@link #onRetiedAny}、ロスト状態の結び直しは
+     * {@code combat.LostService}）。その人が戦っている執行者の、結び直しの数に足す。
+     */
+    public static void noteRetie(ServerPlayer player) {
+        for (Executor executor : List.copyOf(ACTIVE)) {
+            if (executor.isAlive() && !executor.isRemoved() && executor.level() instanceof ServerLevel level
+                    && executor.targets(level).contains(player)) {
+                executor.reties.merge(player.getUUID(), 1, Integer::sum);
+            }
+        }
+    }
+
+    /** この戦いで、その人が結び直した数（自動テスト・確かめるとき）。 */
+    public int retieCount(UUID who) {
+        return reties.getOrDefault(who, 0);
+    }
+
+    /** 自動テスト：結び直しの数を足す。 */
+    public void testRetie(UUID who, int count) {
+        reties.merge(who, count, Integer::sum);
+    }
+
+    /**
+     * 初撃破のとき：結び直しをいちばん多くした人（同じ数なら、戦いへの貢献の多い人【補完】）に「断ち切れぬ糸巻き」。渡した人（いなければ
+     * null）。
+     */
+    @Nullable
+    public ServerPlayer giveSpool(List<ServerPlayer> winners) {
+        ServerPlayer top = null;
+        int most = -1;
+        double share = -1.0;
+        for (ServerPlayer p : winners) {
+            int n = reties.getOrDefault(p.getUUID(), 0);
+            double c = contributions().getOrDefault(p.getUUID(), 0.0);
+            if (n > most || n == most && c > share) {
+                top = p;
+                most = n;
+                share = c;
+            }
+        }
+        if (top != null && jp.amemaru.lostconnection.equipment.UniqueGifts.giveSpool(top, Math.max(0, most))) {
+            jp.amemaru.lostconnection.AmemaruMod.LOGGER.info("[amemaru] Unbroken spool -> {} ({} reties in the first kill)",
+                    top.getGameProfile().getName(), most);
+            return top;
+        }
+        return null;
     }
 
     /** 絆が続く tick（12月1日：15階のレアのお守り「白鋏の糸留め」〈bond_keep〉を付けた人は長い）。 */

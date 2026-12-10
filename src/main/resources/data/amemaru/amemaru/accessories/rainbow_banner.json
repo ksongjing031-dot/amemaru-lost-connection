@@ -1,0 +1,13 @@
+{
+  "_comment": "虹橋の旗（Phase 0-A 23章のユニーク。背中の飾り。留め具の枠に着けると、背中に七色の旗が立つ【補完】。声援：エモートで、まわりの味方の移動の速さが10秒間+5%。運営からの授与（/amemaru admin unique give rainbow_banner <人>）。譲渡のみ可。世代は、授与されたときの章のもの【補完】。social/EmoteService）",
+  "slot": "clasp",
+  "generation": 1,
+  "rarity": "unique",
+  "effects": [
+    {
+      "type": "cheer",
+      "threshold": 10,
+      "percent": 5
+    }
+  ]
+}

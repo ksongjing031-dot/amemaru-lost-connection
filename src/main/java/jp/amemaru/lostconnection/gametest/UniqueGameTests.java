@@ -173,7 +173,8 @@ public final class UniqueGameTests {
             check(helper, UniqueService.restore(a, lantern.id()) == 1 && ledger.record(lantern.id()).getLong("serial") != first,
                     "台帳から作り直すと、新しい番号になりません");
             check(helper, UniqueService.check(a, old, lantern) == UniqueService.Result.REMOVED && old.isEmpty(), "作り直す前の品が、消えません");
-            check(helper, UniqueService.restore(a, "okaeri_bookmark") == 0, "品のないユニークが、作り直せます");
+            // 12月7日（その19の3の5）：23章のユニークが、すべて品になった（おかえりのしおりも）。台帳にない名前で確かめる
+            check(helper, UniqueService.restore(a, "no_such_unique") == 0, "台帳にないユニークが、作り直せます");
             boolean unknown = false;
             boolean known = false;
             for (Tag t : UniqueService.codex(server)) {

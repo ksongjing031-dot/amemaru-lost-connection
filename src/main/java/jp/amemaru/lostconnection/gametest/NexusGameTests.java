@@ -396,7 +396,8 @@ public final class NexusGameTests {
             }
         }
         // 15階の祈願の★4（結び手の指輪・ひとつ星のお守り）の2で10
-        check(helper, floor15 == 10, "15階のアクセサリーが10（作る6つ・レアのお守り2つ・祈願の★4の2つ）ではありません：" + floor15);
+        // 12月7日（その19の3の5）：23章のユニーク「断ち切れぬ糸巻き」（執行者の初撃破レイドの偉業。15階）で11
+        check(helper, floor15 == 11, "15階のアクセサリーが11（作る6つ・レアのお守り2つ・祈願の★4の2つ・ユニークの糸巻き）ではありません：" + floor15);
         jp.amemaru.lostconnection.accessory.AccessoryDef knot = accessory("shear_knot_charm");
         check(helper, knot != null && knot.rarity() == jp.amemaru.lostconnection.equipment.Rarity.RARE && knot.effects().stream()
                         .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.BOND_KEEP
