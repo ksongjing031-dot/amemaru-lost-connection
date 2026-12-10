@@ -30,17 +30,24 @@ import java.util.Map;
  *   <li>{@code home}：立つ所。{@code place} が {@code conelia} なら、中央広場の真ん中（大結晶の場所。道の高さ）からの位置。
  *       街を建てたときに、ここに置く</li>
  *   <li>{@code roles}：役割（{@code job_registration}＝職業の登録の窓口、{@code tower_gate}＝塔の門番 など）</li>
+ *   <li>{@code battle_post}（12月8日。20日目の街）：最終決戦の間の持ち場（{@code home} と同じく、中央広場の真ん中からの位置と向き）。
+ *       決戦の間（四つの環から結びまで）はここに立ち、終わるともとの所へ戻る（{@code town.BattleDayService}）</li>
  * </ul>
  */
 public record NpcDef(ResourceLocation id, String name, String title, ResourceLocation skin, boolean slim, List<String> expressions,
                      @Nullable Home home, List<String> roles, double talkRange, @Nullable ResourceLocation model, float modelScale,
-                     float portraitY, @Nullable jp.amemaru.lostconnection.story.Conditions appears, @Nullable Bond bond) {
+                     float portraitY, @Nullable jp.amemaru.lostconnection.story.Conditions appears, @Nullable Bond bond,
+                     @Nullable BattlePost battlePost) {
     /** 立つ所。 */
     /**
      * 立つ所。{@code version}：立つ所を変えたときに1つ上げる（12月6日【補完】）。前から遊んでいるワールドで、前の所に立っている
      * NPC（覚えている版が小さい）を、新しい所へ置き直す（{@code GuildEvents.updateHomes}）。
      */
     public record Home(String place, Vec3 pos, float yaw, int version) {
+    }
+
+    /** 12月8日：最終決戦の間の持ち場（中央広場の真ん中からの位置と向き。{@code town.BattleDayService}）。 */
+    public record BattlePost(Vec3 pos, float yaw) {
     }
 
     /**
@@ -119,12 +126,22 @@ public record NpcDef(ResourceLocation id, String name, String title, ResourceLoc
         ResourceLocation model = modelText.isEmpty() ? null : Json.parseId(modelText, "model");
         JsonObject appearsJson = Json.optionalObject(json, "appears");
         JsonObject bondJson = Json.optionalObject(json, "bond");
+        BattlePost post = null;
+        JsonObject postJson = Json.optionalObject(json, "battle_post");
+        if (postJson != null) {
+            JsonArray pos = Json.array(postJson, "pos");
+            if (pos.size() != 3) {
+                throw new DefinitionException("「battle_post.pos」は [x, y, z] の3つの数にしてください");
+            }
+            post = new BattlePost(new Vec3(Json.asNumber(pos.get(0), "battle_post.pos"), Json.asNumber(pos.get(1), "battle_post.pos"),
+                    Json.asNumber(pos.get(2), "battle_post.pos")), (float) Json.optionalDouble(postJson, "yaw", 0.0, -360.0, 360.0));
+        }
         return new NpcDef(id, name, title, skin, slim, List.copyOf(expressions), home, List.copyOf(roles),
                 Json.optionalDouble(json, "talk_range", 5.0, 1.0, 32.0), model,
                 (float) Json.optionalDouble(json, "model_scale", 0.9375, 0.25, 4.0),
                 (float) Json.optionalDouble(json, "portrait_y", 1.35, 0.0, 4.0),
                 appearsJson == null ? null : jp.amemaru.lostconnection.story.Conditions.parse(appearsJson),
-                bondJson == null ? null : Bond.parse(bondJson));
+                bondJson == null ? null : Bond.parse(bondJson), post);
     }
 
     // ---------------------------------------------------------------- クライアントへ（見た目に要る分だけ）
@@ -162,6 +179,6 @@ public record NpcDef(ResourceLocation id, String name, String title, ResourceLoc
         float modelScale = buf.readFloat();
         float portraitY = buf.readFloat();
         return new NpcDef(id, name, title, skin, slim, List.copyOf(expressions), null, List.of(), 5.0, model, modelScale, portraitY, null,
-                null);
+                null, null);
     }
 }

@@ -6848,5 +6848,11 @@
   "effect.amemaru.reach_ward": "ロスト状態「届かぬ手」の時間 −%s%%",
   "screen.amemaru.gacha.how_ending": "祈願札：エピローグで%1$s枚・%2$s〜%3$s階ボスの2回目から%4$s枚",
   "screen.amemaru.gacha.locked_ending": "%s階の戦いが終わり、エピローグを迎えると、この祈願が開きます。祈願札は、そのときに届きます。",
-  "gacha.amemaru.ending_gift": "%sが%s枚届いた。塔の入口の祈願所で、「%s」を引ける"
+  "gacha.amemaru.ending_gift": "%sが%s枚届いた。塔の入口の祈願所で、「%s」を引ける",
+  "message.amemaru.battle_repair.closed": "決戦が始まったら、ただで直してやる。……今は、いつもの修理だ",
+  "message.amemaru.battle_repair.wait": "さっき直したばかりだろうが。あと%s分、もたせろ",
+  "message.amemaru.battle_repair.none": "……どこも傷んじゃいねぇよ。行ってこい",
+  "message.amemaru.battle_repair.done": "……よし。こいつで、もうひと暴れできる",
+  "message.amemaru.battle_repair.count": "ドランが、身につけている装備を%s点直した（決戦の間は、ただ。次は%s分後から）",
+  "message.amemaru.battle_day.respawn": "役割は、途中で変えられる：支援隊なら補給結晶のそばのリリアに、防衛隊なら大結晶の西のガルドに話す"
 }

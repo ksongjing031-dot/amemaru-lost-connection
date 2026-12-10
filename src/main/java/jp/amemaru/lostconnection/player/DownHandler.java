@@ -354,6 +354,8 @@ public final class DownHandler {
                 spot.source(), lost);
         sendState(player, data);
         PartyService.markChanged(player);
+        // 12月8日（その19の6）：決戦の間なら、役割を変えられる所を知らせる
+        jp.amemaru.lostconnection.town.BattleDayService.onChurchReturn(player);
     }
 
     private static String formatPercent(double value) {

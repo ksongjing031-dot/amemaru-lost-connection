@@ -235,6 +235,13 @@ public final class Floor3RouteGameTests {
         // 巣への道を作れなかった。巣のブロックがふさがっていると、道の行き先が建物の上になる）。4ブロック先：テストの置き場所は、
         // まわり（東は3ブロック）だけ平らにならされる。6ブロック先は、その外の自然の地形（丘の中）になることがあった
         BlockPos den = BlockPos.containing(at.add(4.0, 0.0, 0.0));
+        // 12月8日：巣までの床を敷く。テストの置き場所のまわりは、下3ブロックまで空気にされる。クライアントでの自動テスト（ふつうの
+        // 地形の世界）では、そこが穴になり、ネズミは穴の底（巣の真下、4.5ブロック下）へ降りて、巣との距離がかえって開いていた
+        for (int x = 0; x <= 5; x++) {
+            for (int z = 0; z <= 2; z++) {
+                helper.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
+            }
+        }
         // 11月30日：逃げる道の区画を読みこんだままにする（隣の区画へ入ると動かなくなり、テストの置き場所しだいで落ちていた）
         java.util.List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(level, at, Vec3.atCenterOf(den));
         rat.setDen(den, chase.notice());

@@ -1,0 +1,57 @@
+{
+  "_comment": "20日目の朝の祈願所の巫女ユノ（【補完】の人）。一人一度。祈願所も、今日は祈りの場。祈願も開ける",
+  "npc": "amemaru:yuno",
+  "priority": 51,
+  "conditions": {
+    "opening": 2,
+    "day_min": 20,
+    "flags_none": [
+      "amemaru:ch4/finale_started",
+      "amemaru:ch4/ending_done",
+      "amemaru:ch4/epilogue",
+      "amemaru:story/yuno_day20_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "おはようございます。今日は、祈願所も祈りの場です",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "教会では、セレナさまが祈りをまとめるそうです。わたしも、ここで祈ります",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "smile",
+      "text": "塔の主たちの記憶も、きっと、あなたたちの背中を押してくれます",
+      "choices": [
+        {
+          "text": "祈願する",
+          "next": "end",
+          "actions": [
+            {
+              "type": "amemaru:open_gacha"
+            }
+          ]
+        },
+        {
+          "text": "いってきます",
+          "next": "a1"
+        }
+      ]
+    },
+    "a1": {
+      "expression": "smile",
+      "text": "……どうか、ご無事で"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/yuno_day20_seen"
+      ]
+    }
+  ]
+}

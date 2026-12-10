@@ -1,0 +1,61 @@
+{
+  "_comment": "20日目の朝のペトラ（料理人。ポッカ爺から魚を仕入れる。「〜ですね」）。一人一度。前夜祭の決戦の料理（食べたときから45分）と、決戦の間は補給結晶から前線へ送ること【補完】。店も開ける",
+  "npc": "amemaru:petra",
+  "priority": 51,
+  "conditions": {
+    "opening": 2,
+    "day_min": 20,
+    "flags_none": [
+      "amemaru:ch4/finale_started",
+      "amemaru:ch4/ending_done",
+      "amemaru:ch4/epilogue",
+      "amemaru:story/petra_day20_seen"
+    ],
+    "flags_all": [
+      "amemaru:project/restaurant"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "laugh",
+      "text": "{player}さん、おはようございます。今朝は早くから、厨房に火を入れてますね",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "昨夜の決戦の料理、ちゃんと持ってますか？ 食べたときから45分ですよ",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "戦いの間は、ここで作った料理を、リリアさんの補給結晶から前線へ送ります",
+      "next": "s4"
+    },
+    "s4": {
+      "expression": "laugh",
+      "text": "ポッカ爺さんの魚、いちばんいいのを残してあります。……帰ってきたら、食べてくださいね",
+      "choices": [
+        {
+          "text": "店を見る",
+          "next": "end",
+          "actions": [
+            {
+              "type": "amemaru:open_restaurant"
+            }
+          ]
+        },
+        {
+          "text": "またあとで",
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/petra_day20_seen"
+      ]
+    }
+  ]
+}

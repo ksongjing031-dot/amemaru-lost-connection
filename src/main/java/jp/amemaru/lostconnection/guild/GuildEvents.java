@@ -186,6 +186,8 @@ public final class GuildEvents {
             updateAppearances(server);
             updateHomes(server);
             PartyBoard.prune(server);
+            // 12月8日（20日目の街）：最終決戦の間は、ガルドとリリアが持ち場へ（終わると、もとの所へ）
+            jp.amemaru.lostconnection.town.BattleDayService.updatePosts(server);
         }
     }
 
