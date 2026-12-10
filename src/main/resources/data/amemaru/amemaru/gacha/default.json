@@ -1771,6 +1771,122 @@
           }
         ]
       }
+    },
+    {
+      "id": "garden",
+      "floor": 17,
+      "name": "庭園の祈願",
+      "text": "庭守りの人形ハナモリの記憶を引く。★5は「返り花の双刃」（ローグ）。",
+      "token": "amemaru:wish_tag_garden",
+      "color": "#F2A7C8",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:rebloom_daggers"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:pressed_flower_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:forget_me_not_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_crimson",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_violet",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:shear_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:moth_scale",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:echo_thorn",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:white_petal",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:memory_dew",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
     }
   ]
 }

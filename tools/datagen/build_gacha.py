@@ -69,6 +69,11 @@ BANNERS = [
     # 天門のアーチの紋（make_gacha_art.py）
     (16, "sky", "天空の祈願", "#F5E3A3", "wish_tag_sky", "天空の祈願札", "天門の双翼の記憶が、白と灰の羽のふちの札になったもの",
      "天門の双翼アルエとルエ"),
+    # 12月7日：17階（階 → 装備のあとで足す祈願。第4章のアクセサリーは16階の組）。色は記憶の花の桃色（ボスの体力の帯の桃色に近い。
+    # 10階の玉座の淡い藤色〈#E2B8F2〉より赤い）。祈願札は、押し花のふち（緑の葉と桃色・クリーム色・藤色の小さな花）と、
+    # 金の芯の五弁の花の紋（make_gacha_art.py）
+    (17, "garden", "庭園の祈願", "#F2A7C8", "wish_tag_garden", "庭園の祈願札", "庭守りの人形の記憶が、押し花のふちの札になったもの",
+     "庭守りの人形ハナモリ"),
 ]
 
 # ★5：ガチャ限のユニーク武器
@@ -178,11 +183,24 @@ UNIQUES = [
      "風見の島の白い柱の上で、千年、風の向きを指してきた金の風見を、鈴杖の頭に移したもの。白い旗の尾が風をとらえ、矢じりの先で"
      "鈴が鳴る。鈴の音は、倒れた仲間を呼び戻す風になり、癒した仲間の背を押す追い風になる。……風見は、だれかを先へ送るために、"
      "ここに残る。"),
+    # 12月7日【補完】：17階はローグ（3巡目は、いちばん長く出ていない職業から。13階のウィザード・14階のナイト・15階のアーチャー・
+    # 16階のヒーラーのあとは、11階から出ていないローグ〈モンクは12階〉。17階のボスのレアは、庭守りの剪定鋏〈モンク〉）。
+    # ハナモリに刈られた守りの花の茎を、二振りの刃に打ち直したもの。0-A 17階の「助け合いで咲く記憶の花」と、刈られた花が
+    # 助け合いでまた咲く円庭の決まりにちなんで、仲間と助け合うと刃が冴え（help_bloom。新しい特殊効果「返り花」）、枯れかけた
+    # 枝を落とす剪定のように、弱った敵をよく斬る（execute）。7階の鏡月の双刃（写しの刃と薄れ）・11階の炉心の双刃（追加の火と熱）
+    # とは別の働きに。形は、露花の棘刃（反った黒緑の棘）・庭守りの剪定鋏（二枚の鋼の刃）と重ならないよう、若葉の色の鋼の茎の刃と、
+    # 刃の先で眠る紅いつぼみ・鍔の萼と葉にした（tools/artgen/make_gacha_rebloom.py）。数は、ほかの階と同じく「その階の工房の品
+    # （露花の棘刃・攻撃60・会心9）の約1.06倍」
+    (17, "rebloom_daggers", "返り花の双刃", "daggers", "rogue", 74, {"attack": 64, "crit": 9}, 1120,
+     [{"type": "help_bloom", "threshold": 8, "percent": 15}, {"type": "execute", "threshold": 30, "percent": 15}],
+     "刈られた守りの花の茎を、二振りの刃に打ち直した双刃。若葉の色の鋼に金の葉脈が走り、刃の先で、紅いつぼみが眠っている。"
+     "仲間と手を貸し合うたびに、つぼみがひらいて、刃が冴える。枯れかけた枝は、ひと振りで落とす。……刈られた花は、"
+     "助け合いで、また咲く。"),
 ]
 KIND_TO_ITEM = {"gauntlets": "fist"}   # item_types.json の kind（籠手は fist）
 # GeckoLib で描くユニーク武器（12月1日：11階から。item_types.json に "model": "geckolib" を書く）
 GEO_UNIQUES = {"core_fire_daggers", "twin_forge_fists", "index_ring_tome", "concentric_greatsword", "star_tie_bow",
-               "weathervane_bell"}
+               "weathervane_bell", "rebloom_daggers"}
 
 # ★4：ガチャ限のアクセサリー（指輪とお守り。体には出さない）
 # (階, ID, 名前, 枠, 特殊効果, 説明)
@@ -267,6 +285,13 @@ ACCESSORIES = [
      "ときほど、強く守る。"),
     (16, "cotton_cloud_charm", "綿雲のお守り", "charm", {"type": "fall_guard", "percent": 50},
      "雲海の上の、ひとつまみの綿雲を、白金の細い輪に閉じこめたお守り。落ちる人の下に、ふわりと集まってくる。"),
+    # 12月7日【補完】：17階。助け合いで咲く記憶の花（★5「返り花の双刃」の返り花を、指輪の小ささで。8秒 +6%）と、白い花の忘却
+    # （ロスト状態「忘却」に抗う。忘れな草。花言葉は「わたしを忘れないで」）
+    (17, "pressed_flower_ring", "押し花の指輪", "ring", {"type": "help_bloom", "threshold": 8, "percent": 6},
+     "記憶の庭園で、だれかと手を貸し合ったときに咲いた小さな花を、押し花にして、透かしの金の輪にはめた指輪。仲間と助け合うたびに、"
+     "花びらがかすかに色づく。"),
+    (17, "forget_me_not_charm", "忘れな草のお守り", "charm", {"type": "lost_resist", "percent": 25},
+     "空色の小さな忘れな草を、ひと房、結んだお守り。白い花の野の風にも、色が抜けない。花言葉は「わたしを忘れないで」。"),
 ]
 
 # ★4の結晶果（階ごとに2つ）と、★3（その階の素材・結晶の欠片・薬）
@@ -274,7 +299,9 @@ FRUITS = {1: ("crimson", "jade"), 2: ("azure", "jade"), 3: ("amber", "azure"), 4
           6: ("crimson", "white"), 7: ("violet", "gold"), 8: ("azure", "amber"), 9: ("gold", "white"), 10: ("violet", "jade"),
           11: ("crimson", "amber"), 12: ("gold", "azure"), 13: ("azure", "violet"), 14: ("azure", "white"), 15: ("white", "gold"),
           # 12月6日：白は雲海の白、琥珀は光の橋の淡い金（まだ使っていない組）
-          16: ("white", "amber")}
+          16: ("white", "amber"),
+          # 12月7日：紅は記憶の薔薇、菫は藤（まだ使っていない組）
+          17: ("crimson", "violet")}
 MATERIALS = {
     1: ["ancient_stone", "moss_iron", "tsunomofu_fluff", "bee_stinger", "chipped_fang"],
     2: ["old_bark", "glowcap", "wisp_wick", "shade_tail", "moss_iron"],
@@ -292,6 +319,7 @@ MATERIALS = {
     14: ["subject_tag", "bulkhead_plate", "sync_thread", "alarm_lens"],
     15: ["severed_thread", "sentry_prism", "observer_lens", "circuit_stone"],
     16: ["silver_feather", "cloud_pearl", "gale_core", "light_thread", "skyglow_stone"],
+    17: ["shear_shard", "moth_scale", "echo_thorn", "white_petal", "memory_dew"],
 }
 
 
@@ -348,6 +376,9 @@ def effect_text(effect):
             fmt(effect["threshold"]), p)
     if kind == "fall_guard":
         return "落ちたときのダメージ −%s%%" % p
+    if kind == "help_bloom":
+        return "ほかのプレイヤーと助け合う（回復・蘇生・支え・連携技・結び直し）と、%s秒のあいだ、与えるダメージ +%s%%" % (
+            fmt(effect["threshold"]), p)
     raise ValueError(kind)
 
 
@@ -487,6 +518,8 @@ def main():
     lang["effect.amemaru.heal_haste"] = "スキルで味方を回復すると、その味方の移動の速さ +%s%%（4秒）"
     lang["effect.amemaru.pair_guard"] = "まわり%sブロックに味方がいるとき、受けるダメージ −%s%%"
     lang["effect.amemaru.fall_guard"] = "落ちたときのダメージ −%s%%"
+    # 12月7日：17階の祈願で足した特殊効果「返り花」
+    lang["effect.amemaru.help_bloom"] = "ほかのプレイヤーと助け合う（回復・蘇生・支え・連携技・結び直し）と、%s秒のあいだ、与えるダメージ +%s%%"
 
     write_json(manifest_path, manifest)
     write_json(os.path.join(DATA, "amemaru", "gacha", "default.json"), banner_json())

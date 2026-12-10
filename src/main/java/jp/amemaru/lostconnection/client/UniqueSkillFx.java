@@ -24,7 +24,8 @@ import javax.annotation.Nullable;
  * <ul>
  *   <li>固有スキル：使った瞬間、武器が目を覚ます合図（足もとに武器の色の星の陣・手もとの光・星の輪）のあと、武器ごとの演出
  *       （大地の角・千年樹の根と花・水門の水柱・聖歌の波・翠の誓環・雪灯の拳・鏡の写し身・湖の波紋・近衛の氷槍（11月29日）・
- *       記憶の灯（11月30日）・炉心の火走り・結びの双打・全頁照合・同心の環・七星結び（12月1日）・見送りの風（12月6日））。</li>
+ *       記憶の灯（11月30日）・炉心の火走り・結びの双打・全頁照合・同心の環・七星結び（12月1日）・見送りの風（12月6日）・
+ *       花吹雪（12月7日））。</li>
  *   <li>特殊効果（{@link GearFxS2C}）：追加ダメージの衝撃の輪・二重の当たりの写しの刃・吸収の光の流れ・処刑の環・
  *       認証の盾と足もとの環。</li>
  * </ul>
@@ -69,6 +70,12 @@ public final class UniqueSkillFx {
     private static final int WIND_TEAL = 0xA2E0EA;
     /** 見送りの風の、風の筋がらせんにのぼる間（tick）。 */
     private static final int WEATHERVANE_SWIRL = 18;
+    /** 花びらのクリーム色（12月7日：返り花の双刃。花びらの色は武器の色の桃色と、この色と、薔薇の紅）。 */
+    private static final int PETAL_CREAM = 0xFBF4E2;
+    /** 薔薇の紅（花吹雪の花びら）。 */
+    private static final int ROSE_RED = 0xD45A8C;
+    /** 花吹雪の、斬る四度の間（tick。固有スキルの当たりの間と同じ）。 */
+    private static final int REBLOOM_STEP = 3;
 
     private UniqueSkillFx() {
     }
@@ -478,6 +485,53 @@ public final class UniqueSkillFx {
                         Fx.scatter(level, ModParticles.GLOW.get(), back, 0.35, 10, WIND_TEAL, 0.14F, 12, 0.6, look.scale(0.3));
                     }
                 }
+            }
+            case "unique_rebloom" -> {
+                // 返り花の双刃（12月7日）：双刃を交差させて身をひるがえすと、まわりを花びらの刃が四度めぐり（武器の色の桃色と
+                // クリーム色の円い斬撃）、足もとから花びらの輪が広がる。刃の先のつぼみがひらくように、頭の上で桃色の光が咲く。
+                // そのあと、花吹雪（陣の間）が持ち主について舞い、紅・桃色・クリーム色の花びらが、らせんに渦を巻く
+                FxWorld.add(new FxWorld.Flare(Anchor.center(id, new Vec3(0.0, 1.2, 0.0)), 2.4F, color, 12, FxTextures.STAR, 0.5F, 2));
+                for (int k = 0; k < 4; k++) {
+                    int cut = k;
+                    FxWorld.later(1 + k * REBLOOM_STEP, () -> {
+                        float yaw = cut * 90.0F + level.random.nextFloat() * 30.0F;
+                        float tilt = (cut % 2 == 0 ? 1 : -1) * (12.0F + cut * 6.0F);
+                        FxWorld.add(new FxWorld.Slash(Anchor.entity(id, new Vec3(0.0, 1.0, 0.0)), yaw, tilt, Math.max(2.0F, radius * 0.6F),
+                                0.45F, -170.0F, 170.0F, 8, 3, cut % 2 == 0 ? color : PETAL_CREAM));
+                        Entity self = level.getEntity(id);
+                        if (self != null) {
+                            Fx.ring(level, ModParticles.PETAL.get(), self.position().add(0.0, 0.9 + cut * 0.15, 0.0), 1.6 + cut * 0.4, 10,
+                                    cut % 2 == 0 ? ROSE_RED : color, 0.18F, 22, 0.12, 0.02);
+                        }
+                    });
+                }
+                FxWorld.add(new FxWorld.Shockwave(from, 0.5F, Math.max(2.5F, radius), 16, color, 1.2F, 0.8F));
+                SkillFx.hitSparks(level, targets, color, 10);
+                for (int target : targets) {
+                    Entity enemy = level.getEntity(target);
+                    if (enemy != null) {
+                        Fx.burst(level, ModParticles.PETAL.get(), enemy.position().add(0.0, enemy.getBbHeight() * 0.6, 0.0), 8, ROSE_RED,
+                                0.16F, 20, 0.25);
+                    }
+                }
+                // 花吹雪：陣の間（ticks）、持ち主のまわりを花びらが渦を巻いて舞う
+                int life = Math.max(20, ticks);
+                float storm = Math.max(2.5F, radius);
+                int[] swirl = {0};
+                FxWorld.add(new FxWorld.Emitter(Anchor.entity(id, Vec3.ZERO), life, p -> {
+                    int t = swirl[0]++;
+                    if (t % 2 != 0) {
+                        return;
+                    }
+                    for (int arm = 0; arm < 3; arm++) {
+                        double a = t * 0.18 + arm * (Math.PI * 2.0 / 3.0);
+                        double r = storm * (0.55 + 0.35 * Math.sin(t * 0.07 + arm));
+                        Vec3 at = p.add(Math.cos(a) * r, 0.3 + ((t * 0.05 + arm * 0.6) % 2.2), Math.sin(a) * r);
+                        int tint = arm == 0 ? ROSE_RED : (arm == 1 ? color : PETAL_CREAM);
+                        Fx.add(level, jp.amemaru.lostconnection.particle.FxParticleOptions.of(ModParticles.PETAL.get(), tint, 0.2F, 26), at,
+                                new Vec3(-Math.sin(a) * 0.09, -0.01, Math.cos(a) * 0.09));
+                    }
+                }));
             }
             default -> {
                 Fx.burst(level, ModParticles.STAR.get(), to, 16, color, 0.25F, 14, 0.25);
