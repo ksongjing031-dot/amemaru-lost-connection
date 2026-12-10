@@ -217,6 +217,11 @@ public final class WorkshopService {
             fail(player, "message.amemaru.workshop.wrong_item");
             return false;
         }
+        // 12月7日：見た目の装備（20階の記念品「零の残光」）は、強化できない（ステータスがない）
+        if (def.cosmetic()) {
+            fail(player, "message.amemaru.workshop.cosmetic");
+            return false;
+        }
         JobDef job = jobFor(type);
         if (job == null || !job.id().equals(data.getAdventure().productionJob())) {
             fail(player, "message.amemaru.workshop.need_job_enhance", job == null ? "" : job.name());

@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 4,
+  "series": "暁光シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 11,
+    "mp": 78,
+    "heal_power": 1
+  },
+  "durability": 640,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:unravelled_thread",
+      "count": 1
+    }
+  ],
+  "description": "白糸を織った白い被り。額に、暁の金の小さな日輪。"
+}

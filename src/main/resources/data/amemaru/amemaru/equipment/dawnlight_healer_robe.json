@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "暁光シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 16,
+    "mp": 118,
+    "hp": 59,
+    "heal_power": 3
+  },
+  "durability": 720,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:unravelled_thread",
+      "count": 2
+    }
+  ],
+  "description": "白糸を織った白い衣。肩から、暁のばら色の帯を垂らす。"
+}

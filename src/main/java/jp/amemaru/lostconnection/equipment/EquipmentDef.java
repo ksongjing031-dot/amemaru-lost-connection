@@ -37,6 +37,7 @@ import java.util.Map;
  *       【補完】）。4つの部位に同じものを書き、効くのは胴の分の1回だけ</li>
  *   <li>{@code repair}：耐久が0から最大まで戻すときの素材（減った分の割合で少なくなる）</li>
  *   <li>{@code description}：説明文の最後に出す、ひとこと</li>
+ *   <li>{@code cosmetic}：12月7日。見た目の装備（ステータスを書かなくてよい。強化できない。20階の記念品「零の残光」）</li>
  * </ul>
  */
 public record EquipmentDef(ResourceLocation id, GearSlot slot, int generation, String series, Rarity rarity,
@@ -118,8 +119,13 @@ public record EquipmentDef(ResourceLocation id, GearSlot slot, int generation, S
             }
             stats.put(type, value);
         }
-        if (stats.isEmpty()) {
-            throw new DefinitionException("「stats」に1つ以上のステータスを書いてください");
+        // 12月7日：見た目の装備（cosmetic）だけは、ステータスがなくてよい（20階の記念品「零の残光」）
+        boolean cosmetic = Json.optionalBoolean(json, "cosmetic", false);
+        if (stats.isEmpty() && !cosmetic) {
+            throw new DefinitionException("「stats」に1つ以上のステータスを書いてください（見た目の装備なら「cosmetic」: true）");
+        }
+        if (cosmetic && !stats.isEmpty()) {
+            throw new DefinitionException("見た目の装備（cosmetic）には、ステータスを書かないでください");
         }
 
         boolean fixed = Json.optionalBoolean(json, "fixed", false);
@@ -162,6 +168,11 @@ public record EquipmentDef(ResourceLocation id, GearSlot slot, int generation, S
         return new EquipmentDef(id, slot, generation, series, rarity, requiredLevel, List.copyOf(jobs),
                 Collections.unmodifiableMap(stats), fixed, durability, binding, List.copyOf(effects), rare,
                 List.copyOf(repair), description, List.copyOf(setEffects));
+    }
+
+    /** 12月7日：見た目の装備（ステータスのない品。強化できない）。 */
+    public boolean cosmetic() {
+        return stats.isEmpty();
     }
 
     // ---------------------------------------------------------------- 通信（説明文に要る分をクライアントへ）

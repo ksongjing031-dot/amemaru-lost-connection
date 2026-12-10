@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 4,
+  "series": "暁光シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 46,
+    "crit": 3
+  },
+  "durability": 570,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_shell_shard",
+      "count": 1
+    }
+  ],
+  "description": "暁のばら色の頭巾。うしろに、白糸の房を二つ下げる。"
+}

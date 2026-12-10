@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "暁光シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 19,
+    "hp": 118,
+    "speed": 1
+  },
+  "durability": 680,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_shell_shard",
+      "count": 2
+    }
+  ],
+  "description": "暁のばら色の道着に、藍の帯。胸に、光粒の色の数珠をかけている。"
+}

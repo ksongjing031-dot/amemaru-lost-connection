@@ -1,0 +1,23 @@
+{
+  "slot": "legs",
+  "generation": 4,
+  "series": "暁光シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 19,
+    "hp": 94
+  },
+  "durability": 1030,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_shell_shard",
+      "count": 1
+    }
+  ],
+  "description": "白殻の鱗の脚甲。膝に、暁の金の当て。"
+}

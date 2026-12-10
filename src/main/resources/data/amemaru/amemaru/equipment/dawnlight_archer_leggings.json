@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 4,
+  "series": "暁光シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 16,
+    "hp": 70,
+    "speed": 1
+  },
+  "durability": 570,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_shell_shard",
+      "count": 1
+    }
+  ],
+  "description": "膝に白殻の当ての、藍の脚絆。"
+}

@@ -225,7 +225,15 @@ public final class GearTooltips {
                         .withStyle(worn >= 4 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.DARK_GRAY));
             }
         }
-        if (def.rare()) {
+        // 12月7日：見た目の装備（20階の記念品「零の残光」）と、受け取った人の名前と日
+        if (def.cosmetic()) {
+            lines.add(Component.translatable("tooltip.amemaru.gear.cosmetic").withStyle(ChatFormatting.GRAY));
+            net.minecraft.nbt.CompoundTag keepsake = stack.getTagElement(jp.amemaru.lostconnection.tower.finale.ZeroAfterglow.TAG);
+            if (keepsake != null && !keepsake.getString("name").isEmpty()) {
+                lines.add(Component.translatable("tooltip.amemaru.finale_keepsake", keepsake.getString("name"), keepsake.getString("date"))
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
+        } else if (def.rare()) {
             lines.add(Component.translatable("tooltip.amemaru.rare_gear").withStyle(ChatFormatting.DARK_PURPLE));
         }
 
