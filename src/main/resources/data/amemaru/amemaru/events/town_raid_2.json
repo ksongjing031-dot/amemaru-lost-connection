@@ -1,0 +1,290 @@
+{
+  "_comment": "2回目の街の襲撃（Phase 0-A 15章「街の襲撃イベント」・日ごとの表「14日目：2回目の襲撃（夜）」）。確定：15分間、大結晶の耐久を守りきる・輝き段階で敵の数と強さが変わる・役割（戦う／柱を直す／物資を運ぶ／灯をともす）・全員に記念品とCP・役割ごとの上位に称号・失敗したら一晩だけ一段下がる。名前・数・台詞は【補完】。14日目の組で足すはずだった回を、12月7日（18日目の街の組）に足した。tools/datagen/build_town_day18.py",
+  "type": "amemaru:town_raid",
+  "name": "灰霧の夜",
+  "order": 2,
+  "day": 14,
+  "minutes": 15,
+  "countdown_seconds": 60,
+  "crystal": {
+    "durability": 1300
+  },
+  "pillar": {
+    "hp": 140,
+    "stand_back": 40,
+    "repair_per_second": 3.0,
+    "repair_radius": 4.0,
+    "helper_bonus": 0.6,
+    "helpers_max": 4,
+    "crystal_drain": 0.6,
+    "guard": 0.5
+  },
+  "lamp": {
+    "start_dark": 0.3,
+    "light_seconds": 2.0,
+    "light_radius": 4.5,
+    "suppress_radius": 12.0,
+    "suppress_factor": 0.25,
+    "protected_areas": [
+      "中央広場"
+    ]
+  },
+  "supply": {
+    "start_stock": 4,
+    "max_stock": 20,
+    "pack": 5,
+    "heal": 0.3,
+    "mana": 0.15,
+    "cooldown_seconds": 20
+  },
+  "frays": {
+    "interval_seconds": 22,
+    "lamps": 2,
+    "lamps_per_player": 0.15,
+    "near_player": 64.0,
+    "groups": [
+      {
+        "enemy": "amemaru:lost_soldier",
+        "weight": 8,
+        "count": 2
+      },
+      {
+        "enemy": "amemaru:lamp_snuffer",
+        "weight": 2,
+        "count": 1
+      }
+    ]
+  },
+  "scaling": {
+    "players_base": 0.5,
+    "players_per": 0.125,
+    "players_min": 0.5,
+    "players_max": 4.0,
+    "count": 1.15,
+    "count_per_stage": -0.035,
+    "strength": 2.0,
+    "strength_per_stage": -0.03,
+    "leader_base": 0.8,
+    "leader_per_player": 0.2,
+    "leader_max": 8.0
+  },
+  "cap": {
+    "base": 34,
+    "per_player": 0.7,
+    "max": 100
+  },
+  "waves": [
+    {
+      "at": 0,
+      "outside": [
+        {
+          "enemy": "amemaru:lost_soldier",
+          "count": 6
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "at": 120,
+      "dark_lamps": 4,
+      "snuffers": 2,
+      "outside": [
+        {
+          "enemy": "amemaru:lost_soldier",
+          "count": 6
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 2
+        },
+        {
+          "enemy": "amemaru:pillar_gnawer",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "at": 270,
+      "dark_lamps": 5,
+      "snuffers": 2,
+      "outside": [
+        {
+          "enemy": "amemaru:lost_soldier",
+          "count": 7
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 3
+        },
+        {
+          "enemy": "amemaru:pillar_gnawer",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "at": 420,
+      "dark_lamps": 5,
+      "snuffers": 3,
+      "outside": [
+        {
+          "enemy": "amemaru:lost_soldier",
+          "count": 8
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 3
+        },
+        {
+          "enemy": "amemaru:pillar_gnawer",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "at": 570,
+      "dark_lamps": 6,
+      "snuffers": 3,
+      "outside": [
+        {
+          "enemy": "amemaru:lost_soldier",
+          "count": 9
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 4
+        },
+        {
+          "enemy": "amemaru:pillar_gnawer",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "at": 690,
+      "dark_lamps": 5,
+      "snuffers": 2,
+      "leader": "amemaru:lost_herald",
+      "outside": [
+        {
+          "enemy": "amemaru:lost_soldier",
+          "count": 7
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 3
+        },
+        {
+          "enemy": "amemaru:pillar_gnawer",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "badge": "amemaru:raid_badge",
+    "top_per_role": 3,
+    "min_fight": 6000,
+    "min_repair": 50,
+    "min_carry": 2,
+    "min_light": 3,
+    "presence_seconds": 120,
+    "leader_heal": 0.1
+  },
+  "lines": {
+    "announce": [
+      {
+        "npc": "amemaru:serena",
+        "text": "また、大結晶の光が揺らいでいます……。二度目です。皆さん、落ち着いて、街の中へ"
+      }
+    ],
+    "start": [
+      {
+        "npc": "amemaru:gard",
+        "text": "持ち場につけ！　今夜は、ひとりも欠けさせん。名前を覚えた顔ばかりだ"
+      },
+      {
+        "npc": "amemaru:lilia",
+        "text": "補給所は大結晶の前です！　荷を増やしました、前線の箱まで運んでください！"
+      }
+    ],
+    "wave": [
+      {
+        "npc": "amemaru:gard",
+        "text": "霧が濃くなる……次が来るぞ！　北の門を空けるな！"
+      },
+      {
+        "npc": "amemaru:doran",
+        "text": "来やがったな！　二人で打った鋼だ、そう簡単に折れやしねぇ！"
+      },
+      {
+        "npc": "amemaru:lilia",
+        "text": "街路の灯が消されています！　ともせる方、お願いします！"
+      },
+      {
+        "npc": "amemaru:gard",
+        "text": "まだだ。夜明けまで、踏みとどまれ！"
+      }
+    ],
+    "leader": [
+      {
+        "npc": "amemaru:gard",
+        "text": "角笛の旗手……前の夜より、ひとまわり大きい。落とせ！"
+      }
+    ],
+    "leader_down": [
+      {
+        "npc": "amemaru:gard",
+        "text": "頭が落ちた！　押し返せ、霧へ帰してやれ！"
+      }
+    ],
+    "pillar_broken": [
+      {
+        "npc": "amemaru:serena",
+        "text": "{pillar}が折れました……！　そばでしゃがんで、光を注いでください"
+      },
+      {
+        "npc": "amemaru:doran",
+        "text": "{pillar}がやられた！　しゃがんで、光を注いでやれ！"
+      }
+    ],
+    "pillar_restored": [
+      {
+        "npc": "amemaru:serena",
+        "text": "{pillar}に、光が戻りました。……皆さんの糸です"
+      }
+    ],
+    "crystal_half": [
+      {
+        "npc": "amemaru:serena",
+        "text": "大結晶の光が、半分に……。それでも、糸は切れていません"
+      }
+    ],
+    "crystal_low": [
+      {
+        "npc": "amemaru:gard",
+        "text": "これより後ろはない！　大結晶の前に立て！"
+      }
+    ],
+    "held": [
+      {
+        "npc": "amemaru:gard",
+        "text": "……朝だ。今度は、守った顔をひとりずつ覚えている。よくやった"
+      }
+    ],
+    "failed": [
+      {
+        "npc": "amemaru:serena",
+        "text": "結界が……。朝には光が戻ります。……今夜ここに立ってくださったことは、消えません"
+      }
+    ]
+  },
+  "flags": {
+    "done": "amemaru:ch3/raid2_done",
+    "held": "amemaru:ch3/raid2_held",
+    "failed": "amemaru:ch3/raid2_failed"
+  }
+}
