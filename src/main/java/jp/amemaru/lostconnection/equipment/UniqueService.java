@@ -264,6 +264,14 @@ public final class UniqueService {
         tag.putString("first", record.getString("first"));
         tag.putInt("day", record.getInt("day"));
         tag.put("history", record.getList("history", Tag.TAG_COMPOUND).copy());
+        // 12月7日（その19の3の6）：共鳴の段階と、一緒に使った仲間の数（台帳から）
+        if (record.getInt(UniqueResonance.STAGE) > 1) {
+            tag.putInt(UniqueResonance.STAGE, record.getInt(UniqueResonance.STAGE));
+        }
+        int allies = record.getList("allies", Tag.TAG_STRING).size();
+        if (allies > 0) {
+            tag.putInt(UniqueResonance.TOGETHER, allies);
+        }
         stack.getOrCreateTag().put(TAG, tag);
         Entry entry = entry(id);
         if (entry != null && entry.trade() == Trade.BOUND) {
@@ -453,9 +461,25 @@ public final class UniqueService {
                     history.add(move);
                 }
                 now.put("history", history);
+                // 12月7日（その19の3の6）：共鳴（一緒に使った仲間と段階）と、鍛え直し（世代の更新）も、作り直した品に戻す
+                for (String key : new String[]{"allies", "reforged"}) {
+                    if (keep.contains(key)) {
+                        now.put(key, keep.get(key).copy());
+                    }
+                }
+                if (keep.contains(UniqueResonance.STAGE)) {
+                    now.putInt(UniqueResonance.STAGE, keep.getInt(UniqueResonance.STAGE));
+                }
+                if (keep.contains("reforge")) {
+                    now.put("reforge", keep.getCompound("reforge").copy());
+                }
                 ledger.put(id, now);
                 for (ItemStack stack : stacks) {
                     stamp(stack, id, now);
+                    if (now.contains("reforge")) {
+                        CompoundTag r = now.getCompound("reforge");
+                        UniqueReforge.apply(stack, r.getInt("gen"), r.getDouble("bonus"), r.getString("smith"), r.getInt("day"));
+                    }
                 }
             }
         }

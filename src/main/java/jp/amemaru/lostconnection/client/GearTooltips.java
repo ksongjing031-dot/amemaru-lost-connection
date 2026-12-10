@@ -98,6 +98,28 @@ public final class GearTooltips {
             tooltip.add(Component.translatable("tooltip.amemaru.unique.moved", move.getString("from"), move.getString("to"), move.getInt("day"))
                     .withStyle(ChatFormatting.GRAY));
         }
+        // 12月7日（その19の3の6）：共鳴の段階と、一緒に使った仲間の数（次の段まで）
+        int stage = jp.amemaru.lostconnection.equipment.UniqueResonance.stage(stack);
+        int together = jp.amemaru.lostconnection.equipment.UniqueResonance.together(stack);
+        String roman = stage >= 3 ? "Ⅲ" : stage == 2 ? "Ⅱ" : "Ⅰ";
+        if (stage >= 3) {
+            tooltip.add(Component.translatable("tooltip.amemaru.unique.resonance_max", roman, together).withStyle(ChatFormatting.LIGHT_PURPLE));
+        } else {
+            int next = stage == 2 ? jp.amemaru.lostconnection.equipment.UniqueResonance.STAGE_3 : jp.amemaru.lostconnection.equipment.UniqueResonance.STAGE_2;
+            tooltip.add(Component.translatable("tooltip.amemaru.unique.resonance", roman, together, next).withStyle(ChatFormatting.DARK_PURPLE));
+        }
+        if (stage >= 3 && "futatsuna".equals(id)) {
+            net.minecraft.nbt.CompoundTag f = stack.getTag() == null ? null : stack.getTag().getCompound("Futatsuna");
+            if (f != null && !f.getString("smith").isEmpty()) {
+                tooltip.add(Component.translatable("tooltip.amemaru.futatsuna.third_name", f.getString("smith")).withStyle(ChatFormatting.WHITE));
+            }
+        }
+        // 世代の更新（鍛え直し）
+        net.minecraft.nbt.CompoundTag reforge = stack.getTagElement(jp.amemaru.lostconnection.equipment.UniqueReforge.TAG);
+        if (reforge != null) {
+            tooltip.add(Component.translatable("tooltip.amemaru.unique.reforged", reforge.getInt("gen"), reforge.getString("smith"),
+                    reforge.getInt("day"), String.format(java.util.Locale.ROOT, "%.1f", reforge.getDouble("bonus"))).withStyle(ChatFormatting.GOLD));
+        }
     }
 
     /** 零の欠片の持ち主の名前：5秒ごとに、一度消えて（0.4秒）、一文字ずつ書きなおされる（0.6秒）。 */

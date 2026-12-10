@@ -83,13 +83,14 @@ public final class GearEffects {
         for (ItemStack stack : GearService.activeGear(player)) {
             EquipmentDef def = snapshot.get(stack);
             if (def != null && !def.effects().isEmpty() && GearService.usable(data, def) && !GearData.isBroken(stack, def)) {
-                list.addAll(def.effects());
+                // 12月7日（その19の3の6）：ユニーク装備は、共鳴の段階で固有スキルが強まる
+                list.addAll(UniqueResonance.scaled(stack, def.effects()));
             }
         }
         for (ItemStack stack : AccessoryService.equipped(player)) {
             AccessoryDef def = AccessoryDefs.get(stack);
             if (def != null) {
-                list.addAll(def.effects());
+                list.addAll(UniqueResonance.scaled(stack, def.effects()));
             }
         }
         // 11月25日：防具を一式そろえたときの効果

@@ -96,12 +96,18 @@ public final class DecipherService {
                     viewers.add(member);
                 }
             }
+            boolean shown = false;
             for (Vec3 room : hiddenRooms(def)) {
                 if (room.distanceTo(player.position()) <= decipher.threshold()) {
+                    shown = true;
                     for (ServerPlayer viewer : viewers) {
                         pillar(tower, viewer, room);
                     }
                 }
+            }
+            // 12月7日（その19の3の6）：隠し部屋へ案内した仲間と、一緒に使った（共鳴）
+            if (shown && viewers.size() > 1) {
+                jp.amemaru.lostconnection.equipment.UniqueResonance.noteWith(player, "first_page", viewers);
             }
             // 隠し文字のある石板（かけている人にだけ）
             for (FloorDef.Tablet tablet : def.features().route().tablets()) {

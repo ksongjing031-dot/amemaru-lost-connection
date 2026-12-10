@@ -69,8 +69,13 @@ public final class LightService {
         }
         boolean festival = player.getMainHandItem().getItem() instanceof jp.amemaru.lostconnection.town.FestivalLanternItem
                 || player.getOffhandItem().getItem() instanceof jp.amemaru.lostconnection.town.FestivalLanternItem;
-        return festival && player.level().dimension() == net.minecraft.world.level.Level.OVERWORLD
-                ? jp.amemaru.lostconnection.town.FestivalLanternItem.LIGHT : 0;
+        if (!festival || player.level().dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+            return 0;
+        }
+        // 12月7日（その19の3の6）：共鳴の段階で、さらに明るい（Ⅱで+1・Ⅲで+2）
+        net.minecraft.world.item.ItemStack held = player.getMainHandItem().getItem() instanceof jp.amemaru.lostconnection.town.FestivalLanternItem
+                ? player.getMainHandItem() : player.getOffhandItem();
+        return jp.amemaru.lostconnection.town.FestivalLanternItem.LIGHT + jp.amemaru.lostconnection.equipment.UniqueResonance.stage(held) - 1;
     }
 
     /** 灯りの小瓶：その場とまわりに、しばらく灯りを置く。置けた数。 */

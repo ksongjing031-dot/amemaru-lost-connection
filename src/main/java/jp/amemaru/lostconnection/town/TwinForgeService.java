@@ -735,7 +735,28 @@ public final class TwinForgeService {
 
     /** 名工の一打：武器を作るとき、「大成功」の確率に足す（%。エミルの金槌を持っていなければ0）。 */
     public static double greatBonus(ServerPlayer player, WorkshopType type) {
-        return type == WorkshopType.WEAPON && hasHammer(player) ? HAMMER_GREAT_BONUS : 0.0;
+        if (type != WorkshopType.WEAPON || !hasHammer(player)) {
+            return 0.0;
+        }
+        // 12月7日（その19の3の6）：共鳴の段階で、名工の一打が強まる
+        return HAMMER_GREAT_BONUS * jp.amemaru.lostconnection.equipment.UniqueResonance.power(hammerOf(player));
+    }
+
+    /** 持ち物の金槌（なければ空）。 */
+    public static ItemStack hammerOf(ServerPlayer player) {
+        Item hammer = ForgeRegistries.ITEMS.getValue(HAMMER);
+        if (hammer == null) {
+            return ItemStack.EMPTY;
+        }
+        if (player.getOffhandItem().is(hammer)) {
+            return player.getOffhandItem();
+        }
+        for (ItemStack stack : player.getInventory().items) {
+            if (stack.is(hammer)) {
+                return stack;
+            }
+        }
+        return ItemStack.EMPTY;
     }
 
     /** 名工の一打：武器を作ったとき、青い火花が散る。 */

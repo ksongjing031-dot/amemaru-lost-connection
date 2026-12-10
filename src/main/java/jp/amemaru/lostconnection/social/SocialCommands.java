@@ -52,6 +52,28 @@ public final class SocialCommands {
                         .executes(ctx -> DuelService.leave(ctx.getSource().getPlayerOrException()) ? 1 : 0));
     }
 
+    /**
+     * 12月7日（その19の3の6）：ユニーク装備の鍛え直し（世代の更新）の頼みを受ける・断る（生産職の人。チャットの［鍛え直す］［断る］が使う）。
+     * {@code /amemaru reforge accept [人]}・{@code decline [人]}。
+     */
+    public static LiteralArgumentBuilder<CommandSourceStack> reforgeCommand() {
+        return Commands.literal("reforge")
+                .then(Commands.literal("accept")
+                        .executes(ctx -> jp.amemaru.lostconnection.equipment.UniqueReforge.accept(ctx.getSource().getPlayerOrException(), null)
+                                == jp.amemaru.lostconnection.equipment.UniqueReforge.Result.OK ? 1 : 0)
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(ctx -> jp.amemaru.lostconnection.equipment.UniqueReforge.accept(ctx.getSource().getPlayerOrException(),
+                                        EntityArgument.getPlayer(ctx, "player").getUUID()) == jp.amemaru.lostconnection.equipment.UniqueReforge.Result.OK
+                                        ? 1 : 0)))
+                .then(Commands.literal("decline")
+                        .executes(ctx -> jp.amemaru.lostconnection.equipment.UniqueReforge.decline(ctx.getSource().getPlayerOrException(), null)
+                                == jp.amemaru.lostconnection.equipment.UniqueReforge.Result.OK ? 1 : 0)
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(ctx -> jp.amemaru.lostconnection.equipment.UniqueReforge.decline(ctx.getSource().getPlayerOrException(),
+                                        EntityArgument.getPlayer(ctx, "player").getUUID()) == jp.amemaru.lostconnection.equipment.UniqueReforge.Result.OK
+                                        ? 1 : 0)));
+    }
+
     public static LiteralArgumentBuilder<CommandSourceStack> commissionCommand() {
         return Commands.literal("commission")
                 .then(Commands.literal("stop")

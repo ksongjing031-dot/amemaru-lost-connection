@@ -153,6 +153,16 @@ public final class WorkshopService {
         adventure.setMasteryExp(job.id(), ProductionRules.current().addExp(adventure.masteryExp(job.id()), recipe.masteryExp(), chapter));
         adventure.addCrafted(result.getCount());
         jp.amemaru.lostconnection.guild.GuildHooks.onCrafted(player);
+        // 12月7日（その19の3の6）：鍛冶の金槌「エミルの一打」の共鳴（武器工房で、そばにいた人と一緒に使った）
+        if (type == WorkshopType.WEAPON && jp.amemaru.lostconnection.town.TwinForgeService.hasHammer(player)) {
+            java.util.List<java.util.UUID> near = new java.util.ArrayList<>();
+            for (ServerPlayer other : player.serverLevel().players()) {
+                if (other != player && !other.isSpectator() && other.distanceTo(player) <= 8.0) {
+                    near.add(other.getUUID());
+                }
+            }
+            jp.amemaru.lostconnection.equipment.UniqueResonance.note(player, "emil_hammer", near);
+        }
         int after = ProductionRules.current().level(adventure.masteryExp(job.id()), chapter);
 
         ItemStack shown = result.copy();

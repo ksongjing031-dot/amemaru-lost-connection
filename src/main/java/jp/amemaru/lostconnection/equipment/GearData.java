@@ -157,22 +157,28 @@ public final class GearData {
             return 0.0;
         }
         double raw = base * rules.rarityMultiplier(rarity(stack, def)) * ratio(stack, type, def, rules)
-                * rules.enhanceMultiplier(enhance(stack));
+                * rules.enhanceMultiplier(enhance(stack)) * reforgeFactor(stack);
         return round(type, raw);
+    }
+
+    /** 12月7日（その19の3の6）：ユニーク装備の「鍛え直し」（世代の更新）の倍率（鍛え直していなければ1）。 */
+    public static double reforgeFactor(ItemStack stack) {
+        net.minecraft.nbt.CompoundTag t = stack.getTagElement(UniqueReforge.TAG);
+        return t == null ? 1.0 : Math.max(1.0, t.getDouble("factor"));
     }
 
     /** 幅の下限（抽選が一番悪いとき）。 */
     public static double minValue(ItemStack stack, StatType type, EquipmentDef def, GearRules rules) {
         double ratio = def.fixed() ? 1.0 : rules.rollMin();
         return round(type, def.stat(type) * rules.rarityMultiplier(rarity(stack, def)) * ratio
-                * rules.enhanceMultiplier(enhance(stack)));
+                * rules.enhanceMultiplier(enhance(stack)) * reforgeFactor(stack));
     }
 
     /** 幅の上限（抽選が一番良いとき）。 */
     public static double maxValue(ItemStack stack, StatType type, EquipmentDef def, GearRules rules) {
         double ratio = def.fixed() ? 1.0 : rules.rollMax();
         return round(type, def.stat(type) * rules.rarityMultiplier(rarity(stack, def)) * ratio
-                * rules.enhanceMultiplier(enhance(stack)));
+                * rules.enhanceMultiplier(enhance(stack)) * reforgeFactor(stack));
     }
 
     /** 数値の丸め方（%のステータスは小数1けた、ほかは整数。元が0より大きければ1以上）。 */
