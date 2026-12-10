@@ -1,0 +1,33 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "18階のレア装備",
+  "rarity": "epic",
+  "required_level": 76,
+  "jobs": [],
+  "stats": {
+    "defense": 19,
+    "hp": 98,
+    "magic": 16
+  },
+  "durability": 620,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "lost_resist",
+      "percent": 25
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:hush_incense",
+      "count": 3
+    },
+    {
+      "item": "amemaru:broken_halo",
+      "count": 1
+    }
+  ],
+  "description": "問いかけの像が、来訪者に問いを置くときにまとっていた白い法衣。胸に金の天秤、背に欠けた光輪の刺繍。答えを選んだ重さが、まとう人の心を、静寂と忘却から守る。"
+}

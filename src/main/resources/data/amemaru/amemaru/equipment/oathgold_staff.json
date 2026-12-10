@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "誓金シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "magic": 85,
+    "mp": 195
+  },
+  "durability": 950,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:oath_steel_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:temple_gold_leaf",
+      "count": 1
+    }
+  ],
+  "description": "白い革の表紙に、金の天秤の留め金をつけた書。頁に問いと答えが金の文字で並ぶ。上に小さな金の天秤が浮かび、皿がゆっくり傾いては戻る。"
+}

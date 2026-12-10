@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "誓金シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 17,
+    "hp": 107,
+    "speed": 1
+  },
+  "durability": 640,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:hush_incense",
+      "count": 2
+    }
+  ],
+  "description": "白い道着に紺の帯。胸に白い石の数珠をかけている。"
+}

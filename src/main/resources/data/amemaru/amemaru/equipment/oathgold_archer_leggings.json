@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 4,
+  "series": "誓金シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 15,
+    "hp": 63,
+    "speed": 1
+  },
+  "durability": 530,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:hush_incense",
+      "count": 1
+    }
+  ],
+  "description": "膝に金の当ての、白い脚絆。"
+}

@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 4,
+  "series": "誓金シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 54,
+    "crit": 2
+  },
+  "durability": 570,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:hush_incense",
+      "count": 1
+    }
+  ],
+  "description": "額をめぐる金の輪。うしろに紺の結び紐。"
+}

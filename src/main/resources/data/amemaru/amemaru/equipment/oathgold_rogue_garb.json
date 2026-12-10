@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "誓金シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 15,
+    "hp": 78,
+    "speed": 1,
+    "crit": 2
+  },
+  "durability": 600,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:eater_membrane",
+      "count": 2
+    }
+  ],
+  "description": "灰の装束に、光喰いの膜の淡い肩掛け。"
+}

@@ -61,6 +61,7 @@ public final class FloorGearGameTests {
         map.put(15, List.of("stargazer_"));
         map.put(16, List.of("skyglow_"));
         map.put(17, List.of("dewbloom_"));
+        map.put(18, List.of("oathgold_"));
         return map;
     }
 
@@ -331,6 +332,32 @@ public final class FloorGearGameTests {
         TagKey<Item> monk = TagKey.create(Registries.ITEM, AmemaruMod.id("weapons/monk"));
         check(helper, shears != null && shears.builtInRegistryHolder().is(monk), "庭守りの剪定鋏が、モンクの武器のタグに入っていません");
         check(helper, floors().keySet().containsAll(List.of(11, 12, 13, 14, 15, 16, 17)), "11〜17階が、階ごとの装備の表にありません：" + floors().keySet());
+        helper.succeed();
+    }
+
+    /**
+     * 12月7日：18階の誓金シリーズ（Lv72・第4世代）。武器は職業ごとに一段豪華な形（GeckoLib）。18階のボスのレア「問いの法衣」
+     * （どの職業も着られる胴の防具。見た目は geo/armor/question_robe。魔力とロスト耐性が上がる）は、工房では作れず、問いかけの像が
+     * 3%で落とす（Phase 0-A 21章）。
+     */
+    @GameTest(template = EMPTY)
+    public static void oathgoldSeriesIsComplete(GameTestHelper helper) {
+        checkSeries(helper, "oathgold", 72, 4);
+        for (String w : List.of("sword", "greatsword", "staff", "bell_staff", "bow", "daggers", "gauntlets")) {
+            Item item = ForgeRegistries.ITEMS.getValue(AmemaruMod.id("oathgold_" + w));
+            check(helper, item instanceof jp.amemaru.lostconnection.item.GeoWeaponItem,
+                    "oathgold_" + w + " が、GeckoLib で描く武器（揺れる・めぐる・灯る部品のある形）になっていません");
+        }
+        List<WorkshopRecipe> recipes = helper.getLevel().getServer().getRecipeManager().getAllRecipesFor(ModRecipes.WORKSHOP_TYPE.get());
+        check(helper, recipes.stream().noneMatch(r -> r.getId().getPath().endsWith("question_robe")), "問いの法衣を工房で作れます（ボスのレア）");
+        jp.amemaru.lostconnection.enemy.EnemyDef boss = jp.amemaru.lostconnection.enemy.EnemyDefs.get(AmemaruMod.id("inquirer"));
+        check(helper, boss != null && boss.rare().stream().anyMatch(r -> r.item().equals(AmemaruMod.id("question_robe"))
+                && Math.abs(r.chance() - 3.0) < 1.0e-6), "問いかけの像が、問いの法衣を3%で落としません");
+        Item robe = ForgeRegistries.ITEMS.getValue(AmemaruMod.id("question_robe"));
+        check(helper, robe instanceof jp.amemaru.lostconnection.item.AmemaruArmorItem armor && "question_robe".equals(armor.series())
+                && armor.getEquipmentSlot() == net.minecraft.world.entity.EquipmentSlot.CHEST,
+                "問いの法衣が、胴に着る防具（見た目は question_robe）になっていません");
+        check(helper, floors().keySet().containsAll(List.of(11, 12, 13, 14, 15, 16, 17, 18)), "11〜18階が、階ごとの装備の表にありません：" + floors().keySet());
         helper.succeed();
     }
 

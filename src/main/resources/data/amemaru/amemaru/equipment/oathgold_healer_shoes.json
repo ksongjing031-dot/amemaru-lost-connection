@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 4,
+  "series": "誓金シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 37,
+    "speed": 1
+  },
+  "durability": 600,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:hush_incense",
+      "count": 1
+    }
+  ],
+  "description": "やわらかい白い布の靴。"
+}

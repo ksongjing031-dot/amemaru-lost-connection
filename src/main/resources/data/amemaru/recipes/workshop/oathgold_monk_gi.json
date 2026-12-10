@@ -1,0 +1,31 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 7,
+  "mastery_exp": 50,
+  "ingredients": [
+    {
+      "item": "amemaru:hush_incense",
+      "count": 5
+    },
+    {
+      "item": "amemaru:oath_steel_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:oath_stone_chip",
+      "count": 1
+    },
+    {
+      "item": "amemaru:broken_halo",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:oathgold_monk_gi"
+  }
+}

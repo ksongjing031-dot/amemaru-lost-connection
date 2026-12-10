@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "誓金シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "attack": 63,
+    "hp": 107
+  },
+  "durability": 950,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:oath_steel_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:temple_gold_leaf",
+      "count": 1
+    }
+  ],
+  "description": "金の掌の板と白い甲の籠手。手首に白い石の数珠を巻き、手の甲の上で、小さな光輪が静かにめぐる。"
+}

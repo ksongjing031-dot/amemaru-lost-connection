@@ -1,0 +1,23 @@
+{
+  "slot": "head",
+  "generation": 4,
+  "series": "誓金シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 15,
+    "hp": 63
+  },
+  "durability": 960,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:oath_steel_shard",
+      "count": 1
+    }
+  ],
+  "description": "白の七宝の兜。頭の上に、金の光輪をかたどった飾り。"
+}

@@ -141,7 +141,8 @@ public final class EquipmentGameTests {
         // 12月6日：16階の「天輝シリーズ」（32）で618、16階のボスのレア「双翼の外套」で619、16階の祈願の★5「風見の鈴杖」で620
         // 12月7日：17階の「露花シリーズ」（32）で652、17階のボスのレア「庭守りの剪定鋏」で653、17階の祈願の★5「返り花の双刃」で654、
         // 17日目の23章のユニーク「呼び戻しの鐘」で655
-        check(helper, gear.equipment().size() == 655, "装備の定義が655ではありません：" + gear.equipment().size());
+        // 12月7日：18階の「誓金シリーズ」（32）で687、18階のボスのレア「問いの法衣」で688
+        check(helper, gear.equipment().size() == 688, "装備の定義が688ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
@@ -260,8 +261,8 @@ public final class EquipmentGameTests {
         // 12階のアクセサリー（作る6つ）で417。13階の「白磁シリーズ」の32で449。13階のアクセサリー（作る6つ）で455。
         // 14階の「蒼環シリーズ」の32で487。14階のアクセサリー（作る6つ）で493。15階の「星見シリーズ」の32で525。
         // 15階のアクセサリー（作る6つ）で531。12月6日：16階の「天輝シリーズ」の32で563。16階のアクセサリー（作る6つ）で569。
-        // 12月7日：17階の「露花シリーズ」の32で601
-        check(helper, recipes.size() == 601, "工房のレシピが601ではありません：" + recipes.size());
+        // 12月7日：17階の「露花シリーズ」の32で601。18階の「誓金シリーズ」の32で633
+        check(helper, recipes.size() == 633, "工房のレシピが633ではありません：" + recipes.size());
         for (WorkshopRecipe recipe : recipes) {
             check(helper, recipe.workshop().makes(recipe.result()), recipe.getId() + " の品が、その工房で作る品ではありません");
             check(helper, !recipe.ingredients().isEmpty(), recipe.getId() + " に素材がありません");
@@ -835,6 +836,47 @@ public final class EquipmentGameTests {
             target.discard();
             equip(player, data, ItemStack.EMPTY, ItemStack.EMPTY);
             data.setHp(data.getStats().maxHp());
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 12月7日：18階のボスのレア「問いの法衣」（Phase 0-A 21章「防具：魔力とロスト耐性が上がる」）：どの職業も着られる胴の防具。
+     * 魔力の数値があり、着るとロスト耐性 +25%（特殊効果 lost_resist。ステータスと足して50%まで）。レベルが足りない・壊れると、
+     * ロスト耐性は上がらない。
+     */
+    @GameTest(template = EMPTY)
+    public static void gearQuestionRobeLostResist(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "questionrobe");
+        PlayerData data = knight(player, 76);
+        EquipmentDef def = gearDef("question_robe");
+        check(helper, def.rare() && def.rarity() == Rarity.EPIC && def.generation() == 4 && def.requiredLevel() == 76
+                && def.jobs().isEmpty() && def.slot() == GearSlot.CHEST, "問いの法衣が、エピック・第4世代・Lv76・どの職業でも着られる胴の防具ではありません");
+        check(helper, def.stats().getOrDefault(jp.amemaru.lostconnection.player.StatType.MAGIC, 0.0) > 0.0,
+                "問いの法衣に、魔力の数値がありません");
+        SpecialEffect resist = def.effects().stream().filter(e -> e.type() == SpecialEffect.Type.LOST_RESIST).findFirst().orElse(null);
+        check(helper, resist != null && resist.percent() == 25.0, "問いの法衣の「ロスト耐性」が +25% ではありません");
+        double before = jp.amemaru.lostconnection.combat.LostService.resist(player);
+        ItemStack robe = rolled("question_robe", Rarity.EPIC, 1.0, 0);
+        player.setItemSlot(EquipmentSlot.CHEST, robe);
+        LevelService.recompute(player, data);
+        try {
+            double worn = jp.amemaru.lostconnection.combat.LostService.resist(player);
+            check(helper, Math.abs(worn - Math.min(50.0, before + 25.0)) < 1.0e-6,
+                    "問いの法衣を着ても、ロスト耐性が25上がりません：" + before + " → " + worn);
+            JobService.setJobForced(player, data, job("wizard"));
+            LevelService.recompute(player, data);
+            check(helper, jp.amemaru.lostconnection.combat.LostService.resist(player) > before, "ウィザードが着ると、ロスト耐性が上がりません");
+            LevelService.setLevel(player, data, 75);
+            LevelService.recompute(player, data);
+            check(helper, jp.amemaru.lostconnection.combat.LostService.resist(player) <= before + 1.0e-6, "レベルが足りないのに、ロスト耐性が上がります");
+            LevelService.setLevel(player, data, 76);
+            GearData.setDurability(robe, def, 0);
+            LevelService.recompute(player, data);
+            check(helper, jp.amemaru.lostconnection.combat.LostService.resist(player) <= before + 1.0e-6, "壊れた問いの法衣で、ロスト耐性が上がります");
+        } finally {
+            player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+            LevelService.recompute(player, data);
         }
         helper.succeed();
     }

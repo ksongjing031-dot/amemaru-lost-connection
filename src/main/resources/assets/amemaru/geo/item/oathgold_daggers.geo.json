@@ -1,0 +1,295 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.oathgold_daggers",
+    "texture_width": 64,
+    "texture_height": 64,
+    "visible_bounds_width": 2,
+    "visible_bounds_height": 3,
+    "visible_bounds_offset": [
+     0,
+     -0.1916,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "root",
+     "pivot": [
+      0,
+      -6.5,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -1,
+        -10.4,
+        -1
+       ],
+       "size": [
+        2,
+        1,
+        2
+       ],
+       "uv": [
+        46,
+        0
+       ],
+       "inflate": -0.1
+      },
+      {
+       "origin": [
+        -0.5,
+        -9.4,
+        -0.5
+       ],
+       "size": [
+        1,
+        5,
+        1
+       ],
+       "uv": [
+        12,
+        0
+       ],
+       "inflate": 0.15
+      },
+      {
+       "origin": [
+        -1.5,
+        -4.4,
+        -0.5
+       ],
+       "size": [
+        3,
+        3,
+        1
+       ],
+       "uv": [
+        20,
+        0
+       ]
+      },
+      {
+       "origin": [
+        1.4,
+        -3.4,
+        -0.5
+       ],
+       "size": [
+        2,
+        1,
+        1
+       ],
+       "uv": [
+        58,
+        0
+       ],
+       "inflate": -0.22
+      },
+      {
+       "origin": [
+        -3.4,
+        -3.4,
+        -0.5
+       ],
+       "size": [
+        2,
+        1,
+        1
+       ],
+       "uv": [
+        0,
+        11
+       ],
+       "inflate": -0.22
+      },
+      {
+       "origin": [
+        -1,
+        -1.4,
+        -0.5
+       ],
+       "size": [
+        2,
+        6,
+        1
+       ],
+       "uv": [
+        6,
+        0
+       ],
+       "inflate": -0.04
+      },
+      {
+       "origin": [
+        -0.25,
+        4.6,
+        -0.5
+       ],
+       "size": [
+        1,
+        4,
+        1
+       ],
+       "uv": [
+        16,
+        0
+       ],
+       "inflate": 0.18
+      },
+      {
+       "origin": [
+        -0.5,
+        8.6,
+        -0.5
+       ],
+       "size": [
+        1,
+        2,
+        1
+       ],
+       "uv": [
+        54,
+        0
+       ],
+       "inflate": -0.18
+      }
+     ]
+    },
+    {
+     "name": "glow",
+     "pivot": [
+      0,
+      2,
+      0
+     ],
+     "parent": "root",
+     "cubes": [
+      {
+       "origin": [
+        -0.5,
+        -1,
+        -1
+       ],
+       "size": [
+        1,
+        9,
+        2
+       ],
+       "uv": [
+        0,
+        0
+       ],
+       "inflate": -0.38
+      }
+     ]
+    },
+    {
+     "name": "veil_0",
+     "pivot": [
+      0,
+      -9.8,
+      0
+     ],
+     "parent": "root",
+     "cubes": [
+      {
+       "origin": [
+        -1,
+        -12.3,
+        -0.5
+       ],
+       "size": [
+        2,
+        3,
+        1
+       ],
+       "uv": [
+        28,
+        0
+       ],
+       "inflate": -0.28
+      }
+     ]
+    },
+    {
+     "name": "veil_1",
+     "pivot": [
+      0,
+      -11.8,
+      0
+     ],
+     "parent": "veil_0",
+     "cubes": [
+      {
+       "origin": [
+        -1,
+        -14.3,
+        -0.5
+       ],
+       "size": [
+        2,
+        3,
+        1
+       ],
+       "uv": [
+        34,
+        0
+       ],
+       "inflate": -0.33
+      }
+     ]
+    },
+    {
+     "name": "veil_2",
+     "pivot": [
+      0,
+      -13.7,
+      0
+     ],
+     "parent": "veil_1",
+     "cubes": [
+      {
+       "origin": [
+        -1,
+        -16.2,
+        -0.5
+       ],
+       "size": [
+        2,
+        3,
+        1
+       ],
+       "uv": [
+        40,
+        0
+       ],
+       "inflate": -0.38
+      },
+      {
+       "origin": [
+        -0.5,
+        -16.8,
+        -0.5
+       ],
+       "size": [
+        1,
+        1,
+        1
+       ],
+       "uv": [
+        6,
+        11
+       ],
+       "inflate": -0.25
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

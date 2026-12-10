@@ -1,0 +1,27 @@
+{
+  "slot": "offhand",
+  "generation": 4,
+  "series": "誓金シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 24,
+    "hp": 88
+  },
+  "durability": 1100,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:oath_stone_chip",
+      "count": 2
+    },
+    {
+      "item": "amemaru:temple_gold_leaf",
+      "count": 1
+    }
+  ],
+  "description": "誓いの碑を写した、白い石の盾。金の縁の中に、誓いの文の四つの欠片が、四段に並んではまる。"
+}

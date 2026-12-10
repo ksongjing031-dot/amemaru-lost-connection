@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 4,
+  "series": "誓金シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 37,
+    "crit": 3
+  },
+  "durability": 530,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:eater_membrane",
+      "count": 1
+    }
+  ],
+  "description": "口をおおう灰の面布。金の封じの印で、ひと言も漏らさない。"
+}

@@ -154,6 +154,11 @@
     "pity": true,
     "rare": [
       {
+        "item": "amemaru:question_robe",
+        "chance": 3,
+        "rarity": "epic"
+      },
+      {
         "item": "amemaru:broken_halo",
         "chance": 100,
         "count": 2,

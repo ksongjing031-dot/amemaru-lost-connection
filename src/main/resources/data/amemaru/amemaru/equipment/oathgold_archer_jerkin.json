@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "誓金シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 17,
+    "hp": 88,
+    "crit": 2
+  },
+  "durability": 600,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:hush_incense",
+      "count": 2
+    }
+  ],
+  "description": "白い胴着に、紺の肩掛けと金の縁の帯。背に白い石の矢筒。"
+}
