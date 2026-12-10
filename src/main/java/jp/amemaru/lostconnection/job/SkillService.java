@@ -541,6 +541,8 @@ public final class SkillService {
                                 long now, double chargeRatio) {
         // MPとゲージを使い、クールダウンを始める
         data.setMp(data.getMp() - skill.mpCost(rank));
+        // 12月7日：装備の特殊効果「循環」（19階の祈願の★5「八路の大魔導書」）で、使ったMPの一部が、そばのほかのプレイヤーに戻る
+        jp.amemaru.lostconnection.equipment.GearEffects.onMpSpent(player, skill.mpCost(rank), null);
         double gaugeSpent = 0.0;
         if (skill.gaugeCost(rank) > 0 && GaugeService.consume(player, data, skill.gaugeCost(rank))) {
             gaugeSpent = skill.gaugeCost(rank);

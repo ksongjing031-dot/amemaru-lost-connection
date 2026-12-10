@@ -557,6 +557,269 @@ public final class CoreGameTests {
         helper.succeed();
     }
 
+    // ---------------------------------------------------------------- 12月7日：19階の祈願
+
+    /**
+     * 19階の祈願「守護領域の祈願」：祈願札・★5のユニーク武器「八路の大魔導書」（ウィザード・Lv82・GeckoLib。循環〈使ったMPの20%が、
+     * 10ブロック以内のほかのプレイヤーに戻る〉とロストの魔物に +15%）と、固有スキル「八路の灯し」（まわりの敵を八度打ち、ついてまわって
+     * 敵を打ち、仲間の悪い状態をほどく陣）。★4の結節の指輪（循環 6%）と守り灯のお守り（断線の時間 −50%）・白と菫の結晶果。★3は19階の素材。
+     */
+    @GameTest(template = EMPTY, batch = "core_wish")
+    public static void floor19Wish(GameTestHelper helper) {
+        jp.amemaru.lostconnection.gacha.GachaRules.Banner banner = jp.amemaru.lostconnection.gacha.GachaRules.current().bannerOfFloor(FLOOR);
+        check(helper, banner != null && "core".equals(banner.id()) && banner.token().equals(AmemaruMod.id("wish_tag_core"))
+                && ForgeRegistries.ITEMS.containsKey(banner.token()), "19階の祈願（守護領域の祈願と祈願札）がありません");
+        check(helper, banner.pool(5).size() == 1 && banner.pool(5).get(0).item().equals(AmemaruMod.id("eight_path_tome")),
+                "19階の祈願の★5が、八路の大魔導書ではありません");
+        jp.amemaru.lostconnection.equipment.EquipmentDef weapon =
+                jp.amemaru.lostconnection.equipment.EquipmentDefs.server().get(AmemaruMod.id("eight_path_tome"));
+        check(helper, weapon != null && weapon.rarity() == jp.amemaru.lostconnection.equipment.Rarity.UNIQUE && weapon.fixed()
+                        && weapon.binding() == jp.amemaru.lostconnection.equipment.EquipmentDef.Binding.BOUND
+                        && weapon.requiredLevel() == 82 && weapon.jobs().contains(AmemaruMod.id("wizard")),
+                "八路の大魔導書が、Lv82・ウィザードの、いつも上限・本人専用のユニーク武器ではありません");
+        jp.amemaru.lostconnection.equipment.SpecialEffect relay = weapon.effects().stream()
+                .filter(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.MANA_RELAY).findFirst().orElse(null);
+        jp.amemaru.lostconnection.equipment.SpecialEffect bane = weapon.effects().stream()
+                .filter(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.LOST_BANE).findFirst().orElse(null);
+        check(helper, relay != null && Math.abs(relay.percent() - 20.0) < EPSILON && Math.abs(relay.threshold() - 10.0) < EPSILON
+                        && bane != null && Math.abs(bane.percent() - 15.0) < EPSILON,
+                "八路の大魔導書の特殊効果が、循環（20%・10ブロック）とロストの魔物に +15% ではありません");
+        String relayText = relay.describe().getString();
+        check(helper, relayText.contains("使ったMPの20%") && relayText.contains("10ブロック"), "循環の説明文がありません：" + relayText);
+        check(helper, ForgeRegistries.ITEMS.getValue(AmemaruMod.id("eight_path_tome")) instanceof jp.amemaru.lostconnection.item.GeoWeaponItem,
+                "八路の大魔導書が、GeckoLib で描く武器になっていません（11階からの豪華な形）");
+        net.minecraft.tags.TagKey<net.minecraft.world.item.Item> wizard = net.minecraft.tags.TagKey.create(
+                net.minecraft.core.registries.Registries.ITEM, AmemaruMod.id("weapons/wizard"));
+        check(helper, ForgeRegistries.ITEMS.getValue(AmemaruMod.id("eight_path_tome")).builtInRegistryHolder().is(wizard),
+                "八路の大魔導書が、ウィザードの武器のタグに入っていません");
+        jp.amemaru.lostconnection.equipment.UniqueSkillDef skill =
+                jp.amemaru.lostconnection.equipment.UniqueSkills.forItem(AmemaruMod.id("eight_path_tome"));
+        check(helper, skill != null && "unique_eight_paths".equals(skill.skill().fx())
+                        && skill.skill().delivery().type() == jp.amemaru.lostconnection.job.def.DeliveryDef.Type.AROUND,
+                "八路の大魔導書の固有スキル「八路の灯し」（まわりの敵に）がありません");
+        List<jp.amemaru.lostconnection.job.def.EffectDef> effects = skill.skill().effects();
+        jp.amemaru.lostconnection.job.def.EffectDef hit = effects.stream()
+                .filter(e -> e.type() == jp.amemaru.lostconnection.job.def.EffectDef.Type.DAMAGE).findFirst().orElse(null);
+        jp.amemaru.lostconnection.job.def.EffectDef zone = effects.stream()
+                .filter(e -> e.type() == jp.amemaru.lostconnection.job.def.EffectDef.Type.ZONE).findFirst().orElse(null);
+        check(helper, hit != null && Math.round(hit.value("hits", 1)) == 8 && zone != null && zone.follow()
+                        && zone.nested().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.job.def.EffectDef.Type.DAMAGE)
+                        && zone.nested().stream().anyMatch(e -> e.type() == jp.amemaru.lostconnection.job.def.EffectDef.Type.CLEANSE),
+                "八路の灯しに、まわりの敵を八度打つ当たりと、ついてまわって敵を打ち、仲間の悪い状態をほどく陣がありません");
+        check(helper, skill.skill().cooldown(1) == 50 && skill.skill().mpCost(1) == 44, "八路の灯しが、MP44・50秒ではありません");
+        int accessories = 0;
+        for (jp.amemaru.lostconnection.gacha.GachaRules.Entry entry : banner.pool(4)) {
+            jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory(entry.item().getPath());
+            if (def != null) {
+                accessories++;
+                check(helper, def.floor() == FLOOR && def.rarity() == jp.amemaru.lostconnection.equipment.Rarity.LEGENDARY,
+                        entry.item() + " が、19階のレジェンダリーではありません");
+            }
+        }
+        check(helper, accessories == 2, "19階の祈願の★4のアクセサリーが2つ（結節の指輪と守り灯のお守り）ではありません：" + accessories);
+        jp.amemaru.lostconnection.accessory.AccessoryDef ring = accessory("node_ring");
+        check(helper, ring != null && ring.slot() == jp.amemaru.lostconnection.accessory.AccessorySlot.RING && ring.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.MANA_RELAY
+                                && Math.abs(e.percent() - 6.0) < EPSILON && Math.abs(e.threshold() - 10.0) < EPSILON),
+                "結節の指輪の効き目が「循環（6%・10ブロック）」ではありません");
+        jp.amemaru.lostconnection.accessory.AccessoryDef charm = accessory("warden_lamp_charm");
+        check(helper, charm != null && charm.slot() == jp.amemaru.lostconnection.accessory.AccessorySlot.CHARM && charm.effects().stream()
+                        .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.SEVER_WARD
+                                && Math.abs(e.percent() - 50.0) < EPSILON),
+                "守り灯のお守りの効き目が「断線の時間 −50%」ではありません");
+        String ringText = net.minecraft.network.chat.Component.translatable("item.amemaru.node_ring.effect").getString();
+        String charmText = net.minecraft.network.chat.Component.translatable("item.amemaru.warden_lamp_charm.effect").getString();
+        check(helper, ringText.contains("使ったMPの6%"), "結節の指輪の説明文がありません：" + ringText);
+        check(helper, charmText.contains("断線") && charmText.contains("−50%"), "守り灯のお守りの説明文がありません：" + charmText);
+        for (String fruit : List.of("crystal_fruit_white", "crystal_fruit_violet")) {
+            check(helper, banner.pool(4).stream().anyMatch(e -> e.item().equals(AmemaruMod.id(fruit))), "19階の祈願の★4に " + fruit + " がありません");
+        }
+        for (String material : List.of("ring_shard", "pulse_crystal")) {
+            check(helper, banner.pool(3).stream().anyMatch(e -> e.item().equals(AmemaruMod.id(material))),
+                    "19階の祈願の★3に、19階の素材（" + material + "）がありません");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 12月7日：特殊効果「循環」（mana_relay。19階の祈願の★5「八路の大魔導書」・★4「結節の指輪」）：スキルでMPを使うと、使ったMPの
+     * 20% が、10ブロック以内のほかのプレイヤーに戻る（近い順に4人まで。MPが満ちている人は飛ばす・遠い人には戻らない・足りない分まで）。
+     * 結節の指輪（6%）は足し合わせる。持っていなければ戻らない。
+     */
+    @GameTest(template = EMPTY, batch = "core_wish")
+    public static void manaRelayShares(GameTestHelper helper) {
+        FakePlayer caster = fake(helper, "relay_wizard");
+        PlayerData data = setup(caster);
+        LevelService.setLevel(caster, data, 82);
+        jp.amemaru.lostconnection.job.JobService.setJobForced(caster, data,
+                jp.amemaru.lostconnection.job.def.SkillRegistry.get().job(AmemaruMod.id("wizard")));
+        LevelService.recompute(caster, data);
+        List<FakePlayer> allies = new java.util.ArrayList<>();
+        for (int k = 0; k < 5; k++) {
+            FakePlayer ally = fake(helper, "relay_ally_" + k);
+            setup(ally);
+            ally.setPos(caster.getX() + 1.0 + k, caster.getY(), caster.getZ());
+            allies.add(ally);
+        }
+        FakePlayer far = fake(helper, "relay_far");
+        setup(far);
+        far.setPos(caster.getX() + 16.0, caster.getY(), caster.getZ());
+        List<ServerPlayer> among = new java.util.ArrayList<>(allies);
+        among.add(far);
+        among.add(caster);
+        top.theillusivec4.curios.api.type.capability.ICuriosItemHandler handler =
+                top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(caster).resolve().orElse(null);
+        check(helper, handler != null, "Curios の持ち物がありません");
+        top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler rings =
+                handler.getCurios().get(jp.amemaru.lostconnection.accessory.AccessorySlot.RING.curiosId());
+        check(helper, rings != null, "指輪の枠がありません");
+        try {
+            for (int i = 0; i < rings.getStacks().getSlots(); i++) {
+                rings.getStacks().setStackInSlot(i, ItemStack.EMPTY);
+            }
+            caster.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            LevelService.recompute(caster, data);
+            emptyMp(allies, far);
+            check(helper, jp.amemaru.lostconnection.equipment.GearEffects.onMpSpent(caster, 50.0, among) == 0 && mp(allies.get(0)) < EPSILON,
+                    "大魔導書を持っていないのに、MPが戻りました");
+            caster.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                    new ItemStack(ForgeRegistries.ITEMS.getValue(AmemaruMod.id("eight_path_tome"))));
+            LevelService.recompute(caster, data);
+            // 近い順に4人まで、使ったMPの20%（50 → 10）
+            int given = jp.amemaru.lostconnection.equipment.GearEffects.onMpSpent(caster, 50.0, among);
+            check(helper, given == jp.amemaru.lostconnection.equipment.GearEffects.RELAY_MAX, "MPが戻った人が4人ではありません：" + given);
+            for (int k = 0; k < 4; k++) {
+                check(helper, Math.abs(mp(allies.get(k)) - 10.0) < 1.0E-3, (k + 1) + "人目に、使ったMPの20%が戻りません：" + mp(allies.get(k)));
+            }
+            check(helper, mp(allies.get(4)) < EPSILON, "5人目にもMPが戻りました（4人まで）");
+            check(helper, mp(far) < EPSILON, "10ブロックより遠い人にMPが戻りました");
+            // MPが満ちている人は飛ばして、次に近い人へ
+            PlayerData first = PlayerDataCapability.get(allies.get(0)).orElseThrow();
+            first.setMp(first.getStats().maxMp());
+            emptyMp(allies.subList(1, 5), far);
+            given = jp.amemaru.lostconnection.equipment.GearEffects.onMpSpent(caster, 50.0, among);
+            check(helper, given == 4 && Math.abs(mp(allies.get(4)) - 10.0) < 1.0E-3 && Math.abs(first.getMp() - first.getStats().maxMp()) < EPSILON,
+                    "MPが満ちている人を飛ばして、次に近い人へ戻りません：" + given + "・" + mp(allies.get(4)));
+            // 足りない分まで
+            first.setMp(first.getStats().maxMp() - 3.0);
+            jp.amemaru.lostconnection.equipment.GearEffects.onMpSpent(caster, 50.0, among);
+            check(helper, Math.abs(first.getMp() - first.getStats().maxMp()) < 1.0E-3, "足りない分より多くMPが戻りました：" + first.getMp());
+            // 結節の指輪（6%）は足し合わせる（26%：50 → 13）
+            ItemStack ringStack = new ItemStack(ForgeRegistries.ITEMS.getValue(AmemaruMod.id("node_ring")));
+            jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory("node_ring");
+            check(helper, def != null, "結節の指輪の定義がありません");
+            jp.amemaru.lostconnection.accessory.AccessoryRoller.roll(ringStack, def, jp.amemaru.lostconnection.accessory.AccessoryRules.current(),
+                    net.minecraft.util.RandomSource.create(19L), false, null, 1);
+            rings.getStacks().setStackInSlot(0, ringStack);
+            LevelService.recompute(caster, data);
+            emptyMp(allies, far);
+            jp.amemaru.lostconnection.equipment.GearEffects.onMpSpent(caster, 50.0, among);
+            check(helper, Math.abs(mp(allies.get(0)) - 13.0) < 1.0E-3, "結節の指輪で、戻るMPが26%になりません：" + mp(allies.get(0)));
+            // 指輪だけ（持ちかえると、指輪の6%）
+            caster.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            LevelService.recompute(caster, data);
+            emptyMp(allies, far);
+            jp.amemaru.lostconnection.equipment.GearEffects.onMpSpent(caster, 50.0, among);
+            check(helper, Math.abs(mp(allies.get(0)) - 3.0) < 1.0E-3, "結節の指輪だけで、戻るMPが6%になりません：" + mp(allies.get(0)));
+        } finally {
+            for (int i = 0; i < rings.getStacks().getSlots(); i++) {
+                rings.getStacks().setStackInSlot(i, ItemStack.EMPTY);
+            }
+            caster.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            LevelService.recompute(caster, data);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 12月7日：特殊効果「断線よけ」（sever_ward。19階の祈願の★4「守り灯のお守り」）：ロスト状態「断線」の時間 −50%（ロスト耐性のあとに
+     * かける）。ほかのロスト状態（静寂）には効かない。外すと戻る。
+     */
+    @GameTest(template = EMPTY, batch = "core_wish")
+    public static void wardenLampSever(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "warden_lamp");
+        PlayerData data = setup(player);
+        top.theillusivec4.curios.api.type.capability.ICuriosItemHandler handler =
+                top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).resolve().orElse(null);
+        check(helper, handler != null, "Curios の持ち物がありません");
+        top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler charms =
+                handler.getCurios().get(jp.amemaru.lostconnection.accessory.AccessorySlot.CHARM.curiosId());
+        check(helper, charms != null, "お守りの枠がありません");
+        net.minecraft.world.effect.MobEffect sever = ModEffects.LOST_SEVER.get();
+        net.minecraft.world.effect.MobEffect silence = ModEffects.LOST_SILENCE.get();
+        try {
+            for (int i = 0; i < charms.getStacks().getSlots(); i++) {
+                charms.getStacks().setStackInSlot(i, ItemStack.EMPTY);
+            }
+            LevelService.recompute(player, data);
+            player.removeEffect(sever);
+            player.removeEffect(silence);
+            check(helper, jp.amemaru.lostconnection.equipment.GearEffects.severWard(player) == 0.0, "お守りなしで、断線よけが効いています");
+            jp.amemaru.lostconnection.combat.LostService.inflict(player, sever, 200);
+            jp.amemaru.lostconnection.combat.LostService.inflict(player, silence, 200);
+            MobEffectInstance plainSever = player.getEffect(sever);
+            MobEffectInstance plainSilence = player.getEffect(silence);
+            check(helper, plainSever != null && plainSilence != null, "断線・静寂になりません");
+            int severBefore = plainSever.getDuration();
+            int silenceBefore = plainSilence.getDuration();
+            player.removeEffect(sever);
+            player.removeEffect(silence);
+            ItemStack lamp = new ItemStack(ForgeRegistries.ITEMS.getValue(AmemaruMod.id("warden_lamp_charm")));
+            jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory("warden_lamp_charm");
+            check(helper, def != null, "守り灯のお守りの定義がありません");
+            jp.amemaru.lostconnection.accessory.AccessoryRoller.roll(lamp, def, jp.amemaru.lostconnection.accessory.AccessoryRules.current(),
+                    net.minecraft.util.RandomSource.create(19L), false, null, 1);
+            charms.getStacks().setStackInSlot(0, lamp);
+            LevelService.recompute(player, data);
+            check(helper, Math.abs(jp.amemaru.lostconnection.equipment.GearEffects.severWard(player) - 50.0) < EPSILON,
+                    "守り灯のお守りで、断線よけが50%になりません：" + jp.amemaru.lostconnection.equipment.GearEffects.severWard(player));
+            jp.amemaru.lostconnection.combat.LostService.inflict(player, sever, 200);
+            jp.amemaru.lostconnection.combat.LostService.inflict(player, silence, 200);
+            MobEffectInstance warded = player.getEffect(sever);
+            MobEffectInstance wardedSilence = player.getEffect(silence);
+            // お守りのメインステータスがロスト耐性になることもあるので、着けたあとのロスト耐性で比べる（耐性のあとに断線よけをかける）
+            double resist = jp.amemaru.lostconnection.combat.LostService.resist(player);
+            long severExpect = Math.round(200 * (1.0 - resist / 100.0) * 0.5);
+            long silenceExpect = Math.round(200 * (1.0 - resist / 100.0));
+            check(helper, severBefore == 200 && silenceBefore == 200, "お守りなしの断線・静寂が200 tick ではありません：" + severBefore + "・" + silenceBefore);
+            check(helper, warded != null && Math.abs(warded.getDuration() - severExpect) <= 1,
+                    "守り灯のお守りで、断線の時間が半分になりません：" + severBefore + " → " + (warded == null ? -1 : warded.getDuration())
+                    + "（ロスト耐性 " + resist + "）");
+            check(helper, wardedSilence != null && Math.abs(wardedSilence.getDuration() - silenceExpect) <= 1,
+                    "守り灯のお守りが、静寂の時間まで変えています：" + silenceBefore + " → " + (wardedSilence == null ? -1 : wardedSilence.getDuration())
+                    + "（ロスト耐性 " + resist + "）");
+            // 外すと戻る
+            charms.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+            LevelService.recompute(player, data);
+            player.removeEffect(sever);
+            jp.amemaru.lostconnection.combat.LostService.inflict(player, sever, 200);
+            MobEffectInstance again = player.getEffect(sever);
+            check(helper, again != null && again.getDuration() == severBefore, "お守りを外しても、断線が短いままです");
+        } finally {
+            charms.getStacks().setStackInSlot(0, ItemStack.EMPTY);
+            LevelService.recompute(player, data);
+            player.removeEffect(sever);
+            player.removeEffect(silence);
+        }
+        helper.succeed();
+    }
+
+    private static double mp(ServerPlayer player) {
+        return PlayerDataCapability.get(player).map(PlayerData::getMp).orElse(-1.0);
+    }
+
+    private static void emptyMp(List<FakePlayer> players, FakePlayer extra) {
+        for (FakePlayer p : players) {
+            PlayerDataCapability.get(p).ifPresent(d -> d.setMp(0.0));
+        }
+        PlayerDataCapability.get(extra).ifPresent(d -> d.setMp(0.0));
+    }
+
+    @javax.annotation.Nullable
+    private static jp.amemaru.lostconnection.accessory.AccessoryDef accessory(String path) {
+        return jp.amemaru.lostconnection.accessory.AccessoryDefs.all().get(AmemaruMod.id(path));
+    }
+
     private static <T extends Entity> T spawn(GameTestHelper helper, T entity, Vec3 local) {
         check(helper, entity != null, "敵を作れません");
         Vec3 at = helper.absoluteVec(local);

@@ -2068,6 +2068,14 @@ public final class CiScreenshots {
             {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:oath_scar_fists"},
             {"p6_front", null, "10"},
             {"snap", null, "20", "p8g_unique_oath_scar_fists"},
+            // 12月7日：19階の祈願の★5「八路の大魔導書」（ウィザード。GeckoLib：頁にひらく八つの路の盤〈外の環の泉から中の結節へ、
+            // ひとつずつ灯る〉・まん中の青い核・盤の上をめぐる循環路の守り霊）。一人称でも撮る（頁の盤が目の方を向く）
+            {"cmd", null, "3", "amemaru admin job set @p amemaru:wizard"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:eight_path_tome"},
+            {"p6_front", null, "10"},
+            {"snap", null, "40", "p8g_unique_eight_path_tome"},
+            {"view", null, "5", "first"},
+            {"snap", null, "40", "p8g_unique_eight_path_tome_fp"},
             // 11月28日「ユニーク武器には特殊スキルを」：固有スキル（Y）。60ブロック上の空に床を作り、訓練人形を前に置いて、
             // 8本（11月29日から9本）それぞれの技を後ろから撮る（武器の色の星の陣・技の演出・右下のスキル枠のとなりの固有スキルの枠）
             {"view", null, "3", "third"},
@@ -2217,6 +2225,18 @@ public final class CiScreenshots {
             {"p8u_use", null, "3"},
             {"snap", null, "5", "p8u_oath_scar"},
             {"snap", null, "20", "p8u_oath_scar_stance"},
+            {"cmd", null, "5", "kill @e[type=amemaru:training_dummy]"},
+            {"cmd", null, "5", "execute as @p at @p run amemaru admin dummy 20"},
+            // 12月7日：八路の大魔導書の「八路の灯し」（魔導書をひらくと、足もとに八路の魔法陣と水色の外の環が広がり、八つの路が外から内へ
+            // ひとつずつ灯る。八つそろうと、まん中の核が光って輪が広がり、そのあと盤が持ち主についてまわって、2秒ごとに光が外へ走る。
+            // まわりを守り霊の光がめぐる）。大魔導書は Lv82 から
+            {"cmd", null, "5", "amemaru admin level set @p 82"},
+            {"cmd", null, "3", "amemaru admin job set @p amemaru:wizard"},
+            {"cmd", null, "3", "item replace entity @a weapon.mainhand with amemaru:eight_path_tome"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"p8u_use", null, "3"},
+            {"snap", null, "8", "p8u_eight_paths"},
+            {"snap", null, "30", "p8u_eight_paths_lit"},
             {"cmd", null, "5", "amemaru admin level set @p 40"},
             // 一人称：右下の固有スキルの枠（クールダウンの影と秒・Yのキー）と、手に持った大剣の説明文（固有スキルの段）
             {"cmd", null, "3", "amemaru admin job set @p amemaru:knight"},
@@ -2295,6 +2315,12 @@ public final class CiScreenshots {
             {"cmd", null, "5", "amemaru admin gacha tokens @p sanctum 10"},
             {"cmd", null, "20", "amemaru admin gacha open @p sanctum"},
             {"snap", null, "30", "p8g_banner_sanctum"},
+            // 12月7日：19階の祈願（祈願が19になったので、左の札を章ごとに分けた〈上の第1章〜第4章の札と、えらんだ章の階の札〉・★5の
+            // 八路の大魔導書・★4の結節の指輪と守り灯のお守り）
+            {"screen", null, "10", "hold"},
+            {"cmd", null, "5", "amemaru admin gacha tokens @p core 10"},
+            {"cmd", null, "20", "amemaru admin gacha open @p core"},
+            {"snap", null, "30", "p8g_banner_core"},
             {"screen", null, "10", "hold"},
             {"cmd", null, "40", "amemaru admin city tp plaza @p"},
             // 第七の門鍵（お守りの枠）：左の腰に下がる翠の立方体と、まわりを回る細い環。広場の台に腰が隠れないよう、

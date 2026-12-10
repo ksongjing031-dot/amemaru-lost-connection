@@ -1,0 +1,47 @@
+{
+  "_comment": "ユニーク武器の固有スキル（11月28日【補完】。tools/datagen/build_unique_skills.py）",
+  "item": "amemaru:eight_path_tome",
+  "name": "八路の灯し",
+  "description": "魔導書をひらくと、足もとに八つの路の盤が広がり、外の環から中の結節へ、路がひとつずつ灯る。灯るたびに、まわりの敵が光に打たれる。灯った路はしばらく持ち主についてまわり、中の敵を打ち、中の仲間（自分も）の悪い状態をひとつずつほどく。",
+  "color": "#7F8CF8",
+  "cost": {
+    "mp": 44
+  },
+  "cooldown": 50,
+  "delivery": {
+    "type": "around",
+    "radius": 8,
+    "affects": "enemies"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "stat": "magic",
+      "coefficient": 0.4,
+      "hits": 8,
+      "hit_interval": 2
+    },
+    {
+      "type": "zone",
+      "radius": 6,
+      "duration": 8,
+      "interval": 2.0,
+      "follow": true,
+      "effects": [
+        {
+          "type": "damage",
+          "stat": "magic",
+          "coefficient": 0.35
+        },
+        {
+          "type": "cleanse",
+          "to": "allies",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "animation": "wizard_star_burst",
+  "sound": "amemaru:skill.wizard.star_burst",
+  "fx": "unique_eight_paths"
+}

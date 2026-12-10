@@ -34,7 +34,8 @@ import java.util.Locale;
  * 祈願所（ガチャ）の画面（11月27日【補完】）。
  *
  * <ul>
- *   <li>左：階ごとの祈願（その階のボスを1回も倒していない祈願は「？？？」）</li>
+ *   <li>左：階ごとの祈願（その階のボスを1回も倒していない祈願は「？？？」）。12月7日：上の章の札（第1章〜）で、その章の階の祈願だけを
+ *       並べる（祈願が19になり、ひと並びでは札が細くなりすぎたので）</li>
  *   <li>右：祈願の名前と説明・★5（大きく回す）・★4・祈願札の数・天井までの回数・「1回」「10回」・「確率」</li>
  *   <li>引いた：暗くなって魔法陣が回り、光の柱（いちばん良い星の色：★3 青・★4 紫・★5 虹）。カードが1枚ずつめくれる。
  *       押すと飛ばせる。★5のカードは虹のふち</li>
@@ -133,6 +134,35 @@ public final class GachaScreen extends Screen {
         return data.getList("banners", Tag.TAG_COMPOUND);
     }
 
+    /** 祈願の階の章（0 から。1〜5階が 0。12月7日：祈願の札を章ごとに分ける）。 */
+    private static int chapterOf(CompoundTag banner) {
+        return Math.max(0, (banner.getInt("floor") - 1) / 5);
+    }
+
+    /** 章の札を押した：その章の、開いている中でいちばん奥の階の祈願をえらぶ（どれも開いていなければ、章のはじめの階）。 */
+    private void selectChapter(int chapter) {
+        ListTag banners = banners();
+        int first = -1;
+        int deepest = -1;
+        for (int i = 0; i < banners.size(); i++) {
+            CompoundTag one = banners.getCompound(i);
+            if (chapterOf(one) != chapter) {
+                continue;
+            }
+            if (first < 0) {
+                first = i;
+            }
+            if (unlocked(one)) {
+                deepest = i;
+            }
+        }
+        if (first >= 0) {
+            selected = deepest >= 0 ? deepest : first;
+            showRates = false;
+            rebuild();
+        }
+    }
+
     private CompoundTag banner() {
         ListTag banners = banners();
         return selected >= 0 && selected < banners.size() ? banners.getCompound(selected) : new CompoundTag();
@@ -169,14 +199,40 @@ public final class GachaScreen extends Screen {
         ListTag banners = banners();
         // 祈願の札の間（11月29日：9階の祈願を足して9つになったので、枠の中に収まるように詰める。8つまでは前と同じ24）
         // 12月7日：17階の祈願で17になると、札の高さが9（字が下のふちにかかる）になるので、札のあいだのすき間を詰めて、高さ10を保つ
-        int step = Math.min(24, (H - 34) / Math.max(1, banners.size()));
-        int tabH = Math.min(20, Math.max(step - 2, Math.min(10, step)));
+        // 12月7日（19階の祈願）：19からは高さ10・すき間0になり、20では字がふちにかかるので、章ごとに分ける。左の上に章の札（2列）、
+        // その下に、えらんだ章の階の札だけを並べる（章に5つまでなので、札は前と同じ高さ20・間24）
+        int chapters = 0;
         for (int i = 0; i < banners.size(); i++) {
+            chapters = Math.max(chapters, chapterOf(banners.getCompound(i)) + 1);
+        }
+        int chapter = chapterOf(banner());
+        int tabTop = top + 26;
+        if (chapters > 1) {
+            int chipW = (TAB_W - 8 - 2) / 2;
+            for (int c = 0; c < chapters; c++) {
+                int which = c;
+                CrystalButton chip = new CrystalButton(left + 8 + (c % 2) * (chipW + 2), tabTop + (c / 2) * 16, chipW, 14,
+                        Component.translatable("screen.amemaru.gacha.chapter", c + 1), b -> selectChapter(which));
+                chip.active = c != chapter;
+                addRenderableWidget(chip);
+            }
+            tabTop += ((chapters + 1) / 2) * 16 + 4;
+        }
+        List<Integer> shown = new ArrayList<>();
+        for (int i = 0; i < banners.size(); i++) {
+            if (chapters <= 1 || chapterOf(banners.getCompound(i)) == chapter) {
+                shown.add(i);
+            }
+        }
+        int step = Math.min(24, (top + H - 8 - tabTop) / Math.max(1, shown.size()));
+        int tabH = Math.min(20, Math.max(step - 2, Math.min(10, step)));
+        for (int k = 0; k < shown.size(); k++) {
+            int i = shown.get(k);
             CompoundTag one = banners.getCompound(i);
             int index = i;
             String label = unlocked(one) ? Component.translatable("screen.amemaru.gacha.tab", one.getInt("floor"), shortName(one)).getString()
                     : Component.translatable("screen.amemaru.gacha.tab_locked", one.getInt("floor")).getString();
-            CrystalButton tab = new CrystalButton(left + 8, top + 26 + i * step, TAB_W - 8, tabH, Component.literal(label), b -> {
+            CrystalButton tab = new CrystalButton(left + 8, tabTop + k * step, TAB_W - 8, tabH, Component.literal(label), b -> {
                 selected = index;
                 showRates = false;
                 rebuild();

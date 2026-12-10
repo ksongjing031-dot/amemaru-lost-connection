@@ -2003,6 +2003,122 @@
           }
         ]
       }
+    },
+    {
+      "id": "core",
+      "floor": 19,
+      "name": "守護領域の祈願",
+      "text": "守護領域の四門の記憶を引く。★5は「八路の大魔導書」（ウィザード）。",
+      "token": "amemaru:wish_tag_core",
+      "color": "#7F8CF8",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:eight_path_tome"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:node_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:warden_lamp_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_white",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_violet",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:ring_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:sever_edge",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:null_facet",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:shell_plate",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:pulse_crystal",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
     }
   ]
 }

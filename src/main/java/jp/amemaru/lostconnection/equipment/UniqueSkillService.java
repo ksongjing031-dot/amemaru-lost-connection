@@ -89,6 +89,8 @@ public final class UniqueSkillService {
         }
 
         data.setMp(data.getMp() - skill.mpCost(1));
+        // 12月7日：固有スキルで使ったMPも、装備の特殊効果「循環」で、そばのほかのプレイヤーに一部が戻る
+        GearEffects.onMpSpent(player, skill.mpCost(1), null);
         int ticks = SkillService.cooldownTicks(data, skill, 1, now);
         if (ticks > 0) {
             data.setCooldown(skill.id(), new SkillCooldown(now + ticks, ticks));

@@ -142,8 +142,8 @@ public final class EquipmentGameTests {
         // 12月7日：17階の「露花シリーズ」（32）で652、17階のボスのレア「庭守りの剪定鋏」で653、17階の祈願の★5「返り花の双刃」で654、
         // 17日目の23章のユニーク「呼び戻しの鐘」で655
         // 12月7日：18階の「誓金シリーズ」（32）で687、18階のボスのレア「問いの法衣」で688、18階の祈願の★5「誓痕の拳」で689
-        // 12月7日：19階の「光脈シリーズ」（32）で721（19階のボスのレア「四門の印」はアクセサリー）
-        check(helper, gear.equipment().size() == 721, "装備の定義が721ではありません：" + gear.equipment().size());
+        // 12月7日：19階の「光脈シリーズ」（32）で721（19階のボスのレア「四門の印」はアクセサリー）、19階の祈願の★5「八路の大魔導書」で722
+        check(helper, gear.equipment().size() == 722, "装備の定義が722ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
@@ -174,8 +174,9 @@ public final class EquipmentGameTests {
         // 16階の祈願の★4、ガチャ限のアクセサリー（比翼の指輪と綿雲のお守り）の2で147
         // 12月7日：17階の祈願の★4、ガチャ限のアクセサリー（押し花の指輪と忘れな草のお守り）の2で149（17階で作るアクセサリーはない。
         // 第4章の一覧は16階の組）。18階の祈願の★4、ガチャ限のアクセサリー（誓いの指輪と静けさの香袋）の2で151（18階で作る
-        // アクセサリーはない）。19階のボスのレア「四門の印」（お守り）の1で152
-        check(helper, AccessoryDefs.all().size() == 152, "アクセサリーの定義が152ではありません：" + AccessoryDefs.all().size());
+        // アクセサリーはない）。19階のボスのレア「四門の印」（お守り）の1で152。19階の祈願の★4、ガチャ限のアクセサリー（結節の指輪と
+        // 守り灯のお守り）の2で154
+        check(helper, AccessoryDefs.all().size() == 154, "アクセサリーの定義が154ではありません：" + AccessoryDefs.all().size());
         for (RegistryObject<Item> item : ModItems.MANIFEST.category(ItemManifest.Category.ACCESSORY)) {
             check(helper, AccessoryDefs.get(item.get()) != null, "アクセサリーの定義がありません：" + item.getId());
         }

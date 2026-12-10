@@ -111,6 +111,15 @@ import java.util.Locale;
  *   <li>{@code all_stats}：振り分けられるステータスのすべて（HP・MP・攻撃・魔力・防御・素早さ・会心）+{@code percent}%（いくつあっても
  *       20% まで）。12月7日：19階のボスのレア「四門の印」（Phase 0-A 21章「お守り：全ステータスが少し上がる」。+4%【補完】）。
  *       アクセサリーに付く。働きは {@code accessory.AccessoryService#onCollectStats}</li>
+ *   <li>{@code mana_relay}：「循環」。スキルでMPを使うと（職業のスキルと固有スキル）、使ったMPの {@code percent}% が、
+ *       {@code threshold} ブロック以内のほかのプレイヤー（味方。近い順に {@link GearEffects#RELAY_MAX} 人まで）に戻る（足りない分まで。
+ *       いくつあっても {@link GearEffects#RELAY_CAP}% まで。武器がひとりでに分けるので、助け合い〈返り花〉には数えない）。12月7日：
+ *       19階の祈願の★5「八路の大魔導書」と★4「結節の指輪」。0-A 19階の「光の糸を運んで暗い循環路をつなぐ。つないだ数だけ、サーバーの
+ *       コネクション量が増える」から、魔法に使った光が、そばの仲間へ流れて戻る。働きは {@code job.SkillService}・
+ *       {@code equipment.UniqueSkillService}・{@link GearEffects#onMpSpent}</li>
+ *   <li>{@code sever_ward}：「断線よけ」。ロスト状態「断線」の時間 −{@code percent}%（ロスト耐性のあとに、断線だけにかける。合わせて
+ *       90%まで）。12月7日：19階の祈願の★4「守り灯のお守り」（18階の「静寂よけ」と同じ働きを、断線に）。働きは
+ *       {@code combat.LostService#inflict}・{@link GearEffects#severWard}</li>
  *   <li>{@code bond_keep}：15階のボス「断絶の執行者」の全断絶のあとに結び直してできた絆（臨時の強化）が続く時間 +{@code percent}%
  *       （いくつあっても 100% まで。15階の名のある魔物のレアのお守り「白鋏の糸留め」【補完】。12月1日。働きは
  *       {@code enemy.boss.Executor#onRetied}・{@link GearEffects#bondKeep}）</li>
@@ -182,7 +191,12 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         // 12月7日：ロスト状態「静寂」の時間 −%（18階の祈願の★4「静けさの香袋」）
         HUSH_WARD("hush_ward"),
         // 12月7日：振り分けられるステータスのすべて +%（19階のボスのレア「四門の印」）
-        ALL_STATS("all_stats");
+        ALL_STATS("all_stats"),
+        // 12月7日：スキルでMPを使うと、使ったMPの % が、threshold ブロック以内のほかのプレイヤー（4人まで）に戻る（19階の祈願の★5
+        // 「八路の大魔導書」と★4「結節の指輪」）
+        MANA_RELAY("mana_relay"),
+        // 12月7日：ロスト状態「断線」の時間 −%（19階の祈願の★4「守り灯のお守り」）
+        SEVER_WARD("sever_ward");
 
         private final String id;
 
@@ -204,8 +218,8 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
                     + "damage_reduction・regen・move_speed・heal_ward・ally_power・party_ward・cold_resist・double_hit・lost_resist・"
                     + "warning_ear・oath_guard・kindred_power・armor_pierce・heat_resist・link_finisher・forge_rhythm・record_sight・key_carry・"
                     + "twin_resonance・shared_aim・seal_hold・lost_bane・quick_retie・retie_edge・lone_guard・bond_keep・slow_fall・pact_window・"
-                    + "quick_revive・heal_haste・pair_guard・fall_guard・help_bloom・bell_echo・oath_scar・hush_ward・all_stats のどれかに"
-                    + "してください）");
+                    + "quick_revive・heal_haste・pair_guard・fall_guard・help_bloom・bell_echo・oath_scar・hush_ward・all_stats・"
+                    + "mana_relay・sever_ward のどれかにしてください）");
         }
     }
 
@@ -272,6 +286,13 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         if (type == Type.HUSH_WARD && percent > 100) {
             throw new DefinitionException(where + "：hush_ward の「percent」は100まで（静寂の時間を何%短くするか）にしてください");
         }
+        if (type == Type.SEVER_WARD && percent > 100) {
+            throw new DefinitionException(where + "：sever_ward の「percent」は100まで（断線の時間を何%短くするか）にしてください");
+        }
+        if (type == Type.MANA_RELAY && (threshold <= 0 || threshold > 32 || percent > 100)) {
+            throw new DefinitionException(where + "：mana_relay には「threshold」（MPが戻る人を数える距離。32ブロックまで）と、"
+                    + "100までの「percent」（使ったMPの何%が戻るか）が要ります");
+        }
         if (type == Type.BELL_ECHO && (threshold <= 0 || threshold > 30 || percent <= 0 || percent >= 100)) {
             throw new DefinitionException(where + "：bell_echo には「threshold」（輪の残る秒。30秒まで）と「percent」（1〜99）が要ります");
         }
@@ -298,6 +319,10 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
                 || type == Type.RETIE_EDGE || type == Type.LONE_GUARD || type == Type.PAIR_GUARD || type == Type.HELP_BLOOM
                 || type == Type.BELL_ECHO || type == Type.OATH_SCAR) {
             return Component.translatable(key, number(threshold), number(percent));
+        }
+        if (type == Type.MANA_RELAY) {
+            // 12月7日：使ったMPの何%（percent）が、何ブロック以内（threshold）のほかのプレイヤーに戻るか
+            return Component.translatable(key, number(percent), number(threshold));
         }
         if (type == Type.QUICK_REVIVE) {
             // 12月6日：起こす時間（percent）と、起こした仲間の HP（threshold。0 なら書かない）

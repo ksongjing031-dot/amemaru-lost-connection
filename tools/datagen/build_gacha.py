@@ -78,6 +78,11 @@ BANNERS = [
     # 青みの白〈#E8EEF8〉よりあたたかい）。祈願札は、白い大理石のふちに金の縁と、金の天秤の紋（make_gacha_art.py）
     (18, "sanctum", "神域の祈願", "#FFF4D6", "wish_tag_sanctum", "神域の祈願札", "問いかけの像の記憶が、金の天秤の札になったもの",
      "問いかけの像"),
+    # 12月7日：19階（階 → 装備のあとで足す祈願）。色は、外殻のくもった結晶と脈打つ結晶の青紫（ボスの体力の帯の、核の水色は
+    # 8階の湖の真珠色〈#A8F7FF〉・13階の記録庫の青〈#7EC8FF〉・14階の青緑〈#6EDCCB〉に近いので、どの祈願の色からも離れた青紫に）。
+    # 祈願札は、外殻の暗い金属のふちと、四隅の四つの門と、まん中の核の光の紋（make_gacha_art.py）
+    (19, "core", "守護領域の祈願", "#7F8CF8", "wish_tag_core", "守護領域の祈願札", "守護領域の四門の記憶が、外殻の板金の札になったもの",
+     "守護領域の四門"),
 ]
 
 # ★5：ガチャ限のユニーク武器
@@ -211,11 +216,25 @@ UNIQUES = [
      [{"type": "oath_scar", "threshold": 8, "percent": 5}, {"type": "oath_guard", "threshold": 6, "percent": 10}],
      "誓いの碑の欠片を、拳に打ちこんだ籠手。手の甲の白い石板に、金の筋が傷のように走っている。仲間の傷を引き受けるたびに、"
      "筋が灯り、拳が重くなる。……我らはつながる。傷つくことを、知りながら。"),
+    # 12月7日【補完】：19階はウィザード（4巡目のはじめ。いちばん長く出ていない職業から。13階のウィザード・14階のナイト・15階の
+    # アーチャー・16階のヒーラー・17階のローグ・18階のモンクのあとは、13階から出ていないウィザード。19階のボスのレアは、四門の印
+    # 〈お守り。どの職業も〉）。0-A 19階の「循環路の再接続。光の糸を運んで暗い循環路をつなぐ。つないだ数だけ、サーバーのコネクション量が
+    # 増える」から、魔法に使った光（MP）が、そばのほかのプレイヤーへ流れて戻り（mana_relay。新しい特殊効果「循環」）、19階に集まる
+    # NULLの白の軍勢（ロストの魔物）をよく打つ（lost_bane。15階の星結びの弓と同じ働き）。2階の千年樹の杖・8階の静湖の真珠杖・13階の
+    # 索環の大魔導書とは別の働きに。形は、光脈の循環書（上に浮かぶ心臓と四本の脈）・13階の索環の大魔導書（札の環と管理機の目）・
+    # 15階の星結びの弓（糸で結ばれる星）と重ならないよう、頁にひらく「八つの路の盤」（外の環の泉から中の結節へ、八つの路がひとつずつ
+    # 灯る）と、盤の上を飛ぶ循環路の守り霊にした（tools/artgen/make_gacha_eight_paths.py）。数は、ほかの階と同じく「その階の工房の品
+    # （光脈の循環書・魔力90・MP205）の約1.06倍」
+    (19, "eight_path_tome", "八路の大魔導書", "staff", "wizard", 82, {"magic": 95, "mp": 217}, 1200,
+     [{"type": "mana_relay", "threshold": 10, "percent": 20}, {"type": "lost_bane", "percent": 15}],
+     "リンク・コアの外殻で、暗く眠っていた八つの循環路を、頁の盤に写した大魔導書。めくるたびに、外の環の泉から中の結節へ、"
+     "光の路がひとつずつ灯ってゆく。盤の上を、循環路の守り霊が飛ぶ。魔法に使った光は、そばの仲間のもとへ流れて戻る。"
+     "……灯した路は、だれかのもとへつながっている。"),
 ]
 KIND_TO_ITEM = {"gauntlets": "fist"}   # item_types.json の kind（籠手は fist）
 # GeckoLib で描くユニーク武器（12月1日：11階から。item_types.json に "model": "geckolib" を書く）
 GEO_UNIQUES = {"core_fire_daggers", "twin_forge_fists", "index_ring_tome", "concentric_greatsword", "star_tie_bow",
-               "weathervane_bell", "rebloom_daggers", "oath_scar_fists"}
+               "weathervane_bell", "rebloom_daggers", "oath_scar_fists", "eight_path_tome"}
 
 # ★4：ガチャ限のアクセサリー（指輪とお守り。体には出さない）
 # (階, ID, 名前, 枠, 特殊効果, 説明)
@@ -314,6 +333,13 @@ ACCESSORIES = [
      "金の細い輪に、誓いの碑のかけらをひとつ留めた指輪。傷を負うたびに、かけらの奥で、小さな文字が灯る。"),
     (18, "hush_sachet", "静けさの香袋", "charm", {"type": "hush_ward", "percent": 50},
      "沈黙の司祭の香を、白い布で包みなおした小袋。焚かずに持つと、ふしぎと音が遠のかない。"),
+    # 12月7日【補完】：19階。循環路の結節（★5「八路の大魔導書」の循環を、指輪の小ささで。使ったMPの6%）と、循環路の守り霊（光の糸を
+    # 運ぶ人について飛び、断絶の尖兵の断ちの刃を受け止める）の淡い光（ロスト状態「断線」に抗う。新しい特殊効果 sever_ward「断線よけ」。
+    # 18階の「静寂よけ」と同じ働きを、断線に）
+    (19, "node_ring", "結節の指輪", "ring", {"type": "mana_relay", "threshold": 10, "percent": 6},
+     "外殻の板金の細い輪に、循環路の結節をひとつ留めた指輪。魔法を使うたびに、結節の奥を光が走り、そばの仲間のもとへ抜けてゆく。"),
+    (19, "warden_lamp_charm", "守り灯のお守り", "charm", {"type": "sever_ward", "percent": 50},
+     "循環路の守り霊の淡い光を、環の金の小さな灯籠に入れたお守り。断ちの刃の冷たさを、光がやわらげる。"),
 ]
 
 # ★4の結晶果（階ごとに2つ）と、★3（その階の素材・結晶の欠片・薬）
@@ -325,7 +351,9 @@ FRUITS = {1: ("crimson", "jade"), 2: ("azure", "jade"), 3: ("amber", "azure"), 4
           # 12月7日：紅は記憶の薔薇、菫は藤（まだ使っていない組）
           17: ("crimson", "violet"),
           # 12月7日：琥珀は神殿の金箔、菫は光喰いの膜（まだ使っていない組）
-          18: ("amber", "violet")}
+          18: ("amber", "violet"),
+          # 12月7日：白は白の軍勢の白の多面体、菫は外殻のくもった結晶（まだ使っていない組）
+          19: ("white", "violet")}
 MATERIALS = {
     1: ["ancient_stone", "moss_iron", "tsunomofu_fluff", "bee_stinger", "chipped_fang"],
     2: ["old_bark", "glowcap", "wisp_wick", "shade_tail", "moss_iron"],
@@ -345,6 +373,7 @@ MATERIALS = {
     16: ["silver_feather", "cloud_pearl", "gale_core", "light_thread", "skyglow_stone"],
     17: ["shear_shard", "moth_scale", "echo_thorn", "white_petal", "memory_dew"],
     18: ["oath_steel_shard", "oath_stone_chip", "hush_incense", "eater_membrane", "temple_gold_leaf"],
+    19: ["ring_shard", "sever_edge", "null_facet", "shell_plate", "pulse_crystal"],
 }
 
 
@@ -409,6 +438,10 @@ def effect_text(effect):
             fmt(effect["threshold"]), p)
     if kind == "hush_ward":
         return "ロスト状態「静寂」の時間 −%s%%" % p
+    if kind == "mana_relay":
+        return "スキルでMPを使うと、使ったMPの%s%%が、%sブロック以内のほかのプレイヤー（4人まで）に戻る" % (p, fmt(effect["threshold"]))
+    if kind == "sever_ward":
+        return "ロスト状態「断線」の時間 −%s%%" % p
     raise ValueError(kind)
 
 
@@ -554,6 +587,9 @@ def main():
     lang["effect.amemaru.oath_scar"] = ("直前の%s秒に受けたダメージが、最大HPの10%%になるごとに、与えるダメージ +%s%%"
                                         "（5段まで。仲間の代わりに受けた分も数える）")
     lang["effect.amemaru.hush_ward"] = "ロスト状態「静寂」の時間 −%s%%"
+    # 12月7日：19階の祈願で足した特殊効果「循環」「断線よけ」
+    lang["effect.amemaru.mana_relay"] = "スキルでMPを使うと、使ったMPの%s%%が、%sブロック以内のほかのプレイヤー（4人まで）に戻る"
+    lang["effect.amemaru.sever_ward"] = "ロスト状態「断線」の時間 −%s%%"
 
     write_json(manifest_path, manifest)
     write_json(os.path.join(DATA, "amemaru", "gacha", "default.json"), banner_json())

@@ -221,6 +221,7 @@
   "screen.amemaru.gacha.title": "祈願所 ― 塔の記憶を引く",
   "screen.amemaru.gacha.tab": "%s階 %s",
   "screen.amemaru.gacha.tab_locked": "%s階 ？？？",
+  "screen.amemaru.gacha.chapter": "第%s章",
   "screen.amemaru.gacha.locked_name": "%s階の祈願（まだ開いていない）",
   "screen.amemaru.gacha.locked": "%s階のボスを倒すと、この階の祈願が開きます。祈願札は、そのボスを2回目から倒すと手に入ります。",
   "screen.amemaru.gacha.pull_one": "1回引く（札1）",
@@ -6132,5 +6133,16 @@
   "item.amemaru.four_gate_seal": "四門の印",
   "item.amemaru.four_gate_seal.desc": "守護領域の四つの門の番人が、門の鍵として胸に抱いていた小さな印。環の金でふちどった黒い外殻の板の四隅に、断絶の赤・忘却の白・静寂の青・零化の灰の四つの石がはまり、まん中の結晶が、かすかに脈を打つ。四つの門が、持つ者の力を少しずつ押し上げる。19階のボス「守護領域の四門」の番人が落とす。（19階の品）",
   "item.amemaru.four_gate_seal.effect": "全ステータス +4%（HP・MP・攻撃・魔力・防御・素早さ・会心）",
-  "effect.amemaru.all_stats": "全ステータス +%s%%（HP・MP・攻撃・魔力・防御・素早さ・会心）"
+  "effect.amemaru.all_stats": "全ステータス +%s%%（HP・MP・攻撃・魔力・防御・素早さ・会心）",
+  "item.amemaru.wish_tag_core": "守護領域の祈願札",
+  "item.amemaru.wish_tag_core.desc": "守護領域の四門の記憶が、外殻の板金の札になったもの。19階のボス（守護領域の四門）を2回目から倒すと手に入る。塔の入口の祈願所で「守護領域の祈願」を1回引ける。",
+  "item.amemaru.eight_path_tome": "八路の大魔導書",
+  "item.amemaru.node_ring": "結節の指輪",
+  "item.amemaru.node_ring.desc": "外殻の板金の細い輪に、循環路の結節をひとつ留めた指輪。魔法を使うたびに、結節の奥を光が走り、そばの仲間のもとへ抜けてゆく。（19階の祈願の品）",
+  "item.amemaru.node_ring.effect": "スキルでMPを使うと、使ったMPの6%が、10ブロック以内のほかのプレイヤー（4人まで）に戻る",
+  "item.amemaru.warden_lamp_charm": "守り灯のお守り",
+  "item.amemaru.warden_lamp_charm.desc": "循環路の守り霊の淡い光を、環の金の小さな灯籠に入れたお守り。断ちの刃の冷たさを、光がやわらげる。（19階の祈願の品）",
+  "item.amemaru.warden_lamp_charm.effect": "ロスト状態「断線」の時間 −50%",
+  "effect.amemaru.mana_relay": "スキルでMPを使うと、使ったMPの%s%%が、%sブロック以内のほかのプレイヤー（4人まで）に戻る",
+  "effect.amemaru.sever_ward": "ロスト状態「断線」の時間 −%s%%"
 }

@@ -30,6 +30,8 @@ public final class FxTextures {
     public static final ResourceLocation SIGIL_STAR = tex("sigil_star");
     public static final ResourceLocation SIGIL_OATH = tex("sigil_oath");
     public static final ResourceLocation SIGIL_THUNDER = tex("sigil_thunder");
+    /** 12月7日：八路の魔法陣（19階の祈願の★5「八路の大魔導書」の固有スキル。外の環と中の結節の環と、八つの路）。 */
+    public static final ResourceLocation SIGIL_PATHS = tex("sigil_paths");
     /** 六角の網目（64x64。横にくり返す）。障壁・城壁のドーム。 */
     public static final ResourceLocation DOME = tex("dome");
     /** 氷の面（32x32）。凍結の氷・氷の棘。 */
