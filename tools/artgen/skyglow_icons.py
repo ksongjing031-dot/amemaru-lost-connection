@@ -148,13 +148,13 @@ def sword(px, py):
 
 
 def greatsword(px, py):
-    """門大剣：幅の広い白金の刃に、金の古代文字の点。鍔は門のアーチの形"""
-    a, b = (5.0, 11.0), (13.8, 2.2)
+    """門大剣：幅の広い白金の刃に、金の古代文字の点。鍔は門のアーチの形。先は、長く尖った門のアーチ（12月10日）"""
+    a, b = (5.0, 11.0), (14.4, 1.6)
     t, v, L = along(px, py, a, b)
     if 0.0 <= t <= 1.0:
-        half = 2.0 if t < 0.82 else 2.0 * (1.0 - t) / 0.18
+        half = 2.0 if t < 0.64 else 2.0 * (1.0 - t) / 0.36
         if abs(v) <= half:
-            if abs(v) < 0.6 and 0.15 < t < 0.8 and int(t * 10) % 2 == 1:
+            if abs(v) < 0.6 and 0.15 < t < 0.6 and int(t * 10) % 2 == 1:
                 return "g"
             if abs(v) > half - 0.7:
                 return "v" if v > 0 else "W"

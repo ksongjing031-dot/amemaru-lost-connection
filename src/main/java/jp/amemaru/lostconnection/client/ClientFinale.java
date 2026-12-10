@@ -96,9 +96,18 @@ public final class ClientFinale {
     /** 決戦の加護が決まった時刻（ミリ秒。光が流れこむ演出）。 */
     private static long blessingAt;
 
-    /** 段階4「最終断絶」の間か（HUD・名前・パーティ表示が消える。0-A 17章）。 */
+    /** 段階4「最終断絶」の間か（0-A 17章）。 */
     public static boolean severed() {
         return "severance".equals(stage());
+    }
+
+    /**
+     * HUD・名前・パーティ表示が消えているか（0-A 17章「HUD・名前・パーティ表示がすべて消える」）。12月10日のご指示「第四形態ぐらいで
+     * UIが何も見えなくなる」へのご回答「切られている間だけ消す」で、段階4の間ずっとではなく、最終断絶の波で自分のつながりが切れている
+     * 間だけ消え、結び直すと戻る。
+     */
+    public static boolean blackout() {
+        return severed() && ClientNexus.selfCut();
     }
 
     /** 自分の答え（-1 ならまだ）。 */
@@ -303,7 +312,7 @@ public final class ClientFinale {
         }
         // 12月7日（その19の2の2）：結びの合図（3・2・1・結べ）は、画面の真ん中に大きく（札がなくても）
         renderCount(graphics, minecraft.font, width, height);
-        if (!running() || severed() || minecraft.screen != null && !CiScreenshots.isHoldScreen(minecraft.screen)) {
+        if (!running() || blackout() || minecraft.screen != null && !CiScreenshots.isHoldScreen(minecraft.screen)) {
             return;
         }
         // 12月10日（ご指示「戦闘中のUIが邪魔くさい」【補完】）：札は、画面が狭いほど小さく描き、戦闘中は要る行だけにする
@@ -448,6 +457,10 @@ public final class ClientFinale {
                     out.add(Component.translatable("hud.amemaru.finale.answered", Component.translatable("finale.amemaru.answer." + answer())));
                 }
             }
+        }
+        // 12月10日：段階4「最終断絶」の結び直しの数（届けば、NULL の核が現れる。NULL は共有HPの5%より下には削れない）
+        if ("severance".equals(stage)) {
+            out.add(Component.translatable("hud.amemaru.finale.sever", state.getInt("sever"), Math.max(1, state.getInt("severNeed"))));
         }
         if (state.getFloat("blessing") >= 0.0F && state.contains("blessing")) {
             out.add(Component.translatable("hud.amemaru.finale.blessing", Math.round(state.getFloat("blessing") * 100.0F), state.getInt("guard")));

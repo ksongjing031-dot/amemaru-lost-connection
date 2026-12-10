@@ -303,6 +303,8 @@ LANG_HUD = OrderedDict([
     ("hud.amemaru.finale.crystal", "コネリア：大結晶 %s%%・祈り %s／%s"),
     ("hud.amemaru.finale.erosion", "零化：コネクション量 −%s%%・補給 %s"),
     ("hud.amemaru.finale.barrier", "NULL：零化の障壁（あと %s秒）"),
+    # 12月10日：段階4の結び直しの数（右の決戦の札）【補完】
+    ("hud.amemaru.finale.sever", "結び直し %s／%s ― 届けば、NULL の核が現れる"),
 ])
 LANG_BOSS = OrderedDict([
     ("boss.amemaru.null_body.line", "断ちの白線 ― 線の外へ"),
@@ -352,6 +354,9 @@ LANG_CAST = OrderedDict([
 LANG_STATUS = OrderedDict([
     ("status.amemaru.null_body.barrier", "零化の障壁（あと %1$s 秒）"),
     ("status.amemaru.null_body.zero_hour", "零の刻（あと %1$s 秒）― 金の結び目の中へ"),
+    # 12月10日：段階4「最終断絶」の様子（結び直しの数と、すること）【補完】
+    ("status.amemaru.null_body.sever", "最終断絶 ― 結び直し %2$s／%3$s。切れたら、近くの誰かとしゃがんで結び直す（ひとりなら6秒）"),
+    ("status.amemaru.null_body.sever_floor", "NULL は、もう削れない ― 結び直しを積み上げると、核が現れる（%2$s／%3$s）"),
 ])
 LANG_RAID = OrderedDict([
     ("message.amemaru.raid.invasion_wave", "白の侵攻 ― 第%s波が、北の門へ"),
