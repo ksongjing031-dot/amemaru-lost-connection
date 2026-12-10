@@ -1,0 +1,13 @@
+{
+  "_comment": "マルグリット（Phase 0-A 8章。リリアの母。療養所にいる。14年前の秘蹟で、娘の記憶をなくした）。エンディングの場面の役者としてだけ使う（街には置かない）。見た目は tools/artgen/make_ending_npcs.py【補完】",
+  "name": "マルグリット",
+  "title": "療養所の人",
+  "skin": "amemaru:textures/entity/npc/marguerite.png",
+  "slim": true,
+  "portrait_y": 1.12,
+  "expressions": [
+    "smile",
+    "tears"
+  ],
+  "talk_range": 5
+}

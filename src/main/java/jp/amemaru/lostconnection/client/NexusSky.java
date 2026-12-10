@@ -49,7 +49,7 @@ public final class NexusSky {
             return;
         }
         float time = (minecraft.level.getGameTime() + event.getPartialTick()) / 20.0F;
-        boolean reborn = "ended".equals(ClientFinale.stage());
+        boolean reborn = "ended".equals(ClientFinale.stage()) && ClientFinale.rebooted();
         boolean battle = ClientFinale.running();
         PoseStack pose = event.getPoseStack();
         Matrix4f m = pose.last().pose();

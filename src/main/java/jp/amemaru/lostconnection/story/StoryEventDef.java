@@ -29,10 +29,14 @@ import java.util.Set;
  */
 public record StoryEventDef(ResourceLocation id, String title, String triggerType, int triggerFloor, String scope, boolean once,
                             boolean replayable, Conditions conditions, List<Step> steps, String triggerZone, String announce) {
-    /** 画面の演出の手順（クライアントが流す）。 */
+    /**
+     * 画面の演出の手順（クライアントが流す）。12月7日（その19の3）：{@code amemaru:fx}（エンディングの光：{@code name} が
+     * {@code sky_pillar}・{@code light_wave}・{@code door}。{@code client/ClientEnding}）。{@code amemaru:camera} に {@code pos} があると、
+     * カメラが本人を離れて、その場所から映す（{@code to} へ動く・{@code look_to} へ向きを変える。{@code mode: release} で戻る）
+     */
     public static final Set<String> CLIENT_STEPS = Set.of("amemaru:fade", "amemaru:wait", "amemaru:subtitle", "amemaru:title",
             "amemaru:sound", "amemaru:camera", "amemaru:actor", "amemaru:actor_move", "amemaru:actor_look", "amemaru:actor_remove",
-            "amemaru:particles", "amemaru:hud");
+            "amemaru:particles", "amemaru:hud", "amemaru:fx");
     /**
      * 物語の処理の手順（見終えたときにサーバーが行う）。12月1日：品を渡す {@code amemaru:give_item}（{@code item}・{@code count}）と、
      * クエストを始める {@code amemaru:start_quest}（{@code quest}）も、場面の手順に書ける（12階のエミルの金槌・ドランの「二人打ち」）。

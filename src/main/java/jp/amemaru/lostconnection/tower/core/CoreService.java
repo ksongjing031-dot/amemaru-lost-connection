@@ -772,7 +772,9 @@ public final class CoreService {
             return;
         }
         Vec3 at = def.originVec().add(core.noa());
-        if (!coreOpen(level.getServer())) {
+        // 12月7日（その19の3）：エンディングで「またね」と言って姿を消したあとは、扉の前にもいない（どこへ行ったかは描かない）
+        if (!coreOpen(level.getServer()) || jp.amemaru.lostconnection.story.StoryState.get(level.getServer())
+                .has(jp.amemaru.lostconnection.tower.finale.EndingService.NOA_GONE)) {
             removeNoa(level, def);
             return;
         }

@@ -11,6 +11,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.MovementInputUpdateEvent;
+import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.event.TickEvent;
@@ -93,6 +94,14 @@ public final class ClientStoryEvents {
         }
     }
 
+    /** 12月7日（その19の3）：本人を離れたカメラで映している間は、手と持ち物を描かない。 */
+    @SubscribeEvent
+    public static void onRenderHand(RenderHandEvent event) {
+        if (ScenePlayer.isDetached()) {
+            event.setCanceled(true);
+        }
+    }
+
     @SubscribeEvent
     public static void onMovementInput(MovementInputUpdateEvent event) {
         if (!ScenePlayer.isActive() && !ClientStory.openingPending()) {
@@ -123,6 +132,7 @@ public final class ClientStoryEvents {
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         ScenePlayer.cleanup();
         ClientStory.clear();
+        ClientEnding.clear();
         readySent = false;
         pendingTicks = 0;
         settledTicks = 0;

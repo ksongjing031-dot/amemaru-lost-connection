@@ -1,0 +1,39 @@
+{
+  "_comment": "決戦のあとのエピローグ（0-A 17章「決戦後のエピローグ【提案】：NPCがエピローグの台詞に変わり」・26章の回答4・5）。コネリアの場面が終わると（サーバー全体の印 ch4/epilogue）、最初に話しかけたときに一度だけ。そのあとは、いつもの会話と店（店や窓口をふさがないため）。帰るかどうか・ノアの正体・石板の一行の意味は言わない。台詞は【補完】",
+  "npc": "amemaru:ernesto",
+  "priority": 30,
+  "conditions": {
+    "opening": 2,
+    "flags_any": [
+      "amemaru:ch4/epilogue"
+    ],
+    "flags_none": [
+      "amemaru:story/epilogue_ernesto"
+    ]
+  },
+  "start": "s1",
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/epilogue_ernesto"
+      ]
+    }
+  ],
+  "nodes": {
+    "s1": {
+      "expression": "excited",
+      "text": "おお、結び手どの。石板の最後の一行、あれは読めたんじゃ",
+      "next": "s2"
+    },
+    "s2": {
+      "expression": "excited",
+      "text": "……じゃが、意味はまだわからん。わからんことが残っておるのは、ええことじゃ",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "excited",
+      "text": "わしの研究は、まだ終わらん。記録帳の続きを、また見せておくれ"
+    }
+  }
+}

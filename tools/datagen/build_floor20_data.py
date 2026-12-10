@@ -251,9 +251,9 @@ def story():
     steps = [
         OrderedDict([("type", "amemaru:hud"), ("hide", True)]),
         OrderedDict([("type", "amemaru:actor"), ("id", "gard"), ("npc", "amemaru:gard"),
-                     ("pos", OrderedDict([("anchor", "crystal"), ("offset", [-10.0, 2.0, 0.0])])), ("yaw", 90.0),
+                     ("pos", OrderedDict([("anchor", "crystal"), ("offset", [-10.0, 1.0, 0.0])])), ("yaw", 90.0),
                      ("expression", "stern")]),
-        OrderedDict([("type", "amemaru:camera"), ("look_at", OrderedDict([("anchor", "crystal"), ("offset", [-10.0, 3.6, 0.0])])),
+        OrderedDict([("type", "amemaru:camera"), ("look_at", OrderedDict([("anchor", "crystal"), ("offset", [-10.0, 2.6, 0.0])])),
                      ("ticks", 30), ("wait", False)]),
         OrderedDict([("type", "amemaru:sound"), ("sound", "minecraft:block.bell.use"), ("volume", 0.9), ("pitch", 0.6)]),
         sub("大結晶の前に、冒険者たちが集まっている。だれも、何も言わない。", 110),

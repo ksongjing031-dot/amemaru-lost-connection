@@ -291,6 +291,8 @@ public final class FinaleSeverance {
         data.musubiStep = 3;
         data.setDirty();
         StoryState.get(server).add(MUSUBI_DONE);
+        // 12月7日（その19の3）：この場面のあと、エンディング（リンク・コアの再起動から）
+        EndingService.begin(server, data, now);
         ServerLevel tower = FloorDefs.towerLevel(server);
         FloorDef def = FinaleService.floorDef();
         FloorFeatures.Finale f = FinaleService.def();
