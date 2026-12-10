@@ -56,6 +56,14 @@ public final class CombatHud {
                 || ClientPlayerState.get().inCombat(COMBAT_MILLIS);
     }
 
+    /**
+     * 戦闘中の字の出し方（声を上の小さな札に・知らせを小さく・物語の題を小さく）にするか。演出（ムービー）の間は、演出の字幕と題を
+     * ふつうの所と大きさで見せるので、しない。
+     */
+    public static boolean compactText() {
+        return !ScenePlayer.isActive() && engaged();
+    }
+
     /** 最終決戦が動いていて、自分が塔の中にいるか。 */
     public static boolean finaleInTower() {
         return ClientFinale.running() && inTower();
@@ -138,11 +146,16 @@ public final class CombatHud {
         }
         int height = event.getWindow().getGuiScaledHeight();
         float scale = panelScale(height) * 0.85F;
+        // チャットの下の端（ClientForgeEvents が、HUD〈結晶の冠・スキルの枠〉に重ならない高さまで上げている）を軸に縮める
+        int anchor = height - 48;
+        if (ClientPlayerState.get().hasData()) {
+            anchor = Math.min(anchor, height - Math.max(AmemaruHud.reservedHeight(), SkillHud.reservedHeight()));
+        }
         GuiGraphics graphics = event.getGuiGraphics();
         graphics.pose().pushPose();
-        graphics.pose().translate(0.0F, height, 0.0F);
+        graphics.pose().translate(0.0F, anchor, 0.0F);
         graphics.pose().scale(scale, scale, 1.0F);
-        graphics.pose().translate(0.0F, -height, 0.0F);
+        graphics.pose().translate(0.0F, -anchor, 0.0F);
         chatScaled = true;
     }
 

@@ -181,6 +181,8 @@ public class NullBody extends AmemaruBoss {
     private boolean hourArmed;
     /** 「零化」の知らせを、もう見せた人。 */
     private final Set<UUID> toldRot = new HashSet<>();
+    /** コアの間の人がみな演出を見ていて、待っていた（見終えたら、技のはじめの間から）。 */
+    private boolean waitedScene;
 
     public NullBody(EntityType<? extends NullBody> type, Level level) {
         super(type, level, BossEvent.BossBarColor.WHITE);
@@ -472,7 +474,17 @@ public class NullBody extends AmemaruBoss {
         }
         List<ServerPlayer> players = targets(level);
         if (players.isEmpty()) {
+            // 12月10日：コアの間の人がみな演出（降臨・最終断絶の場面）を見ている間は待ち、見終えたら、はじめの間から始め直す
+            // （場面の間に技の間が過ぎて、見終えたとたんに大きな技が重なって来ないように）
+            if (!everyone(level).isEmpty()) {
+                waitedScene = true;
+            }
             return;
+        }
+        if (waitedScene) {
+            waitedScene = false;
+            armCooldowns();
+            setBusy(30);
         }
         if (!testing() && tickCount % 20 == 0) {
             say(level, "start");
@@ -696,9 +708,11 @@ public class NullBody extends AmemaruBoss {
         // 12月9日：増やした技（後半・終盤の技は、段が上がってから使えるので、はじめの間はない）
         startCooldown("thread_rain", ticks(threadRain().param("first", 8.0)));
         startCooldown("unravel", ticks(unravel().param("first", 12.0)));
-        // 12月10日：零の刻（後半から。段階4のはじめも、少し待つ）
-        hourArmed = true;
-        startCooldown("zero_hour", ticks(zeroHour().param("first", 8.0)));
+        // 12月10日：零の刻（後半から。後半になっていれば、少し待つ。前半なら、後半になったときに決める）
+        hourArmed = tier() >= 2;
+        if (hourArmed) {
+            startCooldown("zero_hour", ticks(zeroHour().param("first", 8.0)));
+        }
     }
 
     // ---------------------------------------------------------------- 技

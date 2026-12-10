@@ -93,7 +93,7 @@ public final class StoryHud {
         int y = height / 2 - 40;
         // 12月10日：戦闘中の大きな字は、画面が狭いほど小さく、少し上に（真ん中の戦いの場をふさがないように）
         float big = 2.2F;
-        if (CombatHud.engaged()) {
+        if (CombatHud.compactText()) {
             big *= CombatHud.panelScale(height);
             y = Math.round(height * 0.28F);
         }
@@ -117,7 +117,7 @@ public final class StoryHud {
         }
         // 12月10日（ご指示「戦闘中のUIが邪魔くさい」【補完】）：戦闘中の声（NULL の台詞など）は、画面の下の真ん中（足もとの予兆の上）を
         // ふさがないよう、上の札（ボスの帯・技の名前・様子）の下に、小さな一行の札で出す
-        if (CombatHud.engaged()) {
+        if (CombatHud.compactText()) {
             renderSubtitleStrip(graphics, font, text, width, height, a);
             return;
         }
@@ -265,7 +265,7 @@ public final class StoryHud {
     private static void renderAnnouncements(GuiGraphics graphics, Font font, int width, int height) {
         // 12月10日（ご指示「戦闘中のUIが邪魔くさい」【補完】）：戦闘中は、上の札（ボスの帯・技の名前・様子・声）の下に、小さく
         // （同じ知らせは、チャットにも残る）
-        boolean compact = CombatHud.engaged();
+        boolean compact = CombatHud.compactText();
         float scale = compact ? CombatHud.panelScale(height) * 0.85F : 1.0F;
         int vw = CombatHud.virtual(width, scale);
         int top = compact ? Math.max(28, Math.max(Math.max(bossBarShown() ? bossBottom : 0, castBottom), subtitleBottom) + 4) : 28;

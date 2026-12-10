@@ -663,7 +663,9 @@ public abstract class AmemaruBoss extends AmemaruMob {
         double radius = share.range() + 0.4;
         List<ServerPlayer> inside = new ArrayList<>();
         for (ServerPlayer player : room.participants()) {
-            if (!player.isAlive() || player.level() != level || jp.amemaru.lostconnection.player.DownHandler.isDown(player)) {
+            // 12月10日：演出（ムービー）を見ている人は、受ける人に数えない（打たれないので、ほかの人の分を減らさない）
+            if (!player.isAlive() || player.level() != level || jp.amemaru.lostconnection.player.DownHandler.isDown(player)
+                    || jp.amemaru.lostconnection.story.SceneGuard.watching(player)) {
                 continue;
             }
             double dx = player.getX() - at.x;
