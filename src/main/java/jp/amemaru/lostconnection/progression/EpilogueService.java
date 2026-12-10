@@ -57,6 +57,8 @@ public final class EpilogueService {
         data.setEpilogue(true, System.currentTimeMillis());
         // 12月7日（20階の装備の組）：エンディングを流さずに切り替えたときも、20階の記念品「零の残光」を、いる人みんなに
         jp.amemaru.lostconnection.tower.finale.ZeroAfterglow.giveAll(server);
+        // 12月8日（20階の祈願の組）：世界の祈願（エンディングのあとの祈願）の札も
+        jp.amemaru.lostconnection.gacha.EndingWishGift.giveAll(server);
         if (changed) {
             ProgressionService.broadcast(server, Component.translatable("message.amemaru.epilogue.started"), AnnouncementS2C.Kind.STORY);
             AmemaruMod.LOGGER.info("[amemaru] Epilogue started");

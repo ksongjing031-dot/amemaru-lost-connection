@@ -1,0 +1,36 @@
+{
+  "_comment": "虹環の誓剣（20階の祈願の★5。ガチャ限のユニーク武器。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "weapon",
+  "generation": 4,
+  "series": "20階の祈願",
+  "rarity": "unique",
+  "required_level": 86,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 80
+  },
+  "fixed": true,
+  "durability": 1240,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "lamp_share",
+      "threshold": 10,
+      "percent": 8
+    },
+    {
+      "type": "damage_reduction",
+      "percent": 8
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crystal_shard",
+      "count": 3
+    }
+  ],
+  "description": "再び灯ったリンク・コアの球を、鍔に抱いた誓剣。透きとおった刃の芯を、虹の光が、根もとから切っ先へのぼってゆく。鍔のまわりでは、十二の細い環が、それぞれ違う傾きと速さでめぐり、ひとつずつ灯っては、またコアへ帰る。打つたびに灯が分かれ、いちばん傷ついた仲間のもとへ飛ぶ。……ひとつの灯は、分けても減らない。（20階の祈願の品）"
+}

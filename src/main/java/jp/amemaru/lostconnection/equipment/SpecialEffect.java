@@ -235,7 +235,12 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         // パーティの仲間にも見える（案内。23章のユニーク「古代語の眼鏡『第一頁』」）
         DECIPHER("decipher"),
         // 12月7日（その19の3の5）：声援：エモートで、まわり8ブロックの味方の移動の速さ +percent%（threshold 秒。23章のユニーク「虹橋の旗」）
-        CHEER("cheer");
+        CHEER("cheer"),
+        // 12月8日：分け灯：攻撃が当たると、与えたダメージの percent% だけ、threshold ブロック以内で、HPの割合がいちばん低いほかの
+        // プレイヤーが回復する（20階の祈願の★5「虹環の誓剣」と★4「分け灯の指輪」）
+        LAMP_SHARE("lamp_share"),
+        // 12月8日：ロスト状態「届かぬ手」の時間 −%（20階の祈願の★4「手灯のお守り」）
+        REACH_WARD("reach_ward");
 
         private final String id;
 
@@ -328,6 +333,13 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         if (type == Type.SEVER_WARD && percent > 100) {
             throw new DefinitionException(where + "：sever_ward の「percent」は100まで（断線の時間を何%短くするか）にしてください");
         }
+        if (type == Type.REACH_WARD && percent > 100) {
+            throw new DefinitionException(where + "：reach_ward の「percent」は100まで（届かぬ手の時間を何%短くするか）にしてください");
+        }
+        if (type == Type.LAMP_SHARE && (threshold <= 0 || threshold > 32 || percent > 100)) {
+            throw new DefinitionException(where + "：lamp_share には「threshold」（回復する人を探す距離。32ブロックまで）と、"
+                    + "100までの「percent」（与えたダメージの何%だけ回復するか）が要ります");
+        }
         if (type == Type.PARTY_SIGHT && percent > 256) {
             throw new DefinitionException(where + "：party_sight の「percent」は256まで（仲間の輪郭が見える距離。ブロック）にしてください");
         }
@@ -380,8 +392,9 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
                 || type == Type.DECIPHER || type == Type.CHEER) {
             return Component.translatable(key, number(threshold), number(percent));
         }
-        if (type == Type.MANA_RELAY) {
-            // 12月7日：使ったMPの何%（percent）が、何ブロック以内（threshold）のほかのプレイヤーに戻るか
+        if (type == Type.MANA_RELAY || type == Type.LAMP_SHARE) {
+            // 12月7日：使ったMPの何%（percent）が、何ブロック以内（threshold）のほかのプレイヤーに戻るか。12月8日：分け灯も同じ順
+            // （与えたダメージの何%〈percent〉だけ、何ブロック以内〈threshold〉のほかのプレイヤーが回復するか）
             return Component.translatable(key, number(percent), number(threshold));
         }
         if (type == Type.QUICK_REVIVE) {

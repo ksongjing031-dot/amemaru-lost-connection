@@ -35,7 +35,8 @@ import java.util.Locale;
  *
  * <ul>
  *   <li>左：階ごとの祈願（その階のボスを1回も倒していない祈願は「？？？」）。12月7日：上の章の札（第1章〜）で、その章の階の祈願だけを
- *       並べる（祈願が19になり、ひと並びでは札が細くなりすぎたので）</li>
+ *       並べる（祈願が19になり、ひと並びでは札が細くなりすぎたので）。12月8日：20階の世界の祈願（エンディングのあとの祈願）は、
+ *       エンディングを流し終えるまで「？？？」。札の手に入れ方の行も、ほかの祈願とちがう</li>
  *   <li>右：祈願の名前と説明・★5（大きく回す）・★4・祈願札の数・天井までの回数・「1回」「10回」・「確率」</li>
  *   <li>引いた：暗くなって魔法陣が回り、光の柱（いちばん良い星の色：★3 青・★4 紫・★5 虹）。カードが1枚ずつめくれる。
  *       押すと飛ばせる。★5のカードは虹のふち</li>
@@ -121,10 +122,10 @@ public final class GachaScreen extends Screen {
                 return;
             }
         }
-        // 選ばれていなければ、倒したことのある中でいちばん奥の階
+        // 選ばれていなければ、開いている中でいちばん奥の階（12月8日：エンディングのあとの祈願は、エンディングを流し終えると開く）
         selected = 0;
         for (int i = 0; i < banners.size(); i++) {
-            if (banners.getCompound(i).getInt("kills") > 0) {
+            if (open(banners.getCompound(i))) {
                 selected = i;
             }
         }
@@ -174,7 +175,17 @@ public final class GachaScreen extends Screen {
 
     private boolean unlocked(CompoundTag banner) {
         // 管理者のコマンドで開いたときは、まだ倒していない階の祈願も見せる
-        return banner.getInt("kills") > 0 || data.getBoolean("admin");
+        return open(banner) || data.getBoolean("admin");
+    }
+
+    /** その人に開いている祈願か（その階のボスを一度倒した。12月8日：エンディングのあとの祈願は、エンディングを流し終えた）。 */
+    private static boolean open(CompoundTag banner) {
+        return banner.getBoolean("open") || banner.getInt("kills") > 0;
+    }
+
+    /** 12月8日：エンディングのあとの祈願（20階の世界の祈願。札はエンディングで届き、そのあと決まった階のボスで出る）か。 */
+    private static boolean afterEnding(CompoundTag banner) {
+        return banner.contains("after_from");
     }
 
     // ---------------------------------------------------------------- 画面
@@ -362,8 +373,8 @@ public final class GachaScreen extends Screen {
         graphics.drawString(font, open ? banner.getString("name") : Component.translatable("screen.amemaru.gacha.locked_name",
                 banner.getInt("floor")).getString(), x0 + 8, y0 + 6, 0xFF000000 | color, true);
         if (!open) {
-            UiStyle.wrapped(graphics, font, Component.translatable("screen.amemaru.gacha.locked", banner.getInt("floor")).getString(),
-                    x0 + 8, y0 + 22, x1 - x0 - 16, UiStyle.TEXT_DIM, 4);
+            UiStyle.wrapped(graphics, font, Component.translatable(afterEnding(banner) ? "screen.amemaru.gacha.locked_ending"
+                    : "screen.amemaru.gacha.locked", banner.getInt("floor")).getString(), x0 + 8, y0 + 22, x1 - x0 - 16, UiStyle.TEXT_DIM, 4);
             return;
         }
         UiStyle.wrapped(graphics, font, banner.getString("text"), x0 + 8, y0 + 18, x1 - x0 - 130, UiStyle.TEXT, 3);
@@ -410,8 +421,12 @@ public final class GachaScreen extends Screen {
                 UiStyle.TEXT_HEADER, false);
         graphics.drawString(font, Component.translatable("screen.amemaru.gacha.pulled", banner.getInt("pulls"), banner.getInt("fives")),
                 x0 + 8, ty + 34, UiStyle.TEXT_DIM, false);
-        graphics.drawString(font, Component.translatable("screen.amemaru.gacha.how", data.getInt("boss_tokens"), banner.getInt("floor")),
-                x0 + 8, ty + 46, UiStyle.TEXT_DIM, false);
+        // 12月8日：エンディングのあとの祈願は、札の手に入れ方がちがう（エピローグで届く枚数と、札が出るボスの階）
+        Component how = afterEnding(banner)
+                ? Component.translatable("screen.amemaru.gacha.how_ending", banner.getInt("after_gift"), banner.getInt("after_from"),
+                        banner.getInt("after_to"), data.getInt("boss_tokens"))
+                : Component.translatable("screen.amemaru.gacha.how", data.getInt("boss_tokens"), banner.getInt("floor"));
+        graphics.drawString(font, how, x0 + 8, ty + 46, UiStyle.TEXT_DIM, false);
         // 天井までの帯
         int barX = x0 + 8;
         int barY = ty + 58;

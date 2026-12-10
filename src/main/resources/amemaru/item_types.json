@@ -902,6 +902,11 @@
       "id": "dawnlight_gauntlets",
       "kind": "fist",
       "model": "geckolib"
+    },
+    {
+      "id": "rainbow_ring_oath_sword",
+      "kind": "sword",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -2914,6 +2919,14 @@
       "id": "rainbow_banner",
       "slot": "clasp",
       "model": "geckolib"
+    },
+    {
+      "id": "lamp_share_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "hand_lamp_charm",
+      "slot": "charm"
     }
   ],
   "materials": [
@@ -3602,6 +3615,10 @@
     {
       "id": "projection_afterglow",
       "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_world",
+      "rarity": "epic"
     }
   ],
   "fruits": [

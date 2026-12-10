@@ -86,6 +86,16 @@ public final class UniqueSkillFx {
     private static final int EIGHT_PATH_STEP = 2;
     /** 灯った路の盤が、光を外へ走らせる間（tick。陣が敵を打ち、仲間の悪い状態をほどく2秒ごと）。 */
     private static final int EIGHT_PATH_BEAT = 40;
+    /**
+     * 虹の十二の色（12月8日：虹環の誓剣。リンク・コアの十二の環が、再起動のあとに放つ虹色。武器の模様の十二の環と同じ順：赤から
+     * 時計まわりに、橙・山吹・黄・若草・緑・青緑・空・青・藍・菫・桃）。
+     */
+    private static final int[] RAINBOW = {0xFF6B6B, 0xFF9A5A, 0xFFC45A, 0xFFE66B, 0xC8F06B, 0x7EE68A, 0x5FE0C8, 0x6BD4FF, 0x7FA8FF,
+            0xA08CFF, 0xD08CFF, 0xFF8CD0};
+    /** 十二環の誓いの、環がひとつずつ灯る間（tick）。 */
+    private static final int RAINBOW_STEP = 2;
+    /** 灯った環が、外へ脈を打つ間（tick。陣が敵を打って引きつけ、仲間を守る 0.8 秒ごと）。 */
+    private static final int RAINBOW_PULSE = 16;
 
     private UniqueSkillFx() {
     }
@@ -644,6 +654,68 @@ public final class UniqueSkillFx {
                     FxWorld.add(new FxWorld.Flare(Anchor.center(target, new Vec3(0.0, 0.5, 0.0)), 1.4F, OATH_GOLD, 20, FxTextures.SHIELD,
                             0.0F, 4));
                 }
+                FxWorld.shake(from, 5, 0.5F);
+            }
+            case "unique_rainbow_rings" -> {
+                // 虹環の誓剣（12月8日）：誓剣を胸の前に立てると、胸の前で武器の色（暁の淡い橙）の光がはじけ、足もとに十二の環の陣
+                // （外の輪に十二の小さな環）が広がる。鍔のコアの球から、十二の環がひとつずつ虹の十二の色で灯り、持ち主のまわりの
+                // 十二の向き（赤から時計まわり）に広がる（灯るたびに、その色の火花）。十二そろうと、胸の前のコアが白く強く光り、
+                // 輪が外へ広がって、届いた仲間（自分も）の胸に光の帳の印と、持ち主からの細い光の糸。そのあと（陣の間）、十二の色の
+                // 光が持ち主のまわりをめぐり、0.8秒ごとに、めぐる色の輪が外へ脈を打つ（陣が敵を打って引きつけ、中の仲間を守る）。
+                // 陣と環は、持ち主の向きによらず同じ向き
+                int life = ticks > 0 ? ticks : 192;
+                float zone = Math.max(2.5F, radius * 0.6F);
+                FxWorld.add(new FxWorld.Flare(Anchor.center(id, new Vec3(0.0, 0.4, 0.0)), 2.4F, color, 10, FxTextures.STAR, 0.5F, 2));
+                Fx.burst(level, ModParticles.GLOW.get(), from.add(0.0, 1.0, 0.0), 12, color, 0.16F, 14, 0.3);
+                FxWorld.add(new FxWorld.Sigil(Anchor.entity(id, new Vec3(0.0, 0.04, 0.0)), zone * 1.15F, FxTextures.SIGIL_RINGS, color,
+                        life + 20, 0.012F, 8, 0.55F).noInner());
+                for (int k = 0; k < 12; k++) {
+                    int ring = k;
+                    FxWorld.later(1 + ring * RAINBOW_STEP, () -> {
+                        double a = Math.toRadians(-90.0 + ring * 30.0);
+                        Vec3 at = new Vec3(Math.cos(a) * zone, 1.0, Math.sin(a) * zone);
+                        int keep = Math.max(10, life - ring * RAINBOW_STEP);
+                        FxWorld.add(new FxWorld.Flare(Anchor.entity(id, at), 0.8F, RAINBOW[ring], keep, FxTextures.RING, 0.25F, 3));
+                        FxWorld.add(new FxWorld.Beam(Anchor.center(id, new Vec3(0.0, 0.1, 0.0)), Anchor.entity(id, at), 0.05F,
+                                FxTextures.BEAM, RAINBOW[ring], 8, 1.0F, 0.8F));
+                        Entity self = level.getEntity(id);
+                        if (self != null) {
+                            Fx.burst(level, ModParticles.SPARK.get(), self.position().add(at), 5, RAINBOW[ring], 0.12F, 10, 0.1);
+                        }
+                    });
+                }
+                int lit = 1 + 12 * RAINBOW_STEP;
+                FxWorld.later(lit, () -> {
+                    FxWorld.add(new FxWorld.Flare(Anchor.center(id, new Vec3(0.0, 0.3, 0.0)), 2.0F, WHITE, 16, FxTextures.STAR, 0.4F, 3));
+                    Entity self = level.getEntity(id);
+                    if (self != null) {
+                        FxWorld.add(new FxWorld.Shockwave(self.position(), 0.5F, zone * 1.3F, 14, color, 1.0F, 0.8F));
+                    }
+                });
+                int link = Math.min(life, 40);
+                for (int target : targets) {
+                    if (target != id) {
+                        FxWorld.later(lit, () -> FxWorld.add(new FxWorld.Beam(Anchor.center(id, new Vec3(0.0, 0.3, 0.0)),
+                                Anchor.center(target, new Vec3(0.0, 0.3, 0.0)), 0.06F, FxTextures.BEAM, color, link, 1.0F, 0.6F)));
+                    }
+                    FxWorld.later(lit, () -> FxWorld.add(new FxWorld.Flare(Anchor.center(target, new Vec3(0.0, 0.5, 0.0)), 1.4F, color, 20,
+                            FxTextures.SHIELD, 0.0F, 4)));
+                }
+                int[] beat = {0};
+                FxWorld.add(new FxWorld.Emitter(Anchor.entity(id, Vec3.ZERO), life, p -> {
+                    int t = beat[0]++;
+                    for (int k = 0; k < 12; k += 3) {
+                        double a = t * 0.12 + Math.toRadians(k * 30.0);
+                        Vec3 orb = p.add(Math.cos(a) * zone * 0.8, 1.0 + Math.sin(t * 0.09 + k) * 0.3, Math.sin(a) * zone * 0.8);
+                        int hue = RAINBOW[(k + t / 8) % 12];
+                        Fx.add(level, Fx.glow(hue, 0.16F, 10), orb, Vec3.ZERO);
+                    }
+                    if (t > lit && t % RAINBOW_PULSE == 0) {
+                        int hue = RAINBOW[(t / RAINBOW_PULSE) % 12];
+                        FxWorld.add(new FxWorld.Shockwave(p, zone * 0.3F, zone, 12, hue, 0.6F, 0.6F));
+                        Fx.ring(level, ModParticles.GLOW.get(), p.add(0.0, 0.3, 0.0), zone, 12, hue, 0.14F, 12, 0.02, 0.04);
+                    }
+                }));
                 FxWorld.shake(from, 5, 0.5F);
             }
             default -> {

@@ -429,6 +429,35 @@ SKILLS = [
         "sound": "amemaru:skill.wizard.star_burst",
         "fx": "unique_eight_paths",
     },
+    {
+        # 12月8日【補完】：20階の祈願の★5。0-A 6章のリンク・コア（12の細い環が、それぞれ違う角度・速さで回る。再起動のあとは虹色の
+        # 光を放つ）と、エンディングで十二の環がひとつずつ灯ったことにちなむ。誓剣を胸の前に立てると、鍔のコアの球から十二の環が
+        # ひとつずつ広がって虹色に灯り、まわりの仲間（自分も）を光の帳で包んで、HPを少し戻す（最大HPの12%）。環は9.6秒、持ち主に
+        # ついてまわり、十二度めぐる（0.8秒ごと）。めぐるたびに、中の敵を打って自分へ引きつけ（挑発）、中の仲間（自分も）の受ける
+        # ダメージを減らす（誓いの円陣と同じ守り）。14階の「同心の環」（障壁・悪い状態をほどく・仲間の痛みを代わりに受ける・敵を弱める
+        # 輪）とは、癒しと、まわりの敵を引きつけて仲間を守る十二の環のところが違う
+        "item": "amemaru:rainbow_ring_oath_sword",
+        "name": "十二環の誓い",
+        "description": "誓剣を胸の前に立てると、鍔のコアの球から十二の環がひとつずつ広がり、虹色に灯る。まわりの仲間（自分も）を"
+                       "光の帳で包み、HPを少し戻す。環はしばらく持ち主についてまわり、十二度めぐる。めぐるたびに、中の敵を打って"
+                       "自分へ引きつけ、中の仲間（自分も）の受けるダメージを減らす。",
+        "color": "#FFC48C",
+        "cost": {"mp": 40},
+        "cooldown": 55,
+        "delivery": {"type": "around", "radius": 10, "affects": "allies", "include_self": True},
+        "effects": [
+            {"type": "barrier", "stat": "defense", "coefficient": 2.5, "duration": 10},
+            {"type": "heal_percent", "percent": 12},
+            {"type": "zone", "radius": 6, "duration": 9.6, "interval": 0.8, "follow": True, "effects": [
+                {"type": "damage", "stat": "attack", "coefficient": 0.4},
+                {"type": "taunt", "duration": 1.5},
+                {"type": "buff", "to": "allies", "buff": "ward", "duration": 1.2, "value": 12},
+            ]},
+        ],
+        "animation": "knight_oath_circle",
+        "sound": "amemaru:skill.knight.oath_circle",
+        "fx": "unique_rainbow_rings",
+    },
 ]
 
 

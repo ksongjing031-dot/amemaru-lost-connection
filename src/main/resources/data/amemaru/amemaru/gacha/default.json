@@ -3,7 +3,8 @@
     "祈願（ガチャ）の決まり（11月27日のご指示。tools/datagen/build_gacha.py で書き出す。数は【補完】）。",
     "boss_tokens：その階のボスを2回目以降に倒すと、参加した一人ずつにその階の祈願札をいくつ渡すか。",
     "ten：10回まとめて引くと、guarantee の星以上が1つは出る。npc_range：祈願所の巫女から何ブロックまで離れて引けるか。",
-    "banners：階ごとの祈願。rates は★5・★4の確率（%。のこりは★3）、pity は★5が出ないまま何回目で必ず★5か（天井）。"
+    "banners：階ごとの祈願。rates は★5・★4の確率（%。のこりは★3）、pity は★5が出ないまま何回目で必ず★5か（天井）。",
+    "after_ending（12月8日。20階の世界の祈願）：その階にはボスの部屋がないので、祈願札は gift（エンディングを流し終えたときに、ひとり何枚。ひとりに一度）と、そのあと from〜to 階のボスを2回目から倒したとき（その階の祈願札に加えて boss_tokens 枚）で手に入る。祈願は、エンディングを流し終えると開く。"
   ],
   "boss_tokens": 5,
   "ten": {
@@ -2118,6 +2119,127 @@
             "weight": 4
           }
         ]
+      }
+    },
+    {
+      "id": "world",
+      "floor": 20,
+      "name": "世界の祈願",
+      "text": "リンク・コアの記憶を引く。★5は「虹環の誓剣」（ナイト）。",
+      "token": "amemaru:wish_tag_world",
+      "color": "#FFC48C",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:rainbow_ring_oath_sword"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:lamp_share_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:hand_lamp_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_gold",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_amber",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:white_shell_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:unravelled_thread",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:zero_mask_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:core_mote",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:projection_afterglow",
+            "count": [
+              1,
+              1
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "after_ending": {
+        "gift": 10,
+        "from": 16,
+        "to": 19
       }
     }
   ]

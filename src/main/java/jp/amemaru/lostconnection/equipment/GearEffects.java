@@ -992,6 +992,105 @@ public final class GearEffects {
         return Math.min(90.0, sum);
     }
 
+    // ---------------------------------------------------------------- 12月8日：分け灯と届かぬ手よけ（20階の祈願）
+
+    /** 分け灯の灯の色（再び灯った十二の環の、暁の金とばら色のあいだ。世界の祈願の色）。 */
+    public static final int LAMP_COLOR = 0xFFC48C;
+    /** 分け灯の割合の上限（%。いくつあっても）。 */
+    public static final double LAMP_CAP = 15.0;
+    private static final net.minecraft.core.particles.DustParticleOptions LAMP_DUST =
+            new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1.0F, 0.77F, 0.55F), 0.8F);
+
+    /**
+     * 装備の特殊効果「分け灯」（12月8日：20階の祈願の★5「虹環の誓剣」と★4「分け灯の指輪」）：攻撃が当たって {@code dealt} の
+     * ダメージを与えた人のまわり（いちばん長い {@code threshold} ブロック）で、HP の割合がいちばん低いほかのプレイヤー（味方。同じ
+     * 割合なら近い人）が、与えたダメージの割合（合わせて {@link #LAMP_CAP}% まで）だけ回復する（足りない分まで）。HP が満ちている人・
+     * 倒れている人・決闘の相手と、回復が届かない人（ロスト状態「届かぬ手」・断ち切られた人・「孤立」の人）は飛ばす。武器がひとりでに
+     * 分けるので、助け合い（返り花・記憶の花）には数えない。回復した人（いなければ null。自動テストからも）。{@code among} は探す人
+     * （null ならワールドの人。自動テストからも渡す）。
+     */
+    @javax.annotation.Nullable
+    public static ServerPlayer lampShare(ServerPlayer attacker, PlayerData data, double dealt,
+                                         @javax.annotation.Nullable List<ServerPlayer> among) {
+        if (dealt <= 0.0 || !attacker.isAlive()) {
+            return null;
+        }
+        double percent = 0.0;
+        double radius = 0.0;
+        for (SpecialEffect effect : active(attacker, data)) {
+            if (effect.type() == SpecialEffect.Type.LAMP_SHARE) {
+                percent += effect.percent();
+                radius = Math.max(radius, effect.threshold());
+            }
+        }
+        if (percent <= 0.0 || radius <= 0.0) {
+            return null;
+        }
+        ServerPlayer best = null;
+        PlayerData bestData = null;
+        double bestRatio = 1.0;
+        double bestDistance = Double.MAX_VALUE;
+        Iterable<ServerPlayer> pool = among != null ? among : attacker.serverLevel().players();
+        for (ServerPlayer other : pool) {
+            if (other == attacker || other.level() != attacker.level() || !other.isAlive() || other.isSpectator()
+                    || other.distanceToSqr(attacker) > radius * radius
+                    || jp.amemaru.lostconnection.player.DownHandler.isDown(other)
+                    || jp.amemaru.lostconnection.social.DuelService.areOpponents(attacker, other)
+                    || other.hasEffect(jp.amemaru.lostconnection.core.registry.ModEffects.LOST_UNREACHED.get())
+                    || jp.amemaru.lostconnection.combat.CutService.blocksSupport(other)) {
+                continue;
+            }
+            PlayerData to = PlayerDataCapability.get(other).orElse(null);
+            if (to == null || !to.isStatsReady() || to.getStats().maxHp() <= 0.0) {
+                continue;
+            }
+            double ratio = to.getHp() / to.getStats().maxHp();
+            double distance = other.distanceToSqr(attacker);
+            if (ratio < bestRatio - 1.0E-9 || (best != null && Math.abs(ratio - bestRatio) <= 1.0E-9 && distance < bestDistance)) {
+                best = other;
+                bestData = to;
+                bestRatio = ratio;
+                bestDistance = distance;
+            }
+        }
+        if (best == null) {
+            return null;
+        }
+        double healed = jp.amemaru.lostconnection.job.HealService.heal(best, bestData, dealt * Math.min(LAMP_CAP, percent) / 100.0);
+        if (healed <= 0.0) {
+            return null;
+        }
+        lampThread(attacker, best);
+        return best;
+    }
+
+    /** 分け灯の灯（持ち主の胸から、回復した人の胸へ、暁の金の粒の線と、着いた所の小さな光）。 */
+    private static void lampThread(ServerPlayer from, ServerPlayer to) {
+        net.minecraft.world.phys.Vec3 a = from.position().add(0.0, from.getBbHeight() * 0.6, 0.0);
+        net.minecraft.world.phys.Vec3 b = to.position().add(0.0, to.getBbHeight() * 0.6, 0.0);
+        int steps = Math.max(3, Math.min(14, (int) Math.ceil(a.distanceTo(b) / 0.7)));
+        for (int i = 0; i <= steps; i++) {
+            net.minecraft.world.phys.Vec3 p = a.lerp(b, i / (double) steps);
+            from.serverLevel().sendParticles(LAMP_DUST, p.x, p.y, p.z, 1, 0.0, 0.0, 0.0, 0.0);
+        }
+        from.serverLevel().sendParticles(ParticleTypes.END_ROD, b.x, b.y, b.z, 2, 0.2, 0.2, 0.2, 0.01);
+    }
+
+    /** 装備の特殊効果「届かぬ手よけ」：ロスト状態「届かぬ手」の時間の短さ（%。12月8日：20階の祈願の★4「手灯のお守り」。合わせて90%まで）。 */
+    public static double reachWard(ServerPlayer player) {
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (data == null) {
+            return 0.0;
+        }
+        double sum = 0.0;
+        for (SpecialEffect effect : active(player, data)) {
+            if (effect.type() == SpecialEffect.Type.REACH_WARD) {
+                sum += effect.percent();
+            }
+        }
+        return Math.min(90.0, sum);
+    }
+
     // ---------------------------------------------------------------- 12月7日：鐘の余韻（23章のユニーク「呼び戻しの鐘」）
 
     /** 余韻の光の輪の色（古い銀の鐘の、淡い青白）。 */
@@ -1155,6 +1254,8 @@ public final class GearEffects {
             return;
         }
         twinResonance(attacker, target, dealt);
+        // 12月8日：分け灯（20階の祈願の★5「虹環の誓剣」・★4「分け灯の指輪」）。いちばん傷ついたほかのプレイヤーが回復する
+        lampShare(attacker, data, dealt, null);
         for (SpecialEffect effect : active(attacker, data)) {
             if (!effect.source().matches(skill) || attacker.getRandom().nextDouble() * 100.0 >= effect.chance()) {
                 continue;

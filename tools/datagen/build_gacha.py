@@ -83,7 +83,21 @@ BANNERS = [
     # 祈願札は、外殻の暗い金属のふちと、四隅の四つの門と、まん中の核の光の紋（make_gacha_art.py）
     (19, "core", "守護領域の祈願", "#7F8CF8", "wish_tag_core", "守護領域の祈願札", "守護領域の四門の記憶が、外殻の板金の札になったもの",
      "守護領域の四門"),
+    # 12月8日：20階（階 → 装備のあとで足す祈願）。20階「世界の中枢」は15階「召喚装置の中枢」（中枢の祈願）と名前が重なるので、
+    # 「世界の祈願」にした。20階にはボスの部屋がなく、最終決戦の NULL は一度しか倒せないので、祈願札の手に入れ方を変えた（下の
+    # AFTER_ENDING）。引くのは、最終決戦のあとに再び灯ったリンク・コアの記憶。色は、再び灯った十二の環の、暁の金とばら色のあいだの
+    # 淡い橙（どの祈願の色からも離れた色）。祈願札は、虚空の藍のふちに、暁の金の環をまとった光の玉の紋（make_gacha_art.py）
+    (20, "world", "世界の祈願", "#FFC48C", "wish_tag_world", "世界の祈願札", "再び灯ったリンク・コアの、十二の環の記憶が、暁の金の札になったもの",
+     "リンク・コア"),
 ]
+
+# 12月8日【補完】：エンディングのあとの祈願（20階）の祈願札の手に入れ方。20階にはボスの部屋がなく、最終決戦の NULL は一度しか
+# 倒せない（1回目のボスでは祈願札が出ない、というこれまでの決まりのままでは、一枚も手に入らない）ので、
+#   - gift：エンディングを流し終えた（エピローグに入った）ときに、サーバーにいる人みなに、ひとり gift 枚（10回引ける。★4以上が1つ）。
+#     そのあとに入った人には、入ったときに。ひとりに一度だけ（20階の記念品「零の残光」と同じ渡し方）
+#   - from〜to：そのあと、その階のボスを2回目から倒すと、その階の祈願札（BOSS_TOKENS 枚）に加えて、この祈願の札も BOSS_TOKENS 枚。
+#     第4章の階のボス（16〜19階）にした（1階のボスのように、すぐ倒せる相手で札をためられないように）
+AFTER_ENDING = {20: {"gift": 10, "from": 16, "to": 19}}
 
 # ★5：ガチャ限のユニーク武器
 # (階, ID, 名前, 種類, 職業, 使えるレベル, ステータス, 耐久, 特殊効果, 説明)
@@ -230,11 +244,26 @@ UNIQUES = [
      "リンク・コアの外殻で、暗く眠っていた八つの循環路を、頁の盤に写した大魔導書。めくるたびに、外の環の泉から中の結節へ、"
      "光の路がひとつずつ灯ってゆく。盤の上を、循環路の守り霊が飛ぶ。魔法に使った光は、そばの仲間のもとへ流れて戻る。"
      "……灯した路は、だれかのもとへつながっている。"),
+    # 12月8日【補完】：20階はナイト（4巡目の2つ目。19階のウィザードのあとは、いちばん長く出ていない職業から。14階のナイト・15階の
+    # アーチャー・16階のヒーラー・17階のローグ・18階のモンク・19階のウィザードのあとは、14階から出ていないナイト。ナイトの★5は、
+    # 1階と14階が大剣なので、5階の「翠晶の誓剣」と同じ片手剣〈盾と持てる〉）。0-A 6章のリンク・コアの姿（内側から光る結晶の球と、
+    # それぞれ違う角度・速さで回る12の細い環。再起動のあとは虹色の光を放つ）を、鍔に抱いた誓剣にした。最終決戦の「零化の波」で、
+    # つながっている人は半分ですんだ（その19の2【補完】。つながりが人を守った）ことから、打つたびに灯が分かれて、いちばん傷ついた
+    # ほかのプレイヤーを癒し（lamp_share。新しい特殊効果「分け灯」）、ナイトらしく、受けるダメージを少し減らす（damage_reduction。
+    # 5階の翠晶の誓剣の6%より強く）。形は、暁光の灯台剣（鍔の灯台の灯室）・十二灯大剣（藍の円盤の十二の灯）・14階の同心の大剣（鍔の三つの輪）と
+    # 重ならないよう、透きとおった刃をのぼる虹と、鍔のコアの球からひとつずつ広がる十二の環（光の点でできた環）にした
+    # （tools/artgen/make_gacha_rainbow_rings.py）。数は、ほかの階と同じく「その階の工房の品（暁光の灯台剣・攻撃75）の約1.06倍」。
+    # Lv は、ほかの階と同じく「その階の工房の品（Lv80）＋6」
+    (20, "rainbow_ring_oath_sword", "虹環の誓剣", "sword", "knight", 86, {"attack": 80}, 1240,
+     [{"type": "lamp_share", "threshold": 10, "percent": 8}, {"type": "damage_reduction", "percent": 8}],
+     "再び灯ったリンク・コアの球を、鍔に抱いた誓剣。透きとおった刃の芯を、虹の光が、根もとから切っ先へのぼってゆく。鍔のまわりでは、"
+     "十二の細い環が、それぞれ違う傾きと速さでめぐり、ひとつずつ灯っては、またコアへ帰る。打つたびに灯が分かれ、いちばん傷ついた"
+     "仲間のもとへ飛ぶ。……ひとつの灯は、分けても減らない。"),
 ]
 KIND_TO_ITEM = {"gauntlets": "fist"}   # item_types.json の kind（籠手は fist）
 # GeckoLib で描くユニーク武器（12月1日：11階から。item_types.json に "model": "geckolib" を書く）
 GEO_UNIQUES = {"core_fire_daggers", "twin_forge_fists", "index_ring_tome", "concentric_greatsword", "star_tie_bow",
-               "weathervane_bell", "rebloom_daggers", "oath_scar_fists", "eight_path_tome"}
+               "weathervane_bell", "rebloom_daggers", "oath_scar_fists", "eight_path_tome", "rainbow_ring_oath_sword"}
 
 # ★4：ガチャ限のアクセサリー（指輪とお守り。体には出さない）
 # (階, ID, 名前, 枠, 特殊効果, 説明)
@@ -340,6 +369,14 @@ ACCESSORIES = [
      "外殻の板金の細い輪に、循環路の結節をひとつ留めた指輪。魔法を使うたびに、結節の奥を光が走り、そばの仲間のもとへ抜けてゆく。"),
     (19, "warden_lamp_charm", "守り灯のお守り", "charm", {"type": "sever_ward", "percent": 50},
      "循環路の守り霊の淡い光を、環の金の小さな灯籠に入れたお守り。断ちの刃の冷たさを、光がやわらげる。"),
+    # 12月8日【補完】：20階。分け灯（★5「虹環の誓剣」の分け灯を、指輪の小ささで。与えたダメージの3%）と、届かぬ手（ロスト状態
+    # 「届かぬ手」〈受ける回復が0になる〉に抗う。新しい特殊効果 reach_ward「届かぬ手よけ」。18階の「静寂よけ」・19階の「断線よけ」と
+    # 同じ働きを、届かぬ手に。最終決戦の「零の輪」と、この祈願の札が出る16〜19階のボスのうち、19階の門の番人の「届かぬ手」にも）
+    (20, "lamp_share_ring", "分け灯の指輪", "ring", {"type": "lamp_share", "threshold": 10, "percent": 3},
+     "暁の金の細い輪に、中枢の光粒をひと粒、小さな灯籠に入れて留めた指輪。打つたびに灯がふたつに分かれ、いちばん傷ついた仲間の"
+     "もとへ飛んでゆく。"),
+    (20, "hand_lamp_charm", "手灯のお守り", "charm", {"type": "reach_ward", "percent": 50},
+     "ほどけた白糸で編んだ小さな袋に、中枢の光粒をひと粒入れたお守り。白い空白のなかでも、のばした手の先を、ほのかに照らす。"),
 ]
 
 # ★4の結晶果（階ごとに2つ）と、★3（その階の素材・結晶の欠片・薬）
@@ -353,7 +390,9 @@ FRUITS = {1: ("crimson", "jade"), 2: ("azure", "jade"), 3: ("amber", "azure"), 4
           # 12月7日：琥珀は神殿の金箔、菫は光喰いの膜（まだ使っていない組）
           18: ("amber", "violet"),
           # 12月7日：白は白の軍勢の白の多面体、菫は外殻のくもった結晶（まだ使っていない組）
-          19: ("white", "violet")}
+          19: ("white", "violet"),
+          # 12月8日：金は暁の金、琥珀は中枢の光粒（まだ使っていない組）
+          20: ("gold", "amber")}
 MATERIALS = {
     1: ["ancient_stone", "moss_iron", "tsunomofu_fluff", "bee_stinger", "chipped_fang"],
     2: ["old_bark", "glowcap", "wisp_wick", "shade_tail", "moss_iron"],
@@ -374,7 +413,13 @@ MATERIALS = {
     17: ["shear_shard", "moth_scale", "echo_thorn", "white_petal", "memory_dew"],
     18: ["oath_steel_shard", "oath_stone_chip", "hush_incense", "eater_membrane", "temple_gold_leaf"],
     19: ["ring_shard", "sever_edge", "null_facet", "shell_plate", "pulse_crystal"],
+    20: ["white_shell_shard", "unravelled_thread", "zero_mask_shard", "core_mote"],
 }
+# 12月8日【補完】：★3に、ほかの素材より出にくく入れる品（ID, いくつ, 重み）。20階の素材は、最終決戦の白の眷属と NULL の投影体
+# （と降り口の宝箱）からしか出ず（決戦のあとの20階には魔物が出ない）、投影の残光は NULL の投影体からしか出ないのに、暁光シリーズの
+# 武器・盾・胴に1つずつ要るので、決戦に来られなかった人や、あとから来た人も作れるように、世界の祈願の★3に1つずつ、まれに入れる
+# （ほかの素材の重み4に対して1）
+RARE_THREE = {20: [("projection_afterglow", 1, 1)]}
 
 
 def effect_text(effect):
@@ -442,7 +487,15 @@ def effect_text(effect):
         return "スキルでMPを使うと、使ったMPの%s%%が、%sブロック以内のほかのプレイヤー（4人まで）に戻る" % (p, fmt(effect["threshold"]))
     if kind == "sever_ward":
         return "ロスト状態「断線」の時間 −%s%%" % p
+    if kind == "lamp_share":
+        return LAMP_SHARE_TEXT % (p, fmt(effect["threshold"]))
+    if kind == "reach_ward":
+        return "ロスト状態「届かぬ手」の時間 −%s%%" % p
     raise ValueError(kind)
+
+
+# 12月8日：20階の祈願で足した特殊効果「分け灯」の説明文（装備の説明の1行と、アクセサリーの効き目の行で同じ）
+LAMP_SHARE_TEXT = "攻撃が当たると、与えたダメージの%s%%だけ、%sブロック以内で、HPの割合がいちばん低いほかのプレイヤーが回復する"
 
 
 def fmt(value):
@@ -476,7 +529,9 @@ def banner_json():
                  {"item": "amemaru:return_feather", "count": [1, 2], "weight": 2}]
         for m in MATERIALS[floor]:
             three.append({"item": "amemaru:" + m, "count": [2, 4], "weight": 4})
-        banners.append({
+        for m, count, weight in RARE_THREE.get(floor, []):
+            three.append({"item": "amemaru:" + m, "count": [count, count], "weight": weight})
+        one = {
             "id": bid,
             "floor": floor,
             "name": name,
@@ -491,13 +546,19 @@ def banner_json():
                      + [{"item": "amemaru:crystal_fruit_" + f, "weight": 2} for f in fruit],
                 "3": three,
             },
-        })
+        }
+        if floor in AFTER_ENDING:
+            one["after_ending"] = dict(AFTER_ENDING[floor])
+        banners.append(one)
     return {
         "_comment": [
             "祈願（ガチャ）の決まり（11月27日のご指示。tools/datagen/build_gacha.py で書き出す。数は【補完】）。",
             "boss_tokens：その階のボスを2回目以降に倒すと、参加した一人ずつにその階の祈願札をいくつ渡すか。",
             "ten：10回まとめて引くと、guarantee の星以上が1つは出る。npc_range：祈願所の巫女から何ブロックまで離れて引けるか。",
             "banners：階ごとの祈願。rates は★5・★4の確率（%。のこりは★3）、pity は★5が出ないまま何回目で必ず★5か（天井）。",
+            "after_ending（12月8日。20階の世界の祈願）：その階にはボスの部屋がないので、祈願札は gift（エンディングを流し終えたときに、"
+            "ひとり何枚。ひとりに一度）と、そのあと from〜to 階のボスを2回目から倒したとき（その階の祈願札に加えて boss_tokens 枚）で"
+            "手に入る。祈願は、エンディングを流し終えると開く。",
         ],
         "boss_tokens": BOSS_TOKENS,
         "ten": {"count": 10, "guarantee": 4},
@@ -520,8 +581,15 @@ def main():
         if token not in known:
             manifest["materials"].append({"id": token, "rarity": "epic"})
         lang["item.amemaru." + token] = token_name
-        lang["item.amemaru." + token + ".desc"] = (desc + "。%d階のボス（%s）を2回目から倒すと手に入る。塔の入口の祈願所で「%s」を1回引ける。"
-                                                   % (floor, boss, name))
+        if floor in AFTER_ENDING:
+            # 12月8日：エンディングのあとの祈願（20階）は、手に入れ方がちがう（AFTER_ENDING）
+            after = AFTER_ENDING[floor]
+            lang["item.amemaru." + token + ".desc"] = (
+                desc + "。エピローグを迎えたときに、ひとり%d枚届く。そのあとは、%d〜%d階のボスを2回目から倒すと、その階の祈願札と"
+                       "いっしょに手に入る。塔の入口の祈願所で「%s」を1回引ける。" % (after["gift"], after["from"], after["to"], name))
+        else:
+            lang["item.amemaru." + token + ".desc"] = (desc + "。%d階のボス（%s）を2回目から倒すと手に入る。塔の入口の祈願所で「%s」を1回引ける。"
+                                                       % (floor, boss, name))
         write_json(os.path.join(ASSETS, "models", "item", token + ".json"),
                    {"parent": "minecraft:item/generated", "textures": {"layer0": "amemaru:item/" + token}})
 
@@ -590,6 +658,13 @@ def main():
     # 12月7日：19階の祈願で足した特殊効果「循環」「断線よけ」
     lang["effect.amemaru.mana_relay"] = "スキルでMPを使うと、使ったMPの%s%%が、%sブロック以内のほかのプレイヤー（4人まで）に戻る"
     lang["effect.amemaru.sever_ward"] = "ロスト状態「断線」の時間 −%s%%"
+    # 12月8日：20階の祈願で足した特殊効果「分け灯」「届かぬ手よけ」と、世界の祈願（エンディングのあとの祈願）の言葉
+    lang["effect.amemaru.lamp_share"] = LAMP_SHARE_TEXT
+    lang["effect.amemaru.reach_ward"] = "ロスト状態「届かぬ手」の時間 −%s%%"
+    lang["screen.amemaru.gacha.how_ending"] = "祈願札：エピローグで%1$s枚・%2$s〜%3$s階ボスの2回目から%4$s枚"
+    lang["screen.amemaru.gacha.locked_ending"] = ("%s階の戦いが終わり、エピローグを迎えると、この祈願が開きます。祈願札は、そのときに"
+                                                  "届きます。")
+    lang["gacha.amemaru.ending_gift"] = "%sが%s枚届いた。塔の入口の祈願所で、「%s」を引ける"
 
     write_json(manifest_path, manifest)
     write_json(os.path.join(DATA, "amemaru", "gacha", "default.json"), banner_json())

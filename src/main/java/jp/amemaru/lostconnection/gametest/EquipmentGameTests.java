@@ -146,7 +146,8 @@ public final class EquipmentGameTests {
         // 12月7日：23章のユニーク「誓いの残り火」（片手剣と盾）で724
         // 12月7日（その19の3の5）：23章のユニーク「観測者の眼差し」（杖）と「最初の一頁」（頭）で726
         // 12月7日：20階の「暁光シリーズ」（32）で758、20階の記念品「零の残光」（頭の見た目の装備）で759
-        check(helper, gear.equipment().size() == 759, "装備の定義が759ではありません：" + gear.equipment().size());
+        // 12月8日：20階の祈願の★5「虹環の誓剣」で760
+        check(helper, gear.equipment().size() == 760, "装備の定義が760ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
@@ -182,7 +183,8 @@ public final class EquipmentGameTests {
         // 12月7日（その19の3の4）：23章のユニーク「零の欠片「∅」」（お守り。最終決戦の「結び」）の1で156。
         // 12月7日（その19の3の5）：23章のユニーク「断ち切れぬ糸巻き」（腕輪）・「おかえりのしおり」「幸運の結び目」（お守り）・
         // 「虹橋の旗」（背中の飾り。留め具の枠）の4で160
-        check(helper, AccessoryDefs.all().size() == 160, "アクセサリーの定義が160ではありません：" + AccessoryDefs.all().size());
+        // 12月8日：20階の祈願の★4、ガチャ限のアクセサリー（分け灯の指輪と手灯のお守り）の2で162（20階で作るアクセサリーはない）
+        check(helper, AccessoryDefs.all().size() == 162, "アクセサリーの定義が162ではありません：" + AccessoryDefs.all().size());
         for (RegistryObject<Item> item : ModItems.MANIFEST.category(ItemManifest.Category.ACCESSORY)) {
             check(helper, AccessoryDefs.get(item.get()) != null, "アクセサリーの定義がありません：" + item.getId());
         }
@@ -1423,6 +1425,12 @@ public final class EquipmentGameTests {
         int killsBefore = data.getAdventure().bestiary(enemyId) == null ? 0 : data.getAdventure().bestiary(enemyId).kills();
         AmemaruMob mob = helper.spawnWithNoFreeWill(ModEntities.TSUNOMOFU.get(), new BlockPos(1, 1, 1));
         AABB area = new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(16.0);
+        // 12月8日：となりのテストの落とし物（ほかの人の持ち物）を数えない。ここで出した落とし物だけを見る（前からあった物は、
+        // 消さずに残す）。テストがふえて並びが変わると、となりに落とし物を出すテストが来ることがある
+        Set<UUID> before = new java.util.HashSet<>();
+        for (LootItemEntity drop : helper.getLevel().getEntitiesOfClass(LootItemEntity.class, area)) {
+            before.add(drop.getUUID());
+        }
         try {
             mob.onDamagedBy(hunter, 40.0);
             check(helper, mob.contributions().containsKey(hunter.getUUID()), "攻撃を当てた人が記録されていません");
@@ -1433,11 +1441,11 @@ public final class EquipmentGameTests {
             AdventureData.BestiaryEntry entry = data.getAdventure().bestiary(enemyId);
             check(helper, entry != null && entry.kills() == killsBefore + 10, "図鑑の倒した数が10増えていません");
             check(helper, data.getLevel() > 1 || data.getExp() > 0, "経験値が入っていません");
-            List<LootItemEntity> drops = helper.getLevel().getEntitiesOfClass(LootItemEntity.class, area);
+            List<LootItemEntity> drops = helper.getLevel().getEntitiesOfClass(LootItemEntity.class, area, d -> !before.contains(d.getUUID()));
             check(helper, !drops.isEmpty(), "ドロップが1つも出ていません");
             for (LootItemEntity drop : drops) {
                 check(helper, hunter.getUUID().equals(drop.owner()) && drop.visibleTo(hunter) && !drop.visibleTo(other),
-                        "ドロップの持ち主が倒した人ではありません");
+                        "ドロップの持ち主が倒した人ではありません：" + drop.owner());
                 ResourceLocation item = ForgeRegistries.ITEMS.getKey(drop.getItem().getItem());
                 check(helper, entry.drops().contains(item), "図鑑に手に入れた品が記録されていません：" + item);
             }
@@ -1450,7 +1458,7 @@ public final class EquipmentGameTests {
             check(helper, count(hunter, dropped) > 0, "倒した人がドロップを拾えません");
         } finally {
             mob.discard();
-            for (LootItemEntity drop : helper.getLevel().getEntitiesOfClass(LootItemEntity.class, area)) {
+            for (LootItemEntity drop : helper.getLevel().getEntitiesOfClass(LootItemEntity.class, area, d -> !before.contains(d.getUUID()))) {
                 drop.discard();
             }
         }
