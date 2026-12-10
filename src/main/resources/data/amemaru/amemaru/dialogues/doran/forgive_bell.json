@@ -1,0 +1,38 @@
+{
+  "_comment": "クエスト「許しの鐘」の「鐘の舌を直してもらう」（話す目標はドランと話せば進む）。ドランの18日目の台詞には触れない。台詞は【補完】",
+  "npc": "amemaru:doran",
+  "priority": 46,
+  "conditions": {
+    "opening": 2,
+    "day_min": 17,
+    "flags_all": [
+      "amemaru:story/forgive_bell_started"
+    ],
+    "flags_none": [
+      "amemaru:story/forgive_bell_doran"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "おう、{player}。……教会の鐘の舌だと？ 見せてみろ",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "……銀の鐘に、鉄の舌か。これじゃあ鳴りが濁る。誰だ、こんな継ぎ方をしたのは",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "grin",
+      "text": "銀で打ち直してやる。……鐘ってのは、鳴らすためにあるんだ。黙らせとくもんじゃねぇ"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/forgive_bell_doran"
+      ]
+    }
+  ]
+}

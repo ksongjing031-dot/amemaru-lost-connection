@@ -1,0 +1,34 @@
+{
+  "_comment": "呼び戻しの鐘（ヒーラーの鈴杖。Phase 0-A 23章のユニーク。17日目のセレナの告白のあと、クエスト「許しの鐘」を最初に終えた人にセレナが託す。サーバーにひとつだけ。取引不可。固有スキル「鐘の余韻」は特殊効果 bell_echo。12月7日【補完】。tools/datagen/build_forgive_bell.py）",
+  "slot": "weapon",
+  "generation": 4,
+  "series": "呼び戻しの鐘",
+  "rarity": "unique",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "magic": 83,
+    "mp": 208,
+    "heal_power": 18
+  },
+  "fixed": true,
+  "durability": 1100,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "bell_echo",
+      "threshold": 5,
+      "percent": 10
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crystal_shard",
+      "count": 3
+    }
+  ],
+  "description": "古い銀の鐘。鳴らすと、余韻が光の輪になる。記憶守の家に伝わる鐘。セレナが秘蹟ではなく「呼び戻し」に使うと決めた日のもの。くもりを記憶の露で清め、切れた吊り紐を光の糸で結び直してある。（23章のユニーク。サーバーにひとつだけ）"
+}

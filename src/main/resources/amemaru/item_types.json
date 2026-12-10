@@ -772,6 +772,11 @@
       "id": "rebloom_daggers",
       "kind": "daggers",
       "model": "geckolib"
+    },
+    {
+      "id": "recall_bell",
+      "kind": "bell_staff",
+      "model": "geckolib"
     }
   ],
   "shields": [

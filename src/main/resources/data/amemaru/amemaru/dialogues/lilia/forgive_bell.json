@@ -1,0 +1,42 @@
+{
+  "_comment": "クエスト「許しの鐘」の「鐘を鳴らす日を伝える」（話す目標はリリアと話せば進む）。告白を受け止めて許したあとのリリア（0-A 8章「17日目 セレナの告白を受け止めて許す」）。エンディングの母のことば〈おかえり〉には触れない。台詞は【補完】",
+  "npc": "amemaru:lilia",
+  "priority": 47,
+  "conditions": {
+    "opening": 2,
+    "day_min": 17,
+    "flags_all": [
+      "amemaru:story/forgive_bell_started"
+    ],
+    "flags_none": [
+      "amemaru:story/forgive_bell_lilia"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "あ、{player}さん。……さっきは、そばにいてくれて、ありがとうございました",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "鐘を鳴らすんですか？ セレナさんの家の、古い鐘",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "smile",
+      "text": "聞きに行きますね。仕事の前に、母の部屋に寄ってから",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "セレナさん、ずっと鳴らせなかったんだと思います。……今度は、ちゃんと鳴りますよ。きっと"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/forgive_bell_lilia"
+      ]
+    }
+  ]
+}

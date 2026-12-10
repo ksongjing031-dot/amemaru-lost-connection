@@ -459,6 +459,8 @@ public final class ConnectionService {
         tag.putInt("firstMeets", record.firstMeetCount());
         tag.putInt("firstMeetDaily", ServerConfig.FIRST_MEET_DAILY.get());
         tag.putDouble("firstMeetBonus", ConnectionSocial.firstMeetBonus(player));
+        // 12月7日：寄せ書きを受け付けているか（17日目から）
+        tag.putBoolean("board", jp.amemaru.lostconnection.town.MessageBoardService.isOpen(player.server));
         ModNetwork.sendTo(player, new ConnectionS2C("state", tag));
     }
 

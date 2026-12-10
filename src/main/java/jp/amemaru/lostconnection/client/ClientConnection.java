@@ -56,6 +56,9 @@ public final class ClientConnection {
                     minecraft.player.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.8F, 1.3F);
                 }
             }
+            // 12月7日：寄せ書きの画面と、大結晶のまわりに浮かぶことば
+            case "board" -> BoardClient.onBoard(data);
+            case "board_float" -> BoardClient.onFloat(data);
             default -> {
             }
         }
@@ -81,5 +84,6 @@ public final class ClientConnection {
     public static void clear() {
         state = new CompoundTag();
         version++;
+        BoardClient.reset();
     }
 }

@@ -34,7 +34,9 @@ public final class GearFxS2C {
         EXECUTE,
         WARD,
         WARD_ON,
-        WARD_OFF
+        WARD_OFF,
+        /** 12月7日：鐘の余韻の光の輪（回復した相手の足もと。{@code GearEffects#BELL_RING_RADIUS}・5秒）。 */
+        BELL_RING
     }
 
     private final Kind kind;

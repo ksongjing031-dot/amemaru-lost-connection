@@ -20,7 +20,7 @@ import java.util.Locale;
  * <ul>
  *   <li>左：輝き段階（1〜10）と加護の星、次の段階までのCP（人数補正のあと）、いま効いていること、次の段階で効くこと</li>
  *   <li>右：今日のあなた（7分野のCPと上限・合計・結び札の残り）／みんなの貢献（分野ごとの上位3人）</li>
- *   <li>下：「記憶の再生」（見逃したストーリーイベント）</li>
+ *   <li>下：「記憶の再生」（見逃したストーリーイベント）・「寄せ書き」（12月7日。17日目から）</li>
  * </ul>
  */
 public class GlowScreen extends Screen {
@@ -47,6 +47,10 @@ public class GlowScreen extends Screen {
                 b -> everyone = true));
         addRenderableWidget(new CrystalButton(left + 10, top + H - 24, 110, 16, Component.translatable("screen.amemaru.glow.replay"),
                 b -> ClientConnection.send("replay", new CompoundTag())));
+        // 12月7日：寄せ書き（17日目から。大結晶に一人一言）
+        net.minecraft.client.gui.components.Button board = addRenderableWidget(new CrystalButton(left + 126, top + H - 24, 90, 16,
+                Component.translatable("screen.amemaru.glow.board"), b -> ClientConnection.send("board", new CompoundTag())));
+        board.active = ClientConnection.state().getBoolean("board");
     }
 
     @Override

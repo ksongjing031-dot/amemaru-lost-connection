@@ -1,0 +1,261 @@
+{
+  "_comment": "17日目のセレナの告白（0-A 8章のセレナ「17日目 リリアに秘蹟の真実を告白し、許される」・リリア「17日目 セレナの告白を受け止めて許す」・11章の物語フラグ serena_confession）。セレナの会話 serena/confession から（本人だけ。一人一度）。見る所は結びの教会の内陣の前（セレナは祭壇の前に立つ本物のNPC。リリアは役者で、入口から歩いてくる）。過去は 0-A 8章のセレナの過去【補完 B17】のとおりで、足さない。エンディングの母のことばと、20日目のセレナの台詞は使わない。終わると物語フラグ（本人・サーバー）と、クエスト「許しの鐘」。台詞は【補完】",
+  "title": "セレナの告白",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:camera",
+      "look_at": {
+        "anchor": "crystal",
+        "offset": [
+          -99.0,
+          5.6,
+          0.0
+        ]
+      },
+      "ticks": 20,
+      "wait": false
+    },
+    {
+      "type": "amemaru:actor",
+      "id": "lilia",
+      "npc": "amemaru:lilia",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -76.0,
+          3.0,
+          0.0
+        ]
+      },
+      "yaw": 90.0
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.chime",
+      "volume": 0.5,
+      "pitch": 0.8
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナ「……来てくれて、ありがとう。リリア」",
+      "ticks": 90,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor_move",
+      "id": "lilia",
+      "to": {
+        "anchor": "crystal",
+        "offset": [
+          -95.0,
+          3.0,
+          1.5
+        ]
+      },
+      "ticks": 80,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor_look",
+      "id": "lilia",
+      "look_at": {
+        "anchor": "crystal",
+        "offset": [
+          -97.0,
+          4.6,
+          0.6
+        ]
+      }
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "リリア「セレナさん？ 改まって、どうしたんですか。{player}さんまで」",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナ「十四年前のことを、話させてください。あなたのお母さま――マルグリットさんのことです」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:camera",
+      "look_at": {
+        "anchor": "crystal",
+        "offset": [
+          -97.0,
+          4.6,
+          0.6
+        ]
+      },
+      "ticks": 20,
+      "wait": false
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナ「あの方の記憶を消したのは、ロストではありません。……わたくしです」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "…………",
+      "ticks": 60,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナ「この教会には、つながりを一時、断ち切る禁じられた儀式が伝わっています。『忘却の秘蹟』」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナ「ハロルドさんを亡くして、壊れかけていたマルグリットさんに、どうか消してほしいと頼まれて……」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナ「わたくしは、鐘を鳴らしました」",
+      "ticks": 90,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナ「痛みは、消えました。けれど、ハロルドさんへの愛も、あなたのことも、一緒に消えてしまった」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナ「あなたが毎朝『はじめまして』と言いに来るたびに、わたくしは……言えませんでした。十四年、ずっと」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "…………",
+      "ticks": 70,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "リリア「……知ってました、って言えたら、かっこよかったんですけど。知りませんでした」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "リリア「でも、母の部屋に来るとき、セレナさんがいつも少しだけ、泣きそうな顔をしてたのは、知ってます」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "リリア「母は毎朝、わたしに『はじめまして』って言います。……それでも、毎朝、笑ってくれるんです」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "リリア「母が今、苦しくないのは、セレナさんがそばにいてくれたからでもあるんですよね」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "リリア「許します。……ううん、ちがうな。許すとか、それだけじゃなくて」",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "リリア「いっしょに、取り戻しましょう。母の記憶。セレナさんも、わたしも」",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナ「……ありがとう、リリア」",
+      "ticks": 90,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.resonate",
+      "volume": 0.6,
+      "pitch": 0.9
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナは、白い布につつんだ古い銀の鐘を取り出した。くもって、吊り紐が切れている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナ「記憶守の家に伝わる鐘です。あの日、わたくしは決めました。この鐘は、呼び戻すためだけに鳴らす、と」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナ「けれど、黙っていたわたくしには、鳴らせなかった。……{player}さん。この鐘の支度を、手伝ってくださいますか」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "black",
+      "ticks": 20
+    },
+    {
+      "type": "amemaru:actor_remove",
+      "id": "lilia"
+    },
+    {
+      "type": "amemaru:camera",
+      "mode": "release"
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "black",
+      "to": "none",
+      "ticks": 30
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:start_quest",
+      "quest": "amemaru:forgive_bell"
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/serena_confession",
+        "amemaru:story/forgive_bell_started"
+      ]
+    },
+    {
+      "type": "amemaru:set_flags",
+      "scope": "server",
+      "add": [
+        "amemaru:ch4/serena_confession"
+      ]
+    }
+  ]
+}

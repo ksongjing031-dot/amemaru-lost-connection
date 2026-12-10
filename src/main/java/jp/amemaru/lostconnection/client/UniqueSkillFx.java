@@ -736,6 +736,27 @@ public final class UniqueSkillFx {
                 int id = message.sourceId();
                 FxWorld.removeIf(v -> v.owner == id && v.tag == TAG_WARD);
             }
+            case BELL_RING -> {
+                if (target == null) {
+                    return;
+                }
+                // 12月7日：鐘の余韻（23章のユニーク「呼び戻しの鐘」）。回復した相手の足もとで、鐘の音のように輪が広がり、そのあと
+                // 5秒、淡い青白の光の輪が地に残る（輪のふちに、ときどき光の粒がのぼる）
+                Vec3 at = target.position();
+                float radius = (float) jp.amemaru.lostconnection.equipment.GearEffects.BELL_RING_RADIUS;
+                int life = 100;
+                FxWorld.add(new FxWorld.Shockwave(at.add(0.0, 0.05, 0.0), 0.4F, radius, 14, color, 1.0F, 0.8F));
+                FxWorld.add(new FxWorld.Sigil(Anchor.at(at.add(0.0, 0.03, 0.0)), radius, FxTextures.RING, color, life, 0.0F, 6, 0.55F));
+                FxWorld.add(new FxWorld.Sigil(Anchor.at(at.add(0.0, 0.04, 0.0)), radius * 0.62F, FxTextures.SIGIL_STAR, color, life, 0.03F, 8,
+                        0.32F));
+                FxWorld.add(new FxWorld.Emitter(Anchor.at(at), life, p -> {
+                    if (level.random.nextInt(3) == 0) {
+                        Fx.ring(level, ModParticles.GLOW.get(), p.add(0.0, 0.15, 0.0), radius, 3, color, 0.14F, 26, 0.0, 0.03);
+                    }
+                }));
+                level.playLocalSound(at.x, at.y, at.z, net.minecraft.sounds.SoundEvents.BELL_RESONATE, net.minecraft.sounds.SoundSource.PLAYERS,
+                        0.35F, 1.8F, false);
+            }
         }
     }
 

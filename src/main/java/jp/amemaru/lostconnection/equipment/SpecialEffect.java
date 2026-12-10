@@ -97,6 +97,10 @@ import java.util.Locale;
  *       持ち主の刃に写した。助け合いの知らせは {@code tower.garden.GardenService#onHelp}（どの階でも。17階の水盤にふたり以上で
  *       並んでしゃがむのも）、働きは
  *       {@link GearEffects#outgoingMultiplier}・{@link GearEffects#onHelped}</li>
+ *   <li>{@code bell_echo}：固有スキル「鐘の余韻」。スキルで回復した相手のまわり（半径 {@link GearEffects#BELL_RING_RADIUS}）に、
+ *       {@code threshold} 秒、光の輪ができる。輪の中のプレイヤー（味方）の受けるダメージ −{@code percent}%（いくつ重なっても、いちばん
+ *       大きいものだけ）。12月7日：Phase 0-A 23章のユニーク「呼び戻しの鐘（鈴杖）」（17日目のクエスト「許しの鐘」を最初に終えた人に
+ *       セレナが託す）。働きは {@code job.HealService#healBySkill}・{@link GearEffects#ringBell}・{@link GearEffects#bellGuard}</li>
  *   <li>{@code bond_keep}：15階のボス「断絶の執行者」の全断絶のあとに結び直してできた絆（臨時の強化）が続く時間 +{@code percent}%
  *       （いくつあっても 100% まで。15階の名のある魔物のレアのお守り「白鋏の糸留め」【補完】。12月1日。働きは
  *       {@code enemy.boss.Executor#onRetied}・{@link GearEffects#bondKeep}）</li>
@@ -159,7 +163,9 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         // 12月6日：落ちたときのダメージ −%（16階の祈願の★4「綿雲のお守り」）
         FALL_GUARD("fall_guard"),
         // 12月7日：仲間と助け合うと、threshold 秒のあいだ、与えるダメージ +%（17階の祈願の★5「返り花の双刃」と★4「押し花の指輪」）
-        HELP_BLOOM("help_bloom");
+        HELP_BLOOM("help_bloom"),
+        // 12月7日：スキルで回復した相手のまわりに、threshold 秒、受けるダメージ −% の光の輪（23章のユニーク「呼び戻しの鐘」）
+        BELL_ECHO("bell_echo");
 
         private final String id;
 
@@ -181,7 +187,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
                     + "damage_reduction・regen・move_speed・heal_ward・ally_power・party_ward・cold_resist・double_hit・lost_resist・"
                     + "warning_ear・oath_guard・kindred_power・armor_pierce・heat_resist・link_finisher・forge_rhythm・record_sight・key_carry・"
                     + "twin_resonance・shared_aim・seal_hold・lost_bane・quick_retie・retie_edge・lone_guard・bond_keep・slow_fall・pact_window・"
-                    + "quick_revive・heal_haste・pair_guard・fall_guard・help_bloom のどれかに"
+                    + "quick_revive・heal_haste・pair_guard・fall_guard・help_bloom・bell_echo のどれかに"
                     + "してください）");
         }
     }
@@ -240,6 +246,9 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         if (type == Type.HELP_BLOOM && (threshold <= 0 || threshold > 30)) {
             throw new DefinitionException(where + "：help_bloom には「threshold」（助け合ってから効く秒。30秒まで）が要ります");
         }
+        if (type == Type.BELL_ECHO && (threshold <= 0 || threshold > 30 || percent <= 0 || percent >= 100)) {
+            throw new DefinitionException(where + "：bell_echo には「threshold」（輪の残る秒。30秒まで）と「percent」（1〜99）が要ります");
+        }
         if (type == Type.RETIE_EDGE && (threshold <= 0 || threshold > 30)) {
             throw new DefinitionException(where + "：retie_edge には「threshold」（結び直してから効く秒。30秒まで）が要ります");
         }
@@ -260,7 +269,8 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         }
         if (type == Type.EXECUTE || type == Type.ALLY_POWER || type == Type.PARTY_WARD || type == Type.OATH_GUARD
                 || type == Type.KINDRED_POWER || type == Type.RECORD_SIGHT || type == Type.TWIN_RESONANCE || type == Type.SHARED_AIM
-                || type == Type.RETIE_EDGE || type == Type.LONE_GUARD || type == Type.PAIR_GUARD || type == Type.HELP_BLOOM) {
+                || type == Type.RETIE_EDGE || type == Type.LONE_GUARD || type == Type.PAIR_GUARD || type == Type.HELP_BLOOM
+                || type == Type.BELL_ECHO) {
             return Component.translatable(key, number(threshold), number(percent));
         }
         if (type == Type.QUICK_REVIVE) {

@@ -103,6 +103,11 @@ public final class HealService {
                     SkillExecutor.applyBuff(target, jp.amemaru.lostconnection.job.def.BuffKind.HASTE, ticks, haste, now, caster);
                 }
             }
+            // 12月7日：23章のユニーク「呼び戻しの鐘」の鐘の余韻：回復した相手のまわりに、少しのあいだ、受けるダメージの減る光の輪
+            jp.amemaru.lostconnection.equipment.SpecialEffect echo = jp.amemaru.lostconnection.equipment.GearEffects.bellEcho(caster, casterData);
+            if (echo != null && (healed > 0 || overheal > 0)) {
+                jp.amemaru.lostconnection.equipment.GearEffects.ringBell(caster, target, echo);
+            }
         }
         if (casterData != null) {
             double aftercare = PassiveService.value(casterData, PassiveDef.Type.AFTERCARE);
