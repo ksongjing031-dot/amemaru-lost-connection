@@ -6576,6 +6576,11 @@ public final class CiScreenshots {
             {"snap", null, "40", "phase8_ending_door"},
             {"cmd", null, "5", "tp @p {at:0.5,1,10.5} 180 0"},
             {"snap", null, "15", "phase8_ending_door_touch"},
+            // スタッフロール（その19の3の2）：名前・称号・その人らしい一行・寄付者の銘板・物語の人々・制作。流れ終わると「∅」が一瞬（自分で閉じる）
+            {"cmd", null, "5", "amemaru admin finale credits @p"},
+            {"snap_keep", null, "140", "phase8_credits"},
+            {"snap_keep", null, "400", "phase8_credits_cast"},
+            {"cmd", null, "500", "amemaru admin finale status"},
             {"cmd", null, "5", "amemaru admin finale ending reset"},
             {"cmd", null, "5", "amemaru admin flag remove amemaru:story/ending_seen @p"},
             {"cmd", null, "5", "amemaru admin flag remove amemaru:story/core_reboot_seen @p"},

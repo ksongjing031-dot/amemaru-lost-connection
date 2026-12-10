@@ -208,6 +208,8 @@ public final class ClientFinale {
                 }
             }
             case "return" -> ClientEnding.onReturn();
+            // 12月7日（その19の3の2）：スタッフロール（流れ終わると、リンク・コアの記録に一瞬だけ「∅」）
+            case "credits" -> minecraft.setScreen(new jp.amemaru.lostconnection.client.screen.CreditsScreen(data));
             default -> {
             }
         }
