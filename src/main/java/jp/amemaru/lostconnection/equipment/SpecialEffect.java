@@ -196,7 +196,10 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         // 「八路の大魔導書」と★4「結節の指輪」）
         MANA_RELAY("mana_relay"),
         // 12月7日：ロスト状態「断線」の時間 −%（19階の祈願の★4「守り灯のお守り」）
-        SEVER_WARD("sever_ward");
+        SEVER_WARD("sever_ward"),
+        // 12月7日：パーティの仲間が、percent ブロック以内なら壁越しに輪郭で見える（ロスト状態「薄れ」「断線」でも消えない。23章の
+        // ユニーク「天門の羽根」。見えるのは着けている人の画面だけ）
+        PARTY_SIGHT("party_sight");
 
         private final String id;
 
@@ -219,7 +222,7 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
                     + "warning_ear・oath_guard・kindred_power・armor_pierce・heat_resist・link_finisher・forge_rhythm・record_sight・key_carry・"
                     + "twin_resonance・shared_aim・seal_hold・lost_bane・quick_retie・retie_edge・lone_guard・bond_keep・slow_fall・pact_window・"
                     + "quick_revive・heal_haste・pair_guard・fall_guard・help_bloom・bell_echo・oath_scar・hush_ward・all_stats・"
-                    + "mana_relay・sever_ward のどれかにしてください）");
+                    + "mana_relay・sever_ward・party_sight のどれかにしてください）");
         }
     }
 
@@ -288,6 +291,9 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         }
         if (type == Type.SEVER_WARD && percent > 100) {
             throw new DefinitionException(where + "：sever_ward の「percent」は100まで（断線の時間を何%短くするか）にしてください");
+        }
+        if (type == Type.PARTY_SIGHT && percent > 256) {
+            throw new DefinitionException(where + "：party_sight の「percent」は256まで（仲間の輪郭が見える距離。ブロック）にしてください");
         }
         if (type == Type.MANA_RELAY && (threshold <= 0 || threshold > 32 || percent > 100)) {
             throw new DefinitionException(where + "：mana_relay には「threshold」（MPが戻る人を数える距離。32ブロックまで）と、"

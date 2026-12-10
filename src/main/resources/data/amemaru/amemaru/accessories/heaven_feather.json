@@ -1,0 +1,13 @@
+{
+  "_comment": "天門の羽根（Phase 0-A 23章のユニーク。留め具。導き：パーティメンバーの位置が壁越しに輪郭で見える（ロスト状態「薄れ」「断線」でも消えない）。19日目、ノアの親密度が一番高い人（同じなら先に5に達した人）にノアが渡す。取引不可。town/NoaFeatherService・client/PartySightClient）【補完】",
+  "slot": "clasp",
+  "generation": 4,
+  "floor": 19,
+  "rarity": "unique",
+  "effects": [
+    {
+      "type": "party_sight",
+      "percent": 64
+    }
+  ]
+}

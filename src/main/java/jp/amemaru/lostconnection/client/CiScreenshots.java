@@ -427,7 +427,7 @@ public final class CiScreenshots {
      */
     private static final String[][] CITY_SHOTS = joinShots(cityShots1(), cityShots2(), cityShots3(), cityShots4(), cityShots5(),
             cityShots6(), cityShots6b(), cityShots7(), cityShots8(), cityShots9(), cityShots10(), cityShots11(), cityShots12(), cityShots13(), cityShots14(), cityShots15(),
-            cityShots16(), cityShots17(), cityShotsEnd());
+            cityShots16(), cityShots17(), cityShots18(), cityShotsEnd());
 
     /** 写真の台本を、いくつかに分けて作る（11月30日：ひとつの配列では、メソッドの大きさの上限（64KB）を超えたので）。 */
     private static String[][] joinShots(String[][]... parts) {
@@ -6471,6 +6471,109 @@ public final class CiScreenshots {
         };
     }
 
+    private static String[][] cityShots18() {
+        return new String[][]{
+            // ---- 12月7日：19日目の決戦前夜のNPCめぐり（その18の2の2つ目）。前夜祭の夜、主な人たちと話すと、決戦前夜の言葉：
+            // リリア（親密度5なら、母のことを自分から）・ドラン（火を落とした工房で刃を研ぐ）・セレナ（教会）・エルネスト（資料室。
+            // 最後の一行だけ読めない石板）・ノア（大結晶の記憶の石から、声だけ。親密度が一番高い人に「天門の羽根」）。
+            // 23章のユニーク「天門の羽根」（胸の右上の留め具）と「祭りの灯籠」（手に持つ夜の灯り）
+            {"view", null, "5", "first"},
+            {"cmd", null, "5", "amemaru admin day set 19"},
+            {"cmd", null, "5", "time set 14500"},
+            {"cmd", null, "5", "amemaru admin festival reset"},
+            {"cmd", null, "5", "amemaru admin festival feather reset"},
+            {"cmd", null, "5", "amemaru admin flag add amemaru:ch4/festival"},
+            {"cmd", null, "5", "amemaru admin bond set @p amemaru:lilia 260"},
+            // リリア（ギルドの受付）：母のこと（親密度5）と、確定の言葉
+            {"cmd", null, "80", "tp @p {at:23.5,3,-78.5} -90 5"},
+            {"p6g_talk", null, "10", "lilia"},
+            {"await_dialogue", null, "0"},
+            {"dialogue_page", null, "10", "2"},
+            {"snap", null, "20", "phase8_d19_eve_lilia_mother"},
+            {"dialogue_end", null, "10"},
+            {"snap", null, "20", "phase8_d19_eve_lilia"},
+            {"dialogue_choose", null, "20", "0"},
+            {"dialogue_finish", null, "20"},
+            {"screen", null, "10", "hold"},
+            // エルネスト（ギルドの2階の資料室）：最後の一行が読めない石板
+            {"cmd", null, "60", "tp @p {at:30.5,10,-66.5} -90 8"},
+            {"p6g_talk", null, "10", "ernesto"},
+            {"await_dialogue", null, "0"},
+            {"dialogue_page", null, "10", "3"},
+            {"snap", null, "20", "phase8_d19_eve_ernesto"},
+            {"dialogue_finish", null, "20"},
+            {"screen", null, "10", "hold"},
+            // ドラン（武器工房）：火を落とした工房で、黙って刃を研ぐ
+            {"cmd", null, "80", "tp @p {at:88.5,2,-12.5} 180 6"},
+            {"p6g_talk", null, "10", "doran"},
+            {"await_dialogue", null, "0"},
+            {"snap", null, "30", "phase8_d19_eve_doran"},
+            {"dialogue_page", null, "10", "3"},
+            {"snap", null, "20", "phase8_d19_eve_doran_line"},
+            {"dialogue_finish", null, "20"},
+            {"screen", null, "10", "hold"},
+            // セレナ（結びの教会）
+            {"cmd", null, "40", "amemaru admin city tp church @p"},
+            {"cmd", null, "40", "execute in minecraft:overworld run tp @p {at:-95.0,4,0.5} 90 4"},
+            {"p6g_talk", null, "10", "serena"},
+            {"await_dialogue", null, "0"},
+            {"dialogue_page", null, "10", "3"},
+            {"snap", null, "20", "phase8_d19_eve_serena"},
+            {"dialogue_finish", null, "20"},
+            {"screen", null, "10", "hold"},
+            // ノア：大結晶の記憶の石に触れると、声だけ（親密度が一番高い人には、羽根を差し出す）
+            {"cmd", null, "5", "amemaru admin bond set @p amemaru:noa 260"},
+            {"cmd", null, "40", "amemaru admin city tp plaza @p"},
+            {"cmd", null, "40", "execute in minecraft:overworld run tp @p {at:-11.5,1,0.5} -90 -6"},
+            {"cmd", null, "10", "tp @p {at:-11.5,1,0.5} -90 -6"},
+            {"p7_stone", null, "20"},
+            {"await_dialogue", null, "0"},
+            {"dialogue_end", null, "10"},
+            {"snap", null, "20", "phase8_d19_eve_noa"},
+            {"dialogue_choose", null, "30", "0"},
+            {"dialogue_page", null, "10", "1"},
+            {"snap", null, "20", "phase8_d19_eve_noa_feather"},
+            {"dialogue_finish", null, "20"},
+            {"screen", null, "10", "hold"},
+            {"cmd", null, "20", "amemaru admin festival feather status"},
+            // 天門の羽根（ノアから受け取った品）：手に持って説明文（受け取った人の名前と日）。留め具の枠に着けて、胸の右上の、
+            // 古い銀の留め針の羽根を前から（空に小さな床を作って、その上で撮る）
+            {"cmd", null, "5", "time set noon"},
+            {"cmd", null, "20", "execute as @p at @p run fill ~-4 ~39 ~-4 ~4 ~39 ~4 minecraft:smooth_stone"},
+            {"cmd", null, "20", "execute as @p at @p run tp @s ~ ~40 ~ 180 0"},
+            {"p8_festival", null, "5", "hold:heaven_feather"},
+            {"p8u_tooltip", null, "10", "held"},
+            {"snap", null, "5", "phase8_d19_heaven_feather_tooltip"},
+            {"p8u_tooltip", null, "5", "-"},
+            {"p8_clasp", null, "10", "+"},
+            {"p8_festival", null, "5", "wear:heaven_feather"},
+            {"p6_front", null, "10"},
+            {"snap", null, "30", "phase8_d19_heaven_feather"},
+            {"p8_clasp", null, "5", "-"},
+            {"p8_clasp", null, "3", "close"},
+            {"view", null, "5", "first"},
+            // 祭りの灯籠：運営から贈る（盛り上げのいちばん多い人。ここでは自分へ）。説明文（贈られた人の名前と日）と、夜に手に持つと、
+            // まわりが少し明るくなり、灯の粒が舞う
+            {"cmd", null, "40", "amemaru admin city tp plaza @p"},
+            {"cmd", null, "5", "amemaru admin festival lantern @p"},
+            {"p8_festival", null, "5", "hold:festival_lantern"},
+            {"p8u_tooltip", null, "10", "held"},
+            {"snap", null, "5", "phase8_d19_lantern_tooltip"},
+            {"p8u_tooltip", null, "5", "-"},
+            {"cmd", null, "5", "time set 18000"},
+            {"cmd", null, "60", "execute in minecraft:overworld run tp @p {at:0.5,1,-116.5} 0 10"},
+            {"snap", null, "40", "phase8_d19_lantern_hand"},
+            {"p6_front", null, "10"},
+            {"snap", null, "30", "phase8_d19_lantern_night"},
+            {"view", null, "5", "first"},
+            {"cmd", null, "3", "item replace entity @p weapon.mainhand with minecraft:air"},
+            {"cmd", null, "5", "amemaru admin flag remove amemaru:ch4/festival"},
+            {"cmd", null, "5", "amemaru admin festival reset"},
+            {"cmd", null, "5", "amemaru admin festival feather reset"},
+            {"cmd", null, "5", "time set noon"},
+        };
+    }
+
     private static String[][] cityShotsEnd() {
         return new String[][]{
             // 11月26日：見た目と音の設定の画面（Mod の一覧の「設定」から開く）。「曲を試しに聞く」で2階のボスの曲を流す
@@ -7892,7 +7995,7 @@ public final class CiScreenshots {
     /** Phase 5 の写真の段取り（階を建てる・会話を進める・階を選ぶ・石柱を起動する・記憶の再生）。その種類の行なら true。 */
     private static boolean phase5Action(Minecraft minecraft, String[] shot, boolean first) {
         String kind = shot[0];
-        if (!List.of("keep_hold", "p5_build_floor", "dialogue_end", "dialogue_choose", "dialogue_finish", "floor_select", "p5_pillar",
+        if (!List.of("keep_hold", "p5_build_floor", "dialogue_end", "dialogue_page", "dialogue_choose", "dialogue_finish", "floor_select", "p5_pillar",
                 "p5_pillar_try", "p5_switch", "p5_chest", "p5_replay").contains(kind)) {
             return false;
         }
@@ -7921,6 +8024,12 @@ public final class CiScreenshots {
             case "dialogue_choose" -> {
                 if (dialogue != null) {
                     dialogue.ciChoose(Integer.parseInt(shot[3]));
+                }
+            }
+            // 12月7日：今のまとまりの、はじめから数えて何番目（0から）の吹き出しまで進める（途中の言葉を撮る）
+            case "dialogue_page" -> {
+                if (dialogue != null) {
+                    dialogue.ciPage(Integer.parseInt(shot[3]));
                 }
             }
             case "dialogue_finish" -> {

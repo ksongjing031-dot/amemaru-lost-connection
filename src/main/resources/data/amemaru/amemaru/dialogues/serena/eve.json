@@ -1,0 +1,47 @@
+{
+  "_comment": "19日目の前夜祭のNPCめぐり（Phase 0-A 16章「セレナ『明日は、わたくしも祈ります。結界を支えるのは、街のみんなです』」）。一人一度。20日目の「結界を支える祈りを指揮」と、20日目・エンディングの言葉は使わない。台詞は【補完】（確定の言葉はそのまま）",
+  "npc": "amemaru:serena",
+  "priority": 52,
+  "conditions": {
+    "opening": 2,
+    "day_min": 19,
+    "day_max": 19,
+    "flags_any": [
+      "amemaru:ch4/festival",
+      "amemaru:ch4/festival_done"
+    ],
+    "flags_none": [
+      "amemaru:story/serena_eve_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "{player}さん。今夜は、よい夜ですね",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "わたくしは長いあいだ、祈ることを、ゆるされない気がしていました",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "でも、リリアが許してくれて……もう一度、祈ってみようと思えたのです",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "明日は、わたくしも祈ります。結界を支えるのは、街のみんなです",
+      "next": "s5"
+    },
+    "s5": {
+      "text": "あなたの帰る場所が、明日もここにありますように"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/serena_eve_seen"
+      ]
+    }
+  ]
+}

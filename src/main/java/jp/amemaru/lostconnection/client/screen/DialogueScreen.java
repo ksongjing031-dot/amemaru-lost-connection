@@ -206,6 +206,18 @@ public class DialogueScreen extends Screen {
         pageStart = Util.getMillis() - 100_000L;
     }
 
+    /** 12月7日：今のまとまりの、はじめから数えて {@code index} 番目（0から）の吹き出しまで進め、文字をすべて出す（途中の言葉を撮る）。 */
+    public void ciPage(int index) {
+        int target = Math.max(0, Math.min(pages.size() - 1, index));
+        if (target > page) {
+            for (int i = page + 1; i <= target; i++) {
+                log.add(pages.get(i));
+            }
+            page = target;
+        }
+        pageStart = Util.getMillis() - 100_000L;
+    }
+
     /** 選択肢を選ぶ（番号は画面の上からの順）。 */
     public void ciChoose(int index) {
         ciToEnd();

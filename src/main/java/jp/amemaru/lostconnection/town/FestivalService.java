@@ -192,6 +192,13 @@ public final class FestivalService {
         final Map<String, Integer> counts = new HashMap<>();
         /** 記念撮影の合図の、撮る時刻（ゲームの時刻。0 ＝ 合図なし。保存しない）。 */
         long photoAt;
+        /** 12月7日：「祭りの灯籠」を贈った人（23章。運営からの授与）と、いない間に預かっている人。 */
+        @Nullable
+        UUID lantern;
+        String lanternName = "";
+        int lanternDay;
+        @Nullable
+        UUID lanternPending;
 
         public static Ledger get(MinecraftServer server) {
             return server.overworld().getDataStorage().computeIfAbsent(Ledger::load, Ledger::new, NAME);
@@ -215,6 +222,15 @@ public final class FestivalService {
 
         public int cheer(UUID who) {
             return cheer.getOrDefault(who, 0);
+        }
+
+        /** 「祭りの灯籠」を贈ったか（預けているときも）。 */
+        public boolean lanternGiven() {
+            return lantern != null;
+        }
+
+        public String lanternName() {
+            return lanternName;
         }
 
         public Set<UUID> joined() {
@@ -259,6 +275,10 @@ public final class FestivalService {
             looks.clear();
             pending.clear();
             counts.clear();
+            lantern = null;
+            lanternName = "";
+            lanternDay = 0;
+            lanternPending = null;
             setDirty();
         }
 
@@ -297,6 +317,14 @@ public final class FestivalService {
             CompoundTag k = new CompoundTag();
             counts.forEach(k::putInt);
             tag.put("counts", k);
+            if (lantern != null) {
+                tag.putUUID("lantern", lantern);
+            }
+            tag.putString("lantern_name", lanternName);
+            tag.putInt("lantern_day", lanternDay);
+            if (lanternPending != null) {
+                tag.putUUID("lantern_pending", lanternPending);
+            }
             return tag;
         }
 
@@ -353,6 +381,10 @@ public final class FestivalService {
             for (String key : k.getAllKeys()) {
                 data.counts.put(key, k.getInt(key));
             }
+            data.lantern = tag.hasUUID("lantern") ? tag.getUUID("lantern") : null;
+            data.lanternName = tag.getString("lantern_name");
+            data.lanternDay = tag.getInt("lantern_day");
+            data.lanternPending = tag.hasUUID("lantern_pending") ? tag.getUUID("lantern_pending") : null;
             return data;
         }
     }
@@ -420,6 +452,12 @@ public final class FestivalService {
         if (!data.closed) {
             deadline(server);
         }
+        // 12月7日：23章のユニーク。前夜祭で最も街を盛り上げた人に「祭りの灯籠」（まだ贈っていなければ）・ノアとの親密度が一番高い人に
+        // 「天門の羽根」（まだ渡っていなければ）
+        if (!data.lanternGiven()) {
+            awardLantern(server, null);
+        }
+        NoaFeatherService.onFestivalEnd(server);
         data.on = false;
         data.endMillis = 0;
         data.photoAt = 0;
@@ -851,6 +889,81 @@ public final class FestivalService {
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.6F);
     }
 
+    // ================================================================ 祭りの灯籠（23章のユニーク。運営からの授与）
+
+    /**
+     * 「祭りの灯籠」を贈る（{@code target} が null なら、盛り上げのいちばん多い人）。いなければ、次に入ったときに渡す。もう贈っている・
+     * 贈る人がいなければ false。
+     */
+    public static boolean awardLantern(MinecraftServer server, @Nullable ServerPlayer target) {
+        Ledger data = Ledger.get(server);
+        if (data.lanternGiven()) {
+            return false;
+        }
+        UUID who;
+        String name;
+        if (target != null) {
+            who = target.getUUID();
+            name = target.getGameProfile().getName();
+        } else {
+            List<Map.Entry<UUID, Integer>> ranking = data.ranking();
+            if (ranking.isEmpty() || ranking.get(0).getValue() <= 0) {
+                return false;
+            }
+            who = ranking.get(0).getKey();
+            name = data.name(who);
+        }
+        data.lantern = who;
+        data.lanternName = name;
+        data.lanternDay = ProgressionData.currentDay(server);
+        data.setDirty();
+        broadcast(server, Component.translatable("festival.amemaru.lantern.awarded", name, data.cheer(who)).withStyle(ChatFormatting.GOLD));
+        GuildState.get(server).chronicle(data.lanternDay, System.currentTimeMillis(), "chronicle.amemaru.festival_lantern", List.of(name));
+        ServerPlayer player = server.getPlayerList().getPlayer(who);
+        if (player == null && target != null) {
+            player = target;
+        }
+        if (player != null) {
+            giveLantern(player, data);
+        } else {
+            data.lanternPending = who;
+            data.setDirty();
+        }
+        return true;
+    }
+
+    private static void giveLantern(ServerPlayer player, Ledger data) {
+        ItemStack stack = lanternStack(data.lanternName, data.lanternDay);
+        if (stack.isEmpty()) {
+            return;
+        }
+        if (!player.getInventory().add(stack)) {
+            player.drop(stack, false);
+        }
+        if (player.getUUID().equals(data.lanternPending)) {
+            data.lanternPending = null;
+            data.setDirty();
+        }
+        player.sendSystemMessage(Component.translatable("festival.amemaru.lantern.got").withStyle(ChatFormatting.LIGHT_PURPLE));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.5F);
+        if (player.level() instanceof ServerLevel level) {
+            level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.2, player.getZ(), 24, 0.5, 0.6, 0.5, 0.03);
+        }
+    }
+
+    /** 祭りの灯籠の品（贈られた人の名前と日。取引の印は付けない：手渡しはできる。相場表にないので露店には出せない）。 */
+    public static ItemStack lanternStack(String holder, int day) {
+        net.minecraft.world.item.Item item = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(AmemaruMod.id("festival_lantern"));
+        if (item == null || item == Items.AIR) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack stack = new ItemStack(item);
+        CompoundTag own = stack.getOrCreateTagElement(FestivalLanternItem.TAG);
+        own.putString("holder", holder);
+        own.putInt("day", day);
+        return stack;
+    }
+
     // ================================================================ 料理を渡す
 
     /** 料理を持って、ほかの人を右クリック：1つ渡す（前夜祭の最中だけ。しゃがむとノットを渡す画面）。 */
@@ -907,6 +1020,9 @@ public final class FestivalService {
             join(data, player);
         }
         deliverPending(player);
+        if (player.getUUID().equals(data.lanternPending)) {
+            giveLantern(player, data);
+        }
         sync(player);
     }
 

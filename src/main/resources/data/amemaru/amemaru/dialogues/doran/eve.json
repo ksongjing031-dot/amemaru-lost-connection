@@ -1,0 +1,48 @@
+{
+  "_comment": "19日目の前夜祭のNPCめぐり（Phase 0-A 16章「ドラン：武器を研ぎながら『傷つくのが怖ぇなら、最初から打たなきゃいい。……でもオレは、また打つ』」）。一人一度。20日目の「支援隊の修理を指揮」とエンディングの金槌の話は使わない。台詞は【補完】（確定の言葉はそのまま）",
+  "npc": "amemaru:doran",
+  "priority": 52,
+  "conditions": {
+    "opening": 2,
+    "day_min": 19,
+    "day_max": 19,
+    "flags_any": [
+      "amemaru:ch4/festival",
+      "amemaru:ch4/festival_done"
+    ],
+    "flags_none": [
+      "amemaru:story/doran_eve_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "speaker": "narration",
+      "text": "炉の火を落とした工房で、ドランは黙って刃を研いでいた。砥石の音だけが、夜に響いている",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "……おう、{player}か。座れよ。明日、だれかが振るう刃だ",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "打った鋼は、いつか欠ける。持ち主が傷つけば、オレの打った刃も一緒に傷つく",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "傷つくのが怖ぇなら、最初から打たなきゃいい。……でもオレは、また打つ",
+      "next": "s5"
+    },
+    "s5": {
+      "text": "鉄は嘘をつかねぇ。欠けたら持って帰ってこい。何度でも打ち直してやる"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/doran_eve_seen"
+      ]
+    }
+  ]
+}

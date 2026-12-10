@@ -67,6 +67,10 @@ public final class DialogueManager {
         if (player.distanceToSqr(npc) > (range + 1.5) * (range + 1.5)) {
             return;
         }
+        // 12月7日：19日目のノアの決戦前夜の言葉（羽根を受け取る人の印を、会話を選ぶ前に付け外しする）
+        if (jp.amemaru.lostconnection.town.NoaFeatherService.NOA.equals(npcId)) {
+            jp.amemaru.lostconnection.town.NoaFeatherService.refreshCandidate(player);
+        }
         DialogueDef dialogue = DialogueDefs.choose(player, npcId);
         if (dialogue == null) {
             // 会話がまだないNPC：名前だけの短いあいさつ

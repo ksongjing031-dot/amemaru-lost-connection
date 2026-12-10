@@ -140,6 +140,8 @@ public final class ItemManifest {
                 // 12月1日：14日目の二人打ちの剣（贈る前）と、エミルの金槌（23章のユニーク）
                 case "futatsuna_blade" -> () -> new jp.amemaru.lostconnection.town.FutatsunaBladeItem(new Item.Properties());
                 case "emil_strike_hammer" -> () -> new jp.amemaru.lostconnection.town.EmilHammerItem(new Item.Properties());
+                // 12月7日：19日目の前夜祭で最も街を盛り上げた人に贈る「祭りの灯籠」（23章のユニーク。手に持つ飾り）
+                case "festival_lantern" -> () -> new jp.amemaru.lostconnection.town.FestivalLanternItem(new Item.Properties().stacksTo(1));
                 default -> throw new IllegalStateException(PATH + "：道具 " + id + " の kind が分かりません（" + kind + "）");
             };
             manifest.add(register, Category.CONSUMABLE, id, factory);

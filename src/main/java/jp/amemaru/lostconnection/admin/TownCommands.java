@@ -29,7 +29,9 @@ import net.minecraft.server.level.ServerPlayer;
  *       {@code photo [秒]}：記念撮影の合図・{@code speech}：ガルドの演説（見終えた人に役割の発表）・{@code deadline}：共同事業の締め切り・
  *       {@code announce <人>}：役割の発表だけを送る・{@code role <人> <役割>}・{@code gate <人> <門>}：その人の役割・担当を決める・
  *       {@code balance}：まだ担当の門を決めていない人を、少ない門へ振り分ける・{@code cheer <人> <点>}：盛り上げを足す・
- *       {@code force_start}：19日目でなくてもひらく（確かめ）・{@code reset}：前夜祭の記録と物語の印を消す。ひらく・おひらきは
+ *       {@code force_start}：19日目でなくてもひらく（確かめ）・{@code reset}：前夜祭の記録と物語の印を消す・{@code lantern [人]}：
+ *       23章のユニーク「祭りの灯籠」を贈る（人を書かなければ、盛り上げのいちばん多い人）・{@code feather status|give <人>|reset}：
+ *       23章のユニーク「天門の羽根」。ひらく・おひらきは
  *       {@code event start festival}・{@code event stop festival}</li>
  * </ul>
  */
@@ -211,12 +213,55 @@ public final class TownCommands {
                                     FestivalService.Ledger.get(ctx.getSource().getServer()).cheer(target.getUUID())), true);
                             return 1;
                         }))))
+                // 12月7日：23章のユニーク「祭りの灯籠」（運営からの授与。人を書かなければ、盛り上げのいちばん多い人）
+                .then(Commands.literal("lantern")
+                        .executes(ctx -> lantern(ctx.getSource(), null))
+                        .then(Commands.argument("target", EntityArgument.player())
+                                .executes(ctx -> lantern(ctx.getSource(), EntityArgument.getPlayer(ctx, "target")))))
+                // 12月7日：23章のユニーク「天門の羽根」（ノアとの親密度の上位・だれに渡したか・渡す・台帳を消す）
+                .then(Commands.literal("feather")
+                        .then(Commands.literal("status").executes(ctx -> {
+                            for (Component line : jp.amemaru.lostconnection.town.NoaFeatherService.describe(ctx.getSource().getServer())) {
+                                ctx.getSource().sendSuccess(() -> line, false);
+                            }
+                            return 1;
+                        }))
+                        .then(Commands.literal("give").then(Commands.argument("target", EntityArgument.player()).executes(ctx -> {
+                            ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
+                            boolean ok = jp.amemaru.lostconnection.town.NoaFeatherService.give(target, PlayerDataCapability.get(target).orElse(null),
+                                    true);
+                            AdminCommands.log(ctx.getSource(), "festival feather give " + target.getGameProfile().getName());
+                            ctx.getSource().sendSuccess(() -> Component.translatable(ok ? "commands.amemaru.heaven_feather.given"
+                                    : "commands.amemaru.heaven_feather.already", target.getDisplayName()), true);
+                            return ok ? 1 : 0;
+                        })))
+                        .then(Commands.literal("reset").executes(ctx -> {
+                            jp.amemaru.lostconnection.town.NoaFeatherService.Ledger.get(ctx.getSource().getServer()).clear();
+                            jp.amemaru.lostconnection.story.StoryState.get(ctx.getSource().getServer())
+                                    .remove(jp.amemaru.lostconnection.town.NoaFeatherService.GIVEN);
+                            AdminCommands.log(ctx.getSource(), "festival feather reset");
+                            ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.heaven_feather.reset"), true);
+                            return 1;
+                        })))
                 .then(Commands.literal("reset").executes(ctx -> {
                     FestivalService.reset(ctx.getSource().getServer());
                     AdminCommands.log(ctx.getSource(), "festival reset");
                     ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.festival.reset"), true);
                     return 1;
                 }));
+    }
+
+    private static int lantern(CommandSourceStack source, @javax.annotation.Nullable ServerPlayer target) {
+        boolean ok = FestivalService.awardLantern(source.getServer(), target);
+        AdminCommands.log(source, "festival lantern " + (target == null ? "(top)" : target.getGameProfile().getName()));
+        if (!ok) {
+            source.sendFailure(Component.translatable("commands.amemaru.festival.lantern_failed",
+                    FestivalService.Ledger.get(source.getServer()).lanternName()));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.festival.lantern",
+                FestivalService.Ledger.get(source.getServer()).lanternName()), true);
+        return 1;
     }
 
     private static int photo(CommandSourceStack source, int seconds) {

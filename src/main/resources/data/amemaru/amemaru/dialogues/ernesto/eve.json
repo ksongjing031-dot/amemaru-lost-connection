@@ -1,0 +1,52 @@
+{
+  "_comment": "19日目の前夜祭のNPCめぐり（Phase 0-A 16章「エルネスト：記録帳の総まとめを語る。最後の一行がまだ読めない石板を見せる」・12章「19日目 記録帳の総まとめを街の人に語る → エンディングで石板の最後の一行が読めるようになる」）。一人一度。最後の一行の中身は出さない。台詞は【補完】",
+  "npc": "amemaru:ernesto",
+  "priority": 52,
+  "conditions": {
+    "opening": 2,
+    "day_min": 19,
+    "day_max": 19,
+    "flags_any": [
+      "amemaru:ch4/festival",
+      "amemaru:ch4/festival_done"
+    ],
+    "flags_none": [
+      "amemaru:story/ernesto_eve_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "おお、{player}か。ちょうどよい。年寄りの話を、少し聞いていきなさい",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "この二十日で、記録帳はずいぶん厚うなった。古代の暮らし、リンクの仕組み、ロスト、そしてNULLのこともな",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "古代の人々は、つながりすぎて傷つき、断ちすぎて迷った。……記録帳は、そのくり返しの記録じゃよ",
+      "next": "s4"
+    },
+    "s4": {
+      "speaker": "narration",
+      "text": "エルネストは、古い石板を卓に置いた。刻まれた文字のいちばん下の一行だけが、かすれて読めない",
+      "next": "s5"
+    },
+    "s5": {
+      "text": "この最後の一行だけは、四十年かかっても読めんのじゃ。文字が、まだ眠っておるようでな",
+      "next": "s6"
+    },
+    "s6": {
+      "text": "明日が過ぎれば、目を覚ますかもしれん。……そのときは、いちばんに見せてやろう"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/ernesto_eve_seen"
+      ]
+    }
+  ]
+}

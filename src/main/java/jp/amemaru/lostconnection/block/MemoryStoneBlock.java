@@ -56,6 +56,10 @@ public class MemoryStoneBlock extends HorizontalDirectionalBlock {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
+            // 12月7日：19日目、大結晶を通して、ノアの決戦前夜の言葉（一人一度。聞いたあとは、いつもの輝きの画面）
+            if (jp.amemaru.lostconnection.town.NoaFeatherService.onMemoryStone(serverPlayer)) {
+                return InteractionResult.SUCCESS;
+            }
             // Phase 7 その1：まず大結晶の輝き（コネクション量と輝き段階）。「記憶の再生」は、その画面のボタンから
             jp.amemaru.lostconnection.connection.ConnectionActionsHandler.open(serverPlayer);
         }

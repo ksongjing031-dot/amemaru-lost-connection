@@ -2766,6 +2766,11 @@
     {
       "id": "warden_lamp_charm",
       "slot": "charm"
+    },
+    {
+      "id": "heaven_feather",
+      "slot": "clasp",
+      "model": "geckolib"
     }
   ],
   "materials": [
@@ -3536,6 +3541,11 @@
     {
       "id": "emil_strike_hammer",
       "kind": "emil_strike_hammer",
+      "stack": 1
+    },
+    {
+      "id": "festival_lantern",
+      "kind": "festival_lantern",
       "stack": 1
     }
   ],
