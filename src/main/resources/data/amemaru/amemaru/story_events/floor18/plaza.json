@@ -1,0 +1,37 @@
+{
+  "_comment": "至聖所の前庭（本人だけ。一人一度）。中継の灯・選ぶ宝箱・問いの間の注意書き【補完】",
+  "title": "至聖所の前庭",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 18,
+    "zone": "plaza"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sanctum_plaza_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "大きな白い門の前の、静かな前庭。門の奥に、円い間が見える。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "門の奥の像が、天秤を掲げている。……問いを、待っているように。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sanctum_plaza_seen"
+      ]
+    }
+  ]
+}

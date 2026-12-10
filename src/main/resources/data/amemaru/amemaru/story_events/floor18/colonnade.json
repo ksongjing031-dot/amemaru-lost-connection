@@ -1,0 +1,37 @@
+{
+  "_comment": "列柱の参道（本人だけ。一人一度）。白の神殿騎士・追跡【補完】",
+  "title": "列柱の参道",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 18,
+    "zone": "colonnade"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sanctum_colonnade_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い柱が、どこまでも並んでいる。柱のあいだに、剣を立てた騎士の像。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "像のひとつが、ゆっくりと首をこちらへ向けた。……像ではない。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sanctum_colonnade_seen"
+      ]
+    }
+  ]
+}

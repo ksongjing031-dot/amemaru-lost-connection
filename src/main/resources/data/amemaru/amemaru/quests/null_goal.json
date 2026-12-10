@@ -1,0 +1,29 @@
+{
+  "_comment": "18日目（18階）：封じられた書庫で「最終断絶の計画書」を読み、エルネストと話す（記録を読むと始まる。エルネストの会話 ernesto/null_goal で報告）【補完】",
+  "name": "最終断絶の計画書",
+  "kind": "story",
+  "giver": "amemaru:ernesto",
+  "report": "amemaru:ernesto",
+  "board": false,
+  "description": "18階の神域の神殿、逆さの回廊の先の封じられた書庫で「最終断絶の計画書」を読もう。読んだら、街のギルドの資料室にいるエルネストと話そう。",
+  "requires": {},
+  "objectives": [
+    {
+      "type": "record",
+      "count": 1,
+      "floor": 18,
+      "label": "18階の古代記録を読む"
+    }
+  ],
+  "rewards": {
+    "knots": 1500,
+    "exp": 2400,
+    "affinity": {
+      "amemaru:ernesto": 40
+    },
+    "flags": [
+      "amemaru:story/null_goal_reported"
+    ]
+  },
+  "order": 167
+}

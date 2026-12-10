@@ -107,6 +107,12 @@ def load(floor):
     # 12月6日（17階）：つぼみの門（助け合いの花で開く）
     for g in (d.get("garden") or {}).get("gates", []):
         boxes.append(g["door"]["box"])
+    # 12月7日（18階）：至聖所の扉（誓いの文で開く）・天秤の扉
+    sanctum = d.get("sanctum") or {}
+    if sanctum.get("door"):
+        boxes.append(sanctum["door"]["box"])
+    for b in sanctum.get("balances", []):
+        boxes.append(b["door"]["box"])
     (a0, b0, c0), (a1, b1, c1) = d["boss_room"]["seal"]
     boxes.append([a0, b0, c0, a1, b1, c1])
     for x0, y0, z0, x1, y1, z1 in boxes:
@@ -131,6 +137,10 @@ def load(floor):
         for o in bell.get("opens") or []:
             x0, y0, z0, x1, y1, z1 = o["box"]
             solid[min(x0, x1):max(x0, x1) + 1, min(y0, y1):max(y0, y1) + 1, min(z0, z1):max(z0, z1) + 1] = False
+    # 12月7日（18階）：逆さの回廊の床の切れ目は、天井を歩いて渡る。歩くときは、床があるものとする
+    for zone in (sanctum.get("gravity") or {}).get("zones", []):
+        x0, _, z0, x1, _, z1 = zone["box"]
+        solid[x0:x1 + 1, zone["floor_y"], z0:z1 + 1] = True
     entrance = tuple(int(math.floor(v)) for v in d["entrance"]["pos"])
     return solid, signs, entrance, water
 

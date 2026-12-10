@@ -1,0 +1,44 @@
+{
+  "credit": "AMEMARU: 18階の仕掛け（tools/artgen/make_sanctum_things.py で生成）",
+  "texture_size": [
+    32,
+    32
+  ],
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "0": "amemaru:block/gravity_glyph",
+    "particle": "amemaru:block/gravity_glyph"
+  },
+  "elements": [
+    {
+      "name": "glyph",
+      "from": [
+        0.5,
+        0.1,
+        0.5
+      ],
+      "to": [
+        15.5,
+        0.1,
+        15.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            7.5,
+            7.5
+          ],
+          "texture": "#0"
+        }
+      },
+      "forge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      },
+      "shade": false
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "_comment": "18日目、誓いの碑の前でNULLに呼ばれたあとのノア（story/sanctum_noa_seen）。なぜ呼ばれたのかは、ノアにも分からない（正体には触れない ✕）。台詞は【補完】",
+  "npc": "amemaru:noa",
+  "priority": 41,
+  "conditions": {
+    "day_min": 18,
+    "flags_all": [
+      "amemaru:story/sanctum_noa_seen"
+    ],
+    "flags_none": [
+      "amemaru:story/noa_sanctum_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "{player}。……碑の前の声、聞こえた？",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "ずっと遠くから、呼ばれた気がしたの。……なんて答えればいいか、わからなかった",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "でも、こわくはなかったよ。みんなが、そばにいたから",
+      "choices": [
+        {
+          "text": "ノアは、ノアだ",
+          "actions": [
+            {
+              "type": "amemaru:set_flags",
+              "add": [
+                "amemaru:story/noa_sanctum_seen"
+              ]
+            }
+          ],
+          "next": "s4"
+        },
+        {
+          "text": "いっしょに行こう",
+          "actions": [
+            {
+              "type": "amemaru:set_flags",
+              "add": [
+                "amemaru:story/noa_sanctum_seen"
+              ]
+            }
+          ],
+          "next": "s5"
+        }
+      ]
+    },
+    "s4": {
+      "text": "……うん。ありがとう、{player}"
+    },
+    "s5": {
+      "text": "うん。どこまでも、いっしょに"
+    }
+  }
+}

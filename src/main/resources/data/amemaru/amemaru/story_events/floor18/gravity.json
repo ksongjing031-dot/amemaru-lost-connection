@@ -1,0 +1,37 @@
+{
+  "_comment": "逆さの回廊（本人だけ。一人一度）。重さの向きが変わる回廊【補完】",
+  "title": "逆さの回廊",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 18,
+    "zone": "gravity"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sanctum_gravity_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "床の紋の上でしゃがむと、体が軽くなった。……天井へ、落ちていく。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "上と下が、入れ替わった。天井の上を、歩ける。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sanctum_gravity_seen"
+      ]
+    }
+  ]
+}

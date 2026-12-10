@@ -1,0 +1,37 @@
+{
+  "_comment": "白い大階段（本人だけ。一人一度）。休み処と戻りの円【補完】",
+  "title": "白い大階段",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 18,
+    "zone": "landing"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sanctum_landing_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い段の上に、金の火鉢が燃えている。神殿の入口だ。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "神殿のふちの欄干の向こうは、雲の海。……落ちれば、灯の所まで戻される。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sanctum_landing_seen"
+      ]
+    }
+  ]
+}

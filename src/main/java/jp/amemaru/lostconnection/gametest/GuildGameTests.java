@@ -83,7 +83,8 @@ public final class GuildGameTests {
         // 12月6日（16階）：「天門」（ガルド）と「NULLの起動記録」（エルネスト）で41
         // 12月6日（17階）：「NULLの観察記録」（エルネスト）で42
         // 12月7日（17日目の街）：「許しの鐘」（セレナ）で43
-        check(helper, QuestDefs.loader().errors().isEmpty() && QuestDefs.all().size() == 43,
+        // 12月7日（18階）：「最終断絶の計画書」（エルネスト）で44
+        check(helper, QuestDefs.loader().errors().isEmpty() && QuestDefs.all().size() == 44,
                 "クエストの定義が読めません（" + QuestDefs.all().size() + "）：" + QuestDefs.loader().errors());
         check(helper, DialogueDefs.loader().errors().isEmpty(), "会話の定義に問題があります：" + DialogueDefs.loader().errors());
         for (String name : new String[]{"lilia", "gard", "doran", "serena", "ernesto", "noa"}) {

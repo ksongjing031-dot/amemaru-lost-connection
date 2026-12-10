@@ -1,0 +1,71 @@
+{
+  "_comment": "神殿騎士団長（18階の名のある魔物。誓約の石像の間。白の神殿騎士の体を借りる 1.6倍）。白い突撃（charge：線の上を駆け抜ける）。HPが半分を切ると一度だけ、白の神殿騎士を call_count 体呼ぶ。数値は【補完】",
+  "name": "神殿騎士団長",
+  "model": "amemaru:temple_knight",
+  "floor": 18,
+  "level": 76,
+  "description": "白の騎士たちを束ねる、ひときわ大きな騎士。兜に、色あせた金の羽根。盾には、七つの星が刻まれている。",
+  "stats": {
+    "hp": 52000,
+    "attack": 470,
+    "defense": 50,
+    "move_speed": 0.28,
+    "follow_range": 30,
+    "aggro_range": 18
+  },
+  "exp": 1000,
+  "skills": {
+    "slash": {
+      "power": 1.35,
+      "windup": 0.85,
+      "cooldown": 2.4,
+      "range": 4.2,
+      "angle": 120
+    },
+    "thrust": {
+      "power": 1.5,
+      "windup": 1.0,
+      "cooldown": 7.0,
+      "range": 9.0,
+      "width": 1.8
+    },
+    "guard": {
+      "power": 0.0,
+      "windup": 0.4,
+      "cooldown": 12.0,
+      "range": 7.0,
+      "seconds": 4.0,
+      "front": 0.25,
+      "angle": 110
+    },
+    "charge": {
+      "power": 1.55,
+      "windup": 1.4,
+      "cooldown": 12.0,
+      "range": 14.0,
+      "width": 2.2
+    }
+  },
+  "behavior": {
+    "captain": 1.0,
+    "scale": 1.6,
+    "call_count": 2
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/temple_knight",
+    "rare": [
+      {
+        "item": "amemaru:broken_halo",
+        "chance": 35.0
+      },
+      {
+        "item": "amemaru:oath_steel_shard",
+        "chance": 60.0
+      },
+      {
+        "item": "amemaru:crystal_fruit_gold",
+        "chance": 12.0
+      }
+    ]
+  }
+}

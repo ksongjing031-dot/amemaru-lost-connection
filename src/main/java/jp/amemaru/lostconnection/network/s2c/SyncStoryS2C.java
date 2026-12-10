@@ -131,6 +131,18 @@ public record SyncStoryS2C(int opening, boolean openingPending, Map<Integer, Int
                     }
                     total += gates.size();
                 }
+                if (features.requires(jp.amemaru.lostconnection.tower.FloorFeatures.SEAL_OATH) && features.sanctum() != null) {
+                    // 12月7日（18階）：碑にはまった欠片（みんなで同じ。その日のうち。4つそろうと誓いの文が完成する）
+                    List<jp.amemaru.lostconnection.tower.FloorFeatures.OathPhrase> phrases = features.sanctum().phrases();
+                    jp.amemaru.lostconnection.tower.sanctum.SanctumService.Data oath =
+                            jp.amemaru.lostconnection.tower.sanctum.SanctumService.Data.get(player.server);
+                    for (int k = 0; k < phrases.size(); k++) {
+                        if (oath.isInserted(def.number(), phrases.get(k).id())) {
+                            bits |= 1 << (total + k);
+                        }
+                    }
+                    total += phrases.size();
+                }
                 if (features.requires(jp.amemaru.lostconnection.tower.FloorFeatures.SEAL_PASSPHRASE)) {
                     // 11月25日（7階）：合言葉がそろった印（人ごと）
                     if (data.getStory().has(jp.amemaru.lostconnection.tower.iceforest.PassphraseService.flag(def.number()))) {

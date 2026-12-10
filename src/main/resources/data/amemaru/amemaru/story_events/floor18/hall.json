@@ -1,0 +1,37 @@
+{
+  "_comment": "創設者の広間（本人だけ。一人一度）。創設者の像7体・誓いの碑・中継の灯【補完】",
+  "title": "創設者の広間",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 18,
+    "zone": "hall"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sanctum_hall_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "天窓から光が落ちる、大きな広間。まわりに、七つの白い像が立っている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "像の顔は、どれも削れていて、名前もない。手に持つ物だけが、それぞれ違う。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sanctum_hall_seen"
+      ]
+    }
+  ]
+}

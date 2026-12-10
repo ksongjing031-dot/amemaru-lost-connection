@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=south,filled=false": {
+      "model": "amemaru:block/oath_slot_empty"
+    },
+    "facing=south,filled=true": {
+      "model": "amemaru:block/oath_slot_filled"
+    },
+    "facing=west,filled=false": {
+      "model": "amemaru:block/oath_slot_empty",
+      "y": 90
+    },
+    "facing=west,filled=true": {
+      "model": "amemaru:block/oath_slot_filled",
+      "y": 90
+    },
+    "facing=north,filled=false": {
+      "model": "amemaru:block/oath_slot_empty",
+      "y": 180
+    },
+    "facing=north,filled=true": {
+      "model": "amemaru:block/oath_slot_filled",
+      "y": 180
+    },
+    "facing=east,filled=false": {
+      "model": "amemaru:block/oath_slot_empty",
+      "y": 270
+    },
+    "facing=east,filled=true": {
+      "model": "amemaru:block/oath_slot_filled",
+      "y": 270
+    }
+  }
+}

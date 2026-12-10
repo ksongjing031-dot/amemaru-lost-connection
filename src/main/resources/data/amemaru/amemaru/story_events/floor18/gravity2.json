@@ -1,0 +1,37 @@
+{
+  "_comment": "逆さの回廊・二（本人だけ。一人一度）。床と天井の両方に切れ目がある、二つ目の回廊【補完】",
+  "title": "逆さの回廊・二",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 18,
+    "zone": "gravity2"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sanctum_gravity2_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "二つ目の回廊。床にも天井にも、ところどころ切れ目がある。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "切れ目の手前で、紋の上にしゃがもう。……床と天井を、行き来して進む。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sanctum_gravity2_seen"
+      ]
+    }
+  ]
+}

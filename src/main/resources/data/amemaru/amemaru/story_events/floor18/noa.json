@@ -1,0 +1,121 @@
+{
+  "_comment": "誓いの文が完成している間に、誓いの間（碑のそば）へ入ったとき（本人だけ。一人一度。SanctumService が物語の場所 noa として流す）。Phase 0-A 9章の18階「NULLがノアに「まだ、そこにいたのか」と語りかける」（確定の言葉のまま）。ノアは答えない。なぜ呼ばれたのかは、だれも断定しない（ノアの正体 ✕）。台詞は【補完】",
+  "title": "誓いの碑の前で",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 18,
+    "zone": "noa"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "day_min": 18,
+    "flags_none": [
+      "amemaru:story/sanctum_noa_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:actor",
+      "id": "noa",
+      "npc": "amemaru:noa",
+      "pos": {
+        "anchor": "floor",
+        "offset": [
+          435.5,
+          41,
+          607.5
+        ]
+      },
+      "yaw": 180.0
+    },
+    {
+      "type": "amemaru:actor_move",
+      "id": "noa",
+      "to": {
+        "anchor": "floor",
+        "offset": [
+          435.5,
+          41,
+          603.5
+        ]
+      },
+      "ticks": 50,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor_look",
+      "id": "noa",
+      "look_at": {
+        "anchor": "floor",
+        "offset": [
+          432.5,
+          45.0,
+          597.5
+        ]
+      }
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ノアが、光る碑を見上げている。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ノア「……我らはつながる。傷つくことを、知りながら」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.ambient",
+      "volume": 0.9,
+      "pitch": 0.6
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "碑の奥から、静かな声がした。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……まだ、そこにいたのか",
+      "ticks": 130,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ノアは、答えなかった。碑を見上げたまま、じっと立っている。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ノア「……行こう。扉が、開いたよ」",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor_remove",
+      "id": "noa"
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sanctum_noa_seen"
+      ]
+    }
+  ]
+}

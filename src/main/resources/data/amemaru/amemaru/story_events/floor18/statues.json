@@ -1,0 +1,37 @@
+{
+  "_comment": "誓約の石像の間（本人だけ。一人一度）。誓約の石像・神殿騎士団長・欠片「我らは」の祠【補完】",
+  "title": "誓約の石像の間",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 18,
+    "zone": "statues"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sanctum_statues_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "灰白の石像が、二列に並んで眠っている。どの像も、両手を組んでいる。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ひとりで歩くと、石像のまぶたが、かすかに動く気がする。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sanctum_statues_seen"
+      ]
+    }
+  ]
+}

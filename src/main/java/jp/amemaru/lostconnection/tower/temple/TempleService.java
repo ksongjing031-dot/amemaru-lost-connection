@@ -702,6 +702,8 @@ public final class TempleService {
             StoryEventManager.play(player, ResourceLocation.tryParse(relic.event()), false);
             // 12月1日（15階）：召喚記録は、サーバー全体に流す（Phase 0-A 4章）
             jp.amemaru.lostconnection.tower.nexus.NexusService.onRelicTaken(player, floor, relic);
+            // 12月7日（18階）：最終断絶の計画書は、サーバーで初めて読まれたとき、ほかの人にもNULLの声を流す（18日目）
+            jp.amemaru.lostconnection.tower.sanctum.SanctumService.onRelicTaken(player, floor, relic);
         }
         if (relic.quest() != null) {
             // 遺品をガルドに見せるクエスト（ストーリーイベントからはクエストを始められないので、ここで始める）

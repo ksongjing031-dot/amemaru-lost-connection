@@ -69,7 +69,9 @@ public final class BossHpBar {
             // 12月6日（16階）：天門の双翼（白金・空の青・灰銀）
             Map.entry("heaven_wing", new int[]{0xFFE6A8, 0x9CCBF2, 0xC8D0DC}),
             // 12月6日（17階）：庭守りの人形ハナモリ（花の桃色・葉の緑・陶器の白・剪定の赤・白い花）
-            Map.entry("hanamori", new int[]{0xFFB6D6, 0x8CCB7A, 0xF6EEE4, 0xFF5A6A, 0xE8ECF2}));
+            Map.entry("hanamori", new int[]{0xFFB6D6, 0x8CCB7A, 0xF6EEE4, 0xFF5A6A, 0xE8ECF2}),
+            // 12月7日（18階）：問いかけの像（金・大理石の白・天秤の銀・裁きの赤・影の灰）
+            Map.entry("inquirer", new int[]{0xF2C94C, 0xF6F4EE, 0xB8C4D4, 0xFF5A4A, 0x8A8E98}));
     private static final int[] DEFAULT_PALETTE = {0xE0C89A, 0xB8A27A, 0x9C8A6A, 0x8A7A5E};
 
     /** 減った分の、遅れて縮む明るい帯（バーごと）。 */

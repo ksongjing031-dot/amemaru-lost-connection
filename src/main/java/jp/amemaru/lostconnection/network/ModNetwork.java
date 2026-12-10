@@ -526,6 +526,12 @@ public final class ModNetwork {
                 .decoder(jp.amemaru.lostconnection.network.s2c.GardenS2C::decode)
                 .consumerMainThread(jp.amemaru.lostconnection.network.s2c.GardenS2C::handle)
                 .add();
+        // 12月7日（18階）：誓いの碑の欠片・逆さの回廊・静寂の区画・ボスの問いのようす
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.SanctumS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.SanctumS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.SanctumS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.SanctumS2C::handle)
+                .add();
     }
 
     /** 1人のプレイヤーに送る。 */

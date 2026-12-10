@@ -187,6 +187,21 @@ public final class VillageSky {
             }
             return;
         }
+        if ("motes".equals(ClientTowerEnv.weather())) {
+            // 12月7日（18階）：神域の神殿に、金の光の粒がゆっくり昇る（完全な静寂の区画では、粒も止まる）
+            if (ClientSanctum.completeSilence()) {
+                return;
+            }
+            var random = minecraft.level.random;
+            for (int i = 0; i < 2; i++) {
+                double x = minecraft.player.getX() + (random.nextDouble() - 0.5) * 28.0;
+                double y = minecraft.player.getY() - 2.0 + random.nextDouble() * 8.0;
+                double z = minecraft.player.getZ() + (random.nextDouble() - 0.5) * 28.0;
+                minecraft.level.addParticle(random.nextFloat() < 0.35F ? ParticleTypes.END_ROD : ParticleTypes.WAX_OFF, x, y, z,
+                        0.0, 0.012, 0.0);
+            }
+            return;
+        }
         if ("petals".equals(ClientTowerEnv.weather())) {
             // 12月6日（17階）：記憶の庭園に、花びらがゆっくり舞い落ちる（白い花の野のそばでは、白い灰が混じる）
             var random = minecraft.level.random;

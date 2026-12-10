@@ -554,6 +554,38 @@ public final class ModEntities {
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.Hanamori>of(jp.amemaru.lostconnection.enemy.boss.Hanamori::new, MobCategory.MONSTER)
                     .sized(1.1F, 3.0F).fireImmune().clientTrackingRange(20).updateInterval(2).build(AmemaruMod.id("hanamori").toString()));
 
+    // ---------------------------------------------------------------- 12月7日：18階「神域の神殿」
+    /** 白の神殿騎士（薙ぎ・突き・盾の構え）。名のある魔物「神殿騎士団長」も同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.sanctum.TempleKnight>> TEMPLE_KNIGHT =
+            ENTITIES.register("temple_knight", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.sanctum.TempleKnight>of(jp.amemaru.lostconnection.enemy.sanctum.TempleKnight::new, MobCategory.MONSTER)
+                    .sized(0.8F, 2.2F).clientTrackingRange(10).build(AmemaruMod.id("temple_knight").toString()));
+    /** 誓約の石像（眠っていて、近づくと目覚める。ひとりの刃は通らない）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.sanctum.OathStatue>> OATH_STATUE =
+            ENTITIES.register("oath_statue", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.sanctum.OathStatue>of(jp.amemaru.lostconnection.enemy.sanctum.OathStatue::new, MobCategory.MONSTER)
+                    .sized(1.2F, 2.6F).clientTrackingRange(10).build(AmemaruMod.id("oath_statue").toString()));
+    /** 沈黙の司祭（沈黙の祈り・白い祈祷）。名のある魔物「沈黙の大司祭」も同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.sanctum.SilentPriest>> SILENT_PRIEST =
+            ENTITIES.register("silent_priest", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.sanctum.SilentPriest>of(jp.amemaru.lostconnection.enemy.sanctum.SilentPriest::new, MobCategory.MONSTER)
+                    .sized(0.7F, 2.0F).clientTrackingRange(10).build(AmemaruMod.id("silent_priest").toString()));
+    /** 光喰い（光喰らい）。大いなる光喰い・金箔をかかえた光喰いも同じ。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.sanctum.LightEater>> LIGHT_EATER =
+            ENTITIES.register("light_eater", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.sanctum.LightEater>of(jp.amemaru.lostconnection.enemy.sanctum.LightEater::new, MobCategory.MONSTER)
+                    .sized(1.0F, 1.0F).clientTrackingRange(10).build(AmemaruMod.id("light_eater").toString()));
+    /** 白い影（ボスの疑いの型で現れる、にせものの騎士）。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.sanctum.DoubtShadow>> DOUBT_SHADOW =
+            ENTITIES.register("doubt_shadow", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.sanctum.DoubtShadow>of(jp.amemaru.lostconnection.enemy.sanctum.DoubtShadow::new, MobCategory.MONSTER)
+                    .sized(0.8F, 2.2F).clientTrackingRange(10).build(AmemaruMod.id("doubt_shadow").toString()));
+    /** 18階のボス、問いかけの像。 */
+    public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.Inquirer>> INQUIRER =
+            ENTITIES.register("inquirer", () ->
+            EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.Inquirer>of(jp.amemaru.lostconnection.enemy.boss.Inquirer::new, MobCategory.MONSTER)
+                    .sized(1.2F, 3.2F).fireImmune().clientTrackingRange(20).updateInterval(2).build(AmemaruMod.id("inquirer").toString()));
+
     // ---------------------------------------------------------------- 11月30日：街の襲撃（ロストの軍勢）
     /** 白抜けの兵（柱か大結晶へ歩き、叩く。近くの人を斬る）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.raid.LostSoldier>> LOST_SOLDIER =
@@ -764,5 +796,16 @@ public final class ModEntities {
         event.put(WHITE_BLOOM.get(), AmemaruMob.createAttributes().add(
                 net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 1.0).build());
         event.put(HANAMORI.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
+        // 12月7日：18階
+        event.put(TEMPLE_KNIGHT.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.6).build());
+        event.put(OATH_STATUE.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 1.0).build());
+        event.put(SILENT_PRIEST.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.2).build());
+        event.put(LIGHT_EATER.get(), CrystalBee.createBeeAttributes().build());
+        event.put(DOUBT_SHADOW.get(), AmemaruMob.createAttributes().add(
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.6).build());
+        event.put(INQUIRER.get(), jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.createBossAttributes().build());
     }
 }

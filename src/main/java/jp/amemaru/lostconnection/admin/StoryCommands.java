@@ -428,6 +428,35 @@ public final class StoryCommands {
                                 .then(Commands.literal("null_past")
                                         .then(Commands.literal("on").executes(ctx -> setNullPast(ctx.getSource(), true)))
                                         .then(Commands.literal("off").executes(ctx -> setNullPast(ctx.getSource(), false))))))
+                // 12月7日（18階）：誓いの文を完成させたことにする・朝に戻す・欠片をはめたことにする・天秤の扉を開ける・
+                // NULLの目的の物語フラグ・問いの答えの記録を消す
+                .then(Commands.literal("oath")
+                        .then(Commands.argument("floor", IntegerArgumentType.integer(1, 99)).suggests(FLOORS)
+                                .then(Commands.literal("solve")
+                                        .executes(ctx -> solveOath(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"))))
+                                .then(Commands.literal("reset")
+                                        .executes(ctx -> {
+                                            jp.amemaru.lostconnection.tower.sanctum.SanctumService.onDayChanged(ctx.getSource().getServer());
+                                            AdminCommands.log(ctx.getSource(), "floor oath reset");
+                                            ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.floor.oath_reset"), true);
+                                            return 1;
+                                        }))
+                                .then(Commands.literal("insert")
+                                        .then(Commands.argument("phrase", StringArgumentType.word())
+                                                .executes(ctx -> insertOath(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"),
+                                                        StringArgumentType.getString(ctx, "phrase")))))
+                                .then(Commands.literal("balance")
+                                        .executes(ctx -> openBalances(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"))))
+                                .then(Commands.literal("null_goal")
+                                        .then(Commands.literal("on").executes(ctx -> setNullGoal(ctx.getSource(), true)))
+                                        .then(Commands.literal("off").executes(ctx -> setNullGoal(ctx.getSource(), false))))
+                                .then(Commands.literal("answers_clear")
+                                        .executes(ctx -> {
+                                            jp.amemaru.lostconnection.story.AnswerRecord.get(ctx.getSource().getServer()).clear();
+                                            AdminCommands.log(ctx.getSource(), "floor oath answers_clear");
+                                            ctx.getSource().sendSuccess(() -> Component.translatable("commands.amemaru.floor.answers_cleared"), true);
+                                            return 1;
+                                        }))))
                 // 12月1日：14日目の剣の仕上げ（ドランとの二人打ち）。reset：台帳を空に・status：ようす・forge：打ったことにする・
                 // start：二人打ちを始める（条件を見る）・auto：拍に合わせてひとりでに刻む（CI の写真）
                 .then(Commands.literal("sword")
@@ -656,6 +685,56 @@ public final class StoryCommands {
         }
         AdminCommands.log(source, "floor blooms " + floor + " bloom " + gate + " " + count);
         source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.bloomed", gate, count), true);
+        return 1;
+    }
+
+    /** 18階の誓いの文を、その日のうちに完成させたことにする（天秤の扉も開ける。封印の条件 oath がそろう）。 */
+    private static int solveOath(CommandSourceStack source, int floor) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        if (def == null || def.features().sanctum() == null) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_sanctum", floor));
+            return 0;
+        }
+        jp.amemaru.lostconnection.tower.sanctum.SanctumService.solve(source.getServer(), def, source.getTextName());
+        AdminCommands.log(source, "floor oath " + floor + " solve");
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.oath_solved", floor), true);
+        return 1;
+    }
+
+    /** 18階の誓いの碑に、欠片 {@code phrase} をはめたことにする。 */
+    private static int insertOath(CommandSourceStack source, int floor, String phrase) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        if (def == null || def.features().sanctum() == null
+                || !jp.amemaru.lostconnection.tower.sanctum.SanctumService.insertAdmin(source.getServer(), def, phrase, source.getTextName())) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_phrase", phrase));
+            return 0;
+        }
+        AdminCommands.log(source, "floor oath " + floor + " insert " + phrase);
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.oath_inserted", phrase), true);
+        return 1;
+    }
+
+    /** 18階の天秤の扉を、その日のうちに開ける。 */
+    private static int openBalances(CommandSourceStack source, int floor) {
+        FloorDef def = FloorDefs.byNumber(floor);
+        net.minecraft.server.level.ServerLevel tower = FloorDefs.towerLevel(source.getServer());
+        if (def == null || def.features().sanctum() == null || tower == null) {
+            source.sendFailure(Component.translatable("commands.amemaru.floor.no_sanctum", floor));
+            return 0;
+        }
+        for (jp.amemaru.lostconnection.tower.FloorFeatures.Balance b : def.features().sanctum().balances()) {
+            jp.amemaru.lostconnection.tower.sanctum.SanctumService.openBalance(source.getServer(), tower, def, b);
+        }
+        AdminCommands.log(source, "floor oath " + floor + " balance");
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.floor.balance_opened", floor), true);
+        return 1;
+    }
+
+    /** 18階の物語フラグ null_goal（最終断絶の計画書を読んだ）を立てる・消す。 */
+    private static int setNullGoal(CommandSourceStack source, boolean on) {
+        jp.amemaru.lostconnection.tower.sanctum.SanctumService.setNullGoal(source.getServer(), on);
+        AdminCommands.log(source, "floor oath null_goal " + (on ? "on" : "off"));
+        source.sendSuccess(() -> Component.translatable(on ? "commands.amemaru.floor.null_goal_on" : "commands.amemaru.floor.null_goal_off"), true);
         return 1;
     }
 

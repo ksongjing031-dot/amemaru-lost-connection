@@ -187,6 +187,12 @@ public final class FloorRealPlayGameTests {
         run(helper, 17);
     }
 
+    // 12月7日：18階「神域の神殿」（誓いの碑：4つの祠の欠片を碑にはめると、誓いの文が完成して至聖所の扉が開く。逆さの回廊・天秤の扉）
+    @GameTest(template = EMPTY, batch = "floor_real_18", timeoutTicks = REAL_TICKS_LARGE)
+    public static void floor18RealPlay(GameTestHelper helper) {
+        run(helper, 18);
+    }
+
     /**
      * 11階から先の広い階を通しで遊ぶテストの時間（tick）。12月1日：14階が 6000 tick で時間切れ（防衛のできごとを始めたところで
      * 「Waiting」）になったので、11階から先は倍にした（時間内に終われば、長くはかからない）。
@@ -264,6 +270,8 @@ public final class FloorRealPlayGameTests {
                         jp.amemaru.lostconnection.tower.sky.SkyService.reconcile(tower, def);
                     } else if (floor == 17) {
                         jp.amemaru.lostconnection.tower.garden.GardenService.reconcile(tower, def);
+                    } else if (floor == 18) {
+                        jp.amemaru.lostconnection.tower.sanctum.SanctumService.reconcile(tower, def);
                     }
                     List<String> problems = structure(tower, def);
                     check(helper, problems.isEmpty(), floor + "階の仕掛けのブロックがおかしい（" + problems.size() + "）："
@@ -311,9 +319,13 @@ public final class FloorRealPlayGameTests {
             case 15 -> nexus(helper, seq, tower, def, player);
             case 16 -> sky(helper, seq, tower, def, player);
             case 17 -> garden(helper, seq, tower, def, player);
+            case 18 -> sanctum(helper, seq, tower, def, player);
             default -> {
             }
         }
+        // 12月7日：階の仕掛けの確かめで失敗したら、そこで止める。続けて同じ tick に最後の確かめが走ると、はじめの失敗のわけが
+        // 「封印の条件がそろいません」で上書きされて見えなくなる（18階：はめる所が防衛の祭壇に横取りされていたのが隠れた）
+        seq.thenIdle(1);
         seq.thenExecute(() -> {
             // 名のある魔物は倒したことにする（倒す道はほかのテストで見る）
             for (FloorDef.Guardian guardian : TowerService.namedGuardians(def)) {
@@ -706,6 +718,40 @@ public final class FloorRealPlayGameTests {
                 }
             }
         }
+        // 18階：誓いの碑の、欠片をはめる所（番号は欠片の順・組は欠片）は空いていて、欠片の祠（同じ）は光っている。至聖所の扉と天秤の扉は
+        // 閉じている。天秤の紋（床・天井）と、天秤の皿（床・天井）がある
+        if (fx.sanctum() != null) {
+            FloorFeatures.Sanctum sanctum = fx.sanctum();
+            for (int i = 0; i < sanctum.phrases().size(); i++) {
+                FloorFeatures.OathPhrase phrase = sanctum.phrases().get(i);
+                thing(out, tower, def, phrase.slot(), jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.OathSlot.class, i, phrase.id(), "欠片をはめる所 " + phrase.id());
+                BlockState slot = tower.getBlockState(def.world(phrase.slot()));
+                if (slot.hasProperty(jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.FILLED) && slot.getValue(jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.FILLED)) {
+                    out.add("欠片をはめる所 " + phrase.id() + "が、はじめからうまっている");
+                }
+                thing(out, tower, def, phrase.shrine(), jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.OathShrine.class, i, phrase.id(), "欠片の祠 " + phrase.id());
+                BlockState shrine = tower.getBlockState(def.world(phrase.shrine()));
+                if (shrine.hasProperty(jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.LIT) && !shrine.getValue(jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.LIT)) {
+                    out.add("欠片の祠 " + phrase.id() + "が、はじめから消えている");
+                }
+            }
+            if (sanctum.door() != null && tower.getBlockState(def.world(sanctum.door().min())).isAir()) {
+                out.add("至聖所の扉が、はじめから開いている " + local(sanctum.door().min()));
+            }
+            for (FloorFeatures.Balance balance : sanctum.balances()) {
+                if (tower.getBlockState(def.world(balance.door().min())).isAir()) {
+                    out.add(balance.name() + "が、はじめから開いている " + local(balance.door().min()));
+                }
+                glyph(out, tower, def, balance.floor(), jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.BalancePlate.class, false, balance.name() + "の床の皿");
+                glyph(out, tower, def, balance.ceiling(), jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.BalancePlate.class, true, balance.name() + "の天井の皿");
+            }
+            for (BlockPos g : sanctum.gravity().floorGlyphs()) {
+                glyph(out, tower, def, g, jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.GravityGlyph.class, false, "床の天秤の紋");
+            }
+            for (BlockPos g : sanctum.gravity().ceilingGlyphs()) {
+                glyph(out, tower, def, g, jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.GravityGlyph.class, true, "天井の天秤の紋");
+            }
+        }
         // 8階：歌の碑と鐘（組・番号）。開く所は閉じていて、浮かぶ所はまだない。湖心の鳴り石（組 arena）
         for (FloorFeatures.BellGroup group : fx.bells()) {
             thing(out, tower, def, group.stele(), LakeBlocks.Stele.class, -1, group.id(), "歌の碑 " + group.id());
@@ -754,6 +800,24 @@ public final class FloorRealPlayGameTests {
             }
         }
         return out;
+    }
+
+    /** 18階：天秤の紋・天秤の皿（床か天井か）。床のものは下が固く、天井のものは上が固い。 */
+    private static void glyph(List<String> out, ServerLevel tower, FloorDef def, BlockPos local, Class<? extends Block> type, boolean ceiling,
+                              String what) {
+        BlockPos pos = def.world(local);
+        BlockState state = tower.getBlockState(pos);
+        if (!type.isInstance(state.getBlock())) {
+            out.add(what + "が " + name(state) + " " + local(local));
+            return;
+        }
+        if (state.getValue(jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.CEILING) != ceiling) {
+            out.add(what + "の向き（床・天井）が違う " + local(local));
+        }
+        BlockPos base = ceiling ? pos.above() : pos.below();
+        if (!tower.getBlockState(base).isFaceSturdy(tower, base, ceiling ? Direction.DOWN : Direction.UP)) {
+            out.add(what + "の" + (ceiling ? "上" : "下") + "が固くない " + local(local));
+        }
     }
 
     /** 右クリックで触る仕掛け：ブロック・階・番号（-1 は見ない）・組（null は見ない）・触れる面。 */
@@ -1822,6 +1886,86 @@ public final class FloorRealPlayGameTests {
         });
     }
 
+    /**
+     * 18階：誓いの碑。仮の人はひとりなので、4つの祠を順にまわって欠片を受け取り、碑にはめる（仮の人は階の人の一覧にいないので、
+     * ひとりとみなされ、いくつでもはめられる）。はめると、はめる所がうまり、祠は消える。4つはめると、誓いの文が完成して至聖所の扉が
+     * 開く。天秤の扉：ひとりで、床の皿に乗ってから、重さの向きを変えて天井の皿へ（10秒のうち）。逆さの回廊：床の紋でしゃがむと、
+     * 天井へ落ちる。古い記録の台（創設者たちの誓い・最終断絶の計画書）を受け取れる。
+     */
+    private static void sanctum(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def, FakePlayer player) {
+        int n = def.number();
+        MinecraftServer server = tower.getServer();
+        FloorFeatures.Sanctum sanctum = def.features().sanctum();
+        PlayerData data = PlayerDataCapability.get(player).orElseThrow(() -> new GameTestAssertException("プレイヤーデータが付いていません"));
+        seq.thenExecute(() -> {
+            check(helper, sanctum != null && sanctum.phrases().size() == 4 && sanctum.door() != null, n + "階の誓いの碑がありません");
+            check(helper, !jp.amemaru.lostconnection.tower.sanctum.SanctumService.oathComplete(server, def), n + "階：何もしていないのに、誓いの文が完成しています");
+            // 12月7日：自動テストの人は、まわりの区画を読み込まない（扉と皿は、読み込まれている区画だけ開け閉めする。遊ぶ人のそばは
+            // 読み込まれている）。至聖所の扉・天秤の皿と扉の区画を、この確かめの間だけ読み込んでおく（17階のつぼみの門と同じ）
+            loadBox(tower, def.world(sanctum.door().min()), def.world(sanctum.door().max()));
+            for (FloorFeatures.Balance b : sanctum.balances()) {
+                loadBox(tower, def.world(b.floor()), def.world(b.floor()));
+                loadBox(tower, def.world(b.ceiling()), def.world(b.ceiling()));
+                loadBox(tower, def.world(b.door().min()), def.world(b.door().max()));
+            }
+            for (FloorFeatures.OathPhrase phrase : sanctum.phrases()) {
+                BlockPos shrine = def.world(phrase.shrine());
+                BlockPos slot = def.world(phrase.slot());
+                jp.amemaru.lostconnection.tower.sanctum.SanctumService.clearLive();
+                use(helper, tower, player, shrine, "欠片の祠 " + phrase.id());
+                check(helper, phrase.id().equals(jp.amemaru.lostconnection.tower.sanctum.OathFragmentItem.phrase(
+                        jp.amemaru.lostconnection.tower.sanctum.OathFragmentItem.find(player))), "欠片の祠 " + phrase.id() + "：欠片を受け取れません");
+                jp.amemaru.lostconnection.tower.sanctum.SanctumService.clearLive();
+                use(helper, tower, player, slot, "欠片をはめる所 " + phrase.id());
+                check(helper, jp.amemaru.lostconnection.tower.sanctum.SanctumService.Data.get(server).isInserted(n, phrase.id()), "欠片 " + phrase.id() + "：碑にはまりません");
+                check(helper, tower.getBlockState(slot).getValue(jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.FILLED), "欠片 " + phrase.id() + "：はめる所がうまりません");
+                check(helper, !tower.getBlockState(shrine).getValue(jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.LIT), "欠片 " + phrase.id() + "：はまったのに、祠が光ったままです");
+            }
+            // 12月7日：碑の下の2つのはめる所は、防衛の祭壇（碑そのもの）のすぐそば。右クリックが祭壇に横取りされない
+            for (jp.amemaru.lostconnection.tower.FloorRoute.Defense defense : def.features().route().defenses()) {
+                jp.amemaru.lostconnection.tower.RouteService.DefenseState state = jp.amemaru.lostconnection.tower.RouteService.defenseState(def, defense.id());
+                check(helper, state == null || !state.running(), defense.name() + "：碑のはめる所を右クリックしたら、防衛のできごとが始まりました");
+                jp.amemaru.lostconnection.tower.RouteService.clearDefense(tower, def, defense.id());
+            }
+            check(helper, jp.amemaru.lostconnection.tower.sanctum.SanctumService.oathComplete(server, def), n + "階：4つの欠片をはめても、誓いの文が完成しません");
+            check(helper, tower.getBlockState(def.world(sanctum.door().min())).isAir(), n + "階：誓いの文が完成しても、至聖所の扉が開きません");
+            // 天秤の扉（ひとり）
+            FloorFeatures.Balance balance = sanctum.balances().get(0);
+            long now = tower.getGameTime() + 1;
+            Vec3 floorPlate = Vec3.atBottomCenterOf(def.world(balance.floor()));
+            Vec3 ceilPlate = Vec3.atBottomCenterOf(def.world(balance.ceiling())).add(0.0, 1.0 - 1.8, 0.0);
+            jp.amemaru.lostconnection.tower.sanctum.SanctumService.testSetReversed(player, false);
+            player.setPos(floorPlate.x, floorPlate.y, floorPlate.z);
+            jp.amemaru.lostconnection.tower.sanctum.SanctumService.testTickBalances(server, def, List.of(player), now);
+            check(helper, tower.getBlockState(def.world(balance.floor())).getValue(jp.amemaru.lostconnection.tower.sanctum.SanctumBlocks.LIT), balance.name() + "：床の皿に乗っても、皿が光りません");
+            check(helper, !tower.getBlockState(def.world(balance.door().min())).isAir(), balance.name() + "：床の皿だけで開きました");
+            now += 40;
+            jp.amemaru.lostconnection.tower.sanctum.SanctumService.testSetReversed(player, true);
+            player.setPos(ceilPlate.x, ceilPlate.y, ceilPlate.z);
+            jp.amemaru.lostconnection.tower.sanctum.SanctumService.testTickBalances(server, def, List.of(player), now);
+            check(helper, tower.getBlockState(def.world(balance.door().min())).isAir(), balance.name() + "：床の皿から天井の皿へ行っても、扉が開きません");
+            jp.amemaru.lostconnection.tower.sanctum.SanctumService.testSetReversed(player, false);
+            // 逆さの回廊
+            BlockPos glyph = sanctum.gravity().floorGlyphs().get(0);
+            Vec3 at = Vec3.atBottomCenterOf(def.world(glyph));
+            player.setPos(at.x, at.y, at.z);
+            player.setShiftKeyDown(false);
+            jp.amemaru.lostconnection.tower.sanctum.SanctumService.tickGravity(tower, def, sanctum, player, now + 20);
+            player.setShiftKeyDown(true);
+            jp.amemaru.lostconnection.tower.sanctum.SanctumService.tickGravity(tower, def, sanctum, player, now + 21);
+            check(helper, jp.amemaru.lostconnection.tower.sanctum.SanctumService.reversed(player), n + "階：床の天秤の紋でしゃがんでも、天井へ落ちません " + local(glyph));
+            player.setShiftKeyDown(false);
+            jp.amemaru.lostconnection.tower.sanctum.SanctumService.testSetReversed(player, false);
+            player.removeEffect(net.minecraft.world.effect.MobEffects.LEVITATION);
+            // 古い記録（創設者たちの誓い・最終断絶の計画書）
+            for (FloorFeatures.Relic relic : def.features().relics()) {
+                use(helper, tower, player, def.world(relic.pos()), "古い記録の台 " + relic.id());
+                check(helper, data.getStory().has(relic.flag()), "古い記録の台 " + relic.id() + "：記録を受け取れません");
+            }
+            player.getInventory().clearContent();
+        });
+    }
+
     private static void throne(GameTestHelper helper, GameTestSequence seq, ServerLevel tower, FloorDef def, FakePlayer player,
                                PlayerData data) {
         int n = def.number();
@@ -2525,6 +2669,15 @@ public final class FloorRealPlayGameTests {
     }
 
     /** 床の上へ、上から降りて乗る（遊ぶ人と同じく体を動かす：Entity#move → 重なったブロックの entityInside）。 */
+    /** 箱（{@code a}〜{@code b}）にかかる区画を、その場で読み込む（自動テストの人は区画を読み込まないので）。 */
+    private static void loadBox(ServerLevel level, BlockPos a, BlockPos b) {
+        for (int cx = Math.min(a.getX(), b.getX()) >> 4; cx <= Math.max(a.getX(), b.getX()) >> 4; cx++) {
+            for (int cz = Math.min(a.getZ(), b.getZ()) >> 4; cz <= Math.max(a.getZ(), b.getZ()) >> 4; cz++) {
+                level.getChunk(cx, cz);
+            }
+        }
+    }
+
     private static void stepOnto(FakePlayer player, BlockPos plate) {
         player.setPos(plate.getX() + 0.5, plate.getY() + 0.7, plate.getZ() + 0.5);
         player.setOnGround(false);
@@ -2584,6 +2737,19 @@ public final class FloorRealPlayGameTests {
                 ServerLevel tower = FloorDefs.towerLevel(server);
                 if (tower != null) {
                     jp.amemaru.lostconnection.tower.sky.SkyService.reconcile(tower, def);
+                }
+            }
+            case 18 -> {
+                jp.amemaru.lostconnection.tower.sanctum.SanctumService.onDayChanged(server);
+                jp.amemaru.lostconnection.tower.sanctum.SanctumService.clearLive();
+                jp.amemaru.lostconnection.tower.sanctum.SanctumService.setNullGoal(server, false);
+                jp.amemaru.lostconnection.tower.sanctum.SanctumService.testSetReversed(player, false);
+                for (FloorFeatures.Relic relic : def.features().relics()) {
+                    data.getStory().remove(relic.flag());
+                }
+                ServerLevel tower = FloorDefs.towerLevel(server);
+                if (tower != null) {
+                    jp.amemaru.lostconnection.tower.sanctum.SanctumService.reconcile(tower, def);
                 }
             }
             case 17 -> {

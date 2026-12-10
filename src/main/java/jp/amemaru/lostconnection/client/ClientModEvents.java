@@ -132,6 +132,8 @@ public final class ClientModEvents {
         event.registerAboveAll("sky_lamps", ClientSky.HUD);
         // 12月6日（17階）：記憶の花（つぼみの門ごとの咲いた数と、大つぼみの門）
         event.registerAboveAll("garden_blooms", ClientGarden.HUD);
+        // 12月7日（18階）：誓いの碑の欠片と、ボスの問い
+        event.registerAboveAll("sanctum_oath", ClientSanctum.HUD);
     }
 
     @SubscribeEvent
@@ -266,6 +268,13 @@ public final class ClientModEvents {
         event.registerEntityRenderer(ModEntities.THORN_ECHO.get(), context -> new AmemaruMobRenderer<>(context, "thorn_echo", 0.6F, true));
         event.registerEntityRenderer(ModEntities.WHITE_BLOOM.get(), context -> new AmemaruMobRenderer<>(context, "white_bloom", 0.4F, true));
         event.registerEntityRenderer(ModEntities.HANAMORI.get(), context -> new AmemaruMobRenderer<>(context, "hanamori", 1.6F, true));
+        // 12月7日：18階
+        event.registerEntityRenderer(ModEntities.TEMPLE_KNIGHT.get(), context -> new AmemaruMobRenderer<>(context, "temple_knight", 0.6F));
+        event.registerEntityRenderer(ModEntities.OATH_STATUE.get(), context -> new AmemaruMobRenderer<>(context, "oath_statue", 0.8F));
+        event.registerEntityRenderer(ModEntities.SILENT_PRIEST.get(), context -> new AmemaruMobRenderer<>(context, "silent_priest", 0.5F));
+        event.registerEntityRenderer(ModEntities.LIGHT_EATER.get(), context -> new AmemaruMobRenderer<>(context, "light_eater", 0.3F, true));
+        event.registerEntityRenderer(ModEntities.DOUBT_SHADOW.get(), context -> new AmemaruMobRenderer<>(context, "doubt_shadow", 0.0F, true));
+        event.registerEntityRenderer(ModEntities.INQUIRER.get(), context -> new AmemaruMobRenderer<>(context, "inquirer", 1.6F, true));
         event.registerEntityRenderer(ModEntities.EXECUTOR_CAGE.get(), context -> new AmemaruMobRenderer<>(context, "executor_cage", 0.8F, true));
         event.registerEntityRenderer(ModEntities.YODOMI_SLIME.get(), context -> new AmemaruMobRenderer<>(context, "yodomi_slime", 0.6F));
         event.registerEntityRenderer(ModEntities.SOUJIKIHEI.get(), context -> new AmemaruMobRenderer<>(context, "soujikihei", 0.7F));

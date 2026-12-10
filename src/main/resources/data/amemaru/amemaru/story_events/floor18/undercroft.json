@@ -1,0 +1,37 @@
+{
+  "_comment": "光喰いの地下堂（本人だけ。一人一度）。光喰い・大いなる光喰い・欠片「つながる。」の祠【補完】",
+  "title": "光喰いの地下堂",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 18,
+    "zone": "undercroft"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sanctum_undercroft_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "坂を下りた先の、暗い堂。灯は、ほとんど消えている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "暗がりで、白い膜のようなものが、ゆっくりと光を吸っていた。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sanctum_undercroft_seen"
+      ]
+    }
+  ]
+}

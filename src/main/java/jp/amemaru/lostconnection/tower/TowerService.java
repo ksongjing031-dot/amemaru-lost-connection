@@ -603,6 +603,11 @@ public final class TowerService {
                 && !jp.amemaru.lostconnection.tower.garden.GardenService.greatOpen(player.server, def)) {
             return false;
         }
+        // 12月7日（18階）：誓いの文が、その日のうちに完成したら（欠片が4つそろった。みんな。その日のうち）
+        if (features.requires(FloorFeatures.SEAL_OATH)
+                && !jp.amemaru.lostconnection.tower.sanctum.SanctumService.oathComplete(player.server, def)) {
+            return false;
+        }
         if (!features.requires(FloorFeatures.SEAL_PILLARS) || def.pillars().isEmpty()) {
             return true;
         }
@@ -923,6 +928,11 @@ public final class TowerService {
                 && !jp.amemaru.lostconnection.tower.garden.GardenService.greatOpen(player.server, def)) {
             int[] blooms = jp.amemaru.lostconnection.tower.garden.GardenService.greatCount(player.server, def);
             return Component.translatable("message.amemaru.seal.blooms", blooms[0], blooms[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_OATH)
+                && !jp.amemaru.lostconnection.tower.sanctum.SanctumService.oathComplete(player.server, def)) {
+            int[] oath = jp.amemaru.lostconnection.tower.sanctum.SanctumService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.oath", oath[0], oath[1]);
         }
         if (features.requires(FloorFeatures.SEAL_GUARDIANS)) {
             int done = guardiansDefeated(player, def);

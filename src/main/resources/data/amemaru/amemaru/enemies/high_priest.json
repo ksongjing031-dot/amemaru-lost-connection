@@ -1,0 +1,71 @@
+{
+  "_comment": "沈黙の大司祭（18階の名のある魔物。静寂の聖堂の奥。沈黙の司祭の体を借りる 1.7倍）。沈黙の祈りをふたりへ同時に。静寂の鐘（bell：まわりの大きな円。円の中の人みなを「静寂」の強さ1 seconds 秒）。数値は【補完】",
+  "name": "沈黙の大司祭",
+  "model": "amemaru:silent_priest",
+  "floor": 18,
+  "level": 76,
+  "description": "静寂の聖堂の奥で、ひとり祈り続ける大司祭。香炉の煙が、まわりの音をすべて吸っていく。",
+  "stats": {
+    "hp": 44000,
+    "attack": 460,
+    "defense": 40,
+    "move_speed": 0.24,
+    "follow_range": 30,
+    "aggro_range": 18
+  },
+  "exp": 1000,
+  "skills": {
+    "censer": {
+      "power": 1.2,
+      "windup": 0.9,
+      "cooldown": 2.8,
+      "range": 3.6,
+      "angle": 100
+    },
+    "hush": {
+      "power": 0.8,
+      "windup": 1.6,
+      "cooldown": 11.0,
+      "range": 18.0,
+      "radius": 3.2,
+      "seconds": 10.0
+    },
+    "mend": {
+      "power": 0.0,
+      "windup": 2.4,
+      "cooldown": 18.0,
+      "range": 12.0,
+      "heal": 0.06,
+      "break": 0.08
+    },
+    "bell": {
+      "power": 0.8,
+      "windup": 2.0,
+      "cooldown": 22.0,
+      "range": 9.0,
+      "seconds": 10.0
+    }
+  },
+  "behavior": {
+    "high": 1.0,
+    "scale": 1.7,
+    "keep": 6.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/silent_priest",
+    "rare": [
+      {
+        "item": "amemaru:broken_halo",
+        "chance": 35.0
+      },
+      {
+        "item": "amemaru:hush_incense",
+        "chance": 60.0
+      },
+      {
+        "item": "amemaru:crystal_fruit_gold",
+        "chance": 12.0
+      }
+    ]
+  }
+}

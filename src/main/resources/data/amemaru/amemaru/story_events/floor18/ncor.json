@@ -1,0 +1,37 @@
+{
+  "_comment": "奥の回廊（本人だけ。一人一度）。至聖所の扉の先【補完】",
+  "title": "奥の回廊",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 18,
+    "zone": "ncor"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sanctum_ncor_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "至聖所へ続く、白い柱の回廊。風が、まっすぐ北へ吹いている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "回廊の先から、だれかに見られている気がする。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sanctum_ncor_seen"
+      ]
+    }
+  ]
+}

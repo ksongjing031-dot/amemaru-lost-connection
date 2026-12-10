@@ -1,0 +1,1786 @@
+{
+  "_comment": "塔の18階「神域の神殿」（tools/mapgen/build_floor18.py が書き出す。手で直すときは、スクリプトを直して作り直す）",
+  "floor": 18,
+  "chapter": 4,
+  "name": "神域の神殿",
+  "chapter_title": "第4章　忘却された神域",
+  "recommended_level": [
+    72,
+    79
+  ],
+  "origin": [
+    73296,
+    60,
+    -432
+  ],
+  "size": [
+    864,
+    128,
+    864
+  ],
+  "structure": "amemaru:map/floor18/",
+  "piece_size": 48,
+  "entrance": {
+    "pos": [
+      432.5,
+      41,
+      818.5
+    ],
+    "yaw": 180
+  },
+  "return_circle": {
+    "center": [
+      432.5,
+      41,
+      826.5
+    ],
+    "radius": 2.6
+  },
+  "boss_room": {
+    "boss": "amemaru:inquirer",
+    "name": "問いの間",
+    "spawn": {
+      "pos": [
+        432.5,
+        41,
+        99.5
+      ],
+      "yaw": 0
+    },
+    "arena": {
+      "center": [
+        432.5,
+        41,
+        110.5
+      ],
+      "radius": 53.0,
+      "y_min": 38,
+      "y_max": 80
+    },
+    "seal": [
+      [
+        427,
+        41,
+        178
+      ],
+      [
+        437,
+        49,
+        178
+      ]
+    ],
+    "start_radius": 44,
+    "respawn_seconds": 180,
+    "max_players": 6,
+    "hp_min_players": 2,
+    "hp_per_extra_player": 0.45,
+    "attack_per_extra_player": 0.05,
+    "pace_per_extra_player": 0.03,
+    "enrage_seconds": 1080,
+    "exit": {
+      "center": [
+        402.5,
+        41,
+        76.5
+      ],
+      "radius": 2.6
+    },
+    "next": {
+      "center": [
+        409.5,
+        41,
+        76.5
+      ],
+      "radius": 2.6
+    }
+  },
+  "pillars": [],
+  "pillars_done": "誓いの文が、碑の上で光った。問いの間の封印が、ほどけていく……",
+  "spawns": [
+    {
+      "id": "landing_knight",
+      "enemy": "amemaru:temple_knight",
+      "center": [
+        432,
+        41,
+        792
+      ],
+      "radius": 4,
+      "max": 1,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 24
+    },
+    {
+      "id": "col_knight_s",
+      "enemy": "amemaru:temple_knight",
+      "center": [
+        432,
+        41,
+        748
+      ],
+      "radius": 8,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28,
+      "daily": [
+        {},
+        {
+          "center": [
+            424,
+            41,
+            756
+          ]
+        },
+        {
+          "center": [
+            440,
+            41,
+            740
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "col_knight_n",
+      "enemy": "amemaru:temple_knight",
+      "center": [
+        432,
+        41,
+        690
+      ],
+      "radius": 8,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28
+    },
+    {
+      "id": "col_eater",
+      "enemy": "amemaru:light_eater",
+      "center": [
+        424,
+        44,
+        720
+      ],
+      "radius": 8,
+      "max": 1,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 26
+    },
+    {
+      "id": "hall_knight_w",
+      "enemy": "amemaru:temple_knight",
+      "center": [
+        384,
+        41,
+        600
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28,
+      "daily": [
+        {},
+        {
+          "center": [
+            380,
+            41,
+            572
+          ]
+        },
+        {
+          "center": [
+            390,
+            41,
+            630
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hall_knight_e",
+      "enemy": "amemaru:temple_knight",
+      "center": [
+        480,
+        41,
+        600
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28
+    },
+    {
+      "id": "hall_priest",
+      "enemy": "amemaru:silent_priest",
+      "center": [
+        432,
+        41,
+        640
+      ],
+      "radius": 8,
+      "max": 1,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 26
+    },
+    {
+      "id": "ante_priest",
+      "enemy": "amemaru:silent_priest",
+      "center": [
+        324,
+        41,
+        604
+      ],
+      "radius": 5,
+      "max": 1,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 24
+    },
+    {
+      "id": "archive_eater",
+      "enemy": "amemaru:light_eater",
+      "center": [
+        190,
+        44,
+        492
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28
+    },
+    {
+      "id": "chapel_priest_w",
+      "enemy": "amemaru:silent_priest",
+      "center": [
+        560,
+        41,
+        600
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "chapel_knight",
+      "enemy": "amemaru:temple_knight",
+      "center": [
+        600,
+        41,
+        590
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28
+    },
+    {
+      "id": "chapel_priest_m",
+      "enemy": "amemaru:silent_priest",
+      "center": [
+        640,
+        41,
+        608
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30,
+      "daily": [
+        {},
+        {
+          "center": [
+            620,
+            41,
+            592
+          ]
+        },
+        {
+          "center": [
+            660,
+            41,
+            612
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapel_priest_e",
+      "enemy": "amemaru:silent_priest",
+      "center": [
+        690,
+        41,
+        600
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 90,
+      "group": [
+        2,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "statue_knight",
+      "enemy": "amemaru:temple_knight",
+      "center": [
+        317,
+        41,
+        446
+      ],
+      "radius": 8,
+      "max": 2,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 26
+    },
+    {
+      "id": "under_eater_s",
+      "enemy": "amemaru:light_eater",
+      "center": [
+        547,
+        36,
+        452
+      ],
+      "radius": 12,
+      "max": 3,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "under_eater_m",
+      "enemy": "amemaru:light_eater",
+      "center": [
+        520,
+        36,
+        420
+      ],
+      "radius": 12,
+      "max": 3,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30,
+      "daily": [
+        {},
+        {
+          "center": [
+            530,
+            36,
+            440
+          ]
+        },
+        {
+          "center": [
+            560,
+            36,
+            430
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "under_eater_n",
+      "enemy": "amemaru:light_eater",
+      "center": [
+        576,
+        36,
+        408
+      ],
+      "radius": 12,
+      "max": 2,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28
+    },
+    {
+      "id": "ncor_knight_s",
+      "enemy": "amemaru:temple_knight",
+      "center": [
+        432,
+        41,
+        484
+      ],
+      "radius": 6,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28,
+      "daily": [
+        {},
+        {
+          "center": [
+            432,
+            41,
+            500
+          ]
+        },
+        {
+          "center": [
+            432,
+            41,
+            460
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ncor_priest",
+      "enemy": "amemaru:silent_priest",
+      "center": [
+        432,
+        41,
+        380
+      ],
+      "radius": 6,
+      "max": 1,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 26
+    },
+    {
+      "id": "ncor_knight_n",
+      "enemy": "amemaru:temple_knight",
+      "center": [
+        432,
+        41,
+        300
+      ],
+      "radius": 6,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28
+    },
+    {
+      "id": "plaza_knight",
+      "enemy": "amemaru:temple_knight",
+      "center": [
+        432,
+        41,
+        222
+      ],
+      "radius": 6,
+      "max": 2,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 26
+    },
+    {
+      "id": "statue_1",
+      "enemy": "amemaru:oath_statue",
+      "center": [
+        290,
+        41,
+        396
+      ],
+      "radius": 1,
+      "max": 1,
+      "respawn_seconds": 180,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 12
+    },
+    {
+      "id": "statue_2",
+      "enemy": "amemaru:oath_statue",
+      "center": [
+        344,
+        41,
+        396
+      ],
+      "radius": 1,
+      "max": 1,
+      "respawn_seconds": 180,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 12
+    },
+    {
+      "id": "statue_3",
+      "enemy": "amemaru:oath_statue",
+      "center": [
+        290,
+        41,
+        418
+      ],
+      "radius": 1,
+      "max": 1,
+      "respawn_seconds": 180,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 12
+    },
+    {
+      "id": "statue_4",
+      "enemy": "amemaru:oath_statue",
+      "center": [
+        344,
+        41,
+        418
+      ],
+      "radius": 1,
+      "max": 1,
+      "respawn_seconds": 180,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 12
+    },
+    {
+      "id": "statue_5",
+      "enemy": "amemaru:oath_statue",
+      "center": [
+        290,
+        41,
+        440
+      ],
+      "radius": 1,
+      "max": 1,
+      "respawn_seconds": 180,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 12
+    },
+    {
+      "id": "statue_6",
+      "enemy": "amemaru:oath_statue",
+      "center": [
+        344,
+        41,
+        440
+      ],
+      "radius": 1,
+      "max": 1,
+      "respawn_seconds": 180,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 12
+    },
+    {
+      "id": "statue_7",
+      "enemy": "amemaru:oath_statue",
+      "center": [
+        290,
+        41,
+        460
+      ],
+      "radius": 1,
+      "max": 1,
+      "respawn_seconds": 180,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 12
+    },
+    {
+      "id": "statue_8",
+      "enemy": "amemaru:oath_statue",
+      "center": [
+        344,
+        41,
+        460
+      ],
+      "radius": 1,
+      "max": 1,
+      "respawn_seconds": 180,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 12
+    }
+  ],
+  "guardians": [
+    {
+      "id": "great_eater",
+      "enemy": "amemaru:light_eater",
+      "variant": "amemaru:great_eater",
+      "pos": [
+        547.5,
+        35,
+        398.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 32,
+      "pillar": -1
+    },
+    {
+      "id": "high_priest",
+      "enemy": "amemaru:silent_priest",
+      "variant": "amemaru:high_priest",
+      "pos": [
+        720.5,
+        41,
+        600.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 30,
+      "pillar": -1
+    },
+    {
+      "id": "temple_captain",
+      "enemy": "amemaru:temple_knight",
+      "variant": "amemaru:temple_captain",
+      "pos": [
+        317.5,
+        41,
+        396.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 30,
+      "pillar": -1
+    }
+  ],
+  "chests": [
+    {
+      "pos": [
+        400,
+        41,
+        812
+      ],
+      "loot": "amemaru:chests/floor18_temple"
+    },
+    {
+      "pos": [
+        414,
+        41,
+        700
+      ],
+      "loot": "amemaru:chests/floor18_temple"
+    },
+    {
+      "pos": [
+        359,
+        41,
+        547
+      ],
+      "loot": "amemaru:chests/floor18_temple"
+    },
+    {
+      "pos": [
+        156,
+        41,
+        513
+      ],
+      "loot": "amemaru:chests/floor18_deep"
+    },
+    {
+      "pos": [
+        727,
+        41,
+        583
+      ],
+      "loot": "amemaru:chests/floor18_temple",
+      "guardian": "high_priest"
+    },
+    {
+      "pos": [
+        561,
+        41,
+        626
+      ],
+      "loot": "amemaru:chests/floor18_temple"
+    },
+    {
+      "pos": [
+        643,
+        41,
+        554
+      ],
+      "loot": "amemaru:chests/floor18_deep"
+    },
+    {
+      "pos": [
+        274,
+        41,
+        378
+      ],
+      "loot": "amemaru:chests/floor18_temple",
+      "guardian": "temple_captain"
+    },
+    {
+      "pos": [
+        590,
+        33,
+        378
+      ],
+      "loot": "amemaru:chests/floor18_temple",
+      "guardian": "great_eater"
+    },
+    {
+      "pos": [
+        454,
+        41,
+        236
+      ],
+      "loot": "amemaru:chests/floor18_choice_medicine",
+      "choice": "plaza"
+    },
+    {
+      "pos": [
+        454,
+        41,
+        232
+      ],
+      "loot": "amemaru:chests/floor18_choice_tools",
+      "choice": "plaza"
+    }
+  ],
+  "environment": {
+    "fog": [
+      72,
+      280
+    ],
+    "fog_color": "#F7F1E2",
+    "sky": "sanctum",
+    "weather": "motes"
+  },
+  "abyss_y": 22,
+  "waypoints": [
+    {
+      "id": "hall",
+      "name": "広間の灯",
+      "pos": [
+        414,
+        41,
+        646
+      ],
+      "arrive": {
+        "pos": [
+          414.5,
+          41,
+          648.5
+        ],
+        "yaw": 0
+      }
+    },
+    {
+      "id": "archive",
+      "name": "書庫の灯",
+      "pos": [
+        214,
+        41,
+        506
+      ],
+      "arrive": {
+        "pos": [
+          214.5,
+          41,
+          504.5
+        ],
+        "yaw": 180
+      }
+    },
+    {
+      "id": "plaza",
+      "name": "前庭の灯",
+      "pos": [
+        418,
+        41,
+        250
+      ],
+      "arrive": {
+        "pos": [
+          418.5,
+          41,
+          248.5
+        ],
+        "yaw": 180
+      }
+    }
+  ],
+  "travel_stone": [
+    424,
+    41,
+    820
+  ],
+  "seal_requires": "oath+guardians",
+  "sanctum": {
+    "phrases": [
+      {
+        "id": "we",
+        "text": "我らは",
+        "slot": [
+          432,
+          45,
+          598
+        ],
+        "shrine": [
+          317,
+          41,
+          378
+        ],
+        "where": "誓約の石像の間の奥"
+      },
+      {
+        "id": "connect",
+        "text": "つながる。",
+        "slot": [
+          432,
+          44,
+          598
+        ],
+        "shrine": [
+          547,
+          33,
+          378
+        ],
+        "where": "光喰いの地下堂の奥"
+      },
+      {
+        "id": "hurt",
+        "text": "傷つくことを、",
+        "slot": [
+          432,
+          43,
+          598
+        ],
+        "shrine": [
+          736,
+          41,
+          600
+        ],
+        "where": "静寂の聖堂の祭壇の奥"
+      },
+      {
+        "id": "knowing",
+        "text": "知りながら",
+        "slot": [
+          432,
+          42,
+          598
+        ],
+        "shrine": [
+          164,
+          41,
+          468
+        ],
+        "where": "封じられた書庫"
+      }
+    ],
+    "monument": [
+      432,
+      41,
+      598
+    ],
+    "door": {
+      "box": [
+        428,
+        41,
+        540,
+        436,
+        48,
+        540
+      ],
+      "block": "amemaru:sanctum_door"
+    },
+    "oath_room": [
+      414,
+      40,
+      583,
+      450,
+      56,
+      617
+    ],
+    "gravity": {
+      "lift": 6,
+      "wing": [
+        217,
+        26,
+        517,
+        352,
+        66,
+        617
+      ],
+      "zones": [
+        {
+          "id": "c1",
+          "name": "逆さの回廊・一",
+          "box": [
+            232,
+            28,
+            596,
+            304,
+            64,
+            604
+          ],
+          "floor_y": 40,
+          "ceiling_y": 52,
+          "low": 36,
+          "high": 55,
+          "checkpoint": {
+            "pos": [
+              310.5,
+              41,
+              600.5
+            ],
+            "yaw": 90
+          }
+        },
+        {
+          "id": "c2",
+          "name": "逆さの回廊・二",
+          "box": [
+            222,
+            28,
+            519,
+            230,
+            64,
+            592
+          ],
+          "floor_y": 40,
+          "ceiling_y": 52,
+          "low": 36,
+          "high": 55,
+          "checkpoint": {
+            "pos": [
+              225.5,
+              41,
+              600.5
+            ],
+            "yaw": 180
+          }
+        }
+      ],
+      "floor_glyphs": [
+        [
+          282,
+          41,
+          598
+        ],
+        [
+          252,
+          41,
+          602
+        ],
+        [
+          228,
+          41,
+          583
+        ],
+        [
+          228,
+          41,
+          550
+        ],
+        [
+          224,
+          41,
+          534
+        ],
+        [
+          224,
+          41,
+          565
+        ],
+        [
+          226,
+          41,
+          522
+        ]
+      ],
+      "ceiling_glyphs": [
+        [
+          254,
+          51,
+          598
+        ],
+        [
+          278,
+          51,
+          602
+        ],
+        [
+          228,
+          51,
+          566
+        ],
+        [
+          228,
+          51,
+          532
+        ],
+        [
+          224,
+          51,
+          551
+        ],
+        [
+          224,
+          51,
+          584
+        ],
+        [
+          226,
+          51,
+          524
+        ]
+      ]
+    },
+    "balances": [
+      {
+        "id": "archive",
+        "name": "書庫の天秤の扉",
+        "floor": [
+          223,
+          41,
+          521
+        ],
+        "ceiling": [
+          229,
+          51,
+          521
+        ],
+        "door": {
+          "box": [
+            224,
+            41,
+            518,
+            228,
+            45,
+            518
+          ],
+          "block": "amemaru:sanctum_door"
+        },
+        "hold_seconds": 2,
+        "solo_hold_seconds": 10
+      }
+    ],
+    "silence": [
+      {
+        "id": "chapel",
+        "box": [
+          520,
+          36,
+          570,
+          742,
+          60,
+          630
+        ],
+        "complete": true
+      },
+      {
+        "id": "hidden",
+        "box": [
+          639,
+          36,
+          550,
+          665,
+          52,
+          568
+        ],
+        "complete": true
+      }
+    ],
+    "founders": [
+      {
+        "id": "lamp",
+        "title": "灯を掲げる人",
+        "pos": [
+          368,
+          41,
+          562
+        ]
+      },
+      {
+        "id": "key",
+        "title": "鍵を持つ人",
+        "pos": [
+          368,
+          41,
+          640
+        ]
+      },
+      {
+        "id": "thread",
+        "title": "糸を紡ぐ人",
+        "pos": [
+          496,
+          41,
+          562
+        ]
+      },
+      {
+        "id": "shield",
+        "title": "盾を置く人",
+        "pos": [
+          496,
+          41,
+          640
+        ]
+      },
+      {
+        "id": "book",
+        "title": "書を開く人",
+        "pos": [
+          432,
+          41,
+          552
+        ]
+      },
+      {
+        "id": "hand",
+        "title": "手を差しのべる人",
+        "pos": [
+          396,
+          41,
+          646
+        ]
+      },
+      {
+        "id": "chisel",
+        "title": "名を刻む人",
+        "pos": [
+          468,
+          41,
+          646
+        ]
+      }
+    ],
+    "noa": [
+      435.5,
+      41,
+      603.5,
+      180.0
+    ],
+    "cloud_y": 28
+  },
+  "relics": [
+    {
+      "id": "founders_oath",
+      "pos": [
+        442,
+        41,
+        606
+      ],
+      "items": [],
+      "flag": "amemaru:story/f18_founders_read",
+      "event": "amemaru:floor18/founders_oath",
+      "record": "amemaru:f18_founders_oath"
+    },
+    {
+      "id": "final_severance",
+      "pos": [
+        196,
+        41,
+        468
+      ],
+      "items": [],
+      "flag": "amemaru:story/f18_plan_read",
+      "event": "amemaru:floor18/plan",
+      "record": "amemaru:f18_final_severance"
+    }
+  ],
+  "boss_marks": {
+    "center": [
+      [
+        432,
+        41,
+        110
+      ]
+    ],
+    "pans": [
+      [
+        408,
+        41,
+        110
+      ],
+      [
+        456,
+        41,
+        110
+      ]
+    ],
+    "answers": [
+      [
+        432,
+        41,
+        86
+      ],
+      [
+        432,
+        41,
+        134
+      ]
+    ]
+  },
+  "story_zones": [
+    {
+      "id": "enter",
+      "box": [
+        392,
+        40,
+        776,
+        472,
+        60,
+        840
+      ]
+    },
+    {
+      "id": "landing",
+      "box": [
+        392,
+        40,
+        776,
+        472,
+        60,
+        840
+      ]
+    },
+    {
+      "id": "colonnade",
+      "box": [
+        410,
+        40,
+        664,
+        454,
+        60,
+        775
+      ]
+    },
+    {
+      "id": "hall",
+      "box": [
+        353,
+        40,
+        541,
+        511,
+        56,
+        663
+      ]
+    },
+    {
+      "id": "oath_room",
+      "box": [
+        414,
+        40,
+        583,
+        450,
+        56,
+        617
+      ]
+    },
+    {
+      "id": "ante",
+      "box": [
+        306,
+        40,
+        584,
+        351,
+        54,
+        616
+      ]
+    },
+    {
+      "id": "gravity",
+      "box": [
+        232,
+        38,
+        596,
+        304,
+        54,
+        604
+      ]
+    },
+    {
+      "id": "gravity2",
+      "box": [
+        222,
+        38,
+        519,
+        230,
+        54,
+        592
+      ]
+    },
+    {
+      "id": "archive",
+      "box": [
+        152,
+        40,
+        462,
+        238,
+        52,
+        517
+      ]
+    },
+    {
+      "id": "chapel",
+      "box": [
+        521,
+        40,
+        571,
+        741,
+        58,
+        629
+      ]
+    },
+    {
+      "id": "hidden",
+      "box": [
+        640,
+        40,
+        551,
+        664,
+        48,
+        567
+      ]
+    },
+    {
+      "id": "statues",
+      "box": [
+        268,
+        40,
+        372,
+        366,
+        55,
+        472
+      ]
+    },
+    {
+      "id": "undercroft",
+      "box": [
+        498,
+        32,
+        372,
+        596,
+        42,
+        472
+      ]
+    },
+    {
+      "id": "ncor",
+      "box": [
+        424,
+        40,
+        256,
+        440,
+        56,
+        539
+      ]
+    },
+    {
+      "id": "plaza",
+      "box": [
+        402,
+        40,
+        202,
+        462,
+        64,
+        262
+      ]
+    },
+    {
+      "id": "arena",
+      "box": [
+        380,
+        40,
+        64,
+        484,
+        70,
+        158
+      ]
+    }
+  ],
+  "route": {
+    "rest_spots": [
+      {
+        "id": "landing",
+        "name": "降り口のたき火",
+        "pos": [
+          454,
+          41,
+          806
+        ],
+        "radius": 6.0
+      },
+      {
+        "id": "hall",
+        "name": "広間のたき火",
+        "pos": [
+          450,
+          41,
+          646
+        ],
+        "radius": 6.0
+      },
+      {
+        "id": "ncor",
+        "name": "奥の回廊のたき火",
+        "pos": [
+          438,
+          41,
+          420
+        ],
+        "radius": 6.0
+      },
+      {
+        "id": "plaza",
+        "name": "前庭のたき火",
+        "pos": [
+          448,
+          41,
+          250
+        ],
+        "radius": 6.0
+      }
+    ],
+    "tablets": [
+      {
+        "pos": [
+          412,
+          41,
+          800
+        ],
+        "title": "神殿の入口の碑",
+        "text": "神殿の入口の碑。「ここより先は、神域の神殿。この塔を築いた人たちの、誓いの場所」\n古い碑文の下に、新しい走り書き。「広間のまん中の碑に、言葉が欠けている。欠片は、神殿の四方に散っている」\n「欠片は、ひとりひとつずつしか持てないらしい。……ひとりで来たなら、何度か往復することになる」"
+      },
+      {
+        "pos": [
+          446,
+          41,
+          712
+        ],
+        "title": "参道の碑",
+        "text": "参道の碑。「白の騎士たちは、今も参道を守っている。主のいない神殿を」\n「騎士が盾を構えたら、正面から打つな。横か、後ろへ回れ」"
+      },
+      {
+        "pos": [
+          404,
+          41,
+          612
+        ],
+        "title": "広間の銘",
+        "text": "広間の銘。「誓いの碑には、四つの言葉がはまっていた。言葉は、四方の祠に分けて納めた」\n「西の書庫・東の聖堂・北西の石像の間・北東の地下堂。欠片をひとつずつ持ち帰り、碑にはめよ」\n「欠片は、ひとりにひとつ。誓いは、ひとりでは立てられないのだから」"
+      },
+      {
+        "pos": [
+          460,
+          41,
+          612
+        ],
+        "title": "創設者の像の銘",
+        "text": "創設者の像の銘。「灯を掲げる人・鍵を持つ人・糸を紡ぐ人・盾を置く人・書を開く人・手を差しのべる人・名を刻む人」\n「七人は、この塔を、つながる者のために建てた。……名は、どの像にも刻まれていない」"
+      },
+      {
+        "pos": [
+          330,
+          41,
+          590
+        ],
+        "title": "天秤の前室の札",
+        "text": "天秤の前室の札。「この先は、逆さの回廊。天秤の紋の上でしゃがめば、重さの向きが変わる」\n「床の紋でしゃがめば、天井へ落ちる。天井を歩き、天井の紋でしゃがめば、床へ戻る」\n「床の切れ目は天井を、天井の切れ目は床を歩いて渡れ。落ちても、ここへ戻される」"
+      },
+      {
+        "pos": [
+          221,
+          41,
+          605
+        ],
+        "title": "曲がり角の札",
+        "text": "曲がり角の札。「北の回廊には、天井にも切れ目がある。天井を歩いたまま切れ目に入ると、空へ落ちる」\n「北のはしの扉は、天秤の扉。床の皿と天井の皿に、同時にだれかが乗れば開く。ひとりなら、皿はしばらく沈んだまま」"
+      },
+      {
+        "pos": [
+          232,
+          41,
+          496
+        ],
+        "title": "書庫の注意書き",
+        "text": "書庫の注意書き。「この書庫は封じられている。管理者の計画を、だれにも見せないために」\n「……それでも、読む者が来たなら。読んだことを、だれかに伝えてほしい」"
+      },
+      {
+        "pos": [
+          527,
+          41,
+          612
+        ],
+        "title": "聖堂の札",
+        "text": "聖堂の札。かすれた字で。「この堂では、音が消える。足音も、鐘も、歌も」\n「沈黙の司祭が祈ると、印も見えなくなる。司祭から先に倒せ。……声が届かなくても、仲間は見える」"
+      },
+      {
+        "pos": [
+          660,
+          41,
+          556
+        ],
+        "title": "祈りの小部屋の書きつけ",
+        "text": "祈りの小部屋の書きつけ。「だれも来ない部屋で、ひとりで祈っていた」\n「声に出さなくても、祈りは届くと思っていた。……届いていたのだろうか」"
+      },
+      {
+        "pos": [
+          330,
+          41,
+          466
+        ],
+        "title": "石像の間の碑",
+        "text": "石像の間の碑。「誓約の石像は、誓いを守る者を見ている。ひとりで歩く者には、刃を返さない」\n「仲間のそばで打て。ひとりの刃は、誓約の石を割れない」\n「置いていかれた者がいたら、迎えに行け。……石像も、それを待っている」"
+      },
+      {
+        "pos": [
+          520,
+          33,
+          466
+        ],
+        "title": "地下堂の札",
+        "text": "地下堂の札。「光喰いに、ご注意を。光喰いは、灯も、加護も、目の光も食べる」\n「食べられた加護は、かけ直せばいい。……暗くなったら、仲間の灯のそばへ」"
+      },
+      {
+        "pos": [
+          426,
+          41,
+          470
+        ],
+        "title": "奥の回廊の碑",
+        "text": "奥の回廊の碑。「この先は、至聖所。管理者が、ただひとり、問いを置いた所」\n「問いには、正しい答えはない。……答えたことは、覚えておかれる」"
+      },
+      {
+        "pos": [
+          410,
+          41,
+          236
+        ],
+        "title": "問いの間の注意書き",
+        "text": "問いの間の注意書き。問いの間に、問いかけの像がいる。像は、ときどき天秤を掲げ、みんなの重さを量る。\n天秤を掲げたら、東と西の皿に、同じ数ずつ乗れ。傾くと、重い方の皿と、皿の外の人が裁かれる。構えは、強く打つか、よろめかせれば止まる。\n段階が変わるとき、像は問いを出す。南北の円のうち、自分の答えの円に立て。多い方の答えで、次の攻め方が変わる。\n……答えないのも、答えだという"
+      }
+    ],
+    "chases": [
+      {
+        "id": "gilded_eater",
+        "name": "金箔をかかえた光喰い",
+        "enemy": "amemaru:light_eater",
+        "variant": "amemaru:gilded_eater",
+        "spots": [
+          [
+            420,
+            41,
+            740
+          ],
+          [
+            444,
+            41,
+            712
+          ],
+          [
+            426,
+            41,
+            684
+          ]
+        ],
+        "den": [
+          452,
+          41,
+          768
+        ],
+        "activation": 40,
+        "notice": 12,
+        "respawn_seconds": 240,
+        "exp": 360,
+        "items": [
+          {
+            "item": "amemaru:temple_gold_leaf",
+            "count": 3
+          },
+          {
+            "item": "amemaru:eater_membrane",
+            "count": 1
+          }
+        ],
+        "escaped": "%sは、参道の柱の陰のくぼみへ、すうっと逃げこんでいった……",
+        "caught": "%sがほどけた！ かかえていた金箔が、きらきらと降ってきた"
+      }
+    ],
+    "defenses": [
+      {
+        "id": "monument_guard",
+        "name": "誓いの碑の守り",
+        "altar": [
+          432,
+          41,
+          597
+        ],
+        "radius": 30,
+        "reach": 8,
+        "seconds": 60,
+        "hp": 100,
+        "wear": 2.5,
+        "cooldown_seconds": 30,
+        "waves": [
+          {
+            "at": 0,
+            "enemy": "amemaru:temple_knight",
+            "count": 2
+          },
+          {
+            "at": 10,
+            "enemy": "amemaru:light_eater",
+            "count": 2
+          },
+          {
+            "at": 20,
+            "enemy": "amemaru:silent_priest",
+            "count": 1
+          },
+          {
+            "at": 30,
+            "enemy": "amemaru:temple_knight",
+            "count": 3
+          },
+          {
+            "at": 40,
+            "enemy": "amemaru:light_eater",
+            "count": 2
+          }
+        ],
+        "spawns": [
+          [
+            412,
+            41,
+            580
+          ],
+          [
+            452,
+            41,
+            580
+          ],
+          [
+            412,
+            41,
+            624
+          ],
+          [
+            452,
+            41,
+            624
+          ]
+        ],
+        "exp": 440,
+        "items": [
+          {
+            "item": "amemaru:temple_gold_leaf",
+            "count": 2
+          },
+          {
+            "item": "amemaru:oath_steel_shard",
+            "count": 2
+          }
+        ],
+        "start": "誓いの碑を守れ！ %s秒、騎士たちに碑を汚させるな",
+        "done": "%sを守りきった！ 碑の金の縁が、また静かに光りはじめた",
+        "failed": "%sの金の縁が、くもってしまった……"
+      }
+    ],
+    "scatter": {
+      "guardian": "great_eater",
+      "enemy": "amemaru:light_eater",
+      "seconds": 600,
+      "message": "大いなる光喰いが落ちると、地下堂の光喰いたちは、灯を探すように広間の方へ散っていった……"
+    }
+  }
+}

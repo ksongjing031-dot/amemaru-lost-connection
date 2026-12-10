@@ -1,0 +1,37 @@
+{
+  "_comment": "祈りの小部屋（本人だけ。一人一度）。聖堂の北の壁の、細い隙間の先【補完】",
+  "title": "祈りの小部屋",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 18,
+    "zone": "hidden"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sanctum_hidden_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "細い隙間を抜けると、小さな部屋に出た。古い祈りの台が、ひとつだけ。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ここまで来た冒険者が、ほかにもいたらしい。……書きつけが残っている。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sanctum_hidden_seen"
+      ]
+    }
+  ]
+}
