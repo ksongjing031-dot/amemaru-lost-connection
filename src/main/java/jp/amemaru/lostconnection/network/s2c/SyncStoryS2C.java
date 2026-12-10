@@ -143,6 +143,16 @@ public record SyncStoryS2C(int opening, boolean openingPending, Map<Integer, Int
                     }
                     total += phrases.size();
                 }
+                if (features.requires(jp.amemaru.lostconnection.tower.FloorFeatures.SEAL_CIRCUITS) && features.core() != null) {
+                    // 12月7日（19階）：つながった循環路（みんなで同じ。その日のうち。決まった数つながると、封印の条件がそろう）
+                    List<jp.amemaru.lostconnection.tower.FloorFeatures.Circuit> circuits = features.core().circuits();
+                    for (int k = 0; k < circuits.size(); k++) {
+                        if (jp.amemaru.lostconnection.tower.core.CoreService.connected(player.server, def, circuits.get(k).id())) {
+                            bits |= 1 << (total + k);
+                        }
+                    }
+                    total += circuits.size();
+                }
                 if (features.requires(jp.amemaru.lostconnection.tower.FloorFeatures.SEAL_PASSPHRASE)) {
                     // 11月25日（7階）：合言葉がそろった印（人ごと）
                     if (data.getStory().has(jp.amemaru.lostconnection.tower.iceforest.PassphraseService.flag(def.number()))) {

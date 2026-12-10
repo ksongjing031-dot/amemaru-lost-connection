@@ -607,6 +607,51 @@ def inquirer():
     return img
 
 
+def gate_core():
+    """19階：外殻の暗い金属の板。上の縁に、青白い光の糸の点線（循環路）。下の縁に、四つの門の色の小さな点が並ぶ（断絶の赤・忘却の白・
+    静寂の青・零化の灰）。両はしは、まわりを環が回る黒い球（守護領域の核）"""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    plate(img, hexc("3D4454"), hexc("14171E"), hexc("616A80"), hexc("0A0C12"))
+    d = ImageDraw.Draw(img)
+    speckle(img, hexc("252A35"), 50, 41)
+    for x in range(18, 238, 3):
+        d.point((x, 4), fill=hexc("94DAF0"))
+    gates = [hexc("E0604E"), hexc("F0F1F3"), hexc("6A8CD2"), hexc("9898A2")]
+    for k, x in enumerate(range(20, 236, 12)):
+        d.point((x, 17), fill=gates[k % 4])
+        d.point((x + 1, 17), fill=gates[k % 4])
+
+    def orb(c):
+        d = ImageDraw.Draw(c)
+        d.ellipse([3, 4, 17, 18], outline=hexc("DDB052"))
+        d.ellipse([6, 7, 14, 15], fill=hexc("0A0C12"), outline=OUT)
+        d.point((10, 11), fill=hexc("94DAF0"))
+        d.line([(2, 14), (18, 8)], fill=hexc("6A8CD2"))
+    both_ends(img, orb)
+    slot(img)
+    return img
+
+
+def keeper_bar(color, light, dark):
+    """19階の門の番人：暗い金属の板に、門の色のふち。両はしは、門の色の光る菱形（門の結界）"""
+    def make():
+        img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        plate(img, hexc("303644"), hexc("14171E"), hexc(light), hexc("0A0C12"))
+        d = ImageDraw.Draw(img)
+        speckle(img, hexc("252A35"), 40, 43)
+        for x in range(16, 240):
+            d.point((x, 17), fill=hexc(color) if x % 4 else hexc(dark))
+
+        def gem(c):
+            d = ImageDraw.Draw(c)
+            d.polygon([(3, 12), (10, 3), (17, 12), (10, 21)], fill=hexc(color), outline=OUT)
+            d.polygon([(7, 12), (10, 7), (13, 12), (10, 17)], fill=hexc(light))
+        both_ends(img, gem)
+        slot(img)
+        return img
+    return make
+
+
 def default():
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     plate(img, hexc("3A3D4A"), hexc("22242C"), hexc("5A5E70"), hexc("14151A"))
@@ -623,6 +668,9 @@ BARS = {"veldhorn": veldhorn, "old_ward": old_ward, "hydram": hydram, "cantare":
         "ancient_guardian": ancient_guardian, "ordo": ordo, "reflecta": reflecta, "mune": mune, "valgrim": valgrim,
         "forgotten_queen": forgotten_queen, "grand_borer": grand_borer, "forgeheart": forgeheart, "archivist": archivist,
         "chorus": chorus, "executor": executor, "heaven_wing": heaven_wing, "hanamori": hanamori, "inquirer": inquirer,
+        "gate_core": gate_core, "sever_keeper": keeper_bar("E0604E", "F08A76", "8A1C1A"),
+        "oblivion_keeper": keeper_bar("F0F1F3", "FFFFFF", "A2A6AE"), "silence_keeper": keeper_bar("6A8CD2", "90AEE4", "2C4486"),
+        "null_keeper": keeper_bar("9898A2", "BABAC2", "4E4E58"),
         "default": default}
 
 
@@ -634,7 +682,9 @@ def sheet(images, out):
     colors = {"veldhorn": "E2B65A", "old_ward": "7ED957", "hydram": "4FB6F0", "cantare": "F2C94C", "ancient_guardian": "4FCC9E",
               "ordo": "BFEFFF", "reflecta": "C9A8FF", "mune": "A8F7FF", "valgrim": "9CC8FF", "forgotten_queen": "C6B4EA",
               "grand_borer": "FFB458", "forgeheart": "FF7A2A", "archivist": "7EC8FF", "chorus": "9AD8FF", "executor": "F4F6FA",
-              "heaven_wing": "FFE6A8", "hanamori": "FFB6D6", "inquirer": "FFE9A8", "default": "E0C89A"}
+              "heaven_wing": "FFE6A8", "hanamori": "FFB6D6", "inquirer": "FFE9A8", "gate_core": "8EE8FF",
+              "sever_keeper": "E0604E", "oblivion_keeper": "F0F1F3", "silence_keeper": "6A8CD2", "null_keeper": "9898A2",
+              "default": "E0C89A"}
     for i, (name, img) in enumerate(images.items()):
         filled = img.copy()
         d = ImageDraw.Draw(filled)

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "amemaru:block/thread_well_0"
+    },
+    "lit=true": {
+      "model": "amemaru:block/thread_well_1"
+    }
+  }
+}

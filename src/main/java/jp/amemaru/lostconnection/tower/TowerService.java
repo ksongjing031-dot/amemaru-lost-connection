@@ -608,6 +608,11 @@ public final class TowerService {
                 && !jp.amemaru.lostconnection.tower.sanctum.SanctumService.oathComplete(player.server, def)) {
             return false;
         }
+        // 12月7日（19階）：循環路が、その日のうちに決まった数つながったら（光の糸を運んで結節につないだ。みんな。その日のうち）
+        if (features.requires(FloorFeatures.SEAL_CIRCUITS)
+                && !jp.amemaru.lostconnection.tower.core.CoreService.enough(player.server, def)) {
+            return false;
+        }
         if (!features.requires(FloorFeatures.SEAL_PILLARS) || def.pillars().isEmpty()) {
             return true;
         }
@@ -933,6 +938,11 @@ public final class TowerService {
                 && !jp.amemaru.lostconnection.tower.sanctum.SanctumService.oathComplete(player.server, def)) {
             int[] oath = jp.amemaru.lostconnection.tower.sanctum.SanctumService.count(player.server, def);
             return Component.translatable("message.amemaru.seal.oath", oath[0], oath[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_CIRCUITS)
+                && !jp.amemaru.lostconnection.tower.core.CoreService.enough(player.server, def)) {
+            int[] circuits = jp.amemaru.lostconnection.tower.core.CoreService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.circuits", circuits[0], circuits[1]);
         }
         if (features.requires(FloorFeatures.SEAL_GUARDIANS)) {
             int done = guardiansDefeated(player, def);

@@ -1,0 +1,17 @@
+{
+  "_comment": "扉の前のノアと、2回目から（npcs/noa_gate.json）。台詞は【補完】",
+  "npc": "amemaru:noa_gate",
+  "priority": 10,
+  "conditions": {
+    "flags_all": [
+      "amemaru:story/noa_gate_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "smile",
+      "text": "{player}。……扉は、ちゃんと開いてるよ"
+    }
+  }
+}

@@ -312,6 +312,29 @@ public final class ModItems {
             new ForgeSpawnEggItem(ModEntities.DOUBT_SHADOW, 0xFFFFFF, 0xE0E4EC, new Item.Properties()));
     public static final RegistryObject<Item> INQUIRER_SPAWN_EGG = ITEMS.register("inquirer_spawn_egg", () ->
             new ForgeSpawnEggItem(ModEntities.INQUIRER, 0xF6F4EE, 0xD8B45A, new Item.Properties()));
+    // 12月7日：19階「リンク・コアの守護領域」
+    public static final RegistryObject<Item> RING_WARDEN_SPAWN_EGG = ITEMS.register("ring_warden_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.RING_WARDEN, 0x2A2E3A, 0x7FD8E8, new Item.Properties()));
+    public static final RegistryObject<Item> SEVER_VANGUARD_SPAWN_EGG = ITEMS.register("sever_vanguard_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.SEVER_VANGUARD, 0xF2F4F8, 0xC03A3A, new Item.Properties()));
+    public static final RegistryObject<Item> WHITE_HOST_SPAWN_EGG = ITEMS.register("white_host_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.WHITE_HOST, 0xFFFFFF, 0xC8CCD8, new Item.Properties()));
+    public static final RegistryObject<Item> GATE_CORE_SPAWN_EGG = ITEMS.register("gate_core_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.GATE_CORE, 0x101420, 0x8EE8FF, new Item.Properties()));
+    public static final RegistryObject<Item> SEVER_KEEPER_SPAWN_EGG = ITEMS.register("sever_keeper_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.SEVER_KEEPER, 0x1C1E26, 0xD8443A, new Item.Properties()));
+    public static final RegistryObject<Item> OBLIVION_KEEPER_SPAWN_EGG = ITEMS.register("oblivion_keeper_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.OBLIVION_KEEPER, 0x1C1E26, 0xF4F6FF, new Item.Properties()));
+    public static final RegistryObject<Item> SILENCE_KEEPER_SPAWN_EGG = ITEMS.register("silence_keeper_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.SILENCE_KEEPER, 0x1C1E26, 0x8CA4E8, new Item.Properties()));
+    public static final RegistryObject<Item> NULL_KEEPER_SPAWN_EGG = ITEMS.register("null_keeper_spawn_egg", () ->
+            new ForgeSpawnEggItem(ModEntities.NULL_KEEPER, 0x1C1E26, 0xB0B0B8, new Item.Properties()));
+    /**
+     * 循環路の光の糸（19階の糸の泉で受け取り、循環路の上を運んで結節につなぐ。日が変わると切れる）。16階の素材「光の糸」
+     * （{@code light_thread}）とは別の品（IDが重ならないように {@code circuit_thread}）。
+     */
+    public static final RegistryObject<Item> CIRCUIT_THREAD = ITEMS.register("circuit_thread", () ->
+            new jp.amemaru.lostconnection.tower.core.LightThreadItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     /** 誓いの欠片（18階の欠片の祠で受け取り、誓いの碑にはめる。日が変わると石のかけらに戻る）。 */
     public static final RegistryObject<Item> OATH_FRAGMENT = ITEMS.register("oath_fragment", () ->
             new jp.amemaru.lostconnection.tower.sanctum.OathFragmentItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
@@ -442,6 +465,21 @@ public final class ModItems {
             new BlockItem(ModBlocks.SANCTUM_DOOR.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> SANCTUM_RECORD = ITEMS.register("sanctum_record", () ->
             new BlockItem(ModBlocks.SANCTUM_RECORD.get(), new Item.Properties().rarity(Rarity.RARE)));
+    // 12月7日：19階の仕掛けのブロック
+    public static final RegistryObject<Item> THREAD_WELL = ITEMS.register("thread_well", () ->
+            new BlockItem(ModBlocks.THREAD_WELL.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> THREAD_NODE = ITEMS.register("thread_node", () ->
+            new BlockItem(ModBlocks.THREAD_NODE.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> CORE_CONDUIT = ITEMS.register("core_conduit", () ->
+            new BlockItem(ModBlocks.CORE_CONDUIT.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> CORE_DOOR = ITEMS.register("core_door", () ->
+            new BlockItem(ModBlocks.CORE_DOOR.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> GATE_SEAL = ITEMS.register("gate_seal", () ->
+            new BlockItem(ModBlocks.GATE_SEAL.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> SILENT_BELL = ITEMS.register("silent_bell", () ->
+            new BlockItem(ModBlocks.SILENT_BELL.get(), new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> CORE_RECORD = ITEMS.register("core_record", () ->
+            new BlockItem(ModBlocks.CORE_RECORD.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> MURAL_PANEL = ITEMS.register("mural_panel", () ->
             new BlockItem(ModBlocks.MURAL_PANEL.get(), new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> SOUND_PLATE = ITEMS.register("sound_plate", () ->

@@ -49,6 +49,10 @@
   刻む拍子木だけになり、合唱がひとりで問いの動機を歌う。左の笛（はい）と右の金管（いいえ）が、2小節ずつ答えを返す。24小節めは、
   まるごと1小節の静寂（音のない聖堂）。終わりは「答えは記録されます」：金管と弦の刻みとティンパニで、問いの動機が初めて主音まで
   下りて終わる（あなたの言葉で、答える。12月7日）
+- 19階 守護領域の四門「四門の脈」：ロ短調・4拍子・128。リンク・コアの心音（低い太鼓の「どくん・どくん」）が、ずっと鳴っている。
+  はじめは四つの門の動機を、四つの楽器が1つずつ受け持つ（断絶＝金管・忘却＝合唱・静寂＝鐘〈ところどころ音が消える〉・零化＝オルガン
+  の一音）。なかほどは「決まった時のうちに」：拍子木が時を刻み、16分の弦の刻みがせり上がる。四つの動機が、少しずつ重なりはじめる。
+  終わりは四門突破：四つの動機が同じ和音で重なり、金管とティンパニと合唱。心音が強くなる（12月7日）
 - 13階 記録管理機アーキビスト「記録を読む目」：嬰ヘ短調・4拍子・128。16分の分散和音（記録を一枚ずつ読む機械）と、時計の刻み
   （拍子木と金属の針）。なかほどは全削除の秒読み：鐘が4小節ごとに3・2・1と数を落とし、合唱と走る弦がせり上がる。終わりは金管の
   「索引の動機」を合唱が受け、分散和音が戻る（12月1日）
@@ -89,6 +93,7 @@ TITLES = {
     "heaven_wing": "双翼の誓い",
     "hanamori": "花守りの剪定",
     "inquirer": "問いの天秤",
+    "gate_core": "四門の脈",
 }
 
 
@@ -1915,6 +1920,106 @@ def inquirer():
     return song, S.reverb_ir(3.6, 0.04, 6200.0, seed=81)
 
 
+def gate_core():
+    """19階の守護領域の四門（12月7日）：リンク・コアの守護領域の四門の環。ロ短調・4拍子・128。どの節にも、リンク・コアの心音（低い太鼓の
+    「どくん・どくん」。1拍めと、その8分あと）。Aは四つの門：4小節ずつ、断絶（金管。左）・忘却（合唱）・静寂（鐘。右。ところどころ音が
+    消える）・零化（オルガンの一音。和音がだんだん痩せる）が、それぞれの動機を鳴らす。Bは「決まった時のうちに」：拍子木が時を刻み、
+    16分の弦の刻みと、ライザー。四つの動機が2小節ずつ重なりはじめる。Cは四門突破：四つの動機を同じ和音で重ね、金管・弦・合唱・ティンパニ。
+    最後の2小節は、心音とティンパニの連打で、はじめへ戻る"""
+    song = S.Song(128, 48, beats_per_bar=4, seed=191)
+    rng = song.rng
+    song.bus("heart", -18.5, 0.25)                                  # 心音
+    song.bus("pad", -26.0, 0.55)
+    song.bus("bass", -21.5, 0.25)
+    song.bus("brass", -20.5, 0.35)                                  # 断絶
+    song.bus("choir", -20.5, 0.65)                                  # 忘却
+    song.bus("bell", -21.0, 0.55, echo_beats=1.0, echo_fb=0.28)     # 静寂
+    song.bus("organ", -22.0, 0.6)                                   # 零化
+    song.bus("tick", -27.0, 0.35)
+    song.bus("ost", -24.0, 0.3)
+    song.bus("strings", -23.0, 0.45)
+    song.bus("timp", -19.0, 0.4)
+    song.bus("riser", -27.0, 0.45)
+
+    names = (["Bm", "Bm", "G", "G", "Em", "Em", "F#", "F#", "Bm", "Bm", "D", "D", "Em", "G", "F#", "F#"]
+             + ["Bm", "G", "Em", "F#", "Bm", "G", "Em", "F#", "Bm", "D", "Em", "F#", "G", "Em", "F#", "F#"]
+             + ["Bm", "G", "D", "A", "Bm", "G", "Em", "F#", "G", "A", "Bm", "D", "Em", "F#", "Bm", "Bm"])
+    voice = {"Bm": "B2 D3 F#3 B3", "G": "G2 B2 D3 G3", "Em": "E2 G2 B2 E3", "F#": "F#2 A#2 C#3 F#3", "D": "D3 F#3 A3 D4",
+             "A": "A2 C#3 E3 A3"}
+    low = {"Bm": "B1", "G": "G1", "Em": "E2", "F#": "F#1", "D": "D2", "A": "A1"}
+    ost = {"Bm": "B4 D5 F#5", "G": "B4 D5 G5", "Em": "B4 E5 G5", "F#": "A#4 C#5 F#5", "D": "A4 D5 F#5", "A": "A4 C#5 E5"}
+    beat = [S.taiko(rng, 58.0, 1.0, 1.0) for _ in range(2)]
+    ticks = [S.woodblock(rng, 1300.0 + 50.0 * k, 0.08) for k in range(3)]
+    pick = lambda xs: (lambda: xs[int(rng.integers(len(xs)))])  # noqa: E731
+    bell = lambda f, on: S.bell(f, 2.8, index=2.8, ratio=3.5)  # noqa: E731
+
+    for bar in range(48):
+        sec = bar // 16
+        name = names[bar]
+        chord = triad(voice[name])
+        r = S.freq(low[name])
+        # 心音（どの節にも。C は強く）
+        song.put("heart", song.beat(bar), pick(beat)(), gain=0.9 if sec < 2 else 1.0)
+        song.put("heart", song.beat(bar, 0.5), pick(beat)(), gain=0.55 if sec < 2 else 0.75)
+        if sec == 2:
+            song.put("heart", song.beat(bar, 2), pick(beat)(), gain=0.8)
+            song.put("heart", song.beat(bar, 2.5), pick(beat)(), gain=0.5)
+        song.put("pad", song.beat(bar), S.pad(chord, song.dur(4.0) * 0.98, bright=1200.0 if sec == 0 else 1700.0), gain=0.7)
+        song.put("bass", song.beat(bar), S.bass(r, song.dur(2.0), rng, bright=380.0, kind="sine", sub=0.9))
+        song.put("bass", song.beat(bar, 2), S.bass(r, song.dur(2.0), rng, bright=380.0, kind="sine", sub=0.9), gain=0.75)
+        if sec == 0 and 12 <= bar < 16:
+            # 零化：オルガンの和音が、小節ごとに一音ずつ痩せていく
+            thin = chord[:max(1, 4 - (bar - 12))]
+            song.put("organ", song.beat(bar), S.organ(thin, song.dur(4.0) * 0.98), gain=0.75)
+        if sec == 1:
+            for k in range(4):
+                song.put("tick", song.beat(bar, k), pick(ticks)(), pan=0.25 if k % 2 else -0.25, gain=0.75 if k == 0 else 0.45)
+            arpeggio(song, "ost", bar, ost[name], [0, 1, 2, 1], 0.25, S.staccato_strings, pan=0.25, gain=0.4 + 0.02 * (bar - 16))
+        if sec == 2:
+            arpeggio(song, "ost", bar, ost[name], [0, 1, 2, 1, 0, 2, 1, 2], 0.5, S.staccato_strings, pan=0.3)
+            song.put("strings", song.beat(bar), S.strings(chord, song.dur(4.0) * 0.98, a=0.3, bright=2600.0), gain=0.55)
+            if bar % 2 == 0:
+                song.put("choir", song.beat(bar), S.choir(chord[1:3], song.dur(7.6), vowel="a", a=0.4, r=0.8), gain=0.5)
+            if bar % 4 == 0:
+                song.put("timp", song.beat(bar), S.timpani(rng, r * 2))
+        if bar in (15, 31):
+            song.put("riser", song.beat(bar), S.riser(rng, song.dur(4), 6500.0), gain=0.8)
+        if bar in (46, 47):
+            for k in range(8):
+                song.put("timp", song.beat(bar, k * 0.5), S.timpani(rng, S.freq("F#2") * 2, 0.6), gain=0.35 + 0.05 * k + 0.25 * (bar - 46))
+
+    sever = "B4:1 B4:0.5 D5:0.5 F#5:2 | E5:1 D5:1 C#5:2"
+    oblivion = "F#4:2 G4:1 F#4:1 | E4:2 D4:2"
+    silence = "D5:1 r:1 F#5:1 r:1 | E5:1 r:1 C#5:2"
+    # A：四つの門。4小節ずつ受け持つ
+    for bar in (0, 2):
+        play(song, "brass", bar, sever, lambda f, on: S.brass([f, f * 1.5], on, bright=2200.0), pan=-0.4, gain=0.85)
+    for bar in (4, 6):
+        play(song, "choir", bar, oblivion, lambda f, on: S.choir([f], on, vowel="o", a=0.3, r=0.6, voices=3), gain=0.8)
+    for bar in (8, 10):
+        play(song, "bell", bar, silence, bell, pan=0.4, gain=0.8)
+    # B：決まった時のうちに。四つの動機が2小節ずつ重なりはじめる
+    play(song, "brass", 16, sever, lambda f, on: S.brass([f], on, bright=2000.0), pan=-0.4, gain=0.7)
+    play(song, "choir", 18, oblivion, lambda f, on: S.choir([f], on, vowel="o", a=0.3, r=0.6, voices=3), gain=0.7)
+    play(song, "bell", 20, silence, bell, pan=0.4, gain=0.7)
+    play(song, "brass", 22, sever, lambda f, on: S.brass([f], on, bright=2200.0), pan=-0.4, gain=0.75)
+    play(song, "choir", 22, oblivion, lambda f, on: S.choir([f], on, vowel="o", a=0.3, r=0.6, voices=3), gain=0.65)
+    play(song, "bell", 24, silence, bell, pan=0.4, gain=0.75)
+    play(song, "brass", 26, sever, lambda f, on: S.brass([f], on, bright=2400.0), pan=-0.4, gain=0.8)
+    play(song, "choir", 28, oblivion, lambda f, on: S.choir([f], on, vowel="o", a=0.3, r=0.6, voices=3), gain=0.7)
+    play(song, "bell", 28, silence, bell, pan=0.4, gain=0.7)
+    # C：四門突破。四つの動機を同じ和音で重ねる
+    melody_c = ("B4:1 B4:0.5 D5:0.5 F#5:2 | E5:1 D5:1 C#5:2 | B4:1 D5:1 F#5:1 A5:1 | G5:2 F#5:2 |"
+                " B4:1 B4:0.5 D5:0.5 F#5:2 | E5:1 F#5:1 G5:2 | A5:1 G5:1 F#5:1 E5:1 | F#5:4 |"
+                " G5:2 F#5:1 E5:1 | A5:2 G5:1 F#5:1 | B5:2 A5:1 F#5:1 | D5:2 F#5:2 |"
+                " E5:1 G5:1 B5:1 G5:1 | F#5:2 C#5:2 | D5:1 C#5:1 B4:2 | B4:4")
+    play(song, "brass", 32, melody_c, lambda f, on: S.brass([f, f * 1.5], on, bright=2600.0), pan=-0.1, gain=0.85)
+    play(song, "bell", 32, melody_c, bell, pan=0.3, gain=0.4, octave=1)
+    for bar in range(32, 46, 4):
+        play(song, "choir", bar, oblivion, lambda f, on: S.choir([f], on, vowel="a", a=0.3, r=0.6, voices=3), gain=0.55)
+    return song, S.reverb_ir(3.0, 0.03, 6500.0, seed=91)
+
+
 def hsh_drop(k, bars):
     """名を奪う：旋律の k 番めの音が抜けるか（前の半分は少しずつ、後ろの半分はほとんど抜ける。決まった並び）"""
     pattern = [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1,
@@ -1941,6 +2046,7 @@ SONGS = {
     "heaven_wing": heaven_wing,
     "hanamori": hanamori,
     "inquirer": inquirer,
+    "gate_core": gate_core,
 }
 
 

@@ -63,7 +63,12 @@ public final class BossImpactFx {
             // 12月6日：17階の庭守りの人形ハナモリ（花びらの桃色と、葉の緑）
             Map.entry("hanamori", new Theme(0x5A7A3A, 0xFFB6D6, 0xFFF0F6, Material.WOOD)),
             // 12月7日：18階の問いかけの像（金の光と、大理石の白）
-            Map.entry("inquirer", new Theme(0x8A6A2A, 0xFFE9A8, 0xF6F4EE, Material.PRISM)));
+            Map.entry("inquirer", new Theme(0x8A6A2A, 0xFFE9A8, 0xF6F4EE, Material.PRISM)),
+            // 12月7日：19階の4つの門の番人（それぞれの門の色と、リンク・コアの水色の光）
+            Map.entry("sever_keeper", new Theme(0x5A1A18, 0xE0604E, 0x8EE8FF, Material.STONE)),
+            Map.entry("oblivion_keeper", new Theme(0x6A6E76, 0xF0F1F3, 0x8EE8FF, Material.PRISM)),
+            Map.entry("silence_keeper", new Theme(0x24345E, 0x6A8CD2, 0x8EE8FF, Material.PRISM)),
+            Map.entry("null_keeper", new Theme(0x2E2E36, 0x9898A2, 0x8EE8FF, Material.STONE)));
 
     /** 固有のギミックをしくじったときの、大きな一撃（衝撃を大きく）。 */
     private static final java.util.Set<String> BIG = java.util.Set.of("veldhorn:earth_roar", "hydram:flood", "cantare:echo",

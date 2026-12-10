@@ -3253,6 +3253,30 @@
     {
       "id": "wish_tag_sanctum",
       "rarity": "epic"
+    },
+    {
+      "id": "ring_shard",
+      "rarity": "common"
+    },
+    {
+      "id": "sever_edge",
+      "rarity": "common"
+    },
+    {
+      "id": "null_facet",
+      "rarity": "common"
+    },
+    {
+      "id": "shell_plate",
+      "rarity": "common"
+    },
+    {
+      "id": "pulse_crystal",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "gate_fragment",
+      "rarity": "rare"
     }
   ],
   "fruits": [

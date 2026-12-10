@@ -1,0 +1,37 @@
+{
+  "_comment": "守護領域の前庭（本人だけ。一人一度）。中継の灯・選ぶ宝箱・守護領域の注意書き【補完】",
+  "title": "守護領域の前庭",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 19,
+    "zone": "forecourt"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/core_forecourt_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "大きな封印の門の前の、静かな前庭。門の奥に、円い広間が見える。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "広間のまん中に、四色の環に囲まれた、黒い球が浮かんでいる。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/core_forecourt_seen"
+      ]
+    }
+  ]
+}

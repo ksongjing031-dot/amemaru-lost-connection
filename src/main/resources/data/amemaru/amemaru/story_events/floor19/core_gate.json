@@ -1,0 +1,153 @@
+{
+  "_comment": "四門突破のとき（守護領域にいる人。enemy/boss/GateCore が物語の場所 core_gate として流す。一人一度）。Phase 0-A 16章の19日目「突破後、中枢の扉が開く。リンク・コア「あなたたちを呼んだのは、わたしです」。扉を開けたままにするため、ノアが一人で扉に残る（「だいじょうぶ。……明日、ちゃんと来てね」）」（確定の言葉のまま）。リンク・コアの声は字幕の style core。ノアは、扉の前に立つ（CoreService が扉の前に置く。街からはいなくなる）。なぜノアが扉を支えられるのかは、だれも断定しない（ノアの正体 ✕）。四門突破は、ボスの初撃破と同じ時に起きるので、踏破の題もこの場面に入れた（19階には first_kill の場面を作らない）。物語フラグ ch4/core_gate は GateCore（CoreService.openCore）が立てる。台詞は【補完】",
+  "title": "中枢の扉",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 19,
+    "zone": "core_gate"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/core_gate_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 40
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:title",
+      "title": "リンク・コアの守護領域　踏破",
+      "subtitle": "第4章　忘却された神域",
+      "ticks": 110
+    },
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "断絶の門・忘却の門・静寂の門・零化の門。四つの門の光が、まん中の塔へ流れこんでいく。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.end_portal.spawn",
+      "volume": 0.8,
+      "pitch": 1.2
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "塔の扉に刻まれた紋が、ひとつずつ灯った。……中枢の扉が、開いていく。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "white",
+      "ticks": 30
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "white",
+      "to": "none",
+      "ticks": 50
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……とどきました。",
+      "ticks": 110,
+      "wait": true,
+      "style": "core"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "あなたたちを呼んだのは、わたしです",
+      "ticks": 110,
+      "wait": true,
+      "style": "core"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "つながりを、一度も手放さなかった人たち。だから、呼びました。",
+      "ticks": 130,
+      "wait": true,
+      "style": "core"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "扉は、長くは開いていられません。……わたしの力は、もう、わずかです。",
+      "ticks": 130,
+      "wait": true,
+      "style": "core"
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.deactivate",
+      "volume": 0.8,
+      "pitch": 0.6
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "扉の光が、ゆらぎはじめた。開いた扉が、少しずつ閉じていく。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ノアが、扉の前に進み出た。小さな両手を、光の中へ差し入れる。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.resonate",
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "扉のゆらぎが、止まった。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ノア「……ここは、わたしが開けておくね」",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ノア「だいじょうぶ。……明日、ちゃんと来てね」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "中枢の扉の向こうから、遠く、脈の音が聞こえる。……明日、この先へ。",
+      "ticks": 130,
+      "wait": false
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/core_gate_seen"
+      ]
+    }
+  ]
+}

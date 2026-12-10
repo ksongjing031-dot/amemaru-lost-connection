@@ -202,6 +202,18 @@ public final class VillageSky {
             }
             return;
         }
+        if ("threads".equals(ClientTowerEnv.weather())) {
+            // 12月7日（19階）：リンク・コアの外殻に、水色の光の糸くずが、横へゆっくり流れる（ときどき白い光の粒）
+            var random = minecraft.level.random;
+            for (int i = 0; i < 2; i++) {
+                double x = minecraft.player.getX() + (random.nextDouble() - 0.5) * 30.0;
+                double y = minecraft.player.getY() - 1.0 + random.nextDouble() * 9.0;
+                double z = minecraft.player.getZ() + (random.nextDouble() - 0.5) * 30.0;
+                minecraft.level.addParticle(random.nextFloat() < 0.3F ? ParticleTypes.END_ROD : ParticleTypes.GLOW, x, y, z,
+                        0.02, 0.003, 0.008);
+            }
+            return;
+        }
         if ("petals".equals(ClientTowerEnv.weather())) {
             // 12月6日（17階）：記憶の庭園に、花びらがゆっくり舞い落ちる（白い花の野のそばでは、白い灰が混じる）
             var random = minecraft.level.random;

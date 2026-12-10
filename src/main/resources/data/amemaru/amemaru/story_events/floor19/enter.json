@@ -1,0 +1,46 @@
+{
+  "_comment": "初めて19階に入ったとき（本人だけ）。リンク・コアの外殻（Phase 0-A 9章の19階）。台詞は【補完】",
+  "title": "リンク・コアの守護領域",
+  "trigger": {
+    "type": "amemaru:floor_enter",
+    "floor": 19
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.ambient",
+      "volume": 0.9,
+      "pitch": 0.6
+    },
+    {
+      "type": "amemaru:title",
+      "title": "第4章　忘却された神域",
+      "subtitle": "19階　リンク・コアの守護領域",
+      "ticks": 110
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "足もとは、暗い金属の殻。その向こうは、底のない闇。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "空いっぱいに、巨大な環がゆっくりと回っている。まん中の奥で、何かが光っている。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……耳の奥で、かすかな脈の音がする。ここは、世界の心臓の、外側だ。",
+      "ticks": 130,
+      "wait": false
+    }
+  ]
+}

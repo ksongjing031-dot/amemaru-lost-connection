@@ -426,7 +426,8 @@ public final class CiScreenshots {
      * 遠くへ移ると、まわりの形を作り直すのに時間がかかる（上からと斜めは長めに待つ）。
      */
     private static final String[][] CITY_SHOTS = joinShots(cityShots1(), cityShots2(), cityShots3(), cityShots4(), cityShots5(),
-            cityShots6(), cityShots7(), cityShots8(), cityShots9(), cityShots10(), cityShots11(), cityShots12(), cityShots13(), cityShots14(), cityShots15(), cityShotsEnd());
+            cityShots6(), cityShots7(), cityShots8(), cityShots9(), cityShots10(), cityShots11(), cityShots12(), cityShots13(), cityShots14(), cityShots15(),
+            cityShots16(), cityShotsEnd());
 
     /** 写真の台本を、いくつかに分けて作る（11月30日：ひとつの配列では、メソッドの大きさの上限（64KB）を超えたので）。 */
     private static String[][] joinShots(String[][]... parts) {
@@ -6162,6 +6163,136 @@ public final class CiScreenshots {
             {"cmd", null, "5", "amemaru admin floor oath 18 answers_clear"},
             {"cmd", null, "5", "amemaru admin floor oath 18 reset"},
             {"cmd", null, "5", "amemaru admin floor guardians 18 reset @p"},
+        };
+    }
+
+    private static String[][] cityShots16() {
+        return new String[][]{
+            // ---- 12月7日：19階「リンク・コアの守護領域」。はじまりの場面・外殻の縁・外の環と糸の泉・暗い循環路の橋・つながった
+            // 循環路（光る導管と結節。右上の循環路の欄）・白の軍勢の集結地と灯台・記録の間（リンク・コアの声）・19階の敵と名のある
+            // 魔物・守護領域の前庭と封印・ほどけた封印・四門の環と中枢の扉・守護領域の四門（四門の欄・4つの門の間と番人・門の番人の技・
+            // 門のギミック〈結び杭・四色の印・鳴らない鐘・力と守りの台〉）・四門突破と中枢の扉（場面）
+            {"view", null, "5", "first"},
+            {"cmd", null, "10", "gamemode creative @p"},
+            {"p5_build_floor", null, "20", "19"},
+            {"await_floor", null, "0"},
+            {"cmd", null, "10", "gamemode adventure @p"},
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "10", "amemaru admin floor circuits 19 reset"},
+            {"cmd", null, "10", "amemaru admin floor gates 19 close"},
+            {"cmd", null, "10", "amemaru admin floor tp 19 enter @p"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "100", "phase8_f19_title"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "20", "amemaru admin floor tp 19 entrance @p"},
+            {"snap", null, "60", "phase8_f19_entrance"},
+            // 外の環と糸の泉、暗い循環路の橋（南南東の循環路。泉から中の環の結節へ）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f19:560.5,54,736.5} facing {f19:500.5,41,596.5}"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:ring_warden,distance=..64]"},
+            {"snap", null, "40", "phase8_f19_circuit_dark"},
+            // つながった循環路（光る導管と結節。右上に循環路の欄）
+            {"cmd", null, "5", "amemaru admin floor circuits 19 connect sse"},
+            {"snap", null, "60", "phase8_f19_circuit_lit"},
+            {"await_idle", null, "0"},
+            // 白の軍勢の集結地と、灯台（防衛の祭壇）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f19:432.5,52,722.5} 180 18"},
+            {"snap", null, "40", "phase8_f19_yard"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:white_host,distance=..80]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:sever_vanguard,distance=..80]"},
+            // 記録の間（くもった結晶の壁。古代記録「リンク・コアの声」の台）と、その記録
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f19:432.5,42,282.5} 0 12"},
+            {"snap", null, "30", "phase8_f19_record"},
+            {"cmd", null, "5", "amemaru admin story replay amemaru:floor19/core_voice @p"},
+            {"snap", null, "160", "phase8_f19_core_voice"},
+            {"snap", null, "300", "phase8_f19_core_voice2"},
+            {"await_idle", null, "0"},
+            // 19階の敵（環の守り手・断絶の尖兵・白の軍勢）と、名のある魔物（大いなる環の守り手・断絶の尖兵長・白の軍勢の旗手）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f19:432.5,41,270.5} 180 4"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:ring_warden,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:sever_vanguard,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:white_host,distance=..48]"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:ring_warden {f19:425.5,41,257.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:sever_vanguard {f19:432.5,41,256.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:white_host {f19:439.5,41,257.5} {NoAI:1b,Rotation:[0f,0f]}"},
+            {"snap", null, "40", "phase8_f19_enemies"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:ring_warden,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:sever_vanguard,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:white_host,distance=..48]"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:ring_warden {f19:424.5,41,256.5} {NoAI:1b,Rotation:[0f,0f],Amemaru:{variant:\"amemaru:great_warden\"}}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:sever_vanguard {f19:432.5,41,255.5} {NoAI:1b,Rotation:[0f,0f],Amemaru:{variant:\"amemaru:vanguard_captain\"}}"},
+            {"cmd", null, "5", "execute in amemaru:tower run summon amemaru:white_host {f19:440.5,41,256.5} {NoAI:1b,Rotation:[0f,0f],Amemaru:{variant:\"amemaru:host_bearer\"}}"},
+            {"snap", null, "40", "phase8_f19_named"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:ring_warden,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:sever_vanguard,distance=..48]"},
+            {"cmd", null, "5", "execute at @p run kill @e[type=amemaru:white_host,distance=..48]"},
+            // 守護領域の前庭と、南の道の封印（閉じている・ほどけた）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f19:432.5,46,598.5} 180 8"},
+            {"snap", null, "40", "phase8_f19_forecourt"},
+            {"cmd", null, "5", "amemaru admin floor circuits 19 solve"},
+            {"cmd", null, "5", "amemaru admin floor guardians 19 done @p"},
+            {"snap", null, "60", "phase8_f19_seal_open"},
+            {"await_idle", null, "0"},
+            // 四門の環と中枢の扉の塔（ボスの戦いが始まらない所から）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f19:432.5,52,506.5} facing {f19:432.5,46,432.5}"},
+            {"snap", null, "40", "phase8_f19_domain"},
+            // 守護領域の四門：四門の環に入ると、4つの門の間に番人が立つ（右上に四門の欄）
+            {"cmd", null, "10", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "20", "execute in amemaru:tower run tp @p {f19:432.5,41,470.5} 180 0"},
+            {"await_intro", null, "0", "phase8_f19_boss_intro"},
+            {"p8_bossfx", null, "0", "f19"},
+            {"cmd", null, "5", "amemaru admin boss party manual"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f19:432.5,72,478.5} facing {f19:432.5,50,432.5}"},
+            {"snap", null, "20", "phase8_f19_boss"},
+            // 断絶の門番（北西）と、断絶の門（結び杭のそばに立つ）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f19:384.5,47,384.5} facing entity @e[type=amemaru:sever_keeper,limit=1] feet"},
+            {"snap", null, "30", "phase8_f19_boss_sever"},
+            {"cmd", null, "0", "amemaru admin boss skill 19 sever.gate"},
+            {"snap", null, "30", "phase8_f19_boss_gate_sever"},
+            {"cmd", null, "200", "amemaru admin debug vitals @a 100 100"},
+            // 忘却の門番（北東）と、忘却の霧・忘却の門（光った印を覚える）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f19:480.5,47,384.5} facing entity @e[type=amemaru:oblivion_keeper,limit=1] feet"},
+            {"snap", null, "30", "phase8_f19_boss_oblivion"},
+            {"cmd", null, "0", "amemaru admin boss skill 19 oblivion.special"},
+            {"snap", null, "20", "phase8_f19_boss_fog"},
+            {"cmd", null, "80", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "0", "amemaru admin boss skill 19 oblivion.gate"},
+            {"snap", null, "25", "phase8_f19_boss_gate_oblivion"},
+            {"cmd", null, "200", "amemaru admin debug vitals @a 100 100"},
+            // 静寂の門番（南東）と、静寂の門（鳴らない鐘）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f19:480.5,47,480.5} facing entity @e[type=amemaru:silence_keeper,limit=1] feet"},
+            {"snap", null, "30", "phase8_f19_boss_silence"},
+            {"cmd", null, "0", "amemaru admin boss skill 19 silence.gate"},
+            {"snap", null, "30", "phase8_f19_boss_gate_silence"},
+            {"cmd", null, "200", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "5", "effect clear @p"},
+            // NULLの門番（南西）と、NULLの門（力の台と守りの台）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f19:384.5,47,480.5} facing entity @e[type=amemaru:null_keeper,limit=1] feet"},
+            {"snap", null, "30", "phase8_f19_boss_null"},
+            {"cmd", null, "0", "amemaru admin boss skill 19 null.wave"},
+            {"snap", null, "20", "phase8_f19_boss_wave"},
+            {"cmd", null, "80", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "0", "amemaru admin boss skill 19 null.gate"},
+            {"snap", null, "30", "phase8_f19_boss_gate_null"},
+            {"cmd", null, "200", "amemaru admin debug vitals @a 100 100"},
+            {"cmd", null, "5", "effect clear @p"},
+            // 四門突破：番人がみな膝をつき、中枢の扉が開く。リンク・コアの声と、扉に残るノア（場面）
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f19:432.5,41,462.5} 180 2"},
+            {"cmd", null, "5", "amemaru admin boss party auto"},
+            {"cmd", null, "5", "amemaru admin boss skill 19 break"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "120", "phase8_f19_break"},
+            {"snap", null, "500", "phase8_f19_core_gate"},
+            {"snap", null, "600", "phase8_f19_core_gate_noa"},
+            {"await_idle", null, "0"},
+            {"cmd", null, "40", "execute in amemaru:tower run tp @p {f19:432.5,42,456.5} 180 4"},
+            {"snap", null, "40", "phase8_f19_door_open"},
+            {"cmd", null, "5", "effect clear @p"},
+            {"cmd", null, "5", "kill @e[type=amemaru:gate_core]"},
+            {"cmd", null, "5", "amemaru admin flag remove amemaru:ch4/core_gate"},
+            {"cmd", null, "5", "amemaru admin flag remove amemaru:story/core_gate_seen"},
+            {"cmd", null, "5", "amemaru admin floor gates 19 close"},
+            {"cmd", null, "5", "amemaru admin floor circuits 19 reset"},
+            {"cmd", null, "5", "amemaru admin floor guardians 19 reset @p"},
         };
     }
 

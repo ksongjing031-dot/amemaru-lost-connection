@@ -1673,5 +1673,13 @@
         "stream": true
       }
     ]
+  },
+  "music.boss.gate_core": {
+    "sounds": [
+      {
+        "name": "amemaru:music/boss_gate_core",
+        "stream": true
+      }
+    ]
   }
 }

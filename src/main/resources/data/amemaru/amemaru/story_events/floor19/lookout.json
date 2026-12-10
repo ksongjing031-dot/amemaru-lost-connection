@@ -1,0 +1,37 @@
+{
+  "_comment": "北の見張り台（本人だけ。一人一度）。休み処【補完】",
+  "title": "北の見張り台",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 19,
+    "zone": "lookout"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/core_lookout_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "見張り台から、外殻のすべての環が見わたせる。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "まん中の塔のまわりで、四つの門が、四色に光っている。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/core_lookout_seen"
+      ]
+    }
+  ]
+}

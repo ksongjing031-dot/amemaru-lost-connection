@@ -1,0 +1,37 @@
+{
+  "_comment": "環の裏の小部屋（本人だけ。一人一度）。中の環の内がわの、壊れた手すりの先【補完】",
+  "title": "環の裏の小部屋",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 19,
+    "zone": "hidden"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/core_hidden_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "壊れた手すりの先に、小さな部屋が隠れていた。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ここまで来た冒険者が、ほかにもいたらしい。……書きつけが残っている。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/core_hidden_seen"
+      ]
+    }
+  ]
+}

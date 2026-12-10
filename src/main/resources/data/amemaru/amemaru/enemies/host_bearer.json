@@ -1,0 +1,49 @@
+{
+  "_comment": "白の軍勢の旗手（19階の名のある魔物。白の軍勢の集結地。白の軍勢の体を借りる 1.9倍。白い旗）。はじめて敵に気づくと、まわり call_range の白の軍勢を呼び集め、同じ人を狙わせる。倒すと、階の白の軍勢は散る（階の定義の route.scatter。10分）。数値は【補完】",
+  "name": "白の軍勢の旗手",
+  "model": "amemaru:white_host",
+  "floor": 19,
+  "level": 80,
+  "description": "白い旗を掲げた、背の高い白の兵。旗が振られるたび、白の軍勢が列を組み直す。旗の先は、コネリアの方を向いている。",
+  "stats": {
+    "hp": 48000,
+    "attack": 460,
+    "defense": 36,
+    "move_speed": 0.26,
+    "follow_range": 30,
+    "aggro_range": 18
+  },
+  "exp": 1100,
+  "skills": {
+    "thrust": {
+      "power": 1.25,
+      "windup": 0.8,
+      "cooldown": 2.4,
+      "range": 3.8,
+      "angle": 90
+    }
+  },
+  "behavior": {
+    "bearer": 1.0,
+    "scale": 1.9,
+    "call_range": 24.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/white_host",
+    "rare": [
+      {
+        "item": "amemaru:gate_fragment",
+        "chance": 35.0
+      },
+      {
+        "item": "amemaru:null_facet",
+        "chance": 60.0
+      },
+      {
+        "item": "amemaru:crystal_fruit_gold",
+        "chance": 12.0
+      }
+    ]
+  },
+  "lost": true
+}
