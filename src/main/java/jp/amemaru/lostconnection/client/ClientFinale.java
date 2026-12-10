@@ -46,8 +46,16 @@ public final class ClientFinale {
     }
 
     public static void handle(CompoundTag data) {
+        // 12月7日（その19の2の2）：ようすでなく、ひとつのできごと（答えの光・合図など）
+        if (data.contains("event")) {
+            onEvent(data);
+            return;
+        }
         state = data.copy();
         receivedAt = System.currentTimeMillis();
+        if (!"question".equals(stage()) || state.getInt("answer") >= 0) {
+            localAnswer = -1;
+        }
     }
 
     /** 今の段階（{@code idle} など）。 */
@@ -75,12 +83,190 @@ public final class ClientFinale {
         return String.format("%d:%02d", seconds / 60, seconds % 60);
     }
 
+    // ================================================================ 12月7日（その19の2の2）：段階3〜5
+
+    /** 自分が答えた答え（サーバーのようすが届く前。-1 ならまだ）。 */
+    private static int localAnswer = -1;
+    /** 結びの合図が届いた時刻（ミリ秒）と、合図・結ぶ間の長さ（ミリ秒）。 */
+    private static long countStart;
+    private static int countMs;
+    private static int windowMs;
+    /** 決戦の加護が決まった時刻（ミリ秒。光が流れこむ演出）。 */
+    private static long blessingAt;
+
+    /** 段階4「最終断絶」の間か（HUD・名前・パーティ表示が消える。0-A 17章）。 */
+    public static boolean severed() {
+        return "severance".equals(stage());
+    }
+
+    /** 自分の答え（-1 ならまだ）。 */
+    public static int answer() {
+        if (localAnswer >= 0) {
+            return localAnswer;
+        }
+        return state.contains("answer") ? state.getInt("answer") : -1;
+    }
+
+    /** 答えの画面から答えた（サーバーのようすが届くまで、答えたことにしておく）。 */
+    public static void markAnswered(int choice) {
+        localAnswer = choice;
+    }
+
+    /** 答えを受け付けていて、まだ答えていないか。 */
+    public static boolean questionOpen() {
+        return "question".equals(stage()) && state.getInt("qstep") == 2 && answer() < 0;
+    }
+
+    /** 答えの締め切りまでの秒。 */
+    public static int answerSeconds() {
+        int s = state.getInt("answerSeconds");
+        long passed = (System.currentTimeMillis() - receivedAt) / 1000L;
+        return (int) Math.max(0, s - passed);
+    }
+
+    /** 結び：合図（3・2・1）の数（3〜1）。合図の外なら 0、結ぶ間なら -1。 */
+    public static int countNumber() {
+        if (countStart == 0L) {
+            return 0;
+        }
+        long t = System.currentTimeMillis() - countStart;
+        if (t < countMs) {
+            return 3 - (int) (t * 3 / Math.max(1, countMs));
+        }
+        return t < countMs + windowMs ? -1 : 0;
+    }
+
+    /** 「結び」キー：問いかけの間は答えの画面を開き、結びの間はサーバーに知らせる。 */
+    public static void onMusubiKey() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null) {
+            return;
+        }
+        if (questionOpen()) {
+            minecraft.setScreen(new jp.amemaru.lostconnection.client.screen.FinaleQuestionScreen());
+        } else if ("musubi".equals(stage()) && !state.getBoolean("pressed")) {
+            jp.amemaru.lostconnection.network.ModNetwork.sendToServer(new jp.amemaru.lostconnection.network.c2s.FinaleActionC2S("musubi", 0, ""));
+        }
+    }
+
+    /** できごと（サーバーから）。 */
+    private static void onEvent(CompoundTag data) {
+        Minecraft minecraft = Minecraft.getInstance();
+        ClientLevel level = minecraft.level;
+        switch (data.getString("event")) {
+            case "question_open" -> {
+                if (answer() < 0 && minecraft.screen == null) {
+                    minecraft.setScreen(new jp.amemaru.lostconnection.client.screen.FinaleQuestionScreen());
+                }
+                if (minecraft.player != null) {
+                    minecraft.player.playSound(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 0.8F);
+                }
+            }
+            case "question_close" -> {
+                if (minecraft.screen instanceof jp.amemaru.lostconnection.client.screen.FinaleQuestionScreen) {
+                    minecraft.setScreen(null);
+                }
+            }
+            case "answer_light" -> {
+                int choice = data.getInt("choice");
+                int color = choice >= 0 && choice < jp.amemaru.lostconnection.tower.finale.FinaleQuestion.COLORS.length
+                        ? jp.amemaru.lostconnection.tower.finale.FinaleQuestion.COLORS[choice] : 0xFFFFFF;
+                lightBeam(level, new Vec3(data.getDouble("x"), data.getDouble("y"), data.getDouble("z")), coreCenter(), color, 140, 40, 0.35F);
+            }
+            case "answer_refused" -> localAnswer = -1;
+            case "blessing" -> blessingAt = System.currentTimeMillis();
+            case "musubi_count" -> {
+                countStart = System.currentTimeMillis();
+                countMs = data.getInt("count") * 50;
+                windowMs = data.getInt("window") * 50;
+            }
+            case "musubi_light" -> lightBeam(level, new Vec3(data.getDouble("x"), data.getDouble("y"), data.getDouble("z")), nullCore(level),
+                    0xFFF2CC, 100, 10, 0.5F);
+            case "pierce" -> {
+                countStart = 0L;
+                if (level != null && data.contains("x") && "nexus".equals(ClientTowerEnv.sky())) {
+                    Vec3 at = new Vec3(data.getDouble("x"), data.getDouble("y"), data.getDouble("z"));
+                    jp.amemaru.lostconnection.client.fx.FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxWorld.Flare(
+                            jp.amemaru.lostconnection.client.fx.FxWorld.Anchor.at(at), 9.0F, 0xFFF6DC, 70, FxTextures.STAR, 0.05F, 6));
+                    jp.amemaru.lostconnection.client.fx.FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxWorld.Shockwave(at, 1.0F, 26.0F,
+                            40, 0xFFFFFF, 3.0F, 0.8F));
+                    Vec3 core = coreCenter();
+                    if (core != null) {
+                        lightBeam(level, at, core, 0xFFFFFF, 120, 30, 1.6F);
+                    }
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    /** リンク・コアの球の真ん中（20階でなければ null）。 */
+    @javax.annotation.Nullable
+    private static Vec3 coreCenter() {
+        if (!"nexus".equals(ClientTowerEnv.sky()) || !state.contains("cx")) {
+            return null;
+        }
+        return new Vec3(state.getDouble("cx"), state.getDouble("cy"), state.getDouble("cz"));
+    }
+
+    /** NULL の核の所（近くにいなければ、リンク・コアの球。20階でなければ null）。 */
+    @javax.annotation.Nullable
+    private static Vec3 nullCore(@javax.annotation.Nullable ClientLevel level) {
+        if (level != null) {
+            for (net.minecraft.world.entity.Entity e : level.entitiesForRendering()) {
+                if (e instanceof jp.amemaru.lostconnection.enemy.finale.NullBody body && body.isAlive()) {
+                    return body.position().add(0.0, body.getBbHeight() * 0.55, 0.0);
+                }
+            }
+        }
+        return coreCenter();
+    }
+
+    /** 光の糸：{@code to} へ（なければ、空へまっすぐ）。 */
+    private static void lightBeam(@javax.annotation.Nullable ClientLevel level, Vec3 from, @javax.annotation.Nullable Vec3 to, int color, int life,
+                                  int extend, float width) {
+        if (level == null) {
+            return;
+        }
+        Vec3 end = to != null ? to : from.add(0.0, 150.0, 0.0);
+        jp.amemaru.lostconnection.client.fx.FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxWorld.Beam(
+                jp.amemaru.lostconnection.client.fx.FxWorld.Anchor.at(from), jp.amemaru.lostconnection.client.fx.FxWorld.Anchor.at(end), width,
+                FxTextures.BEAM, color, life, 0.05F, 0.4F).extend(extend));
+        level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, from.x, from.y, from.z, 0.0, 0.08, 0.0);
+    }
+
+    /** 段階4「最終断絶」：近くの、切られていない仲間との「つながり」だけが、細い光の糸で見える。 */
+    private static void renderThreads(FxDraw draw, ClientLevel level) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!severed() || minecraft.player == null || ClientNexus.selfCut()) {
+            return;
+        }
+        float partial = draw.partialTick();
+        Vec3 me = minecraft.player.getPosition(partial).add(0.0, 1.0, 0.0);
+        float time = (level.getGameTime() + partial) / 20.0F;
+        VertexConsumer thread = draw.glow(FxTextures.BEAM);
+        for (net.minecraft.world.entity.player.Player other : level.players()) {
+            if (other == minecraft.player || other.isSpectator() || ClientNexus.isCut(other.getUUID())
+                    || other.distanceToSqr(minecraft.player) > 8.0 * 8.0) {
+                continue;
+            }
+            Vec3 them = other.getPosition(partial).add(0.0, 1.0, 0.0);
+            float pulse = 0.35F + 0.15F * Mth.sin(time * 3.0F + other.getId());
+            draw.beam(thread, me, them, 0.08F, 0F, 1F, 0xFFE6B0, pulse);
+        }
+    }
+
     // ================================================================ 札
 
     private static void renderHud(ForgeGui gui, GuiGraphics graphics, float partialTick, int width, int height) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.options.hideGui || minecraft.player == null || !running()
-                || minecraft.screen != null && !CiScreenshots.isHoldScreen(minecraft.screen)) {
+        if (minecraft.options.hideGui || minecraft.player == null) {
+            return;
+        }
+        // 12月7日（その19の2の2）：結びの合図（3・2・1・結べ）は、画面の真ん中に大きく（札がなくても）
+        renderCount(graphics, minecraft.font, width, height);
+        if (!running() || severed() || minecraft.screen != null && !CiScreenshots.isHoldScreen(minecraft.screen)) {
             return;
         }
         Font font = minecraft.font;
@@ -169,7 +355,47 @@ public final class ClientFinale {
         if (state.getInt("barrier") > 0) {
             out.add(Component.translatable("hud.amemaru.finale.barrier", state.getInt("barrier")));
         }
+        // 12月7日（その19の2の2）：問いかけ・決戦の加護・結び
+        if ("question".equals(stage)) {
+            if (state.getInt("qstep") == 2) {
+                out.add(Component.translatable("hud.amemaru.finale.answers", state.getInt("answers"), state.getInt("online")));
+                if (answer() < 0) {
+                    out.add(Component.translatable("hud.amemaru.finale.answer_key", KeyBindings.MUSUBI.getTranslatedKeyMessage(),
+                            clock(answerSeconds())));
+                } else {
+                    out.add(Component.translatable("hud.amemaru.finale.answered", Component.translatable("finale.amemaru.answer." + answer())));
+                }
+            }
+        }
+        if (state.getFloat("blessing") >= 0.0F && state.contains("blessing")) {
+            out.add(Component.translatable("hud.amemaru.finale.blessing", Math.round(state.getFloat("blessing") * 100.0F), state.getInt("guard")));
+        }
+        if ("musubi".equals(stage)) {
+            out.add(state.getBoolean("pressed") ? Component.translatable("hud.amemaru.finale.musubi_done", state.getInt("lights"))
+                    : Component.translatable("hud.amemaru.finale.musubi_key", KeyBindings.MUSUBI.getTranslatedKeyMessage(), state.getInt("lights")));
+        }
         return out;
+    }
+
+    /** 結びの合図：3・2・1 と「結べ！」（キーの名前）。画面の真ん中に大きく。 */
+    private static void renderCount(GuiGraphics graphics, Font font, int width, int height) {
+        int n = countNumber();
+        if (n == 0) {
+            return;
+        }
+        String text = n > 0 ? String.valueOf(n) : Component.translatable("hud.amemaru.finale.musubi_now").getString();
+        float scale = n > 0 ? 5.0F : 3.2F;
+        graphics.pose().pushPose();
+        graphics.pose().translate(width / 2.0F, height / 2.0F - 46.0F, 0.0F);
+        graphics.pose().scale(scale, scale, 1.0F);
+        int w = font.width(text);
+        graphics.drawString(font, text, -w / 2, -4, n > 0 ? 0xFFFFF2CC : 0xFFFFD27A, true);
+        graphics.pose().popPose();
+        if (n < 0) {
+            Component sub = state.getBoolean("pressed") ? Component.translatable("hud.amemaru.finale.musubi_done", state.getInt("lights"))
+                    : Component.translatable("hud.amemaru.finale.musubi_press", KeyBindings.MUSUBI.getTranslatedKeyMessage());
+            graphics.drawCenteredString(font, sub, width / 2, height / 2 - 18, 0xFFFFFFFF);
+        }
     }
 
     /** 四つの環の行。次の行の高さを返す。 */
@@ -208,6 +434,8 @@ public final class ClientFinale {
 
     /** 20階にいるときだけ、リンク・コアの球と12の環を描く（{@code FxWorld} から）。 */
     public static void render(FxDraw draw, ClientLevel level) {
+        // 12月7日（その19の2の2）：最終断絶の間の「つながり」の糸（どこにいても）
+        renderThreads(draw, level);
         if (!"nexus".equals(ClientTowerEnv.sky()) || !state.contains("cx")) {
             return;
         }
@@ -258,6 +486,12 @@ public final class ClientFinale {
                 VertexConsumer slash = draw.translucent(FxTextures.BEAM);
                 draw.beam(slash, front.add(u).subtract(l), front.subtract(u).add(l), 0.8F, 0F, 1F, 0x22242E, flicker);
             }
+        }
+        // 12月7日（その19の2の2）：決戦の加護が決まったとき、答えと寄せ書きの光が流れこんで、球がひときわ光る
+        long since = System.currentTimeMillis() - blessingAt;
+        if (blessingAt > 0L && since < 6000L) {
+            float k = 1.0F - since / 6000.0F;
+            draw.sphere(draw.glow(FxTextures.DOME), center, radius * (1.05F + 0.25F * (1.0F - k)), 14, 24, false, time * 0.05F, 0xFFF2CC, 0.6F * k);
         }
         // 12月7日（その19の2）：NULL の零化の障壁（白い膜）と、核（段階4の終わりから。白と金の光）
         for (net.minecraft.world.entity.Entity e : level.entitiesForRendering()) {

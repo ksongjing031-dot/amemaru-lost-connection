@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -77,6 +78,106 @@ public final class FinaleData extends SavedData {
     /** 補給結晶を置いた所（決まりの所がふさがっていれば、そのそば。置いていなければ null）。片づけるときに使う。 */
     @Nullable
     BlockPos supplyCrystalAt;
+    // ---- 12月7日（その19の2の2）：段階3「問いかけ」・段階4「最終断絶」・段階5「結び」
+    /** 問いかけの答え（人ごと。0〜3。{@link FinaleQuestion#CHOICES}）。 */
+    final Map<UUID, Integer> answers = new LinkedHashMap<>();
+    /** 問いかけの自由記述（20字まで。NGワードは＊で伏せたもの）。 */
+    final Map<UUID, String> answerTexts = new LinkedHashMap<>();
+    /** 答えた人の名前（記録と、管理者の一覧）。 */
+    final Map<UUID, String> answerNames = new HashMap<>();
+    /** 管理者が隠した自由記述。 */
+    final Set<UUID> hiddenTexts = new HashSet<>();
+    /** 問いかけの段取り（{@link FinaleQuestion}）と、次へ進む時刻。 */
+    int questionStep;
+    long questionNext;
+    /** NULL の返答に使った答え（一番多かった答え。まだなら -1）。 */
+    int replyChoice = -1;
+    /** 決戦の加護（0〜1。まだ決まっていなければ -1）と、その時の輝き段階・加護の星。 */
+    double blessing = -1.0;
+    int blessingStage;
+    int blessingStars;
+    /** 段階4：NULL の核が現れる、結び直しの数（段階4のはじめに決める）と、積み上がった数・最終断絶の波の数・次の波の時刻。 */
+    int severThreshold;
+    int severRebinds;
+    int severPulses;
+    long nextPulse;
+    /** 段階5：結びの段取り（{@link FinaleSeverance}）・次へ進む時刻・合図の回数・段階5の始まり。 */
+    int musubiStep;
+    long musubiNext;
+    int musubiAttempts;
+    long musubiStart;
+    /** 段階5：合図に合わせて結んだ人。 */
+    final Set<UUID> musubiPressers = new LinkedHashSet<>();
+
+    // ---- 段階3〜5（その19の2の2）
+
+    /** 答えた人の数。 */
+    public int answerCount() {
+        return answers.size();
+    }
+
+    /** その人の答え（答えていなければ -1）。 */
+    public int answerOf(UUID who) {
+        return answers.getOrDefault(who, -1);
+    }
+
+    /** 答えごとの人数（{@link FinaleQuestion#CHOICES} の順）。 */
+    public int[] answerCounts() {
+        int[] counts = new int[FinaleQuestion.CHOICES];
+        for (int a : answers.values()) {
+            if (a >= 0 && a < counts.length) {
+                counts[a]++;
+            }
+        }
+        return counts;
+    }
+
+    /** その人の自由記述（なければ空）。 */
+    public String answerText(UUID who) {
+        return answerTexts.getOrDefault(who, "");
+    }
+
+    public boolean textHidden(UUID who) {
+        return hiddenTexts.contains(who);
+    }
+
+    public int replyChoice() {
+        return replyChoice;
+    }
+
+    /** 問いかけの段取り（{@link FinaleQuestion}）。 */
+    public int questionStep() {
+        return questionStep;
+    }
+
+    /** 決戦の加護（0〜1。まだ決まっていなければ -1）。 */
+    public double blessing() {
+        return blessing;
+    }
+
+    public int severThreshold() {
+        return severThreshold;
+    }
+
+    public int severRebinds() {
+        return severRebinds;
+    }
+
+    public int severPulses() {
+        return severPulses;
+    }
+
+    public int musubiStep() {
+        return musubiStep;
+    }
+
+    public int musubiAttempts() {
+        return musubiAttempts;
+    }
+
+    public Set<UUID> musubiPressers() {
+        return Set.copyOf(musubiPressers);
+    }
 
     public static FinaleData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FinaleData::load, FinaleData::new, NAME);
@@ -239,6 +340,25 @@ public final class FinaleData extends SavedData {
         supply.clear();
         supplied.clear();
         supplyCrystalAt = null;
+        answers.clear();
+        answerTexts.clear();
+        answerNames.clear();
+        hiddenTexts.clear();
+        questionStep = 0;
+        questionNext = 0L;
+        replyChoice = -1;
+        blessing = -1.0;
+        blessingStage = 0;
+        blessingStars = 0;
+        severThreshold = 0;
+        severRebinds = 0;
+        severPulses = 0;
+        nextPulse = 0L;
+        musubiStep = 0;
+        musubiNext = 0L;
+        musubiAttempts = 0;
+        musubiStart = 0L;
+        musubiPressers.clear();
         setDirty();
     }
 
@@ -308,6 +428,40 @@ public final class FinaleData extends SavedData {
         for (Tag t : tag.getList("Supplied", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
             data.supplied.put(c.getUUID("Id"), c.getInt("Count"));
+        }
+        // 段階3〜5（その19の2の2）
+        for (Tag t : tag.getList("Answers", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) t;
+            UUID id = c.getUUID("Id");
+            data.answers.put(id, c.getInt("Choice"));
+            if (!c.getString("Text").isEmpty()) {
+                data.answerTexts.put(id, c.getString("Text"));
+            }
+            data.answerNames.put(id, c.getString("Name"));
+            if (c.getBoolean("Hidden")) {
+                data.hiddenTexts.add(id);
+            }
+        }
+        data.questionStep = tag.getInt("QuestionStep");
+        data.questionNext = tag.getLong("QuestionNext");
+        data.replyChoice = tag.contains("ReplyChoice") ? tag.getInt("ReplyChoice") : -1;
+        data.blessing = tag.contains("Blessing") ? tag.getDouble("Blessing") : -1.0;
+        data.blessingStage = tag.getInt("BlessingStage");
+        data.blessingStars = tag.getInt("BlessingStars");
+        data.severThreshold = tag.getInt("SeverThreshold");
+        data.severRebinds = tag.getInt("SeverRebinds");
+        data.severPulses = tag.getInt("SeverPulses");
+        data.nextPulse = tag.getLong("NextPulse");
+        data.musubiStep = tag.getInt("MusubiStep");
+        data.musubiNext = tag.getLong("MusubiNext");
+        data.musubiAttempts = tag.getInt("MusubiAttempts");
+        data.musubiStart = tag.getLong("MusubiStart");
+        for (Tag t : tag.getList("MusubiPressers", Tag.TAG_STRING)) {
+            try {
+                data.musubiPressers.add(UUID.fromString(t.getAsString()));
+            } catch (IllegalArgumentException ignored) {
+                // 壊れた記録は飛ばす
+            }
         }
         return data;
     }
@@ -380,6 +534,37 @@ public final class FinaleData extends SavedData {
             suppliedList.add(c);
         }
         tag.put("Supplied", suppliedList);
+        // 段階3〜5（その19の2の2）
+        ListTag answerList = new ListTag();
+        for (Map.Entry<UUID, Integer> e : answers.entrySet()) {
+            CompoundTag c = new CompoundTag();
+            c.putUUID("Id", e.getKey());
+            c.putInt("Choice", e.getValue());
+            c.putString("Text", answerTexts.getOrDefault(e.getKey(), ""));
+            c.putString("Name", answerNames.getOrDefault(e.getKey(), ""));
+            c.putBoolean("Hidden", hiddenTexts.contains(e.getKey()));
+            answerList.add(c);
+        }
+        tag.put("Answers", answerList);
+        tag.putInt("QuestionStep", questionStep);
+        tag.putLong("QuestionNext", questionNext);
+        tag.putInt("ReplyChoice", replyChoice);
+        tag.putDouble("Blessing", blessing);
+        tag.putInt("BlessingStage", blessingStage);
+        tag.putInt("BlessingStars", blessingStars);
+        tag.putInt("SeverThreshold", severThreshold);
+        tag.putInt("SeverRebinds", severRebinds);
+        tag.putInt("SeverPulses", severPulses);
+        tag.putLong("NextPulse", nextPulse);
+        tag.putInt("MusubiStep", musubiStep);
+        tag.putLong("MusubiNext", musubiNext);
+        tag.putInt("MusubiAttempts", musubiAttempts);
+        tag.putLong("MusubiStart", musubiStart);
+        ListTag pressers = new ListTag();
+        for (UUID id : musubiPressers) {
+            pressers.add(StringTag.valueOf(id.toString()));
+        }
+        tag.put("MusubiPressers", pressers);
         return tag;
     }
 }

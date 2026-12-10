@@ -559,6 +559,16 @@ public final class FinaleService {
         }
     }
 
+    /** コアの間に人がいれば、NULL を出しておく（段階3〜5。区画が閉じて消えていたら出し直す）。 */
+    private static void keepBody(MinecraftServer server, FinaleData data) {
+        FloorFeatures.Finale f = def();
+        FloorDef def = floorDef();
+        ServerLevel tower = FloorDefs.towerLevel(server);
+        if (f != null && def != null && tower != null && !hallPlayers(tower).isEmpty()) {
+            ensureBody(tower, def, f, data);
+        }
+    }
+
     /**
      * 段階3「問いかけ」へ（0-A 17章「戦闘が止まり、NULLが全員に問う」）。コネリアの防衛を終え（守りきった）、白の軍勢と白の眷属は
      * 消え、全断絶はほどけ、NULL は動きを止める。問いかけそのもの（答えの画面・答えの光・NULL の返答・決戦の加護）は、
@@ -588,6 +598,8 @@ public final class FinaleService {
         ProgressionService.broadcast(server, Component.translatable("finale.amemaru.question_hush"), AnnouncementS2C.Kind.STORY);
         AmemaruMod.LOGGER.info("[amemaru] Finale: battle stops for the question (pool {}%, erosion {}%, crystal {})",
                 Math.round(data.poolRatio() * 100.0), Math.round(data.erosion * 100.0), data.crystalBroken ? "broken" : "held");
+        // 12月7日（その19の2の2）：問い・答え・NULL の返答・決戦の加護・対話（FinaleQuestion）
+        FinaleQuestion.begin(server, data, now);
         syncAll(server);
         return true;
     }
@@ -632,8 +644,12 @@ public final class FinaleService {
         int people = Math.max(1, hallPlayers(tower).size());
         nb.setFightScaling(f.scaling().attackMultiplier(people), f.scaling().pace(people), 0);
         nb.armCooldowns();
-        if (data.stage() != Stage.INVASION) {
+        Stage stage = data.stage();
+        if (stage != Stage.INVASION && stage != Stage.SEVERANCE) {
             nb.setQuiet(true);
+        }
+        if (stage == Stage.MUSUBI) {
+            nb.setCoreShown(true);
         }
         body = nb.getUUID();
         tower.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 2.0, at.z, 200, 2.0, 3.0, 2.0, 0.08);
@@ -671,9 +687,15 @@ public final class FinaleService {
         return out;
     }
 
-    /** NULL（コアの間の体）が戦っているか（段階2）。 */
+    /** NULL（コアの間の体）が戦っているか（段階2「白の侵攻」と段階4「最終断絶」）。 */
     public static boolean bodyFighting(ServerLevel level) {
-        return stage(level.getServer()) == Stage.INVASION;
+        Stage s = stage(level.getServer());
+        return s == Stage.INVASION || s == Stage.SEVERANCE;
+    }
+
+    /** 段階4「最終断絶」か（NULL は全断絶を使わない。最終断絶の波がする）。 */
+    public static boolean severance(MinecraftServer server) {
+        return stage(server) == Stage.SEVERANCE;
     }
 
     /** NULL（コアの間の体）が、いてよい段階か（段階2から、結びまで）。 */
@@ -692,8 +714,12 @@ public final class FinaleService {
         return FinaleData.get(server).poolRatio();
     }
 
-    /** NULL を削れる下限（共有HPの割合。段階2は {@code invasion_floor}）。 */
+    /** NULL を削れる下限（共有HPの割合。段階2は {@code invasion_floor}・段階4と5は {@link FinaleSeverance#FLOOR}）。 */
     public static double bodyFloor(MinecraftServer server) {
+        Stage s = stage(server);
+        if (s == Stage.SEVERANCE || s == Stage.MUSUBI) {
+            return FinaleSeverance.FLOOR;
+        }
         FloorFeatures.Finale f = def();
         return f == null ? 0.2 : f.invasionFloor();
     }
@@ -706,10 +732,24 @@ public final class FinaleService {
 
     /**
      * 零化の障壁が短くなる割合（0-A 13章「決戦の加護で、NULLの『零化の障壁』が短くなる」）。決戦の加護は段階3「問いかけ」で決まる
-     * （次の組。その19の2の2）ので、段階2では 0。
+     * （{@link FinaleQuestion#blessing}）ので、段階2では 0。最大 {@link FinaleQuestion#BARRIER_MAX}。
      */
     public static double barrierShorten(MinecraftServer server) {
-        return 0.0;
+        double blessing = FinaleData.get(server).blessing;
+        return blessing <= 0.0 ? 0.0 : FinaleQuestion.BARRIER_MAX * blessing;
+    }
+
+    /**
+     * 決戦の加護で、受けるダメージが減る（0-A 13章「全員の被ダメージが最大15%減る」）。加護が決まってから（段階4・5）、決戦が終わるまで。
+     * {@code CombatService} が、魔物からのダメージにかける。
+     */
+    public static double incomingMultiplier(ServerPlayer player) {
+        FinaleData data = FinaleData.get(player.server);
+        Stage s = data.stage();
+        if (data.blessing <= 0.0 || s != Stage.SEVERANCE && s != Stage.MUSUBI) {
+            return 1.0;
+        }
+        return 1.0 - FinaleQuestion.GUARD_MAX * data.blessing;
     }
 
     /** NULL（コアの間の体）を削った（共有HPから減る。段階の下限より下には減らない）。 */
@@ -782,10 +822,12 @@ public final class FinaleService {
         data.rebinds++;
         data.setDirty();
         a.serverLevel().sendParticles(ParticleTypes.END_ROD, a.getX(), a.getY() + 1.0, a.getZ(), 20, 0.5, 0.6, 0.5, 0.04);
+        // 12月7日（その19の2の2）：段階4「最終断絶」では、結び直しが積み上がる（しきい値で NULL の核が現れる）
+        FinaleSeverance.onRetied(a.server);
     }
 
     /** 決戦の全断絶を、ほどく（ほかの断ち切りはそのまま）。 */
-    private static void clearFinaleCuts(MinecraftServer server) {
+    static void clearFinaleCuts(MinecraftServer server) {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             CutService.Cut cut = CutService.cutOf(p.getUUID());
             if (cut != null && CUT_SOURCE.equals(cut.source())) {
@@ -844,6 +886,10 @@ public final class FinaleService {
         story.remove(STARTED);
         story.remove(RINGS_DONE);
         story.remove(INVASION_DONE);
+        story.remove(FinaleQuestion.QUESTION_DONE);
+        story.remove(FinaleSeverance.SEVERANCE_DONE);
+        story.remove(FinaleSeverance.MUSUBI_DONE);
+        ModNetwork.sendToAll(new FinaleS2C(FinaleQuestion.event("question_close")));
         // コネリアの「大結晶の防衛」の物語の印も戻す（はじめからやり直す）
         RaidDef defense = RaidDefs.finale();
         if (defense != null) {
@@ -1304,6 +1350,16 @@ public final class FinaleService {
             tickRings(server, data, now);
         } else if (stage == Stage.INVASION) {
             tickInvasion(server, data, now);
+        } else if (stage == Stage.QUESTION) {
+            // 12月7日（その19の2の2）：段階3「問いかけ」と NULL との対話
+            keepBody(server, data);
+            FinaleQuestion.tick(server, data, now);
+        } else if (stage == Stage.SEVERANCE) {
+            keepBody(server, data);
+            FinaleSeverance.tick(server, data, now);
+        } else if (stage == Stage.MUSUBI) {
+            keepBody(server, data);
+            FinaleSeverance.tickMusubi(server, data, now);
         }
         if (now % 10 == 2) {
             syncAll(server);
@@ -1468,6 +1524,27 @@ public final class FinaleService {
         ServerLevel tower = FloorDefs.towerLevel(server);
         NullBody b = tower == null ? null : body(tower);
         tag.putInt("barrier", b != null && b.barrier() ? Math.max(1, b.statusSeconds()) : 0);
+        // 12月7日（その19の2の2）：段階3〜5（答え・決戦の加護・最終断絶の結び直し・結び）
+        tag.putInt("qstep", data.questionStep);
+        tag.putInt("answer", data.answerOf(player.getUUID()));
+        tag.putInt("answers", data.answers.size());
+        int online = 0;
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (!p.isSpectator()) {
+                online++;
+            }
+        }
+        tag.putInt("online", online);
+        tag.putInt("answerSeconds", stage == Stage.QUESTION && data.questionStep == 2 && data.questionNext > now
+                ? (int) ((data.questionNext - now + 19) / 20) : 0);
+        tag.putInt("reply", data.replyChoice);
+        tag.putFloat("blessing", (float) data.blessing);
+        tag.putInt("guard", (int) Math.round(FinaleQuestion.GUARD_MAX * Math.max(0.0, data.blessing) * 100.0));
+        tag.putInt("sever", data.severRebinds);
+        tag.putInt("severNeed", data.severThreshold);
+        tag.putInt("mstep", data.musubiStep);
+        tag.putBoolean("pressed", data.musubiPressers.contains(player.getUUID()));
+        tag.putInt("lights", data.musubiPressers.size());
         return tag;
     }
 
@@ -1563,6 +1640,17 @@ public final class FinaleService {
                 defenseRunning() ? Math.round(Math.max(0.0, TownRaidEvent.crystalRatio()) * 100.0) + "%" : data.crystalBroken ? "砕けた"
                         : data.defenseDone ? "守りきった" : "―", TownRaidEvent.praying(), data.zeroWaves,
                 (int) Math.round(data.erosion * 100.0), data.rebinds, data.supplyCount()));
+        // 12月7日（その19の2の2）：答え・決戦の加護・最終断絶・結び
+        Stage stage = data.stage();
+        if (stage == Stage.QUESTION || stage == Stage.SEVERANCE || stage == Stage.MUSUBI || stage == Stage.ENDED) {
+            int[] counts = data.answerCounts();
+            out.add(Component.translatable("commands.amemaru.finale.status.question", data.questionStep, data.answers.size(), counts[0],
+                    counts[1], counts[2], counts[3], data.replyChoice < 0 ? "―" : String.valueOf(data.replyChoice + 1)));
+            out.add(Component.translatable("commands.amemaru.finale.status.blessing", data.blessing < 0.0 ? "―"
+                    : (int) Math.round(data.blessing * 100.0) + "%", data.blessingStage, data.blessingStars));
+            out.add(Component.translatable("commands.amemaru.finale.status.severance", data.severRebinds, data.severThreshold, data.severPulses,
+                    data.musubiStep, data.musubiAttempts, data.musubiPressers.size()));
+        }
         return out;
     }
 

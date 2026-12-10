@@ -120,7 +120,7 @@ public class NullBody extends AmemaruBoss {
 
     @Override
     protected String[] actionNames() {
-        return new String[]{"skill_finger", "skill_line", "skill_rings", "skill_all_sever", "skill_zero_wave", "skill_barrier"};
+        return new String[]{"skill_finger", "skill_line", "skill_rings", "skill_all_sever", "skill_zero_wave", "skill_barrier", "skill_offer"};
     }
 
     @Override
@@ -161,9 +161,33 @@ public class NullBody extends AmemaruBoss {
         }
     }
 
-    /** 核を見せる（その19の2の2の段階4から）。 */
+    /** 核を見せる（段階5「結び」。胸の核を差し出すようにも見える姿）。 */
     public void setCoreShown(boolean shown) {
         setFlag(FLAG_CORE, shown);
+    }
+
+    /**
+     * 全員の光に核を貫かれて、光の中へほどける（段階5の終わり）。白い長衣から光の粒がリンク・コア（{@code core}）へ流れこみ、
+     * NULL は消える（完全に消えたかは描かない。0-A 17章の伏線2）。
+     */
+    public void unravel(Vec3 core) {
+        if (!(level() instanceof ServerLevel level)) {
+            discard();
+            return;
+        }
+        Vec3 from = position().add(0.0, getBbHeight() * 0.55, 0.0);
+        Vec3 path = core.subtract(from);
+        int steps = 48;
+        for (int i = 0; i <= steps; i++) {
+            Vec3 at = from.add(path.scale(i / (double) steps));
+            level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 3, 0.3, 0.3, 0.3, 0.01);
+        }
+        level.sendParticles(ParticleTypes.WHITE_ASH, from.x, from.y, from.z, 400, 1.6, 2.2, 1.6, 0.04);
+        level.sendParticles(ParticleTypes.FLASH, from.x, from.y, from.z, 2, 0.0, 0.0, 0.0, 0.0);
+        level.playSound(null, from.x, from.y, from.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 3.0F, 0.5F);
+        level.playSound(null, from.x, from.y, from.z, SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 3.0F, 1.4F);
+        clearParticipants();
+        discard();
     }
 
     public boolean coreShown() {
@@ -370,7 +394,8 @@ public class NullBody extends AmemaruBoss {
         if (isBusy()) {
             return;
         }
-        if (ready("all_sever") && startAllSever(level)) {
+        // 段階4「最終断絶」では、全断絶は最終断絶の波がする（FinaleSeverance）
+        if (!FinaleService.severance(level.getServer()) && ready("all_sever") && startAllSever(level)) {
             return;
         }
         if (ready("zero_wave") && startZeroWave(level)) {
