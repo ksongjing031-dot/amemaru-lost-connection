@@ -30,6 +30,11 @@ public class GroundMarker extends Entity {
     /** 11月30日：帯の印（{@link #KIND_LANE}）の長さと向き。円の印では 0。 */
     private static final EntityDataAccessor<Float> DATA_LENGTH = SynchedEntityData.defineId(GroundMarker.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_YAW = SynchedEntityData.defineId(GroundMarker.class, EntityDataSerializers.FLOAT);
+    /**
+     * 12月9日のご要望「NULLの攻撃が少し見ずらい」：白い床の上の印か（20階の白い虚空）。クライアントは、暗い影を敷いてから、
+     * ふちを太く濃く描く（{@code TelegraphDraw#inked}）。
+     */
+    private static final EntityDataAccessor<Boolean> DATA_INK = SynchedEntityData.defineId(GroundMarker.class, EntityDataSerializers.BOOLEAN);
     /** 赤：よける所。 */
     public static final int KIND_DANGER = 0;
     /** 青：みんなで集まって受ける所（ボスの「みんなで受ける一撃」）。 */
@@ -75,6 +80,24 @@ public class GroundMarker extends Entity {
     /** 種類（{@link #KIND_DANGER}・{@link #KIND_SHARE}）を決めて印を置く。 */
     @Nullable
     public static GroundMarker place(ServerLevel level, Vec3 at, float radius, int ticks, int kind) {
+        return place(level, at, radius, ticks, kind, false);
+    }
+
+    /**
+     * 種類を決めて印を置く。{@code ink} なら白い床の上の印（12月9日：20階の白い虚空。暗い影の上に濃く描く）。
+     */
+    @Nullable
+    public static GroundMarker place(ServerLevel level, Vec3 at, float radius, int ticks, int kind, boolean ink) {
+        GroundMarker marker = create(level, at, radius, ticks, kind, ink);
+        if (marker != null) {
+            level.addFreshEntity(marker);
+        }
+        return marker;
+    }
+
+    /** 印を作る（まだ世界に置かない。見た目の数を、置く前にそろえる：置いた時に、すべての数がクライアントへ届く）。 */
+    @Nullable
+    private static GroundMarker create(ServerLevel level, Vec3 at, float radius, int ticks, int kind, boolean ink) {
         GroundMarker marker = ModEntities.GROUND_MARKER.get().create(level);
         if (marker == null) {
             return null;
@@ -83,8 +106,8 @@ public class GroundMarker extends Entity {
         marker.entityData.set(DATA_RADIUS, radius);
         marker.entityData.set(DATA_TICKS, Math.max(1, ticks));
         marker.entityData.set(DATA_KIND, kind);
+        marker.entityData.set(DATA_INK, ink);
         marker.life = Math.max(1, ticks) + AFTER_TICKS;
-        level.addFreshEntity(marker);
         return marker;
     }
 
@@ -94,10 +117,17 @@ public class GroundMarker extends Entity {
      */
     @Nullable
     public static GroundMarker placeLane(ServerLevel level, Vec3 start, float yaw, float length, float width, int ticks) {
-        GroundMarker marker = place(level, start, width / 2.0F, ticks, KIND_LANE);
+        return placeLane(level, start, yaw, length, width, ticks, false);
+    }
+
+    /** 帯の印を置く。{@code ink} なら白い床の上の印（12月9日：20階の NULL の「断ちの十字」など）。 */
+    @Nullable
+    public static GroundMarker placeLane(ServerLevel level, Vec3 start, float yaw, float length, float width, int ticks, boolean ink) {
+        GroundMarker marker = create(level, start, width / 2.0F, ticks, KIND_LANE, ink);
         if (marker != null) {
             marker.entityData.set(DATA_LENGTH, Math.max(0.5F, length));
             marker.entityData.set(DATA_YAW, yaw);
+            level.addFreshEntity(marker);
         }
         return marker;
     }
@@ -109,6 +139,12 @@ public class GroundMarker extends Entity {
         entityData.define(DATA_KIND, KIND_DANGER);
         entityData.define(DATA_LENGTH, 0.0F);
         entityData.define(DATA_YAW, 0.0F);
+        entityData.define(DATA_INK, false);
+    }
+
+    /** 白い床の上の印か（12月9日）。 */
+    public boolean ink() {
+        return entityData.get(DATA_INK);
     }
 
     /** 帯の印の長さ（円の印では 0）。 */

@@ -1609,7 +1609,8 @@ public final class EquipmentGameTests {
     public static void enemyHpScalesAndMirrors(GameTestHelper helper) {
         AmemaruMob mob = helper.spawnWithNoFreeWill(ModEntities.ISHIKURE_SOLDIER.get(), new BlockPos(1, 1, 1));
         EnemyDef def = EnemyDefs.forType(ModEntities.ISHIKURE_SOLDIER.get());
-        double max = def.hp() * ServerConfig.ENEMY_HP_MULTIPLIER.get();
+        // 12月9日：石くれ兵は雑魚なので、雑魚だけのHPの倍率もかかる
+        double max = def.hp() * ServerConfig.ENEMY_HP_MULTIPLIER.get() * ServerConfig.FIELD_ENEMY_HP_MULTIPLIER.get();
         helper.startSequence()
                 .thenExecuteAfter(3, () -> {
                     check(helper, Math.abs(mob.getEnemyMaxHp() - max) < 0.01 && Math.abs(mob.getEnemyHp() - max) < 0.01,

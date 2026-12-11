@@ -253,16 +253,45 @@ public final class BossRoom {
             boss.resetFight();
             return;
         }
+        beginFight(level, boss, inside);
+        // 12月10日（「ムービー中に攻撃される」）：ボスの名前が出る間（クライアントの BossFx の登場の演出。黒い帯の 3.5 秒）は、技を出さない
+        boss.setBusy(INTRO_GRACE_TICKS);
+    }
+
+    /** 戦いが始まってから、ボスが技を出さずに待つ tick（名前が出る演出の間。12月10日【補完】）。 */
+    public static final int INTRO_GRACE_TICKS = 60;
+
+    /** 自動テスト：この人たちを参加者にして、戦いを始める（部屋の中にいるかは見ない。12月9日）。 */
+    public void startFightForTest(ServerLevel level, AmemaruBoss boss, List<ServerPlayer> players) {
+        this.level = level;
+        bossId = boss.getUUID();
+        participants.clear();
+        for (ServerPlayer player : players) {
+            participants.add(player.getUUID());
+        }
+        beginFight(level, boss, new ArrayList<>(players));
+    }
+
+    private void beginFight(ServerLevel level, AmemaruBoss boss, List<ServerPlayer> inside) {
         // 11月23日：攻撃と技の間も人数で変え、長引くと怒る。11月24日：HPは hp_min_players 人より少なくても、その人数ぶん
         FloorDef.Scaling scaling = def.scaling();
         double multiplier = scaling.hpMultiplier(def.hpPerExtraPlayer(), inside.size());
+        // 12月9日：ボス戦のかんたんモード（確かめ用。HP 5%・攻撃 20%・怒らない）
+        multiplier *= BossEasy.hp();
         boss.setHpMultiplier(multiplier);
         boss.setEnemyHp(boss.getEnemyMaxHp());
         // 11月30日：ひとり挑戦の猶予（推奨レベルの上限より5以上高い人がひとりで挑むと、怒るまでが1.5倍。HPは変えない）
         int level0 = inside.size() == 1 ? PlayerDataCapability.get(inside.get(0)).map(PlayerData::getLevel).orElse(1) : 0;
         int enrage = soloGraceEnrage(scaling.enrageSeconds(), inside.size(), level0, floor.recommendedMax());
-        boss.setFightScaling(scaling.attackMultiplier(inside.size()), scaling.pace(inside.size()), enrage);
-        if (enrage != scaling.enrageSeconds()) {
+        if (BossEasy.on()) {
+            enrage = 0;
+        }
+        boss.setFightScaling(scaling.attackMultiplier(inside.size()) * BossEasy.attack(), scaling.pace(inside.size()), enrage);
+        if (BossEasy.on()) {
+            for (ServerPlayer player : inside) {
+                player.sendSystemMessage(Component.translatable("message.amemaru.boss.easy").withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
+        } else if (enrage != scaling.enrageSeconds()) {
             inside.get(0).sendSystemMessage(Component.translatable("message.amemaru.boss.solo_grace",
                     String.format(java.util.Locale.ROOT, "%.1f", enrage / 60.0)).withStyle(ChatFormatting.AQUA));
         }

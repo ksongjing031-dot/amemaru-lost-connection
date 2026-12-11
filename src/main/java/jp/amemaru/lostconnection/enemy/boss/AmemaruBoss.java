@@ -119,7 +119,26 @@ public abstract class AmemaruBoss extends AmemaruMob {
     @Override
     protected double defaultScale(EnemyDef def) {
         double base = def.raid() ? RAID_SCALE : BOSS_SCALE;
-        return room == null ? base : roomScale(base, room.def().arenaRadius());
+        if (room == null) {
+            return base;
+        }
+        // 12月9日：後半（11階から）は、階が進むほどさらに大きく（{@link #lateFloorFactor}）
+        return Math.min(AmemaruMob.MAX_SCALE, roomScale(base, room.def().arenaRadius()) * lateFloorFactor(room.floor().number()));
+    }
+
+    /** 12月9日のご要望「後半のボスの大きさをもっと大きく」【提案】：この階から（{@link #lateFloorFactor}）。 */
+    public static final int LATE_FLOOR_FROM = 11;
+    /** 12月9日：後半の1階ごとに足す大きさの割合（11階で1.06倍、19階で1.54倍）。 */
+    public static final double LATE_FLOOR_GROWTH = 0.06;
+
+    /**
+     * 12月9日のご要望「後半のボスの大きさをもっと大きく」【提案】：後半（{@value #LATE_FLOOR_FROM} 階から）のボスにかける大きさの倍率。
+     * 1階ごとに {@value #LATE_FLOOR_GROWTH} ずつ（11階 1.06倍・14階 1.24倍・18階 1.48倍・19階 1.54倍）。10階までは1。
+     * 部屋のボス（{@link #defaultScale}）と19階の門番・中枢（{@code GateKeeper}・{@code GateCore}）にかける。見た目と当たりの
+     * 上限（{@link AmemaruMob#MAX_SCALE} 倍）は変えない。20階の NULL と投影体は、設計（0-A 5章「NULL は人の1.5倍ほど」）の大きさのまま。
+     */
+    public static double lateFloorFactor(int floor) {
+        return floor < LATE_FLOOR_FROM ? 1.0 : 1.0 + LATE_FLOOR_GROWTH * (floor - LATE_FLOOR_FROM + 1);
     }
 
     /**
@@ -331,6 +350,64 @@ public abstract class AmemaruBoss extends AmemaruMob {
         enraged = false;
         setAttackMultiplier(baseAttackMultiplier);
         resetShare();
+    }
+
+    // ---------------------------------------------------------------- 守りを通る技（12月10日）
+
+    /**
+     * ボスの技が、受ける人の防御のいくらを通り抜けるか（12月10日のご指示「アクセサリー、防具をしっかりと積んだ時に敵の攻撃が
+     * ほとんど効かない。NULLやボスには防御貫通の攻撃などをつけてしっかりとHPが削れるようにする」【補完】）。定義の
+     * {@code behavior.pierce} で、ボスごとに変えられる。
+     */
+    public static final double BOSS_PIERCE = 0.25;
+    /** ボスの技が、技の倍率 1 あたり、受ける人の最大HPのいくらは必ず削るか（{@code behavior.hp_floor}。12月10日【補完】）。 */
+    public static final double BOSS_FLOOR = 0.05;
+    /** 下限は、受ける人のレベルがボスのレベルよりこれだけ高いと、弱まりはじめる（12月10日【補完】）。 */
+    public static final int FLOOR_FADE_FROM = 10;
+    /** 下限は、受ける人のレベルがボスのレベルよりこれだけ高いと、なくなる（12月10日【補完】）。 */
+    public static final int FLOOR_FADE_TO = 30;
+
+    @Override
+    public double strikePierce() {
+        EnemyDef def = def();
+        return Math.max(0.0, Math.min(1.0, def == null ? BOSS_PIERCE : def.behavior("pierce", BOSS_PIERCE)));
+    }
+
+    /**
+     * ボスの技の、最大HPの下限（技の倍率 1 あたり）。人数補正・怒り・かんたんモードの攻撃の倍率もかける。受ける人のレベルがボスより
+     * {@link #FLOOR_FADE_FROM} 以上高いと弱まり、{@link #FLOOR_FADE_TO} 以上高いとなくなる（前の階のボスを、強くなってから倒すとき）。
+     * {@code behavior.floor_fade} が 0 のボス（NULL）は、レベルで弱まらない。
+     */
+    @Override
+    public double strikeFloor(ServerPlayer player) {
+        EnemyDef def = def();
+        double floor = def == null ? BOSS_FLOOR : def.behavior("hp_floor", BOSS_FLOOR);
+        if (floor <= 0.0) {
+            return 0.0;
+        }
+        double fade = 1.0;
+        if (def == null || def.behavior("floor_fade", 1.0) > 0.0) {
+            int level = jp.amemaru.lostconnection.player.PlayerDataCapability.get(player)
+                    .map(jp.amemaru.lostconnection.player.PlayerData::getLevel).orElse(1);
+            fade = floorFade(level - (def == null ? level : def.level()));
+        }
+        return floor * fade * attackMultiplier();
+    }
+
+    /** レベルの差（受ける人 − ボス）による、下限の倍率（0〜1）。 */
+    public static double floorFade(int gap) {
+        if (gap <= FLOOR_FADE_FROM) {
+            return 1.0;
+        }
+        if (gap >= FLOOR_FADE_TO) {
+            return 0.0;
+        }
+        return 1.0 - (gap - FLOOR_FADE_FROM) / (double) (FLOOR_FADE_TO - FLOOR_FADE_FROM);
+    }
+
+    /** 怒るまでの tick（0 なら怒らない。自動テスト・管理者の確かめ用。12月9日）。 */
+    public int enrageTicks() {
+        return enrageTicks;
     }
 
     /** 技の間の倍率（人数補正と怒り）。技のクールダウンにかける。 */
@@ -586,7 +663,9 @@ public abstract class AmemaruBoss extends AmemaruMob {
         double radius = share.range() + 0.4;
         List<ServerPlayer> inside = new ArrayList<>();
         for (ServerPlayer player : room.participants()) {
-            if (!player.isAlive() || player.level() != level || jp.amemaru.lostconnection.player.DownHandler.isDown(player)) {
+            // 12月10日：演出（ムービー）を見ている人は、受ける人に数えない（打たれないので、ほかの人の分を減らさない）
+            if (!player.isAlive() || player.level() != level || jp.amemaru.lostconnection.player.DownHandler.isDown(player)
+                    || jp.amemaru.lostconnection.story.SceneGuard.watching(player)) {
                 continue;
             }
             double dx = player.getX() - at.x;

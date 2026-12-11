@@ -43,8 +43,8 @@
     {
       "type": "damage",
       "stat": "attack",
-      "coefficient": 2.9,
-      "coefficient_per_rank": 0.15
+      "coefficient": 3.77,
+      "coefficient_per_rank": 0.195
     }
   ],
   "tags": [

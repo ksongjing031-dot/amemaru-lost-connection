@@ -29,6 +29,14 @@ def ranked(key, value):
     return {key: value}
 
 
+def scaled(value, factor):
+    """数値か (base, per_rank) に倍率をかける（12月9日：職業ごとのスキルの火力。ローグとモンク）。"""
+    if isinstance(value, tuple):
+        base, per = value
+        return (round(base * factor, 4), round(per * factor, 4) if per else per)
+    return round(value * factor, 4)
+
+
 def merge(*parts):
     out = {}
     for part in parts:

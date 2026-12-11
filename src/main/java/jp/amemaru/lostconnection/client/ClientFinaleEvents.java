@@ -22,7 +22,8 @@ import java.util.Set;
  * <ul>
  *   <li>「結び」キー（{@link KeyBindings#MUSUBI}）：問いかけの間は答えの画面をもう一度開き、段階5「結び」では、合図に合わせて結ぶ</li>
  *   <li>段階4「最終断絶」の間は、HUD・名前・パーティ表示がすべて消える（0-A 17章）。残すのは、チャット（声）・照準・字幕と場面の字・
- *       題・画面の縁の演出だけ【補完】。ほかのプレイヤーの名前の札も出さない</li>
+ *       題・画面の縁の演出だけ【補完】。ほかのプレイヤーの名前の札も出さない。12月10日のご回答「切られている間だけ消す」で、消えるのは
+ *       最終断絶の波で自分のつながりが切れている間だけ（結び直すと戻る。{@link ClientFinale#blackout}）</li>
  * </ul>
  */
 @Mod.EventBusSubscriber(modid = AmemaruMod.MOD_ID, value = Dist.CLIENT)
@@ -51,14 +52,14 @@ public final class ClientFinaleEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onOverlay(RenderGuiOverlayEvent.Pre event) {
-        if (ClientFinale.severed() && !KEEP.contains(event.getOverlay().id())) {
+        if (ClientFinale.blackout() && !KEEP.contains(event.getOverlay().id())) {
             event.setCanceled(true);
         }
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onNameTag(RenderNameTagEvent event) {
-        if (ClientFinale.severed() && event.getEntity() instanceof Player) {
+        if (ClientFinale.blackout() && event.getEntity() instanceof Player) {
             event.setResult(Event.Result.DENY);
         }
     }

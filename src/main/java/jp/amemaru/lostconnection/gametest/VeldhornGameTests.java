@@ -294,6 +294,9 @@ public final class VeldhornGameTests {
      * 半径が1階より広がった割合の半分だけ大きくなる（{@code AmemaruBoss#roomScale}）。1〜4階（部屋は半径30まで）は今までどおり
      * 1.5倍、11〜14階（半径57）は約2.2倍。レイドのボスは、となりの階のボスより大きい。部屋のないボスは今までどおり。
      * 部屋に入れたボスは、見た目も当たりもその大きさになる。ボスは壁にかかっても息が詰まらない。
+     *
+     * <p>12月9日のご要望「後半のボスの大きさをもっと大きく」：11階からは、さらに1階ごとに6%ずつ大きい（{@code AmemaruBoss#lateFloorFactor}。
+     * 11階 約2.3倍・14階 約2.7倍・18階 約3.1倍）。上限の4倍は変えない（15階のレイドのボスは4倍）。</p>
      */
     @GameTest(template = EMPTY)
     public static void bossesGrowWithRooms(GameTestHelper helper) {
@@ -308,17 +311,28 @@ public final class VeldhornGameTests {
             check(helper, boss != null, floor + "階のボスの定義がありません");
             double b = boss.raid() ? raid : base;
             double r = def.bossRoom().arenaRadius();
-            scale[floor] = jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.roomScale(b, r);
+            double late = jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.lateFloorFactor(floor);
+            scale[floor] = Math.min(4.0, jp.amemaru.lostconnection.enemy.boss.AmemaruBoss.roomScale(b, r) * late);
             raids[floor] = boss.raid();
-            double expected = Math.min(4.0, b * Math.min(1.6, 1.0 + Math.max(0.0, r / 30.0 - 1.0) * 0.5));
+            check(helper, Math.abs(late - (floor < 11 ? 1.0 : 1.0 + 0.06 * (floor - 10))) < 1.0E-9, floor + "階の後半の倍率が違います：" + late);
+            double expected = Math.min(4.0, Math.min(4.0, b * Math.min(1.6, 1.0 + Math.max(0.0, r / 30.0 - 1.0) * 0.5)) * late);
             check(helper, Math.abs(scale[floor] - expected) < 1.0E-9, floor + "階のボスの大きさの決まりが違います：" + scale[floor]);
             check(helper, scale[floor] >= b - 1.0E-9, floor + "階のボスが、今までより小さくなりました：" + scale[floor]);
             if (r <= 30.0) {
                 check(helper, Math.abs(scale[floor] - b) < 1.0E-9, floor + "階（部屋は1階より広くない）のボスの大きさが変わりました");
             }
         }
-        check(helper, Math.abs(scale[1] - 1.5) < 1.0E-9 && scale[11] > 2.1 && scale[11] < 2.3 && scale[16] > 2.0,
-                "1階・11階・16階のボスの大きさが違います：" + scale[1] + " / " + scale[11] + " / " + scale[16]);
+        check(helper, Math.abs(scale[1] - 1.5) < 1.0E-9 && scale[11] > 2.25 && scale[11] < 2.35 && scale[14] > 2.6 && scale[16] > 2.75
+                        && scale[18] > 3.0 && scale[18] < 3.2 && Math.abs(scale[15] - 4.0) < 1.0E-9,
+                "1階・11階・14階・16階・18階・15階のボスの大きさが違います：" + scale[1] + " / " + scale[11] + " / " + scale[14] + " / "
+                        + scale[16] + " / " + scale[18] + " / " + scale[15]);
+        for (int floor = 12; floor <= 18; floor++) {
+            if (!raids[floor] && !raids[floor - 1] && scale[floor] + 1.0E-9 < scale[floor - 1]
+                    && jp.amemaru.lostconnection.tower.FloorDefs.byNumber(floor).bossRoom().arenaRadius()
+                    >= jp.amemaru.lostconnection.tower.FloorDefs.byNumber(floor - 1).bossRoom().arenaRadius()) {
+                check(helper, false, floor + "階のボスが、前の階のボスより小さくなりました：" + scale[floor - 1] + " → " + scale[floor]);
+            }
+        }
         check(helper, raids[10] && raids[15] && scale[10] > scale[9] && scale[10] > scale[11] && scale[15] > scale[14] && scale[15] > scale[16],
                 "レイドのボスが、となりの階のボスより大きくありません");
         // 部屋に入れたボス（13階の記録官）と、部屋のないボス

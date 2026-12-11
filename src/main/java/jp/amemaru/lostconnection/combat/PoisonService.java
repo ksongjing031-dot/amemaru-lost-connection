@@ -96,7 +96,8 @@ public final class PoisonService {
             return;
         }
         PlayerData data = PlayerDataCapability.get(player).orElse(null);
-        if (data == null || !data.isStatsReady() || data.down().isDown()) {
+        // 12月10日：演出（ムービー）を見ている間は、毒も進まない
+        if (data == null || !data.isStatsReady() || data.down().isDown() || jp.amemaru.lostconnection.story.SceneGuard.watching(player)) {
             return;
         }
         double max = data.getStats().maxHp();

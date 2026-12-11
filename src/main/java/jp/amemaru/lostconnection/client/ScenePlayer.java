@@ -95,6 +95,11 @@ public final class ScenePlayer {
     @Nullable
     private static CameraType savedCameraType;
     private static final Map<String, Integer> actors = new HashMap<>();
+    /**
+     * 12月9日のご要望「最後の映像の時にドランが2人になって重なっていた」：役者ごとの、演じている人（NPC の名前）。場面の間は、
+     * 同じ人の本物の NPC を描かない（エンディングの工房の場面では、役者のドランが、本物のドランの立つ所にちょうど重なっていた）。
+     */
+    private static final Map<String, ResourceLocation> actorNpcs = new HashMap<>();
     private static final Map<Integer, ActorMove> moves = new HashMap<>();
     private static int nextActorId = ACTOR_ID_BASE;
     /** 流し終えた後、会話が終わるまで役者とカメラを残す時間。 */
@@ -187,6 +192,7 @@ public final class ScenePlayer {
             minecraft.player.xRotO = minecraft.player.getXRot();
         }
         actors.clear();
+        actorNpcs.clear();
         moves.clear();
         cameraTarget = null;
         cameraActor = null;
@@ -384,6 +390,7 @@ public final class ScenePlayer {
                 }
             }
             case "amemaru:actor_remove" -> {
+                actorNpcs.remove(string(step, "id", ""));
                 Integer id = actors.remove(string(step, "id", ""));
                 if (id != null && minecraft.level != null) {
                     minecraft.level.removeEntity(id, Entity.RemovalReason.DISCARDED);
@@ -453,7 +460,20 @@ public final class ScenePlayer {
         if (old != null) {
             level.removeEntity(old, Entity.RemovalReason.DISCARDED);
         }
+        actorNpcs.put(key, npc);
         level.putNonPlayerEntity(id, actor);
+    }
+
+    /** 場面の役者か（クライアントだけの NPC。番号は {@link #ACTOR_ID_BASE} から下へ）。 */
+    public static boolean isActor(Entity entity) {
+        return entity.getId() <= ACTOR_ID_BASE && actors.containsValue(entity.getId());
+    }
+
+    /**
+     * 12月9日：この本物の NPC を、今は描かないか（場面の役者が、同じ人を演じている間。役者と本物が重なったり、2人に見えたりしない）。
+     */
+    public static boolean hidesReal(NpcEntity npc) {
+        return !actorNpcs.isEmpty() && !isActor(npc) && actorNpcs.containsValue(npc.npcId());
     }
 
     // ---------------------------------------------------------------- カメラ（ClientStoryEvents から）

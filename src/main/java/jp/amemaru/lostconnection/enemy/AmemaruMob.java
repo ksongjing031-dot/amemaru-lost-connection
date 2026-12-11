@@ -73,6 +73,16 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
     public static final int TELEGRAPH_ALERT = 4;
     /** 地面に、向きを持つ扇形（薙ぎ払い・後ろ蹴り。開きの角度は {@link #telegraphArg}）。11月22日 */
     public static final int TELEGRAPH_CONE = 5;
+    /**
+     * 12月9日（20階の NULL の「ほどけの環」）：地面に輪（内の半径 {@link #telegraphArg}〜外の半径 {@link #telegraphSize}）。
+     * 輪の内側の円は打たれない。
+     */
+    public static final int TELEGRAPH_DONUT = 6;
+    /**
+     * 12月9日（20階の NULL の「零の格子」）：地面に市松の升目（半径 {@link #telegraphSize} の円の中。升の一辺は
+     * {@link #telegraphArg} の大きさ。arg が負なら、もう一方の色の升）。升は世界の東西南北にそろえ、体の真下の升がまん中。
+     */
+    public static final int TELEGRAPH_GRID = 7;
 
     private static final EntityDataAccessor<Float> DATA_HP = SynchedEntityData.defineId(AmemaruMob.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_MAX_HP = SynchedEntityData.defineId(AmemaruMob.class, EntityDataSerializers.FLOAT);
@@ -252,13 +262,26 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
             return;
         }
         double ratio = getEnemyMaxHp() > 0 ? getEnemyHp() / getEnemyMaxHp() : 1.0;
-        double max = def.hp() * ServerConfig.ENEMY_HP_MULTIPLIER.get() * hpMultiplier;
+        double max = def.hp() * ServerConfig.ENEMY_HP_MULTIPLIER.get() * fieldHpScale(def) * hpMultiplier;
         entityData.set(DATA_MAX_HP, (float) max);
         entityData.set(DATA_HP, (float) Math.max(1.0, max * Math.max(0.0, Math.min(1.0, ratio))));
         getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(def.moveSpeed());
         getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(def.followRange());
         entityData.set(DATA_VARIANT, variant == null ? "" : variant.toString());
         entityData.set(DATA_SCALE, (float) Math.max(MIN_SCALE, Math.min(MAX_SCALE, def.behavior().getOrDefault("scale", defaultScale(def)))));
+    }
+
+    /**
+     * 雑魚か（12月9日のご要望「雑魚モンスターが硬すぎるのでもう少し弱く」）。ボス（{@code AmemaruBoss}）・名のある魔物（階の守り手。
+     * {@link #setGuardian}）・レイドのボス（定義の {@code raid}）・ボスの体の一部（図鑑に載らない定義）でない敵。
+     */
+    public boolean isFieldEnemy(EnemyDef def) {
+        return !(this instanceof jp.amemaru.lostconnection.enemy.boss.AmemaruBoss) && guardianId == null && !def.raid() && def.bestiary();
+    }
+
+    /** 雑魚だけにかけるHPの倍率（config の {@code fieldEnemyHpMultiplier}。雑魚でなければ1）。 */
+    public double fieldHpScale(EnemyDef def) {
+        return isFieldEnemy(def) ? ServerConfig.FIELD_ENEMY_HP_MULTIPLIER.get() : 1.0;
     }
 
     /** 大きさ（見た目と当たり）の下限と上限（倍。12月6日に名前をつけた。数は今までどおり）。 */
@@ -294,6 +317,8 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
     public void setGuardian(int floor, String id) {
         guardianFloor = floor;
         guardianId = id;
+        // 12月9日：名のある魔物は雑魚のHPの倍率をかけないので、定義を当て直す
+        appliedGeneration = -1;
     }
 
     public int guardianFloor() {
@@ -319,7 +344,8 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
 
     /** HPの倍率（ボスの人数補正）を変える。HPの割合は保つ。 */
     public void setHpMultiplier(double multiplier) {
-        hpMultiplier = Math.max(0.1, multiplier);
+        // 12月9日：ボス戦のかんたんモード（HP 5%）のため、下限を0.1から0.01に
+        hpMultiplier = Math.max(0.01, multiplier);
         appliedGeneration = -1;
         if (level() instanceof ServerLevel) {
             applyDefinition();
@@ -604,7 +630,8 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         });
         for (Map.Entry<UUID, Double> entry : threat.entrySet()) {
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(entry.getKey());
-            if (player == null || player.distanceToSqr(this) > range * range) {
+            // 12月10日：演出（ムービー）を見ている人は狙わない（見終えたら、また狙う）
+            if (player == null || player.distanceToSqr(this) > range * range || jp.amemaru.lostconnection.story.SceneGuard.watching(player)) {
                 continue;
             }
             double value = entry.getValue();
@@ -643,7 +670,7 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         ServerPlayer best = null;
         double bestDistance = Double.MAX_VALUE;
         for (ServerPlayer player : level.players()) {
-            if (!player.isAlive() || player.isSpectator() || player.isCreative()) {
+            if (!player.isAlive() || player.isSpectator() || player.isCreative() || jp.amemaru.lostconnection.story.SceneGuard.watching(player)) {
                 continue;
             }
             double distance = player.distanceToSqr(this);
@@ -782,6 +809,34 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
     /** クライアント：予兆が始まってからの時間（tick）。 */
     public float telegraphAge(float partialTick) {
         return (float) (level().getGameTime() - telegraphStartClient) + partialTick;
+    }
+
+    /**
+     * 12月9日のご要望「NULLの攻撃が少し見ずらい」：白い床（20階「世界の中枢」の白い虚空）の上で戦う敵か。クライアントは、予兆を
+     * 暗い影の上に濃い赤で描く（ふつうの赤は、白い床ではうすい桃色に見えて分かりにくい）。ふつうは false。
+     */
+    public boolean whiteGround() {
+        return false;
+    }
+
+    /** 浮かぶ敵の予兆は床に描く（クライアント）。その床をさがす深さ（ブロック）。 */
+    public static final int TELEGRAPH_DROP_MAX = 12;
+
+    /**
+     * 12月9日：地面の予兆（線・円・扇・輪・升目）は体より大きい。体が画面の外にあっても予兆が見えるように、画面の外かどうかは
+     * 予兆の大きさで決める（{@code GroundMarker} と同じ。20階の NULL の零化の波は、コアの間いっぱいの円。NULL から目を離すと
+     * 円が消えていた）。浮かぶ敵の予兆は床に描くので、下へも広げる。
+     */
+    @Override
+    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
+        net.minecraft.world.phys.AABB box = super.getBoundingBoxForCulling();
+        int kind = telegraph();
+        if (kind == TELEGRAPH_NONE || kind == TELEGRAPH_WINDUP || kind == TELEGRAPH_ALERT) {
+            return box;
+        }
+        double r = telegraphSize() + 1.0;
+        return box.minmax(new net.minecraft.world.phys.AABB(getX() - r, getY() - TELEGRAPH_DROP_MAX - 1.0, getZ() - r,
+                getX() + r, getY() + 1.0, getZ() + r));
     }
 
     @Override
@@ -926,6 +981,24 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
 
     /** 技が人に当たった（{@link EnemyCombat#strike}）。敵ごとの追加の効き目（凍えなど）。11月25日。 */
     public void onStruck(ServerPlayer player, double coefficient) {
+    }
+
+    /**
+     * 12月10日：この敵の技が、受ける人の守り（防御）のいくらを通り抜けるか（0〜1。ふつうの敵は 0。ボスと NULL は
+     * {@link jp.amemaru.lostconnection.enemy.boss.AmemaruBoss}）。
+     */
+    public double strikePierce() {
+        return 0.0;
+    }
+
+    /** 12月10日：この敵の技が、技の倍率 1 あたり、受ける人の最大HPのいくらは必ず削るか（ふつうの敵は 0）。 */
+    public double strikeFloor(ServerPlayer player) {
+        return 0.0;
+    }
+
+    /** 12月10日：この人へ当てる技の強さの倍率（ふつうは 1。NULL の「零化」の重なり）。 */
+    public double strikeMultiplier(ServerPlayer player) {
+        return 1.0;
     }
 
     /** 戦った（打たれた・打った）。押し出されても、戦っている間は戻らない。 */

@@ -33,8 +33,8 @@
     {
       "type": "damage",
       "stat": "attack",
-      "coefficient": 1.5,
-      "coefficient_per_rank": 0.125,
+      "coefficient": 1.95,
+      "coefficient_per_rank": 0.1625,
       "lifesteal": 30,
       "lifesteal_per_rank": 2.5
     }

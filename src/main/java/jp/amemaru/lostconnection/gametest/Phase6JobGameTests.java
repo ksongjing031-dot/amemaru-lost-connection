@@ -190,19 +190,34 @@ public final class Phase6JobGameTests {
     /**
      * 12月6日のご要望「モンクの一発一発のダメージを上げる」：モンクの拳（通常の攻撃）1発は125%（ほかの職業は100%）。
      * 何度も当たる連打の技は、1発の倍率が前の1.4倍（連打 0.5→0.7）。
+     *
+     * <p>12月9日のご要望「ローグとモンクの基礎攻撃とスキルの攻撃が弱いので火力を上げる」：通常の攻撃1発はモンク160%・ローグ135%
+     * （ほかの職業は100%）。スキルのダメージの倍率は、どちらも前の1.3倍（連打 0.7→0.91・影討ち 1.2→1.56・毒 0.25→0.325）。</p>
      */
     @GameTest(template = EMPTY)
     public static void monkFistsHitHarder(GameTestHelper helper) {
-        check(helper, Math.abs(job("monk").basicAttackPercent() - 125.0) < 1.0E-6,
-                "モンクの拳1発の重さが125%ではありません：" + job("monk").basicAttackPercent());
-        for (String other : List.of("knight", "wizard", "healer", "archer", "rogue")) {
+        check(helper, Math.abs(job("monk").basicAttackPercent() - 160.0) < 1.0E-6,
+                "モンクの拳1発の重さが160%ではありません：" + job("monk").basicAttackPercent());
+        check(helper, Math.abs(job("rogue").basicAttackPercent() - 135.0) < 1.0E-6,
+                "ローグの短剣1発の重さが135%ではありません：" + job("rogue").basicAttackPercent());
+        for (String other : List.of("knight", "wizard", "healer", "archer")) {
             check(helper, Math.abs(job(other).basicAttackPercent() - 100.0) < 1.0E-6, other + " の通常の攻撃が100%ではありません");
         }
-        SkillDef jab = skill("monk/jab_combo");
-        double perHit = jab.effects().stream().filter(e -> e.type() == jp.amemaru.lostconnection.job.def.EffectDef.Type.DAMAGE)
+        check(helper, Math.abs(damageCoefficient("monk/jab_combo") - 0.91) < 1.0E-6, "連打の1発の倍率が上がっていません："
+                + damageCoefficient("monk/jab_combo"));
+        check(helper, Math.abs(damageCoefficient("rogue/shadow_strike") - 1.56) < 1.0E-6, "影討ちの倍率が上がっていません："
+                + damageCoefficient("rogue/shadow_strike"));
+        SkillDef venom = skill("rogue/venom_blade");
+        double poison = venom.effects().stream().filter(e -> e.type() == jp.amemaru.lostconnection.job.def.EffectDef.Type.POISON)
                 .mapToDouble(e -> e.value("coefficient", 1)).max().orElse(0.0);
-        check(helper, perHit >= 0.7 - 1.0E-6, "連打の1発の倍率が上がっていません：" + perHit);
+        check(helper, Math.abs(poison - 0.325) < 1.0E-6, "毒塗りの毒の倍率が上がっていません：" + poison);
         helper.succeed();
+    }
+
+    /** スキルの1段目のダメージの倍率（いちばん大きいもの）。 */
+    private static double damageCoefficient(String id) {
+        return skill(id).effects().stream().filter(e -> e.type() == jp.amemaru.lostconnection.job.def.EffectDef.Type.DAMAGE)
+                .mapToDouble(e -> e.value("coefficient", 1)).max().orElse(0.0);
     }
 
     /** 連撃：【起】で1、違う【継】で2、同じ【継】を続けると切れて0。【極】で使い切って0に戻る。気もたまる。 */

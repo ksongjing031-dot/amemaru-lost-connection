@@ -62,6 +62,12 @@ public class ZeroKin extends AmemaruMob {
         return "zero_kin";
     }
 
+    /** 12月9日：20階の白い床の上で戦う（予兆を、暗い影の上に濃い赤で描く）。 */
+    @Override
+    public boolean whiteGround() {
+        return true;
+    }
+
     @Override
     protected String[] actionNames() {
         return new String[]{"skill_zero"};
@@ -105,7 +111,7 @@ public class ZeroKin extends AmemaruMob {
         EnemyDef.Skill s = zero();
         ringAt = target.position();
         ringTicks = Math.max(10, s.windupTicks());
-        GroundMarker.place(level, ringAt, (float) s.range(), ringTicks, GroundMarker.KIND_SHARE);
+        GroundMarker.place(level, ringAt, (float) s.range(), ringTicks, GroundMarker.KIND_SHARE, true);
         beginStance(level, ringTicks, getEnemyMaxHp() * s.param("break", 0.35));
         cue(level, Cue.BREAKABLE);
         playAction("skill_zero");

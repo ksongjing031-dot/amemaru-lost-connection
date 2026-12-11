@@ -223,12 +223,13 @@ public class Ordo extends AmemaruBoss {
         return open > 0 ? memorySkill().param("broken", 1.6) : 1.0;
     }
 
-    /** 記憶の結晶を3つ受け取るまでは、HPが memory.floor より下がらない。 */
+    /** 記憶の結晶を3つ受け取るまでは、HPが memory.floor より下がらない。12月9日：ボス戦のかんたんモードの間は下がる（{@code BossEasy}）。 */
     @Override
     public void setHealth(float health) {
         BossRoom room = room();
         double floor = memorySkill().param("floor", 0.1);
-        if (!allowDeath && isAlive() && room != null && room.fighting() && given < CRYSTALS && level() instanceof ServerLevel
+        if (!allowDeath && !jp.amemaru.lostconnection.tower.BossEasy.on() && isAlive() && room != null && room.fighting() && given < CRYSTALS
+                && level() instanceof ServerLevel
                 && health < getMaxHealth() * floor) {
             super.setHealth((float) (getMaxHealth() * floor));
             if (getEnemyHp() < getEnemyMaxHp() * floor) {
