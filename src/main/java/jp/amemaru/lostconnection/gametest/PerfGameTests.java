@@ -25,6 +25,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
@@ -79,20 +80,21 @@ public final class PerfGameTests {
     public static void perfStressBudget(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos base = helper.absolutePos(BlockPos.ZERO).above(20);
-        List<BlockPos> placed = buildBox(level, base);
         Vec3 lo = Vec3.atLowerCornerOf(base);
         Vec3 hi = lo.add(BOX, 0.0, BOX);
         Vec3 center = new Vec3(base.getX() + BOX / 2 + 0.5, base.getY() + 1.0, base.getZ() + BOX / 2 + 0.5);
         List<ChunkPos> held = ChunkHold.hold(level, lo, hi);
         List<AmemaruMob> mobs = new ArrayList<>();
         Perf.Session[] session = new Perf.Session[1];
+        int[] types = new int[1];
         helper.startSequence().thenIdle(2)
                 .thenWaitUntil(() -> check(ChunkHold.ready(level, lo, hi), "囲いの区画が読みこまれません"))
                 .thenExecute(() -> {
-                    List<EntityType<?>> types = PerfStress.enemyTypes();
-                    check(types.size() >= 10, "出せる敵の種類が少なすぎます：" + types.size());
-                    mobs.addAll(PerfStress.spawn(level, center, STRESS_ENEMIES, BOX / 2.0 - 2.0, types, level.getRandom()));
-                    check(mobs.size() >= STRESS_ENEMIES * 9 / 10, "敵を出せません：" + mobs.size() + " / " + STRESS_ENEMIES);
+                    // 12月12日：前のテストの残り（空に建てた形・敵）があっても同じに測れるよう、囲いの中を空けてから作る
+                    buildBox(level, base);
+                    List<EntityType<?>> kinds = PerfStress.enemyTypes();
+                    types[0] = kinds.size();
+                    mobs.addAll(PerfStress.spawn(level, center, STRESS_ENEMIES, BOX / 2.0 - 2.0, kinds, level.getRandom()));
                 })
                 .thenIdle(40)
                 .thenExecute(() -> session[0] = Perf.openSession())
@@ -116,18 +118,21 @@ public final class PerfGameTests {
                             s.particlesPerSecond(), s.gcCount(), s.gcMillis()));
                     log(PerfCommands.topLines(server, 10));
                     log(PerfCommands.reportLines(server, 10));
+                    // 確かめる前に片づける（確かめで落ちても、敵と囲いを残さない）
+                    for (AmemaruMob mob : mobs) {
+                        mob.discard();
+                    }
+                    clearBox(level, base);
+                    ChunkHold.release(level, held);
+                    check(types[0] >= 10, "出せる敵の種類が少なすぎます：" + types[0]);
+                    check(mobs.size() >= STRESS_ENEMIES * 9 / 10, "敵を出せません：" + mobs.size() + " / " + STRESS_ENEMIES);
                     check(s.seconds() >= 8, "測れた秒が少なすぎます：" + s.seconds());
-                    check(s.enemyAverage() >= STRESS_ENEMIES * 0.8, "敵が動いていません（平均 " + String.format(Locale.ROOT, "%.1f", s.enemyAverage())
+                    check(s.enemyAverage() >= mobs.size() * 0.8, "敵が動いていません（平均 " + String.format(Locale.ROOT, "%.1f", s.enemyAverage())
                             + "体）");
                     check(s.enemyPerMobMs() <= MAX_PER_ENEMY_MS, "敵1体あたりの時間が長すぎます：" + String.format(Locale.ROOT, "%.4f",
                             s.enemyPerMobMs()) + "ms（上限 " + MAX_PER_ENEMY_MS + "ms）");
                     check(s.serverMs() <= MAX_SERVER_MS, "毎tickの処理の合計が長すぎます：" + String.format(Locale.ROOT, "%.3f", s.serverMs())
                             + "ms（上限 " + MAX_SERVER_MS + "ms）");
-                    for (AmemaruMob mob : mobs) {
-                        mob.discard();
-                    }
-                    clearBox(level, placed);
-                    ChunkHold.release(level, held);
                 })
                 .thenSucceed();
     }
@@ -232,34 +237,38 @@ public final class PerfGameTests {
         Vec3 center = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
         CommandSourceStack source = server.createCommandSourceStack().withLevel(level).withPosition(center).withSuppressedOutput();
         int spawned = PerfStress.start(source, level, center, 4, 30, 2);
-        check(spawned >= 1, "負荷のテストの敵が出ません：" + spawned);
-        check(PerfStress.running(), "負荷のテストが動きません");
-        check(PerfStress.start(source, level, center, 4, 30, 0) == -1, "負荷のテストを二つ動かせました");
-        List<Entity> stress = new ArrayList<>();
-        for (Entity entity : level.getAllEntities()) {
-            if (PerfStress.isStress(entity)) {
-                stress.add(entity);
-            }
+        // 12月12日：この負荷のテストが出した敵だけを数える（ほかのテストの残りの印つきの敵は数えない）
+        List<UUID> ids = PerfStress.runMobs();
+        try {
+            check(spawned >= 1, "負荷のテストの敵が出ません：" + spawned);
+            check(PerfStress.running(), "負荷のテストが動きません");
+            check(PerfStress.start(source, level, center, 4, 30, 0) == -1, "負荷のテストを二つ動かせました");
+            check(ids.size() == spawned && PerfStress.alive() == spawned, "負荷のテストの敵の数が違います：" + PerfStress.alive() + " / " + spawned);
+            Entity first = level.getEntity(ids.get(0));
+            check(first instanceof AmemaruMob && PerfStress.isStress(first), "負荷のテストの敵に印がありません");
+            AmemaruMob mob = (AmemaruMob) first;
+            FakePlayer player = FakePlayerFactory.get(level, new GameProfile(UUID.nameUUIDFromBytes(
+                    "amemaru-gametest-perf:harmless".getBytes(StandardCharsets.UTF_8)), "amp_harmless"));
+            player.moveTo(center.x, center.y, center.z, 0.0F, 0.0F);
+            LivingAttackEvent attack = new LivingAttackEvent(player, level.damageSources().mobAttack(mob), 10.0F);
+            PerfStress.onAttack(attack);
+            check(attack.isCanceled(), "負荷のテストの敵の攻撃が、ダメージになります");
+            AmemaruMob plain = (AmemaruMob) PerfStress.enemyTypes().get(0).create(level);
+            check(plain != null, "ふつうの敵を作れません");
+            LivingAttackEvent normal = new LivingAttackEvent(player, level.damageSources().mobAttack(plain), 10.0F);
+            PerfStress.onAttack(normal);
+            plain.discard();
+            check(!normal.isCanceled(), "ふつうの敵の攻撃まで止まりました");
+        } catch (RuntimeException e) {
+            PerfStress.stop(server, true);
+            throw e;
         }
-        check(stress.size() == spawned, "負荷のテストの敵の数が違います：" + stress.size() + " / " + spawned);
-        AmemaruMob mob = (AmemaruMob) stress.get(0);
-        FakePlayer player = FakePlayerFactory.get(level, new GameProfile(UUID.nameUUIDFromBytes(
-                "amemaru-gametest-perf:harmless".getBytes(StandardCharsets.UTF_8)), "amp_harmless"));
-        player.moveTo(center.x, center.y, center.z, 0.0F, 0.0F);
-        LivingAttackEvent attack = new LivingAttackEvent(player, level.damageSources().mobAttack(mob), 10.0F);
-        PerfStress.onAttack(attack);
-        check(attack.isCanceled(), "負荷のテストの敵の攻撃が、ダメージになります");
-        AmemaruMob plain = (AmemaruMob) PerfStress.enemyTypes().get(0).create(level);
-        check(plain != null, "ふつうの敵を作れません");
-        LivingAttackEvent normal = new LivingAttackEvent(player, level.damageSources().mobAttack(plain), 10.0F);
-        PerfStress.onAttack(normal);
-        check(!normal.isCanceled(), "ふつうの敵の攻撃まで止まりました");
-        plain.discard();
         helper.startSequence().thenIdle(20).thenExecute(() -> {
             check(PerfStress.stop(server, true), "負荷のテストを止められません");
             check(!PerfStress.running(), "負荷のテストが止まりません");
-            for (Entity entity : stress) {
-                check(entity.isRemoved(), "負荷のテストの敵が残っています：" + entity);
+            for (UUID id : ids) {
+                Entity entity = level.getEntity(id);
+                check(entity == null || entity.isRemoved(), "負荷のテストの敵が残っています：" + entity);
             }
             check(!PerfStress.stop(server, true), "動いていない負荷のテストを止められました");
         }).thenSucceed();
@@ -267,34 +276,36 @@ public final class PerfGameTests {
 
     // ---------------------------------------------------------------- 共通
 
-    private static List<BlockPos> buildBox(ServerLevel level, BlockPos base) {
-        List<BlockPos> placed = new ArrayList<>();
+    /** 囲いを作る（中の「もの」を片づけ、床・壁・天井以外を空気にしてから）。 */
+    private static void buildBox(ServerLevel level, BlockPos base) {
+        AABB box = new AABB(base.getX() - 1, base.getY() - 1, base.getZ() - 1, base.getX() + BOX + 1, base.getY() + 8, base.getZ() + BOX + 1);
+        for (Entity entity : level.getEntities((Entity) null, box, entity -> !(entity instanceof net.minecraft.world.entity.player.Player))) {
+            entity.discard();
+        }
         BlockState floor = Blocks.SMOOTH_STONE.defaultBlockState();
         BlockState wall = Blocks.GLASS.defaultBlockState();
+        BlockState air = Blocks.AIR.defaultBlockState();
         for (int x = 0; x < BOX; x++) {
             for (int z = 0; z < BOX; z++) {
-                set(level, base.offset(x, 0, z), floor, placed);
-                set(level, base.offset(x, 6, z), wall, placed);
-                if (x == 0 || z == 0 || x == BOX - 1 || z == BOX - 1) {
-                    for (int y = 1; y <= 5; y++) {
-                        set(level, base.offset(x, y, z), wall, placed);
-                    }
+                boolean edge = x == 0 || z == 0 || x == BOX - 1 || z == BOX - 1;
+                level.setBlock(base.offset(x, 0, z), floor, 2);
+                for (int y = 1; y <= 5; y++) {
+                    level.setBlock(base.offset(x, y, z), edge ? wall : air, 2);
                 }
+                level.setBlock(base.offset(x, 6, z), wall, 2);
             }
         }
-        return placed;
     }
 
-    private static void set(ServerLevel level, BlockPos pos, BlockState state, List<BlockPos> placed) {
-        if (level.getBlockState(pos).isAir()) {
-            level.setBlock(pos, state, 2);
-            placed.add(pos.immutable());
-        }
-    }
-
-    private static void clearBox(ServerLevel level, List<BlockPos> placed) {
-        for (BlockPos pos : placed) {
-            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+    /** 囲いを空気に戻す。 */
+    private static void clearBox(ServerLevel level, BlockPos base) {
+        BlockState air = Blocks.AIR.defaultBlockState();
+        for (int x = 0; x < BOX; x++) {
+            for (int z = 0; z < BOX; z++) {
+                for (int y = 0; y <= 6; y++) {
+                    level.setBlock(base.offset(x, y, z), air, 2);
+                }
+            }
         }
     }
 
