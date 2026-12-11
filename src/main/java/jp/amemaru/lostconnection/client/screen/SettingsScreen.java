@@ -69,6 +69,17 @@ public final class SettingsScreen extends Screen {
         control.setTooltip(Tooltip.create(Component.translatable("screen.amemaru.settings.skill_control.tip")));
         addRenderableWidget(control);
         toggle(right, y, "gear_sparkles", ClientConfig.GEAR_SPARKLES);
+        y += row;
+        // 12月12日（Phase 9 その2）：演出の量（多い・ふつう・少ない）と、武器の演出
+        CrystalButton amount = new CrystalButton(left, y, 150, 20, amountLabel(), button -> {
+            ClientConfig.EffectsAmount next = ClientConfig.effectsAmount().next();
+            ClientConfig.EFFECTS_AMOUNT.set(next);
+            ClientConfig.EFFECTS_AMOUNT.save();
+            button.setMessage(amountLabel());
+        });
+        amount.setTooltip(Tooltip.create(Component.translatable("screen.amemaru.settings.effects_amount.tip")));
+        addRenderableWidget(amount);
+        toggle(right, y, "weapon_aura", ClientConfig.WEAPON_AURA);
         y += row + BOSS_GAP;
         toggle(left, y, "boss_music", ClientConfig.BOSS_MUSIC);
         addRenderableWidget(new Slider(right, y, "boss_music_volume", 0.0, 1.0, 0.05, ClientConfig.BOSS_MUSIC_VOLUME));
@@ -107,6 +118,11 @@ public final class SettingsScreen extends Screen {
                         ? "screen.amemaru.settings.skill_control.keys" : "screen.amemaru.settings.skill_control.hotbar"));
     }
 
+    private static Component amountLabel() {
+        return Component.translatable("screen.amemaru.settings.effects_amount", Component.translatable(
+                "screen.amemaru.settings.effects_amount." + ClientConfig.effectsAmount().name().toLowerCase(java.util.Locale.ROOT)));
+    }
+
     private static Component previewLabel() {
         if (previewed < 0) {
             return Component.translatable("screen.amemaru.settings.preview");
@@ -116,18 +132,18 @@ public final class SettingsScreen extends Screen {
 
     /** 1行めの高さ。 */
     private int top() {
-        return Math.max(34, height / 2 - 96);
+        return Math.max(34, height / 2 - 108);
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
         int top = top();
-        int doneY = top + ROW * 5 + BOSS_GAP + 12;
+        int doneY = top + ROW * 6 + BOSS_GAP + 12;
         UiStyle.panel(graphics, width / 2 - 165, top - 26, width / 2 + 165, doneY + 28);
         graphics.drawCenteredString(font, title, width / 2, top - 18, UiStyle.TEXT_HEADER);
         // 区切り：ボス戦
-        int headerY = top + ROW * 3 + 1;
+        int headerY = top + ROW * 4 + 1;
         graphics.drawString(font, Component.translatable("screen.amemaru.settings.boss_header"), width / 2 - 155, headerY,
                 UiStyle.TEXT_GOLD, false);
         UiStyle.divider(graphics, width / 2 - 155, width / 2 + 155, headerY + 11);

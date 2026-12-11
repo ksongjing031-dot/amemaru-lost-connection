@@ -46,28 +46,32 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<Tsunomofu>> TSUNOMOFU = ENTITIES.register("tsunomofu", () ->
             EntityType.Builder.<Tsunomofu>of(Tsunomofu::new, MobCategory.MONSTER)
                     .sized(0.9F, 0.9F)
-                    .clientTrackingRange(10)
+                    .clientTrackingRange(8)
+                    .setShouldReceiveVelocityUpdates(false)
                     .build(AmemaruMod.id("tsunomofu").toString()));
 
     /** 石くれ兵。 */
     public static final RegistryObject<EntityType<IshikureSoldier>> ISHIKURE_SOLDIER = ENTITIES.register("ishikure_soldier", () ->
             EntityType.Builder.<IshikureSoldier>of(IshikureSoldier::new, MobCategory.MONSTER)
                     .sized(0.9F, 2.1F)
-                    .clientTrackingRange(10)
+                    .clientTrackingRange(8)
+                    .setShouldReceiveVelocityUpdates(false)
                     .build(AmemaruMod.id("ishikure_soldier").toString()));
 
     /** 結晶蜂。 */
     public static final RegistryObject<EntityType<CrystalBee>> CRYSTAL_BEE = ENTITIES.register("crystal_bee", () ->
             EntityType.Builder.<CrystalBee>of(CrystalBee::new, MobCategory.MONSTER)
                     .sized(0.7F, 0.6F)
-                    .clientTrackingRange(10)
+                    .clientTrackingRange(8)
+                    .setShouldReceiveVelocityUpdates(false)
                     .build(AmemaruMod.id("crystal_bee").toString()));
 
     /** 欠け牙の狼。 */
     public static final RegistryObject<EntityType<KakekibaWolf>> KAKEKIBA_WOLF = ENTITIES.register("kakekiba_wolf", () ->
             EntityType.Builder.<KakekibaWolf>of(KakekibaWolf::new, MobCategory.MONSTER)
                     .sized(0.8F, 0.95F)
-                    .clientTrackingRange(10)
+                    .clientTrackingRange(8)
+                    .setShouldReceiveVelocityUpdates(false)
                     .build(AmemaruMod.id("kakekiba_wolf").toString()));
 
     /** 結晶蜂の針。 */
@@ -101,23 +105,27 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.forest.MayoiBi>> MAYOI_BI = ENTITIES.register("mayoi_bi", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.forest.MayoiBi>of(jp.amemaru.lostconnection.enemy.forest.MayoiBi::new,
                             MobCategory.MONSTER)
-                    .sized(0.6F, 0.6F).clientTrackingRange(10).build(AmemaruMod.id("mayoi_bi").toString()));
+                    .sized(0.6F, 0.6F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("mayoi_bi").toString()));
     /** 樹皮兵（古代の植樹管理人形）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.forest.Juhihei>> JUHIHEI = ENTITIES.register("juhihei", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.forest.Juhihei>of(jp.amemaru.lostconnection.enemy.forest.Juhihei::new,
                             MobCategory.MONSTER)
-                    .sized(1.0F, 2.3F).clientTrackingRange(10).build(AmemaruMod.id("juhihei").toString()));
+                    .sized(1.0F, 2.3F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("juhihei").toString()));
     /** ポコダケ（毒の胞子を出すキノコ）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.forest.Pokodake>> POKODAKE = ENTITIES.register("pokodake", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.forest.Pokodake>of(jp.amemaru.lostconnection.enemy.forest.Pokodake::new,
                             MobCategory.MONSTER)
-                    .sized(0.9F, 1.0F).clientTrackingRange(10).build(AmemaruMod.id("pokodake").toString()));
+                    .sized(0.9F, 1.0F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("pokodake").toString()));
     /** 葉影ギツネ（素早く、背後を狙う）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.forest.HakageKitsune>> HAKAGE_KITSUNE =
             ENTITIES.register("hakage_kitsune", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.forest.HakageKitsune>of(jp.amemaru.lostconnection.enemy.forest.HakageKitsune::new,
                             MobCategory.MONSTER)
-                    .sized(0.7F, 0.8F).clientTrackingRange(10).build(AmemaruMod.id("hakage_kitsune").toString()));
+                    .sized(0.7F, 0.8F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("hakage_kitsune").toString()));
 
     /** 2階のボス、森番の古樹オールドウォード（Phase 0-A 9章。動かない大木）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.OldWard>> OLD_WARD = ENTITIES.register("old_ward", () ->
@@ -129,7 +137,8 @@ public final class ModEntities {
             ENTITIES.register("old_ward_knot", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.OldWardKnot>of(jp.amemaru.lostconnection.enemy.boss.OldWardKnot::new,
                             MobCategory.MONSTER)
-                    .sized(0.8F, 0.8F).clientTrackingRange(16).updateInterval(1).build(AmemaruMod.id("old_ward_knot").toString()));
+                    .sized(0.8F, 0.8F).clientTrackingRange(16).updateInterval(1).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("old_ward_knot").toString()));
 
     // ---- Phase 8 その2：3階「古代の水路」の敵（Phase 0-A 9章）
     /** 水門ネズミ（群れ）。 */
@@ -137,25 +146,29 @@ public final class ModEntities {
             ENTITIES.register("suimon_nezumi", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.waterway.SuimonNezumi>of(jp.amemaru.lostconnection.enemy.waterway.SuimonNezumi::new,
                             MobCategory.MONSTER)
-                    .sized(0.7F, 0.6F).clientTrackingRange(10).build(AmemaruMod.id("suimon_nezumi").toString()));
+                    .sized(0.7F, 0.6F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("suimon_nezumi").toString()));
     /** 澱みスライム（分裂する）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.waterway.YodomiSlime>> YODOMI_SLIME =
             ENTITIES.register("yodomi_slime", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.waterway.YodomiSlime>of(jp.amemaru.lostconnection.enemy.waterway.YodomiSlime::new,
                             MobCategory.MONSTER)
-                    .sized(1.3F, 1.2F).clientTrackingRange(10).build(AmemaruMod.id("yodomi_slime").toString()));
+                    .sized(1.3F, 1.2F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("yodomi_slime").toString()));
     /** 水路掃除機兵（古代の清掃機械。正面の装甲）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.waterway.Soujikihei>> SOUJIKIHEI =
             ENTITIES.register("soujikihei", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.waterway.Soujikihei>of(jp.amemaru.lostconnection.enemy.waterway.Soujikihei::new,
                             MobCategory.MONSTER)
-                    .sized(1.2F, 1.9F).clientTrackingRange(10).build(AmemaruMod.id("soujikihei").toString()));
+                    .sized(1.2F, 1.9F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("soujikihei").toString()));
     /** 牙ナマズ（水中から跳ねる）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.waterway.KibaNamazu>> KIBA_NAMAZU =
             ENTITIES.register("kiba_namazu", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.waterway.KibaNamazu>of(jp.amemaru.lostconnection.enemy.waterway.KibaNamazu::new,
                             MobCategory.MONSTER)
-                    .sized(1.4F, 0.8F).clientTrackingRange(10).updateInterval(2).build(AmemaruMod.id("kiba_namazu").toString()));
+                    .sized(1.4F, 0.8F).clientTrackingRange(8).updateInterval(2).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("kiba_namazu").toString()));
     /** 3階のボス、大水門の番人ハイドラム（Phase 0-A 9章）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.Hydram>> HYDRAM = ENTITIES.register("hydram", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.Hydram>of(jp.amemaru.lostconnection.enemy.boss.Hydram::new,
@@ -168,25 +181,29 @@ public final class ModEntities {
             ENTITIES.register("silent_statue", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.temple.SilentStatue>of(jp.amemaru.lostconnection.enemy.temple.SilentStatue::new,
                             MobCategory.MONSTER)
-                    .sized(1.1F, 2.6F).clientTrackingRange(10).build(AmemaruMod.id("silent_statue").toString()));
+                    .sized(1.1F, 2.6F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("silent_statue").toString()));
     /** 祈り手の残響（仲間を歌で治す）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.temple.PrayerEcho>> PRAYER_ECHO =
             ENTITIES.register("prayer_echo", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.temple.PrayerEcho>of(jp.amemaru.lostconnection.enemy.temple.PrayerEcho::new,
                             MobCategory.MONSTER)
-                    .sized(0.8F, 1.9F).clientTrackingRange(10).build(AmemaruMod.id("prayer_echo").toString()));
+                    .sized(0.8F, 1.9F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("prayer_echo").toString()));
     /** 結晶甲虫（硬いが魔法に弱い）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.temple.CrystalBeetle>> CRYSTAL_BEETLE =
             ENTITIES.register("crystal_beetle", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.temple.CrystalBeetle>of(jp.amemaru.lostconnection.enemy.temple.CrystalBeetle::new,
                             MobCategory.MONSTER)
-                    .sized(1.4F, 1.0F).clientTrackingRange(10).build(AmemaruMod.id("crystal_beetle").toString()));
+                    .sized(1.4F, 1.0F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("crystal_beetle").toString()));
     /** 欠けた聖獣（神殿の守護獣がロストで欠けたもの）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.temple.BrokenBeast>> BROKEN_BEAST =
             ENTITIES.register("broken_beast", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.temple.BrokenBeast>of(jp.amemaru.lostconnection.enemy.temple.BrokenBeast::new,
                             MobCategory.MONSTER)
-                    .sized(1.3F, 1.5F).clientTrackingRange(10).build(AmemaruMod.id("broken_beast").toString()));
+                    .sized(1.3F, 1.5F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("broken_beast").toString()));
     /** 4階のボス、祈りの残響カンターレ（Phase 0-A 9章）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.Cantare>> CANTARE = ENTITIES.register("cantare", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.Cantare>of(jp.amemaru.lostconnection.enemy.boss.Cantare::new,
@@ -198,18 +215,21 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.altar.Watcher>> WATCHER = ENTITIES.register("watcher", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.altar.Watcher>of(jp.amemaru.lostconnection.enemy.altar.Watcher::new,
                             MobCategory.MONSTER)
-                    .sized(1.0F, 1.0F).clientTrackingRange(10).build(AmemaruMod.id("watcher").toString()));
+                    .sized(1.0F, 1.0F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("watcher").toString()));
     /** 防衛兵センチネル（盾持ち）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.altar.Sentinel>> SENTINEL = ENTITIES.register("sentinel", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.altar.Sentinel>of(jp.amemaru.lostconnection.enemy.altar.Sentinel::new,
                             MobCategory.MONSTER)
-                    .sized(1.0F, 2.3F).clientTrackingRange(10).build(AmemaruMod.id("sentinel").toString()));
+                    .sized(1.0F, 2.3F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("sentinel").toString()));
     /** 修復ドローン（守護者を回復する）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.altar.RepairDrone>> REPAIR_DRONE =
             ENTITIES.register("repair_drone", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.altar.RepairDrone>of(jp.amemaru.lostconnection.enemy.altar.RepairDrone::new,
                             MobCategory.MONSTER)
-                    .sized(0.7F, 0.6F).clientTrackingRange(10).build(AmemaruMod.id("repair_drone").toString()));
+                    .sized(0.7F, 0.6F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("repair_drone").toString()));
     /** 5階のボス、古代守護者（第1章の章ボス。Phase 0-A 9章・10章）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.AncientGuardian>> ANCIENT_GUARDIAN =
             ENTITIES.register("ancient_guardian", () ->
@@ -223,25 +243,29 @@ public final class ModEntities {
             ENTITIES.register("frost_wolf", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.village.FrostWolf>of(jp.amemaru.lostconnection.enemy.village.FrostWolf::new,
                             MobCategory.MONSTER)
-                    .sized(0.8F, 0.95F).clientTrackingRange(10).build(AmemaruMod.id("frost_wolf").toString()));
+                    .sized(0.8F, 0.95F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("frost_wolf").toString()));
     /** 氷像の残響（村人の氷像の一部が、近づくと動く）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.village.StatueEcho>> STATUE_ECHO =
             ENTITIES.register("statue_echo", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.village.StatueEcho>of(jp.amemaru.lostconnection.enemy.village.StatueEcho::new,
                             MobCategory.MONSTER)
-                    .sized(0.6F, 1.8F).clientTrackingRange(10).build(AmemaruMod.id("statue_echo").toString()));
+                    .sized(0.6F, 1.8F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("statue_echo").toString()));
     /** 凍て鳥（吹雪を起こす）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.village.FrostBird>> FROST_BIRD =
             ENTITIES.register("frost_bird", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.village.FrostBird>of(jp.amemaru.lostconnection.enemy.village.FrostBird::new,
                             MobCategory.MONSTER)
-                    .sized(0.9F, 0.7F).clientTrackingRange(10).build(AmemaruMod.id("frost_bird").toString()));
+                    .sized(0.9F, 0.7F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("frost_bird").toString()));
     /** 霜の欠け熊（大型）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.village.FrostBear>> FROST_BEAR =
             ENTITIES.register("frost_bear", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.village.FrostBear>of(jp.amemaru.lostconnection.enemy.village.FrostBear::new,
                             MobCategory.MONSTER)
-                    .sized(1.6F, 1.6F).clientTrackingRange(10).build(AmemaruMod.id("frost_bear").toString()));
+                    .sized(1.6F, 1.6F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("frost_bear").toString()));
     /** 6階のボス、村長の残響オルド（Phase 0-A 9章）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.Ordo>> ORDO = ENTITIES.register("ordo", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.Ordo>of(jp.amemaru.lostconnection.enemy.boss.Ordo::new, MobCategory.MONSTER)
@@ -252,22 +276,26 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.iceforest.Mimic>> MIMIC =
             ENTITIES.register("mimic", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.iceforest.Mimic>of(jp.amemaru.lostconnection.enemy.iceforest.Mimic::new, MobCategory.MONSTER)
-                    .sized(0.6F, 1.8F).clientTrackingRange(10).build(AmemaruMod.id("mimic").toString()));
+                    .sized(0.6F, 1.8F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("mimic").toString()));
     /** 氷角鹿（角で突き、突進する）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.iceforest.IceStag>> ICE_STAG =
             ENTITIES.register("ice_stag", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.iceforest.IceStag>of(jp.amemaru.lostconnection.enemy.iceforest.IceStag::new, MobCategory.MONSTER)
-                    .sized(0.9F, 1.5F).clientTrackingRange(10).build(AmemaruMod.id("ice_stag").toString()));
+                    .sized(0.9F, 1.5F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("ice_stag").toString()));
     /** つらら蝙蝠（つららを撃つ）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.iceforest.IcicleBat>> ICICLE_BAT =
             ENTITIES.register("icicle_bat", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.iceforest.IcicleBat>of(jp.amemaru.lostconnection.enemy.iceforest.IcicleBat::new, MobCategory.MONSTER)
-                    .sized(0.7F, 0.6F).clientTrackingRange(10).build(AmemaruMod.id("icicle_bat").toString()));
+                    .sized(0.7F, 0.6F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("icicle_bat").toString()));
     /** 吹雪の精（吹雪に打たれると「薄れ」）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.iceforest.BlizzardSpirit>> BLIZZARD_SPIRIT =
             ENTITIES.register("blizzard_spirit", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.iceforest.BlizzardSpirit>of(jp.amemaru.lostconnection.enemy.iceforest.BlizzardSpirit::new, MobCategory.MONSTER)
-                    .sized(0.8F, 1.7F).clientTrackingRange(10).build(AmemaruMod.id("blizzard_spirit").toString()));
+                    .sized(0.8F, 1.7F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("blizzard_spirit").toString()));
     /** 7階のボス、鏡像獣リフレクタ（Phase 0-A 9章）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.Reflecta>> REFLECTA =
             ENTITIES.register("reflecta", () ->
@@ -279,22 +307,26 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.lake.SilentFish>> SILENT_FISH =
             ENTITIES.register("silent_fish", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.lake.SilentFish>of(jp.amemaru.lostconnection.enemy.lake.SilentFish::new, MobCategory.MONSTER)
-                    .sized(1.6F, 0.9F).clientTrackingRange(10).build(AmemaruMod.id("silent_fish").toString()));
+                    .sized(1.6F, 0.9F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("silent_fish").toString()));
     /** 声喰い（近くにいると効果音が消える）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.lake.VoiceEater>> VOICE_EATER =
             ENTITIES.register("voice_eater", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.lake.VoiceEater>of(jp.amemaru.lostconnection.enemy.lake.VoiceEater::new, MobCategory.MONSTER)
-                    .sized(1.0F, 1.1F).clientTrackingRange(10).build(AmemaruMod.id("voice_eater").toString()));
+                    .sized(1.0F, 1.1F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("voice_eater").toString()));
     /** 凍て鶴（くちばしで突き、翼で吹雪を叩きつける）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.lake.FrostCrane>> FROST_CRANE =
             ENTITIES.register("frost_crane", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.lake.FrostCrane>of(jp.amemaru.lostconnection.enemy.lake.FrostCrane::new, MobCategory.MONSTER)
-                    .sized(0.8F, 1.9F).clientTrackingRange(10).build(AmemaruMod.id("frost_crane").toString()));
+                    .sized(0.8F, 1.9F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("frost_crane").toString()));
     /** 氷霧の亡霊（触れられると「断線」）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.lake.FogWraith>> FOG_WRAITH =
             ENTITIES.register("fog_wraith", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.lake.FogWraith>of(jp.amemaru.lostconnection.enemy.lake.FogWraith::new, MobCategory.MONSTER)
-                    .sized(0.8F, 1.8F).clientTrackingRange(10).build(AmemaruMod.id("fog_wraith").toString()));
+                    .sized(0.8F, 1.8F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("fog_wraith").toString()));
     /** 8階のボス、声なき湖主ムーネ（Phase 0-A 9章）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.Mune>> MUNE =
             ENTITIES.register("mune", () ->
@@ -306,27 +338,32 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.castle.FrozenGuard>> FROZEN_GUARD =
             ENTITIES.register("frozen_guard", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.castle.FrozenGuard>of(jp.amemaru.lostconnection.enemy.castle.FrozenGuard::new, MobCategory.MONSTER)
-                    .sized(0.8F, 2.2F).clientTrackingRange(10).build(AmemaruMod.id("frozen_guard").toString()));
+                    .sized(0.8F, 2.2F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("frozen_guard").toString()));
     /** 氷の騎兵（槍の突撃。壁にぶつかると転ぶ）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.castle.IceCavalry>> ICE_CAVALRY =
             ENTITIES.register("ice_cavalry", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.castle.IceCavalry>of(jp.amemaru.lostconnection.enemy.castle.IceCavalry::new, MobCategory.MONSTER)
-                    .sized(1.4F, 2.8F).clientTrackingRange(10).build(AmemaruMod.id("ice_cavalry").toString()));
+                    .sized(1.4F, 2.8F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("ice_cavalry").toString()));
     /** 書架霊（頁を撃つ魔法。当たると「薄れ」）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.castle.ShelfWraith>> SHELF_WRAITH =
             ENTITIES.register("shelf_wraith", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.castle.ShelfWraith>of(jp.amemaru.lostconnection.enemy.castle.ShelfWraith::new, MobCategory.MONSTER)
-                    .sized(0.8F, 1.9F).clientTrackingRange(10).build(AmemaruMod.id("shelf_wraith").toString()));
+                    .sized(0.8F, 1.9F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("shelf_wraith").toString()));
     /** 霜の猟犬（群れで、霜の匂いのついた人を追う）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.castle.FrostHound>> FROST_HOUND =
             ENTITIES.register("frost_hound", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.castle.FrostHound>of(jp.amemaru.lostconnection.enemy.castle.FrostHound::new, MobCategory.MONSTER)
-                    .sized(0.8F, 1.0F).clientTrackingRange(10).build(AmemaruMod.id("frost_hound").toString()));
+                    .sized(0.8F, 1.0F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("frost_hound").toString()));
     /** 忘れられた侍女（傷ついた城の敵を介抱する。人が近づくと離れる）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.castle.ForgottenMaid>> FORGOTTEN_MAID =
             ENTITIES.register("forgotten_maid", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.castle.ForgottenMaid>of(jp.amemaru.lostconnection.enemy.castle.ForgottenMaid::new, MobCategory.MONSTER)
-                    .sized(0.6F, 1.85F).clientTrackingRange(10).build(AmemaruMod.id("forgotten_maid").toString()));
+                    .sized(0.6F, 1.85F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("forgotten_maid").toString()));
     /** 9階のボス、氷の近衛長ヴァルグリム（Phase 0-A 9章）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.Valgrim>> VALGRIM =
             ENTITIES.register("valgrim", () ->
@@ -338,17 +375,20 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.throne.ForgottenAttendant>> FORGOTTEN_ATTENDANT =
             ENTITIES.register("forgotten_attendant", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.throne.ForgottenAttendant>of(jp.amemaru.lostconnection.enemy.throne.ForgottenAttendant::new, MobCategory.MONSTER)
-                    .sized(0.6F, 1.9F).clientTrackingRange(10).build(AmemaruMod.id("forgotten_attendant").toString()));
+                    .sized(0.6F, 1.9F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("forgotten_attendant").toString()));
     /** 氷華のつぼみ（動かない。人が近づくとひらき、ひらききると弾ける）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.throne.IceBud>> ICE_BUD =
             ENTITIES.register("ice_bud", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.throne.IceBud>of(jp.amemaru.lostconnection.enemy.throne.IceBud::new, MobCategory.MONSTER)
-                    .sized(0.8F, 1.2F).clientTrackingRange(10).build(AmemaruMod.id("ice_bud").toString()));
+                    .sized(0.8F, 1.2F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("ice_bud").toString()));
     /** 記憶喰い（噛むと連携支援と障壁を食べ、倒されると弾けて、まわりの強化を消す）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.throne.MemoryEater>> MEMORY_EATER =
             ENTITIES.register("memory_eater", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.throne.MemoryEater>of(jp.amemaru.lostconnection.enemy.throne.MemoryEater::new, MobCategory.MONSTER)
-                    .sized(1.0F, 1.3F).clientTrackingRange(10).build(AmemaruMod.id("memory_eater").toString()));
+                    .sized(1.0F, 1.3F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("memory_eater").toString()));
     /** 10階のボス、忘却の女王（Phase 0-A 10章。章ボス・レイド）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.ForgottenQueen>> FORGOTTEN_QUEEN =
             ENTITIES.register("forgotten_queen", () ->
@@ -360,27 +400,32 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.mine.DrillGolem>> DRILL_GOLEM =
             ENTITIES.register("drill_golem", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.mine.DrillGolem>of(jp.amemaru.lostconnection.enemy.mine.DrillGolem::new, MobCategory.MONSTER)
-                    .sized(1.4F, 2.6F).clientTrackingRange(10).build(AmemaruMod.id("drill_golem").toString()));
+                    .sized(1.4F, 2.6F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("drill_golem").toString()));
     /** 溶岩トカゲ（溶岩の唾。灼鋼の原石をくわえたものは巣へ逃げる）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.mine.LavaLizard>> LAVA_LIZARD =
             ENTITIES.register("lava_lizard", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.mine.LavaLizard>of(jp.amemaru.lostconnection.enemy.mine.LavaLizard::new, MobCategory.MONSTER)
-                    .sized(1.3F, 0.9F).clientTrackingRange(10).build(AmemaruMod.id("lava_lizard").toString()));
+                    .sized(1.3F, 0.9F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("lava_lizard").toString()));
     /** 火喰いコウモリ（火の粉の弾。炎呑みの大コウモリは炎の息）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.mine.FireBat>> FIRE_BAT =
             ENTITIES.register("fire_bat", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.mine.FireBat>of(jp.amemaru.lostconnection.enemy.mine.FireBat::new, MobCategory.MONSTER)
-                    .sized(0.9F, 0.8F).clientTrackingRange(10).build(AmemaruMod.id("fire_bat").toString()));
+                    .sized(0.9F, 0.8F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("fire_bat").toString()));
     /** 坑夫の残響（手を止めずに掘る。近づくとつぶやく）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.mine.MinerEcho>> MINER_ECHO =
             ENTITIES.register("miner_echo", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.mine.MinerEcho>of(jp.amemaru.lostconnection.enemy.mine.MinerEcho::new, MobCategory.MONSTER)
-                    .sized(0.6F, 1.9F).clientTrackingRange(10).build(AmemaruMod.id("miner_echo").toString()));
+                    .sized(0.6F, 1.9F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("miner_echo").toString()));
     /** 爆ぜ岩（岩に化け、近づくと爆ぜる）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.mine.BurstRock>> BURST_ROCK =
             ENTITIES.register("burst_rock", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.mine.BurstRock>of(jp.amemaru.lostconnection.enemy.mine.BurstRock::new, MobCategory.MONSTER)
-                    .sized(1.2F, 1.1F).clientTrackingRange(10).build(AmemaruMod.id("burst_rock").toString()));
+                    .sized(1.2F, 1.1F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("burst_rock").toString()));
     /** 11階のボス、掘削機兵グランドボーラー（大きい。突撃が速いので、位置を毎 tick 送る）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.GrandBorer>> GRAND_BORER =
             ENTITIES.register("grand_borer", () ->
@@ -392,27 +437,32 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.forge.AutoHammer>> AUTO_HAMMER =
             ENTITIES.register("auto_hammer", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.forge.AutoHammer>of(jp.amemaru.lostconnection.enemy.forge.AutoHammer::new, MobCategory.MONSTER)
-                    .sized(1.4F, 2.6F).fireImmune().clientTrackingRange(10).build(AmemaruMod.id("auto_hammer").toString()));
+                    .sized(1.4F, 2.6F).fireImmune().clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("auto_hammer").toString()));
     /** 溶鉄スライム（溶鉄の跡。冷やすと固まる。倒すと2つに分かれる）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.forge.MoltenSlime>> MOLTEN_SLIME =
             ENTITIES.register("molten_slime", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.forge.MoltenSlime>of(jp.amemaru.lostconnection.enemy.forge.MoltenSlime::new, MobCategory.MONSTER)
-                    .sized(1.3F, 1.1F).fireImmune().clientTrackingRange(10).build(AmemaruMod.id("molten_slime").toString()));
+                    .sized(1.3F, 1.1F).fireImmune().clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("molten_slime").toString()));
     /** 鋳型の騎士（盾。初めて倒れると鋳型に戻る）。鋳型の騎士長も同じ。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.forge.MoldKnight>> MOLD_KNIGHT =
             ENTITIES.register("mold_knight", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.forge.MoldKnight>of(jp.amemaru.lostconnection.enemy.forge.MoldKnight::new, MobCategory.MONSTER)
-                    .sized(0.8F, 2.3F).fireImmune().clientTrackingRange(10).build(AmemaruMod.id("mold_knight").toString()));
+                    .sized(0.8F, 2.3F).fireImmune().clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("mold_knight").toString()));
     /** 火花の精（飛ぶ。火花の針。倒れると爆ぜて熱）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.forge.SparkSprite>> SPARK_SPRITE =
             ENTITIES.register("spark_sprite", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.forge.SparkSprite>of(jp.amemaru.lostconnection.enemy.forge.SparkSprite::new, MobCategory.MONSTER)
-                    .sized(0.7F, 0.7F).fireImmune().clientTrackingRange(10).build(AmemaruMod.id("spark_sprite").toString()));
+                    .sized(0.7F, 0.7F).fireImmune().clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("spark_sprite").toString()));
     /** 炉の番犬（跳びかかる・噛む・遠吠え）。灼牙の番犬・地金をくわえた番犬も同じ。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.forge.ForgeHound>> FORGE_HOUND =
             ENTITIES.register("forge_hound", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.forge.ForgeHound>of(jp.amemaru.lostconnection.enemy.forge.ForgeHound::new, MobCategory.MONSTER)
-                    .sized(1.0F, 1.1F).fireImmune().clientTrackingRange(10).build(AmemaruMod.id("forge_hound").toString()));
+                    .sized(1.0F, 1.1F).fireImmune().clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("forge_hound").toString()));
     /** 12階のボス、炉心の巨人フォージハート（とても大きい）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.Forgeheart>> FORGEHEART =
             ENTITIES.register("forgeheart", () ->
@@ -427,19 +477,23 @@ public final class ModEntities {
     /** 警備機兵ウォーデン（盾の正面は硬く、背中の核は弱い。拘束の警棒）。警備統括機・応援の機兵も同じ。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.archive.Warden>> WARDEN = ENTITIES.register("warden", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.archive.Warden>of(jp.amemaru.lostconnection.enemy.archive.Warden::new, MobCategory.MONSTER)
-                    .sized(0.9F, 2.4F).clientTrackingRange(10).build(AmemaruMod.id("warden").toString()));
+                    .sized(0.9F, 2.4F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("warden").toString()));
     /** 失敗作（白くちらつく間は手ごたえがない。爪で薄れ）。融けあった失敗作も同じ。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.archive.FailedChimera>> FAILED_CHIMERA = ENTITIES.register("failed_chimera", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.archive.FailedChimera>of(jp.amemaru.lostconnection.enemy.archive.FailedChimera::new, MobCategory.MONSTER)
-                    .sized(1.2F, 1.4F).clientTrackingRange(10).build(AmemaruMod.id("failed_chimera").toString()));
+                    .sized(1.2F, 1.4F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("failed_chimera").toString()));
     /** ログゴースト（浮かぶ。光の文字で静寂。最後の言葉をくり返す）。記録の写しを抱えたログゴーストも同じ。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.archive.LogGhost>> LOG_GHOST = ENTITIES.register("log_ghost", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.archive.LogGhost>of(jp.amemaru.lostconnection.enemy.archive.LogGhost::new, MobCategory.MONSTER)
-                    .sized(0.7F, 1.9F).clientTrackingRange(10).build(AmemaruMod.id("log_ghost").toString()));
+                    .sized(0.7F, 1.9F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("log_ghost").toString()));
     /** 浮遊観測球（浮かぶ。光の針。照らした人を、まわりの敵が狙う）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.archive.ObserverOrb>> OBSERVER_ORB = ENTITIES.register("observer_orb", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.archive.ObserverOrb>of(jp.amemaru.lostconnection.enemy.archive.ObserverOrb::new, MobCategory.MONSTER)
-                    .sized(0.8F, 0.8F).clientTrackingRange(10).build(AmemaruMod.id("observer_orb").toString()));
+                    .sized(0.8F, 0.8F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("observer_orb").toString()));
     /** 13階のボス、記録管理機アーキビスト（とても大きい）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.Archivist>> ARCHIVIST =
             ENTITIES.register("archivist", () ->
@@ -449,19 +503,23 @@ public final class ModEntities {
     /** 隔離兵器（人と人のまん中に、少しの間だけ白い壁を立てる。孤立した人に強い）。応援の隔離兵器も同じ。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.lab.Isolator>> ISOLATOR = ENTITIES.register("isolator", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.lab.Isolator>of(jp.amemaru.lostconnection.enemy.lab.Isolator::new, MobCategory.MONSTER)
-                    .sized(1.3F, 2.0F).clientTrackingRange(10).build(AmemaruMod.id("isolator").toString()));
+                    .sized(1.3F, 2.0F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("isolator").toString()));
     /** 同期体ユニゾン（3体の隊。同じ動き・ダメージの共有）。同期体の二重唱デュエットも同じ。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.lab.Unison>> UNISON = ENTITIES.register("unison", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.lab.Unison>of(jp.amemaru.lostconnection.enemy.lab.Unison::new, MobCategory.MONSTER)
-                    .sized(0.7F, 1.95F).clientTrackingRange(10).build(AmemaruMod.id("unison").toString()));
+                    .sized(0.7F, 1.95F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("unison").toString()));
     /** 警報ドローン（浮かぶ。見続けると警報が鳴り、敵が駆けつける）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.lab.AlarmDrone>> ALARM_DRONE = ENTITIES.register("alarm_drone", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.lab.AlarmDrone>of(jp.amemaru.lostconnection.enemy.lab.AlarmDrone::new, MobCategory.MONSTER)
-                    .sized(0.9F, 0.7F).clientTrackingRange(10).build(AmemaruMod.id("alarm_drone").toString()));
+                    .sized(0.9F, 0.7F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("alarm_drone").toString()));
     /** 欠落の塊（触れるとロスト状態「乱れ」）。欠落の母塊も同じ。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.lab.LacunaMass>> LACUNA_MASS = ENTITIES.register("lacuna_mass", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.lab.LacunaMass>of(jp.amemaru.lostconnection.enemy.lab.LacunaMass::new, MobCategory.MONSTER)
-                    .sized(1.1F, 1.1F).clientTrackingRange(10).build(AmemaruMod.id("lacuna_mass").toString()));
+                    .sized(1.1F, 1.1F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("lacuna_mass").toString()));
     /** 14階のボス、同期体の集合コーラス（とても大きい）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.Chorus>> CHORUS =
             ENTITIES.register("chorus", () ->
@@ -472,23 +530,27 @@ public final class ModEntities {
             ENTITIES.register("chorus_part", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.ChorusPart>of(jp.amemaru.lostconnection.enemy.boss.ChorusPart::new, MobCategory.MONSTER)
                     .sized(2.0F, 3.4F).fireImmune().noSave().clientTrackingRange(20).updateInterval(2)
+                    .setShouldReceiveVelocityUpdates(false)
                     .build(AmemaruMod.id("chorus_part").toString()));
     // ---------------------------------------------------------------- 12月1日：15階「召喚装置の中枢」
     /** 断絶の刃（仲間をつなぐ線を切る、白い刃の人形）。白鋏の処刑人形も同じ。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.nexus.SeveringBlade>> SEVERING_BLADE =
             ENTITIES.register("severing_blade", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.nexus.SeveringBlade>of(jp.amemaru.lostconnection.enemy.nexus.SeveringBlade::new, MobCategory.MONSTER)
-                    .sized(0.7F, 2.1F).clientTrackingRange(10).build(AmemaruMod.id("severing_blade").toString()));
+                    .sized(0.7F, 2.1F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("severing_blade").toString()));
     /** 無垢の歩哨（白い幾何学の兵。白の閃きで名前を奪う。隊列を組むと硬い）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.nexus.InnocentSentry>> INNOCENT_SENTRY =
             ENTITIES.register("innocent_sentry", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.nexus.InnocentSentry>of(jp.amemaru.lostconnection.enemy.nexus.InnocentSentry::new, MobCategory.MONSTER)
-                    .sized(0.9F, 2.2F).clientTrackingRange(10).build(AmemaruMod.id("innocent_sentry").toString()));
+                    .sized(0.9F, 2.2F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("innocent_sentry").toString()));
     /** 観測装置の暴走体（浮かぶレンズ。離れた人を孤立させる）。主観測機も同じ。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.nexus.RunawayObserver>> RUNAWAY_OBSERVER =
             ENTITIES.register("runaway_observer", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.nexus.RunawayObserver>of(jp.amemaru.lostconnection.enemy.nexus.RunawayObserver::new, MobCategory.MONSTER)
-                    .sized(1.0F, 1.0F).clientTrackingRange(10).build(AmemaruMod.id("runaway_observer").toString()));
+                    .sized(1.0F, 1.0F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("runaway_observer").toString()));
     /** 15階の章ボス、断絶の執行者（レイド。とても大きい）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.Executor>> EXECUTOR =
             ENTITIES.register("executor", () ->
@@ -499,28 +561,33 @@ public final class ModEntities {
             ENTITIES.register("executor_cage", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.boss.ExecutorCage>of(jp.amemaru.lostconnection.enemy.boss.ExecutorCage::new, MobCategory.MONSTER)
                     .sized(2.2F, 3.0F).fireImmune().noSave().clientTrackingRange(20).updateInterval(2)
+                    .setShouldReceiveVelocityUpdates(false)
                     .build(AmemaruMod.id("executor_cage").toString()));
     // ---------------------------------------------------------------- 12月6日：16階「天空の回廊」
     /** 天翼兵（白金の鎧と白い翼の兵。急降下）。双翼の天翼長（2体1組。対の契り）も同じ。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.sky.WingSoldier>> WING_SOLDIER =
             ENTITIES.register("wing_soldier", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.sky.WingSoldier>of(jp.amemaru.lostconnection.enemy.sky.WingSoldier::new, MobCategory.MONSTER)
-                    .sized(0.8F, 2.2F).clientTrackingRange(10).build(AmemaruMod.id("wing_soldier").toString()));
+                    .sized(0.8F, 2.2F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("wing_soldier").toString()));
     /** 雲鯨の幼体（雲の鯨。霧吹き・体当たり）。雲鯨の母も同じ。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.sky.CloudWhale>> CLOUD_WHALE =
             ENTITIES.register("cloud_whale", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.sky.CloudWhale>of(jp.amemaru.lostconnection.enemy.sky.CloudWhale::new, MobCategory.MONSTER)
-                    .sized(1.6F, 1.2F).clientTrackingRange(12).build(AmemaruMod.id("cloud_whale").toString()));
+                    .sized(1.6F, 1.2F).clientTrackingRange(12).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("cloud_whale").toString()));
     /** 風切りの残響（刃の形の風の精。風の刃・つむじ）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.sky.GaleEcho>> GALE_ECHO =
             ENTITIES.register("gale_echo", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.sky.GaleEcho>of(jp.amemaru.lostconnection.enemy.sky.GaleEcho::new, MobCategory.MONSTER)
-                    .sized(0.8F, 1.4F).clientTrackingRange(10).build(AmemaruMod.id("gale_echo").toString()));
+                    .sized(0.8F, 1.4F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("gale_echo").toString()));
     /** 白の伝令（NULLの白の眷属。倒すとNULLの短い言葉が聞こえる）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.sky.WhiteHerald>> WHITE_HERALD =
             ENTITIES.register("white_herald", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.sky.WhiteHerald>of(jp.amemaru.lostconnection.enemy.sky.WhiteHerald::new, MobCategory.MONSTER)
-                    .sized(0.9F, 1.3F).clientTrackingRange(10).build(AmemaruMod.id("white_herald").toString()));
+                    .sized(0.9F, 1.3F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("white_herald").toString()));
     /** 16階のボス、天門の双翼アルエとルエ（1つの種類。ルエは定義 heaven_wing_rue）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.HeavenWing>> HEAVEN_WING =
             ENTITIES.register("heaven_wing", () ->
@@ -532,22 +599,26 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.garden.GardenDoll>> GARDEN_DOLL =
             ENTITIES.register("garden_doll", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.garden.GardenDoll>of(jp.amemaru.lostconnection.enemy.garden.GardenDoll::new, MobCategory.MONSTER)
-                    .sized(0.7F, 2.0F).clientTrackingRange(10).build(AmemaruMod.id("garden_doll").toString()));
+                    .sized(0.7F, 2.0F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("garden_doll").toString()));
     /** 記憶喰いの蝶（鱗粉・記憶喰い）。花びらを運ぶ蝶・大翅の記憶喰いも同じ。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.garden.MemoryMoth>> MEMORY_MOTH =
             ENTITIES.register("memory_moth", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.garden.MemoryMoth>of(jp.amemaru.lostconnection.enemy.garden.MemoryMoth::new, MobCategory.MONSTER)
-                    .sized(0.9F, 0.9F).clientTrackingRange(10).build(AmemaruMod.id("memory_moth").toString()));
+                    .sized(0.9F, 0.9F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("memory_moth").toString()));
     /** 棘の残響（棘の鞭・棘の檻）。名のある魔物「古い棘の残響」も同じ。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.garden.ThornEcho>> THORN_ECHO =
             ENTITIES.register("thorn_echo", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.garden.ThornEcho>of(jp.amemaru.lostconnection.enemy.garden.ThornEcho::new, MobCategory.MONSTER)
-                    .sized(1.2F, 1.8F).clientTrackingRange(10).build(AmemaruMod.id("thorn_echo").toString()));
+                    .sized(1.2F, 1.8F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("thorn_echo").toString()));
     /** 白い花（動かない。触れると「忘却」）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.garden.WhiteBloom>> WHITE_BLOOM =
             ENTITIES.register("white_bloom", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.garden.WhiteBloom>of(jp.amemaru.lostconnection.enemy.garden.WhiteBloom::new, MobCategory.MONSTER)
-                    .sized(0.9F, 1.2F).clientTrackingRange(10).build(AmemaruMod.id("white_bloom").toString()));
+                    .sized(0.9F, 1.2F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("white_bloom").toString()));
     /** 17階のボス、庭守りの人形ハナモリ。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.Hanamori>> HANAMORI =
             ENTITIES.register("hanamori", () ->
@@ -559,27 +630,32 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.sanctum.TempleKnight>> TEMPLE_KNIGHT =
             ENTITIES.register("temple_knight", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.sanctum.TempleKnight>of(jp.amemaru.lostconnection.enemy.sanctum.TempleKnight::new, MobCategory.MONSTER)
-                    .sized(0.8F, 2.2F).clientTrackingRange(10).build(AmemaruMod.id("temple_knight").toString()));
+                    .sized(0.8F, 2.2F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("temple_knight").toString()));
     /** 誓約の石像（眠っていて、近づくと目覚める。ひとりの刃は通らない）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.sanctum.OathStatue>> OATH_STATUE =
             ENTITIES.register("oath_statue", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.sanctum.OathStatue>of(jp.amemaru.lostconnection.enemy.sanctum.OathStatue::new, MobCategory.MONSTER)
-                    .sized(1.2F, 2.6F).clientTrackingRange(10).build(AmemaruMod.id("oath_statue").toString()));
+                    .sized(1.2F, 2.6F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("oath_statue").toString()));
     /** 沈黙の司祭（沈黙の祈り・白い祈祷）。名のある魔物「沈黙の大司祭」も同じ。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.sanctum.SilentPriest>> SILENT_PRIEST =
             ENTITIES.register("silent_priest", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.sanctum.SilentPriest>of(jp.amemaru.lostconnection.enemy.sanctum.SilentPriest::new, MobCategory.MONSTER)
-                    .sized(0.7F, 2.0F).clientTrackingRange(10).build(AmemaruMod.id("silent_priest").toString()));
+                    .sized(0.7F, 2.0F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("silent_priest").toString()));
     /** 光喰い（光喰らい）。大いなる光喰い・金箔をかかえた光喰いも同じ。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.sanctum.LightEater>> LIGHT_EATER =
             ENTITIES.register("light_eater", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.sanctum.LightEater>of(jp.amemaru.lostconnection.enemy.sanctum.LightEater::new, MobCategory.MONSTER)
-                    .sized(1.0F, 1.0F).clientTrackingRange(10).build(AmemaruMod.id("light_eater").toString()));
+                    .sized(1.0F, 1.0F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("light_eater").toString()));
     /** 白い影（ボスの疑いの型で現れる、にせものの騎士）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.sanctum.DoubtShadow>> DOUBT_SHADOW =
             ENTITIES.register("doubt_shadow", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.sanctum.DoubtShadow>of(jp.amemaru.lostconnection.enemy.sanctum.DoubtShadow::new, MobCategory.MONSTER)
-                    .sized(0.8F, 2.2F).clientTrackingRange(10).build(AmemaruMod.id("doubt_shadow").toString()));
+                    .sized(0.8F, 2.2F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("doubt_shadow").toString()));
     /** 18階のボス、問いかけの像。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.boss.Inquirer>> INQUIRER =
             ENTITIES.register("inquirer", () ->
@@ -591,17 +667,20 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.core.RingWarden>> RING_WARDEN =
             ENTITIES.register("ring_warden", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.core.RingWarden>of(jp.amemaru.lostconnection.enemy.core.RingWarden::new, MobCategory.MONSTER)
-                    .sized(1.0F, 2.6F).clientTrackingRange(10).build(AmemaruMod.id("ring_warden").toString()));
+                    .sized(1.0F, 2.6F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("ring_warden").toString()));
     /** 断絶の尖兵（断ち・断ちの刃。糸を運ぶ人を先にねらう）。名のある魔物「断絶の尖兵長」も同じ。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.core.SeverVanguard>> SEVER_VANGUARD =
             ENTITIES.register("sever_vanguard", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.core.SeverVanguard>of(jp.amemaru.lostconnection.enemy.core.SeverVanguard::new, MobCategory.MONSTER)
-                    .sized(0.7F, 1.9F).clientTrackingRange(10).build(AmemaruMod.id("sever_vanguard").toString()));
+                    .sized(0.7F, 1.9F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("sever_vanguard").toString()));
     /** 白の軍勢（群れ。隊列）。名のある魔物「白の軍勢の旗手」・追跡の「糸をくわえた白い影」も同じ。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.core.WhiteHost>> WHITE_HOST =
             ENTITIES.register("white_host", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.core.WhiteHost>of(jp.amemaru.lostconnection.enemy.core.WhiteHost::new, MobCategory.MONSTER)
-                    .sized(0.8F, 1.6F).clientTrackingRange(10).build(AmemaruMod.id("white_host").toString()));
+                    .sized(0.8F, 1.6F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("white_host").toString()));
     /** 循環路の守り霊（味方。光の糸を運ぶ人について飛ぶ。粒だけ）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.tower.core.CircuitSpirit>> CIRCUIT_SPIRIT =
             ENTITIES.register("circuit_spirit", () ->
@@ -639,17 +718,20 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.finale.WhiteKin>> WHITE_KIN =
             ENTITIES.register("white_kin", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.finale.WhiteKin>of(jp.amemaru.lostconnection.enemy.finale.WhiteKin::new, MobCategory.MONSTER)
-                    .sized(0.6F, 1.5F).clientTrackingRange(10).build(AmemaruMod.id("white_kin").toString()));
+                    .sized(0.6F, 1.5F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("white_kin").toString()));
     /** 零の眷属（宙に浮かぶ白い面。零の輪）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.finale.ZeroKin>> ZERO_KIN =
             ENTITIES.register("zero_kin", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.finale.ZeroKin>of(jp.amemaru.lostconnection.enemy.finale.ZeroKin::new, MobCategory.MONSTER)
-                    .sized(0.8F, 0.9F).fireImmune().clientTrackingRange(10).build(AmemaruMod.id("zero_kin").toString()));
+                    .sized(0.8F, 0.9F).fireImmune().clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("zero_kin").toString()));
     /** 白の巨眷属（白の殻。三人で打つと割れる）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.finale.WhiteColossus>> WHITE_COLOSSUS =
             ENTITIES.register("white_colossus", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.finale.WhiteColossus>of(jp.amemaru.lostconnection.enemy.finale.WhiteColossus::new, MobCategory.MONSTER)
-                    .sized(1.4F, 3.2F).clientTrackingRange(12).build(AmemaruMod.id("white_colossus").toString()));
+                    .sized(1.4F, 3.2F).clientTrackingRange(12).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("white_colossus").toString()));
     /** NULL の投影体（断絶の環）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.finale.NullProjection>> SEVER_PROJECTION =
             ENTITIES.register("sever_projection", () ->
@@ -680,39 +762,46 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.raid.WhiteRaider>> WHITE_RAIDER =
             ENTITIES.register("white_raider", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.raid.WhiteRaider>of(jp.amemaru.lostconnection.enemy.raid.WhiteRaider::new, MobCategory.MONSTER)
-                    .sized(0.8F, 2.0F).clientTrackingRange(10).build(AmemaruMod.id("white_raider").toString()));
+                    .sized(0.8F, 2.0F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("white_raider").toString()));
     /** 12月7日（その19の2）：白の軍勢の大旗手（最終決戦の「大結晶の防衛」の頭）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.raid.WhiteStandard>> WHITE_STANDARD =
             ENTITIES.register("white_standard", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.raid.WhiteStandard>of(jp.amemaru.lostconnection.enemy.raid.WhiteStandard::new, MobCategory.MONSTER)
-                    .sized(0.9F, 2.4F).clientTrackingRange(14).build(AmemaruMod.id("white_standard").toString()));
+                    .sized(0.9F, 2.4F).clientTrackingRange(14).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("white_standard").toString()));
 
     // ---------------------------------------------------------------- 11月30日：街の襲撃（ロストの軍勢）
     /** 白抜けの兵（柱か大結晶へ歩き、叩く。近くの人を斬る）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.raid.LostSoldier>> LOST_SOLDIER =
             ENTITIES.register("lost_soldier", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.raid.LostSoldier>of(jp.amemaru.lostconnection.enemy.raid.LostSoldier::new, MobCategory.MONSTER)
-                    .sized(0.7F, 2.0F).clientTrackingRange(10).build(AmemaruMod.id("lost_soldier").toString()));
+                    .sized(0.7F, 2.0F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("lost_soldier").toString()));
     /** 灯消し（飛んで、ともった結晶灯を消してまわる。人は襲わない）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.raid.LampSnuffer>> LAMP_SNUFFER =
             ENTITIES.register("lamp_snuffer", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.raid.LampSnuffer>of(jp.amemaru.lostconnection.enemy.raid.LampSnuffer::new, MobCategory.MONSTER)
-                    .sized(0.6F, 0.9F).clientTrackingRange(10).build(AmemaruMod.id("lamp_snuffer").toString()));
+                    .sized(0.6F, 0.9F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("lamp_snuffer").toString()));
     /** 柱かじり（人を追わず、柱をかじる。大かじりは崩せる構え）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.raid.PillarGnawer>> PILLAR_GNAWER =
             ENTITIES.register("pillar_gnawer", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.raid.PillarGnawer>of(jp.amemaru.lostconnection.enemy.raid.PillarGnawer::new, MobCategory.MONSTER)
-                    .sized(1.6F, 1.5F).clientTrackingRange(10).build(AmemaruMod.id("pillar_gnawer").toString()));
+                    .sized(1.6F, 1.5F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("pillar_gnawer").toString()));
     /** 霧の射手（北門の外などで待ち、近づく人を遠くから射る）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.raid.MistArcher>> MIST_ARCHER =
             ENTITIES.register("mist_archer", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.raid.MistArcher>of(jp.amemaru.lostconnection.enemy.raid.MistArcher::new, MobCategory.MONSTER)
-                    .sized(0.6F, 1.95F).clientTrackingRange(10).build(AmemaruMod.id("mist_archer").toString()));
+                    .sized(0.6F, 1.95F).clientTrackingRange(8).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("mist_archer").toString()));
     /** 白い角笛の旗手（最後の波の頭。角笛で軍勢を奮い立たせる。倒すと外の軍勢が散る）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.enemy.raid.LostHerald>> LOST_HERALD =
             ENTITIES.register("lost_herald", () ->
             EntityType.Builder.<jp.amemaru.lostconnection.enemy.raid.LostHerald>of(jp.amemaru.lostconnection.enemy.raid.LostHerald::new, MobCategory.MONSTER)
-                    .sized(0.8F, 2.4F).clientTrackingRange(14).build(AmemaruMod.id("lost_herald").toString()));
+                    .sized(0.8F, 2.4F).clientTrackingRange(14).setShouldReceiveVelocityUpdates(false)
+                    .build(AmemaruMod.id("lost_herald").toString()));
 
     /** 11階の線路を走る荷車（11月30日。動きは TrackService が決める。保存しない）。 */
     public static final RegistryObject<EntityType<jp.amemaru.lostconnection.tower.mine.OreCart>> ORE_CART = ENTITIES.register("ore_cart", () ->

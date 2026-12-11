@@ -293,10 +293,10 @@ public final class ClientFestival {
             double hx = other.getX() + Math.cos(yaw) * side;
             double hz = other.getZ() + Math.sin(yaw) * side;
             double hy = other.getY() + 0.75;
-            minecraft.level.addParticle(net.minecraft.core.particles.ParticleTypes.GLOW, hx + (random.nextDouble() - 0.5) * 0.5,
+            jp.amemaru.lostconnection.client.fx.FxBudget.add(minecraft.level, net.minecraft.core.particles.ParticleTypes.GLOW, hx + (random.nextDouble() - 0.5) * 0.5,
                     hy + random.nextDouble() * 0.5, hz + (random.nextDouble() - 0.5) * 0.5, 0.0, 0.01, 0.0);
             if (night && random.nextInt(3) == 0) {
-                minecraft.level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, hx + (random.nextDouble() - 0.5) * 1.6,
+                jp.amemaru.lostconnection.client.fx.FxBudget.add(minecraft.level, net.minecraft.core.particles.ParticleTypes.END_ROD, hx + (random.nextDouble() - 0.5) * 1.6,
                         hy + random.nextDouble() * 1.2, hz + (random.nextDouble() - 0.5) * 1.6, 0.0, 0.005, 0.0);
             }
         }

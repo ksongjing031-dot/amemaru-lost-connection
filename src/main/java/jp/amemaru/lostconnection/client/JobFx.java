@@ -852,7 +852,7 @@ final class JobFx {
                 Fx.burst(level, ModParticles.FEATHER.get(), at, 16, 0xE8FFF0, 0.16F, 26, 0.35);
                 Fx.burst(level, ModParticles.SPARK.get(), at, 20, ARROW, 0.08F, 10, 0.6);
                 if (SkillFx.farFromCamera(at, 4.0)) {
-                    level.addParticle(net.minecraft.core.particles.ParticleTypes.EXPLOSION, at.x, at.y, at.z, 0.0, 0.0, 0.0);
+                    jp.amemaru.lostconnection.client.fx.FxBudget.add(level, net.minecraft.core.particles.ParticleTypes.EXPLOSION, at.x, at.y, at.z, 0.0, 0.0, 0.0);
                 }
                 FxWorld.shake(at, 4, 0.4F);
             }
@@ -901,7 +901,7 @@ final class JobFx {
                 Fx.burst(level, ModParticles.STAR.get(), at.add(0.0, 0.8, 0.0), 40, GOLD, 0.35F, 26, 0.55);
                 Fx.fountain(level, ModParticles.SPARK.get(), at, 30, GOLD, 0.1F, 16, 0.7, 0.4);
                 if (SkillFx.farFromCamera(at, 5.0)) {
-                    level.addParticle(net.minecraft.core.particles.ParticleTypes.EXPLOSION, at.x, at.y + 0.4, at.z, 0.0, 0.0, 0.0);
+                    jp.amemaru.lostconnection.client.fx.FxBudget.add(level, net.minecraft.core.particles.ParticleTypes.EXPLOSION, at.x, at.y + 0.4, at.z, 0.0, 0.0, 0.0);
                 }
                 SkillFx.debris(level, at, 24);
                 FxWorld.shake(at, 9, 1.0F);

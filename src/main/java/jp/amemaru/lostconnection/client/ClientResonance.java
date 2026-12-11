@@ -59,7 +59,7 @@ public final class ClientResonance {
             double y = player.getY();
             double z = player.getZ();
             if (t % 20 == (player.getId() & 15)) {
-                level.addParticle(ParticleTypes.END_ROD, x + (level.random.nextDouble() - 0.5) * 0.8, y + 0.4 + level.random.nextDouble() * 1.2,
+                jp.amemaru.lostconnection.client.fx.FxBudget.add(level, ParticleTypes.END_ROD, x + (level.random.nextDouble() - 0.5) * 0.8, y + 0.4 + level.random.nextDouble() * 1.2,
                         z + (level.random.nextDouble() - 0.5) * 0.8, 0.0, 0.03, 0.0);
             }
             if (stage >= 3) {
@@ -69,7 +69,7 @@ public final class ClientResonance {
                     for (int k = 0; k < 3; k++) {
                         double a = base + k * (Math.PI * 2.0 / 3.0);
                         double h = y + 1.0 + Math.sin(base * 0.7 + k) * 0.35;
-                        level.addParticle(k == 1 ? LILAC : GOLD, x + Math.cos(a) * 0.85, h, z + Math.sin(a) * 0.85, 0.0, 0.0, 0.0);
+                        jp.amemaru.lostconnection.client.fx.FxBudget.add(level, k == 1 ? LILAC : GOLD, x + Math.cos(a) * 0.85, h, z + Math.sin(a) * 0.85, 0.0, 0.0, 0.0);
                     }
                 }
             }

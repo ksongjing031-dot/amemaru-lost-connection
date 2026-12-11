@@ -478,7 +478,7 @@ public final class BossFx {
             double x = boss.getX() + (random.nextDouble() - 0.5) * width * 1.5;
             double y = boss.getY() + random.nextDouble() * boss.getBbHeight();
             double z = boss.getZ() + (random.nextDouble() - 0.5) * width * 1.5;
-            mc.level.addParticle(new DustParticleOptions(new Vector3f(0.85F, 0.12F, 0.1F), 1.8F), x, y, z, 0.0, 0.05, 0.0);
+            jp.amemaru.lostconnection.client.fx.FxBudget.add(mc.level, new DustParticleOptions(new Vector3f(0.85F, 0.12F, 0.1F), 1.8F), x, y, z, 0.0, 0.05, 0.0);
         }
     }
 

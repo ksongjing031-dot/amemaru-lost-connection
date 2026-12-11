@@ -413,12 +413,12 @@ public final class ScenePlayer {
                             double a = Math.PI * 2.0 * i / count;
                             double dx = Math.cos(a);
                             double dz = Math.sin(a);
-                            minecraft.level.addParticle(particle, at.x + dx * radius, at.y, at.z + dz * radius, dx * 0.07, 0.0, dz * 0.07);
+                            jp.amemaru.lostconnection.client.fx.FxBudget.add(minecraft.level, particle, at.x + dx * radius, at.y, at.z + dz * radius, dx * 0.07, 0.0, dz * 0.07);
                         }
                     } else {
                         double spread = number(step, "spread", 1.0);
                         for (int i = 0; i < count; i++) {
-                            minecraft.level.addParticle(particle, at.x + (Math.random() - 0.5) * spread * 2, at.y + Math.random() * spread,
+                            jp.amemaru.lostconnection.client.fx.FxBudget.add(minecraft.level, particle, at.x + (Math.random() - 0.5) * spread * 2, at.y + Math.random() * spread,
                                     at.z + (Math.random() - 0.5) * spread * 2, 0.0, 0.03, 0.0);
                         }
                     }

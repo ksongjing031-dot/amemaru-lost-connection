@@ -18,6 +18,46 @@ public final class ClientConfig {
         HOTBAR_ALT
     }
 
+    /**
+     * 12月12日（Phase 9 その2）：演出の量（Phase 0-B 11章「描画：パーティクルと大きな演出はクライアントで作り、量に上限を設ける」）【補完】。
+     * {@code scale} は粒を出す割合、{@code budget} は1tickに出せる粒の数、{@code visuals} は同時に出せる大きな演出の数。
+     */
+    public enum EffectsAmount {
+        /** 多い：ふつうと同じ見た目で、上限だけ高い。 */
+        HIGH(1.0, 1600, 512),
+        /** ふつう（初期値）：これまでの見た目。たくさんの人が技を重ねたときだけ、上限で抑える。 */
+        NORMAL(1.0, 800, 384),
+        /** 少ない：粒を4割に減らし、上限も低い（重いパソコン向け）。 */
+        LOW(0.4, 300, 192);
+
+        private final double scale;
+        private final int budget;
+        private final int visuals;
+
+        EffectsAmount(double scale, int budget, int visuals) {
+            this.scale = scale;
+            this.budget = budget;
+            this.visuals = visuals;
+        }
+
+        public double scale() {
+            return scale;
+        }
+
+        public int budget() {
+            return budget;
+        }
+
+        public int visuals() {
+            return visuals;
+        }
+
+        /** 次（多い → ふつう → 少ない → 多い）。 */
+        public EffectsAmount next() {
+            return values()[(ordinal() + 1) % values().length];
+        }
+    }
+
     public static final ForgeConfigSpec.DoubleValue HUD_SCALE;
     public static final ForgeConfigSpec.BooleanValue HUD_SHOW_NUMBERS;
     public static final ForgeConfigSpec.EnumValue<SkillControl> SKILL_CONTROL;
@@ -32,6 +72,7 @@ public final class ClientConfig {
     public static final ForgeConfigSpec.BooleanValue BOSS_MUSIC;
     public static final ForgeConfigSpec.DoubleValue BOSS_MUSIC_VOLUME;
     public static final ForgeConfigSpec.BooleanValue BOSS_EFFECTS;
+    public static final ForgeConfigSpec.EnumValue<EffectsAmount> EFFECTS_AMOUNT;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -73,6 +114,11 @@ public final class ClientConfig {
         WEAPON_AURA = b
                 .comment("11階からの武器とユニーク武器を持っている人の手元に、武器ごとの小さな演出（火花・花びら・羽根・紋字など）を出すか")
                 .define("weaponAura", true);
+        // 12月12日（Phase 9 その2）：演出の量
+        EFFECTS_AMOUNT = b
+                .comment("演出の量。HIGH：多い（上限が高い）／NORMAL：ふつう（初期値。これまでの見た目で、1tickに出す粒を800までに抑える）／",
+                        "LOW：少ない（粒を4割に減らす。重いパソコン向け）。ゲームの中では、Mod の一覧のこのModの「設定」から変えられる")
+                .defineEnum("effectsAmount", EffectsAmount.NORMAL);
         b.pop();
 
         // 11月25日：ボス戦の曲と演出
@@ -155,6 +201,24 @@ public final class ClientConfig {
     public static boolean bossEffects() {
         try {
             return BOSS_EFFECTS.get();
+        } catch (IllegalStateException notLoaded) {
+            return true;
+        }
+    }
+
+    /** 設定がまだ読み込まれていないときは初期値（ふつう）を返す。 */
+    public static EffectsAmount effectsAmount() {
+        try {
+            return EFFECTS_AMOUNT.get();
+        } catch (IllegalStateException notLoaded) {
+            return EffectsAmount.NORMAL;
+        }
+    }
+
+    /** 設定がまだ読み込まれていないときは初期値を返す。 */
+    public static boolean weaponAura() {
+        try {
+            return WEAPON_AURA.get();
         } catch (IllegalStateException notLoaded) {
             return true;
         }

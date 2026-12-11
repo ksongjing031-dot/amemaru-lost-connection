@@ -34,7 +34,7 @@ import java.util.function.Consumer;
 public final class FxWorld {
     private static final List<Visual> VISUALS = new ArrayList<>();
     private static final List<Visual> PENDING = new ArrayList<>();
-    private static final int MAX_VISUALS = 384;
+    /** 12月12日（Phase 9 その2）：同時に出せる数は、演出の量で変わる（{@link FxBudget#visualsLimit}。ふつうは 384）。 */
     private static boolean ticking;
 
     private static int shakeTicks;
@@ -48,7 +48,8 @@ public final class FxWorld {
         if (ticking) {
             PENDING.add(visual);
         } else {
-            if (VISUALS.size() >= MAX_VISUALS) {
+            int limit = FxBudget.visualsLimit();
+            while (VISUALS.size() >= limit && !VISUALS.isEmpty()) {
                 VISUALS.remove(0);
             }
             VISUALS.add(visual);

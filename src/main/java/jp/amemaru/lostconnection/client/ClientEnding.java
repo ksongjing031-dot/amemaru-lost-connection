@@ -243,7 +243,7 @@ public final class ClientEnding {
         }
         double x = d.x + (level.random.nextDouble() - 0.5) * DOOR_WIDTH;
         double y = d.y + level.random.nextDouble() * DOOR_HEIGHT * 0.9;
-        level.addParticle(ParticleTypes.END_ROD, x, y, d.z + 0.1, 0.0, 0.012, 0.0);
+        jp.amemaru.lostconnection.client.fx.FxBudget.add(level, ParticleTypes.END_ROD, x, y, d.z + 0.1, 0.0, 0.012, 0.0);
     }
 
     @SubscribeEvent

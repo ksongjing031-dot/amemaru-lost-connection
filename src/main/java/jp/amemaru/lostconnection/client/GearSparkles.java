@@ -87,12 +87,12 @@ public final class GearSparkles {
         int color = rarity.colorAt(System.currentTimeMillis());
         if (rarity.sparkles()) {
             Vector3f rgb = new Vector3f(((color >> 16) & 0xFF) / 255.0F, ((color >> 8) & 0xFF) / 255.0F, (color & 0xFF) / 255.0F);
-            level.addParticle(new DustParticleOptions(rgb, 0.6F), x, y, z, 0.0, 0.01, 0.0);
+            jp.amemaru.lostconnection.client.fx.FxBudget.add(level, new DustParticleOptions(rgb, 0.6F), x, y, z, 0.0, 0.01, 0.0);
         } else {
-            level.addParticle(ParticleTypes.ELECTRIC_SPARK, x, y, z, 0.0, 0.01, 0.0);
+            jp.amemaru.lostconnection.client.fx.FxBudget.add(level, ParticleTypes.ELECTRIC_SPARK, x, y, z, 0.0, 0.01, 0.0);
         }
         if (rarity.alwaysSparkles() && random.nextInt(4) == 0) {
-            level.addParticle(ParticleTypes.END_ROD, x, y, z, 0.0, 0.02, 0.0);
+            jp.amemaru.lostconnection.client.fx.FxBudget.add(level, ParticleTypes.END_ROD, x, y, z, 0.0, 0.02, 0.0);
         }
     }
 }

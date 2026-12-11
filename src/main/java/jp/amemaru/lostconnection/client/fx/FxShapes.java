@@ -117,7 +117,7 @@ public final class FxShapes {
             RandomSource random = level.random;
             for (int i = 0; i < 2; i++) {
                 Vec3 s = side(yaw).scale((random.nextDouble() - 0.5) * width);
-                level.addParticle(Fx.glow(color, 0.12F, 10), at.x + s.x, at.y + s.y, at.z + s.z, 0.0, 0.01, 0.0);
+                FxBudget.add(level, Fx.glow(color, 0.12F, 10), at.x + s.x, at.y + s.y, at.z + s.z, 0.0, 0.01, 0.0);
             }
         }
 
@@ -399,7 +399,7 @@ public final class FxShapes {
             Vec3 dir = Fx.randomDirection(random);
             double s = speed * (0.5 + random.nextDouble() * 0.7);
             int c = random.nextBoolean() ? color : color2;
-            level.addParticle(Fx.shard(c, 0.14F + random.nextFloat() * 0.1F, 18 + random.nextInt(10)), at.x, at.y, at.z, dir.x * s,
+            FxBudget.add(level, Fx.shard(c, 0.14F + random.nextFloat() * 0.1F, 18 + random.nextInt(10)), at.x, at.y, at.z, dir.x * s,
                     Math.abs(dir.y) * s + 0.05, dir.z * s);
         }
         FxWorld.add(new FxWorld.Flare(FxWorld.Anchor.at(at), 1.6F, color2, 6, FxTextures.STAR, 0.2F, 2));
@@ -415,7 +415,7 @@ public final class FxShapes {
             double y = random.nextDouble() * height;
             double tangent = 0.08 + random.nextDouble() * 0.06;
             int c = random.nextBoolean() ? color : color2;
-            level.addParticle(FxParticleOptions.of(type, c, size * (0.8F + random.nextFloat() * 0.5F), life + random.nextInt(life / 2 + 1)),
+            FxBudget.add(level, FxParticleOptions.of(type, c, size * (0.8F + random.nextFloat() * 0.5F), life + random.nextInt(life / 2 + 1)),
                     center.x + Math.cos(angle) * r, center.y + y, center.z + Math.sin(angle) * r,
                     -Math.sin(angle) * tangent - Math.cos(angle) * 0.02, 0.03 + random.nextDouble() * 0.03,
                     Math.cos(angle) * tangent - Math.sin(angle) * 0.02);
@@ -429,13 +429,13 @@ public final class FxShapes {
             double angle = random.nextDouble() * Math.PI * 2.0;
             double r = random.nextDouble() * radius;
             double s = 0.12 + random.nextDouble() * 0.18;
-            level.addParticle(FxParticleOptions.of(ModParticles.SHARD.get(), stone, 0.16F + random.nextFloat() * 0.12F, 20 + random.nextInt(10)),
+            FxBudget.add(level, FxParticleOptions.of(ModParticles.SHARD.get(), stone, 0.16F + random.nextFloat() * 0.12F, 20 + random.nextInt(10)),
                     at.x + Math.cos(angle) * r, at.y + 0.1, at.z + Math.sin(angle) * r, Math.cos(angle) * s * 0.4, s, Math.sin(angle) * s * 0.4);
         }
         for (int i = 0; i < count / 2; i++) {
             double angle = random.nextDouble() * Math.PI * 2.0;
             double r = radius * (0.6 + random.nextDouble() * 0.4);
-            level.addParticle(FxParticleOptions.of(ModParticles.SMOKE.get(), dust, 0.6F + random.nextFloat() * 0.5F, 24 + random.nextInt(12)),
+            FxBudget.add(level, FxParticleOptions.of(ModParticles.SMOKE.get(), dust, 0.6F + random.nextFloat() * 0.5F, 24 + random.nextInt(12)),
                     at.x + Math.cos(angle) * r, at.y + 0.2, at.z + Math.sin(angle) * r, Math.cos(angle) * 0.03, 0.02, Math.sin(angle) * 0.03);
         }
     }
