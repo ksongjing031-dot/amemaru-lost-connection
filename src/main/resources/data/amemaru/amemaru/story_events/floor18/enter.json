@@ -1,0 +1,46 @@
+{
+  "_comment": "初めて18階に入ったとき（本人だけ）。白と金の大神殿（Phase 0-A 9章の18階）。台詞は【補完】",
+  "title": "神域の神殿",
+  "trigger": {
+    "type": "amemaru:floor_enter",
+    "floor": 18
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.bell.resonate",
+      "volume": 0.8,
+      "pitch": 0.9
+    },
+    {
+      "type": "amemaru:title",
+      "title": "第4章　忘却された神域",
+      "subtitle": "18階　神域の神殿",
+      "ticks": 110
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "雲の上に、白と金の神殿がそびえている。鐘の音の名残が、まだ空気に残っている。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "この塔を築いた人たちの、誓いの場所。……そう、どこかに書いてあった気がする。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "参道の先の広間で、大きな碑が、こちらを待っている。",
+      "ticks": 120,
+      "wait": false
+    }
+  ]
+}

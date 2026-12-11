@@ -1,0 +1,379 @@
+{
+  "_comment": "10階のボス、忘却の女王（Phase 0-A 10章。章ボス・レイド最大18人。enemy/boss/ForgottenQueen.java）。11月30日の基準（docs/boss_standard.md）で作った。技：fan（氷の扇。通常攻撃）・lance（予兆つきの氷槍。帯の上の氷像は割れる）・blizzard（吹雪。仲間のそば huddle・温もりの灯の台のそば fire では sheltered 倍で凍えない。冠が輝いていると glow 倍）・mark（忘却の刻印。1+参加者/per 人、max まで。seconds 秒スキル枠をひとつ忘れる）・roll（雪の名簿。パーティごとにひとりの名を消そうとする。windup 秒のうちに同じパーティの仲間が range の中へ来れば守れる。守れないと忘却 forget_seconds 秒とひと突き）・shards（記憶の欠片。range より遠くに after 秒いる人へ）・prayer（冠の祈り。崩せる構え。最大HPの break_ratio を削るか、よろめきで崩れて open_seconds 秒の攻めどき open_taken 倍。崩せないと冠が輝いて heal を戻す）・freeze（凍らせてあげる。第2段階から。count+参加者/per 人を seconds 秒の氷像に。砕けるとダウン。ひとりなら solo_seconds 秒・solo_shatter）・oblivion（全忘却。第3段階。windup 秒、玉座の前の4つの記憶の灯。外の人は power と fail_seconds 秒の全忘却。砕けた氷像ひとつごとに per_shatter 秒長くかかる（shatter_max まで）。灯が人数に足り、success_ratio の人が耐えると冠が砕ける：weakened.taken＋溶かした氷像ごとに per_thaw 倍、技の間 weakened.pace 倍）・attendants（女王の侍従。count+参加者/per 体、max まで）・share（レイドの分かち合い「女王の裁き」）。段階の変わり目（雪解けの刻）でダウンした人はrevive_hp% で起きる。22章：書簡3通が玉座に届くと letters_seconds 秒手が止まる（一度だけ）。数値は【補完】 11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を追加して他のプレイヤーが一方的に攻撃できる状態を減らす」【補完】：volley（一斉の印：参加者全員の足もとに円。waves 回、gap 秒ずつ遅れて追いかける）と nova（大技：kinds 1=ボスのまわり range・2=ボスのそばの金の円 safe_radius の外ぜんぶ・4=部屋の金の円 safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。",
+  "name": "忘却の女王",
+  "floor": 10,
+  "level": 47,
+  "description": "氷の玉座と溶けあった、長いドレスの女王。顔は美しく、目だけが白く空白。冠は記憶の結晶で、中に小さな人影が閉じこめられている。背には、永遠のオーロラ。――忘れなさい。そうすれば、もう痛くない。",
+  "stats": {
+    "hp": 300000,
+    "attack": 268,
+    "defense": 26,
+    "move_speed": 0.18,
+    "follow_range": 64,
+    "aggro_range": 48
+  },
+  "exp": 6000,
+  "skills": {
+    "fan": {
+      "power": 1.2,
+      "windup": 1.0,
+      "anim_windup": 0.9,
+      "cooldown": 4.0,
+      "range": 7.0,
+      "angle": 100
+    },
+    "lance": {
+      "power": 1.6,
+      "windup": 1.8,
+      "anim_windup": 1.5,
+      "cooldown": 11.0,
+      "range": 30.0,
+      "width": 2.6,
+      "lines": 2,
+      "per": 6,
+      "max_lines": 5,
+      "break_damage": 0.25,
+      "first": 8.0
+    },
+    "blizzard": {
+      "power": 0.55,
+      "windup": 2.2,
+      "anim_windup": 2.0,
+      "cooldown": 26.0,
+      "range": 0.0,
+      "pulses": 3,
+      "huddle": 4.0,
+      "fire": 4.0,
+      "sheltered": 0.5,
+      "glow": 1.5,
+      "first": 16.0
+    },
+    "mark": {
+      "power": 0.0,
+      "windup": 1.2,
+      "anim_windup": 1.2,
+      "cooldown": 20.0,
+      "range": 40.0,
+      "per": 5,
+      "max": 4,
+      "seconds": 15.0,
+      "first": 12.0
+    },
+    "roll": {
+      "power": 1.2,
+      "windup": 5.0,
+      "anim_windup": 1.0,
+      "cooldown": 38.0,
+      "range": 4.0,
+      "forget_seconds": 18.0,
+      "first": 24.0
+    },
+    "shards": {
+      "power": 1.0,
+      "windup": 1.5,
+      "cooldown": 0.0,
+      "range": 26.0,
+      "after": 8.0,
+      "radius": 2.2
+    },
+    "prayer": {
+      "power": 0.0,
+      "windup": 4.0,
+      "anim_windup": 4.0,
+      "cooldown": 34.0,
+      "range": 0.0,
+      "break_ratio": 0.02,
+      "open_seconds": 6.0,
+      "open_taken": 1.3,
+      "heal": 0.02,
+      "letters_seconds": 4.0,
+      "first": 30.0
+    },
+    "freeze": {
+      "power": 0.0,
+      "windup": 2.5,
+      "anim_windup": 2.0,
+      "cooldown": 40.0,
+      "range": 0.0,
+      "count": 3,
+      "per": 8,
+      "max": 5,
+      "seconds": 20.0,
+      "solo_seconds": 5.0,
+      "solo_shatter": 0.25,
+      "first": 4.0
+    },
+    "oblivion": {
+      "power": 2.6,
+      "windup": 10.0,
+      "anim_windup": 10.0,
+      "cooldown": 60.0,
+      "range": 4.0,
+      "shatter_max": 3,
+      "per_shatter": 1.0,
+      "fail_seconds": 12.0,
+      "success_ratio": 0.75,
+      "crown_open": 8.0,
+      "revive_hp": 30.0
+    },
+    "attendants": {
+      "power": 0.0,
+      "windup": 1.5,
+      "anim_windup": 1.5,
+      "cooldown": 45.0,
+      "range": 0.0,
+      "count": 1,
+      "per": 6,
+      "max": 4,
+      "first": 20.0
+    },
+    "weakened": {
+      "power": 0.0,
+      "windup": 0.0,
+      "cooldown": 0.0,
+      "range": 0.0,
+      "taken": 1.25,
+      "per_thaw": 0.05,
+      "pace": 1.15
+    },
+    "share": {
+      "power": 260.0,
+      "windup": 3.0,
+      "cooldown": 50.0,
+      "range": 4.5,
+      "first": 40.0
+    },
+    "volley": {
+      "power": 1.25,
+      "windup": 1.5,
+      "cooldown": 24.0,
+      "range": 2.8,
+      "waves": 3,
+      "gap": 0.9,
+      "first": 18.0,
+      "lift": 0.35
+    },
+    "nova": {
+      "power": 2.2,
+      "windup": 3.4,
+      "cooldown": 50.0,
+      "range": 16.0,
+      "kinds": 6,
+      "safe_count": 4,
+      "safe_radius": 5.0,
+      "first": 40.0,
+      "lift": 0.6
+    }
+  },
+  "behavior": {
+    "hp_bars": 5
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/forgotten_queen",
+    "pity": true,
+    "rare": [
+      {
+        "item": "amemaru:queen_greatsword",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_staff",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_bell_staff",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_bow",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_daggers",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_gauntlets",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_knight_helm",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_knight_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_knight_greaves",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_knight_sabatons",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_wizard_hat",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_wizard_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_wizard_legwear",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_wizard_shoes",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_healer_hood",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_healer_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_healer_legwear",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_healer_shoes",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_archer_cap",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_archer_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_archer_leggings",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_archer_boots",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_rogue_mask",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_rogue_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_rogue_leggings",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_rogue_tabi",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_monk_headband",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_monk_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_monk_hakama",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:queen_monk_sandals",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:crown_shard",
+        "chance": 100,
+        "count": 2,
+        "pity": false
+      },
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 20,
+        "pity": false
+      },
+      {
+        "item": "amemaru:crystal_fruit_violet",
+        "chance": 20,
+        "pity": false
+      },
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 15,
+        "pity": false
+      }
+    ]
+  },
+  "raid": true
+}

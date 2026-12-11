@@ -1,0 +1,14 @@
+{
+  "_comment": "比翼の指輪（16階の祈願の★4。ガチャ限のアクセサリー。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "ring",
+  "generation": 4,
+  "floor": 16,
+  "rarity": "legendary",
+  "effects": [
+    {
+      "type": "pair_guard",
+      "threshold": 6,
+      "percent": 5
+    }
+  ]
+}

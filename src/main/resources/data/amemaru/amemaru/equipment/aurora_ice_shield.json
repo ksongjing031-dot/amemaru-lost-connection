@@ -1,0 +1,27 @@
+{
+  "slot": "offhand",
+  "generation": 2,
+  "series": "オーロラ氷シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 40,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 15,
+    "hp": 53
+  },
+  "durability": 790,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:aurora_ice",
+      "count": 2
+    },
+    {
+      "item": "amemaru:memory_shard",
+      "count": 1
+    }
+  ],
+  "description": "閉じた氷華のつぼみの形をした盾（上がとがり、下がまるい）。花びらの重なりと、下の花のがく。"
+}

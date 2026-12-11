@@ -1,0 +1,37 @@
+{
+  "_comment": "観測準備棟（本人だけ。一人一度）。レンズの台と星図・警報の区画【補完】",
+  "title": "観測準備棟",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 14,
+    "zone": "observe"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/lab_observe_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "レンズの台と、星図の壁。……観測環の調整は、ここで行われていたらしい。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "天井の近くを、警報ドローンが何機も回っている。見つかれば、隔離兵器が駆けつける。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/lab_observe_seen"
+      ]
+    }
+  ]
+}

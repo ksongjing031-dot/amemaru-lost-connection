@@ -9,6 +9,10 @@ import jp.amemaru.lostconnection.entity.TrainingDummy;
 import jp.amemaru.lostconnection.equipment.GearEffects;
 import jp.amemaru.lostconnection.equipment.GearService;
 import jp.amemaru.lostconnection.job.GaugeService;
+import jp.amemaru.lostconnection.job.HealService;
+import jp.amemaru.lostconnection.job.HitHooks;
+import jp.amemaru.lostconnection.job.SkillScheduler;
+import jp.amemaru.lostconnection.player.DownHandler;
 import jp.amemaru.lostconnection.job.PassiveService;
 import jp.amemaru.lostconnection.job.ReactiveSkills;
 import jp.amemaru.lostconnection.job.SkillContext;
@@ -58,6 +62,11 @@ import java.util.UUID;
 public final class CombatService {
     /** 盾結びで肩代わりできる距離。 */
     private static final double BOND_RANGE = 32.0;
+    /**
+     * 11月25日：管理者の確かめ・CIの写真で、倒れない人（HPは1までしか減らない。{@code /amemaru admin debug guard}）。ボスの技を
+     * つづけて写すと、途中で倒れて、あとの写真が「ダウン」と教会ばかりになっていた（6階・7階）。
+     */
+    public static final java.util.Set<UUID> DEBUG_GUARD = java.util.concurrent.ConcurrentHashMap.newKeySet();
     /** 正面とみなす角度の半分（60度 → 正面120度）。 */
     private static final double FRONT_DOT = Math.cos(Math.toRadians(60.0));
 
@@ -66,6 +75,10 @@ public final class CombatService {
         final LivingEntity target;
         final double amount;
         boolean applied;
+        /** 決闘で、受ける側の守りを入れたあとの量（-1 なら amount のまま。Phase 6 その4）。 */
+        double dealt = -1;
+        /** 外れた・かわされた（数字は受けた側で出した）。 */
+        boolean avoided;
 
         PendingHit(LivingEntity target, double amount) {
             this.target = target;
@@ -90,18 +103,86 @@ public final class CombatService {
      */
     public static double dealSkillDamage(SkillContext ctx, LivingEntity target, double power, @Nullable Entity direct) {
         Entity owner = ctx.owner();
+        double critChance = ctx.stat(StatType.CRIT);
+        double critDamage = ctx.stat(StatType.CRIT_DAMAGE);
+        long now = ctx.level.getGameTime();
+        PlayerData ownerData = owner instanceof ServerPlayer player ? PlayerDataCapability.get(player).orElse(null) : null;
         // 装備の特殊効果（HPの少ない敵に強い など）
         if (owner instanceof ServerPlayer player) {
             power *= GearEffects.outgoingMultiplier(player, target, true);
+            if (ownerData != null) {
+                // 職業の強化とパッシブ（Phase 6 その2）
+                CombatBonuses.Offense offense = CombatBonuses.offense(player, ownerData, target, ctx.skill, ctx.skill.hasTag("arrow"), now);
+                power *= offense.multiplier();
+                critChance += offense.critBonus();
+                critDamage += offense.critDamageBonus();
+            }
+        }
+        if (ctx.forceCrit) {
+            critChance = 100.0;
         }
         // 結晶の加護（その階のボスへの与ダメージ。Phase 5）
-        power *= TargetVitals.takenMultiplier(target);
-        DamageCalculator.Result result = DamageCalculator.compute(power, ctx.stat(StatType.CRIT), ctx.stat(StatType.CRIT_DAMAGE),
-                TargetVitals.defense(target), ServerConfig.DAMAGE_VARIANCE.get(), ctx.random());
+        power *= TargetVitals.takenMultiplier(target, owner, ctx.currentMagic);
+        double defense = TargetVitals.defense(target) * (1.0 - Math.max(0.0, Math.min(100.0, ctx.currentPierce)) / 100.0);
+        // 12月1日：装備の「防御を一部無視」（11階のボスのレア「掘削の拳」）
+        if (owner instanceof ServerPlayer player) {
+            defense *= 1.0 - GearEffects.armorPierce(player, true);
+        }
+        DamageCalculator.Result result = DamageCalculator.compute(power, critChance, critDamage, defense,
+                ServerConfig.DAMAGE_VARIANCE.get(), ctx.random());
         DamageSource source = ModDamageTypes.skill(ctx.level, direct != null ? direct : owner, owner);
         double dealt = applyDamage(target, result.amount(), result.crit(), source);
         if (dealt > 0 && owner instanceof ServerPlayer player) {
             GearEffects.afterHit(player, target, dealt, true, source);
+            if (ownerData != null) {
+                HitHooks.afterHit(player, ownerData, target, dealt, ctx, ctx.skill.hasTag("arrow"), now);
+            }
+        }
+        return dealt;
+    }
+
+    /**
+     * 毒・影分身など、決まった威力のダメージ（防御で減る。会心はない）。
+     *
+     * @return 与えたダメージ（与えられなかったときは -1）
+     */
+    public static double dealStatusDamage(LivingEntity target, double power, @Nullable ServerPlayer owner, CombatTextS2C.Kind kind) {
+        if (power <= 0 || !target.isAlive()) {
+            return -1;
+        }
+        double amount = power * TargetVitals.takenMultiplier(target, owner) * DamageCalculator.mitigation(TargetVitals.defense(target));
+        amount *= 1.0 + AfflictionService.markBonus(target) / 100.0;
+        amount *= 1.0 + AfflictionService.corrodeBonus(target) / 100.0;
+        amount = Math.max(1.0, Math.round(amount));
+        DamageSource source = ModDamageTypes.skill(target.level(), owner, owner);
+        return applyDamage(target, amount, kind, source);
+    }
+
+    /**
+     * 弓の通常の射撃（Phase 6 その2）：攻撃のステータス × 係数のダメージ。標・遠矢などが効き、矢として集中がたまる。
+     */
+    public static double dealBasicShot(ServerPlayer attacker, LivingEntity target, double coefficient, @Nullable Entity direct) {
+        PlayerData data = PlayerDataCapability.get(attacker).orElse(null);
+        if (data == null || !data.isStatsReady() || !target.isAlive()) {
+            return -1;
+        }
+        long now = attacker.level().getGameTime();
+        double power = data.getStats().get(StatType.ATTACK) * coefficient;
+        power *= PassiveService.meleeMultiplier(data, target);
+        power *= GearEffects.outgoingMultiplier(attacker, target, false);
+        CombatBonuses.Offense offense = CombatBonuses.offense(attacker, data, target, null, true, now);
+        power *= offense.multiplier();
+        power *= TargetVitals.takenMultiplier(target, attacker);
+        DamageCalculator.Result result = DamageCalculator.compute(power, data.getStats().get(StatType.CRIT) + offense.critBonus(),
+                data.getStats().get(StatType.CRIT_DAMAGE) + offense.critDamageBonus(),
+                TargetVitals.defense(target) * (1.0 - GearEffects.armorPierce(attacker, false)),
+                ServerConfig.DAMAGE_VARIANCE.get(), attacker.getRandom());
+        DamageSource source = ModDamageTypes.skill(attacker.level(), direct != null ? direct : attacker, attacker);
+        double dealt = applyDamage(target, result.amount(), result.crit(), source);
+        if (dealt > 0) {
+            data.markCombat(now);
+            GearEffects.afterHit(attacker, target, dealt, false, source);
+            HitHooks.afterHit(attacker, data, target, dealt, null, true, now);
         }
         return dealt;
     }
@@ -112,6 +193,11 @@ public final class CombatService {
      * @return 与えたダメージ（与えられなかったときは -1）
      */
     public static double applyDamage(LivingEntity target, double amount, boolean crit, DamageSource source) {
+        return applyDamage(target, amount, crit ? CombatTextS2C.Kind.CRIT : CombatTextS2C.Kind.DAMAGE, source);
+    }
+
+    /** 決まった量の独自のダメージを与え、数字は {@code kind} の見た目で出す。 */
+    public static double applyDamage(LivingEntity target, double amount, CombatTextS2C.Kind kind, DamageSource source) {
         if (amount <= 0 || !target.isAlive()) {
             return -1;
         }
@@ -127,14 +213,33 @@ public final class CombatService {
             // スキルとほかの攻撃が、無敵時間で打ち消し合わないようにする
             target.invulnerableTime = 0;
         }
-        if (!hit.applied) {
+        if (!hit.applied || hit.avoided) {
             return -1;
         }
-        CombatTextS2C.send(target, amount, crit ? CombatTextS2C.Kind.CRIT : CombatTextS2C.Kind.DAMAGE);
-        return amount;
+        double shown = hit.dealt >= 0 ? hit.dealt : amount;
+        CombatTextS2C.send(target, shown, kind);
+        return shown;
     }
 
     // ---------------------------------------------------------------- イベント
+
+    /**
+     * プレイヤーどうしの攻撃を止めるか。決闘（Phase 6 その4）の相手どうしは届く。決闘している人（と観客）には、戦っている相手の
+     * 攻撃のほかは届かず、決闘している人も相手のほかは攻撃しない。ほかは config の allowPvp（初期値 false）で決める。
+     */
+    public static boolean pvpBlocked(@Nullable Entity attackerEntity, LivingEntity victim, DamageSource source) {
+        if (attackerEntity instanceof ServerPlayer hitter && victim instanceof ServerPlayer hit
+                && jp.amemaru.lostconnection.social.DuelService.canHurt(hitter, hit)) {
+            return false;
+        }
+        if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                && ((victim instanceof ServerPlayer duelVictim && jp.amemaru.lostconnection.social.DuelService.isolated(duelVictim))
+                || (attackerEntity instanceof ServerPlayer duelAttacker && attackerEntity != victim
+                && jp.amemaru.lostconnection.social.DuelService.isolated(duelAttacker)))) {
+            return true;
+        }
+        return !ServerConfig.ALLOW_PVP.get() && victim instanceof Player && attackerEntity instanceof Player attacker && attacker != victim;
+    }
 
     /** 攻撃そのものを止める：プレイヤーどうし（configで許していなければ）・凍結した魔物・受け流された攻撃。 */
     @SubscribeEvent
@@ -145,12 +250,20 @@ public final class CombatService {
         }
         DamageSource source = event.getSource();
         Entity attackerEntity = source.getEntity();
+        // 11月23日：塔の中で壁に埋まった（ボスの突進などで押し込まれた）ら、息が詰まる傷を受けずに、近くの空いた所へ出る。
+        // 塔では、ブロックを置いたり壊したりできないので、埋まるのは押し込まれたときだけ
+        if (victim instanceof ServerPlayer stuck && source.is(DamageTypes.IN_WALL)
+                && stuck.level().dimension() == jp.amemaru.lostconnection.tower.FloorDefs.TOWER) {
+            event.setCanceled(true);
+            jp.amemaru.lostconnection.enemy.EnemyCombat.unstick(stuck);
+            return;
+        }
         // 凍結した魔物は、近くで殴れない
         if (attackerEntity instanceof LivingEntity attacker && source.getDirectEntity() == attacker && StatusService.frozen(attacker)) {
             event.setCanceled(true);
             return;
         }
-        if (!ServerConfig.ALLOW_PVP.get() && victim instanceof Player && attackerEntity instanceof Player attacker && attacker != victim) {
+        if (pvpBlocked(attackerEntity, victim, source)) {
             event.setCanceled(true);
             return;
         }
@@ -170,14 +283,25 @@ public final class CombatService {
         }
         PendingHit hit = pending;
         if (hit != null && hit.target == target) {
-            resolveOnTarget(event, target, hit.amount);
+            double result = resolveOnTarget(event, target, hit.amount);
             hit.applied = true;
+            if (result < 0) {
+                hit.avoided = true;
+            } else if (Math.abs(result - hit.amount) > 1.0E-9) {
+                hit.dealt = result;
+            }
             if (target instanceof AmemaruMob mob) {
                 mob.onDamagedBy(event.getSource().getEntity(), hit.amount);
             }
             return;
         }
         DamageSource source = event.getSource();
+        // 決闘の相手の近接攻撃（Phase 6 その4）：魔物を殴るときと同じ計算で
+        if (target instanceof ServerPlayer victim && source.is(DamageTypes.PLAYER_ATTACK) && source.getEntity() instanceof ServerPlayer attacker
+                && source.getDirectEntity() == attacker && jp.amemaru.lostconnection.social.DuelService.canHurt(attacker, victim)) {
+            onMelee(event, attacker, victim);
+            return;
+        }
         if (target instanceof ServerPlayer player) {
             onPlayerDamaged(event, player, source);
             return;
@@ -199,8 +323,12 @@ public final class CombatService {
         }
     }
 
-    /** 独自のダメージを、相手の種類に合わせて引く。 */
-    private static void resolveOnTarget(LivingDamageEvent event, LivingEntity target, double amount) {
+    /**
+     * 独自のダメージを、相手の種類に合わせて引く。
+     *
+     * @return 引いた量（決闘で外れた・かわされたときは -1。受ける側の守りで減ったときは減った後の量）
+     */
+    private static double resolveOnTarget(LivingDamageEvent event, LivingEntity target, double amount) {
         if (target instanceof TrainingDummy dummy) {
             dummy.applyCustomDamage(amount);
             event.setAmount(0.0F);
@@ -211,9 +339,72 @@ public final class CombatService {
             float wanted = remaining <= 0 ? 0.0F
                     : (float) Math.max(0.01, remaining / mob.getEnemyMaxHp() * mob.getMaxHealth());
             event.setAmount(Math.max(0.0F, mob.getHealth() - wanted));
+        } else if (target instanceof ServerPlayer player && event.getSource().getEntity() instanceof ServerPlayer attacker
+                && attacker != player && jp.amemaru.lostconnection.social.DuelService.canHurt(attacker, player)) {
+            return resolveOnDuel(event, player, amount, attacker);
         } else {
             event.setAmount((float) (amount / TargetVitals.vanillaMultiplier()));
         }
+        return amount;
+    }
+
+    /**
+     * 決闘の相手からのダメージ（Phase 6 その4）：受ける側の守り（外れ・回避・軽減・障壁・不屈・身代わりの鈴）を入れる。
+     * 倒れるほどの一撃は、HPを1残して決闘を終える（ダウン・デスペナルティはない）。防具の耐久は減らない。
+     *
+     * @return 引いた量（外れた・かわされたときは -1）
+     */
+    private static double resolveOnDuel(LivingDamageEvent event, ServerPlayer player, double amount, ServerPlayer attacker) {
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (data == null || !data.isStatsReady() || data.getStats().maxHp() <= 0 || player.getMaxHealth() <= 0) {
+            event.setAmount(0.0F);
+            return -1;
+        }
+        double maxHp = data.getStats().maxHp();
+        float vanillaMax = player.getMaxHealth();
+        long now = player.level().getGameTime();
+        if (CombatBonuses.misses(player, data, attacker, now)) {
+            event.setAmount(0.0F);
+            data.markCombat(now);
+            CombatTextS2C.send(player, 0, CombatTextS2C.Kind.MISS);
+            return -1;
+        }
+        if (SpeedService.dodges(player, data)) {
+            event.setAmount(0.0F);
+            data.markCombat(now);
+            CombatTextS2C.send(player, 0, CombatTextS2C.Kind.DODGE);
+            ReactiveSkills.onDodged(player, data, now);
+            return -1;
+        }
+        double damage = amount * GearEffects.incomingMultiplier(player, data);
+        damage *= CombatBonuses.incoming(player, data, attacker, now);
+        damage = reduce(player, data, damage, attacker, now, true);
+        damage = absorbBarrier(player, data, damage, now);
+        if (data.getBuffs().unyielding(now)) {
+            damage = Math.min(damage, Math.max(0.0, data.getHp() - 1.0));
+        }
+        damage = Math.max(0.0, damage);
+        if (damage >= data.getHp() && data.getBuffs().guarded(now)) {
+            BuffState buffs = data.getBuffs();
+            double hp = Math.max(1.0, maxHp * buffs.guardianHp / 100.0);
+            buffs.guardianUntil = 0;
+            player.removeEffect(ModEffects.GUARDIAN_BELL.get());
+            data.setHp(Math.max(data.getHp(), hp));
+            event.setAmount(0.0F);
+            VitalsService.pushVanillaHealth(player, data);
+            CombatTextS2C.send(player, 0, CombatTextS2C.Kind.SAVED);
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS,
+                    1.2F, 1.6F);
+            StatusService.sync(player, StatusFxS2C.Event.GUARDIAN_SAVED);
+            return 0.0;
+        }
+        damage = jp.amemaru.lostconnection.social.DuelService.clampLethal(player, data, damage);
+        event.setAmount((float) (damage / maxHp * vanillaMax));
+        if (damage > 0) {
+            data.markCombat(now);
+            GaugeService.onDamageTaken(player, data, damage, now);
+        }
+        return damage;
     }
 
     /** 近接攻撃（左クリック）。 */
@@ -224,23 +415,41 @@ public final class CombatService {
         }
         PlayerData data = found.get();
         float strength = data.getLastAttackStrength();
+        long now = attacker.level().getGameTime();
         double power = data.getStats().get(StatType.ATTACK) * ServerConfig.BASIC_ATTACK_COEFFICIENT.get()
                 * (0.2 + 0.8 * strength * strength);
+        // 12月6日：職業ごとの通常の攻撃1発の重さ（モンクの拳。ほかは100%）
+        jp.amemaru.lostconnection.job.def.JobDef job = jp.amemaru.lostconnection.job.def.SkillRegistry.get().job(data.getCombatJob());
+        if (job != null) {
+            power *= job.basicAttackPercent() / 100.0;
+        }
         power *= PassiveService.meleeMultiplier(data, target);
         power *= GearEffects.outgoingMultiplier(attacker, target, false);
-        power *= TargetVitals.takenMultiplier(target);
-        DamageCalculator.Result result = DamageCalculator.compute(power, data.getStats().get(StatType.CRIT),
-                data.getStats().get(StatType.CRIT_DAMAGE), TargetVitals.defense(target), ServerConfig.DAMAGE_VARIANCE.get(),
-                attacker.getRandom());
-        resolveOnTarget(event, target, result.amount());
-        data.markCombat(attacker.level().getGameTime());
-        CombatTextS2C.send(target, result.amount(), result.crit() ? CombatTextS2C.Kind.CRIT : CombatTextS2C.Kind.DAMAGE);
+        // 職業の強化とパッシブ（Phase 6 その2）
+        CombatBonuses.Offense offense = CombatBonuses.offense(attacker, data, target, null, false, now);
+        power *= offense.multiplier();
+        power *= TargetVitals.takenMultiplier(target, attacker);
+        DamageCalculator.Result result = DamageCalculator.compute(power, data.getStats().get(StatType.CRIT) + offense.critBonus(),
+                data.getStats().get(StatType.CRIT_DAMAGE) + offense.critDamageBonus(),
+                TargetVitals.defense(target) * (1.0 - GearEffects.armorPierce(attacker, false)),
+                ServerConfig.DAMAGE_VARIANCE.get(), attacker.getRandom());
+        double dealt = resolveOnTarget(event, target, result.amount());
+        data.markCombat(now);
+        if (dealt < 0) {
+            // 決闘の相手にかわされた（Phase 6 その4）
+            return;
+        }
+        CombatTextS2C.send(target, dealt, result.crit() ? CombatTextS2C.Kind.CRIT : CombatTextS2C.Kind.DAMAGE);
         if (target instanceof AmemaruMob mob) {
             mob.onDamagedBy(attacker, result.amount());
         }
         // 武器の耐久と、当たった後の特殊効果（追加ダメージは tick の終わりに与える）
         GearService.wearWeapon(attacker, false);
         GearEffects.afterHit(attacker, target, result.amount(), false, event.getSource());
+        // 専用ゲージ（気配・気）と毒塗りなど（Phase 6 その2。強さの小さい空振りぎみの一撃では、気配と気はたまらない）
+        if (strength >= 0.6F) {
+            HitHooks.afterHit(attacker, data, target, result.amount(), null, false, now);
+        }
     }
 
     /** プレイヤーがダメージを受けたとき。 */
@@ -265,41 +474,115 @@ public final class CombatService {
         double damage;
         if (fromEnemy) {
             // このModの敵の技は「敵の攻撃 × 技の倍率」、バニラの魔物は「バニラの値 × config の倍率」
+            double pierce = EnemyCombat.pendingPierce(player);
             double raw = EnemyCombat.takePending(player);
             if (raw < 0) {
                 raw = event.getAmount() * ServerConfig.VANILLA_MOB_DAMAGE_MULTIPLIER.get();
             }
-            // 素早さの回避：かわせば、受けるダメージは0（防具の耐久も減らない）
+            // 煙・影走り：攻撃が外れる（Phase 6 その2）
+            if (attacker instanceof LivingEntity living && CombatBonuses.misses(player, data, living, now)) {
+                event.setAmount(0.0F);
+                data.markCombat(now);
+                CombatTextS2C.send(player, 0, CombatTextS2C.Kind.MISS);
+                player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE,
+                        SoundSource.PLAYERS, 0.8F, 1.6F);
+                return;
+            }
+            // 素早さの回避：かわせば、受けるダメージは0（防具の耐久も減らない）。身軽・柔の理で上がる
             if (SpeedService.dodges(player, data)) {
                 event.setAmount(0.0F);
                 data.markCombat(now);
                 CombatTextS2C.send(player, 0, CombatTextS2C.Kind.DODGE);
                 player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE,
                         SoundSource.PLAYERS, 0.8F, 1.4F);
+                ReactiveSkills.onDodged(player, data, now);
                 return;
             }
-            damage = raw * DamageCalculator.mitigation(data.getStats().get(StatType.DEFENSE))
+            // 11月28日：守りを通り抜ける魔法（9階の書架霊の頁）は、防御の一部を無いものとして計算する
+            damage = raw * DamageCalculator.mitigation(data.getStats().get(StatType.DEFENSE) * (1.0 - pierce))
                     * GearEffects.incomingMultiplier(player, data);
+            damage *= CombatBonuses.incoming(player, data, attacker, now);
             damage = tauntMastery(player, damage, attacker, now);
             damage = reduce(player, data, damage, attacker, now, true);
             damage = shareWithBond(player, data, damage, attacker, now);
+            damage = shareWithOathShield(player, damage, attacker, now);
+            // 11月30日：街の襲撃で、結界の柱をしゃがんで直している人は、柱の光に守られる
+            damage *= jp.amemaru.lostconnection.raid.TownRaidEvent.incomingMultiplier(player);
+            // 12月7日：最終決戦の決戦の加護（段階4・5。全員の被ダメージが最大15%減る）
+            damage *= jp.amemaru.lostconnection.tower.finale.FinaleService.incomingMultiplier(player);
         } else {
             // 落下・溺れ・溶岩などは、最大HPに対する割合のまま（Phase 1）
             damage = event.getAmount() / vanillaMax * maxHp;
+            // 12月6日：落ちたときのダメージ −%（16階の祈願の★4「綿雲のお守り」）
+            if (source.is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
+                damage *= Math.max(0.0, 1.0 - GearEffects.fallGuard(player) / 100.0);
+            }
         }
         damage = absorbBarrier(player, data, damage, now);
-        if (data.getBuffs().unyielding(now)) {
+        if (data.getBuffs().unyielding(now) || DEBUG_GUARD.contains(player.getUUID())) {
             damage = Math.min(damage, Math.max(0.0, data.getHp() - 1.0));
         }
         damage = Math.max(0.0, damage);
+        // 12月7日（その19の3の4）：零の欠片の「零位」：1回の戦闘につき1回、受ける攻撃を無効にする
+        if (damage > 0.0 && fromEnemy && GearEffects.zeroGuard(player, data, now)) {
+            event.setAmount(0.0F);
+            CombatTextS2C.send(player, 0, CombatTextS2C.Kind.SAVED);
+            return;
+        }
+        // 身代わりの鈴：倒れるほどの攻撃を一度だけ防ぎ、HPを戻す（Phase 6 その2）
+        if (damage >= data.getHp() && data.getBuffs().guarded(now)) {
+            BuffState buffs = data.getBuffs();
+            double hp = Math.max(1.0, data.getStats().maxHp() * buffs.guardianHp / 100.0);
+            buffs.guardianUntil = 0;
+            player.removeEffect(ModEffects.GUARDIAN_BELL.get());
+            data.setHp(Math.max(data.getHp(), hp));
+            damage = 0.0;
+            event.setAmount(0.0F);
+            VitalsService.pushVanillaHealth(player, data);
+            CombatTextS2C.send(player, 0, CombatTextS2C.Kind.SAVED);
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS,
+                    1.2F, 1.6F);
+            StatusService.sync(player, StatusFxS2C.Event.GUARDIAN_SAVED);
+            return;
+        }
         event.setAmount((float) (damage / maxHp * vanillaMax));
         if (damage > 0) {
             data.markCombat(now);
             if (fromEnemy) {
                 GaugeService.onDamageTaken(player, data, damage, now);
-                GearService.wearArmor(player);
+                // 12月7日：誓痕（受けた傷の重さ。18階の祈願の★5「誓痕の拳」）
+                GearEffects.onTaken(player, damage, now);
+                // 11月24日：防具と盾の耐久は、受けたダメージ（最大HPに対する割合）に合わせて減る
+                GearService.wearArmor(player, damage / maxHp);
+                // 12月7日（その19の3の3）：ボス戦で受け止めた量（章ボスの称号「最後の砦」）
+                jp.amemaru.lostconnection.tower.BossRoom.onPlayerHurt(player, damage);
             }
             CombatTextS2C.send(player, damage, CombatTextS2C.Kind.TAKEN);
+            // HPが減った後に見るもの（命の糸・守り手の心）は、tick の終わりに（独自のHPは、この後で減る）
+            double before = data.getHp();
+            double after = Math.max(0.0, before - damage);
+            double maxHpValue = maxHp;
+            SkillScheduler.schedule(player.serverLevel(), 1, () -> afterPlayerHurt(player, after, maxHpValue));
+        }
+    }
+
+    /** ダメージを受けた後：命の糸の大きな回復と、まわりのナイトの「守り手の心」。 */
+    private static void afterPlayerHurt(ServerPlayer player, double hpAfter, double maxHp) {
+        if (!player.isAlive()) {
+            return;
+        }
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (data == null || DownHandler.isDown(player)) {
+            return;
+        }
+        long now = player.level().getGameTime();
+        HealService.checkThread(player, data, now);
+        if (maxHp > 0 && hpAfter < maxHp * MeleeGuard.LAST_STAND_HP) {
+            // 11月25日：ナイトの不屈の再起（HPが3割を切ると、急に戻る）
+            MeleeGuard.onLowHp(player, data, now);
+        }
+        if (maxHp > 0 && hpAfter < maxHp * 0.3) {
+            GuardianHeart.onAllyLow(player, now);
         }
     }
 
@@ -329,8 +612,13 @@ public final class CombatService {
         data.markDirty(PlayerData.SYNC_VITALS);
         CombatTextS2C.send(player, absorbed, CombatTextS2C.Kind.ABSORBED);
         if (buffs.barrierAmount <= 1.0E-6) {
+            double healOnEnd = buffs.barrierHealOnEnd;
             buffs.clearBarrier();
             player.removeEffect(ModEffects.BARRIER.get());
+            // 祝福の盾：砕けたときも癒す（Phase 6 その2。ダメージを受けた後に戻すため、tick の終わりに）
+            if (healOnEnd > 0) {
+                SkillScheduler.schedule(player.serverLevel(), 1, () -> jp.amemaru.lostconnection.job.SkillExecutor.onBarrierEnded(player, data, healOnEnd));
+            }
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_BREAK,
                     SoundSource.PLAYERS, 1.0F, 1.2F);
             StatusService.sync(player, StatusFxS2C.Event.BARRIER_BROKEN);
@@ -358,6 +646,11 @@ public final class CombatService {
         double ironWall = PassiveService.ironWallReduction(player, data);
         if (ironWall > 0) {
             result *= 1.0 - ironWall / 100.0;
+        }
+        // 11月25日：モンクの金剛身
+        double adamant = MeleeGuard.adamantReduction(data);
+        if (adamant > 0) {
+            result *= 1.0 - Math.min(60.0, adamant) / 100.0;
         }
         return result;
     }
@@ -391,6 +684,26 @@ public final class CombatService {
         return damage - shared;
     }
 
+    /**
+     * 「近衛の誓盾」（9階のボスのレア。11月28日）：まわりに誓盾を持つ味方がいれば、受けるダメージの一部をその人が代わりに受ける
+     * （誓いの絆と同じ受け方。肩代わりした人には「肩代わり」の数字が出る）。
+     */
+    private static double shareWithOathShield(ServerPlayer player, double damage, @Nullable Entity attacker, long now) {
+        if (damage <= 0) {
+            return damage;
+        }
+        java.util.Map.Entry<ServerPlayer, Double> guard = jp.amemaru.lostconnection.equipment.GearEffects.oathGuard(player);
+        if (guard == null) {
+            return damage;
+        }
+        double shared = damage * guard.getValue() / 100.0;
+        if (shared <= 0) {
+            return damage;
+        }
+        takeBondShare(guard.getKey(), shared, attacker, now);
+        return damage - shared;
+    }
+
     /** ナイトが肩代わりしたダメージを受ける（ナイト自身の強化で減り、不屈の誓いも効く）。 */
     private static void takeBondShare(ServerPlayer knight, double amount, @Nullable Entity attacker, long now) {
         Optional<PlayerData> found = PlayerDataCapability.get(knight);
@@ -408,6 +721,8 @@ public final class CombatService {
         }
         data.markCombat(now);
         GaugeService.onBondAbsorbed(knight, data, damage, now);
+        // 12月7日：仲間の代わりに受けた傷も、誓痕に数える（18階の祈願の★5「誓痕の拳」）
+        GearEffects.onTaken(knight, damage, now);
         CombatTextS2C.send(knight, damage, CombatTextS2C.Kind.SHARED);
         knight.level().playSound(null, knight.getX(), knight.getY(), knight.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS,
                 0.5F, 1.3F);

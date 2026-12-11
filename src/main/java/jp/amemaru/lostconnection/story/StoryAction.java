@@ -34,12 +34,39 @@ import java.util.Set;
  *   <li>{@code amemaru:play_event}：ストーリーイベントの演出を流す</li>
  *   <li>{@code amemaru:give_item}：アイテムを渡す</li>
  *   <li>{@code amemaru:close}：会話を終える</li>
+ *   <li>Phase 6 その3：{@code amemaru:open_guild}（ギルドの窓口。{@code tab}）・{@code amemaru:start_quest}・{@code amemaru:report_quest}
+ *       （クエストを受ける・報告する。{@code quest}）・{@code amemaru:bond}（親密度を足す。{@code npc}・{@code amount}）・
+ *       {@code amemaru:give_record_book}（記録帳を渡す）・{@code amemaru:decipher_records}（古代記録を解読する）・
+ *       {@code amemaru:grant_title}（称号を与える。{@code title}）・{@code amemaru:open_titles}（称号の一覧）・
+ *       {@code amemaru:open_record_book}（記録帳）・{@code amemaru:open_connections}（縁帳）・{@code amemaru:open_donation}（露店の寄付）</li>
+ *   <li>Phase 7 その2：{@code amemaru:open_fishing}（ポッカ爺の釣り具屋の画面。{@code tab}：dex・sell・trade・tournament）・
+ *       {@code amemaru:rent_rod}（竿を借りる）</li>
+ *   <li>Phase 7 その3：{@code amemaru:open_casino}（カジノの画面。{@code tab}：roulette・highlow・cashier・prizes。11月27日に魚レースはやめた）</li>
+ *   <li>Phase 7 その4：{@code amemaru:open_restaurant}（ペトラ・ポムの料理屋の画面）</li>
+ *   <li>11月25日（7日目）：{@code amemaru:greet_lilia}（リリアに「ただいま」と声をかける。{@link jp.amemaru.lostconnection.npc.LiliaMemoryService}）</li>
+ *   <li>12月7日（19日目）：{@code amemaru:battle_roster}（ガルドの会話。{@code role}：main・defense・support・none で決戦の役割、
+ *       {@code gate}：sever・oblivion・silence・null・auto で四門の担当を決める。{@link jp.amemaru.lostconnection.town.BattleRoster}）・
+ *       {@code amemaru:open_restaurant} の {@code stall}（前夜祭の屋台。決戦用の料理だけ）・{@code amemaru:noa_feather}（ノアの決戦前夜の
+ *       言葉で、ノアとの親密度が一番高い人に「天門の羽根」を渡す。{@link jp.amemaru.lostconnection.town.NoaFeatherService}）・
+ *       {@code amemaru:knight_names}（ガルドの依頼「団員の名前」を受ける）・{@code amemaru:ember_oath}（依頼を最初に終えた人に、旧団長の剣と盾
+ *       「誓いの残り火」を託す。{@link jp.amemaru.lostconnection.town.KnightOathService}）・
+ *       {@code amemaru:unique_gift}（12月7日。その19の3の5：{@code unique} のユニーク装備を、まだ誰も持っていなければ渡す。いまは
+ *       {@code first_page}〈古代記録を100%集めた人に、エルネストが贈る古代語の眼鏡「第一頁」〉だけ。
+ *       {@link jp.amemaru.lostconnection.equipment.UniqueGifts#giftFromStory}）</li>
+ *   <li>12月8日（20日目）：{@code amemaru:battle_repair}（最終決戦の間、工房のドランが、身につけている装備をただで直す。ひとり10分に1回。
+ *       {@link jp.amemaru.lostconnection.town.BattleDayService#repairByDoran}）</li>
  * </ul>
  * 大結晶の「記憶の再生」で見返すときは、処理を行わない（見るだけ）。
  */
 public record StoryAction(String type, JsonObject params) {
     private static final Set<String> TYPES = Set.of("amemaru:set_flags", "amemaru:roster", "amemaru:open_job_screen",
-            "amemaru:open_floor_select", "amemaru:guide", "amemaru:play_event", "amemaru:give_item", "amemaru:close");
+            "amemaru:open_floor_select", "amemaru:guide", "amemaru:play_event", "amemaru:give_item", "amemaru:close",
+            "amemaru:open_guild", "amemaru:start_quest", "amemaru:report_quest", "amemaru:bond", "amemaru:give_record_book",
+            "amemaru:decipher_records", "amemaru:grant_title", "amemaru:open_titles", "amemaru:open_record_book",
+            "amemaru:open_connections", "amemaru:open_donation", "amemaru:open_fishing", "amemaru:rent_rod",
+            "amemaru:open_casino", "amemaru:open_restaurant", "amemaru:greet_lilia", "amemaru:open_gacha", "amemaru:twin_forge",
+            "amemaru:forgive_bell", "amemaru:battle_roster", "amemaru:noa_feather", "amemaru:knight_names", "amemaru:ember_oath",
+            "amemaru:unique_gift", "amemaru:battle_repair");
 
     public static List<StoryAction> parseList(JsonArray array) {
         List<StoryAction> list = new ArrayList<>();
@@ -106,6 +133,83 @@ public record StoryAction(String type, JsonObject params) {
                     if (!player.getInventory().add(stack)) {
                         player.drop(stack, false);
                     }
+                }
+            }
+            // ---- Phase 6 その3：ギルド・クエスト・親密度・古代記録・称号
+            case "amemaru:open_guild" -> jp.amemaru.lostconnection.guild.GuildService.openGuild(player,
+                    Json.optionalString(params, "tab", "quests"));
+            case "amemaru:greet_lilia" -> jp.amemaru.lostconnection.npc.LiliaMemoryService.greet(player);
+            case "amemaru:start_quest" -> {
+                ResourceLocation quest = Json.optionalId(params, "quest");
+                if (quest != null) {
+                    jp.amemaru.lostconnection.guild.QuestService.accept(player, quest, npc == null ? null : npc.npcId());
+                }
+            }
+            case "amemaru:report_quest" -> {
+                ResourceLocation quest = Json.optionalId(params, "quest");
+                jp.amemaru.lostconnection.guild.QuestService.report(player, quest, npc == null ? null : npc.npcId());
+            }
+            case "amemaru:bond" -> {
+                ResourceLocation who = Json.optionalId(params, "npc");
+                if (who == null && npc != null) {
+                    who = npc.npcId();
+                }
+                if (who != null) {
+                    jp.amemaru.lostconnection.guild.BondService.add(player, who, Json.optionalInt(params, "amount", 0, -1000, 1000),
+                            "dialogue");
+                }
+            }
+            case "amemaru:give_record_book" -> jp.amemaru.lostconnection.guild.RecordService.giveBook(player);
+            case "amemaru:unique_gift" -> jp.amemaru.lostconnection.equipment.UniqueGifts.giftFromStory(player,
+                    Json.optionalString(params, "unique", ""));
+            case "amemaru:decipher_records" -> jp.amemaru.lostconnection.guild.RecordService.decipher(player);
+            case "amemaru:grant_title" -> {
+                ResourceLocation title = Json.optionalId(params, "title");
+                if (title != null) {
+                    jp.amemaru.lostconnection.guild.TitleService.grant(player, title, "dialogue");
+                }
+            }
+            case "amemaru:open_titles" -> jp.amemaru.lostconnection.guild.GuildService.openTitles(player);
+            case "amemaru:open_record_book" -> jp.amemaru.lostconnection.guild.RecordService.openBook(player);
+            case "amemaru:open_connections" -> jp.amemaru.lostconnection.guild.GuildService.openConnections(player);
+            case "amemaru:open_donation" -> jp.amemaru.lostconnection.guild.StallDonation.open(player);
+            case "amemaru:open_fishing" -> jp.amemaru.lostconnection.fishing.FishingService.openShop(player,
+                    Json.optionalString(params, "tab", "dex"), false);
+            case "amemaru:rent_rod" -> jp.amemaru.lostconnection.fishing.FishingService.rentRod(player);
+            case "amemaru:open_casino" -> jp.amemaru.lostconnection.casino.CasinoService.open(player,
+                    Json.optionalString(params, "tab", "roulette"), false);
+            case "amemaru:open_restaurant" -> {
+                if (Json.optionalBoolean(params, "stall", false)) {
+                    jp.amemaru.lostconnection.town.RestaurantService.openStall(player);
+                } else {
+                    jp.amemaru.lostconnection.town.RestaurantService.open(player, false);
+                }
+            }
+            // 11月27日：祈願所の巫女（ガチャ）
+            case "amemaru:open_gacha" -> jp.amemaru.lostconnection.gacha.GachaService.open(player,
+                    Json.optionalString(params, "banner", ""), false);
+            // 12月1日：14日目の剣の仕上げ（ドランとの二人打ち。武器工房の炉の間の金床で）
+            case "amemaru:twin_forge" -> jp.amemaru.lostconnection.town.TwinForgeService.start(player);
+            // 12月7日：17日目のクエスト「許しの鐘」の報告のあと、セレナが清めた鐘を鳴らす（最初に終えた人には鐘を託す場面）
+            case "amemaru:forgive_bell" -> jp.amemaru.lostconnection.town.RecallBellService.ceremony(player);
+            // 12月7日：19日目のノアの決戦前夜の言葉で、ノアとの親密度が一番高い人に「天門の羽根」を渡す（23章）
+            case "amemaru:noa_feather" -> jp.amemaru.lostconnection.town.NoaFeatherService.offer(player);
+            // 12月7日：ガルドの依頼「団員の名前」を受ける（結晶騎士団の遺品11個の回収）
+            case "amemaru:knight_names" -> jp.amemaru.lostconnection.town.KnightOathService.startQuest(player);
+            // 12月7日：19日目、ガルドの依頼を最初に終えた人に、旧団長の剣と盾「誓いの残り火」を託す（23章）
+            case "amemaru:ember_oath" -> jp.amemaru.lostconnection.town.KnightOathService.oath(player);
+            // 12月8日：20日目、最終決戦の間のドランの修理（身につけている装備を、ただで直す。ひとり10分に1回）
+            case "amemaru:battle_repair" -> jp.amemaru.lostconnection.town.BattleDayService.repairByDoran(player);
+            // 12月7日：19日目の四門の担当と、前夜祭の決戦の役割（ガルドの会話）
+            case "amemaru:battle_roster" -> {
+                String gate = Json.optionalString(params, "gate", "");
+                if (!gate.isEmpty()) {
+                    jp.amemaru.lostconnection.town.FestivalService.setGate(player, gate);
+                }
+                String role = Json.optionalString(params, "role", "");
+                if (!role.isEmpty()) {
+                    jp.amemaru.lostconnection.town.FestivalService.setRole(player,
+                            "none".equals(role) ? null : jp.amemaru.lostconnection.town.BattleRoster.Role.byId(role));
                 }
             }
             default -> {

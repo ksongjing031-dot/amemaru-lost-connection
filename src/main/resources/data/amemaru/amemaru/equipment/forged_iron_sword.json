@@ -1,0 +1,26 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "鍛鉄シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 48,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 48
+  },
+  "durability": 750,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:forged_ingot",
+      "count": 1
+    },
+    {
+      "item": "amemaru:hammer_pin",
+      "count": 1
+    }
+  ],
+  "description": "金床の形の鍔の、鍛鉄の剣。刃の芯が白く焼けて光る。刃の左右に二つの小槌が浮かび、かわるがわる刃を打つ。"
+}

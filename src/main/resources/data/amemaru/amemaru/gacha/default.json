@@ -1,0 +1,2246 @@
+{
+  "_comment": [
+    "祈願（ガチャ）の決まり（11月27日のご指示。tools/datagen/build_gacha.py で書き出す。数は【補完】）。",
+    "boss_tokens：その階のボスを2回目以降に倒すと、参加した一人ずつにその階の祈願札をいくつ渡すか。",
+    "ten：10回まとめて引くと、guarantee の星以上が1つは出る。npc_range：祈願所の巫女から何ブロックまで離れて引けるか。",
+    "banners：階ごとの祈願。rates は★5・★4の確率（%。のこりは★3）、pity は★5が出ないまま何回目で必ず★5か（天井）。",
+    "after_ending（12月8日。20階の世界の祈願）：その階にはボスの部屋がないので、祈願札は gift（エンディングを流し終えたときに、ひとり何枚。ひとりに一度）と、そのあと from〜to 階のボスを2回目から倒したとき（その階の祈願札に加えて boss_tokens 枚）で手に入る。祈願は、エンディングを流し終えると開く。"
+  ],
+  "boss_tokens": 5,
+  "ten": {
+    "count": 10,
+    "guarantee": 4
+  },
+  "npc_range": 8,
+  "banners": [
+    {
+      "id": "grassland",
+      "floor": 1,
+      "name": "草原の祈願",
+      "text": "草原の主ヴェルドホーンの記憶を引く。★5は「大地角の大剣」（ナイト）。",
+      "token": "amemaru:wish_tag_grassland",
+      "color": "#E2B65A",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:earth_horn_greatsword"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:reed_whistle_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:sunny_spot_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_crimson",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_jade",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_small",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_small",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:ancient_stone",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:moss_iron",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:tsunomofu_fluff",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:bee_stinger",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:chipped_fang",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "forest",
+      "floor": 2,
+      "name": "森の祈願",
+      "text": "森番の古樹オールドウォードの記憶を引く。★5は「千年樹の杖」（ウィザード）。",
+      "token": "amemaru:wish_tag_forest",
+      "color": "#7ED957",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:millennium_tree_staff"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:moss_cloak_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:forest_light_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_azure",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_jade",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_small",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_small",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:old_bark",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:glowcap",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:wisp_wick",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:shade_tail",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:moss_iron",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "waterway",
+      "floor": 3,
+      "name": "水路の祈願",
+      "text": "大水門の番人ハイドラムの記憶を引く。★5は「潮鳴りの弓」（アーチャー）。",
+      "token": "amemaru:wish_tag_waterway",
+      "color": "#4FB6F0",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:tide_chime_bow"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:cogwheel_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:clear_water_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_amber",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_azure",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_small",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_small",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:gnawed_cog",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:murky_gel",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:waterway_bronze",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:catfish_whisker",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:flow_crystal",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "temple",
+      "floor": 4,
+      "name": "神殿の祈願",
+      "text": "祈りの残響カンターレの記憶を引く。★5は「聖歌の大鈴」（ヒーラー）。",
+      "token": "amemaru:wish_tag_temple",
+      "color": "#F2C94C",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:hymn_great_bell"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:echo_note_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:bell_tone_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_white",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_azure",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:statue_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:song_crystal",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:beetle_shell",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:sacred_mane",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "altar",
+      "floor": 5,
+      "name": "祭壇の祈願",
+      "text": "古代守護者の記憶を引く。★5は「翠晶の誓剣」（ナイト）。",
+      "token": "amemaru:wish_tag_altar",
+      "color": "#4FCC9E",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:jade_oath_sword"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:knot_lattice_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:record_core_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_gold",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_violet",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:watcher_lens",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:sentinel_plate",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:drone_spring",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:jade_core_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "village",
+      "floor": 6,
+      "name": "雪村の祈願",
+      "text": "村長の残響オルドの記憶を引く。★5は「雪灯の拳甲」（モンク）。",
+      "token": "amemaru:wish_tag_village",
+      "color": "#BFEFFF",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:snowlight_fists"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:frost_weave_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:hearth_fire_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_crimson",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_white",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:frost_silver",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:ice_crystal",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:frozen_fur",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:frost_fang",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "iceforest",
+      "floor": 7,
+      "name": "氷林の祈願",
+      "text": "鏡像獣リフレクタの記憶を引く。★5は「鏡月の双刃」（ローグ）。",
+      "token": "amemaru:wish_tag_iceforest",
+      "color": "#C9A8FF",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:mirror_moon_daggers"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:mirror_shard_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:twilight_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_violet",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_gold",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:ice_feather",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:mirror_ice",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:ice_antler",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:icicle_wing",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "lake",
+      "floor": 8,
+      "name": "湖の祈願",
+      "text": "声なき湖主ムーネの記憶を引く。★5は「静湖の真珠杖」（ウィザード）。",
+      "token": "amemaru:wish_tag_lake",
+      "color": "#A8F7FF",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:still_lake_pearl_staff"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:ripple_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:pearl_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_azure",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_amber",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:fish_scale",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:voice_stone",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:crane_plume",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:mist_thread",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "castle",
+      "floor": 9,
+      "name": "王城の祈願",
+      "text": "氷の近衛長ヴァルグリムの記憶を引く。★5は「銀冠の王弓」（アーチャー）。",
+      "token": "amemaru:wish_tag_castle",
+      "color": "#9DB4F2",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:silver_crown_bow"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:silver_crest_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:spear_tip_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_gold",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_white",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:castle_ice",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:guard_ice",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:torn_page",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:hound_collar",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "throne",
+      "floor": 10,
+      "name": "玉座の祈願",
+      "text": "忘却の女王の記憶を引く。★5は「忘れじの鈴杖」（ヒーラー）。",
+      "token": "amemaru:wish_tag_throne",
+      "color": "#E2B8F2",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:never_forget_bell"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:memory_lamp_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:lullaby_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_violet",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_jade",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:aurora_ice",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:attendant_cord",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:bud_petal",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:memory_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "mine",
+      "floor": 11,
+      "name": "坑道の祈願",
+      "text": "掘削機兵グランドボーラーの記憶を引く。★5は「炉心の双刃」（ローグ）。",
+      "token": "amemaru:wish_tag_mine",
+      "color": "#F28C38",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:core_fire_daggers"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:drill_blade_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:switch_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_crimson",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_amber",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:scorch_ore",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:drill_tip",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:lava_scale",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:ember_wing",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "forge",
+      "floor": 12,
+      "name": "工房の祈願",
+      "text": "炉心の巨人フォージハートの記憶を引く。★5は「双炉の拳甲」（モンク）。",
+      "token": "amemaru:wish_tag_forge",
+      "color": "#E85A3C",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:twin_forge_fists"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:aizuchi_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:basin_water_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_gold",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_azure",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:forged_ingot",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:hammer_pin",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:molten_drop",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:mold_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "archive",
+      "floor": 13,
+      "name": "記録庫の祈願",
+      "text": "記録管理機アーキビストの記憶を引く。★5は「索環の大魔導書」（ウィザード）。",
+      "token": "amemaru:wish_tag_archive",
+      "color": "#7EC8FF",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:index_ring_tome"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:catalog_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:preservation_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_azure",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_violet",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:research_paper",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:warden_plate",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:chimera_hide",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:ghost_ink",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab",
+      "floor": 14,
+      "name": "実験区画の祈願",
+      "text": "同期体の集合コーラスの記憶を引く。★5は「同心の大剣」（ナイト）。",
+      "token": "amemaru:wish_tag_lab",
+      "color": "#6EDCCB",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:concentric_greatsword"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:unison_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:named_blank_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_azure",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_white",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:subject_tag",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:bulkhead_plate",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:sync_thread",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:alarm_lens",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "nexus",
+      "floor": 15,
+      "name": "中枢の祈願",
+      "text": "断絶の執行者の記憶を引く。★5は「星結びの弓」（アーチャー）。",
+      "token": "amemaru:wish_tag_nexus",
+      "color": "#E8EEF8",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:star_tie_bow"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:retie_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:lone_star_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_white",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_gold",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:severed_thread",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:sentry_prism",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:observer_lens",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:circuit_stone",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "sky",
+      "floor": 16,
+      "name": "天空の祈願",
+      "text": "天門の双翼アルエとルエの記憶を引く。★5は「風見の鈴杖」（ヒーラー）。",
+      "token": "amemaru:wish_tag_sky",
+      "color": "#F5E3A3",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:weathervane_bell"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:paired_wing_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:cotton_cloud_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_white",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_amber",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:silver_feather",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:cloud_pearl",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:gale_core",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:light_thread",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:skyglow_stone",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "garden",
+      "floor": 17,
+      "name": "庭園の祈願",
+      "text": "庭守りの人形ハナモリの記憶を引く。★5は「返り花の双刃」（ローグ）。",
+      "token": "amemaru:wish_tag_garden",
+      "color": "#F2A7C8",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:rebloom_daggers"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:pressed_flower_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:forget_me_not_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_crimson",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_violet",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:shear_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:moth_scale",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:echo_thorn",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:white_petal",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:memory_dew",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "sanctum",
+      "floor": 18,
+      "name": "神域の祈願",
+      "text": "問いかけの像の記憶を引く。★5は「誓痕の拳」（モンク）。",
+      "token": "amemaru:wish_tag_sanctum",
+      "color": "#FFF4D6",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:oath_scar_fists"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:oath_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:hush_sachet",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_amber",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_violet",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:oath_steel_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:oath_stone_chip",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:hush_incense",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:eater_membrane",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:temple_gold_leaf",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "core",
+      "floor": 19,
+      "name": "守護領域の祈願",
+      "text": "守護領域の四門の記憶を引く。★5は「八路の大魔導書」（ウィザード）。",
+      "token": "amemaru:wish_tag_core",
+      "color": "#7F8CF8",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:eight_path_tome"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:node_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:warden_lamp_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_white",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_violet",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:ring_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:sever_edge",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:null_facet",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:shell_plate",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:pulse_crystal",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "world",
+      "floor": 20,
+      "name": "世界の祈願",
+      "text": "リンク・コアの記憶を引く。★5は「虹環の誓剣」（ナイト）。",
+      "token": "amemaru:wish_tag_world",
+      "color": "#FFC48C",
+      "rates": {
+        "5": 1.5,
+        "4": 13.5
+      },
+      "pity": 60,
+      "pool": {
+        "5": [
+          {
+            "item": "amemaru:rainbow_ring_oath_sword"
+          }
+        ],
+        "4": [
+          {
+            "item": "amemaru:lamp_share_ring",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:hand_lamp_charm",
+            "weight": 3
+          },
+          {
+            "item": "amemaru:crystal_fruit_gold",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:crystal_fruit_amber",
+            "weight": 2
+          }
+        ],
+        "3": [
+          {
+            "item": "amemaru:crystal_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 6
+          },
+          {
+            "item": "amemaru:healing_potion_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:mana_water_medium",
+            "count": [
+              2,
+              3
+            ],
+            "weight": 5
+          },
+          {
+            "item": "amemaru:repair_kit",
+            "weight": 2
+          },
+          {
+            "item": "amemaru:return_feather",
+            "count": [
+              1,
+              2
+            ],
+            "weight": 2
+          },
+          {
+            "item": "amemaru:white_shell_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:unravelled_thread",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:zero_mask_shard",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:core_mote",
+            "count": [
+              2,
+              4
+            ],
+            "weight": 4
+          },
+          {
+            "item": "amemaru:projection_afterglow",
+            "count": [
+              1,
+              1
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "after_ending": {
+        "gift": 10,
+        "from": 16,
+        "to": 19
+      }
+    }
+  ]
+}

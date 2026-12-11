@@ -1,0 +1,14 @@
+{
+  "_comment": "断ち切れぬ糸巻き（Phase 0-A 23章のユニーク。腕輪。結び直し：60秒に1回、15ブロック先のダウン中の味方を、しゃがんで見つめると、すぐに起こす。偉業：断絶の執行者の初撃破レイドで、結び直しをいちばん多くした人。取引不可。equipment/UniqueGifts.farRetie・enemy/boss/Executor.giveSpool）",
+  "slot": "bracelet",
+  "generation": 3,
+  "floor": 15,
+  "rarity": "unique",
+  "effects": [
+    {
+      "type": "far_retie",
+      "threshold": 15,
+      "percent": 60
+    }
+  ]
+}

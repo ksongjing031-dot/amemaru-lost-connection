@@ -51,6 +51,22 @@ public final class VitalsService {
         pushVanillaHealth(player, data);
     }
 
+    /**
+     * ステータスを計算し直す前に、まだ独自のHPに写していないバニラの体力の変化を写す（{@code LevelService.recompute} から）。
+     *
+     * <p>11月27日のバグ「防具をつけていると、落下以外のダメージが通らない（ノックバックとダメージの数字だけ）」：敵の攻撃で
+     * 防具の耐久が減ると、持ち物が変わった扱いになってステータスの計算し直しが走り、そこでバニラの体力を（まだ減っていない）
+     * 独自のHPから置き直していたため、受けたダメージが消えていた。落下は防具の耐久を減らさないので通っていた。
+     * 計算し直す前の最大HP（ダメージを決めたときと同じ値）で写す。</p>
+     */
+    public static void absorbPending(ServerPlayer player, PlayerData data) {
+        if (player.isDeadOrDying() || data.down().isDown() || data.getStats() == null || data.getExpectedVanillaHealth() < 0) {
+            return;
+        }
+        absorbVanillaChanges(player, data);
+        data.setExpectedVanillaHealth(player.getHealth());
+    }
+
     /** バニラの仕組みで体力が変わっていたら、同じ割合を独自のHPに反映する。 */
     private static void absorbVanillaChanges(ServerPlayer player, PlayerData data) {
         float expected = data.getExpectedVanillaHealth();
@@ -67,6 +83,8 @@ public final class VitalsService {
         }
         double delta = (actual - expected) / vanillaMax * data.getStats().maxHp();
         data.setHp(data.getHp() + delta);
+        // 写した分は、もう一度写さない（11月27日：置き直す前にも写すようにしたので、同じ変化を2回写さないように）
+        data.setExpectedVanillaHealth(actual);
         if (delta < 0) {
             data.markCombat(player.level().getGameTime());
         }
@@ -75,9 +93,13 @@ public final class VitalsService {
     /** 1秒ごとの自然回復。 */
     private static void regenerate(ServerPlayer player, PlayerData data) {
         long now = player.level().getGameTime();
-        boolean inCombat = now - data.getLastCombatTick() < ServerConfig.OUT_OF_COMBAT_SECONDS.get() * 20L;
-        double hpRate = inCombat ? ServerConfig.HP_REGEN_IN_COMBAT.get() : ServerConfig.HP_REGEN_OUT_OF_COMBAT.get();
-        double mpRate = inCombat ? ServerConfig.MP_REGEN_IN_COMBAT.get() : ServerConfig.MP_REGEN_OUT_OF_COMBAT.get();
+        // 11月30日：休み処（1階の道標のたき火）では、戦いの外の回復がすぐに始まり（3秒）、2倍になる
+        boolean resting = jp.amemaru.lostconnection.tower.RouteService.isResting(player);
+        long quiet = jp.amemaru.lostconnection.tower.RouteService.quietTicksNeeded(resting, ServerConfig.OUT_OF_COMBAT_SECONDS.get() * 20L);
+        boolean inCombat = now - data.getLastCombatTick() < quiet;
+        double rest = jp.amemaru.lostconnection.tower.RouteService.regenMultiplier(resting, inCombat);
+        double hpRate = (inCombat ? ServerConfig.HP_REGEN_IN_COMBAT.get() : ServerConfig.HP_REGEN_OUT_OF_COMBAT.get()) * rest;
+        double mpRate = (inCombat ? ServerConfig.MP_REGEN_IN_COMBAT.get() : ServerConfig.MP_REGEN_OUT_OF_COMBAT.get()) * rest;
 
         double maxHp = data.getStats().maxHp();
         double maxMp = data.getStats().maxMp();
@@ -101,18 +123,58 @@ public final class VitalsService {
         }
     }
 
-    /** 独自のHPの割合に合わせて、バニラの体力を決める。 */
+    /**
+     * 独自のHPの割合に合わせて、バニラの体力を決める。
+     *
+     * <p>11月27日：置き直す前に、まだ写していないバニラの体力の変化（受けたばかりのダメージ）を写す。写さずに置き直すと、
+     * そのダメージが消える（同じ tick に回復や計算し直しが入ったとき）。</p>
+     */
     public static void pushVanillaHealth(ServerPlayer player, PlayerData data) {
-        if (!data.isStatsReady() || player.isDeadOrDying()) {
-            return;
+        float quiet = syncVanillaHealth(player, data);
+        if (quiet >= 0.0F) {
+            jp.amemaru.lostconnection.network.ModNetwork.sendTo(player, new jp.amemaru.lostconnection.network.s2c.QuietHealthS2C(quiet));
         }
+    }
+
+    /**
+     * バニラの体力を、独自のHPの割合に合わせる（{@link #pushVanillaHealth} の中身）。
+     *
+     * <p>12月6日のご要望「武器を持ち替えるときに最大体力が変わるせいで、画面がダメージを受けたときの揺れになる」：最大HPの多い武器に
+     * 持ち替えると、独自のHPはそのままで最大HPだけが増えるので、割合が下がり、バニラの体力が下がる。クライアントはバニラの体力が
+     * 下がったと聞くと、ダメージを受けたときと同じに画面を揺らす（{@code LocalPlayer#hurtTo}）。独自のHPが減っていないのに
+     * バニラの体力が下がったときは、その新しい体力を返す。呼んだ側が、バニラの知らせより先に本人の画面へ送り
+     * （{@link jp.amemaru.lostconnection.network.s2c.QuietHealthS2C}）、揺らさずに合わせる。本当のダメージ（独自のHPが減った）は、
+     * 今までどおり揺れる。</p>
+     *
+     * @return 揺らさずに画面へ合わせる体力（そうでなければ −1）
+     */
+    public static float syncVanillaHealth(ServerPlayer player, PlayerData data) {
+        if (!data.isStatsReady() || player.isDeadOrDying()) {
+            return -1.0F;
+        }
+        absorbPending(player, data);
+        float before = player.getHealth();
         float vanillaMax = player.getMaxHealth();
         double maxHp = data.getStats().maxHp();
         float target = (float) (data.getHp() / maxHp * vanillaMax);
         target = Math.max(MIN_ALIVE_HEALTH, Math.min(vanillaMax, target));
-        if (Math.abs(player.getHealth() - target) > EPSILON / 10.0F) {
+        float quiet = -1.0F;
+        if (Math.abs(before - target) > EPSILON / 10.0F) {
             player.setHealth(target);
+            if (quietDrop(before, player.getHealth(), data.getLastPushedHp(), data.getHp())) {
+                quiet = player.getHealth();
+            }
         }
         data.setExpectedVanillaHealth(player.getHealth());
+        data.setLastPushedHp(data.getHp());
+        return quiet;
+    }
+
+    /**
+     * バニラの体力が下がったのに、独自のHPは前に合わせたときから減っていない（＝最大HPが増えただけ）か。
+     * 前に合わせたときのHPがわからない（ログインのすぐ後など）ときは、ふつうに知らせる。
+     */
+    public static boolean quietDrop(float before, float after, double lastPushedHp, double hp) {
+        return after < before - EPSILON / 10.0F && lastPushedHp >= 0.0 && hp >= lastPushedHp - 1.0E-6;
     }
 }

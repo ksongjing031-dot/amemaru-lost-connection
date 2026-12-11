@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 4,
+  "series": "天輝シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 9,
+    "mp": 64,
+    "heal_power": 1
+  },
+  "durability": 560,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:light_thread",
+      "count": 1
+    }
+  ],
+  "description": "光の糸を織った白い頭巾。額に金の光輪の飾り。"
+}

@@ -1,0 +1,43 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "執行者シリーズ（ローグ）",
+  "rarity": "epic",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 14,
+    "hp": 75,
+    "speed": 2,
+    "crit": 3
+  },
+  "durability": 560,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "lone_guard",
+      "threshold": 6,
+      "percent": 10
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:severed_thread",
+      "count": 2
+    }
+  ],
+  "set_effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ],
+  "description": "黒い装束に、切れた糸の束を肩から垂らしたもの。胸を交差する帯に、白い刃のかけらが留めてある。"
+}

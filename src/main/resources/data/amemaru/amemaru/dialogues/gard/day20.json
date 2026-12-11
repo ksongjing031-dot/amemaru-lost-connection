@@ -1,0 +1,70 @@
+{
+  "_comment": "20日目の朝のガルド（Phase 0-A 8章「20日目 防衛隊を率いる」・口ぐせ「生きて戻れ。それが命令だ」）。一人一度。15年前の第七次遠征（自分が前に出た）と、今日（街に残って、帰る場所を守る）を重ねる。「名前を呼べ」は19日目の演説（「生きて戻れ。そして、戻ったら、互いの名前を呼べ」）を受ける。台詞は【補完】。エンディング（団員11人の名前を呼ぶ）には触れない",
+  "npc": "amemaru:gard",
+  "priority": 51,
+  "conditions": {
+    "opening": 2,
+    "has_job": true,
+    "day_min": 20,
+    "flags_none": [
+      "amemaru:ch4/finale_started",
+      "amemaru:ch4/ending_done",
+      "amemaru:ch4/epilogue",
+      "amemaru:story/gard_day20_seen"
+    ]
+  },
+  "start": "n0",
+  "nodes": {
+    "n0": {
+      "speaker": "narration",
+      "text": "ギルドの入口。ガルドは深紅のマントの留め具を、締めなおしていた。",
+      "next": "s1"
+    },
+    "s1": {
+      "text": "……{player}か。今日、俺はこの街に残る",
+      "next": "s2"
+    },
+    "s2": {
+      "expression": "stern",
+      "text": "防衛隊は、俺が率いる。大結晶には、指一本触れさせん",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "十五年前は、俺が前に出て、帰る場所を誰かに任せた",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "今日は逆だ。前に出る者が帰ってくる場所を、俺が守る",
+      "choices": [
+        {
+          "text": "必ず戻ります",
+          "next": "a1"
+        },
+        {
+          "text": "街を頼みます",
+          "next": "a2"
+        }
+      ]
+    },
+    "a1": {
+      "text": "当然だ。……戻ったら、名前を呼べ。俺も、お前の名を呼ぶ",
+      "next": "s5"
+    },
+    "a2": {
+      "text": "……任せろ。お前は、前だけ見ていろ",
+      "next": "s5"
+    },
+    "s5": {
+      "expression": "stern",
+      "text": "生きて戻れ。それが命令だ"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/gard_day20_seen"
+      ]
+    }
+  ]
+}

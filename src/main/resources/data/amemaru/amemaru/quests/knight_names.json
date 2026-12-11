@@ -1,0 +1,100 @@
+{
+  "_comment": "ガルドの依頼「団員の名前」（Phase 0-A 12章の9日目の立ち直り「騎士団の遺品を集める個人クエスト」・23章「ガルドの依頼（騎士団の遺品11個の回収）」）。9日目から、ガルドに話しかけると頼まれる（gard/relics_request の amemaru:knight_names）。遺品は1〜5階の魔物を倒すと、受けている人にだけ落ちることがある（town/KnightOathService）。報告はガルドと話す。最初に終えた人に、19日目に「誓いの残り火」を託す【補完】",
+  "name": "団員の名前",
+  "kind": "story",
+  "giver": "amemaru:gard",
+  "report": "amemaru:gard",
+  "board": false,
+  "description": "15年前の第七次塔遠征で散った、結晶騎士団の11人。遺品には、ひとりひとりの名前が刻んである。遠征の通った1階から5階で、11人分の遺品を探して、ガルドに届けよう。遺品は、その階の魔物を倒すと落ちることがある（名のある魔物と、階のボスからは落ちやすい）。",
+  "requires": {},
+  "objectives": [
+    {
+      "type": "collect",
+      "item": "amemaru:knight_relic_oswald",
+      "count": 1,
+      "consume": true,
+      "label": "オスヴァルトの冑の羽根飾り（1階・始まりの草原）"
+    },
+    {
+      "type": "collect",
+      "item": "amemaru:knight_relic_ilse",
+      "count": 1,
+      "consume": true,
+      "label": "イルゼの銀の髪留め（2階・忘れられた森）"
+    },
+    {
+      "type": "collect",
+      "item": "amemaru:knight_relic_klaus",
+      "count": 1,
+      "consume": true,
+      "label": "クラウスの外套の留め具（3階・古代の水路）"
+    },
+    {
+      "type": "collect",
+      "item": "amemaru:knight_relic_dirk",
+      "count": 1,
+      "consume": true,
+      "label": "ディルクの革の手帳（3階・古代の水路）"
+    },
+    {
+      "type": "collect",
+      "item": "amemaru:knight_relic_jonas",
+      "count": 1,
+      "consume": true,
+      "label": "ヨナスの角笛（4階・崩壊した神殿）"
+    },
+    {
+      "type": "collect",
+      "item": "amemaru:knight_relic_bernd",
+      "count": 1,
+      "consume": true,
+      "label": "ベルントの肩当て（4階・崩壊した神殿）"
+    },
+    {
+      "type": "collect",
+      "item": "amemaru:knight_relic_harold",
+      "count": 1,
+      "consume": true,
+      "label": "ハロルドの剣帯（5階・古代守護者の祭壇）"
+    },
+    {
+      "type": "collect",
+      "item": "amemaru:knight_relic_erik",
+      "count": 1,
+      "consume": true,
+      "label": "エーリクの籠手（5階・古代守護者の祭壇）"
+    },
+    {
+      "type": "collect",
+      "item": "amemaru:knight_relic_matthias",
+      "count": 1,
+      "consume": true,
+      "label": "マティアスの盾の欠片（5階・古代守護者の祭壇）"
+    },
+    {
+      "type": "collect",
+      "item": "amemaru:knight_relic_cedric",
+      "count": 1,
+      "consume": true,
+      "label": "セドリックの祈りの数珠（5階・古代守護者の祭壇）"
+    },
+    {
+      "type": "collect",
+      "item": "amemaru:knight_relic_anselm",
+      "count": 1,
+      "consume": true,
+      "label": "アンセルムの剣の鍔（5階・古代守護者の祭壇）"
+    }
+  ],
+  "rewards": {
+    "knots": 2400,
+    "exp": 4000,
+    "affinity": {
+      "amemaru:gard": 40
+    },
+    "flags": [
+      "amemaru:story/knight_names_done"
+    ]
+  },
+  "order": 168
+}

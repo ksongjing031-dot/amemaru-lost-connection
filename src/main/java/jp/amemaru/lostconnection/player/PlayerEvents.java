@@ -59,6 +59,8 @@ public final class PlayerEvents {
     public static void onLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             PlayerDataCapability.get(player).ifPresent(data -> {
+                // 11月24日：ステータスとスキルを別に振っていたころのデータは、新しいスキルツリーへ（ポイントをすべて戻す）
+                jp.amemaru.lostconnection.job.SkillTreeService.migrate(player, data);
                 LevelService.recompute(player, data);
                 // 追いつき補正の中央値に入れる（Phase 3）
                 LevelService.recordLevel(player, data);
@@ -130,6 +132,12 @@ public final class PlayerEvents {
             PlayerDataCapability.get(player).ifPresent(data -> SkillService.cancelCast(player, data, false));
             PassiveService.forget(player.getUUID());
             jp.amemaru.lostconnection.job.ReactiveSkills.forget(player.getUUID());
+            jp.amemaru.lostconnection.job.GaugeService.forget(player.getUUID());
+            jp.amemaru.lostconnection.job.ComboService.forget(player.getUUID());
+            jp.amemaru.lostconnection.job.HitHooks.forget(player.getUUID());
+            jp.amemaru.lostconnection.job.StarRingService.forget(player.getUUID());
+            jp.amemaru.lostconnection.gacha.GachaService.forget(player);
+            jp.amemaru.lostconnection.combat.BasicShotService.forget(player.getUUID());
         }
     }
 }

@@ -35,7 +35,7 @@ import java.util.Set;
  */
 public final class PlayerData {
     /** 保存データの版。項目を増やしたら上げ、{@link #load} で古い版を読み替える。 */
-    public static final int DATA_VERSION = 5;
+    public static final int DATA_VERSION = 6;
     /** スキル枠の数。 */
     public static final int LOADOUT_SIZE = 6;
 
@@ -61,9 +61,13 @@ public final class PlayerData {
     public static final int SYNC_WALLET = 1 << 9;
     /** 同期するまとまり：物語（Phase 5。オープニングの進み・起動した石柱・手引き）。別のパケットで送る。 */
     public static final int SYNC_STORY = 1 << 10;
+    /** 同期するまとまり：ギルド（Phase 6 その3。称号・古代記録・親密度・クエスト・縁帳）。別のパケットで送る。 */
+    public static final int SYNC_GUILD = 1 << 11;
+    /** コネクション量（Phase 7 その1）：今日の分野別CP・累計。 */
+    public static final int SYNC_CONNECTION = 1 << 12;
     /** すべてのまとまり。 */
     public static final int SYNC_ALL = SYNC_GROWTH | SYNC_STATS | SYNC_VITALS | SYNC_JOB | SYNC_SKILLS | SYNC_GAUGE
-            | SYNC_COOLDOWNS | SYNC_CAST | SYNC_ADVENTURE | SYNC_WALLET | SYNC_STORY;
+            | SYNC_COOLDOWNS | SYNC_CAST | SYNC_ADVENTURE | SYNC_WALLET | SYNC_STORY | SYNC_GUILD | SYNC_CONNECTION;
 
     // ---- 保存する項目
     private int level = 1;
@@ -86,9 +90,18 @@ public final class PlayerData {
     // ---- スキル（保存する）
     private final Map<ResourceLocation, Integer> learned = new LinkedHashMap<>();
     private final ResourceLocation[] loadout = new ResourceLocation[LOADOUT_SIZE];
+    /**
+     * スキルツリーで取ったステータスの節（11月24日。今の戦闘職のツリーの節の名前。スキルの節は {@link #learned} の段階で決まる）。
+     */
+    private final Set<String> treeNodes = new LinkedHashSet<>();
+    /** スキルツリーの形の版（0：ステータスを別に振っていたころのデータ。ログインのときに、ポイントをすべて戻して1にする）。 */
+    private int treeVersion = TREE_VERSION;
 
     // ---- スキル（保存しない）
     private double gauge;
+    /** モンクの連撃（保存しない）。 */
+    private int combo;
+    private long comboUntil;
     private final Map<ResourceLocation, SkillCooldown> cooldowns = new HashMap<>();
     @Nullable
     private CastState casting;
@@ -115,6 +128,17 @@ public final class PlayerData {
     /** 物語（Phase 5）。 */
     private final jp.amemaru.lostconnection.story.PlayerStory story =
             new jp.amemaru.lostconnection.story.PlayerStory(() -> markDirty(SYNC_STORY));
+    /** ギルド（Phase 6 その3）：称号・古代記録・親密度・クエスト・縁帳。 */
+    private final jp.amemaru.lostconnection.guild.GuildData guild =
+            new jp.amemaru.lostconnection.guild.GuildData(() -> markDirty(SYNC_GUILD));
+    /** コネクション量（Phase 7 その1）：今日の分野別CP・行動ごとの回数・累計。 */
+    private final jp.amemaru.lostconnection.connection.ConnectionRecord connection =
+            new jp.amemaru.lostconnection.connection.ConnectionRecord(() -> markDirty(SYNC_CONNECTION));
+    /** 釣り（Phase 7 その2）：魚図鑑・点の端数。画面を開いたときに送るので、同期のまとまりはない。 */
+    private final jp.amemaru.lostconnection.fishing.FishingRecord fishing =
+            new jp.amemaru.lostconnection.fishing.FishingRecord(() -> { });
+    /** カジノ（Phase 7 その3）：チップ・今日買った数・続けて外した回数。 */
+    private final jp.amemaru.lostconnection.casino.CasinoRecord casino = new jp.amemaru.lostconnection.casino.CasinoRecord();
     /** 記録（Phase 4）：ダウンした・仲間を起こした・教会に戻った回数（称号・ランキングは後のPhase） */
     private int downCount;
     private int reviveCount;
@@ -125,6 +149,8 @@ public final class PlayerData {
     private boolean statsReady;
     private long lastCombatTick = Long.MIN_VALUE / 4;
     private float expectedVanillaHealth = -1.0F;
+    /** 12月6日：最後にバニラの体力を合わせたときの独自のHP（保存しない。最大HPが変わっただけで体力が下がったかを見分ける）。 */
+    private double lastPushedHp = -1.0;
     private int dirty = SYNC_ALL;
 
     // ---------------------------------------------------------------- 成長
@@ -290,6 +316,15 @@ public final class PlayerData {
         expectedVanillaHealth = value;
     }
 
+    /** 最後にバニラの体力を合わせたときの独自のHP（まだ合わせていなければ −1）。 */
+    public double getLastPushedHp() {
+        return lastPushedHp;
+    }
+
+    public void setLastPushedHp(double value) {
+        lastPushedHp = value;
+    }
+
     // ---------------------------------------------------------------- 職業
 
     /** 戦闘職（まだ選んでいなければ null）。 */
@@ -387,6 +422,57 @@ public final class PlayerData {
         return Collections.unmodifiableMap(learned);
     }
 
+    // ---------------------------------------------------------------- スキルツリー（11月24日）
+
+    /** 今のスキルツリーの形の版。 */
+    public static final int TREE_VERSION = 1;
+
+    /** 取ったステータスの節（読み取り専用）。 */
+    public Set<String> getTreeNodes() {
+        return Collections.unmodifiableSet(treeNodes);
+    }
+
+    public boolean hasTreeNode(String node) {
+        return treeNodes.contains(node);
+    }
+
+    /**
+     * ステータスの節を取った印をつける。ステータスは呼ぶ側で計算し直す（{@code LevelService.recompute}）。ここで計算を
+     * 「やり直し待ち」にすると、最大HPが増えた分を今のHPに足せなくなるため（振り分けと同じく、増えた分だけ今のHPも増やす）。
+     */
+    public void addTreeNode(String node) {
+        if (treeNodes.add(node)) {
+            dirty |= SYNC_SKILLS | SYNC_STATS;
+        }
+    }
+
+    /** 条件に合わない節を消す（スキルツリーの形が変わって、なくなった節。ステータスは呼ぶ側で計算し直す）。消した数を返す。 */
+    public int retainTreeNodes(java.util.function.Predicate<String> keep) {
+        int before = treeNodes.size();
+        treeNodes.removeIf(node -> !keep.test(node));
+        int removed = before - treeNodes.size();
+        if (removed > 0) {
+            dirty |= SYNC_SKILLS | SYNC_STATS;
+        }
+        return removed;
+    }
+
+    /** 取ったステータスの節をすべて消す（ステータスは呼ぶ側で計算し直す）。 */
+    public void clearTreeNodes() {
+        if (!treeNodes.isEmpty()) {
+            treeNodes.clear();
+            dirty |= SYNC_SKILLS | SYNC_STATS;
+        }
+    }
+
+    public int getTreeVersion() {
+        return treeVersion;
+    }
+
+    public void setTreeVersion(int version) {
+        treeVersion = version;
+    }
+
     /** 習得したスキルとスキル枠をすべて消す。 */
     public void clearSkills() {
         if (!learned.isEmpty()) {
@@ -436,6 +522,25 @@ public final class PlayerData {
     /** 専用ゲージの値。 */
     public double getGauge() {
         return gauge;
+    }
+
+    /** モンクの連撃の数（Phase 6 その2。保存しない）。 */
+    public int getCombo() {
+        return combo;
+    }
+
+    /** 連撃が消える時刻（ゲーム内の tick）。 */
+    public long getComboUntil() {
+        return comboUntil;
+    }
+
+    public void setCombo(int value, long until) {
+        int next = Math.max(0, value);
+        if (next != combo || (next > 0 && until != comboUntil)) {
+            dirty |= SYNC_GAUGE;
+        }
+        combo = next;
+        comboUntil = next > 0 ? until : 0L;
     }
 
     public void setGauge(double value) {
@@ -582,6 +687,25 @@ public final class PlayerData {
         return story;
     }
 
+    /** ギルド（Phase 6 その3）。 */
+    public jp.amemaru.lostconnection.guild.GuildData getGuild() {
+        return guild;
+    }
+
+    /** コネクション量（Phase 7 その1）。 */
+    public jp.amemaru.lostconnection.connection.ConnectionRecord getConnection() {
+        return connection;
+    }
+
+    /** 釣り（Phase 7 その2）。 */
+    public jp.amemaru.lostconnection.casino.CasinoRecord getCasino() {
+        return casino;
+    }
+
+    public jp.amemaru.lostconnection.fishing.FishingRecord getFishing() {
+        return fishing;
+    }
+
     public int getDownCount() {
         return downCount;
     }
@@ -624,6 +748,7 @@ public final class PlayerData {
         statsReady = false;
         lastCombatTick = Long.MIN_VALUE / 4;
         expectedVanillaHealth = -1.0F;
+        lastPushedHp = -1.0;
         gauge = 0.0;
         casting = null;
         buffs.clear();
@@ -681,6 +806,12 @@ public final class PlayerData {
             loadoutTag.add(StringTag.valueOf(skill == null ? "" : skill.toString()));
         }
         skills.put("loadout", loadoutTag);
+        ListTag treeTag = new ListTag();
+        for (String node : treeNodes) {
+            treeTag.add(StringTag.valueOf(node));
+        }
+        skills.put("tree", treeTag);
+        skills.putInt("treeVersion", treeVersion);
         // クールダウンは、ログアウトしても続く（ログインし直して使い直す、を防ぐ）。時刻はすべてのディメンションで共通のゲーム内時刻
         CompoundTag cooldownTag = new CompoundTag();
         for (Map.Entry<ResourceLocation, SkillCooldown> entry : cooldowns.entrySet()) {
@@ -704,6 +835,10 @@ public final class PlayerData {
         records.putInt("church", churchCount);
         tag.put("records", records);
         tag.put("story", story.save());
+        tag.put("guild", guild.save());
+        tag.put("connection", connection.save());
+        tag.put("fishing", fishing.save());
+        tag.put("casino", casino.save());
         return tag;
     }
 
@@ -760,6 +895,13 @@ public final class PlayerData {
             String value = i < loadoutTag.size() ? loadoutTag.getString(i) : "";
             loadout[i] = value.isEmpty() ? null : ResourceLocation.tryParse(value);
         }
+        treeNodes.clear();
+        ListTag treeTag = skills.getList("tree", Tag.TAG_STRING);
+        for (int i = 0; i < treeTag.size(); i++) {
+            treeNodes.add(treeTag.getString(i));
+        }
+        // 11月24日より前のデータ（ツリーの版がない）：ログインのときにポイントをすべて戻す（SkillTreeService#migrate）
+        treeVersion = skills.contains("treeVersion") ? skills.getInt("treeVersion") : (tag.contains("growth") ? 0 : TREE_VERSION);
 
         cooldowns.clear();
         CompoundTag cooldownTag = skills.getCompound("cooldowns");
@@ -782,6 +924,13 @@ public final class PlayerData {
         reviveCount = Math.max(0, records.getInt("revives"));
         churchCount = Math.max(0, records.getInt("church"));
         story.load(tag.getCompound("story"));
+        // 版5 → 版6：ギルド（称号・古代記録・親密度・クエスト・縁帳）が増えた。版5のデータには無いので、空で始まる
+        guild.load(tag.getCompound("guild"));
+        // Phase 7 その1：コネクション量。前の版のデータには無いので、空で始まる（初めて来た日は、次に入ったときに決める）
+        connection.load(tag.getCompound("connection"));
+        // Phase 7 その2：釣り。前の版のデータには無いので、空で始まる
+        fishing.load(tag.getCompound("fishing"));
+        casino.load(tag.getCompound("casino"));
         resetTransient();
     }
 
@@ -803,6 +952,9 @@ public final class PlayerData {
         learned.clear();
         learned.putAll(other.learned);
         System.arraycopy(other.loadout, 0, loadout, 0, loadout.length);
+        treeNodes.clear();
+        treeNodes.addAll(other.treeNodes);
+        treeVersion = other.treeVersion;
         // クールダウンは、死んでも消えない（死んで使い直す、を防ぐ）。ゲージ・詠唱・強化は消える
         cooldowns.clear();
         cooldowns.putAll(other.cooldowns);
@@ -812,6 +964,10 @@ public final class PlayerData {
         reviveCount = other.reviveCount;
         churchCount = other.churchCount;
         story.copyFrom(other.story);
+        guild.copyFrom(other.guild);
+        connection.copyFrom(other.connection);
+        fishing.copyFrom(other.fishing);
+        casino.copyFrom(other.casino);
         // バニラの死亡（奈落・/kill）のあとは、リスポーンで教会へ戻す（DownHandler）。ダウンそのものは引き継がない
         down.clear();
         down.setDiedForReal(other.down.diedForReal() || other.down.isDown());

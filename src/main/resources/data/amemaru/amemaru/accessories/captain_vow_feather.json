@@ -1,0 +1,13 @@
+{
+  "_comment": "天翼長の誓い羽（16階。11月24日「階層ごとにアクセサリーも追加しましょう」【補完】。tools/datagen/build_floor_accessories.py）",
+  "slot": "charm",
+  "generation": 4,
+  "floor": 16,
+  "rarity": "rare",
+  "effects": [
+    {
+      "type": "pact_window",
+      "percent": 30
+    }
+  ]
+}

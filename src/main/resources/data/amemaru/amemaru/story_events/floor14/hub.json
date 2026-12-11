@@ -1,0 +1,37 @@
+{
+  "_comment": "中央の制御広間（本人だけ。一人一度）。封印の環の内がわ。光らない制御台と監視の窓【補完】",
+  "title": "中央の制御広間",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 14,
+    "zone": "hub"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/lab_hub_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "大きな制御台が、黒い画面を並べたまま止まっている。北の窓には、四つの棟の暗い画面。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "この広間を、四角い廊下がぐるりと囲んでいる。四つの角の封印盤が、第一隔壁の錠だ。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/lab_hub_seen"
+      ]
+    }
+  ]
+}

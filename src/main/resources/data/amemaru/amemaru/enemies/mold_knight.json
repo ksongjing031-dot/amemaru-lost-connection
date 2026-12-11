@@ -1,0 +1,49 @@
+{
+  "_comment": "鋳型の騎士（12階の雑魚。Phase 0-A 9章の12階「鋳型の騎士」。enemy/forge/MoldKnight.java）。斬りつけ（slash。前の扇）。左手の盾で、正面（front_angle）からの攻撃は × front_taken。初めて倒れると鋳型に戻り、recast_seconds 秒で HP の recast_hp の割合で鋳直される。鋳型を mold_hits 回打てば、鋳型ごと砕ける。数値は【補完】",
+  "name": "鋳型の騎士",
+  "floor": 12,
+  "level": 49,
+  "description": "工房の鋳型で鋳られた、黒い鉄の騎士。左手に分厚い盾、右手に鋳物の剣。打ち倒しても鋳型に戻り、少しすると鋳直されて立ち上がる。鋳型ごと砕かなければ、何度でも。",
+  "stats": {
+    "hp": 5000,
+    "attack": 318,
+    "defense": 40,
+    "move_speed": 0.24,
+    "follow_range": 24,
+    "aggro_range": 14
+  },
+  "exp": 104,
+  "skills": {
+    "slash": {
+      "power": 1.15,
+      "windup": 0.9,
+      "cooldown": 2.4,
+      "range": 2.8,
+      "angle": 100
+    }
+  },
+  "behavior": {
+    "front_taken": 0.5,
+    "front_angle": 70,
+    "recast_seconds": 6.0,
+    "recast_hp": 0.4,
+    "mold_hits": 3
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/mold_knight",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_crimson",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_amber",
+        "chance": 0.3
+      },
+      {
+        "item": "amemaru:forge_heart_shard",
+        "chance": 0.8
+      }
+    ]
+  }
+}

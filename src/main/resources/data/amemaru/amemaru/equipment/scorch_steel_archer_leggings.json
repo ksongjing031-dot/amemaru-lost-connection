@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 3,
+  "series": "灼鋼シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 44,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 10,
+    "hp": 42,
+    "speed": 1
+  },
+  "durability": 400,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:lava_scale",
+      "count": 1
+    }
+  ],
+  "description": "膝に溶岩の鱗の当ての、煤色の脚絆。"
+}

@@ -96,18 +96,22 @@ public final class SkillInput {
             return;
         }
         boolean altMode = ClientConfig.skillControl() == ClientConfig.SkillControl.HOTBAR_ALT;
+        // 11月29日（「技を打った時に動けなくなるときになる音がうるさい」）：キーを押しっぱなしにすると、OSのキーの繰り返しが届き、
+        // そのたびにスキルを使おうとして、クールダウン中・詠唱中の「ブッ」という音が鳴り続けていた。押した瞬間の1回だけ使う
         for (int slot = 0; slot < KeyBindings.SKILLS.length; slot++) {
-            while (KeyBindings.SKILLS[slot].consumeClick()) {
-                if (!altMode) {
-                    use(minecraft, player, slot);
-                }
+            if (pressedOnce(KeyBindings.SKILLS[slot], SKILL_HELD, slot) && !altMode) {
+                use(minecraft, player, slot);
             }
+        }
+        // 11月28日：ユニーク武器の固有スキル（初期値：Y）
+        if (pressedOnce(KeyBindings.UNIQUE_SKILL, UNIQUE_HELD, 0)) {
+            useUnique(minecraft, player);
         }
         if (altMode && altDown(minecraft)) {
             // バニラがホットバーを切りかえる前に、1〜6の押下を受け取ってスキルにする
             KeyMapping[] hotbar = minecraft.options.keyHotbarSlots;
             for (int slot = 0; slot < 6 && slot < hotbar.length; slot++) {
-                while (hotbar[slot].consumeClick()) {
+                if (pressedOnce(hotbar[slot], HOTBAR_HELD, slot)) {
                     use(minecraft, player, slot);
                 }
             }
@@ -150,7 +154,10 @@ public final class SkillInput {
         }
         Aim aim = aim(player, skill, ClientPlayerState.get().rank(skillIndex));
         sequence++;
-        ModNetwork.sendToServer(new UseSkillC2S(sequence, UseSkillC2S.RELEASE, slot, aim.entityId, aim.point));
+        ModNetwork.sendToServer(new UseSkillC2S(sequence, UseSkillC2S.RELEASE, slot, aim.entityId, aim.point, aim.faceId));
+        if (aim.faceId >= 0) {
+            TargetLock.beginTurn();
+        }
         if (PlayerAnimations.play(player, skill.animation())) {
             SkillFx.markPredicted(skillIndex);
         }
@@ -173,10 +180,82 @@ public final class SkillInput {
                 // 画面を開いている間の押下は捨てる
             }
         }
+        while (KeyBindings.UNIQUE_SKILL.consumeClick()) {
+            // 固有スキルのキーも同じ
+        }
+        java.util.Arrays.fill(SKILL_HELD, false);
+        java.util.Arrays.fill(UNIQUE_HELD, false);
+        java.util.Arrays.fill(HOTBAR_HELD, false);
+    }
+
+    private static final boolean[] SKILL_HELD = new boolean[16];
+    private static final boolean[] UNIQUE_HELD = new boolean[1];
+    private static final boolean[] HOTBAR_HELD = new boolean[9];
+
+    /**
+     * キーが「押された瞬間」か（11月29日）。たまった押下（キーの繰り返しを含む）はすべて捨て、前の tick にもう押されていたら、
+     * 繰り返しとして使わない。
+     */
+    private static boolean pressedOnce(KeyMapping key, boolean[] held, int index) {
+        boolean clicked = false;
+        while (key.consumeClick()) {
+            clicked = true;
+        }
+        boolean fresh = clicked && !held[index];
+        held[index] = key.isDown() || (clicked && held[index]);
+        return fresh;
+    }
+
+    /**
+     * 手に持っているユニーク武器の固有スキルを使う（11月28日【補完】）。手元で軽く確かめ（武器・詠唱中・クールダウン・MP）、
+     * 狙いを決めて、スキル枠の代わりに固有スキルの印（{@link UseSkillC2S#UNIQUE_SLOT}）で送る。モーションは先に始める。
+     */
+    static void useUnique(Minecraft minecraft, LocalPlayer player) {
+        ClientPlayerState.get().noteCombat();
+        ClientPlayerState state = ClientPlayerState.get();
+        if (!state.hasData()) {
+            return;
+        }
+        jp.amemaru.lostconnection.network.s2c.SyncUniqueSkillsS2C.Entry entry = ClientUniqueSkills.forStack(player.getMainHandItem());
+        if (entry == null) {
+            // 12月7日（その19の3の5）：手に固有スキルの武器がなければ、着けているアクセサリーの働き（おかえりのしおりの「帰る場所」）を
+            // サーバーに頼む（働きのあるものを着けていなければ、サーバーが「固有スキルの武器を持っていない」と返す）
+            ModNetwork.sendToServer(new jp.amemaru.lostconnection.network.c2s.AccessoryActionC2S(
+                    jp.amemaru.lostconnection.network.c2s.AccessoryActionC2S.Action.ACTIVE, 0, false));
+            return;
+        }
+        SyncDefinitionsS2C.SkillInfo skill = entry.skill();
+        int skillIndex = skill.index();
+        if (chargingSlot >= 0 || state.castSkill() >= 0) {
+            fail(minecraft, Component.translatable("message.amemaru.skill.casting"));
+            return;
+        }
+        int remaining = state.cooldownRemaining(skillIndex);
+        if (remaining > 0) {
+            fail(minecraft, Component.translatable("message.amemaru.skill.cooldown", skill.name(),
+                    String.format(Locale.ROOT, "%.1f", remaining / 20.0)));
+            return;
+        }
+        if (skill.mpCost().length > 0 && state.mp() + 1.0E-6 < skill.mpCost()[0]) {
+            fail(minecraft, Component.translatable("message.amemaru.skill.no_mp"));
+            return;
+        }
+        Aim aim = aim(player, skill, 1);
+        sequence++;
+        remember(sequence, skillIndex);
+        ModNetwork.sendToServer(new UseSkillC2S(sequence, UseSkillC2S.PRESS, UseSkillC2S.UNIQUE_SLOT, aim.entityId, aim.point, aim.faceId));
+        if (aim.faceId >= 0) {
+            TargetLock.beginTurn();
+        }
+        if (PlayerAnimations.play(player, skill.animation())) {
+            SkillFx.markPredicted(skillIndex);
+        }
     }
 
     /** スキル枠のスキルを使う。 */
     static void use(Minecraft minecraft, LocalPlayer player, int slot) {
+        // 11月24日：スキルを使った（戦っている）。右上のクエストの一覧を、戦いの間はしまうため
+        ClientPlayerState.get().noteCombat();
         ClientPlayerState state = ClientPlayerState.get();
         if (!state.hasData()) {
             return;
@@ -222,7 +301,9 @@ public final class SkillInput {
             // 溜め：押したことだけを送り、溜めのモーションを先に始める（狙いは離したときに決める）
             sequence++;
             remember(sequence, skillIndex);
-            ModNetwork.sendToServer(new UseSkillC2S(sequence, UseSkillC2S.PRESS, slot, -1, null));
+            // ロック中は、溜めきって自動で放つときのために、ロックした敵も知らせる（11月24日）
+            LivingEntity locked = TargetLock.targetFor(skill);
+            ModNetwork.sendToServer(new UseSkillC2S(sequence, UseSkillC2S.PRESS, slot, -1, null, locked == null ? -1 : locked.getId()));
             chargingSlot = slot;
             chargingSkill = skillIndex;
             serverCharging = false;
@@ -235,7 +316,11 @@ public final class SkillInput {
         Aim aim = aim(player, skill, rank);
         sequence++;
         remember(sequence, skillIndex);
-        ModNetwork.sendToServer(new UseSkillC2S(sequence, slot, aim.entityId, aim.point));
+        ModNetwork.sendToServer(new UseSkillC2S(sequence, UseSkillC2S.PRESS, slot, aim.entityId, aim.point, aim.faceId));
+        if (aim.faceId >= 0 && casting < 0) {
+            // ロックした敵のほうへ向き直る（サーバーでも向きを合わせる。11月24日）
+            TargetLock.beginTurn();
+        }
 
         // モーションを先に始める（詠唱を止めるための押下のときは始めない）
         if (casting < 0) {
@@ -246,22 +331,39 @@ public final class SkillInput {
         }
     }
 
-    private record Aim(int entityId, @Nullable Vec3 point) {
+    /**
+     * 狙い。
+     *
+     * @param faceId ロックした敵（サーバーに向きを合わせてもらう相手。ロックしていない・敵に向けないスキルは -1）
+     */
+    private record Aim(int entityId, @Nullable Vec3 point, int faceId) {
     }
 
-    /** 届け方に合わせて、狙い（相手・地点）を決める。 */
+    /** 届け方に合わせて、狙い（相手・地点）を決める。ロックしていれば、ロックした敵を狙う（11月24日）。 */
     private static Aim aim(LocalPlayer player, SyncDefinitionsS2C.SkillInfo skill, int rank) {
         int r = Math.max(0, Math.min(rank, skill.maxRank()) - 1);
         double range = r < skill.aimRange().length ? skill.aimRange()[r] : 16.0;
         DeliveryDef.Type delivery = DeliveryDef.Type.byIndex(skill.delivery());
-        if (delivery == DeliveryDef.Type.TARGET || delivery == DeliveryDef.Type.CHAIN) {
+        LivingEntity locked = TargetLock.targetFor(skill);
+        int face = locked == null ? -1 : locked.getId();
+        if (delivery == DeliveryDef.Type.TARGET || delivery == DeliveryDef.Type.CHAIN || delivery == DeliveryDef.Type.BEHIND) {
+            if (locked != null) {
+                return new Aim(locked.getId(), null, face);
+            }
+            if (delivery == DeliveryDef.Type.BEHIND) {
+                return new Aim(-1, null, -1);
+            }
             Entity target = pickEntity(player, range, skill.alliesOnly());
-            return new Aim(target == null ? -1 : target.getId(), null);
+            return new Aim(target == null ? -1 : target.getId(), null, -1);
         }
         if (delivery == DeliveryDef.Type.POINT || delivery == DeliveryDef.Type.LEAP) {
-            return new Aim(-1, pickPoint(player, range));
+            if (locked != null) {
+                // ロックした敵の足もと（射程の外なら、サーバーが敵の方向の射程の端にする）
+                return new Aim(-1, locked.position(), face);
+            }
+            return new Aim(-1, pickPoint(player, range), -1);
         }
-        return new Aim(-1, null);
+        return new Aim(-1, null, face);
     }
 
     private static void remember(int sequence, int skillIndex) {
@@ -284,14 +386,27 @@ public final class SkillInput {
         PlayerAnimations.stop(minecraft.player);
     }
 
+    private static long lastFailSound;
+
     private static void fail(Minecraft minecraft, Component message) {
         minecraft.gui.setOverlayMessage(message.copy().withStyle(ChatFormatting.RED), false);
-        if (minecraft.player != null) {
-            minecraft.player.playSound(ModSounds.get("skill.fail"), 0.6F, 1.0F);
+        // 11月29日：続けて断られても、「ブッ」は0.5秒に1回まで（少し小さく）
+        long now = net.minecraft.Util.getMillis();
+        if (minecraft.player != null && now - lastFailSound >= 500L) {
+            lastFailSound = now;
+            minecraft.player.playSound(ModSounds.get("skill.fail"), 0.45F, 1.0F);
         }
     }
 
     // ---------------------------------------------------------------- 狙い
+
+    /** 自分の敵か（敵・訓練人形・決闘の相手）。ロックオンでも使う。 */
+    public static boolean isFoe(LocalPlayer player, Entity entity) {
+        return entity != player && entity instanceof LivingEntity living && living.isAlive()
+                && (entity instanceof Enemy || entity instanceof TrainingDummy
+                // 決闘の相手（Phase 6 その4）
+                || entity.getId() == ClientSocial.opponentId());
+    }
 
     /** 視線の先の相手（少し外れていても、近いものを選ぶ）。 */
     @Nullable
@@ -303,7 +418,7 @@ public final class SkillInput {
         double limit = block.getType() == HitResult.Type.MISS ? range : block.getLocation().distanceTo(eye) + 0.5;
         Predicate<Entity> filter = allies
                 ? entity -> entity instanceof Player other && other != player && other.isAlive() && !other.isSpectator()
-                : entity -> entity instanceof LivingEntity living && living.isAlive() && (entity instanceof Enemy || entity instanceof TrainingDummy);
+                : entity -> isFoe(player, entity);
         AABB box = player.getBoundingBox().expandTowards(look.scale(range)).inflate(2.0);
         Entity best = null;
         double bestDistance = Double.MAX_VALUE;

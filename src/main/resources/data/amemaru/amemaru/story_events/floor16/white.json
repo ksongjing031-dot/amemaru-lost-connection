@@ -1,0 +1,37 @@
+{
+  "_comment": "白い空（本人だけ。一人一度）。ロストの侵食（Phase 0-A 9章の16階「空の一部が真っ白」）。中継の灯から遠い深い所（撤退か前進か）【補完】",
+  "title": "白い空",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 16,
+    "zone": "white"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sky_white_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "空が、白い。雲の白ではない。……何も描かれていない紙のような、白。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ここにいると、名前がかすれていく気がする。……進むか、引き返すか。決めるのは、自分たちだ。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sky_white_seen"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "_comment": "20日目の朝のドラン（Phase 0-A 8章「20日目 支援隊の修理を指揮」・口ぐせ「鉄は嘘をつかねぇ」）。一人一度。修理は炉の前と作業庭で（docs/map_style.md）。決戦の間は、ほかの人の装備を直すと CP が2倍（town.BattleDayService）。台詞は【補完】。エンディングの金槌には触れない",
+  "npc": "amemaru:doran",
+  "priority": 51,
+  "conditions": {
+    "opening": 2,
+    "day_min": 20,
+    "flags_none": [
+      "amemaru:ch4/finale_started",
+      "amemaru:ch4/ending_done",
+      "amemaru:ch4/epilogue",
+      "amemaru:story/doran_day20_seen"
+    ]
+  },
+  "start": "n0",
+  "nodes": {
+    "n0": {
+      "speaker": "narration",
+      "text": "工房の炉が、夜明け前から赤く燃えていた。",
+      "next": "s1"
+    },
+    "s1": {
+      "expression": "grin",
+      "text": "おう、{player}。朝っぱらから炉に火を入れといたぜ",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "今日の修理は、オレが仕切る。職人どもを、炉の前と作業庭に並べてな",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "傷んだ得物は、戦いの合間でも持ってこい。……全部、直してやる",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "職人の連中にも言っとけ。今日、人の得物を直した手は、いつもの倍、街の力になる",
+      "choices": [
+        {
+          "text": "頼りにしてる",
+          "next": "a1"
+        },
+        {
+          "text": "ドランも、無理しないで",
+          "next": "a2"
+        }
+      ]
+    },
+    "a1": {
+      "expression": "grin",
+      "text": "へっ。鉄は嘘をつかねぇ。オレの腕もな",
+      "next": "s5"
+    },
+    "a2": {
+      "text": "無理しねぇ鍛冶屋なんざ、鍛冶屋じゃねぇよ",
+      "next": "s5"
+    },
+    "s5": {
+      "text": "行ってこい。……折れたら、また打ちなおしてやる"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/doran_day20_seen"
+      ]
+    }
+  ]
+}

@@ -24,6 +24,7 @@ import jp.amemaru.lostconnection.job.def.JobDef;
 import jp.amemaru.lostconnection.job.def.SkillDef;
 import jp.amemaru.lostconnection.job.def.SkillKind;
 import jp.amemaru.lostconnection.job.def.SkillRegistry;
+import jp.amemaru.lostconnection.job.def.SkillTreeDef;
 import jp.amemaru.lostconnection.player.CastState;
 import jp.amemaru.lostconnection.player.LevelService;
 import jp.amemaru.lostconnection.player.PlayerData;
@@ -76,19 +77,25 @@ public final class SkillMechanicsGameTests {
 
     // ================================================================ 定義
 
-    /** 各職業：アクティブ12（流派ごとに6）・パッシブ6（流派ごとに3）・奥義1。木は4段×3列で、前提は同じ流派。説明文が作れる。 */
+    /**
+     * 各職業：アクティブ21（流派ごとに8と、11月24日に足した5つ）・パッシブ10（流派ごとに5）・奥義2（流派ごとに1）。段は0〜5、
+     * 列はアクティブ0・1・3（3は11月24日に足したスキルの列）・パッシブ2で、前提は同じ流派。説明文が作れる
+     * （Phase 6 その2 で、戦闘職が6つ・木が6段になった。11月24日から、スキルツリーの形は skill_trees の定義）。
+     */
     @GameTest(template = EMPTY)
     public static void expandedSkillTrees(GameTestHelper helper) {
         SkillRegistry.Snapshot snapshot = SkillRegistry.get();
         check(helper, snapshot.problems().isEmpty(), "職業・スキルの定義に問題があります：" + snapshot.problems());
-        for (String name : new String[]{"knight", "wizard"}) {
+        for (String name : new String[]{"knight", "wizard", "healer", "archer", "rogue", "monk"}) {
             JobDef job = job(name);
             List<SkillDef> skills = snapshot.skillsOf(job.id());
             long actives = skills.stream().filter(skill -> skill.isActive() && !skill.isUltimate()).count();
             long passives = skills.stream().filter(skill -> skill.kind() == SkillKind.PASSIVE).count();
             long ultimates = skills.stream().filter(SkillDef::isUltimate).count();
-            check(helper, actives == 12, name + " のアクティブスキルが12個ではありません：" + actives);
-            check(helper, passives == 6, name + " のパッシブスキルが6個ではありません：" + passives);
+            check(helper, actives == 21, name + " のアクティブスキルが21個ではありません：" + actives);
+            // 11月25日：ナイト・ローグ・モンクは、近接職の守りのパッシブを1つ足して11
+            long expectedPassives = List.of("knight", "rogue", "monk").contains(name) ? 11 : 10;
+            check(helper, passives == expectedPassives, name + " のパッシブスキルが" + expectedPassives + "個ではありません：" + passives);
             check(helper, ultimates == 2, name + " の奥義が2つではありません：" + ultimates);
             long ultimateSchools = skills.stream().filter(SkillDef::isUltimate).map(SkillDef::school).distinct().count();
             check(helper, ultimateSchools == 2, name + " の奥義が、2つの流派に1つずつになっていません");
@@ -102,9 +109,10 @@ public final class SkillMechanicsGameTests {
                 }
                 int[] count = perSchool.computeIfAbsent(skill.school(), key -> new int[2]);
                 count[skill.isActive() ? 0 : 1]++;
-                check(helper, skill.row() >= 0 && skill.row() <= 3, skill.id() + " の段（row）が0〜3ではありません");
-                check(helper, skill.isActive() ? skill.column() <= 1 : skill.column() == 2,
-                        skill.id() + " の列（column）が、アクティブは0か1、パッシブは2になっていません");
+                check(helper, skill.row() >= 0 && skill.row() <= 5, skill.id() + " の段（row）が0〜5ではありません");
+                // 11月25日：近接職の守りのパッシブ（不屈の再起・影吸い・金剛身）は、パッシブの列の外（1か3）にも置く
+                check(helper, skill.isActive() ? skill.column() <= 1 || skill.column() == 3 : skill.column() >= 1,
+                        skill.id() + " の列（column）が、アクティブは0・1・3、パッシブは1〜3になっていません");
                 for (SkillDef.Requirement requirement : skill.requirements()) {
                     SkillDef required = snapshot.skill(requirement.skill());
                     check(helper, required != null && required.school().equals(skill.school()),
@@ -116,8 +124,9 @@ public final class SkillMechanicsGameTests {
             }
             check(helper, perSchool.size() == 2, name + " の流派が2つではありません：" + perSchool.keySet());
             for (Map.Entry<String, int[]> entry : perSchool.entrySet()) {
-                check(helper, entry.getValue()[0] == 6 && entry.getValue()[1] == 3,
-                        name + " の流派「" + entry.getKey() + "」が、アクティブ6・パッシブ3になっていません：" + entry.getValue()[0] + "・"
+                // 11月25日：近接職の守りのパッシブを足した流派は6
+                check(helper, entry.getValue()[0] >= 8 && entry.getValue()[1] >= 5 && entry.getValue()[1] <= 6,
+                        name + " の流派「" + entry.getKey() + "」が、アクティブ8以上・パッシブ5〜6になっていません：" + entry.getValue()[0] + "・"
                                 + entry.getValue()[1]);
             }
         }
@@ -183,8 +192,10 @@ public final class SkillMechanicsGameTests {
         try {
             Vec3 flat = flatLook(player);
             zombie.moveTo(player.getX() + flat.x * 1.5, player.getY(), player.getZ() + flat.z * 1.5, 0.0F, 0.0F);
+            // 11月27日：Lv12からのナイトの覚醒「誓いの火」の受けるダメージ −8% も入れる
             double base = 4.0 * ServerConfig.VANILLA_MOB_DAMAGE_MULTIPLIER.get()
-                    * DamageCalculator.mitigation(data.getStats().get(StatType.DEFENSE));
+                    * DamageCalculator.mitigation(data.getStats().get(StatType.DEFENSE))
+                    * (1.0 - jp.amemaru.lostconnection.job.AwakeningService.value(data, "taken") / 100.0);
             long now = helper.getLevel().getGameTime();
             SkillExecutor.applyBuff(player, BuffKind.WARD, 20, 20.0, now, null);
             check(helper, player.hasEffect(ModEffects.WARD.get()), "誓いの円陣のアイコン（効果）が付いていません");
@@ -277,19 +288,24 @@ public final class SkillMechanicsGameTests {
 
     /**
      * 奥義は2つのうち1つだけ（11月17日のご指示）。1つを覚えると、もう一方は覚えられない。上位職を外して奥義が消えたり、
-     * 白紙の誓約書でやり直したりすると、もう一方を選べる。
+     * 白紙の誓約書でやり直したりすると、もう一方を選べる。11月24日からは、奥義はスキルツリーの流派の先端（Lv60・上位職から）にあり、
+     * 核から道をのばしてとなりの節を取ってから覚える。
      */
     @GameTest(template = EMPTY)
     public static void ultimateIsAChoice(GameTestHelper helper) {
         FakePlayer player = fake(helper, "ultimate");
         PlayerData data = knight(helper, player);
-        LevelService.setLevel(player, data, 30);
+        LevelService.setLevel(player, data, 60);
         check(helper, JobService.promote(player, data, true), "上位職に昇格できません");
         SkillDef castle = skill("knight/unfallen_castle");
         SkillDef cleave = skill("knight/heaven_cleave");
-        for (String path : new String[]{"knight/rampart", "knight/whirlwind", "knight/heavy_slash"}) {
-            SkillTreeService.forceRank(player, data, skill(path), 1);
-        }
+        SkillTreeDef tree = TreeTestUtil.tree(AmemaruMod.id("knight"));
+        String castleNode = TreeTestUtil.nodeOf(tree, castle.id());
+        String cleaveNode = TreeTestUtil.nodeOf(tree, cleave.id());
+        check(helper, SkillTreeService.canLearn(data, castle) == SkillTreeService.Blocker.NOT_CONNECTED,
+                "道をのばす前から、不落の城を覚えられます：" + SkillTreeService.canLearn(data, castle));
+        takeRoadBefore(helper, player, data, tree, castleNode);
+        takeRoadBefore(helper, player, data, tree, cleaveNode);
         check(helper, SkillTreeService.canLearn(data, castle) == SkillTreeService.Blocker.NONE,
                 "不落の城を覚えられません：" + SkillTreeService.canLearn(data, castle));
         check(helper, SkillTreeService.canLearn(data, cleave) == SkillTreeService.Blocker.NONE,
@@ -308,14 +324,22 @@ public final class SkillMechanicsGameTests {
         check(helper, SkillTreeService.learn(player, data, castle.id()), "不落の城を覚えられません");
         check(helper, SkillTreeService.canLearn(data, cleave) == SkillTreeService.Blocker.ULTIMATE_CHOSEN,
                 "不落の城を覚えたのに、天断ちも覚えられます");
-        // 白紙の誓約書と同じやり直し：どちらも選べる状態に戻る
+        // 白紙の誓約書と同じやり直し：取った節もすべて戻り、道をのばし直せば、どちらも選べる状態に戻る
         SkillTreeService.resetSkills(player, data);
-        for (String path : new String[]{"knight/rampart", "knight/whirlwind", "knight/heavy_slash"}) {
-            SkillTreeService.forceRank(player, data, skill(path), 1);
-        }
+        check(helper, SkillTreeService.canLearn(data, cleave) == SkillTreeService.Blocker.NOT_CONNECTED,
+                "やり直した後も、天断ちへの道が残っています：" + SkillTreeService.canLearn(data, cleave));
+        takeRoadBefore(helper, player, data, tree, cleaveNode);
         check(helper, SkillTreeService.canLearn(data, cleave) == SkillTreeService.Blocker.NONE,
                 "やり直した後に、天断ちを選べません：" + SkillTreeService.canLearn(data, cleave));
         helper.succeed();
+    }
+
+    /** 取れている節から、その節の手前まで道の節を取る（その節は取らない）。 */
+    private static void takeRoadBefore(GameTestHelper helper, ServerPlayer player, PlayerData data, SkillTreeDef tree, String target) {
+        java.util.List<String> road = TreeTestUtil.path(tree, data, target);
+        for (int i = 0; i < road.size() - 1; i++) {
+            TreeTestUtil.take(helper, player, data, tree, road.get(i));
+        }
     }
 
     /**
@@ -455,12 +479,15 @@ public final class SkillMechanicsGameTests {
             double before = TargetVitals.hp(target);
             SkillService.Result result = SkillService.tryUse(player, data, slot, -1, null);
             check(helper, result.ok(), "星爆を使えません：" + result.failure());
+            // 11月30日（魔法の詠唱の設計 B-4）：星爆は短い詠唱（0.5秒）。テストでは、詠唱をすぐに終わらせて放つ
+            check(helper, data.getCasting() != null, "星爆の短い詠唱が始まりません");
+            SkillService.testFinishCast(player, data);
             check(helper, StatusService.brands(target) == 0, "星痕が消えていません");
-            double expected = data.getStats().get(StatType.MAGIC) * (0.8 + 0.6 * 5)
+            double expected = data.getStats().get(StatType.MAGIC) * (0.9 + 0.68 * 5)
                     * DamageCalculator.mitigation(TargetVitals.defense(target));
             double dealt = before - TargetVitals.hp(target);
             check(helper, dealt >= expected * 0.9 && dealt <= expected * 3.2,
-                    "星爆（星痕5つ）のダメージが、魔力×3.8倍になっていません：" + dealt + "（" + expected + "）");
+                    "星爆（星痕5つ）のダメージが、魔力×4.3倍になっていません：" + dealt + "（" + expected + "）");
         } finally {
             target.discard();
         }

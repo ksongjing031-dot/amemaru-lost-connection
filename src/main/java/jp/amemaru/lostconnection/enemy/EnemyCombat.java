@@ -18,6 +18,8 @@ public final class EnemyCombat {
     @Nullable
     private static UUID pendingPlayer;
     private static double pendingPower = -1.0;
+    /** 11月28日：いまの攻撃が、守りのいくらを通り抜けるか（0〜1。9階の書架霊の魔法の頁）。 */
+    private static double pendingPierce = 0.0;
 
     private EnemyCombat() {
     }
@@ -30,6 +32,15 @@ public final class EnemyCombat {
      * @return 当たったか（受け流し・盾の構えなどで防がれたら false）
      */
     public static boolean strike(AmemaruMob mob, ServerPlayer player, double coefficient, @Nullable Entity direct) {
+        return strike(mob, player, coefficient, direct, 0.0);
+    }
+
+    /**
+     * 技を当てる（守りを通り抜ける魔法の技。11月28日：9階の書架霊の頁「鎧を通る魔法」【補完】）。
+     *
+     * @param pierce 受ける人の守り（防御）の、いくらを無いものとして計算するか（0〜1）
+     */
+    public static boolean strike(AmemaruMob mob, ServerPlayer player, double coefficient, @Nullable Entity direct, double pierce) {
         if (!player.isAlive() || player.isCreative() || player.isSpectator() || mob.isDeadOrDying()) {
             return false;
         }
@@ -39,21 +50,36 @@ public final class EnemyCombat {
         DamageSource source = direct == null ? mob.damageSources().mobAttack(mob) : mob.damageSources().mobProjectile(direct, mob);
         UUID previousPlayer = pendingPlayer;
         double previousPower = pendingPower;
+        double previousPierce = pendingPierce;
         pendingPlayer = player.getUUID();
         pendingPower = raw;
+        pendingPierce = Math.max(0.0, Math.min(1.0, pierce));
         try {
             player.invulnerableTime = 0;
             boolean hit = player.hurt(source, 1.0F);
             if (hit) {
                 // 打った：戦っている間は、離れても戻らない（11月22日）
                 mob.noteCombat();
+                // 11月25日：当たったときの、敵ごとの追加の効き目（6階の霜の敵の凍えなど）
+                mob.onStruck(player, coefficient);
+                // 11月30日（魔法の詠唱の設計 B-4）：ボスの強い一撃（強攻撃・吹き飛ばし・打ち上げ）は、途切れる詠唱を途切れさせる
+                if (mob instanceof jp.amemaru.lostconnection.enemy.boss.AmemaruBoss
+                        && coefficient + 1.0E-6 >= jp.amemaru.lostconnection.job.SkillService.STRONG_HIT_POWER) {
+                    jp.amemaru.lostconnection.job.SkillService.onStrongHit(player);
+                }
             }
             return hit;
         } finally {
             pendingPlayer = previousPlayer;
             pendingPower = previousPower;
+            pendingPierce = previousPierce;
             player.invulnerableTime = 0;
         }
+    }
+
+    /** いまの攻撃が守りのいくらを通り抜けるか（このModの敵の技でなければ 0）。{@link #takePending} より先に読む。 */
+    public static double pendingPierce(ServerPlayer player) {
+        return pendingPlayer != null && pendingPlayer.equals(player.getUUID()) && pendingPower >= 0 ? pendingPierce : 0.0;
     }
 
     /** いまの攻撃の元のダメージ（このModの敵の技でなければ -1）。{@code CombatService} が読む。 */
@@ -64,5 +90,48 @@ public final class EnemyCombat {
             return value;
         }
         return -1.0;
+    }
+    /**
+     * 壁に埋まったプレイヤーを、いちばん近い空いた所（足もとに床がある所）へ出す。ボスの突進などで押し込まれたとき（11月23日の
+     * ご指示「ボスの突進でブロックに埋まり、ダメージを受けてすぐに死んでしまう」）。出せたら true。
+     */
+    public static boolean unstick(ServerPlayer player) {
+        net.minecraft.server.level.ServerLevel level = player.serverLevel();
+        net.minecraft.world.phys.AABB here = player.getBoundingBox();
+        if (level.noCollision(player, here)) {
+            return false;
+        }
+        net.minecraft.world.phys.AABB local = here.move(-player.getX(), -player.getY(), -player.getZ());
+        net.minecraft.core.BlockPos base = player.blockPosition();
+        for (int r = 0; r <= 5; r++) {
+            for (int dy = 0; dy <= 4; dy++) {
+                for (int dx = -r; dx <= r; dx++) {
+                    for (int dz = -r; dz <= r; dz++) {
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+                            continue;
+                        }
+                        double x = base.getX() + dx + 0.5;
+                        double y = base.getY() + dy;
+                        double z = base.getZ() + dz + 0.5;
+                        net.minecraft.world.phys.AABB box = local.move(x, y, z);
+                        if (level.noCollision(player, box) && !level.noCollision(player, box.move(0.0, -0.6, 0.0))) {
+                            player.teleportTo(x, y, z);
+                            player.fallDistance = 0.0F;
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        // 近くに足場がなければ、真上の空いた所へ
+        for (int dy = 1; dy <= 12; dy++) {
+            net.minecraft.world.phys.AABB box = here.move(0.0, dy, 0.0);
+            if (level.noCollision(player, box)) {
+                player.teleportTo(player.getX(), player.getY() + dy, player.getZ());
+                player.fallDistance = 0.0F;
+                return true;
+            }
+        }
+        return false;
     }
 }

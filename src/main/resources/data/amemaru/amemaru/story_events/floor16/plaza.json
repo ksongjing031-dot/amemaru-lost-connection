@@ -1,0 +1,37 @@
+{
+  "_comment": "天門前の広場（本人だけ。一人一度）。天門と鍵穴・四つの灯【補完】",
+  "title": "天門前の広場",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 16,
+    "zone": "plaza"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sky_plaza_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "白金の大きな門が、空に向かってそびえている。天門だ。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "門の枠に、灯が四つ。門のまん中に、鍵穴がひとつ。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sky_plaza_seen"
+      ]
+    }
+  ]
+}

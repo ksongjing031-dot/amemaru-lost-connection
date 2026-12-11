@@ -1,0 +1,54 @@
+{
+  "_comment": "断絶の刃（15階の雑魚。Phase 0-A 9章の15階「断絶の刃（白い刃の人形。仲間をつなぐ線を切る）」。enemy/nexus/SeveringBlade.java）。刃の薙ぎ（slash。前の扇）。糸断ち（sever：そば sever_range にいる、まだ断ち切られていない2人〈あいだが sever_apart まで〉のあいだに白い線を引き、予兆のあとで断ち切る。sever_seconds 秒。ひとりならその人だけ）。数値は【補完】",
+  "name": "断絶の刃",
+  "floor": 15,
+  "level": 61,
+  "description": "切れた糸で上から吊られた、白い刃の人形。顔はなく、両腕の先が細い刃になっている。人と人のあいだに見えない線を見つけると、音もなく近づいて、それを断つ。",
+  "stats": {
+    "hp": 5600,
+    "attack": 368,
+    "defense": 24,
+    "move_speed": 0.3,
+    "follow_range": 26,
+    "aggro_range": 16
+  },
+  "exp": 130,
+  "skills": {
+    "slash": {
+      "power": 1.15,
+      "windup": 0.8,
+      "cooldown": 2.4,
+      "range": 3.2,
+      "angle": 110
+    },
+    "sever": {
+      "power": 0.0,
+      "windup": 1.2,
+      "cooldown": 16.0,
+      "range": 10.0
+    }
+  },
+  "behavior": {
+    "sever_range": 10.0,
+    "sever_apart": 16.0,
+    "sever_seconds": 40.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/severing_blade",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 0.3
+      },
+      {
+        "item": "amemaru:executor_shard",
+        "chance": 0.6
+      }
+    ]
+  },
+  "lost": true
+}

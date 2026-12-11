@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "accessory",
+  "mastery": 5,
+  "mastery_exp": 34,
+  "ingredients": [
+    {
+      "item": "amemaru:magma_core",
+      "count": 1
+    },
+    {
+      "item": "amemaru:scorch_ore",
+      "count": 2
+    },
+    {
+      "item": "amemaru:lava_scale",
+      "count": 1
+    },
+    {
+      "item": "amemaru:pedestal_cloth",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:magma_core_necklace"
+  }
+}

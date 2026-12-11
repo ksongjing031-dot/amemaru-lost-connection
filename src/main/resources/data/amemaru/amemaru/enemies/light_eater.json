@@ -1,0 +1,51 @@
+{
+  "_comment": "光喰い（18階の雑魚。Phase 0-A 9章の18階「光喰い」。enemy/sanctum/LightEater.java）。神殿の灯を食べて生きる、白い膜のような浮かぶもの。暗い粒（needle）。光喰らい（devour：ひとりへ膜を伸ばし、予兆のあいだ光を吸う。崩せる構え〈break × 最大HP〉。止められないと、その人の強化をすべて食べ〈10階の記憶喰いと同じ BuffEater〉、暗闇 dark_seconds 秒）。数値は【補完】",
+  "name": "光喰い",
+  "floor": 18,
+  "level": 73,
+  "description": "白い膜のような、浮かぶもの。膜の中で、食べた光が弱くまたたいている。灯にも、人の加護にも寄ってくる。",
+  "stats": {
+    "hp": 5600,
+    "attack": 410,
+    "defense": 26,
+    "move_speed": 0.32,
+    "follow_range": 26,
+    "aggro_range": 16
+  },
+  "exp": 160,
+  "skills": {
+    "needle": {
+      "power": 1.0,
+      "windup": 0.8,
+      "cooldown": 2.8,
+      "range": 13.0,
+      "speed": 0.9
+    },
+    "devour": {
+      "power": 0.6,
+      "windup": 1.8,
+      "cooldown": 13.0,
+      "range": 9.0,
+      "break": 0.12,
+      "dark_seconds": 4.0
+    }
+  },
+  "behavior": {
+    "keep_distance": 6,
+    "hover_height": 2.5
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/light_eater",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_gold",
+        "chance": 0.25
+      }
+    ]
+  },
+  "lost": true
+}

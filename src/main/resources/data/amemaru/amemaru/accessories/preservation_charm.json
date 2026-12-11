@@ -1,0 +1,13 @@
+{
+  "_comment": "保全の札（13階の祈願の★4。ガチャ限のアクセサリー。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "charm",
+  "generation": 3,
+  "floor": 13,
+  "rarity": "legendary",
+  "effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ]
+}

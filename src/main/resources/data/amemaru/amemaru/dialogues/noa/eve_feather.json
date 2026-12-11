@@ -1,0 +1,77 @@
+{
+  "_comment": "19日目のノアの決戦前夜の言葉で、ノアとの親密度が一番高い人（同じなら先に5に達した人）に、ノアが「あげる」と羽根を差し出す（Phase 0-A 23章「天門の羽根」。town/NoaFeatherService の amemaru:noa_feather）。羽根の素材には触れない（伏線3）。台詞は【補完】（確定の言葉はそのまま）",
+  "npc": "amemaru:noa",
+  "priority": 53,
+  "conditions": {
+    "day_min": 19,
+    "day_max": 19,
+    "flags_any": [
+      "amemaru:ch4/core_gate",
+      "amemaru:ch4/festival",
+      "amemaru:ch4/festival_done"
+    ],
+    "flags_none": [
+      "amemaru:story/noa_eve_seen"
+    ],
+    "flags_all": [
+      "amemaru:story/noa_feather_candidate"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "{player}。……聞こえる？",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "……覚えてる？　最初に会った日のこと",
+      "choices": [
+        {
+          "text": "「迷い人？」って聞かれた",
+          "next": "a1"
+        },
+        {
+          "text": "名前を、一度で覚えてくれた",
+          "next": "a2"
+        }
+      ]
+    },
+    "a1": {
+      "text": "うん。あなたは、名前を教えてくれた",
+      "next": "f1"
+    },
+    "a2": {
+      "text": "うん。……わたしは、忘れないよ",
+      "next": "f1"
+    },
+    "s3": {
+      "text": "明日、扉の向こうで、待ってる。……ちゃんと、来てね"
+    },
+    "f1": {
+      "text": "……これ、あげる",
+      "next": "f2",
+      "actions": [
+        {
+          "type": "amemaru:noa_feather"
+        }
+      ]
+    },
+    "f2": {
+      "speaker": "narration",
+      "text": "白とも灰ともつかない色の、一枚の羽根。光にかざすと、文字のような模様が浮かんだ",
+      "next": "f3"
+    },
+    "f3": {
+      "text": "なくさないでね。……みんなのいる所、わかるから",
+      "next": "s3"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/noa_eve_seen"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "_comment": "中の環（本人だけ。一人一度）。結節・名のある魔物2体・中継の灯【補完】",
+  "title": "中の環",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 19,
+    "zone": "middle"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/core_middle_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "守護領域を囲む、内がわの環の道。橋の先に、光の糸を結ぶ結節が並んでいる。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "環の内がわから、古い機械の唸りが聞こえる。……何かが、まだ中枢を守っている。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/core_middle_seen"
+      ]
+    }
+  ]
+}

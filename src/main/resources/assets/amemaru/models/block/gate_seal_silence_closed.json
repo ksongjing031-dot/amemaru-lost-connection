@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "amemaru:block/gate_seal_silence_closed"
+  },
+  "render_type": "minecraft:translucent"
+}

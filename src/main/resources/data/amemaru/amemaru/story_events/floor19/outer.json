@@ -1,0 +1,37 @@
+{
+  "_comment": "外の環（本人だけ。一人一度）。環の守り手・糸の泉・追跡のできごと【補完】",
+  "title": "外の環",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 19,
+    "zone": "outer"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/core_outer_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "外殻をひとまわりする、環の道。ところどころに、淡く光る泉がある。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "泉からは、光の糸がのびている。……その先の橋は、ほとんどが暗い。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/core_outer_seen"
+      ]
+    }
+  ]
+}

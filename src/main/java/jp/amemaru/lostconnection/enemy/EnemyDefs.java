@@ -48,17 +48,39 @@ public final class EnemyDefs {
         return get(ForgeRegistries.ENTITY_TYPES.getKey(type));
     }
 
+    /**
+     * 12月5日のご要望「何個かの層にレアモンスター（ドロップなし・倒した時の経験値を高く）」【補完】：その階で、その見た目（エンティティ）の
+     * 敵が湧くときに、まれに代わりに出る個体（{@code behavior.rare_chance} が0より大きい定義。{@code model} が見た目、{@code floor} が階）。
+     */
+    public static java.util.List<EnemyDef> rareFor(ResourceLocation entity, int floor) {
+        java.util.List<EnemyDef> out = new java.util.ArrayList<>();
+        for (EnemyDef def : all().values()) {
+            if (def.floor() == floor && def.entity().equals(entity) && isRare(def)) {
+                out.add(def);
+            }
+        }
+        return out;
+    }
+
+    /** レアモンスターの定義か（12月5日）。 */
+    public static boolean isRare(@Nullable EnemyDef def) {
+        return def != null && def.behavior("rare_chance", 0.0) > 0.0;
+    }
+
     public static Map<ResourceLocation, EnemyDef> all() {
         return LOADER.all();
     }
 
-    /** 図鑑に要る分（サーバーで作る）。 */
+    /**
+     * 図鑑と頭の上の名前に要る分（サーバーで作る）。11月30日：図鑑に載せない個体も送る（{@code bestiary} が false。図鑑の画面は
+     * 図鑑に載せる分だけを出す）。
+     */
     public static List<EnemyDef.Info> infos() {
         List<EnemyDef.Info> list = new ArrayList<>();
         for (EnemyDef def : LOADER.all().values()) {
             List<ResourceLocation> drops = new ArrayList<>(LOADER.dropsOf(def.id()));
             list.add(new EnemyDef.Info(def.id(), def.name(), def.description(), def.floor(), def.level(), def.lost(),
-                    List.copyOf(drops), def.rare(), def.entity()));
+                    List.copyOf(drops), def.rare(), def.entity(), def.bestiary()));
         }
         return list;
     }

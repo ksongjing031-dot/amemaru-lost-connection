@@ -1,0 +1,69 @@
+{
+  "_comment": "19日目の前夜祭の NPCめぐり（Phase 0-A 16章「ガルド：自分の依頼をすべて終えた人に旧団長剣を託す（ユニーク装備）。『俺の仲間の名前を、もう一度呼ばせてくれ』」・23章「誓いの残り火」）。ガルドの依頼を最初に終えた人に、剣と盾を託す（amemaru:ember_oath）。前夜祭の最中か、おひらきのあと（中枢の扉が開いたあとも）。台詞は【補完】（確定の言葉はそのまま）",
+  "npc": "amemaru:gard",
+  "priority": 53,
+  "conditions": {
+    "opening": 2,
+    "day_min": 19,
+    "day_max": 19,
+    "flags_any": [
+      "amemaru:ch4/core_gate",
+      "amemaru:ch4/festival",
+      "amemaru:ch4/festival_done"
+    ],
+    "flags_all": [
+      "amemaru:story/ember_oath_candidate"
+    ],
+    "flags_none": [
+      "amemaru:story/gard_eve_oath_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "speaker": "narration",
+      "text": "ガルドは、深紅の布に包んだ細長いものを、奥の棚から下ろした。",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "……11人分の遺品を、ひとつ残らず持ち帰ってくれたな",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "stern",
+      "text": "これは、俺が団長だった頃の剣と盾だ。15年、鞘から抜かなかった",
+      "next": "s4"
+    },
+    "s4": {
+      "speaker": "narration",
+      "text": "布をほどくと、深紅のマントの切れ端を巻いた古い騎士剣と、焦げたワタリガラスの紋章の盾が現れた。",
+      "next": "s5",
+      "actions": [
+        {
+          "type": "amemaru:ember_oath"
+        }
+      ]
+    },
+    "s5": {
+      "text": "今の俺には、ドランの剣がある。……これは、お前が持っていけ",
+      "next": "s6"
+    },
+    "s6": {
+      "text": "明日、これを持って行ってくれ。そして、帰ってきたら――",
+      "next": "s7"
+    },
+    "s7": {
+      "expression": "smile",
+      "text": "俺の仲間の名前を、もう一度呼ばせてくれ"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/gard_eve_oath_seen",
+        "amemaru:story/gard_eve_seen"
+      ]
+    }
+  ]
+}

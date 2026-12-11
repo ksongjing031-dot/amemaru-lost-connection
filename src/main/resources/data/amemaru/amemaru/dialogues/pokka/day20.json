@@ -1,0 +1,58 @@
+{
+  "_comment": "20日目の朝のポッカ爺（釣り堀の主人。「〜だなぁ」。口ぐせ「魚は、待てる人のとこに来るんだなぁ」）。一人一度【補完】。釣り具屋も開ける",
+  "npc": "amemaru:pokka",
+  "priority": 51,
+  "conditions": {
+    "opening": 2,
+    "day_min": 20,
+    "flags_none": [
+      "amemaru:ch4/finale_started",
+      "amemaru:ch4/ending_done",
+      "amemaru:ch4/epilogue",
+      "amemaru:story/pokka_day20_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "laugh",
+      "text": "おお、{player}。今朝はなぁ、魚がやけに静かなんだなぁ",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "ペトラ嬢ちゃんに、いちばんいい魚を渡しておいたんだなぁ",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "わしは戦えんが、竿を握って待つのは得意なんだなぁ",
+      "next": "s4"
+    },
+    "s4": {
+      "expression": "laugh",
+      "text": "魚は、待てる人のとこに来るんだなぁ。……わしは、あんたらを待っとるよ",
+      "choices": [
+        {
+          "text": "釣り具屋を見る",
+          "next": "end",
+          "actions": [
+            {
+              "type": "amemaru:open_fishing"
+            }
+          ]
+        },
+        {
+          "text": "またあとで",
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/pokka_day20_seen"
+      ]
+    }
+  ]
+}

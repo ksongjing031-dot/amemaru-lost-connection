@@ -61,6 +61,11 @@ public final class AdminCommands {
         dispatcher.register(Commands.literal("amemaru")
                 // だれでも使える：パーティ（Phase 4）
                 .then(jp.amemaru.lostconnection.party.PartyCommands.partyCommand())
+                // だれでも使える：決闘・依頼台（Phase 6 その4）
+                .then(jp.amemaru.lostconnection.social.SocialCommands.duelCommand())
+                .then(jp.amemaru.lostconnection.social.SocialCommands.commissionCommand())
+                // 12月7日（その19の3の6）：ユニーク装備の鍛え直しの頼みを受ける・断る
+                .then(jp.amemaru.lostconnection.social.SocialCommands.reforgeCommand())
                 .then(Commands.literal("admin")
                         .requires(source -> source.hasPermission(2))
                         .then(levelCommand())
@@ -91,6 +96,52 @@ public final class AdminCommands {
                         .then(StoryCommands.npcCommand())
                         .then(StoryCommands.pillarsCommand())
                         .then(StoryCommands.chestsCommand())
+                        // 12月7日（その16の2）：寄せ書き・呼び戻しの鐘
+                        .then(TownCommands.boardCommand())
+                        .then(TownCommands.bellCommand())
+                        // 12月7日（19日目）：前夜祭「結びの夜」・決戦の役割・四門の担当
+                        .then(TownCommands.festivalCommand())
+                        // 12月7日（20日目）：最終決戦（出陣式・四つの環）
+                        .then(FinaleCommands.finaleCommand())
+                        // Phase 6：経済
+                        .then(EconomyCommands.economyCommand())
+                        .then(EconomyCommands.storageCommand())
+                        .then(EconomyCommands.shopCommand())
+                        .then(EconomyCommands.marketCommand())
+                        // Phase 6 その3：称号・古代記録・親密度・クエスト・露店の区画の寄付・冒険日誌
+                        .then(GuildCommands.titleCommand())
+                        // 12月7日（その19の3の4）：ユニーク装備の台帳
+                        .then(UniqueCommands.uniqueCommand())
+                        .then(GuildCommands.recordCommand())
+                        .then(GuildCommands.bondCommand())
+                        .then(GuildCommands.questCommand())
+                        .then(GuildCommands.donationCommand())
+                        .then(GuildCommands.chronicleCommand())
+                        // Phase 6 その4：決闘・依頼台
+                        .then(jp.amemaru.lostconnection.social.SocialCommands.adminDuelCommand())
+                        .then(jp.amemaru.lostconnection.social.SocialCommands.adminCommissionCommand())
+                        // Phase 7 その1：コネクション量と輝き段階
+                        .then(ConnectionCommands.connectionCommand())
+                        // Phase 7 その2：釣り。催し（Phase 0-B 10章の event start・stop。釣り大会から）
+                        .then(FishingCommands.fishingCommand())
+                        .then(EventCommands.eventCommand())
+                        // 11月30日：街の襲撃
+                        .then(RaidCommands.raidCommand())
+                        // Phase 7 その3：カジノ
+                        .then(CasinoCommands.casinoCommand())
+                        // Phase 7 その4：寄付と共同事業
+                        .then(ProjectCommands.projectCommand())
+                        // 11月26日：ひとり確認モード（ひとりで1〜8階のギミックとボスの仕掛けを確かめる）
+                        .then(SoloCommands.soloCommand())
+                        .then(RouteCommands.routeCommand())
+                        // 11月27日：祈願（ガチャ）
+                        .then(GachaCommands.gachaCommand())
+                        // 12月7日（その19の3の7）：進行の仕上げ（エピローグ・バックアップ・リセット・テストモード・操作の記録）
+                        .then(ProgressCommands.epilogueCommand())
+                        .then(ProgressCommands.backupCommand())
+                        .then(ProgressCommands.resetCommand())
+                        .then(ProgressCommands.testmodeCommand())
+                        .then(ProgressCommands.logCommand())
                         .then(debugCommand())));
     }
 
@@ -202,9 +253,10 @@ public final class AdminCommands {
         source.sendSuccess(() -> Component.translatable("commands.amemaru.level.info.header",
                 player.getDisplayName(), data.getLevel(), data.getExp(), growth.expToNext(data.getLevel()))
                 .withStyle(ChatFormatting.GOLD), false);
+        // 11月24日：ポイントはスキルツリーの1つ（残り・使った分・取ったステータスの節の数）
         source.sendSuccess(() -> Component.translatable("commands.amemaru.level.info.points",
-                LevelService.availableStatPoints(data, growth), data.totalAllocated(),
-                LevelService.availableSkillPoints(data, growth)), false);
+                LevelService.availableSkillPoints(data, growth), jp.amemaru.lostconnection.job.SkillTreeService.spentPoints(data),
+                data.getTreeNodes().size()), false);
         source.sendSuccess(() -> Component.translatable("commands.amemaru.level.info.vitals",
                 (long) Math.ceil(data.getHp()), (long) data.getStats().maxHp(),
                 (long) Math.ceil(data.getMp()), (long) data.getStats().maxMp()), false);
@@ -244,7 +296,68 @@ public final class AdminCommands {
                                                 .executes(ctx -> setVitals(ctx.getSource(),
                                                         EntityArgument.getPlayers(ctx, "targets"),
                                                         IntegerArgumentType.getInteger(ctx, "hp"),
-                                                        IntegerArgumentType.getInteger(ctx, "mp")))))));
+                                                        IntegerArgumentType.getInteger(ctx, "mp")))))))
+                // 12月7日（その19の3の7）：当たり判定とヘイトを表示する（Phase 0-B 10章 debug hitbox・debug hate）
+                .then(Commands.literal("hitbox")
+                        .then(Commands.literal("on").executes(ctx -> hitbox(ctx.getSource(), List.of(ctx.getSource().getPlayerOrException()), true))
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(ctx -> hitbox(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), true))))
+                        .then(Commands.literal("off").executes(ctx -> hitbox(ctx.getSource(), List.of(ctx.getSource().getPlayerOrException()), false))
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(ctx -> hitbox(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), false)))))
+                .then(Commands.literal("hate")
+                        .then(Commands.literal("on").executes(ctx -> hate(ctx.getSource(), ctx.getSource().getPlayerOrException(), true)))
+                        .then(Commands.literal("off").executes(ctx -> hate(ctx.getSource(), ctx.getSource().getPlayerOrException(), false)))
+                        // その場で1回だけ、チャットに出す
+                        .executes(ctx -> hateOnce(ctx.getSource(), ctx.getSource().getPlayerOrException())))
+                // 11月25日：倒れない（HPは1まで）。ボスの技の確かめ・CIの写真用。サーバーを止めると消える
+                .then(Commands.literal("guard")
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .then(Commands.literal("on").executes(ctx -> setGuard(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), true)))
+                                .then(Commands.literal("off").executes(ctx -> setGuard(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"),
+                                        false)))));
+    }
+
+    /** 当たり判定の箱を、その人たちの画面に出す・消す。 */
+    private static int hitbox(CommandSourceStack source, Collection<ServerPlayer> targets, boolean on) {
+        for (ServerPlayer player : targets) {
+            DebugWatch.hitbox(player, on);
+            log(source, "debug hitbox " + player.getGameProfile().getName() + " " + (on ? "on" : "off"));
+        }
+        source.sendSuccess(() -> Component.translatable(on ? "commands.amemaru.debug.hitbox_on" : "commands.amemaru.debug.hitbox_off",
+                targets.size()), true);
+        return targets.size();
+    }
+
+    /** ヘイトの表を、画面の下の行に出し続ける・消す。 */
+    private static int hate(CommandSourceStack source, ServerPlayer player, boolean on) {
+        DebugWatch.hate(player, on);
+        log(source, "debug hate " + (on ? "on" : "off"));
+        source.sendSuccess(() -> Component.translatable(on ? "commands.amemaru.debug.hate_on" : "commands.amemaru.debug.hate_off",
+                (int) DebugWatch.HATE_RANGE), true);
+        return 1;
+    }
+
+    /** ヘイトの表を、その場で1回だけチャットに出す。 */
+    private static int hateOnce(CommandSourceStack source, ServerPlayer player) {
+        Component line = DebugWatch.line(player);
+        source.sendSuccess(() -> line, false);
+        return 1;
+    }
+
+    /** 倒れない（HPは1まで）を、付ける・外す。 */
+    private static int setGuard(CommandSourceStack source, Collection<ServerPlayer> targets, boolean on) {
+        for (ServerPlayer player : targets) {
+            if (on) {
+                jp.amemaru.lostconnection.combat.CombatService.DEBUG_GUARD.add(player.getUUID());
+            } else {
+                jp.amemaru.lostconnection.combat.CombatService.DEBUG_GUARD.remove(player.getUUID());
+            }
+            log(source, "debug guard " + player.getGameProfile().getName() + " " + (on ? "on" : "off"));
+            source.sendSuccess(() -> Component.translatable(on ? "commands.amemaru.debug.guard_on" : "commands.amemaru.debug.guard_off",
+                    player.getDisplayName()), true);
+        }
+        return targets.size();
     }
 
     /** {@code debug status <相手> <種類> <数>}：凍え・星痕は重ねる数、ほかは秒。 */
@@ -314,5 +427,9 @@ public final class AdminCommands {
 
     public static void log(CommandSourceStack source, String action) {
         AmemaruMod.LOGGER.info("[amemaru][admin] {} : {}", source.getTextName(), action);
+        // 12月7日（その19の3の7）：誰が・いつ・何をしたかを、ワールドのファイルにも残す（Phase 0-B 10章）
+        if (source.getServer() != null) {
+            AdminLog.append(source.getServer(), source.getTextName(), action);
+        }
     }
 }

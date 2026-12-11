@@ -1,0 +1,271 @@
+{
+  "_comment": "1回目の街の襲撃（Phase 0-A 15章「街の襲撃イベント」・9章の9階「物語：9日目。夜、ロストの軍勢がコネリアを襲う（1回目の襲撃）。ガルドが団員の名前を思い出せなくなる」・日ごとの表「女王の書簡（白き声）。夜、1回目の襲撃」）。確定：15分間、大結晶の耐久を守りきる・輝き段階で敵の数と強さが変わる・役割（戦う／柱を直す／物資を運ぶ／灯をともす）・全員に記念品とCP・役割ごとの上位に称号・失敗したら一晩だけ一段下がる。名前・数・台詞は【補完】（11月30日）",
+  "type": "amemaru:town_raid",
+  "name": "白霧の夜",
+  "order": 1,
+  "day": 9,
+  "minutes": 15,
+  "countdown_seconds": 60,
+  "crystal": {
+    "durability": 1000
+  },
+  "pillar": {
+    "hp": 100,
+    "stand_back": 40,
+    "repair_per_second": 2.5,
+    "repair_radius": 4.0,
+    "helper_bonus": 0.6,
+    "helpers_max": 4,
+    "crystal_drain": 0.6,
+    "guard": 0.5
+  },
+  "lamp": {
+    "start_dark": 0.3,
+    "light_seconds": 2.0,
+    "light_radius": 4.5,
+    "suppress_radius": 12.0,
+    "suppress_factor": 0.25,
+    "protected_areas": [
+      "中央広場"
+    ]
+  },
+  "supply": {
+    "start_stock": 4,
+    "max_stock": 20,
+    "pack": 5,
+    "heal": 0.3,
+    "mana": 0.15,
+    "cooldown_seconds": 20
+  },
+  "frays": {
+    "interval_seconds": 25,
+    "lamps": 2,
+    "lamps_per_player": 0.15,
+    "near_player": 64.0,
+    "groups": [
+      {
+        "enemy": "amemaru:lost_soldier",
+        "weight": 8,
+        "count": 2
+      },
+      {
+        "enemy": "amemaru:lamp_snuffer",
+        "weight": 2,
+        "count": 1
+      }
+    ]
+  },
+  "scaling": {
+    "players_base": 0.5,
+    "players_per": 0.125,
+    "players_min": 0.5,
+    "players_max": 4.0,
+    "count": 1.15,
+    "count_per_stage": -0.035,
+    "strength": 1.1,
+    "strength_per_stage": -0.03,
+    "leader_base": 0.6,
+    "leader_per_player": 0.2,
+    "leader_max": 8.0
+  },
+  "cap": {
+    "base": 30,
+    "per_player": 0.6,
+    "max": 90
+  },
+  "waves": [
+    {
+      "at": 0,
+      "outside": [
+        {
+          "enemy": "amemaru:lost_soldier",
+          "count": 5
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "at": 150,
+      "dark_lamps": 4,
+      "snuffers": 2,
+      "outside": [
+        {
+          "enemy": "amemaru:lost_soldier",
+          "count": 6
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 2
+        },
+        {
+          "enemy": "amemaru:pillar_gnawer",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "at": 330,
+      "dark_lamps": 4,
+      "snuffers": 3,
+      "outside": [
+        {
+          "enemy": "amemaru:lost_soldier",
+          "count": 7
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 3
+        },
+        {
+          "enemy": "amemaru:pillar_gnawer",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "at": 510,
+      "dark_lamps": 5,
+      "snuffers": 3,
+      "outside": [
+        {
+          "enemy": "amemaru:lost_soldier",
+          "count": 8
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 3
+        },
+        {
+          "enemy": "amemaru:pillar_gnawer",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "at": 660,
+      "dark_lamps": 4,
+      "snuffers": 2,
+      "leader": "amemaru:lost_herald",
+      "outside": [
+        {
+          "enemy": "amemaru:lost_soldier",
+          "count": 6
+        },
+        {
+          "enemy": "amemaru:mist_archer",
+          "count": 2
+        },
+        {
+          "enemy": "amemaru:pillar_gnawer",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "badge": "amemaru:raid_badge",
+    "top_per_role": 3,
+    "min_fight": 3000,
+    "min_repair": 40,
+    "min_carry": 2,
+    "min_light": 3,
+    "presence_seconds": 120,
+    "leader_heal": 0.1
+  },
+  "lines": {
+    "announce": [
+      {
+        "npc": "amemaru:serena",
+        "text": "大結晶の光が、ひどく揺らいでいます……。皆さん、どうか街の中へ"
+      }
+    ],
+    "start": [
+      {
+        "npc": "amemaru:gard",
+        "text": "持ち場につけ！　名前は思い出せなくとも、守り方は体が覚えている"
+      },
+      {
+        "npc": "amemaru:lilia",
+        "text": "補給所は大結晶の前です！　回復薬の荷を、前線の箱まで運んでください！"
+      }
+    ],
+    "wave": [
+      {
+        "npc": "amemaru:gard",
+        "text": "次が来るぞ！　北の門を空けるな、押し返せ！"
+      },
+      {
+        "npc": "amemaru:doran",
+        "text": "おう、来やがったな！　オレの打った刃だ、折るんじゃねえぞ！"
+      },
+      {
+        "npc": "amemaru:lilia",
+        "text": "灯が消えた所から、また入ってきます！　灯をともしてください！"
+      },
+      {
+        "npc": "amemaru:gard",
+        "text": "まだだ。朝はまだ遠い。踏みとどまれ！"
+      }
+    ],
+    "leader": [
+      {
+        "npc": "amemaru:gard",
+        "text": "白い角笛……あれが頭だ。角笛を吹かせるな、あいつを落とせ！"
+      }
+    ],
+    "leader_down": [
+      {
+        "npc": "amemaru:gard",
+        "text": "頭が落ちた！　軍勢が崩れるぞ、押し返せ！"
+      }
+    ],
+    "pillar_broken": [
+      {
+        "npc": "amemaru:serena",
+        "text": "{pillar}が折れました……！　そばでしゃがんで、光を注いでください"
+      },
+      {
+        "npc": "amemaru:lilia",
+        "text": "{pillar}の光が消えました！　近くの方、お願いします！"
+      }
+    ],
+    "pillar_restored": [
+      {
+        "npc": "amemaru:serena",
+        "text": "{pillar}に、光が戻りました。ありがとうございます"
+      }
+    ],
+    "crystal_half": [
+      {
+        "npc": "amemaru:serena",
+        "text": "大結晶の光が、半分に……。まだ、持ちこたえられます"
+      }
+    ],
+    "crystal_low": [
+      {
+        "npc": "amemaru:gard",
+        "text": "下がるな！　ここが最後の線だ。大結晶の前を空けるな！"
+      }
+    ],
+    "held": [
+      {
+        "npc": "amemaru:gard",
+        "text": "……朝だ。全員、よく立っていた。誰ひとり、欠けていないな"
+      }
+    ],
+    "failed": [
+      {
+        "npc": "amemaru:serena",
+        "text": "結界が……。大丈夫です。朝には光が戻ります。誰も、いなくなってはいません"
+      }
+    ]
+  },
+  "flags": {
+    "done": "amemaru:ch2/raid1_done",
+    "held": "amemaru:ch2/raid1_held",
+    "failed": "amemaru:ch2/raid1_failed"
+  }
+}

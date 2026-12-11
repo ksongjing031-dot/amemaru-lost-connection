@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 3,
+  "series": "白磁シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 52,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 7,
+    "hp": 42,
+    "speed": 1
+  },
+  "durability": 440,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:chimera_hide",
+      "count": 1
+    }
+  ],
+  "description": "すねに白い磁器の当ての、紺の脚絆。"
+}

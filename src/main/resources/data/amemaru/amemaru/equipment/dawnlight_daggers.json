@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "暁光シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "attack": 70,
+    "crit": 11
+  },
+  "durability": 1010,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:zero_mask_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:core_mote",
+      "count": 1
+    }
+  ],
+  "description": "鍔に零の面のかけらをはめた短剣。白い刃に白糸が巻きつき、振るうと、面の目のすき間に光が灯る。"
+}

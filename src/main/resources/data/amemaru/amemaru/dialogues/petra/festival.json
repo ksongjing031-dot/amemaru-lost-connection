@@ -1,0 +1,48 @@
+{
+  "_comment": "19日目の前夜祭「結びの夜」の間（物語の印 ch4/festival）。ペトラの料理屋に、決戦用の料理が並ぶ（Phase 0-A 16章「屋台通り：料理屋と屋台で、決戦用の料理（一時強化）を作って配る。釣った魚が材料」）。台詞は【補完】",
+  "npc": "amemaru:petra",
+  "priority": 20,
+  "conditions": {
+    "flags_all": [
+      "amemaru:ch4/festival"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "今夜は前夜祭ですね！ 決戦の料理、腕によりをかけて作りますね",
+      "expression": "laugh",
+      "choices": [
+        {
+          "text": "料理を作ってほしい",
+          "next": "end",
+          "actions": [
+            {
+              "type": "amemaru:open_restaurant"
+            }
+          ]
+        },
+        {
+          "text": "決戦の料理のことを聞く",
+          "next": "c1"
+        },
+        {
+          "text": "またね",
+          "next": "end"
+        }
+      ]
+    },
+    "c1": {
+      "text": "決戦の料理は、いつもより長く、強く効きます。食べたときから数えますから",
+      "next": "c2"
+    },
+    "c2": {
+      "text": "明日の戦いの前に食べてくださいね。効くのは一皿だけ、なのは同じです",
+      "next": "c3"
+    },
+    "c3": {
+      "text": "みなさんの分も作って、配ってあげてください。配るのも、前夜祭の楽しみですね",
+      "expression": "laugh"
+    }
+  }
+}

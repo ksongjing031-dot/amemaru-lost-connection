@@ -1,0 +1,37 @@
+{
+  "_comment": "雲間の降り口（本人だけ。一人一度）。休み処と戻りの円【補完】",
+  "title": "雲間の降り口",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 16,
+    "zone": "landing"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sky_landing_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "雲の切れ間に浮かぶ、白い石の岩棚。たき火が、風に揺れている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "岩棚の下には、何もない。雲の海が、ゆっくりと流れていく。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sky_landing_seen"
+      ]
+    }
+  ]
+}

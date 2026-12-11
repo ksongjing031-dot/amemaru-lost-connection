@@ -1,0 +1,34 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "15階のレア装備",
+  "rarity": "epic",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "attack": 61,
+    "crit": 9
+  },
+  "durability": 880,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "lost_bane",
+      "percent": 50
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:sentry_prism",
+      "count": 2
+    },
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    }
+  ],
+  "description": "断絶の執行者の白い大鋏の、二枚の刃を外して鍛え直した双剣。ロストの魔物の白い糸を、根もとから断つ。二本の柄頭のあいだに、執行者が断ちきれなかった細い糸が一本、からみついたまま残っている。"
+}

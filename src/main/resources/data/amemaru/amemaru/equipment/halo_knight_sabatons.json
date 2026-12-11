@@ -1,0 +1,23 @@
+{
+  "slot": "feet",
+  "generation": 3,
+  "series": "蒼環シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 56,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 8,
+    "hp": 33
+  },
+  "durability": 830,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:bulkhead_plate",
+      "count": 1
+    }
+  ],
+  "description": "厚い鋼の底の、隔壁の鋼の鉄靴。"
+}

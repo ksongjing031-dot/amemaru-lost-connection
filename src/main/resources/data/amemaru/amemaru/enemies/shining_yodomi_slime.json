@@ -1,0 +1,43 @@
+{
+  "_comment": "レアモンスター（12月5日のご要望「何個かの層にレアモンスターを追加する。ドロップなしで、倒した時の経験値を高くする」）。見た目は澱みスライム（model）。3階で澱みスライムが湧くとき、2%（behavior.rare_chance）で代わりに出る（tower/FloorSpawner.java）。ふちが光り、金色にきらめく。湧いたら近くの人に知らせる。ドロップなし（ふつう・レア・階の中だけのドロップも出さない。loot/DropService.java）。経験値はもとの敵の20倍、HPと防御は1.5倍、足は1.15倍、分かれない（split 0）。数値は【補完】",
+  "name": "きらめく澱みスライム",
+  "model": "amemaru:yodomi_slime",
+  "floor": 3,
+  "level": 12,
+  "lost": false,
+  "description": "水路の澱みの中で、ごくまれに澄みきった体を持つスライム。光を通すその体は、分かれることもない。倒しても何も落とさないが、たくさんの経験が得られる。",
+  "stats": {
+    "hp": 1455,
+    "attack": 83,
+    "defense": 9,
+    "move_speed": 0.23,
+    "follow_range": 18,
+    "aggro_range": 9
+  },
+  "exp": 440,
+  "skills": {
+    "touch": {
+      "power": 0.9,
+      "windup": 0.6,
+      "cooldown": 1.6,
+      "range": 2.0,
+      "angle": 100
+    },
+    "slam": {
+      "power": 1.3,
+      "windup": 1.1,
+      "cooldown": 6.0,
+      "range": 2.6,
+      "angle": 360
+    }
+  },
+  "behavior": {
+    "split": 0,
+    "slow_seconds": 3.0,
+    "touch_slow_seconds": 1.5,
+    "rare_chance": 0.02
+  },
+  "drops": {
+    "rare": []
+  }
+}

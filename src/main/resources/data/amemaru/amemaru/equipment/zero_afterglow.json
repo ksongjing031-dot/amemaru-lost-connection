@@ -1,0 +1,16 @@
+{
+  "_comment": "20階の記念品「零の残光」（Phase 0-A 20章「NULL → 全員に記念品（見た目の装備「零の残光」）」）。見た目の装備：ステータスはなく、強化・鍛え直しもできない【補完】。最終決戦のあと、全員に1つ（tower/finale/ZeroAfterglow.java）。tools/datagen/build_gear_dawnlight.py で書き出す",
+  "slot": "head",
+  "generation": 4,
+  "series": "最終決戦の記念品",
+  "rarity": "epic",
+  "required_level": 1,
+  "jobs": [],
+  "stats": {},
+  "cosmetic": true,
+  "fixed": true,
+  "durability": 0,
+  "binding": "bound",
+  "rare": true,
+  "description": "世界の中枢から持ち帰った、白いひとすじの光。頭のうしろに、うすい光の輪がかかる。輪の上の十二の小さな光は、十二の環の灯台のように、かすかにまたたいている。"
+}

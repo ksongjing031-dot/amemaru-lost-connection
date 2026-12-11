@@ -1,0 +1,143 @@
+{
+  "_comment": "14階のボス、同期体の集合コーラス（Phase 0-A 9章の14階「同期体の集合コーラス。実験の参加者の残響が融合した巨体。分裂した体がHPを共有し、均等に削らないと回復する。『わたしたちは、ひとつ。……くるしい』」。enemy/boss/Chorus.java）。12月1日の基準（docs/boss_standard.md）で作った。技：hands（手の群れ。前の扇。angle）・lines（斉唱の線。人の方へ count 本の線の印。width）・wail（嘆きの輪。まわりの円。押し返す push）・thread（同期の糸。2人を seconds 秒結ぶ。片方への一撃をもう片方も × share 受ける。break_range より離れて break_seconds 秒か、回復役のほどく技で切れる）・split（第2段階。分裂：parts 体〈ひとりなら solo_parts〉に分かれ、半径 range の輪に散る。HPはひとつ。window 秒ごとに体ごとの受けた量をくらべ、少ない体が ratio に届かなければ歌いはじめ、sing 秒のうちに最大HPの break を削れば止まる。止めなければ heal 回復。seconds 秒で合わさり、cooldown 秒でまた分かれる）・rite（第3段階。全員同期の儀：seconds 秒〈ひとりなら1.6倍〉のうちに、実験場の4つの封印盤が同時に構えになれば〈構えは hold 秒。2人なら hold_2・3人なら hold_3・ひとりなら solo_hold〉stop 秒止まり × stop_taken 受ける。間に合わなければ全員同期：みんなに power・ロスト状態「乱れ」disorder 秒・sync_seconds 秒の痛みの共有〈× sync_share〉。cooldown 秒ごと）。数値は【補完】 11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を追加して他のプレイヤーが一方的に攻撃できる状態を減らす」【補完】：volley（一斉の印：参加者全員の足もとに円。waves 回、gap 秒ずつ遅れて追いかける）と nova（大技：kinds 1=ボスのまわり range・2=ボスのそばの金の円 safe_radius の外ぜんぶ・4=部屋の金の円 safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。",
+  "name": "同期体の集合コーラス",
+  "floor": 14,
+  "level": 63,
+  "description": "同期実験場の椅子の輪のまん中に、白い人影がいくつも溶けあった巨体が立っている。顔のない頭が輪になって並び、ひとつの声で歌う。「わたしたちは、ひとつ。……くるしい」",
+  "stats": {
+    "hp": 228000,
+    "attack": 336,
+    "defense": 34,
+    "move_speed": 0.12,
+    "follow_range": 64,
+    "aggro_range": 48
+  },
+  "exp": 5000,
+  "skills": {
+    "hands": {
+      "power": 1.25,
+      "windup": 1.0,
+      "anim_windup": 0.9,
+      "cooldown": 3.6,
+      "range": 6.5,
+      "angle": 110
+    },
+    "lines": {
+      "power": 1.3,
+      "windup": 1.6,
+      "anim_windup": 1.2,
+      "cooldown": 13.0,
+      "range": 34.0,
+      "count": 3,
+      "width": 3.2,
+      "first": 8.0
+    },
+    "wail": {
+      "power": 1.3,
+      "windup": 1.4,
+      "anim_windup": 1.2,
+      "cooldown": 12.0,
+      "range": 8.0,
+      "push": 1.0,
+      "first": 5.0
+    },
+    "thread": {
+      "power": 0.0,
+      "windup": 0.0,
+      "cooldown": 24.0,
+      "range": 40.0,
+      "seconds": 8.0,
+      "share": 0.6,
+      "break_range": 16.0,
+      "break_seconds": 2.0,
+      "first": 12.0
+    },
+    "split": {
+      "power": 0.0,
+      "windup": 0.0,
+      "cooldown": 25.0,
+      "range": 22.0,
+      "seconds": 50.0,
+      "parts": 3,
+      "solo_parts": 2,
+      "window": 6.0,
+      "ratio": 0.5,
+      "min": 0.01,
+      "sing": 2.5,
+      "break": 0.012,
+      "heal": 0.05
+    },
+    "rite": {
+      "power": 2.4,
+      "windup": 0.0,
+      "cooldown": 50.0,
+      "range": 0.0,
+      "seconds": 30.0,
+      "hold": 6.0,
+      "hold_2": 14.0,
+      "hold_3": 9.0,
+      "solo_hold": 25.0,
+      "stop": 10.0,
+      "stop_taken": 1.6,
+      "sync_seconds": 6.0,
+      "sync_share": 0.3,
+      "disorder": 10.0
+    },
+    "volley": {
+      "power": 1.3,
+      "windup": 1.5,
+      "cooldown": 24.0,
+      "range": 2.8,
+      "waves": 3,
+      "gap": 0.9,
+      "first": 18.0,
+      "lift": 0.35
+    },
+    "nova": {
+      "power": 2.2,
+      "windup": 3.2,
+      "cooldown": 48.0,
+      "range": 15.0,
+      "kinds": 5,
+      "safe_radius": 6.0,
+      "safe_count": 3,
+      "first": 40.0,
+      "lift": 0.6
+    }
+  },
+  "behavior": {
+    "hp_bars": 5
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/chorus",
+    "pity": true,
+    "rare": [
+      {
+        "item": "amemaru:sync_bow",
+        "chance": 3,
+        "rarity": "epic"
+      },
+      {
+        "item": "amemaru:chorus_core_shard",
+        "chance": 100,
+        "count": 2,
+        "pity": false
+      },
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 20,
+        "pity": false
+      },
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 20,
+        "pity": false
+      },
+      {
+        "item": "amemaru:crystal_fruit_gold",
+        "chance": 15,
+        "pity": false
+      }
+    ]
+  }
+}

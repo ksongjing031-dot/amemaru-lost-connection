@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "暁光シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "magic": 94,
+    "mp": 214
+  },
+  "durability": 1010,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:unravelled_thread",
+      "count": 1
+    },
+    {
+      "item": "amemaru:core_mote",
+      "count": 1
+    }
+  ],
+  "description": "白殻の表紙を、ほどけた白糸で十字に結んだ書。本の上で、ほどけた糸がひとりでに輪に結ばれ、温かい光粒を包む。"
+}

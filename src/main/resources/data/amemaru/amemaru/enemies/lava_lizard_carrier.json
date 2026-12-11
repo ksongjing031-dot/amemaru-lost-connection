@@ -1,0 +1,31 @@
+{
+  "_comment": "灼鋼の原石をくわえた溶岩トカゲ（11階の追跡のできごと【提案】）。溶岩トカゲの見た目を借りる。だれも襲わない（attack 0・aggro_range 0・技なし）。人が気づく距離に入るか傷つくと、溶岩の川のほとりのねぐらへ逃げ、ときどき止まって原石をくわえ直す。巣に着く前に倒すと、ごほうび。数値は【補完】",
+  "name": "灼鋼の原石をくわえた溶岩トカゲ",
+  "model": "amemaru:lava_lizard",
+  "floor": 11,
+  "level": 45,
+  "description": "赤く光る灼鋼の原石を、大事そうにくわえた溶岩トカゲ。人の足音を聞くと、ねぐらへ一目散に走っていく。",
+  "stats": {
+    "hp": 3000,
+    "attack": 0,
+    "defense": 26,
+    "move_speed": 0.32,
+    "follow_range": 18,
+    "aggro_range": 0
+  },
+  "exp": 60,
+  "skills": {},
+  "behavior": {
+    "scale": 1.1
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/lava_lizard",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_amber",
+        "chance": 3.0
+      }
+    ]
+  },
+  "bestiary": false
+}

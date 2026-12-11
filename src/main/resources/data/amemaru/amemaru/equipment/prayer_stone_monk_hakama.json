@@ -1,0 +1,23 @@
+{
+  "slot": "legs",
+  "generation": 1,
+  "series": "祈り石シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 5,
+    "hp": 25
+  },
+  "durability": 300,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 1
+    }
+  ],
+  "description": "葡萄色の袴。すそに金の壁画の帯。"
+}

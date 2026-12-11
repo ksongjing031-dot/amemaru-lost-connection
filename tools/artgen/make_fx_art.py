@@ -349,6 +349,49 @@ def make_sigil_oath():
     return finish_sigil(big, "sigil_oath")
 
 
+def make_sigil_paths():
+    """12月7日：八路の魔法陣（19階の祈願の★5「八路の大魔導書」の固有スキル「八路の灯し」）。外の環（泉）と中の結節の環のあいだに、
+    八つの路（22.5度ずらした八方）。路の外のはしに泉の点、内のはしに結節の点。まん中に核の点。路は、灯る光の帯（演出の Beam）と
+    重なるよう、陣は回さずに使う（UniqueSkillFx の unique_eight_paths）"""
+    big = Big(256)
+    sigil_frame(big, 600, runes=8, inner=0.24)
+    big.circle(0.5, 0.5, 0.36, 0.007)
+    for i in range(8):
+        ang = i * math.pi / 4 + math.pi / 8
+        a = polar(0.5, 0.5, 0.125, ang)
+        b = polar(0.5, 0.5, 0.36, ang)
+        big.line([a, b], 0.006)
+        big.disc(b[0], b[1], 0.017)
+        big.disc(a[0], a[1], 0.009)
+    big.disc(0.5, 0.5, 0.032)
+    return finish_sigil(big, "sigil_paths")
+
+
+def make_sigil_rings():
+    """12月8日：十二の環の陣（20階の祈願の★5「虹環の誓剣」の固有スキル「十二環の誓い」）。外の輪の上に、十二の小さな環（リンク・
+    コアの十二の環。灯る十二の色の環〈演出の Flare〉と同じ向き）と、環のあいだの細い弧。まん中に、コアの球（点）と、それを囲む
+    傾きの違う三つの細い楕円（めぐる環）。陣はゆっくり回して使う（UniqueSkillFx の unique_rainbow_rings）"""
+    big = Big(256)
+    sigil_frame(big, 700, runes=12, inner=0.3)
+    big.circle(0.5, 0.5, 0.34, 0.006)
+    for i in range(12):
+        ang = i * math.pi / 6 - math.pi / 2
+        cx, cy = polar(0.5, 0.5, 0.34, ang)
+        big.disc(cx, cy, 0.034, value=0)
+        big.circle(cx, cy, 0.03, 0.007)
+        big.disc(cx, cy, 0.008)
+    for k, (rx, ry) in enumerate(((0.11, 0.05), (0.05, 0.11), (0.09, 0.09))):
+        pts = []
+        tilt = k * math.pi / 3
+        for j in range(49):
+            t = j * 2 * math.pi / 48
+            x, y = math.cos(t) * rx, math.sin(t) * ry
+            pts.append((0.5 + x * math.cos(tilt) - y * math.sin(tilt), 0.5 + x * math.sin(tilt) + y * math.cos(tilt)))
+        big.line(pts, 0.005)
+    big.disc(0.5, 0.5, 0.03)
+    return finish_sigil(big, "sigil_rings")
+
+
 def make_sigil_thunder():
     big = Big(256)
     sigil_frame(big, 500, runes=10)
@@ -472,7 +515,7 @@ def particle_defs():
 if __name__ == "__main__":
     files = [make_glow(), make_ring(), make_wall(), make_beam(), make_lightning(), make_chain(), make_slash(), make_star(),
              make_snowflake(), make_crack(), make_shield(), make_ice(), make_dome(), make_sigil_arcane(), make_sigil_frost(),
-             make_sigil_star(), make_sigil_oath(), make_sigil_thunder(), make_greatsword(), particle_glow(), particle_spark(), particle_shard(),
+             make_sigil_star(), make_sigil_oath(), make_sigil_thunder(), make_sigil_paths(), make_sigil_rings(), make_greatsword(), particle_glow(), particle_spark(), particle_shard(),
              particle_star(), particle_snow()]
     files += particle_runes()
     files += particle_defs()

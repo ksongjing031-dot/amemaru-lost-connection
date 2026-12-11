@@ -1,0 +1,38 @@
+{
+  "_comment": "返り花の双刃（17階の祈願の★5。ガチャ限のユニーク武器。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "weapon",
+  "generation": 4,
+  "series": "17階の祈願",
+  "rarity": "unique",
+  "required_level": 74,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "attack": 64,
+    "crit": 9
+  },
+  "fixed": true,
+  "durability": 1120,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "help_bloom",
+      "threshold": 8,
+      "percent": 15
+    },
+    {
+      "type": "execute",
+      "threshold": 30,
+      "percent": 15
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crystal_shard",
+      "count": 3
+    }
+  ],
+  "description": "刈られた守りの花の茎を、二振りの刃に打ち直した双刃。若葉の色の鋼に金の葉脈が走り、刃の先で、紅いつぼみが眠っている。仲間と手を貸し合うたびに、つぼみがひらいて、刃が冴える。枯れかけた枝は、ひと振りで落とす。……刈られた花は、助け合いで、また咲く。（17階の祈願の品）"
+}

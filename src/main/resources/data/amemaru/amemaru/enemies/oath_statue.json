@@ -1,0 +1,57 @@
+{
+  "_comment": "誓約の石像（18階の雑魚。Phase 0-A 9章の18階「誓約の石像」。enemy/sanctum/OathStatue.java）。誓いを守る者を見つめる、灰白の石の像。台の上で眠っていて、wake_range まで近づくか打つと目覚める。誓いの守り（まわり lone_range に仲間のいない人が打っても、受けるダメージが lone_taken 倍。階にひとりなら守らない）。石の拳（fist：まわりの円）。誓約の鎖（chain：仲間から離れてひとりでいる人を、鎖で縛る〈縫い止め seconds 秒〉。迎えに来た仲間がそばでしゃがむ・清め・時間でほどける）。数値は【補完】",
+  "name": "誓約の石像",
+  "floor": 18,
+  "level": 74,
+  "description": "灰白の石の像。台の上で、両手を組んで眠っている。ひとりで歩く者を見ると、ゆっくり目を開く。",
+  "stats": {
+    "hp": 11000,
+    "attack": 440,
+    "defense": 56,
+    "move_speed": 0.16,
+    "follow_range": 20,
+    "aggro_range": 10
+  },
+  "exp": 185,
+  "skills": {
+    "punch": {
+      "power": 1.2,
+      "windup": 1.0,
+      "cooldown": 3.0,
+      "range": 3.4,
+      "angle": 90
+    },
+    "fist": {
+      "power": 1.45,
+      "windup": 1.4,
+      "cooldown": 9.0,
+      "range": 3.5
+    },
+    "chain": {
+      "power": 0.5,
+      "windup": 1.2,
+      "cooldown": 14.0,
+      "range": 14.0,
+      "radius": 1.8,
+      "seconds": 4.0
+    }
+  },
+  "behavior": {
+    "wake_range": 5.0,
+    "lone_range": 8.0,
+    "lone_taken": 0.3
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/oath_statue",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_gold",
+        "chance": 0.25
+      }
+    ]
+  }
+}

@@ -44,6 +44,18 @@ public final class DaySchedule {
         return days.getOrDefault(day, new Day(day, List.of(), ""));
     }
 
+    /** 12月7日（その19の3の7）：その階が予定で開く日（予定になければ 0）。 */
+    public static int plannedDay(int floor) {
+        Map<Integer, Day> days = LOADER.get(DEFAULT).orElse(Map.of());
+        int best = 0;
+        for (Day d : days.values()) {
+            if (d.unlockFloors().contains(floor) && (best == 0 || d.day() < best)) {
+                best = d.day();
+            }
+        }
+        return best;
+    }
+
     /** その日までに開く階（1日目からその日まで）。 */
     public static List<Integer> floorsUntil(int day) {
         List<Integer> list = new ArrayList<>();

@@ -123,8 +123,13 @@ public final class WorkshopService {
         consumeAll(player, recipe.ingredients(), 1.0);
 
         ItemStack result = recipe.result();
-        double chance = ProductionRules.current().greatChance(mastery, recipe.mastery());
+        // 12月1日：鍛冶の金槌「エミルの一打」（23章のユニーク）の「名工の一打」：武器の「大成功」の確率が上がる
+        double hammer = jp.amemaru.lostconnection.town.TwinForgeService.greatBonus(player, type);
+        double chance = ProductionRules.current().greatChance(mastery, recipe.mastery()) + hammer;
         boolean great = player.getRandom().nextDouble() * 100.0 < chance;
+        if (hammer > 0.0) {
+            jp.amemaru.lostconnection.town.TwinForgeService.hammerSparks(player);
+        }
         boolean rolled = false;
         if (result.getItem() instanceof GearItem) {
             EquipmentDefs.Snapshot snapshot = EquipmentDefs.server();
@@ -147,6 +152,17 @@ public final class WorkshopService {
         int chapter = ProgressionData.currentChapter(player.server);
         adventure.setMasteryExp(job.id(), ProductionRules.current().addExp(adventure.masteryExp(job.id()), recipe.masteryExp(), chapter));
         adventure.addCrafted(result.getCount());
+        jp.amemaru.lostconnection.guild.GuildHooks.onCrafted(player);
+        // 12月7日（その19の3の6）：鍛冶の金槌「エミルの一打」の共鳴（武器工房で、そばにいた人と一緒に使った）
+        if (type == WorkshopType.WEAPON && jp.amemaru.lostconnection.town.TwinForgeService.hasHammer(player)) {
+            java.util.List<java.util.UUID> near = new java.util.ArrayList<>();
+            for (ServerPlayer other : player.serverLevel().players()) {
+                if (other != player && !other.isSpectator() && other.distanceTo(player) <= 8.0) {
+                    near.add(other.getUUID());
+                }
+            }
+            jp.amemaru.lostconnection.equipment.UniqueResonance.note(player, "emil_hammer", near);
+        }
         int after = ProductionRules.current().level(adventure.masteryExp(job.id()), chapter);
 
         ItemStack shown = result.copy();
@@ -191,13 +207,19 @@ public final class WorkshopService {
             return false;
         }
         if (type == WorkshopType.ACCESSORY || stack.getItem() instanceof AccessoryItem) {
-            fail(player, "message.amemaru.workshop.accessory_later");
-            return false;
+            // アクセサリーの強化は、厳選の一つ（Phase 6 その4。誰でもできる。装飾師は値引き）
+            return jp.amemaru.lostconnection.accessory.RefineService.enhance(player, stack)
+                    == jp.amemaru.lostconnection.accessory.RefineService.Outcome.DONE;
         }
         EquipmentDefs.Snapshot snapshot = EquipmentDefs.server();
         EquipmentDef def = snapshot.get(stack);
         if (def == null || !type.accepts(stack)) {
             fail(player, "message.amemaru.workshop.wrong_item");
+            return false;
+        }
+        // 12月7日：見た目の装備（20階の記念品「零の残光」）は、強化できない（ステータスがない）
+        if (def.cosmetic()) {
+            fail(player, "message.amemaru.workshop.cosmetic");
             return false;
         }
         JobDef job = jobFor(type);
@@ -280,6 +302,8 @@ public final class WorkshopService {
                 .withStyle(ChatFormatting.GREEN), false);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS, 0.8F, 1.0F);
         PlayerDataCapability.get(player).ifPresent(PlayerData::invalidateStats);
+        // Phase 7 その1：ほかの人の装備（持ち主の印がほかの人）を修理した
+        jp.amemaru.lostconnection.connection.ConnectionHandover.onRepaired(player, stack);
         return true;
     }
 
@@ -315,7 +339,7 @@ public final class WorkshopService {
         return true;
     }
 
-    private static void consumeAll(Player player, List<EquipmentDef.Cost> costs, double multiplier) {
+    public static void consumeAll(Player player, List<EquipmentDef.Cost> costs, double multiplier) {
         if (player.getAbilities().instabuild) {
             return;
         }

@@ -1,0 +1,24 @@
+{
+  "name": "草原の見回り",
+  "kind": "daily",
+  "pool": "floor1",
+  "description": "1階の敵を、種類を問わず倒してください。仲間と組めば、みんなの数になります。",
+  "objectives": [
+    {
+      "type": "kill_any",
+      "count": 20,
+      "floor": 1
+    }
+  ],
+  "rewards": {
+    "knots": 180,
+    "exp": 160,
+    "items": [
+      {
+        "item": "amemaru:binding_thread",
+        "count": 1
+      }
+    ]
+  },
+  "order": 40
+}

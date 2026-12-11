@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "accessory",
+  "mastery": 5,
+  "mastery_exp": 36,
+  "ingredients": [
+    {
+      "item": "amemaru:coolant_gel",
+      "count": 2
+    },
+    {
+      "item": "amemaru:forged_ingot",
+      "count": 2
+    },
+    {
+      "item": "amemaru:molten_drop",
+      "count": 1
+    },
+    {
+      "item": "amemaru:pedestal_cloth",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:coolant_bracelet"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "_comment": "氷華のつぼみ（10階の雑魚。Phase 0-A 9章の10階「氷華のつぼみ（時間で爆発）」。enemy/throne/IceBud.java）。動かない。人が近づくと（behavior.wake_range）ひらきはじめ、bloom.windup 秒でひらききると弾ける（円 bloom.range。凍えが2つ。弾けたつぼみは消え、落とし物はない）。ひらききる前に倒せば弾けない。弾けると、まわり（chain_range）の眠っているつぼみが chain_windup 秒でひらく。数値は【補完】",
+  "name": "氷華のつぼみ",
+  "floor": 10,
+  "level": 41,
+  "description": "庭の雪から伸びた、氷の花のつぼみ。花びらの奥で、閉じこめられた光が脈を打つ。近づく足音に合わせて、ゆっくりとひらいていく。",
+  "stats": {
+    "hp": 1100,
+    "attack": 270,
+    "defense": 10,
+    "move_speed": 0.0,
+    "follow_range": 16,
+    "aggro_range": 0
+  },
+  "exp": 60,
+  "skills": {
+    "bloom": {
+      "power": 1.6,
+      "windup": 4.0,
+      "cooldown": 0.0,
+      "range": 3.5
+    }
+  },
+  "behavior": {
+    "wake_range": 5.5,
+    "chain_range": 5.0,
+    "chain_windup": 1.5,
+    "close_seconds": 6.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/ice_bud",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_violet",
+        "chance": 0.3
+      },
+      {
+        "item": "amemaru:crown_shard",
+        "chance": 0.4
+      }
+    ]
+  }
+}

@@ -50,6 +50,51 @@ public final class KeyBindings {
             GLFW.GLFW_KEY_H,
             CATEGORY);
 
+    /**
+     * 敵をロックする（初期値：B。11月24日のご指示「スキルにターゲットロックオン機能を追加しよう」）。押すたびに右どなりの敵へ移り、
+     * 長押しで外す。B はバニラでは使っていない（Ctrl+B のナレーターとは別）。試作版のスキル枠5の初期値だったが、
+     * 新しい初期値（R・G・V・Z・X・C）に移したので空いている。
+     */
+    public static final KeyMapping LOCK_ON = new KeyMapping(
+            "key.amemaru.lock_on",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_B,
+            CATEGORY);
+
+    /**
+     * ユニーク武器の固有スキル（初期値：Y。11月28日のご指示「ユニーク武器や装備には特殊効果や特殊スキルをつけましょう」【補完】）。
+     * 固有スキルのある武器を手に持っているときだけ働く。Y は試作版のスキル枠6の初期値だったが、新しい初期値に移したので空いている。
+     */
+    public static final KeyMapping UNIQUE_SKILL = new KeyMapping(
+            "key.amemaru.unique_skill",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_Y,
+            CATEGORY);
+
+    /**
+     * 「結び」（初期値：N。12月7日：最終決戦の段階5「結び」で、サーバー全体の合図（3・2・1）に合わせて押す。段階3「問いかけ」の間は、
+     * 答えの画面をもう一度開く）【補完】。N はバニラでもこのModでも使っていないキー。
+     */
+    public static final KeyMapping MUSUBI = new KeyMapping(
+            "key.amemaru.musubi",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_N,
+            CATEGORY);
+
+    /**
+     * 声援のエモート（初期値：O。12月7日。その19の3の5：Phase 0-A 23章のユニーク「虹橋の旗」の「エモートで」【補完】）。両手を上げて
+     * 振る。虹橋の旗を着けていると、まわりの味方の足が速くなる。O はバニラでもこのModでも使っていないキー。
+     */
+    public static final KeyMapping EMOTE = new KeyMapping(
+            "key.amemaru.emote",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_O,
+            CATEGORY);
+
     private static final int[] SKILL_DEFAULTS = {
             GLFW.GLFW_KEY_R, GLFW.GLFW_KEY_G, GLFW.GLFW_KEY_V, GLFW.GLFW_KEY_Z, GLFW.GLFW_KEY_X, GLFW.GLFW_KEY_C};
 

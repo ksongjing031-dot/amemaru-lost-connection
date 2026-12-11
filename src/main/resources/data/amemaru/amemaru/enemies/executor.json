@@ -1,0 +1,323 @@
+{
+  "_comment": "15階の章ボス、断絶の執行者（Phase 0-A 10章・9章の15階。レイド最大18人。enemy/boss/Executor.java）。NULLが作った防衛存在。12月1日の基準（docs/boss_standard.md）で作った。技：shears（白い刃の連撃。前の扇を二度。angle・second）・sweep（外套の糸の薙ぎ。まわりの円）・throw（大鋏投げ。遠くの人への線。width）・sever（断ち切り。2人のあいだに白い線を引き、予兆のあとで断ち切る〈seconds 秒。ひとりならその人〉。2人が近づいてしゃがみ、3秒触れ合うと結び直せる）・nameless（第2段階から。名を奪う：みなにロスト状態「名奪い」seconds 秒）・cage（第2段階から。孤立の檻：1人を閉じこめ、外から need 人が叩くと開く〈ひとりなら中から solo_hits 回〉。seconds 秒で中の人に power。固有のギミックをしくじったときの一撃なので、大技 nova より強い）・all_sever（第3段階。全断絶：みなのつながりを seconds 秒断ち切る。近くのだれとでも結び直すと絆〈bond_seconds 秒〉。絆が参加した人の数 × ratio〈ひとりなら1〉にそろうと、鎧が崩れて break 秒止まり × break_taken 受ける。cooldown 秒ごと）。数値は【補完】 11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を追加して他のプレイヤーが一方的に攻撃できる状態を減らす」【補完】：volley（一斉の印：参加者全員の足もとに円。waves 回、gap 秒ずつ遅れて追いかける）と nova（大技：kinds 1=ボスのまわり range・2=ボスのそばの金の円 safe_radius の外ぜんぶ・4=部屋の金の円 safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。",
+  "name": "断絶の執行者",
+  "floor": 15,
+  "level": 67,
+  "description": "白い仮面の、長身の処刑人。外套は、千年のあいだに切れた無数の糸の束。両手に白い大鋏を下げ、胸に「∅」の紋が刻まれている。――接続を確認。切断する。",
+  "stats": {
+    "hp": 360000,
+    "attack": 372,
+    "defense": 38,
+    "move_speed": 0.13,
+    "follow_range": 64,
+    "aggro_range": 48
+  },
+  "exp": 7500,
+  "skills": {
+    "shears": {
+      "power": 1.3,
+      "windup": 0.9,
+      "anim_windup": 0.8,
+      "cooldown": 4.0,
+      "range": 6.5,
+      "angle": 120,
+      "second": 0.45
+    },
+    "sweep": {
+      "power": 1.2,
+      "windup": 1.3,
+      "anim_windup": 1.1,
+      "cooldown": 11.0,
+      "range": 8.0,
+      "first": 4.0
+    },
+    "throw": {
+      "power": 1.2,
+      "windup": 1.4,
+      "anim_windup": 1.2,
+      "cooldown": 12.0,
+      "range": 30.0,
+      "width": 2.4,
+      "first": 6.0
+    },
+    "sever": {
+      "power": 0.0,
+      "windup": 1.5,
+      "cooldown": 18.0,
+      "range": 40.0,
+      "seconds": 40.0,
+      "first": 10.0
+    },
+    "nameless": {
+      "power": 0.0,
+      "windup": 0.0,
+      "cooldown": 45.0,
+      "range": 0.0,
+      "seconds": 20.0
+    },
+    "cage": {
+      "power": 2.6,
+      "windup": 1.2,
+      "cooldown": 30.0,
+      "range": 40.0,
+      "seconds": 20.0,
+      "need": 3,
+      "solo_hits": 8,
+      "first": 15.0
+    },
+    "all_sever": {
+      "power": 0.0,
+      "windup": 0.0,
+      "cooldown": 55.0,
+      "range": 0.0,
+      "seconds": 30.0,
+      "bond_seconds": 30.0,
+      "ratio": 0.5,
+      "break": 8.0,
+      "break_taken": 1.6,
+      "first": 4.0
+    },
+    "volley": {
+      "power": 1.3,
+      "windup": 1.5,
+      "cooldown": 24.0,
+      "range": 2.8,
+      "waves": 3,
+      "gap": 0.9,
+      "first": 20.0,
+      "lift": 0.35
+    },
+    "nova": {
+      "power": 2.3,
+      "windup": 3.4,
+      "cooldown": 50.0,
+      "range": 16.0,
+      "kinds": 5,
+      "safe_radius": 6.0,
+      "safe_count": 4,
+      "first": 42.0,
+      "lift": 0.6
+    }
+  },
+  "behavior": {
+    "hp_bars": 5
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/executor",
+    "pity": true,
+    "rare": [
+      {
+        "item": "amemaru:severing_shears",
+        "chance": 3,
+        "rarity": "epic"
+      },
+      {
+        "item": "amemaru:retie_mantle",
+        "chance": 3,
+        "rarity": "epic"
+      },
+      {
+        "item": "amemaru:executor_greatsword",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_staff",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_bell_staff",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_bow",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_daggers",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_gauntlets",
+        "chance": 4,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_knight_helm",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_knight_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_knight_greaves",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_knight_sabatons",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_wizard_hat",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_wizard_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_wizard_legwear",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_wizard_shoes",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_healer_hood",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_healer_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_healer_legwear",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_healer_shoes",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_archer_cap",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_archer_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_archer_leggings",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_archer_boots",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_rogue_mask",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_rogue_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_rogue_leggings",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_rogue_tabi",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_monk_headband",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_monk_mantle",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_monk_hakama",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_monk_sandals",
+        "chance": 3,
+        "rarity": "epic",
+        "job_match": true
+      },
+      {
+        "item": "amemaru:executor_shard",
+        "chance": 100,
+        "count": 2,
+        "pity": false
+      },
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 20,
+        "pity": false
+      },
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 20,
+        "pity": false
+      },
+      {
+        "item": "amemaru:crystal_fruit_gold",
+        "chance": 15,
+        "pity": false
+      }
+    ]
+  },
+  "raid": true
+}

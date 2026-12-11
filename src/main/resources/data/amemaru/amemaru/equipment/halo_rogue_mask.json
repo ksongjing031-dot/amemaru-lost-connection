@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 3,
+  "series": "蒼環シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 56,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 29,
+    "crit": 3
+  },
+  "durability": 460,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sync_thread",
+      "count": 1
+    }
+  ],
+  "description": "封鎖された区画を抜けるための、防護の面。口もとに二つの丸いろ過の筒、目は蒼いガラス。"
+}

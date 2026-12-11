@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 5,
+  "mastery_exp": 33,
+  "ingredients": [
+    {
+      "item": "amemaru:severed_thread",
+      "count": 3
+    },
+    {
+      "item": "amemaru:observer_lens",
+      "count": 1
+    },
+    {
+      "item": "amemaru:sentry_prism",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:stargazer_archer_cap"
+  }
+}

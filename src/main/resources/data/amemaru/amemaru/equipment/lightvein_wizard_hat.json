@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 4,
+  "series": "光脈シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 76,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 92,
+    "magic": 10
+  },
+  "durability": 620,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:null_facet",
+      "count": 1
+    }
+  ],
+  "description": "青緑のやわらかい帽子。額に、くもった結晶の飾り。"
+}

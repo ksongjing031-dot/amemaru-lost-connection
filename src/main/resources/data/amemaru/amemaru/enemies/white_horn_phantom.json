@@ -1,0 +1,44 @@
+{
+  "_comment": "白角の幻（11月30日。ゲーム体験改善の7階の中ボス【提案】）。白角が技 phantoms で呼ぶ、同じ姿のにせもの（氷角鹿の個体）。名前・大きさ・動きは白角と同じだが、影がない・足音が澄んでいる・標の矢で光る・ひと打ちで砕ける。behavior.seconds 秒で消える。経験値・落とし物・倒した数なし。図鑑に出さない。数値は【補完】",
+  "name": "白角",
+  "model": "amemaru:ice_stag",
+  "floor": 7,
+  "level": 32,
+  "lost": false,
+  "bestiary": false,
+  "description": "白角と同じ姿の、氷の幻。雪の上に影を落とさず、駆けても、氷の鈴のような澄んだ足音しかしない。",
+  "stats": {
+    "hp": 1,
+    "attack": 46,
+    "defense": 0,
+    "move_speed": 0.29,
+    "follow_range": 28,
+    "aggro_range": 16
+  },
+  "exp": 0,
+  "skills": {
+    "bite": {
+      "power": 1.25,
+      "windup": 0.6,
+      "cooldown": 1.6,
+      "range": 3.0,
+      "angle": 100
+    },
+    "charge": {
+      "power": 2.0,
+      "windup": 1.1,
+      "cooldown": 6.0,
+      "range": 18.0,
+      "min_range": 5.0,
+      "speed": 1.05,
+      "width": 2.2,
+      "recover": 1.0
+    }
+  },
+  "behavior": {
+    "chill_stacks": 1,
+    "chill_seconds": 3.0,
+    "scale": 1.5,
+    "seconds": 15.0
+  }
+}

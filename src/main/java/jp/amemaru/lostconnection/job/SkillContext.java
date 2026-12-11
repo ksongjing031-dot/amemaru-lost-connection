@@ -43,6 +43,24 @@ public final class SkillContext {
     boolean prepared;
     /** 感電した敵から始まった雷鎖など、強まった1回か（演出に使う）。 */
     public boolean empowered;
+    /** 気配を、このスキルでもうためたか（1回のスキルで1回だけ。Phase 6 その2）。 */
+    public boolean presenceCounted;
+    /** 影分身の「もう一度斬る」のダメージか（影分身をくり返さないため）。 */
+    public boolean echo;
+    /** 覚醒の「もう一度」の割合（%。0なら出ない。11月27日）と、遅れ（tick）と、このスキルで出した数。 */
+    public double awakenEcho;
+    public int awakenEchoDelay = 6;
+    public int awakenEchoCount;
+    /** 必ず会心にするか（極めの一撃で、連撃が最大のとき）。 */
+    public boolean forceCrit;
+    /** いま与えているダメージが無視する防御の割合（%。ダメージの効果ごとに決める）。 */
+    public double currentPierce;
+    /** いま与えているダメージが魔力のダメージか（4階の結晶甲虫「硬いが魔法に弱い」など。11月24日）。 */
+    public boolean currentMagic;
+    /** 連ね斬り：このスキルの倍率をもう決めたか（1回のスキルで1回だけ）。 */
+    boolean bladeChecked;
+    /** ゲージ・陣・使った人にかける効果を、もう出したか（弾が何発当たっても1回だけ）。 */
+    boolean selfApplied;
 
     // 使った瞬間のパッシブ
     /** 砕きの心得：よろめき・防御崩しの敵へのダメージの上がり幅（%）。 */
@@ -54,6 +72,8 @@ public final class SkillContext {
     public int freezeBonusTicks;
     /** 星の残光：星痕1つにつき戻るMP。 */
     public double afterglowMp;
+    /** 11月30日（型「大詠唱」の隙詠み）：隙の敵に当たったら、よろめかせる時間（tick。0ならなし）。 */
+    public int formOpeningStagger;
 
     public SkillContext(ServerPlayer caster, StatBlock casterStats, SkillDef skill, int skillIndex, int rank) {
         this.level = caster.serverLevel();

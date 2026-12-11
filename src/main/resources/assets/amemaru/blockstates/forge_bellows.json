@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "amemaru:block/forge_bellows"
+    },
+    "facing=west": {
+      "model": "amemaru:block/forge_bellows",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "amemaru:block/forge_bellows",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "amemaru:block/forge_bellows",
+      "y": 270
+    }
+  }
+}

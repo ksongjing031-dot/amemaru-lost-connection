@@ -1,0 +1,28 @@
+{
+  "slot": "weapon",
+  "generation": 1,
+  "series": "祈り石シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "magic": 25,
+    "mp": 63,
+    "heal_power": 6
+  },
+  "durability": 520,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:statue_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:song_crystal",
+      "count": 1
+    }
+  ],
+  "description": "杖の先に、小さな鐘楼をのせた鈴杖。柱の間で藤色の鈴が揺れ、聖獣のたてがみの房が下がる。"
+}

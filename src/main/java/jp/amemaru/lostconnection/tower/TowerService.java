@@ -43,6 +43,8 @@ import java.util.UUID;
  *   <li>塔の門：街の塔の入口の広間の「転移の円」に立つと、行く階を選ぶ画面が開く。開いていて建ててある階にだけ行ける。
  *       同じパーティのメンバーで円の上にいる人は、一緒に行く</li>
  *   <li>階の入口の円に立つと、塔の門（街）へ戻る。ボスの部屋の奥の円は、戦いが終わると使える</li>
+ *   <li>ボスの部屋の「次の階への円」（金の縁）に立つと、次の階の入口へ進む（11月24日）。次の階が開いていて、建ててあり、
+ *       ボスと戦っていないときだけ。進めないときは、その理由を出す</li>
  *   <li>石柱を起動する（本人と、同じパーティのメンバーに数える）。触れるたびに古代文字の一行が出る</li>
  *   <li>人のいる階だけ、敵の湧く所とボスの部屋を動かす（{@link FloorRuntime}）</li>
  * </ul>
@@ -62,6 +64,8 @@ public final class TowerService {
     private static final Map<UUID, Boolean> ON_GATE = new HashMap<>();
     private static final Map<UUID, Long> GATE_COOLDOWN = new HashMap<>();
     private static final Map<UUID, Integer> RETURN_CHARGE = new HashMap<>();
+    /** 次の階への円に立っている時間（11月24日）。 */
+    private static final Map<UUID, Integer> NEXT_CHARGE = new HashMap<>();
 
     private TowerService() {
     }
@@ -97,6 +101,10 @@ public final class TowerService {
         if (tower == null) {
             return;
         }
+        if (now % 100 == 0) {
+            // 11月30日（見直し）：ボスが戻さずに消えた立石・光る裂け目（区画が閉じた・サーバーが止まった）を、前のブロックに戻す
+            jp.amemaru.lostconnection.enemy.boss.TempBlocks.sweep(tower);
+        }
         Map<Integer, List<ServerPlayer>> byFloor = new HashMap<>();
         for (ServerPlayer player : tower.players()) {
             FloorDef def = FloorDefs.floorAt(tower, player.position());
@@ -115,6 +123,8 @@ public final class TowerService {
         }
         if (now % 10 == 0) {
             checkTablets(byFloor);
+            // 11月30日：道中の仕組み（休み処・草むら・2つ目からの石板・救助と追跡のできごと）
+            RouteService.tick(tower, byFloor, now);
         }
     }
 
@@ -145,9 +155,65 @@ public final class TowerService {
         if (tablet == null) {
             return;
         }
-        ModNetwork.sendTo(player, new StoryTextS2C(StoryTextS2C.Kind.ANCIENT, tablet.title(), tablet.text(), 160));
+        showTablet(player, def, tablet);
+    }
+
+    /** 石板の文字を出し、同じ階・同じ名前の古代記録を記録帳に残す（11月30日：2つ目からの石板 {@link FloorRoute#tablets} にも）。 */
+    public static void showTablet(ServerPlayer player, FloorDef def, FloorDef.Tablet tablet) {
+        // 12月7日（その19の3の5）：古代語の眼鏡「第一頁」の解読。余白の隠し文字があれば、本文の続きに出す
+        String text = tablet.text();
+        String hidden = DecipherService.hiddenFor(player, def, tablet);
+        if (hidden != null) {
+            text = text + "\n" + hidden;
+        }
+        // 長い文（2枚の記録）は、読む時間を少し長くする
+        int ticks = Math.max(160, Math.min(hidden != null ? 400 : 320, text.length() * 2));
+        ModNetwork.sendTo(player, new StoryTextS2C(StoryTextS2C.Kind.ANCIENT, tablet.title(), text, ticks));
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS,
                 1.0F, 0.6F);
+        // Phase 6 その3：古代記録として記録帳に残す（同じ階・同じ名前の記録。エルネストに渡すと解読済みになる）
+        for (jp.amemaru.lostconnection.guild.RecordDef record : jp.amemaru.lostconnection.guild.RecordDefs.sorted()) {
+            if (record.floor() == def.number() && record.title().equals(tablet.title())) {
+                jp.amemaru.lostconnection.guild.RecordService.find(player, record.id());
+                break;
+            }
+        }
+    }
+
+    /** 11月30日：ボスの部屋のプリズム（boss_marks.prisms）を右クリックしたとき、向きを変える（しゃがむと逆回り。7階）。 */
+    @SubscribeEvent
+    public static void onRightClickPrism(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND
+                || !player.level().dimension().equals(FloorDefs.TOWER)) {
+            return;
+        }
+        FloorDef def = FloorDefs.floorAt(player.level(), player.position());
+        if (def == null || def.features().bossMarks("prisms").isEmpty()) {
+            return;
+        }
+        FloorRuntime runtime = runtime(def.number());
+        BossRoom room = runtime == null ? null : runtime.bossRoom();
+        if (room == null || !(room.boss() instanceof jp.amemaru.lostconnection.enemy.boss.Reflecta boss)) {
+            return;
+        }
+        List<BlockPos> prisms = boss.prisms();
+        for (int i = 0; i < prisms.size(); i++) {
+            BlockPos p = prisms.get(i);
+            if (event.getPos().equals(p) || event.getPos().equals(p.below())) {
+                if (!room.fighting()) {
+                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.amemaru.reflecta.prism_idle")
+                            .withStyle(net.minecraft.ChatFormatting.GRAY), true);
+                } else if (boss.turnPrism(i, player.isShiftKeyDown())) {
+                    player.level().playSound(null, p, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE,
+                            net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.2F);
+                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.amemaru.reflecta.prism_turned",
+                            Math.round(boss.prismYaw(i))).withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE), true);
+                }
+                event.setCanceled(true);
+                event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+                return;
+            }
+        }
     }
 
     /** 石板を右クリックしたとき（何度でも読める）。 */
@@ -160,12 +226,19 @@ public final class TowerService {
             return;
         }
         FloorDef def = FloorDefs.floorAt(player.level(), player.position());
-        if (def == null || def.tablet() == null) {
+        if (def == null) {
             return;
         }
-        BlockPos tablet = def.world(def.tablet().pos());
-        if (event.getPos().distSqr(tablet) <= 2.0 * 2.0) {
+        if (def.tablet() != null && event.getPos().distSqr(def.world(def.tablet().pos())) <= 2.0 * 2.0) {
             readTablet(player, def);
+            return;
+        }
+        // 11月30日：2つ目からの石板
+        for (FloorDef.Tablet tablet : def.features().route().tablets()) {
+            if (event.getPos().distSqr(def.world(tablet.pos())) <= 2.0 * 2.0) {
+                showTablet(player, def, tablet);
+                return;
+            }
         }
     }
 
@@ -283,9 +356,10 @@ public final class TowerService {
             return;
         }
         Vec3 at = def.world(def.entrance().pos());
+        // 11月27日：バニラのエンダーマンの音と光の粒の代わりに、発つ所と着く所に魔法陣（TravelFxS2C）
+        jp.amemaru.lostconnection.network.s2c.TravelFxS2C.depart(player.serverLevel(), player.position());
         player.teleportTo(tower, at.x, at.y, at.z, def.entrance().yaw(), 0.0F);
-        tower.playSound(null, at.x, at.y, at.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8F, 1.2F);
-        tower.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 1.0, at.z, 30, 0.6, 1.0, 0.6, 0.05);
+        jp.amemaru.lostconnection.network.s2c.TravelFxS2C.arrive(tower, at);
         PlayerData data = PlayerDataCapability.get(player).orElse(null);
         boolean first = data != null && data.getStory().markVisited(def.number());
         String upper = first && !def.chapterTitle().isEmpty() ? def.chapterTitle()
@@ -314,8 +388,78 @@ public final class TowerService {
             yaw = overworld.getSharedSpawnAngle();
         }
         GATE_COOLDOWN.put(player.getUUID(), overworld.getGameTime() + 60);
+        // 11月27日：発つ所と着く所に魔法陣
+        jp.amemaru.lostconnection.network.s2c.TravelFxS2C.depart(player.serverLevel(), player.position());
         player.teleportTo(overworld, at.x, at.y, at.z, yaw, 0.0F);
-        overworld.playSound(null, at.x, at.y, at.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8F, 1.0F);
+        jp.amemaru.lostconnection.network.s2c.TravelFxS2C.arrive(overworld, at);
+    }
+
+    // ---------------------------------------------------------------- 次の階への円（11月24日）
+
+    /**
+     * 次の階へ進めない理由（進めるなら null）。次の階が定義にない・開いていない・建ててないとき。
+     *
+     * @param floor 今いる階
+     */
+    @Nullable
+    public static Component nextFloorBlocked(MinecraftServer server, int floor) {
+        int next = floor + 1;
+        FloorDef def = FloorDefs.byNumber(next);
+        if (def == null || next > FloorDefs.FLOOR_COUNT) {
+            return Component.translatable("message.amemaru.tower.next.none").withStyle(ChatFormatting.GRAY);
+        }
+        ProgressionData progress = ProgressionData.get(server);
+        if (!progress.isUnlocked(next)) {
+            ProgressionData.Scheduled scheduled = progress.nextFloorUnlock();
+            if (scheduled != null && scheduled.value() == next) {
+                long minutes = Math.max(1L, (scheduled.atMillis() - System.currentTimeMillis() + 59_999L) / 60_000L);
+                String wait = minutes >= 60 ? Component.translatable("message.amemaru.tower.next.hours", (minutes + 59) / 60).getString()
+                        : Component.translatable("message.amemaru.tower.next.minutes", minutes).getString();
+                return Component.translatable("message.amemaru.tower.next.scheduled", next, wait).withStyle(ChatFormatting.GOLD);
+            }
+            return Component.translatable("message.amemaru.tower.next.locked", next).withStyle(ChatFormatting.GOLD);
+        }
+        if (!TowerData.get(server).isBuilt(next) || FloorDefs.towerLevel(server) == null) {
+            return Component.translatable("message.amemaru.tower.next.not_built", next).withStyle(ChatFormatting.GRAY);
+        }
+        return null;
+    }
+
+    /** 次の階への円に立っている：進めるなら溜めてから進み、進めなければ理由を出す。 */
+    private static void stepOnNextCircle(ServerLevel tower, ServerPlayer player, FloorDef def) {
+        Component blocked = nextFloorBlocked(player.server, def.number());
+        if (blocked != null) {
+            NEXT_CHARGE.remove(player.getUUID());
+            player.displayClientMessage(blocked, true);
+            return;
+        }
+        int charge = NEXT_CHARGE.merge(player.getUUID(), 5, Integer::sum);
+        if (charge >= RETURN_TICKS) {
+            NEXT_CHARGE.remove(player.getUUID());
+            goToNextFloor(player, def.number());
+            return;
+        }
+        player.displayClientMessage(Component.translatable("message.amemaru.tower.next.going", def.number() + 1,
+                Math.max(1, (RETURN_TICKS - charge + 19) / 20)).withStyle(ChatFormatting.YELLOW), true);
+        tower.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 0.1, player.getZ(), 5, 0.5, 0.0, 0.5, 0.03);
+    }
+
+    /**
+     * 次の階の入口へ進む（ボスの部屋の「次の階への円」から。進めないときは何もせず false）。
+     *
+     * @param floor 今いる階
+     */
+    public static boolean goToNextFloor(ServerPlayer player, int floor) {
+        if (nextFloorBlocked(player.server, floor) != null) {
+            return false;
+        }
+        FloorDef next = FloorDefs.byNumber(floor + 1);
+        if (next == null) {
+            return false;
+        }
+        enterFloor(player, next);
+        AmemaruMod.LOGGER.info("[amemaru] {} went on from floor {} to floor {}", player.getGameProfile().getName(), floor, floor + 1);
+        return true;
     }
 
     private static void checkReturnCircles(ServerLevel tower, Map<Integer, List<ServerPlayer>> byFloor) {
@@ -326,7 +470,24 @@ public final class TowerService {
                 continue;
             }
             Vec3 origin = def.originVec();
+            boolean bossIdle = def.bossRoom() != null && runtime != null && runtime.bossRoom() != null && runtime.bossRoom().exitOpen();
+            FloorDef.Circle nextCircle = def.bossRoom() == null ? null : def.bossRoom().next();
+            boolean nextOpen = nextCircle != null && bossIdle && nextFloorBlocked(tower.getServer(), def.number()) == null;
+            if (nextOpen && tower.getGameTime() % 10 == 0) {
+                // 次の階が開いていれば、円から金の光が昇る
+                Vec3 c = origin.add(nextCircle.center());
+                tower.sendParticles(ParticleTypes.END_ROD, c.x, c.y + 0.2, c.z, 3, nextCircle.radius() * 0.45, 0.05,
+                        nextCircle.radius() * 0.45, 0.03);
+                tower.sendParticles(ParticleTypes.WAX_OFF, c.x, c.y + 1.2, c.z, 2, nextCircle.radius() * 0.4, 0.6,
+                        nextCircle.radius() * 0.4, 0.0);
+            }
             for (ServerPlayer player : entry.getValue()) {
+                if (nextCircle != null && bossIdle && !player.isSpectator() && nextCircle.contains(player.position(), origin)) {
+                    RETURN_CHARGE.remove(player.getUUID());
+                    stepOnNextCircle(tower, player, def);
+                    continue;
+                }
+                NEXT_CHARGE.remove(player.getUUID());
                 boolean inEntrance = def.returnCircle().contains(player.position(), origin);
                 boolean inExit = def.bossRoom() != null && runtime != null && runtime.bossRoom() != null
                         && runtime.bossRoom().exitOpen() && def.bossRoom().exit().contains(player.position(), origin);
@@ -353,7 +514,9 @@ public final class TowerService {
         ON_GATE.remove(id);
         GATE_COOLDOWN.remove(id);
         RETURN_CHARGE.remove(id);
+        NEXT_CHARGE.remove(id);
         TABLET_SEEN.remove(id);
+        RouteService.forget(id);
     }
 
     // ---------------------------------------------------------------- 石柱
@@ -361,7 +524,102 @@ public final class TowerService {
     /** その人が、その階の石柱をすべて起動したか（封印を通れるか）。 */
     public static boolean pillarsComplete(ServerPlayer player, int floor) {
         FloorDef def = FloorDefs.byNumber(floor);
-        if (def == null || def.pillars().isEmpty()) {
+        if (def == null) {
+            return true;
+        }
+        // Phase 8 その1：2階は、迷いの森の区画がすべてつながったら（みんな）。11月24日：名のある魔物をすべて倒した印も（人ごと）
+        FloorFeatures features = def.features();
+        if (features.requires(FloorFeatures.SEAL_LOST_WOODS)
+                && !jp.amemaru.lostconnection.tower.forest.LostWoodsService.allTied(player.server, def)) {
+            return false;
+        }
+        if (features.requires(FloorFeatures.SEAL_GUARDIANS) && guardiansDefeated(player, def) < namedGuardians(def).size()) {
+            return false;
+        }
+        if (features.requires(FloorFeatures.SEAL_FLOODGATES)
+                && !jp.amemaru.lostconnection.tower.waterway.FloodgateService.allOpen(player.server, def)) {
+            return false;
+        }
+        // 11月24日（4階）：崩れた壁画をすべて元に戻したら（みんな）。前は数えておらず、壁画を戻さなくても封印が開いた
+        if (features.requires(FloorFeatures.SEAL_MURALS)
+                && !jp.amemaru.lostconnection.tower.temple.TempleService.allSolved(player.server, def)) {
+            return false;
+        }
+        // 11月25日（6階）：記憶の氷像をすべて溶かしたら（みんな）
+        if (features.requires(FloorFeatures.SEAL_STATUES)
+                && !jp.amemaru.lostconnection.tower.village.VillageService.allThawed(player.server, def)) {
+            return false;
+        }
+        // 11月25日（7階）：光の迷路をすべて解いたら（みんな）・合言葉の扉で合言葉がそろった人（人ごと）
+        if (features.requires(FloorFeatures.SEAL_LIGHTS)
+                && !jp.amemaru.lostconnection.tower.iceforest.LightMazeService.allSolved(player.server, def)) {
+            return false;
+        }
+        if (features.requires(FloorFeatures.SEAL_PASSPHRASE)
+                && !jp.amemaru.lostconnection.tower.iceforest.PassphraseService.passed(player, def.number())) {
+            return false;
+        }
+        // 11月25日（8階）：鐘の組をすべて正しい順番で鳴らしたら（みんな）
+        if (features.requires(FloorFeatures.SEAL_BELLS)
+                && !jp.amemaru.lostconnection.tower.lake.BellService.allSolved(player.server, def)) {
+            return false;
+        }
+        // 11月28日（9階）：王家の肖像画がすべて戻ったら（みんな）
+        if (features.requires(FloorFeatures.SEAL_LINEAGE)
+                && !jp.amemaru.lostconnection.tower.castle.LineageService.allSolved(player.server, def)) {
+            return false;
+        }
+        // 11月30日（10階）：記憶の灯の組（忘却の大門）がすべて開いたら（みんな）
+        if (features.requires(FloorFeatures.SEAL_LAMPS)
+                && !jp.amemaru.lostconnection.tower.throne.MemoryLampService.allOpen(player.server, def)) {
+            return false;
+        }
+        // 11月30日（11階）：線路の荷車が、目当て（選鉱場の砕石機）に届いたら（みんな。その日のうち）
+        if (features.requires(FloorFeatures.SEAL_TRACKS)
+                && !jp.amemaru.lostconnection.tower.mine.TrackService.allDelivered(player.server, def)) {
+            return false;
+        }
+        // 12月1日（12階）：双つの炉で鍵を鍛え、大金床の間の大扉が開いたら（みんな。その日のうち）
+        if (features.requires(FloorFeatures.SEAL_FORGE)
+                && !jp.amemaru.lostconnection.tower.forge.ForgeService.allOpen(player.server, def)) {
+            return false;
+        }
+        // 12月1日（13階）：記録を再構成し、記録庫の大扉が開いたら（みんな。その日のうち）
+        if (features.requires(FloorFeatures.SEAL_ARCHIVE)
+                && !jp.amemaru.lostconnection.tower.archive.ArchiveService.allOpen(player.server, def)) {
+            return false;
+        }
+        // 12月1日（14階）：4つの封印をほぼ同時に解き、第一隔壁が開いたら（みんな。その日のうち）
+        if (features.requires(FloorFeatures.SEAL_BULKHEAD)
+                && !jp.amemaru.lostconnection.tower.lab.BulkheadService.allOpen(player.server, def)) {
+            return false;
+        }
+        // 12月1日（15階）：切られた仲間と結び直して、結び門がすべて開いたら（みんな。その日のうち）
+        if (features.requires(FloorFeatures.SEAL_KNOTS)
+                && !jp.amemaru.lostconnection.tower.nexus.NexusService.allOpen(player.server, def)) {
+            return false;
+        }
+        // 12月6日（16階）：灯の橋をその日のうちにすべて架け、天門の枠の灯がそろったら（みんな。その日のうち）
+        if (features.requires(FloorFeatures.SEAL_BRIDGES)
+                && !jp.amemaru.lostconnection.tower.sky.SkyService.allLit(player.server, def)) {
+            return false;
+        }
+        // 12月6日（17階）：大つぼみの門が、その日のうちに開いたら（記憶の花が咲きそろった。みんな。その日のうち）
+        if (features.requires(FloorFeatures.SEAL_BLOOMS)
+                && !jp.amemaru.lostconnection.tower.garden.GardenService.greatOpen(player.server, def)) {
+            return false;
+        }
+        // 12月7日（18階）：誓いの文が、その日のうちに完成したら（欠片が4つそろった。みんな。その日のうち）
+        if (features.requires(FloorFeatures.SEAL_OATH)
+                && !jp.amemaru.lostconnection.tower.sanctum.SanctumService.oathComplete(player.server, def)) {
+            return false;
+        }
+        // 12月7日（19階）：循環路が、その日のうちに決まった数つながったら（光の糸を運んで結節につないだ。みんな。その日のうち）
+        if (features.requires(FloorFeatures.SEAL_CIRCUITS)
+                && !jp.amemaru.lostconnection.tower.core.CoreService.enough(player.server, def)) {
+            return false;
+        }
+        if (!features.requires(FloorFeatures.SEAL_PILLARS) || def.pillars().isEmpty()) {
             return true;
         }
         int all = (1 << def.pillars().size()) - 1;
@@ -426,6 +684,7 @@ public final class TowerService {
                         0.8F, 1.2F);
             }
             GuideService.refresh(target, data);
+            jp.amemaru.lostconnection.guild.GuildHooks.onPillarActivated(target);
         }
         if (any) {
             level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.4F, 0.9F);
@@ -497,7 +756,25 @@ public final class TowerService {
                 || !(player.level() instanceof ServerLevel level)) {
             return;
         }
-        int total = def.extras().chests().size();
+        int total = openableChests(def);
+        FloorDef.ChestDef guarded = def.extras().chests().get(index);
+        if (!guarded.guardian().isEmpty() && !data.getStory().has(guardianFlag(floor, guarded.guardian()))) {
+            // Phase 8 その1：守り手（名のある魔物）を倒すまでは開かない（開けた印も付けない）
+            FloorDef.Guardian g = def.extras().guardian(guarded.guardian());
+            jp.amemaru.lostconnection.enemy.EnemyDef ed = g == null ? null
+                    : jp.amemaru.lostconnection.enemy.EnemyDefs.get(g.variant() != null ? g.variant() : g.enemy());
+            player.displayClientMessage(Component.translatable("message.amemaru.chest.guarded", ed == null ? guarded.guardian() : ed.name())
+                    .withStyle(ChatFormatting.GRAY), true);
+            level.playSound(null, pos, SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 0.8F, 1.0F);
+            return;
+        }
+        FloorDef.ChestDef chosen = chosenInstead(def, data, guarded);
+        if (chosen != null && !data.getStory().chestOpened(floor, index)) {
+            // 11月30日：選ぶ宝箱。同じ組の、ほかの宝箱をもう開けた
+            player.displayClientMessage(Component.translatable("message.amemaru.chest.chosen").withStyle(ChatFormatting.GRAY), true);
+            level.playSound(null, pos, SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 0.8F, 0.8F);
+            return;
+        }
         if (!data.getStory().openChest(floor, index)) {
             player.displayClientMessage(Component.translatable("message.amemaru.chest.already", data.getStory().chestCount(floor), total)
                     .withStyle(ChatFormatting.GRAY), true);
@@ -521,9 +798,178 @@ public final class TowerService {
                 .withStyle(ChatFormatting.GOLD));
         level.playSound(null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 1.0F, 0.8F);
         level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 1.3F);
+        jp.amemaru.lostconnection.guild.GuildHooks.onChestOpened(player);
         level.sendParticles(ParticleTypes.WAX_OFF, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 30, 0.4, 0.4, 0.4, 0.05);
         AmemaruMod.LOGGER.info("[amemaru] {} opened ancient chest {} of floor {} ({} knots, {} item(s))", player.getGameProfile().getName(),
                 index, floor, knots, items);
+    }
+
+    /**
+     * 選ぶ宝箱（11月30日）：{@code chest} と同じ組（{@code choice}）の宝箱のうち、その人がもう開けたもの（なければ null）。
+     */
+    @Nullable
+    public static FloorDef.ChestDef chosenInstead(FloorDef def, PlayerData data, FloorDef.ChestDef chest) {
+        if (chest.choice().isEmpty()) {
+            return null;
+        }
+        for (FloorDef.ChestDef other : def.extras().chests()) {
+            if (other.index() != chest.index() && chest.choice().equals(other.choice())
+                    && data.getStory().chestOpened(def.number(), other.index())) {
+                return other;
+            }
+        }
+        return null;
+    }
+
+    /** その階で、ひとりが開けられる宝箱の数（選ぶ宝箱は、組ごとに1つ）。 */
+    public static int openableChests(FloorDef def) {
+        int total = 0;
+        java.util.Set<String> groups = new java.util.HashSet<>();
+        for (FloorDef.ChestDef chest : def.extras().chests()) {
+            if (chest.choice().isEmpty() || groups.add(chest.choice())) {
+                total++;
+            }
+        }
+        return total;
+    }
+
+    /** 名のある魔物（守り手）を倒した印の名前（Phase 8 その1）。 */
+    /** その階の名のある魔物（宝箱の守り手。石柱の守り手ではない）。封印の条件 guardians で数える。 */
+    public static List<FloorDef.Guardian> namedGuardians(FloorDef def) {
+        List<FloorDef.Guardian> list = new ArrayList<>();
+        for (FloorDef.Guardian guardian : def.extras().guardians()) {
+            if (guardian.pillar() < 0) {
+                list.add(guardian);
+            }
+        }
+        return list;
+    }
+
+    /** その人が倒した、その階の名のある魔物の数。 */
+    public static int guardiansDefeated(ServerPlayer player, FloorDef def) {
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (data == null) {
+            return 0;
+        }
+        int count = 0;
+        for (FloorDef.Guardian guardian : namedGuardians(def)) {
+            if (data.getStory().has(guardianFlag(def.number(), guardian.id()))) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /** 封印を通れないわけ（足りないもの）。通れるなら null。 */
+    @Nullable
+    public static Component sealLockedMessage(ServerPlayer player, FloorDef def) {
+        FloorFeatures features = def.features();
+        if (features.requires(FloorFeatures.SEAL_LOST_WOODS)
+                && !jp.amemaru.lostconnection.tower.forest.LostWoodsService.allTied(player.server, def)) {
+            int tied = Integer.bitCount(jp.amemaru.lostconnection.tower.forest.LostWoodsService.tieBits(player.server, def));
+            return Component.translatable("message.amemaru.seal.woods", tied, features.lostWoods().size());
+        }
+        if (features.requires(FloorFeatures.SEAL_FLOODGATES)
+                && !jp.amemaru.lostconnection.tower.waterway.FloodgateService.allOpen(player.server, def)) {
+            int[] gates = jp.amemaru.lostconnection.tower.waterway.FloodgateService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.floodgates", gates[0], gates[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_MURALS)
+                && !jp.amemaru.lostconnection.tower.temple.TempleService.allSolved(player.server, def)) {
+            int[] murals = jp.amemaru.lostconnection.tower.temple.TempleService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.murals", murals[0], murals[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_STATUES)
+                && !jp.amemaru.lostconnection.tower.village.VillageService.allThawed(player.server, def)) {
+            int[] statues = jp.amemaru.lostconnection.tower.village.VillageService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.statues", statues[0], statues[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_LIGHTS)
+                && !jp.amemaru.lostconnection.tower.iceforest.LightMazeService.allSolved(player.server, def)) {
+            int[] mazes = jp.amemaru.lostconnection.tower.iceforest.LightMazeService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.lights", mazes[0], mazes[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_BELLS)
+                && !jp.amemaru.lostconnection.tower.lake.BellService.allSolved(player.server, def)) {
+            int[] bells = jp.amemaru.lostconnection.tower.lake.BellService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.bells", bells[0], bells[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_LINEAGE)
+                && !jp.amemaru.lostconnection.tower.castle.LineageService.allSolved(player.server, def)) {
+            int[] lineage = jp.amemaru.lostconnection.tower.castle.LineageService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.lineage", lineage[0], lineage[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_LAMPS)
+                && !jp.amemaru.lostconnection.tower.throne.MemoryLampService.allOpen(player.server, def)) {
+            int[] lamps = jp.amemaru.lostconnection.tower.throne.MemoryLampService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.lamps", lamps[0], lamps[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_TRACKS)
+                && !jp.amemaru.lostconnection.tower.mine.TrackService.allDelivered(player.server, def)) {
+            int[] tracks = jp.amemaru.lostconnection.tower.mine.TrackService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.tracks", tracks[0], tracks[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_FORGE)
+                && !jp.amemaru.lostconnection.tower.forge.ForgeService.allOpen(player.server, def)) {
+            int[] forged = jp.amemaru.lostconnection.tower.forge.ForgeService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.forge", forged[0], forged[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_ARCHIVE)
+                && !jp.amemaru.lostconnection.tower.archive.ArchiveService.allOpen(player.server, def)) {
+            int[] rebuilt = jp.amemaru.lostconnection.tower.archive.ArchiveService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.archive", rebuilt[0], rebuilt[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_BULKHEAD)
+                && !jp.amemaru.lostconnection.tower.lab.BulkheadService.allOpen(player.server, def)) {
+            int[] seals = jp.amemaru.lostconnection.tower.lab.BulkheadService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.bulkhead", seals[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_KNOTS)
+                && !jp.amemaru.lostconnection.tower.nexus.NexusService.allOpen(player.server, def)) {
+            int[] gates = jp.amemaru.lostconnection.tower.nexus.NexusService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.knots", gates[0], gates[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_BRIDGES)
+                && !jp.amemaru.lostconnection.tower.sky.SkyService.allLit(player.server, def)) {
+            FloorFeatures.Sky sky = features.sky();
+            return Component.translatable("message.amemaru.seal.bridges", jp.amemaru.lostconnection.tower.sky.SkyService.litCount(player.server, def),
+                    sky == null ? 0 : sky.required().size());
+        }
+        if (features.requires(FloorFeatures.SEAL_BLOOMS)
+                && !jp.amemaru.lostconnection.tower.garden.GardenService.greatOpen(player.server, def)) {
+            int[] blooms = jp.amemaru.lostconnection.tower.garden.GardenService.greatCount(player.server, def);
+            return Component.translatable("message.amemaru.seal.blooms", blooms[0], blooms[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_OATH)
+                && !jp.amemaru.lostconnection.tower.sanctum.SanctumService.oathComplete(player.server, def)) {
+            int[] oath = jp.amemaru.lostconnection.tower.sanctum.SanctumService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.oath", oath[0], oath[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_CIRCUITS)
+                && !jp.amemaru.lostconnection.tower.core.CoreService.enough(player.server, def)) {
+            int[] circuits = jp.amemaru.lostconnection.tower.core.CoreService.count(player.server, def);
+            return Component.translatable("message.amemaru.seal.circuits", circuits[0], circuits[1]);
+        }
+        if (features.requires(FloorFeatures.SEAL_GUARDIANS)) {
+            int done = guardiansDefeated(player, def);
+            int total = namedGuardians(def).size();
+            if (done < total) {
+                return Component.translatable("message.amemaru.seal.guardians", done, total);
+            }
+        }
+        if (features.requires(FloorFeatures.SEAL_PASSPHRASE)
+                && !jp.amemaru.lostconnection.tower.iceforest.PassphraseService.passed(player, def.number())) {
+            return Component.translatable("message.amemaru.seal.passphrase");
+        }
+        if (!pillarsComplete(player, def.number())) {
+            int count = PlayerDataCapability.get(player).map(d -> Integer.bitCount(d.getStory().pillars(def.number()))).orElse(0);
+            return Component.translatable("message.amemaru.seal.locked", count, def.pillars().size());
+        }
+        return null;
+    }
+
+    public static net.minecraft.resources.ResourceLocation guardianFlag(int floor, String id) {
+        return AmemaruMod.id("guardian/floor" + floor + "/" + id);
     }
 
     /** 守り手が倒れた（倒した人がいてもいなくても）：決まった秒数のあとにまた出す。 */
@@ -544,9 +990,17 @@ public final class TowerService {
         Component name = mob.def() != null ? Component.literal(mob.def().name()) : mob.getDisplayName();
         for (ServerPlayer player : receivers) {
             PlayerData data = PlayerDataCapability.get(player).orElse(null);
-            if (data != null && data.getStory().wakePillar(def.number(), guardian.pillar())) {
+            if (data == null) {
+                continue;
+            }
+            if (guardian.pillar() >= 0 && data.getStory().wakePillar(def.number(), guardian.pillar())) {
                 player.sendSystemMessage(Component.translatable("message.amemaru.guardian.defeated", name, guardian.pillar() + 1)
                         .withStyle(ChatFormatting.AQUA));
+            }
+            // Phase 8 その1：名のある魔物を倒した印（守り手のいる宝箱を開けられる）
+            if (data.getStory().add(guardianFlag(def.number(), guardian.id())) && guardian.pillar() < 0) {
+                player.sendSystemMessage(Component.translatable("message.amemaru.guardian.defeated_named", name).withStyle(ChatFormatting.AQUA));
+                data.markDirty(PlayerData.SYNC_STORY);
             }
         }
     }

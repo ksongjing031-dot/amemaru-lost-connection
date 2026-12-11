@@ -1,0 +1,33 @@
+{
+  "_comment": "星図を抱えた観測装置（15階の追跡のできごと【提案】）。観測装置の暴走体の見た目を借りる。だれも襲わない（attack 0・aggro_range 0・技なし）。人が気づく距離に入るか傷つくと、観測装置の区画の北東のすみの休み台（巣）へ飛んで逃げる。巣に着く前に倒すと、ごほうび。数値は【補完】",
+  "name": "星図を抱えた観測装置",
+  "model": "amemaru:runaway_observer",
+  "floor": 15,
+  "level": 61,
+  "description": "七つの点を結んだ星図の板を、大事そうに抱えた観測の機械。人の気配を感じると、休み台へ逃げていく。",
+  "stats": {
+    "hp": 3000,
+    "attack": 0,
+    "defense": 20,
+    "move_speed": 0.36,
+    "follow_range": 18,
+    "aggro_range": 0
+  },
+  "exp": 70,
+  "skills": {},
+  "behavior": {
+    "keep_distance": 4,
+    "hover_height": 2.0,
+    "scale": 1.1
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/runaway_observer",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 3.0
+      }
+    ]
+  },
+  "bestiary": false
+}

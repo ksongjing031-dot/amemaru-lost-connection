@@ -32,12 +32,16 @@ import java.util.Map;
  *   <li>{@code lost}：ロストを見せる敵か（体の一部が白く欠けた見た目。ロスト状態を与える仕組みはPhase 8）</li>
  *   <li>{@code model}：見た目を借りる敵（エンティティ）のID。同じ見た目で数値だけ別の個体（1階の「群れの長」など。11月22日【補完】）に使う。
  *       ないときは、この定義と同じIDの敵の見た目</li>
+ *   <li>{@code bestiary}：図鑑に載せるか（ないときは載せる）。ボスの体の一部（2階のボスの「光る節」など。Phase 8 その1【補完】）は載せない</li>
+ *   <li>{@code raid}：レイドのボスか（10階・15階など）。「みんなで受ける一撃」（技 share）は、レイドのボスだけが使う
+ *       （11月25日に決定）</li>
  * </ul>
  */
 public record EnemyDef(ResourceLocation id, String name, String description, int floor, int level, double hp, double attack,
                        double defense, double moveSpeed, double followRange, double aggroRange, int exp,
                        Map<String, Skill> skills, Map<String, Double> behavior, @Nullable ResourceLocation lootTable,
-                       List<RareDrop> rare, boolean pity, boolean lost, @Nullable ResourceLocation model) {
+                       List<RareDrop> rare, boolean pity, boolean lost, @Nullable ResourceLocation model, boolean bestiary,
+                       boolean raid) {
 
     /** 見た目（エンティティ）のID：{@code model} があればそれ、なければこの定義のID。 */
     public ResourceLocation entity() {
@@ -46,8 +50,13 @@ public record EnemyDef(ResourceLocation id, String name, String description, int
 
     /** 技の数値。 */
     public record Skill(double power, double windup, double cooldown, double range, Map<String, Double> params) {
+        /**
+         * 溜めの tick。12月7日（その19の3の5）：いま動いているボスの戦いに、星図展開（23章のユニーク「観測者のまなざし」）の持ち主が
+         * いれば、溜めのある技は {@link jp.amemaru.lostconnection.equipment.StarChart#extraTicks} だけ長い（予兆が早く見える）。
+         */
         public int windupTicks() {
-            return (int) Math.round(windup * 20.0);
+            int base = (int) Math.round(windup * 20.0);
+            return base > 0 ? base + jp.amemaru.lostconnection.equipment.StarChart.extraTicks() : base;
         }
 
         public int cooldownTicks() {
@@ -65,11 +74,18 @@ public record EnemyDef(ResourceLocation id, String name, String description, int
      * （Phase 0-A 20章「同じボスでレアが出なかった回数ごとに」はボスのレア装備のこと。ボスの結晶果は {@code "pity": false} にして、
      * 出ても天井の数を戻さない。Phase 5で足した【補完】）。
      */
-    public record RareDrop(ResourceLocation item, double chance, int count, @Nullable String rarity, boolean pity) {
+    /**
+     * レアドロップ。{@code jobMatch}（11月24日：5階の守護者シリーズは職業ごと）なら、その装備を使える職業の人だけが引く
+     * （今の戦闘職が装備の {@code jobs} にあるとき）。
+     */
+    public record RareDrop(ResourceLocation item, double chance, int count, @Nullable String rarity, boolean pity, boolean jobMatch) {
         public RareDrop(ResourceLocation item, double chance, int count, @Nullable String rarity) {
-            this(item, chance, count, rarity, true);
+            this(item, chance, count, rarity, true, false);
         }
 
+        public RareDrop(ResourceLocation item, double chance, int count, @Nullable String rarity, boolean pity) {
+            this(item, chance, count, rarity, pity, false);
+        }
     }
 
     /** 技の数値（定義になければ、渡した値で作る）。 */
@@ -142,7 +158,7 @@ public record EnemyDef(ResourceLocation id, String name, String description, int
                 String rarity = Json.optionalString(one, "rarity", "");
                 rare.add(new RareDrop(Json.id(one, "item"), Json.doubleInRange(one, "chance", 0.0, 100.0),
                         Json.optionalInt(one, "count", 1, 1, 64), rarity.isEmpty() ? null : rarity,
-                        Json.optionalBoolean(one, "pity", true)));
+                        Json.optionalBoolean(one, "pity", true), Json.optionalBoolean(one, "job_match", false)));
             }
         }
         if (attack <= 0 && !skills.isEmpty()) {
@@ -150,16 +166,21 @@ public record EnemyDef(ResourceLocation id, String name, String description, int
         }
         boolean lost = Json.optionalBoolean(json, "lost", false);
         ResourceLocation model = Json.optionalId(json, "model");
+        boolean bestiary = Json.optionalBoolean(json, "bestiary", true);
+        boolean raid = Json.optionalBoolean(json, "raid", false);
         return new EnemyDef(id, name, description, floor, level, hp, attack, defense, moveSpeed, followRange, aggroRange, exp,
                 Collections.unmodifiableMap(skills), Collections.unmodifiableMap(behavior), lootTable, List.copyOf(rare), pity, lost,
-                model == null || model.equals(id) ? null : model);
+                model == null || model.equals(id) ? null : model, bestiary, raid);
     }
 
     // ---------------------------------------------------------------- 図鑑に要る分をクライアントへ
 
-    /** 図鑑の1行（名前・説明・階・レベル・ふつうのドロップの品・レアドロップの品と確率）。 */
+    /**
+     * 図鑑の1行（名前・説明・階・レベル・ふつうのドロップの品・レアドロップの品と確率）。11月30日：図鑑に載せない個体
+     * （できごとの救助の子・逃げる敵など。{@code bestiary} が false）も送る（頭の上の名前に、個体の名前を出すため。図鑑には出さない）。
+     */
     public record Info(ResourceLocation id, String name, String description, int floor, int level, boolean lost,
-                       List<ResourceLocation> drops, List<RareDrop> rare, ResourceLocation entity) {
+                       List<ResourceLocation> drops, List<RareDrop> rare, ResourceLocation entity, boolean bestiary) {
         public void write(FriendlyByteBuf buf) {
             buf.writeResourceLocation(id);
             buf.writeResourceLocation(entity);
@@ -179,6 +200,7 @@ public record EnemyDef(ResourceLocation id, String name, String description, int
                 buf.writeVarInt(drop.count());
                 buf.writeUtf(drop.rarity() == null ? "" : drop.rarity());
             }
+            buf.writeBoolean(bestiary);
         }
 
         public static Info read(FriendlyByteBuf buf) {
@@ -203,7 +225,8 @@ public record EnemyDef(ResourceLocation id, String name, String description, int
                 String rarity = buf.readUtf();
                 rare.add(new RareDrop(item, chance, count, rarity.isEmpty() ? null : rarity));
             }
-            return new Info(id, name, description, floor, level, lost, List.copyOf(drops), List.copyOf(rare), entity);
+            boolean bestiary = buf.readBoolean();
+            return new Info(id, name, description, floor, level, lost, List.copyOf(drops), List.copyOf(rare), entity, bestiary);
         }
     }
 }

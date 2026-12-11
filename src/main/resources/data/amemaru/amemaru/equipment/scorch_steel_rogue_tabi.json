@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 3,
+  "series": "灼鋼シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 44,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 19,
+    "speed": 3
+  },
+  "durability": 400,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:ember_wing",
+      "count": 1
+    }
+  ],
+  "description": "底に灼鋼を張った、煤色の足袋。"
+}

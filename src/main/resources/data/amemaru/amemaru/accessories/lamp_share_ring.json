@@ -1,0 +1,14 @@
+{
+  "_comment": "分け灯の指輪（20階の祈願の★4。ガチャ限のアクセサリー。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "ring",
+  "generation": 4,
+  "floor": 20,
+  "rarity": "legendary",
+  "effects": [
+    {
+      "type": "lamp_share",
+      "threshold": 10,
+      "percent": 3
+    }
+  ]
+}

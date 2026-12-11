@@ -1,0 +1,59 @@
+{
+  "_comment": "19日目、四門突破のあと、中枢の扉の前に残ったノア（npcs/noa_gate.json。CoreService が扉の前に置く）。扉を開けておくために残る（0-A 16章の19日目）。なぜ扉を支えられるのかは、ノアも、だれも断定しない（正体 ✕）。最後の行は確定の言葉のまま。台詞は【補完】",
+  "npc": "amemaru:noa_gate",
+  "priority": 40,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/noa_gate_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "{player}。……扉は、わたしが開けておくね",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "ここにいると、ずっと遠くの声が、聞こえる気がするの",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "smile",
+      "text": "でも、こわくないよ。みんなの糸が、ここまで届いてるから",
+      "choices": [
+        {
+          "text": "いっしょに残ろうか？",
+          "actions": [
+            {
+              "type": "amemaru:set_flags",
+              "add": [
+                "amemaru:story/noa_gate_seen"
+              ]
+            }
+          ],
+          "next": "s4"
+        },
+        {
+          "text": "必ず迎えに来る",
+          "actions": [
+            {
+              "type": "amemaru:set_flags",
+              "add": [
+                "amemaru:story/noa_gate_seen"
+              ]
+            }
+          ],
+          "next": "s5"
+        }
+      ]
+    },
+    "s4": {
+      "text": "……ううん。みんなのところに、いてあげて",
+      "next": "s5"
+    },
+    "s5": {
+      "expression": "smile",
+      "text": "だいじょうぶ。……明日、ちゃんと来てね"
+    }
+  }
+}

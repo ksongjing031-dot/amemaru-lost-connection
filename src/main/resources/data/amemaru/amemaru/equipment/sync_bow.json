@@ -1,0 +1,35 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "14階のレア装備",
+  "rarity": "epic",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "attack": 57,
+    "crit": 9
+  },
+  "durability": 850,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "shared_aim",
+      "percent": 8,
+      "threshold": 5
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:sync_thread",
+      "count": 2
+    },
+    {
+      "item": "amemaru:chorus_core_shard",
+      "count": 1
+    }
+  ],
+  "description": "同期体の集合コーラスの、ほどけた同期の糸をより合わせて弦にした弓。二つの白い輪を合わせた腕のあいだで、三本の糸がひとつの弦に結ばれる。仲間と同じ敵を狙うと、糸がそろって鳴り、矢が重くなる。"
+}

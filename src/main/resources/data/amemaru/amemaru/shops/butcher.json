@@ -1,0 +1,39 @@
+{
+  "name": "肉と燻製",
+  "sells": [
+    {
+      "item": "minecraft:cooked_beef",
+      "price": 20
+    },
+    {
+      "item": "minecraft:cooked_porkchop",
+      "price": 20
+    },
+    {
+      "item": "minecraft:cooked_mutton",
+      "price": 16
+    },
+    {
+      "item": "minecraft:cooked_chicken",
+      "price": 14
+    }
+  ],
+  "buys": [
+    {
+      "item": "minecraft:cooked_beef",
+      "ratio": 0.5
+    },
+    {
+      "item": "minecraft:cooked_porkchop",
+      "ratio": 0.5
+    },
+    {
+      "item": "minecraft:cooked_mutton",
+      "ratio": 0.5
+    },
+    {
+      "item": "minecraft:cooked_chicken",
+      "ratio": 0.5
+    }
+  ]
+}

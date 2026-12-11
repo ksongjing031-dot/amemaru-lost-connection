@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "天輝シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 15,
+    "hp": 79,
+    "crit": 2
+  },
+  "durability": 560,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:silver_feather",
+      "count": 2
+    }
+  ],
+  "description": "空色の胴着に、白銀羽を重ねた肩掛け。胸に金の羽根の留め具。"
+}

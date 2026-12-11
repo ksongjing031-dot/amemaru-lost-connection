@@ -1,0 +1,35 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "執行者シリーズ（モンク）",
+  "rarity": "epic",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "attack": 61,
+    "hp": 103
+  },
+  "durability": 880,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "retie_edge",
+      "threshold": 10,
+      "percent": 15
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:severed_thread",
+      "count": 2
+    }
+  ],
+  "description": "切れた糸の束を幾重にも巻いた籠手。打ち込むたびに糸が締まり、拳の結び目が光る。"
+}

@@ -1,0 +1,46 @@
+{
+  "_comment": "白の軍勢（19階の雑魚・群れ。Phase 0-A 9章の19階「白の軍勢（群れ）」・3章の白の眷属「切れた糸から白い兵を作る。白い幾何学の敵」。enemy/core/WhiteHost.java）。白い多面体の兵。ひとつひとつは弱い。突き（thrust。前の扇）。隊列（まわり formation_range ブロックに仲間が formation_need 体以上いると、受けるダメージ formation_taken 倍。ばらせば、ふつうに通る）。旗のもとへ（白の軍勢の旗手がいる間〈rally_range〉、だれも狙っていない白の軍勢は、旗手のまわりへ集まる）。数値は【補完】",
+  "name": "白の軍勢",
+  "floor": 19,
+  "level": 77,
+  "description": "白い多面体を積み上げたような兵。切れた糸から生まれたという。群れて固まると、刃が通りにくい。",
+  "stats": {
+    "hp": 4200,
+    "attack": 420,
+    "defense": 30,
+    "move_speed": 0.27,
+    "follow_range": 24,
+    "aggro_range": 14
+  },
+  "exp": 120,
+  "skills": {
+    "thrust": {
+      "power": 1.0,
+      "windup": 0.8,
+      "cooldown": 2.6,
+      "range": 3.2,
+      "angle": 70
+    }
+  },
+  "behavior": {
+    "formation_range": 4.0,
+    "formation_need": 2,
+    "formation_taken": 0.7,
+    "rally_range": 32.0,
+    "rally_keep": 5.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/white_host",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.25
+      }
+    ]
+  },
+  "lost": true
+}

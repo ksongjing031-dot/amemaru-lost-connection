@@ -124,6 +124,16 @@ public final class SkillService {
         if (data.down().isDown()) {
             return fail(player, Failure.DOWN);
         }
+        // 11月30日（10階）：氷像（温もりの灯で溶かす）の間は動けない。ロスト状態「忘却」で忘れたスキル枠は使えない
+        if (jp.amemaru.lostconnection.tower.throne.WarmthService.encased(player)) {
+            player.displayClientMessage(Component.translatable("message.amemaru.warmth.encased_skill").withStyle(ChatFormatting.AQUA), true);
+            return new Result(Failure.NOT_READY);
+        }
+        if (jp.amemaru.lostconnection.combat.LostService.forgottenSlot(player) == slot) {
+            player.displayClientMessage(Component.translatable("message.amemaru.lost.oblivion_slot",
+                    jp.amemaru.lostconnection.combat.LostService.slotKey(slot)).withStyle(ChatFormatting.WHITE), true);
+            return new Result(Failure.NOT_READY);
+        }
         if (!data.isStatsReady()) {
             // 持ちかえなどで計算し直す印がついているだけなら、ここで計算する
             LevelService.recompute(player, data);
@@ -198,6 +208,8 @@ public final class SkillService {
             return Result.OK;
         }
         execute(player, data, skill, index, rank, aim, now, 1.0);
+        // 11月30日（型）：天文詠唱で詠唱なしに放った・即時つなぎ
+        FormService.onInstantUse(player, data, skill, rank, now);
         return Result.OK;
     }
 
@@ -207,11 +219,16 @@ public final class SkillService {
         int ticks = Math.max(1, Mth.ceil(skill.chargeTime() * 20.0));
         data.setCasting(new CastState(skill.id(), rank, slot, now, now + ticks, -1, null, true));
         player.addEffect(new MobEffectInstance(ModEffects.CHARGING.get(), ticks + CHARGE_HOLD_TICKS + 4, 0, false, false, true));
+        // 11月26日：遠距離職の攻撃の溜め（引き絞り）の間は、足がほぼ止まる（職業の attack_lock）
+        AttackLockService.duringCast(player, skill, ticks + CHARGE_HOLD_TICKS + 2, true);
         new SkillFxS2C(SkillFxS2C.Phase.CHARGE_START, player.getId(), index, player.position(), player.position(),
                 (float) skill.delivery().radius(rank), ticks, new int[0], 0.0F).sendNear(player.level().dimension(), player.position());
         SoundEvent sound = ModSounds.byId(skill.castSound());
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound != null ? sound : ModSounds.get("skill.charge"),
                 SoundSource.PLAYERS, 0.8F, 1.0F);
+        // 11月24日：重ねる音（溜めを始めたとき）
+        jp.amemaru.lostconnection.job.def.SkillSounds.play(player.serverLevel(), player.position(), skill,
+                jp.amemaru.lostconnection.job.def.SkillSounds.Phase.CAST);
     }
 
     /**
@@ -232,6 +249,7 @@ public final class SkillService {
                                         @Nullable Vec3 pointAim) {
         data.setCasting(null);
         player.removeEffect(ModEffects.CHARGING.get());
+        AttackLockService.endCast(player, casting.skill(), true);
         SkillRegistry.Snapshot snapshot = SkillRegistry.get();
         SkillDef skill = snapshot.skill(casting.skill());
         JobDef job = snapshot.job(data.getCombatJob());
@@ -268,18 +286,53 @@ public final class SkillService {
         if (failure.shown()) {
             player.displayClientMessage(Component.translatable(failure.key()).withStyle(ChatFormatting.RED), true);
             if (failure != Failure.CANCELLED) {
-                player.playNotifySound(ModSounds.get("skill.fail"), SoundSource.PLAYERS, 0.6F, 1.0F);
+                failSound(player);
             }
         }
         return new Result(failure);
     }
 
-    /** 職業の武器を持っているか（configで確かめないこともできる）。 */
+    private static final java.util.Map<java.util.UUID, Long> LAST_FAIL_SOUND = new java.util.HashMap<>();
+
+    /**
+     * 「使えなかった」の音（ブッ）。11月29日（「技を打った時に動けなくなるときになる音がうるさい」）：続けて断られても、
+     * 0.5秒（10 tick）に1回まで、少し小さく鳴らす。
+     */
+    public static void failSound(ServerPlayer player) {
+        long now = player.level().getGameTime();
+        Long last = LAST_FAIL_SOUND.get(player.getUUID());
+        if (last != null && now - last >= 0 && now - last < 10) {
+            return;
+        }
+        LAST_FAIL_SOUND.put(player.getUUID(), now);
+        if (LAST_FAIL_SOUND.size() > 256) {
+            LAST_FAIL_SOUND.clear();
+        }
+        player.playNotifySound(ModSounds.get("skill.fail"), SoundSource.PLAYERS, 0.45F, 1.0F);
+    }
+
+    /**
+     * 職業の武器を持っているか（configで確かめないこともできる）。職業の武器のタグにあるか、武器の定義（equipment の jobs）に
+     * その職業が書いてあれば持っている。11月25日：2階・4階・5階の武器（古樹の枝杖・祈り手の鈴・守護者シリーズ）がタグに
+     * 抜けていて、その職業で持ってもスキルが使えなかった（タグも直した。定義からも見るので、足し忘れても使える）。
+     */
     public static boolean hasWeapon(ServerPlayer player, JobDef job) {
         if (!ServerConfig.REQUIRE_JOB_WEAPON.get() || job.weapons() == null) {
             return true;
         }
-        return player.getMainHandItem().is(job.weapons());
+        return isJobWeapon(player.getMainHandItem(), job);
+    }
+
+    /** その品が、職業の武器か（タグか、武器の定義の jobs）。 */
+    public static boolean isJobWeapon(net.minecraft.world.item.ItemStack stack, JobDef job) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        if (job.weapons() != null && stack.is(job.weapons())) {
+            return true;
+        }
+        jp.amemaru.lostconnection.equipment.EquipmentDef def = jp.amemaru.lostconnection.equipment.EquipmentDefs.server().get(stack);
+        return def != null && def.slot() == jp.amemaru.lostconnection.equipment.GearSlot.WEAPON && def.jobs().contains(job.id());
     }
 
     // ---------------------------------------------------------------- 詠唱
@@ -290,7 +343,15 @@ public final class SkillService {
         if (seconds <= 0) {
             return 0;
         }
+        // 11月30日（型「大詠唱」の天文詠唱）：唱えきったすぐあとの長い詠唱は、詠唱なしで放てる
+        if (FormService.freeLongCast(data, skill, rank, now)) {
+            return 0;
+        }
         seconds *= PassiveService.castMultiplier(data);
+        // 11月30日（型）：連唱（短い詠唱）・重ね詠みと解き放ち（長い詠唱）
+        seconds *= FormService.castMultiplier(data, skill, rank, now);
+        // 11月30日（魔法の詠唱の設計 B-4）：魔力集中の間は、詠唱が短くなる
+        seconds *= 1.0 - data.getBuffs().quickChant(now) / 100.0;
         if (data.getBuffs().supported(now)) {
             seconds *= skill.castSupportMultiplier();
         }
@@ -300,7 +361,17 @@ public final class SkillService {
     private static void startCast(ServerPlayer player, PlayerData data, SkillDef skill, int index, int rank, int slot, int ticks,
                                   SkillTargeting.Aim aim, long now) {
         data.setCasting(new CastState(skill.id(), rank, slot, now, now + ticks, aim.entityId(), aim.point(), false));
-        player.addEffect(new MobEffectInstance(ModEffects.CHANTING.get(), ticks + 2, 0, false, false, true));
+        // 11月30日（型「連唱」の流れ唱え）：連唱が重なっていれば、短い詠唱の間もふつうの速さで歩ける
+        if (!FormService.flowChant(data, skill, rank, now)) {
+            player.addEffect(new MobEffectInstance(ModEffects.CHANTING.get(), ticks + 2, 0, false, false, true));
+        }
+        // 11月26日：遠距離職の攻撃の魔法の詠唱の間は、足がほぼ止まる（職業の attack_lock）。11月30日（型「大詠唱」の歩み詠み）：
+        // 長い詠唱の間も、半分の速さで歩ける（足を止める硬直をつけない）
+        if (!FormService.walkChant(data, skill, rank)) {
+            AttackLockService.duringCast(player, skill, ticks, false);
+        }
+        // 11月30日（型）：詠唱の膜（大詠唱）・重ね詠みと解き放ちを使う
+        FormService.onCastStart(player, data, skill, rank, ticks, now);
         Vec3 to = aim.point() != null ? aim.point() : aim.entity() != null ? aim.entity().position() : player.position();
         // 線の技は、詠唱の間に向く先の印を出すため、半径の代わりに長さを送る
         float shape = (float) (skill.delivery().type() == DeliveryDef.Type.LINE ? skill.delivery().range(rank) : skill.delivery().radius(rank));
@@ -310,6 +381,9 @@ public final class SkillService {
         if (sound != null) {
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.0F, 1.0F);
         }
+        // 11月24日：重ねる音（詠唱を始めたとき）
+        jp.amemaru.lostconnection.job.def.SkillSounds.play(player.serverLevel(), player.position(), skill,
+                jp.amemaru.lostconnection.job.def.SkillSounds.Phase.CAST);
     }
 
     /** 詠唱（溜め）をやめる。 */
@@ -320,6 +394,7 @@ public final class SkillService {
         }
         data.setCasting(null);
         player.removeEffect(casting.charging() ? ModEffects.CHARGING.get() : ModEffects.CHANTING.get());
+        AttackLockService.endCast(player, casting.skill(), casting.charging());
         int index = SkillRegistry.get().skillIndex(casting.skill());
         new SkillFxS2C(SkillFxS2C.Phase.CAST_CANCEL, player.getId(), index, player.position(), player.position(), 0, 0, new int[0])
                 .sendNear(player.level().dimension(), player.position());
@@ -328,10 +403,98 @@ public final class SkillService {
         }
     }
 
+    // ---------------------------------------------------------------- 11月30日：詠唱が途切れる（魔法の詠唱の設計 B-4）【提案】
+
+    /** ボスの「強い一撃」とみなす技の倍率（敵の定義の power。ふつうの攻撃は1前後。強攻撃・吹き飛ばし・打ち上げは1.3から）。 */
+    public static final double STRONG_HIT_POWER = 1.3;
+    /** 途切れた詠唱で使う MP の割合（終えたときに払う MP の半分。残りの半分は戻ったことになる）。 */
+    public static final double INTERRUPT_MP_SHARE = 0.5;
+    /** 途切れたあとの、次までの間（ふつうの間に対する割合。1秒より短くしない）。 */
+    public static final double INTERRUPT_COOLDOWN_SHARE = 0.3;
+    /** ひとりで戦っているとみなす、まわりに仲間のいない距離。 */
+    private static final double ALONE_RANGE = 32.0;
+
+    /** ボスの強い一撃を受けた（{@code EnemyCombat.strike} から）。途切れる詠唱の途中なら、守られていない限り途切れる。途切れたら true。 */
+    public static boolean onStrongHit(ServerPlayer player) {
+        PlayerData data = jp.amemaru.lostconnection.player.PlayerDataCapability.get(player).orElse(null);
+        return data != null && interruptCast(player, data, player.level().getGameTime());
+    }
+
+    /**
+     * 途切れる詠唱（長い詠唱・奥義。定義の {@code interruptible}）を途切れさせる。盾結び・誓いの円陣・障壁（光の帳・祝福の盾）に
+     * 守られている間は途切れない。途切れると、MP の半分を使い（半分は戻る）、次までの間は短くなる（ひとりで戦っているときは、
+     * すぐに唱え直せる）。途切れたら true。
+     */
+    public static boolean interruptCast(ServerPlayer player, PlayerData data, long now) {
+        CastState casting = data.getCasting();
+        if (casting == null || casting.charging()) {
+            return false;
+        }
+        SkillDef skill = SkillRegistry.get().skill(casting.skill());
+        if (skill == null || !skill.interruptible()) {
+            return false;
+        }
+        if (castProtected(data, now)) {
+            // 11月30日（型「大詠唱」の膜返し）：詠唱の膜が受け止めたら、まわりの敵を押し返す
+            if (!FormService.onFilmHit(player, data, casting, now)) {
+                player.displayClientMessage(Component.translatable("message.amemaru.skill.cast_guarded").withStyle(ChatFormatting.AQUA), true);
+            }
+            return false;
+        }
+        cancelCast(player, data, false);
+        data.setMp(Math.max(0.0, data.getMp() - skill.mpCost(casting.rank()) * INTERRUPT_MP_SHARE));
+        int ticks = interruptCooldownTicks(data, skill, casting.rank(), now, fightingAlone(player));
+        if (ticks > 0) {
+            // 詠唱の途中ではクールダウンは始まっていない（放ったときに始まる）ので、短い間だけをつける。ひとりなら何もつけない
+            data.setCooldown(skill.id(), new SkillCooldown(now + ticks, ticks));
+        }
+        data.markDirty(PlayerData.SYNC_VITALS);
+        player.displayClientMessage((ticks > 0
+                ? Component.translatable("message.amemaru.skill.cast_interrupted", String.format(java.util.Locale.ROOT, "%.1f", ticks / 20.0))
+                : Component.translatable("message.amemaru.skill.cast_interrupted_solo")).withStyle(ChatFormatting.RED), true);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.GLASS_BREAK,
+                SoundSource.PLAYERS, 0.9F, 1.5F);
+        return true;
+    }
+
+    /** 自動テスト：詠唱を、すぐに終わらせて放つ（テストの仮のプレイヤーは毎 tick の処理が動かないため）。 */
+    public static void testFinishCast(ServerPlayer player, PlayerData data) {
+        CastState casting = data.getCasting();
+        if (casting != null && !casting.charging()) {
+            finishCast(player, data, casting, player.level().getGameTime());
+        }
+    }
+
+    /** 途切れたあとの、次までの間（tick）。ひとりで戦っているときは0（すぐに唱え直せる）。 */
+    public static int interruptCooldownTicks(PlayerData data, SkillDef skill, int rank, long now, boolean alone) {
+        if (alone) {
+            return 0;
+        }
+        int full = cooldownTicks(data, skill, rank, now);
+        return full <= 0 ? 0 : Math.max(20, (int) Math.round(full * INTERRUPT_COOLDOWN_SHARE));
+    }
+
+    /** 詠唱が守られているか（ナイトの盾結び・誓いの円陣の中・障壁＝ヒーラーの祝福の盾・ウィザードの光の帳）。 */
+    public static boolean castProtected(PlayerData data, long now) {
+        BuffState buffs = data.getBuffs();
+        return buffs.bonded(now) || buffs.warded(now) || buffs.barrier(now);
+    }
+
+    /** ひとりで戦っているか（まわり {@link #ALONE_RANGE} ブロックに、ほかのプレイヤーがいない）。 */
+    public static boolean fightingAlone(ServerPlayer player) {
+        for (ServerPlayer other : player.serverLevel().players()) {
+            if (other != player && other.isAlive() && !other.isSpectator() && other.distanceToSqr(player) < ALONE_RANGE * ALONE_RANGE) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** 詠唱が終わったら、もう一度確かめてから放つ。 */
     private static void finishCast(ServerPlayer player, PlayerData data, CastState casting, long now) {
         data.setCasting(null);
         player.removeEffect(ModEffects.CHANTING.get());
+        AttackLockService.endCast(player, casting.skill(), false);
         SkillRegistry.Snapshot snapshot = SkillRegistry.get();
         SkillDef skill = snapshot.skill(casting.skill());
         JobDef job = snapshot.job(data.getCombatJob());
@@ -348,6 +511,8 @@ public final class SkillService {
         }
         SkillTargeting.Aim aim = null;
         if (failure == null) {
+            // 詠唱の間に向きを変えても、ロックしていた敵に向き直して放つ（11月24日）
+            LockOnFacing.refresh(player);
             aim = SkillTargeting.recheck(player, skill, casting.rank(), casting.targetEntity(), casting.targetPoint());
             failure = aim.failure();
         }
@@ -366,6 +531,8 @@ public final class SkillService {
             return;
         }
         execute(player, data, skill, index, casting.rank(), aim, now, 1.0);
+        // 11月30日（型）：唱えきった（重ね詠み・天文詠唱・連唱）
+        FormService.onCastFinished(player, data, skill, casting.rank(), now);
     }
 
     // ---------------------------------------------------------------- 放つ
@@ -374,21 +541,55 @@ public final class SkillService {
                                 long now, double chargeRatio) {
         // MPとゲージを使い、クールダウンを始める
         data.setMp(data.getMp() - skill.mpCost(rank));
+        // 12月7日：装備の特殊効果「循環」（19階の祈願の★5「八路の大魔導書」）で、使ったMPの一部が、そばのほかのプレイヤーに戻る
+        jp.amemaru.lostconnection.equipment.GearEffects.onMpSpent(player, skill.mpCost(rank), null);
         double gaugeSpent = 0.0;
         if (skill.gaugeCost(rank) > 0 && GaugeService.consume(player, data, skill.gaugeCost(rank))) {
             gaugeSpent = skill.gaugeCost(rank);
         }
-        int cooldownTicks = cooldownTicks(data, skill, rank);
+        int cooldownTicks = cooldownTicks(data, skill, rank, now);
+        // 矢筒の名手（アーチャー）：その流派のスキルは、ときどきクールダウンが半分（Phase 6 その2）
+        double quiver = PassiveService.schoolValue(data, jp.amemaru.lostconnection.job.def.PassiveDef.Type.QUIVER_MASTER, skill);
+        if (quiver > 0 && cooldownTicks > 0 && player.getRandom().nextDouble() * 100.0 < quiver) {
+            cooldownTicks = Math.max(1, cooldownTicks / 2);
+        }
         if (cooldownTicks > 0) {
             data.setCooldown(skill.id(), new SkillCooldown(now + cooldownTicks, cooldownTicks));
         }
 
+        // 11月30日（11階）：冷気の魔法で、まわりの人の熱が冷める
+        jp.amemaru.lostconnection.tower.mine.HeatService.onSkillUsed(player, skill.id());
         SkillContext ctx = new SkillContext(player, data.getStats(), skill, index, rank).loadPassives(data);
         ctx.gaugeSpent = gaugeSpent;
         if (skill.isCharged()) {
             ctx.chargeRatio = Math.max(0.0, Math.min(1.0, chargeRatio));
             ctx.fullCharge = ctx.chargeRatio >= 0.999;
             ctx.multiplier *= skill.chargeMultiplier(ctx.chargeRatio);
+        }
+        // 連撃（モンク）：違うスキルを回すほど強くなる（Phase 6 その2）
+        ComboService.Step step = ComboService.onSkillUse(player, data, skill, now);
+        ctx.multiplier *= step.multiplier();
+        ctx.forceCrit = step.forceCrit();
+        // 覚醒の「もう一度」（11月27日）：条件に合うスキルは、当たった後にもう一度（ゲージを使う技は、使った量が分かってから決める）
+        armEcho(ctx, data, skill, rank, step.fullFinish(), gaugeSpent);
+        // 11月30日（型）：大詠唱（長い詠唱のダメージ・隙詠み）・連唱・極（もう一度響く）
+        FormService.prepare(ctx, data, skill, rank, now);
+        BuffState stateNow = data.getBuffs();
+        // 百烈・結：次のスキルが強くなる（使うと消える）
+        double empower = stateNow.empower(now);
+        if (empower > 0) {
+            ctx.multiplier *= 1.0 + empower / 100.0;
+            stateNow.empowerUntil = 0;
+            player.removeEffect(ModEffects.EMPOWERED.get());
+        }
+        // 狙撃の構え：次の矢が強くなる（矢のスキルで1本ずつ使う）
+        if (skill.hasTag("arrow") && stateNow.aiming(now)) {
+            ctx.multiplier *= 1.0 + stateNow.aimBonus / 100.0;
+            stateNow.aimShots--;
+            if (stateNow.aimShots <= 0) {
+                stateNow.aimUntil = 0;
+                player.removeEffect(ModEffects.AIMING.get());
+            }
         }
         // 連携支援：ほかの人の「支援」を受けていれば、このスキルの効果が上がる
         BuffState buffs = data.getBuffs();
@@ -406,6 +607,8 @@ public final class SkillService {
         SkillExecutor.deliver(ctx, player, aim);
         // スキルを使うたびに、武器の耐久が減る（Phase 3）
         jp.amemaru.lostconnection.equipment.GearService.wearWeapon(player, true);
+        // 11月26日：遠距離職の攻撃のスキルのあとの硬直（職業の attack_lock。移動の技・支える技にはつかない）
+        AttackLockService.afterSkill(player, skill, rank);
     }
 
     /** クールダウンの長さ（tick）。クールダウン短縮をかける。 */
@@ -415,7 +618,54 @@ public final class SkillService {
             return 0;
         }
         double reduction = Math.min(ServerConfig.COOLDOWN_REDUCTION_CAP.get(), data.getStats().get(StatType.COOLDOWN_REDUCTION));
-        return Math.max(1, Mth.ceil(seconds * (1.0 - Math.max(0.0, reduction) / 100.0) * 20.0));
+        // 速射の心得など（その流派のスキルのクールダウン -%）
+        double school = PassiveService.schoolValue(data, jp.amemaru.lostconnection.job.def.PassiveDef.Type.SCHOOL_HASTE, skill);
+        // 覚醒（11月27日）：奥義は短くしない
+        double awaken = skill.isUltimate() ? 0.0 : AwakeningService.value(data, "cooldown");
+        double ticks = seconds * (1.0 - Math.max(0.0, reduction) / 100.0) * (1.0 - Math.min(80.0, school) / 100.0)
+                * (1.0 - Math.min(50.0, Math.max(0.0, awaken)) / 100.0) * 20.0;
+        return Math.max(1, Mth.ceil(ticks));
+    }
+
+    /**
+     * 覚醒の「もう一度」を、このスキルにつけるか決める（11月27日）。{@code gauge_burst}（ゲージを残らず使う技）は、使った量が
+     * 分かる {@code SkillExecutor} の準備のところで決める。
+     */
+    public static void armEcho(SkillContext ctx, PlayerData data, SkillDef skill, int rank, boolean fullFinish, double gaugeSpent) {
+        if (!skill.dealsDamage()) {
+            return;
+        }
+        java.util.List<String> conditions = new java.util.ArrayList<>();
+        if (fullFinish) {
+            conditions.add("combo_full");
+        }
+        if (skill.cast(rank) > 0 || skill.isCharged()) {
+            conditions.add("cast");
+        }
+        // 11月30日：長い詠唱（1.5秒から。奥義も）か溜めの技（ウィザードの覚醒「大魔導」）
+        if (skill.cast(rank) + 1.0E-6 >= SkillDef.LONG_CAST_SECONDS || skill.isCharged()) {
+            conditions.add("long_cast");
+        }
+        if (ctx.fullCharge) {
+            conditions.add("charge_full");
+        }
+        if (gaugeSpent > 0) {
+            conditions.add("gauge_cost");
+        }
+        for (String condition : conditions) {
+            jp.amemaru.lostconnection.job.def.JobDef.Echo echo = AwakeningService.echo(data, condition);
+            if (echo != null && echo.percent() > ctx.awakenEcho) {
+                ctx.awakenEcho = echo.percent();
+                ctx.awakenEchoDelay = echo.delayTicks();
+            }
+        }
+    }
+
+    /** クールダウンの長さ（tick）。疾風の弓舞の間は、早く戻る（Phase 6 その2）。 */
+    public static int cooldownTicks(PlayerData data, SkillDef skill, int rank, long now) {
+        int ticks = cooldownTicks(data, skill, rank);
+        double dance = data.getBuffs().bowDance(now);
+        return dance > 0 && ticks > 0 ? Math.max(1, Mth.ceil(ticks / (1.0 + dance / 100.0))) : ticks;
     }
 
     // ---------------------------------------------------------------- 毎 tick
@@ -429,21 +679,31 @@ public final class SkillService {
                 cancelCast(player, data, false);
             } else if (casting.charging()) {
                 if (now >= casting.endTick() + CHARGE_HOLD_TICKS) {
-                    releaseCharge(player, data, casting, now, -1, null);
+                    // 溜めきって自動で放つ：ロックしていれば、その敵に向き直して狙う（11月24日）
+                    LockOnFacing.refresh(player);
+                    releaseCharge(player, data, casting, now, LockOnFacing.lockedId(player), null);
                 }
             } else if (now >= casting.endTick()) {
                 finishCast(player, data, casting, now);
             }
         }
-        // 障壁の時間切れ（HUDの表示を消すため）
+        // 障壁の時間切れ（HUDの表示を消すため）。祝福の盾は、消えるときに癒す
         BuffState buffs = data.getBuffs();
         if (buffs.barrierAmount > 0 && now >= buffs.barrierUntil) {
+            double healOnEnd = buffs.barrierHealOnEnd;
             buffs.clearBarrier();
             data.markDirty(PlayerData.SYNC_VITALS);
             StatusService.sync(player, StatusFxS2C.Event.NONE);
+            SkillExecutor.onBarrierEnded(player, data, healOnEnd);
         }
         GaugeService.tick(player, data, now);
         PassiveService.tick(player, data);
+        // 11月30日（型「連唱」）：連唱の時間切れ（名残の響き）
+        FormService.tick(player, data, now);
+        // Phase 6 その2：回復し続ける・命の糸・静の呼吸、気配消し、星の環
+        HealService.tick(player, data, now);
+        StealthService.tick(player, data, now);
+        StarRingService.tick(player, data, now);
         if (player.tickCount % 100 == 0) {
             data.pruneCooldowns(now);
         }

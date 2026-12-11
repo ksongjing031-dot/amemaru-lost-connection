@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 1,
+  "series": "真鍮シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 21,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 2,
+    "mp": 13,
+    "speed": 1
+  },
+  "durability": 350,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 1
+    }
+  ],
+  "description": "真鍮の留め金の、革の靴。"
+}

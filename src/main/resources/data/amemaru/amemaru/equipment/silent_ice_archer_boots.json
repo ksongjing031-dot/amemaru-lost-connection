@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 2,
+  "series": "静氷シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 15,
+    "speed": 2
+  },
+  "durability": 350,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:fish_scale",
+      "count": 1
+    }
+  ],
+  "description": "霧の糸の長靴。ふちに大魚の鱗。"
+}

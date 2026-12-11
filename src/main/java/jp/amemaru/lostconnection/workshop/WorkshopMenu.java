@@ -16,14 +16,18 @@ import net.minecraft.world.item.ItemStack;
  * 画面を閉じると、台の品は持ち物に戻る。作る・強化・修理の操作は {@code WorkshopActionC2S} で頼む。
  */
 public class WorkshopMenu extends AbstractContainerMenu {
-    /** 台の場所（画面の中の座標。画面の絵と合わせる）。 */
+    /**
+     * 台の場所（画面の中の座標。画面の絵と合わせる）。11月23日：画面を広げ、台を左の列の上（タブのすぐ下）へ、持ち物を
+     * 右の札の下へ動かした（作る品の一覧・説明の文が、台や持ち物と重ならないように）。
+     */
     public static final int WORK_X = 26;
-    public static final int WORK_Y = 108;
-    public static final int INVENTORY_X = 92;
-    public static final int INVENTORY_Y = 140;
+    public static final int WORK_Y = 52;
+    public static final int INVENTORY_X = 170;
+    public static final int INVENTORY_Y = 152;
 
     private final WorkshopType type;
     private final BlockPos pos;
+    private final Player owner;
     private final Container work = new SimpleContainer(1) {
         @Override
         public void setChanged() {
@@ -37,6 +41,7 @@ public class WorkshopMenu extends AbstractContainerMenu {
         super(ModMenus.WORKSHOP.get(), id);
         this.type = type;
         this.pos = pos;
+        this.owner = inventory.player;
         addSlot(new Slot(work, 0, WORK_X, WORK_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -76,6 +81,20 @@ public class WorkshopMenu extends AbstractContainerMenu {
     /** 台に置いた品。 */
     public ItemStack workStack() {
         return work.getItem(0);
+    }
+
+    /** 台の品を消す（分解。Phase 6 その4）。 */
+    public void clearWork() {
+        work.setItem(0, ItemStack.EMPTY);
+    }
+
+    /** 台の品が変わった：装飾工房なら、サーバーから厳選の見積もりを送る（Phase 6 その4）。 */
+    @Override
+    public void slotsChanged(Container container) {
+        super.slotsChanged(container);
+        if (container == work && type == WorkshopType.ACCESSORY && owner instanceof net.minecraft.server.level.ServerPlayer player) {
+            jp.amemaru.lostconnection.accessory.RefineService.sendQuote(player, this);
+        }
     }
 
     @Override

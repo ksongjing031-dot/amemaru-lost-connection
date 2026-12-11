@@ -1,0 +1,188 @@
+{
+  "_comment": "17階のボス、庭守りの人形ハナモリ（Phase 0-A 9章の17階「記憶の花を「剪定」して消そうとする。守るべき花を守りながら戦う」。enemy/boss/Hanamori.java。12月6日の基準 docs/boss_standard.md）。円庭のまわりに守りの花6本（階の定義の boss_marks.flowers）。snip（通常。第2段階から二度）・mow（強。前の広い扇）・hedge（範囲：inner〜range の輪）・vine（縛る。清め・仲間がそばでしゃがむ・時間）・throw（条件：far より遠くに seconds 秒いる人へ。行きと帰りの線）・prune（固有のギミック：守りの花のそばへ跳び、花のまわりに円。予兆のあいだ崩せる構え〈break × 最大HP。崩すと stagger 秒ひざをつき、stagger_taken 倍受ける〉。円の中に人がいれば花は守られ、円の中の人で power を分けて受ける〈min_share より少なくはならない〉。だれもいなければ花は刈られ、wither〈白い風：花のまわり range の人に power。固有のギミックをしくじったときの一撃なので、大技より強い。円庭の全員に「忘却」oblivion 秒。ハナモリは heal 癒え、鋏が研がれる〈edge ずつ。edge_max まで〉〉。刈られた花は、regrow 秒のあと、そば regrow_range で助け合いが起きると、また咲く。咲いている守りの花のそば refuge の人は、受けるダメージが ward 減る〈記憶の加護〉）。第2段階（65〜30%）：storm（段階の変わり目の花嵐。帽子の花が満開）・twin（判断：向かい合う2本を同時に剪定）・seeds（白い花の魔物を呼ぶ。咲いている間は剪定の予兆が hurry 倍）。第3段階（30%〜）：帽子の花が白く枯れ、刈られた花の切り株から白い吐息（stumps 秒ごと）・final（最後の剪定：残った花をすべて同時に。ひとりなら2本、ふたりなら3本まで。花がひとつもなければ、円庭の全員に wither.barren）。数値は【補完】 11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を追加して他のプレイヤーが一方的に攻撃できる状態を減らす」【補完】：volley（一斉の印：参加者全員の足もとに円。waves 回、gap 秒ずつ遅れて追いかける）と nova（大技：kinds 1=ボスのまわり range・2=ボスのそばの金の円 safe_radius の外ぜんぶ・4=部屋の金の円 safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。",
+  "name": "庭守りの人形ハナモリ",
+  "floor": 17,
+  "level": 75,
+  "description": "記憶の庭園の円庭を守る、背の高い陶器の人形。つばの広い帽子に花を挿し、大きな剪定鋏を持つ。庭の花を、ひとつずつ切りそろえていく。――咲きすぎた記憶は、庭を荒らすから。",
+  "stats": {
+    "hp": 250000,
+    "attack": 400,
+    "defense": 40,
+    "move_speed": 0.14,
+    "follow_range": 64,
+    "aggro_range": 48
+  },
+  "exp": 6000,
+  "skills": {
+    "snip": {
+      "power": 1.1,
+      "windup": 0.9,
+      "anim_windup": 0.8,
+      "cooldown": 3.0,
+      "range": 5.5,
+      "angle": 70
+    },
+    "mow": {
+      "power": 1.6,
+      "windup": 1.6,
+      "anim_windup": 1.4,
+      "cooldown": 10.0,
+      "range": 7.5,
+      "angle": 200,
+      "first": 5.0
+    },
+    "hedge": {
+      "power": 1.4,
+      "windup": 1.8,
+      "anim_windup": 1.6,
+      "cooldown": 16.0,
+      "range": 14.0,
+      "inner": 6.0,
+      "first": 9.0
+    },
+    "vine": {
+      "power": 0.6,
+      "windup": 1.2,
+      "anim_windup": 1.0,
+      "cooldown": 18.0,
+      "range": 24.0,
+      "radius": 1.8,
+      "seconds": 6.0,
+      "solo": 0.5,
+      "first": 14.0
+    },
+    "throw": {
+      "power": 1.3,
+      "windup": 1.2,
+      "anim_windup": 1.0,
+      "cooldown": 12.0,
+      "range": 40.0,
+      "width": 2.0,
+      "far": 18.0,
+      "seconds": 8.0
+    },
+    "prune": {
+      "power": 1.2,
+      "windup": 3.5,
+      "cooldown": 26.0,
+      "range": 3.5,
+      "first": 12.0,
+      "solo": 1.4,
+      "solo_radius": 1.3,
+      "break": 0.06,
+      "stagger": 3.0,
+      "stagger_taken": 1.3,
+      "edge": 0.08,
+      "edge_max": 3,
+      "refuge": 4.0,
+      "ward": 0.1,
+      "regrow": 15.0,
+      "regrow_range": 8.0,
+      "min_share": 0.4,
+      "stumps": 6.0
+    },
+    "twin": {
+      "power": 1.2,
+      "windup": 4.5,
+      "cooldown": 34.0,
+      "range": 3.5,
+      "first": 10.0,
+      "solo": 1.4,
+      "break": 0.09
+    },
+    "seeds": {
+      "power": 0.0,
+      "windup": 1.4,
+      "cooldown": 30.0,
+      "range": 0.0,
+      "first": 15.0,
+      "count": 3,
+      "solo_count": 2,
+      "max": 6,
+      "ring": 0.35,
+      "hurry": 0.8
+    },
+    "storm": {
+      "power": 0.8,
+      "windup": 1.6,
+      "cooldown": 0.0,
+      "range": 10.0,
+      "push": 1.2
+    },
+    "final": {
+      "power": 1.2,
+      "windup": 6.0,
+      "cooldown": 40.0,
+      "range": 3.5,
+      "first": 6.0,
+      "solo": 1.4,
+      "break": 0.12
+    },
+    "wither": {
+      "power": 2.6,
+      "windup": 0.0,
+      "cooldown": 0.0,
+      "range": 12.0,
+      "solo": 0.75,
+      "oblivion": 5.0,
+      "heal": 0.03,
+      "barren": 1.6
+    },
+    "volley": {
+      "power": 1.3,
+      "windup": 1.5,
+      "cooldown": 24.0,
+      "range": 2.8,
+      "waves": 3,
+      "gap": 0.9,
+      "first": 22.0,
+      "lift": 0.35
+    },
+    "nova": {
+      "power": 2.3,
+      "windup": 3.4,
+      "cooldown": 50.0,
+      "range": 16.0,
+      "kinds": 5,
+      "safe_radius": 6.0,
+      "safe_count": 3,
+      "first": 46.0,
+      "lift": 0.6
+    }
+  },
+  "behavior": {
+    "hp_bars": 5
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/hanamori",
+    "pity": true,
+    "rare": [
+      {
+        "item": "amemaru:keeper_shears",
+        "chance": 3,
+        "rarity": "epic"
+      },
+      {
+        "item": "amemaru:keeper_blossom",
+        "chance": 100,
+        "count": 2,
+        "pity": false
+      },
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 20,
+        "pity": false
+      },
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 20,
+        "pity": false
+      },
+      {
+        "item": "amemaru:crystal_fruit_gold",
+        "chance": 15,
+        "pity": false
+      }
+    ]
+  }
+}

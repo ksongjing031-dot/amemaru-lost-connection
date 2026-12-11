@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "amemaru:block/garden_basin_0"
+    },
+    "open=true": {
+      "model": "amemaru:block/garden_basin_1"
+    }
+  }
+}

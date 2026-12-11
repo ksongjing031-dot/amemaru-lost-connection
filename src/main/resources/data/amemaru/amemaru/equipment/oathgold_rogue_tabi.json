@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 4,
+  "series": "誓金シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 29,
+    "speed": 3
+  },
+  "durability": 530,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:eater_membrane",
+      "count": 1
+    }
+  ],
+  "description": "底に膜を重ねた足袋。足音が、静寂にとける。"
+}

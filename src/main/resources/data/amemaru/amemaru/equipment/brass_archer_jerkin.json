@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 1,
+  "series": "真鍮シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 21,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 6,
+    "hp": 32,
+    "crit": 1
+  },
+  "durability": 350,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 2
+    }
+  ],
+  "description": "革の胴着。弓を持つ左の肩に真鍮の板、胸の革帯に翠の石、背に真鍮のふちの矢筒。"
+}

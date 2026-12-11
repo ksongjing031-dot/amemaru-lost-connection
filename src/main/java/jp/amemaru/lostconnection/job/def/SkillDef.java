@@ -18,11 +18,51 @@ import java.util.List;
  * どの流派の何段目に置くか（{@code school}・{@code row}・{@code column}）もここで決める。</p>
  *
  * <p>段階（{@code rank}）は1から {@code max_rank} まで。{@code upper_rank} 以上の段階は、上位職にならないと覚えられない
- * （Phase 0-A 19章「上位職になると第3段と奥義が開く」）。奥義（{@code ultimate}）は上位職だけが覚えられる。</p>
+ * （Phase 0-A 19章「上位職になると第3段と奥義が開く」。11月24日の2回目に段階を5段にしたので、今は第5段）。
+ * 奥義（{@code ultimate}）は上位職だけが覚えられる。</p>
  */
 public final class SkillDef {
     /** 覚える前に要るスキルと段階。 */
     public record Requirement(ResourceLocation skill, int rank) {
+    }
+
+    /** モンクの連撃での役（Phase 6 その2【提案】）：【起】始める・【継】つなぐ・【極】締めくくる。 */
+    public enum ComboRole {
+        NONE("none", ""),
+        OPENER("opener", "起"),
+        LINK("link", "継"),
+        FINISHER("finisher", "極");
+
+        private final String id;
+        private final String label;
+
+        ComboRole(String id, String label) {
+            this.id = id;
+            this.label = label;
+        }
+
+        public String id() {
+            return id;
+        }
+
+        /** 画面に出す名前（なしのときは空）。 */
+        public String label() {
+            return label;
+        }
+
+        public static ComboRole byId(String id) {
+            for (ComboRole role : values()) {
+                if (role.id.equals(id)) {
+                    return role;
+                }
+            }
+            throw new DefinitionException("「combo」は opener・link・finisher のどれかにしてください（今は " + id + "）");
+        }
+
+        public static ComboRole byIndex(int index) {
+            ComboRole[] values = values();
+            return index >= 0 && index < values.length ? values[index] : NONE;
+        }
     }
 
     private final ResourceLocation id;
@@ -42,10 +82,18 @@ public final class SkillDef {
     private final List<Requirement> requirements;
     // アクティブだけ
     private final Ranked mpCost;
+    /** 消費MPの倍率（職業の {@code skill_mp_per_level} と覚えられるレベルから。{@link SkillRegistry} が決める）。 */
+    private double mpScale = 1.0;
     private final Ranked gaugeCost;
     private final Ranked cooldown;
     private final Ranked cast;
     private final double castSupportMultiplier;
+    /** 11月30日（魔法の詠唱の設計 B-4）：ボスの強い一撃で途切れる詠唱か（長い詠唱と奥義。ウィザードだけ）。 */
+    private final boolean interruptible;
+    /** 11月30日：詠唱の間の足の遅さの段階（0〜3。負なら職業の決まり {@code chant_level}）。短い詠唱は歩ける（2）。 */
+    private final int castLock;
+    /** 11月30日：隙（崩れ・凍結・よろめき）の敵に当たったときのダメージの倍率（1なら変わらない）。 */
+    private final double openingMultiplier;
     private final LinkType link;
     private final DeliveryDef delivery;
     private final List<EffectDef> effects;
@@ -60,6 +108,8 @@ public final class SkillDef {
     // 演出
     private final String animation;
     private final String castAnimation;
+    /** 使ったあとの硬直の秒（11月26日）。負なら職業の決まり（{@code JobDef.AttackLock}）で計算、0なら硬直なし。 */
+    private final double lockSeconds;
     private final String chargeAnimation;
     private final String fx;
     @Nullable
@@ -68,6 +118,9 @@ public final class SkillDef {
     private final ResourceLocation castSound;
     @Nullable
     private final ResourceLocation impactSound;
+    /** スキルの性質の札（arrow・heal・poison など。パッシブの「矢のスキル」などに使う）。 */
+    private final List<String> tags;
+    private final ComboRole combo;
 
     private SkillDef(Builder b) {
         this.id = b.id;
@@ -90,6 +143,9 @@ public final class SkillDef {
         this.cooldown = b.cooldown;
         this.cast = b.cast;
         this.castSupportMultiplier = b.castSupportMultiplier;
+        this.interruptible = b.interruptible;
+        this.castLock = b.castLock;
+        this.openingMultiplier = b.openingMultiplier;
         this.link = b.link;
         this.delivery = b.delivery;
         this.effects = b.effects;
@@ -100,11 +156,14 @@ public final class SkillDef {
         this.passive = b.passive;
         this.animation = b.animation;
         this.castAnimation = b.castAnimation;
+        this.lockSeconds = b.lockSeconds;
         this.chargeAnimation = b.chargeAnimation;
         this.fx = b.fx;
         this.sound = b.sound;
         this.castSound = b.castSound;
         this.impactSound = b.impactSound;
+        this.tags = b.tags;
+        this.combo = b.combo;
     }
 
     // ---------------------------------------------------------------- 読み込み
@@ -143,6 +202,12 @@ public final class SkillDef {
             b.cast = Ranked.readOptional(json, "cast", 0.0, 0.0, 30.0);
             b.cast.checkRange("cast", b.maxRank, 0.0, 30.0);
             b.castSupportMultiplier = Json.optionalDouble(json, "cast_support_multiplier", 1.0, 0.05, 1.0);
+            b.interruptible = Json.optionalBoolean(json, "interruptible", false);
+            b.castLock = Json.optionalInt(json, "cast_lock", -1, -1, 3);
+            b.openingMultiplier = Json.optionalDouble(json, "opening_multiplier", 1.0, 1.0, 5.0);
+            if (b.interruptible && b.cast.at(1) <= 0) {
+                throw new DefinitionException("途切れる詠唱（interruptible）は、詠唱（cast）のあるスキルにだけ書けます");
+            }
             b.link = LinkType.byId(Json.optionalString(json, "link", "none"));
             b.delivery = DeliveryDef.parse(Json.object(json, "delivery"), b.maxRank);
             b.effects = EffectDef.parseList(Json.optionalArray(json, "effects"), b.maxRank, false);
@@ -181,6 +246,9 @@ public final class SkillDef {
             b.cooldown = Ranked.ZERO;
             b.cast = Ranked.ZERO;
             b.castSupportMultiplier = 1.0;
+            b.interruptible = false;
+            b.castLock = -1;
+            b.openingMultiplier = 1.0;
             b.link = LinkType.NONE;
             b.delivery = DeliveryDef.NONE;
             b.effects = List.of();
@@ -193,11 +261,19 @@ public final class SkillDef {
         String defaultFx = id.getPath().replace('/', '_');
         b.animation = Json.optionalString(json, "animation", b.kind == SkillKind.ACTIVE ? defaultFx : "");
         b.castAnimation = Json.optionalString(json, "cast_animation", "");
+        b.lockSeconds = Json.optionalDouble(json, "lock", -1.0, -1.0, 5.0);
         b.chargeAnimation = Json.optionalString(json, "charge_animation", "");
         b.fx = Json.optionalString(json, "fx", defaultFx);
         b.sound = Json.optionalId(json, "sound");
         b.castSound = Json.optionalId(json, "cast_sound");
         b.impactSound = Json.optionalId(json, "impact_sound");
+        List<String> tags = new ArrayList<>();
+        JsonArray tagArray = Json.optionalArray(json, "tags");
+        for (int i = 0; i < tagArray.size(); i++) {
+            tags.add(Json.asString(tagArray.get(i), "tags[" + i + "]"));
+        }
+        b.tags = Collections.unmodifiableList(tags);
+        b.combo = ComboRole.byId(Json.optionalString(json, "combo", "none"));
         return new SkillDef(b);
     }
 
@@ -319,7 +395,16 @@ public final class SkillDef {
     }
 
     public int mpCost(int rank) {
-        return (int) Math.round(Math.max(0, mpCost.at(rank)));
+        return (int) Math.round(Math.max(0, mpCost.at(rank) * mpScale));
+    }
+
+    /** 職業の {@code skill_mp_per_level} から決めた、消費MPの倍率（一覧を作るときに決める）。 */
+    public double mpScale() {
+        return mpScale;
+    }
+
+    void setMpScale(double scale) {
+        mpScale = Math.max(0.0, scale);
     }
 
     public int gaugeCost(int rank) {
@@ -339,6 +424,39 @@ public final class SkillDef {
     /** 味方の支援を受けているときの詠唱の倍率（1なら変わらない）。 */
     public double castSupportMultiplier() {
         return castSupportMultiplier;
+    }
+
+    /** 11月30日：長い詠唱とみなす詠唱の秒（これより長い詠唱が「長詠唱」。短いものは「短詠唱」）。 */
+    public static final double LONG_CAST_SECONDS = 1.5;
+
+    /** 11月30日：詠唱の種類（魔法の詠唱の設計 B-4）。 */
+    public enum CastKind { NONE, SHORT, LONG, ULTIMATE }
+
+    /** 詠唱の種類（詠唱がない・短詠唱・長詠唱・奥義）。溜めのスキルは NONE。 */
+    public CastKind castKind(int rank) {
+        double seconds = cast(rank);
+        if (seconds <= 0) {
+            return CastKind.NONE;
+        }
+        if (ultimate) {
+            return CastKind.ULTIMATE;
+        }
+        return seconds + 1.0E-6 >= LONG_CAST_SECONDS ? CastKind.LONG : CastKind.SHORT;
+    }
+
+    /** ボスの強い一撃で途切れる詠唱か。 */
+    public boolean interruptible() {
+        return interruptible;
+    }
+
+    /** 詠唱の間の足の遅さの段階（負なら職業の決まり）。 */
+    public int castLock() {
+        return castLock;
+    }
+
+    /** 隙の敵に当たったときのダメージの倍率。 */
+    public double openingMultiplier() {
+        return openingMultiplier;
     }
 
     public LinkType link() {
@@ -397,6 +515,38 @@ public final class SkillDef {
         return castAnimation;
     }
 
+    /** 使ったあとの硬直の秒（定義の {@code lock}）。負なら職業の決まりで計算する（11月26日）。 */
+    public double lockSeconds() {
+        return lockSeconds;
+    }
+
+    /**
+     * ダメージを与えるスキルか（陣の中のダメージも数える）。11月26日：遠距離職の硬直をつけるスキルを決めるのに使う。
+     */
+    public boolean dealsDamage() {
+        return hasEffect(effects, DAMAGING) || hasEffect(fullChargeEffects, DAMAGING);
+    }
+
+    /** 回復・強化・障壁・蘇生などで、仲間も支えるスキルか（11月26日）。 */
+    public boolean supportsAllies() {
+        return hasEffect(effects, SUPPORTING) || hasEffect(fullChargeEffects, SUPPORTING);
+    }
+
+    private static final java.util.EnumSet<EffectDef.Type> DAMAGING = java.util.EnumSet.of(EffectDef.Type.DAMAGE,
+            EffectDef.Type.DETONATE, EffectDef.Type.GAUGE_BURST, EffectDef.Type.DETONATE_POISON);
+    private static final java.util.EnumSet<EffectDef.Type> SUPPORTING = java.util.EnumSet.of(EffectDef.Type.HEAL,
+            EffectDef.Type.HEAL_PERCENT, EffectDef.Type.REGEN, EffectDef.Type.CLEANSE, EffectDef.Type.REVIVE, EffectDef.Type.BARRIER,
+            EffectDef.Type.SHIELD_BOND, EffectDef.Type.BUFF, EffectDef.Type.MP_TRANSFER);
+
+    private static boolean hasEffect(List<EffectDef> list, java.util.EnumSet<EffectDef.Type> types) {
+        for (EffectDef effect : list) {
+            if (types.contains(effect.type()) || hasEffect(effect.nested(), types)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** 溜めている間のモーションの名前。空ならなし。 */
     public String chargeAnimation() {
         return chargeAnimation;
@@ -422,6 +572,20 @@ public final class SkillDef {
         return impactSound;
     }
 
+    /** 性質の札（arrow・heal・poison など）。 */
+    public List<String> tags() {
+        return tags;
+    }
+
+    public boolean hasTag(String tag) {
+        return tags.contains(tag);
+    }
+
+    /** モンクの連撃での役。 */
+    public ComboRole combo() {
+        return combo;
+    }
+
     private static final class Builder {
         ResourceLocation id;
         ResourceLocation job;
@@ -443,6 +607,9 @@ public final class SkillDef {
         Ranked cooldown;
         Ranked cast;
         double castSupportMultiplier;
+        boolean interruptible;
+        int castLock;
+        double openingMultiplier;
         LinkType link;
         DeliveryDef delivery;
         List<EffectDef> effects;
@@ -454,9 +621,12 @@ public final class SkillDef {
         String animation;
         String castAnimation;
         String chargeAnimation;
+        double lockSeconds = -1.0;
         String fx;
         ResourceLocation sound;
         ResourceLocation castSound;
         ResourceLocation impactSound;
+        List<String> tags = List.of();
+        ComboRole combo = ComboRole.NONE;
     }
 }

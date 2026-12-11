@@ -1,0 +1,147 @@
+{
+  "_comment": "異界観測所の扉の、石板のくぼみに触れたとき（本人の画面。tower/nexus/NexusService.useRecess が流す。執行者の初撃破のあと、扉が開くまで）。エルネストが駆けつけ、40年前から持っていた石板が、くぼみにぴたりとはまる（0-A 4章・8章のエルネスト「15日目、彼の石板が観測所の扉の鍵になる【確定】」）。終わると、サーバーの物語フラグ ch3/observatory_openで扉が開く。「わしの四十年は……」は、記録を読んだあと。台詞は【補完】",
+  "title": "石板のくぼみ",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "くぼみに手をかざすと、扉の縁に、細い青緑の光が走った。……けれど、扉は動かない。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:entity.player.levelup",
+      "volume": 0.4,
+      "pitch": 1.4
+    },
+    {
+      "type": "amemaru:actor",
+      "id": "ernesto",
+      "npc": "amemaru:ernesto",
+      "pos": {
+        "anchor": "floor",
+        "offset": [
+          339.5,
+          41,
+          83.5
+        ]
+      },
+      "yaw": 0.0
+    },
+    {
+      "type": "amemaru:camera",
+      "look_at": {
+        "anchor": "floor",
+        "offset": [
+          339.5,
+          42.4,
+          83.5
+        ]
+      },
+      "ticks": 20,
+      "wait": false
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "エルネスト「待っておくれ！　……はぁ、はぁ。年寄りに、この橋は長すぎるわい」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor_move",
+      "id": "ernesto",
+      "to": {
+        "anchor": "floor",
+        "offset": [
+          336.5,
+          41,
+          76.5
+        ]
+      },
+      "ticks": 50,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor_look",
+      "id": "ernesto",
+      "look_at": {
+        "anchor": "floor",
+        "offset": [
+          336.5,
+          46.5,
+          74.5
+        ]
+      }
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "エルネスト「このくぼみ……形が、同じじゃ。わしが四十年、肌身離さず持っておった、この石板と」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "エルネストが、ふところから古い石板を取り出した。塔の根もとで見つけた、あの一枚だ。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.end_portal_frame.fill",
+      "volume": 1.0,
+      "pitch": 0.8
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "石板が、くぼみに、ぴたりとはまった。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.activate",
+      "volume": 1.2,
+      "pitch": 0.6
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "扉の文字がひとつずつ灯り、重い音を立てて、扉が開いていく。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "エルネスト「……入ろう。わしも、読みたい。この奥に、何が書かれておるのかを」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor_remove",
+      "id": "ernesto"
+    },
+    {
+      "type": "amemaru:camera",
+      "mode": "release"
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "scope": "server",
+      "add": [
+        "amemaru:ch3/observatory_open"
+      ]
+    }
+  ]
+}

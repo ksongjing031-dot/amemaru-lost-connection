@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 2,
+  "series": "オーロラ氷シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 40,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 6,
+    "mp": 53,
+    "magic": 3
+  },
+  "durability": 430,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:attendant_cord",
+      "count": 1
+    }
+  ],
+  "description": "すその紫が、夜の色へ溶けていく下衣。"
+}

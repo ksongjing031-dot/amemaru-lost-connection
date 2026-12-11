@@ -1,0 +1,63 @@
+{
+  "_comment": "古い棘の残響（17階の名のある魔物。棘の小道の北の空き地。棘の残響の体を借りる 1.8倍）。棘の檻をふたりへ同時に。棘の茂み（thicket：まわりのいくつかの所と、人の足もとに円の印。棘が突き出す）。数値は【補完】",
+  "name": "古い棘の残響",
+  "model": "amemaru:thorn_echo",
+  "floor": 17,
+  "level": 72,
+  "description": "棘の小道の奥で、長い年月をかけて大きくなった棘の茂み。中心に、枯れた花束がひとつ埋もれている。",
+  "stats": {
+    "hp": 58000,
+    "attack": 452,
+    "defense": 50,
+    "move_speed": 0.16,
+    "follow_range": 30,
+    "aggro_range": 18
+  },
+  "exp": 1050,
+  "skills": {
+    "lash": {
+      "power": 1.3,
+      "windup": 0.9,
+      "cooldown": 2.8,
+      "range": 7.0,
+      "width": 1.8
+    },
+    "cage": {
+      "power": 0.8,
+      "windup": 1.2,
+      "cooldown": 12.0,
+      "range": 14.0,
+      "radius": 1.8,
+      "seconds": 5.0
+    },
+    "thicket": {
+      "power": 1.4,
+      "windup": 1.4,
+      "cooldown": 12.0,
+      "range": 8.0,
+      "radius": 2.4,
+      "count": 4
+    }
+  },
+  "behavior": {
+    "old": 1.0,
+    "scale": 1.8
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/thorn_echo",
+    "rare": [
+      {
+        "item": "amemaru:keeper_blossom",
+        "chance": 35.0
+      },
+      {
+        "item": "amemaru:echo_thorn",
+        "chance": 60.0
+      },
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 12.0
+      }
+    ]
+  }
+}

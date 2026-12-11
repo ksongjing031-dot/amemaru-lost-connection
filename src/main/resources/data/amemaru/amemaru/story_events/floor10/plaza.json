@@ -1,0 +1,43 @@
+{
+  "_comment": "三つの灯の広場（本人だけ。一人一度）。三つの記憶の灯と、忘却の大門【補完】",
+  "title": "三つの灯の広場",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 10,
+    "zone": "plaza"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/throne_plaza_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "広場に、三つの記憶の灯が立っている。どれも、消えている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "北の大門は、白い氷で閉ざされている。三つの灯がそろってともれば、開くのだろうか。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……ひとりの記憶は凍っても、ふたりの記憶は凍らない。灯の台座に、そう刻まれていた。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/throne_plaza_seen"
+      ]
+    }
+  ]
+}

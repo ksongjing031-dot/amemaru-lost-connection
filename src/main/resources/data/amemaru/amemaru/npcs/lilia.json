@@ -1,5 +1,5 @@
 {
-  "_comment": "リリア・フェルン（Phase 0-A 8章）。冒険者ギルドの受付。最初に出会うNPC【確定】。名簿に名前を書き、職業の登録の窓口になる。立つ所は受付のカウンターの奥（ギルドの1階。中央広場の真ん中からの位置、道の高さが0）。11月22日から、凹凸のある立体のモデル（model）で描く（tools/artgen/make_npc_models.py）",
+  "_comment": "リリア・フェルン（Phase 0-A 8章）。冒険者ギルドの受付。最初に出会うNPC【確定】。名簿に名前を書き、職業の登録の窓口になる。立つ所は受付のカウンターの奥（ギルドの1階。中央広場の真ん中からの位置、道の高さが0）。11月22日から、凹凸のある立体のモデル（model）で描く（tools/artgen/make_npc_models.py）。12月8日（20日目の街）：最終決戦の間（四つの環から結びまで）は、大結晶の南の補給結晶のそばに立って大結晶を向き、支援隊を率いる（battle_post。Phase 0-A 8章「20日目 支援隊を率いる」）。終わるとギルドの受付へ戻る【補完】",
   "name": "リリア",
   "title": "冒険者ギルドの受付",
   "skin": "amemaru:textures/entity/npc/lilia.png",
@@ -7,12 +7,53 @@
   "model": "amemaru:npc/lilia",
   "model_scale": 0.9375,
   "portrait_y": 1.12,
-  "expressions": ["smile", "surprised", "worried"],
+  "expressions": [
+    "smile",
+    "surprised",
+    "worried"
+  ],
   "home": {
     "place": "conelia",
-    "pos": [26.5, 3, -78.5],
+    "pos": [
+      26.5,
+      3,
+      -78.5
+    ],
     "yaw": 90
   },
-  "roles": ["job_registration"],
-  "talk_range": 5
+  "battle_post": {
+    "pos": [
+      -6.5,
+      1,
+      15.5
+    ],
+    "yaw": 180
+  },
+  "roles": [
+    "job_registration"
+  ],
+  "talk_range": 5,
+  "bond": {
+    "loved": [
+      "minecraft:honey_bottle",
+      "minecraft:cookie"
+    ],
+    "liked": [
+      "minecraft:cornflower",
+      "minecraft:poppy",
+      "minecraft:dandelion",
+      "minecraft:sweet_berries",
+      "minecraft:bread"
+    ],
+    "reactions": {
+      "loved": "わあ、これ大好きなんです！ ありがとうございます、{player}さん！",
+      "liked": "ありがとうございます！ 受付に飾りますね",
+      "normal": "わたしに？ ふふ、ありがとうございます",
+      "full": "今日はもうたくさんいただきましたよ。また明日、お話ししましょう！",
+      "frozen": "……あの、どなたでしたっけ？ ごめんなさい、受け取れません"
+    },
+    "gift": "minecraft:cookie",
+    "gift_count": 8,
+    "keepsake": "amemaru:keepsake_lilia"
+  }
 }

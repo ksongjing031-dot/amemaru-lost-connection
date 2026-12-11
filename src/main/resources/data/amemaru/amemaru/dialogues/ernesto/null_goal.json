@@ -1,0 +1,68 @@
+{
+  "_comment": "18日目（day_min 18）に、18階の「最終断絶の計画書」を読んだ人（story/f18_plan_read）がエルネストと話す。NULLの目的（○18日目）。クエスト null_goal の報告。最後の行は records/f18_final_severance.json の comment と同じ。台詞は【補完】",
+  "npc": "amemaru:ernesto",
+  "priority": 50,
+  "conditions": {
+    "opening": 2,
+    "day_min": 18,
+    "flags_all": [
+      "amemaru:story/f18_plan_read"
+    ],
+    "flags_none": [
+      "amemaru:story/ernesto_null_goal_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "worried",
+      "text": "{player}……書庫の計画書を、読んだそうじゃな",
+      "choices": [
+        {
+          "text": "最終断絶の計画書を見せる",
+          "actions": [
+            {
+              "type": "amemaru:decipher_records"
+            }
+          ],
+          "next": "s2"
+        }
+      ]
+    },
+    "s2": {
+      "text": "創設者たちは、最後の手段として、回路を断つ役目をNULLに預けたのじゃな",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "worried",
+      "text": "そして、終わったら権限を返す決まりじゃった。……返されぬまま、ということは",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "NULLは、その役目を、まだ終えておらんつもりなのじゃ。記憶も、心も、届かなくする気じゃ",
+      "next": "s5"
+    },
+    "s5": {
+      "expression": "worried",
+      "text": "未返還……。返されぬまま、何百年も",
+      "choices": [
+        {
+          "text": "止めに行く",
+          "actions": [
+            {
+              "type": "amemaru:report_quest",
+              "quest": "amemaru:null_goal"
+            },
+            {
+              "type": "amemaru:set_flags",
+              "add": [
+                "amemaru:story/ernesto_null_goal_seen"
+              ]
+            }
+          ],
+          "next": "end"
+        }
+      ]
+    }
+  }
+}

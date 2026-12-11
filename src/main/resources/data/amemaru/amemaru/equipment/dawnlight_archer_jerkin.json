@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "暁光シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 19,
+    "hp": 96,
+    "crit": 2
+  },
+  "durability": 640,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_shell_shard",
+      "count": 2
+    }
+  ],
+  "description": "藍の胴着に、弓を引く方の肩だけ白殻の当て。背に、白殻の矢筒。"
+}

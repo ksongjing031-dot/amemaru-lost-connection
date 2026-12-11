@@ -1,0 +1,32 @@
+{
+  "_comment": "結び打ちの剣「ふたつ名」（ナイトの剣。Phase 0-A 23章のユニーク。14日目の二人打ちで打ち上がり、贈られた人の職業の形になる。固有スキル「双打」は特殊効果 twin_resonance。12月1日【補完】。tools/datagen/build_futatsuna.py）",
+  "slot": "weapon",
+  "generation": 3,
+  "series": "結び打ちの剣（ナイトの剣の形）",
+  "rarity": "unique",
+  "required_level": 56,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 58
+  },
+  "fixed": true,
+  "durability": 1000,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "twin_resonance",
+      "threshold": 1,
+      "percent": 60
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crystal_shard",
+      "count": 3
+    }
+  ],
+  "description": "黒鉄と銀、ふたつの鋼を編んで打った片手の剣。二十年前、ドランとエミルが「結びの鍛造」で打ちかけた剣を、武器職人との二人打ちで仕上げたもの。刃の根もとに、二つの名前――ドランとエミル――が刻まれ、鍔のまわりを黒と銀の二本の糸の輪がめぐる。持ち主と仲間がほとんど同時に同じ敵を打つと、ふたつの鋼が鳴り合い、もう一太刀が走る。（23章のユニーク。サーバーに一本だけ）"
+}

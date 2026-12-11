@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "鍛鉄シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 48,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "attack": 45,
+    "hp": 76
+  },
+  "durability": 750,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:forged_ingot",
+      "count": 1
+    },
+    {
+      "item": "amemaru:hammer_pin",
+      "count": 1
+    }
+  ],
+  "description": "金床の面を拳にはめた、鍛鉄の籠手。手首の小さなふいごが息をするたび、継ぎ目が白く光る。"
+}

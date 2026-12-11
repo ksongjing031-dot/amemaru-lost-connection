@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 4,
+  "series": "暁光シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 96,
+    "magic": 11
+  },
+  "durability": 640,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:unravelled_thread",
+      "count": 1
+    }
+  ],
+  "description": "虚空の藍の長い帽子。先に、白殻の三日月の飾り。"
+}

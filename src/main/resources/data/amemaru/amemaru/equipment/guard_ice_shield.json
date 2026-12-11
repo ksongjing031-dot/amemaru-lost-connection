@@ -1,0 +1,27 @@
+{
+  "slot": "offhand",
+  "generation": 2,
+  "series": "近衛氷シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 14,
+    "hp": 49
+  },
+  "durability": 760,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:guard_ice",
+      "count": 2
+    },
+    {
+      "item": "amemaru:castle_ice",
+      "count": 1
+    }
+  ],
+  "description": "上の角に槍をかける切りこみのある、騎兵の盾。表は王家の青と白に分けられ、まん中に雪の花の印。"
+}

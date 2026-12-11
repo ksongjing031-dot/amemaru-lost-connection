@@ -1,0 +1,23 @@
+{
+  "slot": "legs",
+  "generation": 3,
+  "series": "蒼環シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 56,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 14,
+    "hp": 69
+  },
+  "durability": 830,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:bulkhead_plate",
+      "count": 1
+    }
+  ],
+  "description": "隔壁の鋼板の脚甲。膝に黄と黒の縞。"
+}

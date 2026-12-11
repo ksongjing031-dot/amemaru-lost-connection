@@ -1,0 +1,29 @@
+{
+  "_comment": "16日目（16階）：古い管理室の端末で「NULLの起動記録」を読み、エルネストと話す（記録を読むと始まる。エルネストの会話 ernesto/null_boot で報告）【補完】",
+  "name": "NULLの起動記録",
+  "kind": "story",
+  "giver": "amemaru:ernesto",
+  "report": "amemaru:ernesto",
+  "board": false,
+  "description": "16階の天空の回廊、風の谷の北の古い管理室で「NULLの起動記録」を読もう。読んだら、街のギルドの資料室にいるエルネストと話そう。",
+  "requires": {},
+  "objectives": [
+    {
+      "type": "record",
+      "count": 1,
+      "floor": 16,
+      "label": "16階の古代記録を読む"
+    }
+  ],
+  "rewards": {
+    "knots": 1300,
+    "exp": 2000,
+    "affinity": {
+      "amemaru:ernesto": 40
+    },
+    "flags": [
+      "amemaru:story/null_boot_reported"
+    ]
+  },
+  "order": 164
+}

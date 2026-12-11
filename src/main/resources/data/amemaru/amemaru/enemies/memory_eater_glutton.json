@@ -1,0 +1,63 @@
+{
+  "_comment": "大食らい（10階の名のある魔物。記憶喰いの洞のまん中の宝箱の守り手）。大きな記憶喰い。吸いこみ（gulp：まわり range の人を口へ引き寄せる。しゃがんでいると引き寄せられない。口の前の人を噛む）。弾ける範囲が広い（burst_radius）。数値は【補完】",
+  "name": "大食らい",
+  "model": "amemaru:memory_eater",
+  "floor": 10,
+  "level": 45,
+  "description": "洞いっぱいにふくらんだ記憶喰い。腹の中で、何百もの記憶の欠片が渦を巻いている。息を吸いこむと、洞の空気ごと、あたりの人が口へ引き寄せられる。",
+  "stats": {
+    "hp": 24000,
+    "attack": 270,
+    "defense": 18,
+    "move_speed": 0.26,
+    "follow_range": 28,
+    "aggro_range": 16
+  },
+  "exp": 640,
+  "skills": {
+    "bite": {
+      "power": 1.2,
+      "windup": 0.7,
+      "cooldown": 2.0,
+      "range": 3.2,
+      "angle": 110
+    },
+    "gulp": {
+      "power": 1.4,
+      "windup": 2.0,
+      "cooldown": 12.0,
+      "range": 8.0,
+      "pull": 0.12,
+      "bite_range": 3.0
+    }
+  },
+  "behavior": {
+    "burst_radius": 9.0,
+    "swell": 0.3,
+    "eat_power": 0.12,
+    "eat_max": 6.0,
+    "scale": 1.6
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/memory_eater",
+    "rare": [
+      {
+        "item": "amemaru:crown_shard",
+        "chance": 40.0
+      },
+      {
+        "item": "amemaru:memory_shard",
+        "chance": 60.0
+      },
+      {
+        "item": "amemaru:glutton_stone",
+        "chance": 5.0
+      },
+      {
+        "item": "amemaru:crystal_fruit_crimson",
+        "chance": 6.0
+      }
+    ]
+  },
+  "lost": true
+}

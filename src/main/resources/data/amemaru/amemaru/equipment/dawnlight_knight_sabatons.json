@@ -1,0 +1,23 @@
+{
+  "slot": "feet",
+  "generation": 4,
+  "series": "暁光シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 11,
+    "hp": 46
+  },
+  "durability": 1030,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_shell_shard",
+      "count": 1
+    }
+  ],
+  "description": "暁の金のふちの、白殻の鉄靴。"
+}

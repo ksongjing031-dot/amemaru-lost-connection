@@ -26,6 +26,7 @@ import java.util.UUID;
  *   <li>湧いた敵は保存しない（人が離れて区画が閉じたら消え、また人が来たら出し直す）。近くにだれもいなくなった敵は消す</li>
  *   <li>巡回の道（{@code route}）があれば、その道を回る（石くれ兵）</li>
  *   <li>湧く所は、見えている人の目の前を避ける（12ブロック以内に人がいる所には出さない）</li>
+ *   <li>日替わり（11月30日）：湧く所に {@code daily} があれば、進行日ごとにその中の1つの湧き方になる</li>
  * </ul>
  */
 public final class FloorSpawner {
@@ -44,7 +45,10 @@ public final class FloorSpawner {
     public void tick(ServerLevel level, List<ServerPlayer> onFloor) {
         long now = level.getGameTime();
         RandomSource random = level.getRandom();
-        for (FloorDef.SpawnZone zone : floor.spawns()) {
+        // 11月30日：日替わり（進行日ごとに、湧く所の場所・巡回の道・群れの数が入れ替わる。同じ日は誰にも同じ）
+        int day = level.getServer() == null ? 1 : jp.amemaru.lostconnection.progression.ProgressionData.currentDay(level.getServer());
+        for (FloorDef.SpawnZone base : floor.spawns()) {
+            FloorDef.SpawnZone zone = base.forDay(day, floor.number());
             List<UUID> list = alive.computeIfAbsent(zone.id(), k -> new ArrayList<>());
             // いなくなった敵を数えない。だれも近くにいない敵は消す
             list.removeIf(id -> {
@@ -63,6 +67,10 @@ public final class FloorSpawner {
                 continue;
             }
             if (list.size() >= zone.max() || now < nextSpawn.getOrDefault(zone.id(), 0L)) {
+                continue;
+            }
+            // 11月30日：群れ長が倒れて群れが散っている間は、その敵を出さない（6階の道中）
+            if (RouteService.scattered(level, floor, zone.enemy())) {
                 continue;
             }
             int group = zone.groupMin() + (zone.groupMax() > zone.groupMin() ? random.nextInt(zone.groupMax() - zone.groupMin() + 1) : 0);
@@ -117,7 +125,8 @@ public final class FloorSpawner {
             if (!floor.contains(new Vec3(x + 0.5, base.y, z + 0.5))) {
                 continue;
             }
-            Integer y = ground(level, x, (int) Math.floor(base.y) + 8, z, 20);
+            Integer y = zone.inWater() ? water(level, x, (int) Math.floor(base.y) + 4, z, 16)
+                    : ground(level, x, (int) Math.floor(base.y) + 8, z, 20);
             if (y == null || y - base.y >= 3.0) {
                 // 湧く所の高さより3つ以上高い所（遺跡の壁の上など）には出さない（11月22日）
                 continue;
@@ -151,6 +160,21 @@ public final class FloorSpawner {
         return null;
     }
 
+    /** 上から下へ、水の底を探す（足もとと頭の所が水で、その下が固い所。足もとの高さを返す）。Phase 8 その2：牙ナマズ。 */
+    private static Integer water(ServerLevel level, int x, int top, int z, int depth) {
+        for (int y = top; y > top - depth; y--) {
+            BlockPos feet = new BlockPos(x, y, z);
+            BlockState below = level.getBlockState(feet.below());
+            if (!below.isAir() && below.getFluidState().isEmpty() && below.isFaceSturdy(level, feet.below(), net.minecraft.core.Direction.UP)
+                    && level.getFluidState(feet).is(net.minecraft.tags.FluidTags.WATER)
+                    && level.getFluidState(feet.above()).is(net.minecraft.tags.FluidTags.WATER)
+                    && level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()) {
+                return y;
+            }
+        }
+        return null;
+    }
+
     private static boolean passable(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         return state.getCollisionShape(level, pos).isEmpty() && level.getFluidState(pos).isEmpty()
@@ -169,7 +193,19 @@ public final class FloorSpawner {
         mob.moveTo(at.x, at.y, at.z, random.nextFloat() * 360.0F, 0.0F);
         mob.setHome(BlockPos.containing(at));
         mob.setTransient(true);
-        if (mob instanceof IshikureSoldier soldier && !zone.route().isEmpty()) {
+        jp.amemaru.lostconnection.enemy.EnemyDef rare = null;
+        if (zone.variant() != null) {
+            // 11月30日：湧く所の個体（2階の灯を運ぶ迷い灯など）
+            mob.setVariant(zone.variant());
+        } else {
+            // 12月5日：レアモンスター（まれに、同じ見た目の「きらめく」個体になる。ドロップなし・倒した時の経験値が高い）【補完】
+            rare = rollRare(zone.enemy(), floor.number(), random);
+            if (rare != null) {
+                mob.setVariant(rare.id());
+                mob.setGlowingTag(true);
+            }
+        }
+        if (mob instanceof jp.amemaru.lostconnection.enemy.Patroller soldier && !zone.route().isEmpty()) {
             List<BlockPos> route = new ArrayList<>();
             for (BlockPos point : zone.route()) {
                 route.add(floor.world(point));
@@ -177,7 +213,34 @@ public final class FloorSpawner {
             soldier.setPatrol(route);
         }
         level.addFreshEntity(mob);
+        if (rare != null) {
+            announceRare(level, mob, rare);
+        }
         return mob;
+    }
+
+    /** 12月5日：その階でその敵が湧くとき、代わりに出るレアモンスター（出なければ null。定義ごとに behavior.rare_chance の確率）。 */
+    @javax.annotation.Nullable
+    public static jp.amemaru.lostconnection.enemy.EnemyDef rollRare(net.minecraft.resources.ResourceLocation entity, int floorNumber,
+                                                                   RandomSource random) {
+        for (jp.amemaru.lostconnection.enemy.EnemyDef def : jp.amemaru.lostconnection.enemy.EnemyDefs.rareFor(entity, floorNumber)) {
+            if (random.nextDouble() < def.behavior("rare_chance", 0.0)) {
+                return def;
+            }
+        }
+        return null;
+    }
+
+    /** 12月5日：レアモンスターが湧いたら、近く（48ブロック）の人の画面に知らせる（澄んだ音と、名前）。 */
+    private static void announceRare(ServerLevel level, AmemaruMob mob, jp.amemaru.lostconnection.enemy.EnemyDef def) {
+        for (ServerPlayer player : level.players()) {
+            if (player.distanceToSqr(mob) <= 48.0 * 48.0) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.amemaru.rare_enemy.near", def.name())
+                        .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+                player.playNotifySound(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.HOSTILE, 1.0F, 1.4F);
+            }
+        }
+        jp.amemaru.lostconnection.AmemaruMod.LOGGER.info("[amemaru] rare enemy {} appeared on floor {}", def.id(), def.floor());
     }
 
     /** 湧いた敵をすべて消す（階を建て直したとき）。 */

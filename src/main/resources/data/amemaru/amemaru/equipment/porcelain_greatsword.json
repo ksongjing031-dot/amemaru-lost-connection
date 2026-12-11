@@ -1,0 +1,26 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "白磁シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 52,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 83
+  },
+  "durability": 850,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:warden_plate",
+      "count": 2
+    },
+    {
+      "item": "amemaru:signal_crystal",
+      "count": 1
+    }
+  ],
+  "description": "白い大きな刃の両手剣。鍔のまん中に青いレンズの目。刃のまわりを、観測の環が傾きながら回る。"
+}

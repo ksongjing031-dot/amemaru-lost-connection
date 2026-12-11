@@ -1,0 +1,48 @@
+{
+  "_comment": "爆ぜ岩（11階の雑魚。Phase 0-A 9章の11階「爆ぜ岩（岩に化け、近づくと爆発）」。enemy/mine/BurstRock.java）。動かない。人が近づくか（wake_range）打たれると、ひびが光って震え（burst.windup 秒）、爆ぜる（円の中に burst.power・熱・吹き飛ばす）。爆ぜた岩は消え、落とし物はない。爆ぜる前に倒せば爆ぜない。爆ぜると、まわり（chain_range）の爆ぜ岩が chain_windup 秒で震える。数値は【補完】",
+  "name": "爆ぜ岩",
+  "floor": 11,
+  "level": 44,
+  "description": "坑道の岩に化けた、ひびの入った丸い岩。よく見ると、ひびの奥で黄色い火がかすかに光っている。うかつに近づくと、火薬庫のように爆ぜる。",
+  "stats": {
+    "hp": 1600,
+    "attack": 310,
+    "defense": 40,
+    "move_speed": 0.0,
+    "follow_range": 16,
+    "aggro_range": 0
+  },
+  "exp": 70,
+  "skills": {
+    "burst": {
+      "power": 2.0,
+      "windup": 1.6,
+      "cooldown": 0.0,
+      "range": 3.2,
+      "heat": 10.0,
+      "push": 1.0
+    }
+  },
+  "behavior": {
+    "wake_range": 3.0,
+    "chain_range": 4.5,
+    "chain_windup": 0.8
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/burst_rock",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_crimson",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_amber",
+        "chance": 0.3
+      },
+      {
+        "item": "amemaru:magma_core",
+        "chance": 0.5
+      }
+    ]
+  }
+}

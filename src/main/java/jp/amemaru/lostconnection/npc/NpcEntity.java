@@ -58,6 +58,8 @@ public class NpcEntity extends PathfinderMob implements GeoEntity {
     @Nullable
     private Vec3 home;
     private float homeYaw;
+    /** 12月6日：置いたときの、立つ所の版（定義の版より小さければ、新しい所へ置き直す） */
+    private int homeVersion = 1;
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     /** モデルの動き（モデルの名前ごと。最初に使うときに作る） */
     @Nullable
@@ -131,6 +133,25 @@ public class NpcEntity extends PathfinderMob implements GeoEntity {
         homeYaw = yaw;
     }
 
+    /** 置いたときの、立つ所の版（NpcDef.Home の version。前から置いてあるNPCは1）。 */
+    public int homeVersion() {
+        return homeVersion;
+    }
+
+    public void setHomeVersion(int version) {
+        homeVersion = version;
+    }
+
+    /** 立つ所（なければ null。12月1日：14日目の二人打ちで、ドランが炉の間へ移って戻るときに使う）。 */
+    @javax.annotation.Nullable
+    public Vec3 home() {
+        return home;
+    }
+
+    public float homeYaw() {
+        return homeYaw;
+    }
+
     // ---------------------------------------------------------------- 話す
 
     @Override
@@ -139,6 +160,15 @@ public class NpcEntity extends PathfinderMob implements GeoEntity {
             return InteractionResult.PASS;
         }
         if (!level().isClientSide() && player instanceof ServerPlayer serverPlayer) {
+            // しゃがんで品を持って話しかけると、贈り物（Phase 6 その3：親密度）
+            if (serverPlayer.isShiftKeyDown() && !serverPlayer.getMainHandItem().isEmpty()
+                    && jp.amemaru.lostconnection.guild.BondService.gift(serverPlayer, this)) {
+                return InteractionResult.SUCCESS;
+            }
+            // 11月25日：魚の名前を忘れたポッカ爺に、魚を見せる（手に持って話しかける）
+            if (NpcMemoryService.showFish(serverPlayer, this)) {
+                return InteractionResult.SUCCESS;
+            }
             DialogueManager.talk(serverPlayer, this);
         }
         return InteractionResult.sidedSuccess(level().isClientSide());
@@ -235,6 +265,7 @@ public class NpcEntity extends PathfinderMob implements GeoEntity {
             own.putDouble("hz", home.z);
             own.putFloat("hyaw", homeYaw);
         }
+        own.putInt("hver", homeVersion);
         tag.put("Amemaru", own);
     }
 
@@ -247,6 +278,7 @@ public class NpcEntity extends PathfinderMob implements GeoEntity {
             home = new Vec3(own.getDouble("hx"), own.getDouble("hy"), own.getDouble("hz"));
             homeYaw = own.getFloat("hyaw");
         }
+        homeVersion = own.contains("hver") ? own.getInt("hver") : 1;
     }
 
     // ---------------------------------------------------------------- 立体のモデルの動き（GeckoLib。クライアントで使う）

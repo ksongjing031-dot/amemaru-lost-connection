@@ -31,8 +31,9 @@ import net.minecraftforge.registries.ForgeRegistries;
  *
  * <ul>
  *   <li>戦闘職の変更：お試し期間（初期値：3日目まで）は誓約の結晶で無料で何度でも変えられる。その後は「転職の証」を使う
- *       （ノットの費用はPhase 6で足す）。レベルはそのままで、スキルポイントはすべて戻る。</li>
- *   <li>上位職：11日目から、Lv30以上でギルドの昇格クエストを終えると昇格する（クエストはPhase 6。それまでは管理者のコマンドで昇格する）。
+ *       （ノットの費用はPhase 6で足す）。レベルはそのままで、スキルツリー（ステータスの節も）はすべて戻る。</li>
+ *   <li>上位職：11日目から、Lv60以上（11月24日の2回目に30から変えた。職業のデータの {@code upper.min_level}）で
+ *       ギルドの昇格クエストを終えると昇格する。
  *       一度昇格した人は、転職しても昇格クエストなしで昇格できる。</li>
  *   <li>職業を初めて選ぶと、その職業の見習い装備をもらう。最初の職業選択では、忘れ水と白紙の誓約書を1つずつもらう。</li>
  * </ul>
@@ -186,7 +187,11 @@ public final class JobService {
         PlayerSync.syncAll(player, data);
     }
 
-    /** 職業を入れ、スキルを最初の形にし、見習い装備などを渡す。 */
+    /**
+     * 職業を入れ、スキルを最初の形にし、見習い装備などを渡す。
+     * 振ったステータスのポイントも全部戻し、新しい職業に合わせて一から振り直せるようにする
+     * （11月24日のご指示「役職を変えた際に自身のステータスをもう一度、一から振れるようにする」。忘れ水を使ったときと同じ）。
+     */
     private static void apply(ServerPlayer player, PlayerData data, JobDef job) {
         SkillService.cancelCast(player, data, false);
         data.setCombatJob(job.id());
@@ -194,6 +199,10 @@ public final class JobService {
         data.clearCooldowns();
         data.setGauge(0);
         SkillTreeService.resetSkills(player, data);
+        int refunded = data.totalAllocated();
+        if (refunded > 0) {
+            data.clearAllocated();
+        }
 
         if (!data.hasReceivedKit(job.id())) {
             for (JobDef.KitEntry entry : job.starterKit()) {
@@ -219,6 +228,10 @@ public final class JobService {
                 .withStyle(ChatFormatting.GOLD), false);
         player.displayClientMessage(Component.translatable("message.amemaru.job.chosen_hint",
                 Component.keybind("key.amemaru.skill_tree")).withStyle(ChatFormatting.GRAY), false);
+        if (refunded > 0) {
+            player.displayClientMessage(Component.translatable("message.amemaru.job.stats_refunded", refunded,
+                    Component.keybind("key.amemaru.status")).withStyle(ChatFormatting.AQUA), false);
+        }
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.get("job.oath"),
                 SoundSource.PLAYERS, 1.0F, 1.0F);
     }

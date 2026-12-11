@@ -1,0 +1,13 @@
+{
+  "_comment": "掘削刃の指輪（11階の祈願の★4。ガチャ限のアクセサリー。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "ring",
+  "generation": 3,
+  "floor": 11,
+  "rarity": "legendary",
+  "effects": [
+    {
+      "type": "armor_pierce",
+      "percent": 12
+    }
+  ]
+}

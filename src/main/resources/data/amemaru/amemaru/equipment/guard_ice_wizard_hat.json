@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 2,
+  "series": "近衛氷シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 49,
+    "magic": 5
+  },
+  "durability": 410,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:lace_scrap",
+      "count": 1
+    }
+  ],
+  "description": "王家の書庫の司書の、平たい青い帽子。銀の帯に封蝋の飾りと、一本の羽ペン。"
+}

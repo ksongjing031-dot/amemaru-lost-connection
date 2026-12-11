@@ -1,0 +1,47 @@
+{
+  "_comment": "最終決戦の段階5「結び」の始まり（NULL の核が現れる。0-A 17章「NULLは倒されるだけでなく、最後は自ら核を差し出すようにも見える。倒したのか、受け入れたのか、どちらにも取れる描き方にする」）。地の文は【補完】。この場面のあと、全員の画面に合図（3・2・1）",
+  "title": "NULLの核",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.chime",
+      "volume": 1.4,
+      "pitch": 0.8
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "結び直された糸が、光になって集まっていく。",
+      "ticks": 90,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い長衣の胸に、小さな光の核が浮かびあがった。",
+      "ticks": 90,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "NULLは両手をおろし、それを差し出すように、静かに立っている。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……合図に合わせて、みんなで結ぼう。",
+      "ticks": 80,
+      "wait": true
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/finale_core_seen"
+      ]
+    }
+  ]
+}

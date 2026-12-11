@@ -1,0 +1,26 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "蒼環シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 56,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 55
+  },
+  "durability": 810,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:bulkhead_plate",
+      "count": 1
+    },
+    {
+      "item": "amemaru:sync_coil",
+      "count": 1
+    }
+  ],
+  "description": "隔壁の鋼の剣。鍔は丸い封印盤で、四つの印がひとつずつ蒼く灯る。刃の上を、細い蒼い輪がめぐる。"
+}

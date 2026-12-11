@@ -34,8 +34,11 @@ public final class DialogueDefs {
     @Nullable
     public static DialogueDef choose(ServerPlayer player, ResourceLocation npc) {
         DialogueDef best = null;
+        // 12月7日（その19の3の7）：テストモードの管理者には、公開の時期（進行日の範囲と章）がまだの会話も選ぶ
+        boolean preview = jp.amemaru.lostconnection.admin.TestMode.active(player);
         for (DialogueDef def : LOADER.all().values()) {
-            if (!def.npc().equals(npc) || !def.conditions().test(player)) {
+            if (!def.npc().equals(npc)
+                    || !(preview ? def.conditions().testPreview(player, npc) : def.conditions().test(player, npc))) {
                 continue;
             }
             if (best == null || def.priority() >= best.priority()) {

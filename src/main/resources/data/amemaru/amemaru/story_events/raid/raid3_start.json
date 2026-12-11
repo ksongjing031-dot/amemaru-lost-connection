@@ -1,0 +1,35 @@
+{
+  "_comment": "3回目の街の襲撃の予告（カウントダウンの間に、街と塔前広場にいる人の画面で）。日ごとの表「18日目：3回目の襲撃（決戦の予行演習）」。18日目なので、最終断絶に触れてよい（12章 ○18日目）。17日目から大結晶のまわりに浮かぶ寄せ書きの言葉。台詞は【補完】",
+  "title": "白き前触れの夜",
+  "trigger": {
+    "type": "amemaru:raid_start",
+    "raid": "amemaru:town_raid_3"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "最終断絶の計画書のことは、もう街じゅうに知れていた。……白い霧が、塔のふもとから流れこんでくる。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "霧の兵は、白い旗を掲げていた。まるで、決戦の日の前触れのように。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "大結晶のまわりに浮かぶ寄せ書きの言葉が、霧の中で、かすかに光っていた。",
+      "ticks": 110,
+      "wait": false
+    }
+  ]
+}

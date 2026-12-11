@@ -1,0 +1,171 @@
+{
+  "_comment": "12階のボス、炉心の巨人フォージハート（Phase 0-A 9章の12階「炉心の巨人フォージハート。冷却材で装甲を冷やしたあと、2人が同時に核を打つ「双打」でしか割れない」。enemy/boss/Forgeheart.java）。12月1日の基準（docs/boss_standard.md）で作った。技：hammer（大槌。前の扇）・sweep（なぎ払い。広い扇。吹き飛ばす）・stomp（踏みつけ。まわりの円。熱）・slag（溶滓の雨。みんなの足もと。熱）・plates（燃える鎧4つ。熱い鎧1つごとに plate_taken 減る。冷却材の瓶を当てると、いちばん近い鎧が冷える（reach）。すべて冷えると胸の扉が開き、炉心が core_seconds 秒（第3段階は core_seconds_final）見える。そのあいだは open_taken 倍まで通る。別の2人がtwin_window 秒以内に正面（core_angle）から炉心を打つと双打。双打が twin_need 回（第3段階は twin_final 回。ひとりのときはtwin_need）そろうと炉心にひびが入り、stagger_seconds 秒よろめき、cracked_seconds 秒は cracked_taken 倍。閉じると鎧はまた燃える）・rhythm（大金床の律動。第2段階から。大金床から beat 秒ごとに waves 回、衝撃の波が travel 秒で range まで広がる。地面にいる人に当たる。跳んでかわす）・valves（第2段階に入ると四隅のタンクが空になる。東と西の冷却の弁を、別の人がそれぞれ押さえ続けるとseconds 秒で満ちる。ひとりのときは片方でよい）・flare（炉の火柱。第3段階。みんなの足もと。熱）・meltdown（炉心の暴走。炉心が limit 秒割れないと。崩せる構え（break_ratio）。止まると open_seconds 秒膝をつく。止められないと、冷却材のタンクの safe_radius の外の人が power と熱 heat）。数値は【補完】 11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を追加して他のプレイヤーが一方的に攻撃できる状態を減らす」【補完】：volley（一斉の印：参加者全員の足もとに円。waves 回、gap 秒ずつ遅れて追いかける）と nova（大技：kinds 1=ボスのまわり range・2=ボスのそばの金の円 safe_radius の外ぜんぶ・4=部屋の金の円 safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。",
+  "name": "炉心の巨人フォージハート",
+  "floor": 12,
+  "level": 55,
+  "description": "古代の大工房が、自らの炉の火を守るために鍛えた巨人。黒鉄の体を、赤く燃える鎧が覆う。胸の扉の奥で、工房のすべての炉をつなぐ炉心が燃えている。何を打つための火だったのか、巨人はもう覚えていない。",
+  "stats": {
+    "hp": 190000,
+    "attack": 300,
+    "defense": 30,
+    "move_speed": 0.14,
+    "follow_range": 64,
+    "aggro_range": 48
+  },
+  "exp": 4200,
+  "skills": {
+    "hammer": {
+      "power": 1.2,
+      "windup": 1.0,
+      "anim_windup": 0.9,
+      "cooldown": 3.6,
+      "range": 6.5,
+      "angle": 90
+    },
+    "sweep": {
+      "power": 1.6,
+      "windup": 1.5,
+      "anim_windup": 1.3,
+      "cooldown": 12.0,
+      "range": 8.5,
+      "angle": 200,
+      "push": 1.2,
+      "first": 8.0
+    },
+    "stomp": {
+      "power": 1.3,
+      "windup": 1.4,
+      "anim_windup": 1.2,
+      "cooldown": 13.0,
+      "range": 7.5,
+      "heat": 8.0
+    },
+    "slag": {
+      "power": 1.1,
+      "windup": 2.0,
+      "anim_windup": 1.2,
+      "cooldown": 18.0,
+      "range": 40.0,
+      "radius": 2.6,
+      "heat": 10.0,
+      "first": 14.0
+    },
+    "plates": {
+      "power": 0.0,
+      "windup": 0.0,
+      "cooldown": 0.0,
+      "range": 0.0,
+      "plate_taken": 0.2,
+      "reach": 2.6,
+      "open_taken": 1.0,
+      "core_seconds": 8.0,
+      "core_seconds_final": 10.0,
+      "open_stagger": 2.0,
+      "core_angle": 80,
+      "twin_window": 1.0,
+      "twin_need": 1,
+      "twin_final": 2,
+      "stagger_seconds": 4.0,
+      "cracked_seconds": 10.0,
+      "cracked_taken": 1.6
+    },
+    "rhythm": {
+      "power": 1.0,
+      "windup": 1.6,
+      "anim_windup": 1.4,
+      "cooldown": 26.0,
+      "range": 26.0,
+      "beat": 0.9,
+      "waves": 3,
+      "travel": 1.2,
+      "band": 1.2,
+      "heat": 6.0,
+      "first": 6.0
+    },
+    "valves": {
+      "power": 0.0,
+      "windup": 0.0,
+      "cooldown": 0.0,
+      "range": 0.0,
+      "seconds": 4.0
+    },
+    "flare": {
+      "power": 1.2,
+      "windup": 1.4,
+      "anim_windup": 1.2,
+      "cooldown": 16.0,
+      "range": 30.0,
+      "radius": 2.2,
+      "heat": 14.0,
+      "heat_boost": 1.8
+    },
+    "meltdown": {
+      "power": 2.6,
+      "windup": 5.0,
+      "anim_windup": 5.0,
+      "cooldown": 0.0,
+      "range": 0.0,
+      "limit": 80.0,
+      "break_ratio": 0.02,
+      "safe_radius": 3.0,
+      "heat": 50.0,
+      "open_seconds": 5.0
+    },
+    "volley": {
+      "power": 1.3,
+      "windup": 1.5,
+      "cooldown": 24.0,
+      "range": 2.8,
+      "waves": 3,
+      "gap": 0.9,
+      "first": 18.0,
+      "lift": 0.35
+    },
+    "nova": {
+      "power": 2.25,
+      "windup": 3.2,
+      "cooldown": 48.0,
+      "range": 15.0,
+      "kinds": 5,
+      "safe_count": 3,
+      "safe_radius": 5.0,
+      "first": 38.0,
+      "lift": 0.6
+    }
+  },
+  "behavior": {
+    "hp_bars": 5
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/forgeheart",
+    "pity": true,
+    "rare": [
+      {
+        "item": "amemaru:core_hammer_sword",
+        "chance": 4,
+        "rarity": "epic"
+      },
+      {
+        "item": "amemaru:forge_heart_shard",
+        "chance": 100,
+        "count": 2,
+        "pity": false
+      },
+      {
+        "item": "amemaru:crystal_fruit_crimson",
+        "chance": 20,
+        "pity": false
+      },
+      {
+        "item": "amemaru:crystal_fruit_amber",
+        "chance": 20,
+        "pity": false
+      },
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 15,
+        "pity": false
+      }
+    ]
+  }
+}

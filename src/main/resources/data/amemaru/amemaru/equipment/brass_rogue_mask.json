@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 1,
+  "series": "真鍮シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 21,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 2,
+    "hp": 13,
+    "crit": 2
+  },
+  "durability": 300,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 1
+    }
+  ],
+  "description": "炭色の頭巾と、顔をおおう真鍮の面。目のところに、まるいレンズが二つ。"
+}

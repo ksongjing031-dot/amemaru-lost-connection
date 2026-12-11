@@ -1,0 +1,1448 @@
+{
+  "_comment": "塔の7階「氷の森林」（tools/mapgen/build_floor7.py が書き出す。手で直すときは、スクリプトを直して作り直す）",
+  "floor": 7,
+  "chapter": 2,
+  "name": "氷の森林",
+  "chapter_title": "第2章　凍てついた記憶",
+  "recommended_level": [
+    28,
+    35
+  ],
+  "origin": [
+    28336,
+    60,
+    -336
+  ],
+  "size": [
+    672,
+    96,
+    672
+  ],
+  "structure": "amemaru:map/floor7/",
+  "piece_size": 48,
+  "entrance": {
+    "pos": [
+      336.5,
+      17,
+      636.5
+    ],
+    "yaw": 180
+  },
+  "return_circle": {
+    "center": [
+      336.5,
+      17,
+      644.5
+    ],
+    "radius": 2.6
+  },
+  "boss_room": {
+    "boss": "amemaru:reflecta",
+    "name": "鏡の湖",
+    "spawn": {
+      "pos": [
+        336.5,
+        17,
+        101.5
+      ],
+      "yaw": 0
+    },
+    "arena": {
+      "center": [
+        336.5,
+        17,
+        110.5
+      ],
+      "radius": 52.0,
+      "y_min": 14,
+      "y_max": 44
+    },
+    "seal": [
+      [
+        331,
+        17,
+        176
+      ],
+      [
+        341,
+        25,
+        176
+      ]
+    ],
+    "start_radius": 30,
+    "respawn_seconds": 150,
+    "max_players": 8,
+    "hp_min_players": 2,
+    "hp_per_extra_player": 0.6,
+    "attack_per_extra_player": 0.1,
+    "pace_per_extra_player": 0.05,
+    "enrage_seconds": 1800,
+    "exit": {
+      "center": [
+        332.5,
+        17,
+        72.5
+      ],
+      "radius": 2.6
+    },
+    "next": {
+      "center": [
+        339.5,
+        17,
+        72.5
+      ],
+      "radius": 2.6
+    }
+  },
+  "pillars": [],
+  "pillars_done": "合言葉が、そろった。凍った扉が、あなたたちを通す……",
+  "tablet": {
+    "pos": [
+      336,
+      17,
+      243
+    ],
+    "title": "森林監視所の記録",
+    "text": "森林監視所より通達。侵食域では、隣にいる者が誰か分からなくなる。合言葉を決めよ。合言葉は、互いにしか分からない言葉にすること。名前は、侵食に最初に奪われる。"
+  },
+  "spawns": [
+    {
+      "id": "grove_mimics",
+      "enemy": "amemaru:mimic",
+      "center": [
+        336,
+        17,
+        600
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "grove_stags",
+      "enemy": "amemaru:ice_stag",
+      "center": [
+        300,
+        16,
+        610
+      ],
+      "radius": 12,
+      "max": 3,
+      "respawn_seconds": 70,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 44,
+      "daily": [
+        {},
+        {
+          "center": [
+            290,
+            16,
+            584
+          ]
+        },
+        {
+          "center": [
+            364,
+            16,
+            622
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grove_bats",
+      "enemy": "amemaru:icicle_bat",
+      "center": [
+        372,
+        24,
+        590
+      ],
+      "radius": 12,
+      "max": 3,
+      "respawn_seconds": 70,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 44
+    },
+    {
+      "id": "entry_garden_bats",
+      "enemy": "amemaru:icicle_bat",
+      "center": [
+        336,
+        24,
+        548
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 44
+    },
+    {
+      "id": "fork_mimics",
+      "enemy": "amemaru:mimic",
+      "center": [
+        336,
+        17,
+        470
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "west_road_stags",
+      "enemy": "amemaru:ice_stag",
+      "center": [
+        270,
+        17,
+        440
+      ],
+      "radius": 12,
+      "max": 3,
+      "respawn_seconds": 70,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 44,
+      "daily": [
+        {},
+        {
+          "center": [
+            252,
+            17,
+            458
+          ]
+        },
+        {
+          "center": [
+            300,
+            17,
+            432
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "east_road_stags",
+      "enemy": "amemaru:ice_stag",
+      "center": [
+        404,
+        17,
+        440
+      ],
+      "radius": 12,
+      "max": 3,
+      "respawn_seconds": 70,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 44,
+      "daily": [
+        {},
+        {
+          "center": [
+            420,
+            17,
+            458
+          ]
+        },
+        {
+          "center": [
+            372,
+            17,
+            432
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "west_garden_spirits",
+      "enemy": "amemaru:blizzard_spirit",
+      "center": [
+        196,
+        22,
+        430
+      ],
+      "radius": 12,
+      "max": 2,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 44
+    },
+    {
+      "id": "east_garden_spirits",
+      "enemy": "amemaru:blizzard_spirit",
+      "center": [
+        472,
+        21,
+        430
+      ],
+      "radius": 12,
+      "max": 2,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 44
+    },
+    {
+      "id": "west_woods_bats",
+      "enemy": "amemaru:icicle_bat",
+      "center": [
+        130,
+        23,
+        400
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 70,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 44
+    },
+    {
+      "id": "east_woods_bats",
+      "enemy": "amemaru:icicle_bat",
+      "center": [
+        540,
+        23,
+        400
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 70,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 44
+    },
+    {
+      "id": "west_woods_stags",
+      "enemy": "amemaru:ice_stag",
+      "center": [
+        120,
+        17,
+        470
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 70,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 44
+    },
+    {
+      "id": "east_woods_stags",
+      "enemy": "amemaru:ice_stag",
+      "center": [
+        560,
+        18,
+        470
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 70,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 44
+    },
+    {
+      "id": "west_mimics",
+      "enemy": "amemaru:mimic",
+      "center": [
+        200,
+        17,
+        360
+      ],
+      "radius": 8,
+      "max": 2,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30,
+      "daily": [
+        {},
+        {
+          "center": [
+            214,
+            17,
+            342
+          ]
+        },
+        {
+          "center": [
+            186,
+            18,
+            370
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "east_mimics",
+      "enemy": "amemaru:mimic",
+      "center": [
+        472,
+        17,
+        360
+      ],
+      "radius": 8,
+      "max": 2,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "north_w_spirits",
+      "enemy": "amemaru:blizzard_spirit",
+      "center": [
+        250,
+        21,
+        270
+      ],
+      "radius": 12,
+      "max": 2,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 44
+    },
+    {
+      "id": "north_e_spirits",
+      "enemy": "amemaru:blizzard_spirit",
+      "center": [
+        420,
+        21,
+        270
+      ],
+      "radius": 12,
+      "max": 2,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 44
+    },
+    {
+      "id": "station_mimics",
+      "enemy": "amemaru:mimic",
+      "center": [
+        336,
+        17,
+        228
+      ],
+      "radius": 10,
+      "max": 3,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30,
+      "daily": [
+        {},
+        {
+          "center": [
+            318,
+            17,
+            226
+          ]
+        },
+        {
+          "center": [
+            354,
+            17,
+            226
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "north_stags",
+      "enemy": "amemaru:ice_stag",
+      "center": [
+        290,
+        16,
+        230
+      ],
+      "radius": 12,
+      "max": 3,
+      "respawn_seconds": 70,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 44
+    },
+    {
+      "id": "north_bats",
+      "enemy": "amemaru:icicle_bat",
+      "center": [
+        380,
+        22,
+        236
+      ],
+      "radius": 12,
+      "max": 3,
+      "respawn_seconds": 70,
+      "group": [
+        2,
+        3
+      ],
+      "activation": 44,
+      "daily": [
+        {},
+        {
+          "center": [
+            402,
+            23,
+            252
+          ]
+        },
+        {
+          "center": [
+            360,
+            23,
+            212
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "door_mimics",
+      "enemy": "amemaru:mimic",
+      "center": [
+        336,
+        17,
+        200
+      ],
+      "radius": 8,
+      "max": 2,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    }
+  ],
+  "guardians": [
+    {
+      "id": "white_horn",
+      "enemy": "amemaru:ice_stag",
+      "variant": "amemaru:ice_stag_lord",
+      "pos": [
+        92.5,
+        17,
+        436.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 26,
+      "pillar": -1
+    },
+    {
+      "id": "great_spirit",
+      "enemy": "amemaru:blizzard_spirit",
+      "variant": "amemaru:blizzard_great_spirit",
+      "pos": [
+        588.5,
+        19,
+        432.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 28,
+      "pillar": -1
+    }
+  ],
+  "chests": [
+    {
+      "pos": [
+        348,
+        17,
+        640
+      ],
+      "loot": "amemaru:chests/floor7_iceforest"
+    },
+    {
+      "pos": [
+        330,
+        17,
+        241
+      ],
+      "loot": "amemaru:chests/floor7_iceforest"
+    },
+    {
+      "pos": [
+        342,
+        17,
+        251
+      ],
+      "loot": "amemaru:chests/floor7_iceforest"
+    },
+    {
+      "pos": [
+        92,
+        17,
+        427
+      ],
+      "loot": "amemaru:chests/floor7_iceforest",
+      "guardian": "white_horn"
+    },
+    {
+      "pos": [
+        586,
+        17,
+        426
+      ],
+      "loot": "amemaru:chests/floor7_iceforest",
+      "guardian": "great_spirit"
+    },
+    {
+      "pos": [
+        352,
+        17,
+        600
+      ],
+      "loot": "amemaru:chests/floor7_iceforest"
+    },
+    {
+      "pos": [
+        318,
+        16,
+        560
+      ],
+      "loot": "amemaru:chests/floor7_iceforest"
+    },
+    {
+      "pos": [
+        300,
+        17,
+        488
+      ],
+      "loot": "amemaru:chests/floor7_iceforest"
+    },
+    {
+      "pos": [
+        380,
+        16,
+        486
+      ],
+      "loot": "amemaru:chests/floor7_iceforest"
+    },
+    {
+      "pos": [
+        250,
+        17,
+        446
+      ],
+      "loot": "amemaru:chests/floor7_iceforest"
+    },
+    {
+      "pos": [
+        430,
+        17,
+        446
+      ],
+      "loot": "amemaru:chests/floor7_iceforest"
+    },
+    {
+      "pos": [
+        150,
+        18,
+        380
+      ],
+      "loot": "amemaru:chests/floor7_deep"
+    },
+    {
+      "pos": [
+        530,
+        16,
+        380
+      ],
+      "loot": "amemaru:chests/floor7_iceforest"
+    },
+    {
+      "pos": [
+        230,
+        17,
+        330
+      ],
+      "loot": "amemaru:chests/floor7_iceforest"
+    },
+    {
+      "pos": [
+        440,
+        16,
+        330
+      ],
+      "loot": "amemaru:chests/floor7_iceforest"
+    },
+    {
+      "pos": [
+        300,
+        17,
+        220
+      ],
+      "loot": "amemaru:chests/floor7_iceforest"
+    },
+    {
+      "pos": [
+        380,
+        16,
+        220
+      ],
+      "loot": "amemaru:chests/floor7_iceforest"
+    },
+    {
+      "pos": [
+        603,
+        17,
+        428
+      ],
+      "loot": "amemaru:chests/floor7_choice_medicine",
+      "choice": "falls_hidden"
+    },
+    {
+      "pos": [
+        603,
+        17,
+        436
+      ],
+      "loot": "amemaru:chests/floor7_choice_tools",
+      "choice": "falls_hidden"
+    }
+  ],
+  "environment": {
+    "fog": [
+      30,
+      170
+    ],
+    "fog_color": "#BFD3EA",
+    "sky": "aurora",
+    "weather": "snow"
+  },
+  "waypoints": [
+    {
+      "id": "gate1",
+      "name": "崖の門の北",
+      "pos": [
+        341,
+        17,
+        488
+      ],
+      "arrive": {
+        "pos": [
+          341.5,
+          17,
+          486.5
+        ],
+        "yaw": 180
+      }
+    },
+    {
+      "id": "west",
+      "name": "西の鏡の庭",
+      "pos": [
+        207,
+        17,
+        418
+      ],
+      "arrive": {
+        "pos": [
+          207.5,
+          17,
+          416.5
+        ],
+        "yaw": 180
+      }
+    },
+    {
+      "id": "east",
+      "name": "東の鏡の庭",
+      "pos": [
+        483,
+        17,
+        418
+      ],
+      "arrive": {
+        "pos": [
+          483.5,
+          17,
+          416.5
+        ],
+        "yaw": 180
+      }
+    },
+    {
+      "id": "station",
+      "name": "森林監視所の跡",
+      "pos": [
+        347,
+        17,
+        262
+      ],
+      "arrive": {
+        "pos": [
+          347.5,
+          17,
+          260.5
+        ],
+        "yaw": 180
+      }
+    }
+  ],
+  "travel_stone": [
+    328,
+    17,
+    638
+  ],
+  "seal_requires": "lights+guardians+passphrase",
+  "light_mazes": [
+    {
+      "id": "entry",
+      "name": "入口の鏡の庭",
+      "source": [
+        331,
+        17,
+        540
+      ],
+      "direction": "north",
+      "target": [
+        328,
+        17,
+        528
+      ],
+      "mirrors": [
+        {
+          "pos": [
+            331,
+            17,
+            534
+          ],
+          "slash": false
+        },
+        {
+          "pos": [
+            339,
+            17,
+            534
+          ],
+          "slash": true
+        },
+        {
+          "pos": [
+            339,
+            17,
+            528
+          ],
+          "slash": true
+        },
+        {
+          "pos": [
+            336,
+            17,
+            537
+          ],
+          "slash": true
+        },
+        {
+          "pos": [
+            334,
+            17,
+            531
+          ],
+          "slash": false
+        }
+      ],
+      "door": {
+        "box": [
+          330,
+          17,
+          499,
+          342,
+          25,
+          501
+        ],
+        "block": "minecraft:blue_ice"
+      }
+    },
+    {
+      "id": "west",
+      "name": "西の鏡の庭",
+      "source": [
+        204,
+        17,
+        405
+      ],
+      "direction": "west",
+      "target": [
+        188,
+        17,
+        404
+      ],
+      "mirrors": [
+        {
+          "pos": [
+            198,
+            17,
+            405
+          ],
+          "slash": true
+        },
+        {
+          "pos": [
+            198,
+            17,
+            398
+          ],
+          "slash": false
+        },
+        {
+          "pos": [
+            192,
+            17,
+            398
+          ],
+          "slash": false
+        },
+        {
+          "pos": [
+            192,
+            17,
+            404
+          ],
+          "slash": true
+        },
+        {
+          "pos": [
+            201,
+            17,
+            395
+          ],
+          "slash": true
+        },
+        {
+          "pos": [
+            195,
+            17,
+            401
+          ],
+          "slash": false
+        },
+        {
+          "pos": [
+            201,
+            17,
+            402
+          ],
+          "slash": true
+        }
+      ],
+      "door": {
+        "box": [
+          196,
+          17,
+          299,
+          204,
+          25,
+          301
+        ],
+        "block": "minecraft:blue_ice"
+      }
+    },
+    {
+      "id": "east",
+      "name": "東の鏡の庭",
+      "source": [
+        474,
+        17,
+        408
+      ],
+      "direction": "north",
+      "target": [
+        480,
+        17,
+        401
+      ],
+      "mirrors": [
+        {
+          "pos": [
+            474,
+            17,
+            404
+          ],
+          "slash": true
+        },
+        {
+          "pos": [
+            467,
+            17,
+            404
+          ],
+          "slash": false
+        },
+        {
+          "pos": [
+            467,
+            17,
+            397
+          ],
+          "slash": false
+        },
+        {
+          "pos": [
+            476,
+            17,
+            397
+          ],
+          "slash": false
+        },
+        {
+          "pos": [
+            476,
+            17,
+            401
+          ],
+          "slash": true
+        },
+        {
+          "pos": [
+            470,
+            17,
+            401
+          ],
+          "slash": true
+        },
+        {
+          "pos": [
+            474,
+            17,
+            394
+          ],
+          "slash": false
+        },
+        {
+          "pos": [
+            466,
+            17,
+            400
+          ],
+          "slash": true
+        },
+        {
+          "pos": [
+            478,
+            17,
+            405
+          ],
+          "slash": false
+        }
+      ],
+      "door": {
+        "box": [
+          468,
+          17,
+          299,
+          476,
+          25,
+          301
+        ],
+        "block": "minecraft:blue_ice"
+      }
+    },
+    {
+      "id": "shortcut",
+      "name": "鏡の近道の庭",
+      "source": [
+        342,
+        17,
+        336
+      ],
+      "direction": "west",
+      "target": [
+        339,
+        17,
+        324
+      ],
+      "mirrors": [
+        {
+          "pos": [
+            332,
+            17,
+            336
+          ],
+          "slash": true
+        },
+        {
+          "pos": [
+            332,
+            17,
+            328
+          ],
+          "slash": true
+        },
+        {
+          "pos": [
+            339,
+            17,
+            328
+          ],
+          "slash": false
+        },
+        {
+          "pos": [
+            336,
+            17,
+            332
+          ],
+          "slash": true
+        },
+        {
+          "pos": [
+            330,
+            17,
+            325
+          ],
+          "slash": false
+        }
+      ],
+      "door": {
+        "box": [
+          331,
+          17,
+          299,
+          341,
+          25,
+          301
+        ],
+        "block": "minecraft:blue_ice"
+      },
+      "optional": true,
+      "summon": {
+        "enemy": "amemaru:mimic",
+        "count": 1,
+        "spots": [
+          [
+            327,
+            17,
+            330
+          ],
+          [
+            345,
+            17,
+            330
+          ],
+          [
+            336,
+            17,
+            321
+          ]
+        ],
+        "text": "光が森の氷に映り、写し身が現れた！"
+      }
+    }
+  ],
+  "passphrase": {
+    "area": [
+      330,
+      16,
+      178,
+      342,
+      22,
+      190
+    ],
+    "seconds": 20
+  },
+  "boss_marks": {
+    "prisms": [
+      [
+        365,
+        18,
+        129
+      ],
+      [
+        317,
+        18,
+        139
+      ],
+      [
+        307,
+        18,
+        91
+      ],
+      [
+        355,
+        18,
+        81
+      ]
+    ]
+  },
+  "story_zones": [
+    {
+      "id": "mirror_grove",
+      "box": [
+        328,
+        16,
+        566,
+        344,
+        22,
+        586
+      ]
+    },
+    {
+      "id": "watch_station",
+      "box": [
+        328,
+        16,
+        239,
+        344,
+        22,
+        253
+      ]
+    },
+    {
+      "id": "passphrase_door",
+      "box": [
+        330,
+        16,
+        179,
+        342,
+        22,
+        190
+      ]
+    }
+  ],
+  "route": {
+    "rest_spots": [
+      {
+        "id": "station_fire",
+        "name": "監視所のたき火",
+        "pos": [
+          332,
+          17,
+          247
+        ],
+        "radius": 5.0
+      }
+    ],
+    "tablets": [
+      {
+        "pos": [
+          330,
+          18,
+          192
+        ],
+        "title": "鏡の番人の碑",
+        "text": "湖の主は、戦う者の写し身を作る。写し身には影がなく、足音は氷のように澄んでいる。標の矢を受けると、写し身だけが光る\n岸の四つのプリズムは、向きを変えられる。光を主に当て続ければ、鏡の鎧が割れる。名を忘れかけた友とは、結び直せ。そのとき、そばの写し身の正体が見える"
+      },
+      {
+        "pos": [
+          605,
+          18,
+          432
+        ],
+        "title": "滝守りの覚え書き",
+        "text": "白角は、追いつめられると、自分と同じ姿の幻を呼ぶ。幻は叩けばすぐ砕けるが、本物と見分けがつかない。幻には影がなく、足音が澄んでいる。影と足音を見よ\n南の鏡の近道の庭は、光を通せば崖の真ん中の門が開く。だが、その光は森の氷に映り、写し身を呼ぶ。急ぐ者は、戦う覚悟をしてから鏡を回せ"
+      }
+    ],
+    "chases": [
+      {
+        "id": "mirror_bat",
+        "name": "鏡のかけらを抱えたつらら蝙蝠",
+        "enemy": "amemaru:icicle_bat",
+        "variant": "amemaru:icicle_bat_carrier",
+        "spots": [
+          [
+            296,
+            17,
+            450
+          ],
+          [
+            280,
+            17,
+            444
+          ],
+          [
+            266,
+            17,
+            438
+          ]
+        ],
+        "den": [
+          216,
+          17,
+          426
+        ],
+        "activation": 44,
+        "notice": 12,
+        "respawn_seconds": 240,
+        "exp": 140,
+        "items": [
+          {
+            "item": "amemaru:icicle_wing",
+            "count": 2
+          },
+          {
+            "item": "amemaru:mirror_ice",
+            "count": 2
+          },
+          {
+            "item": "amemaru:prism_shard",
+            "count": 1
+          }
+        ],
+        "escaped": "%sは、氷の木の洞の巣へ逃げこんだ……",
+        "caught": "%sに追いついた！ 抱えていた鏡のかけらが、雪の上で虹色に光った"
+      }
+    ],
+    "defenses": [
+      {
+        "id": "station_lamp",
+        "name": "監視所の灯の守り",
+        "altar": [
+          346,
+          17,
+          270
+        ],
+        "radius": 26,
+        "reach": 7,
+        "seconds": 60,
+        "hp": 100,
+        "wear": 2.5,
+        "cooldown_seconds": 30,
+        "waves": [
+          {
+            "at": 0,
+            "enemy": "amemaru:ice_stag",
+            "count": 2
+          },
+          {
+            "at": 10,
+            "enemy": "amemaru:icicle_bat",
+            "count": 1
+          },
+          {
+            "at": 20,
+            "enemy": "amemaru:mimic",
+            "count": 1
+          },
+          {
+            "at": 30,
+            "enemy": "amemaru:ice_stag",
+            "count": 2
+          },
+          {
+            "at": 40,
+            "enemy": "amemaru:blizzard_spirit",
+            "count": 1
+          },
+          {
+            "at": 45,
+            "enemy": "amemaru:icicle_bat",
+            "count": 2
+          }
+        ],
+        "spawns": [
+          [
+            318,
+            17,
+            276
+          ],
+          [
+            372,
+            17,
+            276
+          ],
+          [
+            346,
+            17,
+            292
+          ]
+        ],
+        "exp": 210,
+        "items": [
+          {
+            "item": "amemaru:ice_antler",
+            "count": 2
+          },
+          {
+            "item": "amemaru:icicle_wing",
+            "count": 2
+          },
+          {
+            "item": "amemaru:mirror_ice",
+            "count": 2
+          }
+        ],
+        "offering": "amemaru:knot_cord",
+        "start": "灯を守れ！ %s秒、灯のそばに敵を寄せつけるな",
+        "done": "%sを守りきった！ 灯の光が、監視所の跡の雪を照らした",
+        "failed": "%sの灯が、吹雪に消されてしまった……"
+      }
+    ]
+  }
+}

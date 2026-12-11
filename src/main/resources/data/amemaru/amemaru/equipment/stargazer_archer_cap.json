@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 3,
+  "series": "星見シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 35,
+    "crit": 3
+  },
+  "durability": 480,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:severed_thread",
+      "count": 1
+    }
+  ],
+  "description": "遠くの灯を見るための、二つのレンズの遠眼鏡を額に上げた帽子。"
+}

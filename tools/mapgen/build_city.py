@@ -165,15 +165,16 @@ def paving(t):
                 st = block("grass_block", snowy=False)
                 t.surface[(x, z)] = "lot"
             elif r >= R_WALL_OUT + 0.5 and gate_road(x, z):
-                st = block("dirt_path") if rng.random() < 0.7 else block("coarse_dirt")
-                t.surface[(x, z)] = "outroad"
+                # 11月22日に決定：東門と南門は閉じる（外へ続く土の道は作らない）。ほかの所の石の選び方が変わらないよう、
+                # 乱数は引いたままにする
+                rng.random()
             if st is not None:
                 t.put(x, 0, z, st)
     corner_cuts(t)
 
 
 def gate_road(x, z):
-    """東門・南門の外へ続く土の道"""
+    """東門・南門の外へ続いていた土の道（11月22日に決定：門を閉じたので作らない）"""
     return (abs(z) <= 3 and x > 0) or (abs(x) <= 3 and z > 0)
 
 
@@ -340,6 +341,8 @@ def wall_and_gates(t):
                 t.put(x, y, z, block("polished_diorite") if y == 0 else block("stone"))
             for y in range(1, WALL_TOP + 1):
                 if gate and y <= 8:
+                    if gate in CLOSED_GATES and r >= R_WALL_OUT - 1.0:
+                        t.put(x, y, z, closed_gate_leaf(gate, x, y, z))
                     continue      # 門の口（高さ8）
                 if gate and y == 9:
                     st = block("chiseled_quartz_block") if abs(x if gate in ("north", "south") else z) == 0 else block("polished_diorite")
@@ -364,12 +367,43 @@ def wall_and_gates(t):
     # 門のまわりの道：門の口の床（白い石畳）
     for g in GATES:
         towers_of_gate(t, g)
+    closed_gate_lights(t)
     for a in (45, 135, 222, 315):
         diag_tower(t, a)
 
 
 def gate_axis(g):
     return {"north": (0, -1), "east": (1, 0), "south": (0, 1)}[g]
+
+
+# 11月22日に決定：東門と南門は閉じる（この先に作る場所がないため。門の建物と塔は残す。確定設定の「東の草原」などの外の地は、
+# 物語の中でだけ語る）。門の口の外の面に、ダークオークの閉じた門扉（枠・合わせ目・横木）をはめ、内は奥行き3のくぼみ
+CLOSED_GATES = ("east", "south")
+
+
+def closed_gate_leaf(g, x, y, z):
+    """閉じた門扉の1マス：両端と上は皮をはいたダークオークの丸太の枠、真ん中は合わせ目の丸太、高さ3と6に横木、ほかは板"""
+    along = z if g == "east" else x
+    lay = "z" if g == "east" else "x"           # 門扉の面に沿う向き
+    if abs(along) == GATE_HALF[g]:
+        return log("dark_oak", "y", stripped=True)
+    if y == 8:
+        return log("dark_oak", lay, stripped=True)
+    if along == 0:
+        return log("dark_oak", "y")
+    if y in (3, 6):
+        return log("dark_oak", lay, stripped=True)
+    return block("dark_oak_planks")
+
+
+def closed_gate_lights(t):
+    """閉じた門の口の、内のくぼみに吊るすランタン（天井の白い帯から）。くぼみを暗くしない"""
+    for g in CLOSED_GATES:
+        for side in (-2, 2):
+            if g == "east":
+                t.put(113, 8, side, lantern(True))
+            else:
+                t.put(side, 8, 113, lantern(True))
 
 
 def tower(t, cx, cz, half=3, top=22, roof=True, stair_side=None):
@@ -445,6 +479,55 @@ def diag_tower(t, a):
     tower(t, cx, cz, half=3, top=18)
 
 
+# 11月22日に決定：北門を出た塔前広場と塔の入口のまわりは城壁の外なので、両わきと裏に塀を立てて、野原へ出られないようにする。
+# 塔前広場（x −23〜23、z −147〜−116）の両わきは x ±24、塔の入口（x −22〜22、z −177〜−148）の両わきは x ±23（建物にそわせ、
+# すき間の細い路地を作らない）、裏は z −178。城壁の外の面（半径116）から立てる。高さは塔前広場のいちばん高い段（+3）から
+# 跳び越えられない +8（城壁の下の段と同じ白い古代の石、上の2段は灰色の石、いちばん上は石レンガの塀）。8ごとに付け柱と、
+# 塀の上にランタン【補完】
+TOWER_WALL_TOP = 8
+
+
+def tower_wall_cells():
+    """塀を立てる (x, z) の並び（重なりなし）"""
+    cells = []
+    for s in (-1, 1):
+        for z in range(-178, -112):
+            if z >= -147:
+                x = 24 * s
+            else:
+                x = 23 * s
+            if math.hypot(x, z) >= R_WALL_OUT:
+                cells.append((x, z))
+        cells.append((24 * s, -148))                # 段の角（広場の x ±24 と、入口の x ±23 をつなぐ）
+    for x in range(-22, 23):
+        cells.append((x, -178))
+    return sorted(set(cells))
+
+
+def tower_walls(t):
+    rw = random.Random(2211)                    # 街のほかの所の乱数を変えない
+    cells = tower_wall_cells()
+    for i, (x, z) in enumerate(cells):
+        along = z if abs(x) >= 23 and z != -178 else x
+        pilaster = along % 8 == 0
+        for y in range(-2, 1):
+            t.put(x, y, z, block("polished_diorite") if y == 0 else block("stone"))
+        for y in range(1, TOWER_WALL_TOP):
+            if pilaster:
+                st = block("polished_andesite") if y % 2 else block("stone_bricks")
+            elif y <= 5:
+                st = block("polished_diorite") if rw.random() < 0.72 else block("diorite")
+            else:
+                r = rw.random()
+                st = block("stone_bricks" if r < 0.82 else "cracked_stone_bricks" if r < 0.92 else "mossy_stone_bricks"
+                           if r < 0.97 else "andesite")
+            t.put(x, y, z, st)
+        t.put(x, TOWER_WALL_TOP, z, wall("stone_brick"))
+        if pilaster:
+            t.put(x, TOWER_WALL_TOP + 1, z, lantern(False))
+        t.used.add((x, z))
+
+
 def facing_of(dx, dz):
     if abs(dx) > abs(dz):
         return "east" if dx > 0 else "west"
@@ -452,24 +535,53 @@ def facing_of(dx, dz):
 
 
 # ================================================================ 結界の柱（8本）
+# 11月30日【補完】：ねらいの場所が施設の足もとにあたって建たなかった柱（北西・北東・南東のほかの5本）の、代わりの場所。
+# ねらいのそばの、街並みの空き地（草地）。街の襲撃（Phase 8）で8本とも使うため。家などをすべて置いたあとに建てる（ほかの
+# 家の場所を動かさないように）。場所は tools/mapgen/raid_points.py が確かめる
+PILLAR_FALLBACK = {(-62, 62): (-61, 68), (8, -62): (-8, -62), (62, 8): (51, 8), (-8, 62): (-20, 50), (-62, -8): (-62, -24)}
+
+
 def barrier_pillars(t):
     """環状路の4つの角（外の斜め）と、大通りとの4つの交差点の脇。古代の白い石の柱に、結晶の頭"""
     spots = [(-62, -62), (62, -62), (62, 62), (-62, 62), (8, -62), (62, 8), (-8, 62), (-62, -8)]
+    t.skipped_pillars = []
     for (x, z) in spots:
         if (x, z) in t.foot:
+            t.skipped_pillars.append((x, z))
             continue
+        pillar(t, x, z)
+
+
+def late_pillars(t):
+    """施設の足もとにあたって建たなかった柱を、代わりの場所に建てる（家・木などをすべて置いたあと）"""
+    for spot in t.skipped_pillars:
+        x, z = PILLAR_FALLBACK[spot]
         for dx in (-1, 0, 1):
             for dz in (-1, 0, 1):
-                t.put(x + dx, 1, z + dz, block("polished_diorite") if (dx or dz) else block("chiseled_quartz_block"))
-                t.used.add((x + dx, z + dz))
-        for y in range(2, 7):
-            t.put(x, y, z, block("quartz_pillar", axis="y") if y not in (2, 6) else block("chiseled_quartz_block"))
-        for (dx, dz, f) in ((1, 0, "west"), (-1, 0, "east"), (0, 1, "north"), (0, -1, "south")):
-            t.put(x + dx, 2, z + dz, stairs("quartz", f))
-        t.put(x, 7, z, block("light_blue_stained_glass"))
-        t.put(x, 8, z, block("sea_lantern"))
-        t.put(x, 9, z, block("light_blue_stained_glass"))
-        t.put(x, 10, z, block("end_rod", facing="up"))
+                px, pz = x + dx, z + dz
+                if (px, pz) in t.foot or cc.road_at(px, pz) is not None or t.surface.get((px, pz)) != "lot":
+                    raise SystemExit("柱の代わりの場所 %s があいていない：(%d, %d)" % ((x, z), px, pz))
+                for y in range(1, 11):
+                    st = t.get(px, y, pz)
+                    if st is not None and st[0] not in ("air", "light"):
+                        raise SystemExit("柱の代わりの場所 %s の (%d, %d, %d) に %s" % ((x, z), px, y, pz, st[0]))
+        pillar(t, x, z)
+
+
+def pillar(t, x, z):
+    """結界の柱1本（3×3の台・石英の柱・色ガラスとシーランタンの頭・光の棒）。真ん中が (x, z)"""
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            t.put(x + dx, 1, z + dz, block("polished_diorite") if (dx or dz) else block("chiseled_quartz_block"))
+            t.used.add((x + dx, z + dz))
+    for y in range(2, 7):
+        t.put(x, y, z, block("quartz_pillar", axis="y") if y not in (2, 6) else block("chiseled_quartz_block"))
+    for (dx, dz, f) in ((1, 0, "west"), (-1, 0, "east"), (0, 1, "north"), (0, -1, "south")):
+        t.put(x + dx, 2, z + dz, stairs("quartz", f))
+    t.put(x, 7, z, block("light_blue_stained_glass"))
+    t.put(x, 8, z, block("sea_lantern"))
+    t.put(x, 9, z, block("light_blue_stained_glass"))
+    t.put(x, 10, z, block("end_rod", facing="up"))
 
 
 # ================================================================ 家（2階＋屋根裏。内装なし）
@@ -1041,8 +1153,11 @@ def emit(st):
 
 
 # ================================================================ 案内板（中央広場の入口・交差点・門の内側）
-def signpost(t, x, z, lines_by_face):
-    """柱（皮をはいだトウヒの丸太3段）に、行き先の向きのトウヒの看板"""
+def signpost(t, x, z, lines_by_face, used_at=None):
+    """柱（皮をはいだトウヒの丸太3段）に、行き先の向きのトウヒの看板。
+
+    used_at：「使った所」として覚える所（11月29日に柱を動かしたもの。前の所を覚えたままにして、あとで植える木や花の並び
+    （空いた所を並べて、決まった種で混ぜる）が前と同じになるようにする。新しい所は、前の形で木も花もない所）"""
     for y in (1, 2, 3):
         t.put(x, y, z, log("spruce", "y", stripped=True))
     t.put(x, 4, z, slab("dark_oak", "bottom"))
@@ -1050,7 +1165,7 @@ def signpost(t, x, z, lines_by_face):
         dx, dz = FACE[face]
         t.put(x + dx, 2 if face in ("north", "south") else 3, z + dz, block("spruce_wall_sign", facing=face, waterlogged=False),
               sign_nbt(lines))
-    t.used.add((x, z))
+    t.used.add(used_at or (x, z))
 
 
 def signposts(t):
@@ -1058,13 +1173,15 @@ def signposts(t):
     east = ["→ 工房通り", "→ 武器・防具工房", "→ 東門", ""]
     south = ["↓ 商店街", "↓ フリーマーケット", "↓ カジノ・南門", ""]
     west = ["← 結びの教会", "← 釣り堀", "← 記憶の庭", ""]
-    # 中央広場の4つの入口（道の右手）
-    signpost(t, 7, -21, {"south": north, "west": ["中央広場", "大結晶", "", ""]})
-    signpost(t, 21, 7, {"west": east, "north": ["中央広場", "大結晶", "", ""]})
-    signpost(t, -7, 21, {"north": south, "east": ["中央広場", "大結晶", "", ""]})
-    signpost(t, -21, -7, {"east": west, "south": ["中央広場", "大結晶", "", ""]})
-    # 門の内側
-    signpost(t, -8, -104, {"south": ["↓ 中央広場", "↓ 冒険者ギルド", "", ""], "east": ["↑ 北門", "塔前広場・塔の門", "", ""]})
+    # 中央広場の4つの入口（道の右手）。11月29日のご指示「壁のブロックに埋まっているもの」：前は入口の石英の柱（入口の角）の
+    # すぐうしろに立っていて、広場へ向けた看板が柱との間にはさまり、字が見えなかった。柱から2マス、道から離して立てる
+    signpost(t, 9, -21, {"south": north, "west": ["中央広場", "大結晶", "", ""]}, used_at=(7, -21))
+    signpost(t, 21, 9, {"west": east, "north": ["中央広場", "大結晶", "", ""]}, used_at=(21, 7))
+    signpost(t, -9, 21, {"north": south, "east": ["中央広場", "大結晶", "", ""]}, used_at=(-7, 21))
+    signpost(t, -21, -9, {"east": west, "south": ["中央広場", "大結晶", "", ""]}, used_at=(-21, -7))
+    # 門の内側。11月29日：北門の内側の「↓ 中央広場」は、南の家の壁を向いて（1マス先が壁）、門から来る人には裏しか見えなかった。
+    # 門の側（北）へ向ける（矢印は地図の向き：↓ が南）
+    signpost(t, -8, -104, {"north": ["↓ 中央広場", "↓ 冒険者ギルド", "", ""], "east": ["↑ 北門", "塔前広場・塔の門", "", ""]})
     signpost(t, 104, -7, {"west": ["← 中央広場", "← 工房通り", "", ""], "north": ["東門", "街の外へ", "", ""]})
     signpost(t, -7, 104, {"north": ["↑ 中央広場", "↑ 商店街", "", ""], "east": ["南門", "街の外へ", "", ""]})
 
@@ -1207,6 +1324,8 @@ def build():
         small_plaza(t, cx, cz)
     street_lamps(t)
     yards(t)
+    tower_walls(t)
+    late_pillars(t)
     t.finalize()
     filled = fill_dark(t)
     return t, houses, wh, filled

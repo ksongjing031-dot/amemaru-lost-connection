@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "ceiling=false": {
+      "model": "amemaru:block/gravity_glyph"
+    },
+    "ceiling=true": {
+      "model": "amemaru:block/gravity_glyph",
+      "x": 180
+    }
+  }
+}

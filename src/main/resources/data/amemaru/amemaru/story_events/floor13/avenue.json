@@ -1,0 +1,37 @@
+{
+  "_comment": "研究院の大通り（本人だけ。一人一度）。光る古代文字の看板と、折れた空中回廊の切れはし【補完】",
+  "title": "研究院の大通り",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 13,
+    "zone": "avenue"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/city_avenue_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "大通りの両わきに、白い建物が並んでいる。壁の看板で、古代の文字が青く光っている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "頭の上を、空中回廊が渡っている。……まん中で、ぽっきりと折れたまま。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/city_avenue_seen"
+      ]
+    }
+  ]
+}

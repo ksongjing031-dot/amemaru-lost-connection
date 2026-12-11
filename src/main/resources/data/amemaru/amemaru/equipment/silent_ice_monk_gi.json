@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "静氷シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 9,
+    "hp": 55,
+    "speed": 1
+  },
+  "durability": 410,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:mist_thread",
+      "count": 2
+    }
+  ],
+  "description": "霧の色の道着に、湖の底の色の袈裟。首に湖の真珠の数珠。"
+}

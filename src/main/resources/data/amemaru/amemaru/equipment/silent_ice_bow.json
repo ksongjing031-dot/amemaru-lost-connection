@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "静氷シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "attack": 32,
+    "crit": 5
+  },
+  "durability": 620,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:silent_ice",
+      "count": 1
+    },
+    {
+      "item": "amemaru:fish_scale",
+      "count": 1
+    }
+  ],
+  "description": "腕に凍て鶴の白い羽を重ねた弓。弭のあたりの羽は、風切りの黒。弦を放っても音がしない。"
+}

@@ -1,0 +1,161 @@
+{
+  "_comment": "19日目から、ガルドのいつもの会話（later の代わり）。四門の担当（19日目の四門の担当隊）と、決戦の役割（前夜祭の役割登録。前夜祭がひらいてから）を見て、変えられる（17章「役割は前夜祭で登録し、途中で入れ替えられる」）。{battle_gate}・{battle_role} は今の担当と役割。台詞は【補完】",
+  "npc": "amemaru:gard",
+  "priority": 12,
+  "conditions": {
+    "opening": 2,
+    "day_min": 19
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "stern",
+      "text": "{player}。……用か",
+      "choices": [
+        {
+          "text": "四門の担当（今：{battle_gate}）",
+          "next": "g1"
+        },
+        {
+          "text": "決戦の役割（今：{battle_role}）",
+          "next": "r1",
+          "conditions": {
+            "flags_any": [
+              "amemaru:ch4/festival",
+              "amemaru:ch4/festival_done"
+            ]
+          }
+        },
+        {
+          "text": "なんでもない",
+          "next": "bye"
+        }
+      ]
+    },
+    "g1": {
+      "text": "門を変えるか",
+      "choices": [
+        {
+          "text": "自分で選ぶ",
+          "next": "g_pick"
+        },
+        {
+          "text": "任せる（人の少ない門へ）",
+          "next": "g_ok",
+          "actions": [
+            {
+              "type": "amemaru:battle_roster",
+              "gate": "auto"
+            }
+          ]
+        },
+        {
+          "text": "このままでいい",
+          "next": "bye"
+        }
+      ]
+    },
+    "g_pick": {
+      "text": "選べ",
+      "choices": [
+        {
+          "text": "断絶の門",
+          "next": "g_ok",
+          "actions": [
+            {
+              "type": "amemaru:battle_roster",
+              "gate": "sever"
+            }
+          ]
+        },
+        {
+          "text": "忘却の門",
+          "next": "g_ok",
+          "actions": [
+            {
+              "type": "amemaru:battle_roster",
+              "gate": "oblivion"
+            }
+          ]
+        },
+        {
+          "text": "静寂の門",
+          "next": "g_ok",
+          "actions": [
+            {
+              "type": "amemaru:battle_roster",
+              "gate": "silence"
+            }
+          ]
+        },
+        {
+          "text": "零化の門",
+          "next": "g_ok",
+          "actions": [
+            {
+              "type": "amemaru:battle_roster",
+              "gate": "null"
+            }
+          ]
+        }
+      ]
+    },
+    "g_ok": {
+      "text": "{battle_gate}だな。……門の前で迷ったら、隣の者の名前を呼べ"
+    },
+    "r1": {
+      "text": "役割を変えるか。……どこに立つ",
+      "choices": [
+        {
+          "text": "本隊（中枢へ進む）",
+          "next": "r_main",
+          "actions": [
+            {
+              "type": "amemaru:battle_roster",
+              "role": "main"
+            }
+          ]
+        },
+        {
+          "text": "防衛隊（街で大結晶を守る）",
+          "next": "r_defense",
+          "actions": [
+            {
+              "type": "amemaru:battle_roster",
+              "role": "defense"
+            }
+          ]
+        },
+        {
+          "text": "支援隊（補給・修理・祈り）",
+          "next": "r_support",
+          "actions": [
+            {
+              "type": "amemaru:battle_roster",
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "text": "まだ決められない",
+          "next": "r_wait"
+        }
+      ]
+    },
+    "r_main": {
+      "text": "本隊だな。……前だけを見ろ"
+    },
+    "r_defense": {
+      "text": "防衛隊か。……この街を、頼む"
+    },
+    "r_support": {
+      "text": "支援隊だな。おまえの手を、頼りにしている"
+    },
+    "r_wait": {
+      "text": "決めたら、また来い"
+    },
+    "bye": {
+      "text": "そうか。……生きて戻れ。それが命令だ"
+    }
+  }
+}

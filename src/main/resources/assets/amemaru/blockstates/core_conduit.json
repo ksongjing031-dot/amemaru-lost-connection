@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "amemaru:block/core_conduit_0"
+    },
+    "lit=true": {
+      "model": "amemaru:block/core_conduit_1"
+    }
+  }
+}

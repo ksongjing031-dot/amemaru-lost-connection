@@ -1,0 +1,35 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "女王シリーズ（モンク）",
+  "rarity": "epic",
+  "required_level": 42,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "attack": 42,
+    "hp": 70
+  },
+  "durability": 690,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "kindred_power",
+      "threshold": 10,
+      "percent": 4
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crown_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:aurora_ice",
+      "count": 2
+    }
+  ],
+  "description": "拳の甲に六つの花びらの氷華を咲かせた籠手。打ち込むたびに花びらが散り、すぐにまた咲く。"
+}

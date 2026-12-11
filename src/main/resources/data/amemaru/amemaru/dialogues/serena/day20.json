@@ -1,0 +1,69 @@
+{
+  "_comment": "20日目の朝のセレナ（Phase 0-A 8章「20日目 結界を支える祈りを指揮」・口ぐせ「つながりは、灯りです」）。一人一度。教会の祈り（礼拝堂で4人で満ち、零化の波を和らげる。その19の2）。17日目の告白のあとの「もう、逃げません」。台詞は【補完】。問いかけの段階の言葉と、エンディングの鐘には触れない",
+  "npc": "amemaru:serena",
+  "priority": 51,
+  "conditions": {
+    "opening": 2,
+    "day_min": 20,
+    "flags_none": [
+      "amemaru:ch4/finale_started",
+      "amemaru:ch4/ending_done",
+      "amemaru:ch4/epilogue",
+      "amemaru:story/serena_day20_seen"
+    ]
+  },
+  "start": "n0",
+  "nodes": {
+    "n0": {
+      "speaker": "narration",
+      "text": "教会の礼拝堂。セレナは、祭壇の灯をひとつずつともしていた。",
+      "next": "s1"
+    },
+    "s1": {
+      "text": "おはようございます、{player}さん。……眠れましたか",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "今日は、わたくしが教会で祈りをまとめます。結界を支える祈りです",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "白い波が大結晶を打つとき、ここで四人が祈れば、波はずいぶん和らぎます",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "手の空いた方がいたら、どうか教会へ。わたくしが、皆さんの祈りをつなぎます",
+      "choices": [
+        {
+          "text": "セレナも、気をつけて",
+          "next": "a1"
+        },
+        {
+          "text": "祈れる人を探しておく",
+          "next": "a2"
+        }
+      ]
+    },
+    "a1": {
+      "expression": "smile",
+      "text": "……ありがとうございます。わたくしは、もう、逃げません",
+      "next": "s5"
+    },
+    "a2": {
+      "text": "助かります。祈りは、数が力になりますから",
+      "next": "s5"
+    },
+    "s5": {
+      "expression": "smile",
+      "text": "つながりは、灯りです。……いってらっしゃい"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/serena_day20_seen"
+      ]
+    }
+  ]
+}

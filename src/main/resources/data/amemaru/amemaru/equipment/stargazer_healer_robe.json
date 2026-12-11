@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "星見シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 12,
+    "mp": 92,
+    "hp": 46,
+    "heal_power": 3
+  },
+  "durability": 600,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:severed_thread",
+      "count": 2
+    }
+  ],
+  "description": "結び直した白い糸の布の法衣。胸から肩へ、青緑の結び目の線がつながっている。"
+}

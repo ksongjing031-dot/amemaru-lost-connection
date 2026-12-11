@@ -1,0 +1,26 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "露花シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 68,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 65
+  },
+  "durability": 910,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:shear_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:white_petal",
+      "count": 1
+    }
+  ],
+  "description": "緑の七宝の刃に、青さびの青銅の蔓が巻きついた剣。鍔に紅い薔薇がひとつ咲き、蔓の葉先に露が光る。振るうと、薔薇がひらく。"
+}

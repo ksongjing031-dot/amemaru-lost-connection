@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 3,
+  "series": "白磁シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 52,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 11,
+    "hp": 48,
+    "speed": 1
+  },
+  "durability": 440,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:chimera_hide",
+      "count": 1
+    }
+  ],
+  "description": "膝に白い磁器の当ての、革の脚絆。"
+}

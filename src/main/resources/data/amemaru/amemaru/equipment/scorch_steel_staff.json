@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "灼鋼シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 44,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "magic": 56,
+    "mp": 128
+  },
+  "durability": 720,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:scorch_ore",
+      "count": 1
+    },
+    {
+      "item": "amemaru:drill_tip",
+      "count": 1
+    }
+  ],
+  "description": "黒曜石の表紙を真鍮の角で留めた魔導書。手の前に開いて浮かび、ページを青い回路の文字が走る。まわりを光る文字の輪が回り、ページがひとりでにめくれる。"
+}

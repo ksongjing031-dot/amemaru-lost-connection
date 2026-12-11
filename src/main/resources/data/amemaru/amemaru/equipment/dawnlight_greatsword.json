@@ -1,0 +1,26 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "暁光シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 121
+  },
+  "durability": 1100,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_shell_shard",
+      "count": 2
+    },
+    {
+      "item": "amemaru:core_mote",
+      "count": 1
+    }
+  ],
+  "description": "白殻を重ねた幅の広い両手剣。刃の藍の円盤に十二の灯が輪にならび、ひとつずつ灯っていく。"
+}

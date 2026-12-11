@@ -1,0 +1,23 @@
+{
+  "slot": "feet",
+  "generation": 2,
+  "series": "近衛氷シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 5,
+    "hp": 23
+  },
+  "durability": 660,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:guard_ice",
+      "count": 1
+    }
+  ],
+  "description": "かかとに銀の拍車をつけた、近衛の氷の鉄靴。"
+}

@@ -1,0 +1,31 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "weapon",
+  "mastery": 7,
+  "mastery_exp": 55,
+  "ingredients": [
+    {
+      "item": "amemaru:shell_plate",
+      "count": 4
+    },
+    {
+      "item": "amemaru:sever_edge",
+      "count": 2
+    },
+    {
+      "item": "amemaru:pulse_crystal",
+      "count": 1
+    },
+    {
+      "item": "amemaru:gate_fragment",
+      "count": 1
+    },
+    {
+      "item": "amemaru:crystal_filigree",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:lightvein_sword"
+  }
+}

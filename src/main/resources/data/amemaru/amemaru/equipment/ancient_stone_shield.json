@@ -3,13 +3,13 @@
   "generation": 1,
   "series": "古代石シリーズ",
   "rarity": "common",
-  "required_level": 5,
+  "required_level": 10,
   "jobs": [
     "amemaru:knight"
   ],
   "stats": {
-    "defense": 9,
-    "hp": 40
+    "defense": 6,
+    "hp": 20
   },
   "durability": 450,
   "binding": "none",

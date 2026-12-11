@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 4,
+  "series": "光脈シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 76,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 38,
+    "speed": 2
+  },
+  "durability": 590,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:shell_plate",
+      "count": 1
+    }
+  ],
+  "description": "外殻の板の底に、青緑の鼻緒の草鞋。"
+}

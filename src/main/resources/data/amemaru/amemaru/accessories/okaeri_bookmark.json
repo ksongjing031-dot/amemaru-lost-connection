@@ -1,0 +1,13 @@
+{
+  "_comment": "おかえりのしおり（Phase 0-A 23章のユニーク。お守り。帰る場所：1日1回、パーティ全員でコネリアの大結晶の前へ戻れる。手に持って右クリック、着けているときは固有スキルのキー【補完】。物語：記憶を失ったリリアに、最初に「ただいま」と言った人。取引不可。equipment/UniqueGifts.homeReturn・npc/LiliaMemoryService.greet）",
+  "slot": "charm",
+  "generation": 2,
+  "floor": 7,
+  "rarity": "unique",
+  "effects": [
+    {
+      "type": "home_return",
+      "percent": 1
+    }
+  ]
+}

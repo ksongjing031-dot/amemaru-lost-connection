@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 3,
+  "series": "白磁シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 52,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 40,
+    "crit": 2
+  },
+  "durability": 470,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:chimera_hide",
+      "count": 1
+    }
+  ],
+  "description": "額に小さな観測のレンズの、白い鉢巻。"
+}

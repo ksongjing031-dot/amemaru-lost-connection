@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 2,
+  "series": "氷角シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 28,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 4,
+    "mp": 32,
+    "hp": 17
+  },
+  "durability": 370,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:frozen_fur",
+      "count": 1
+    }
+  ],
+  "description": "すそを夜の色で縁どった、白い長い下衣。"
+}

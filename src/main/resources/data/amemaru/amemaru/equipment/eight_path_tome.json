@@ -1,0 +1,37 @@
+{
+  "_comment": "八路の大魔導書（19階の祈願の★5。ガチャ限のユニーク武器。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "weapon",
+  "generation": 4,
+  "series": "19階の祈願",
+  "rarity": "unique",
+  "required_level": 82,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "magic": 95,
+    "mp": 217
+  },
+  "fixed": true,
+  "durability": 1200,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "mana_relay",
+      "threshold": 10,
+      "percent": 20
+    },
+    {
+      "type": "lost_bane",
+      "percent": 15
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crystal_shard",
+      "count": 3
+    }
+  ],
+  "description": "リンク・コアの外殻で、暗く眠っていた八つの循環路を、頁の盤に写した大魔導書。めくるたびに、外の環の泉から中の結節へ、光の路がひとつずつ灯ってゆく。盤の上を、循環路の守り霊が飛ぶ。魔法に使った光は、そばの仲間のもとへ流れて戻る。……灯した路は、だれかのもとへつながっている。（19階の祈願の品）"
+}

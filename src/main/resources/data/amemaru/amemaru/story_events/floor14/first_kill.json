@@ -1,0 +1,74 @@
+{
+  "_comment": "14階のボスの初撃破（倒したパーティの画面だけ。サーバー全体には知らせが出る）。実験の参加者の残響が、ひとりひとりにほどけていく。物語フラグ ch3/chorus_down（サーバー全体）。台詞は【補完】",
+  "title": "同期体の集合コーラス",
+  "trigger": {
+    "type": "amemaru:floor_first_kill",
+    "floor": 14
+  },
+  "scope": "party",
+  "once": true,
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "black",
+      "ticks": 30
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "black",
+      "to": "none",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:title",
+      "title": "封印された実験区画　踏破",
+      "subtitle": "第3章　灼熱の深層",
+      "ticks": 110
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ひとつだった歌が、ほどけていく。白い巨体から、人影がひとり、またひとりと離れていった。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "離れた人影は、それぞれ違う顔で、椅子の輪の方へ歩いていく。……ひとりひとりの、顔だった。",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "最後に、小さな声が重なった。「……ありがとう。もう、いたくない」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "同期実験場の北で、次の階への円が、青く光りはじめた。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "scope": "server",
+      "add": [
+        "amemaru:ch3/chorus_down"
+      ]
+    }
+  ]
+}

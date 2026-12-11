@@ -3,12 +3,13 @@
   "generation": 1,
   "series": "古代石シリーズ（法衣）",
   "rarity": "common",
-  "required_level": 5,
+  "required_level": 10,
   "jobs": [
-    "amemaru:wizard"
+    "amemaru:wizard",
+    "amemaru:healer"
   ],
   "stats": {
-    "defense": 2,
+    "defense": 1,
     "mp": 10,
     "speed": 1
   },

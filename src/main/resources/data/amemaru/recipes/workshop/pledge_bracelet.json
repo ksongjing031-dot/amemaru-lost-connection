@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "accessory",
+  "mastery": 6,
+  "mastery_exp": 38,
+  "ingredients": [
+    {
+      "item": "amemaru:skyglow_stone",
+      "count": 2
+    },
+    {
+      "item": "amemaru:light_thread",
+      "count": 2
+    },
+    {
+      "item": "amemaru:gale_core",
+      "count": 1
+    },
+    {
+      "item": "amemaru:pedestal_cloth",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:pledge_bracelet"
+  }
+}

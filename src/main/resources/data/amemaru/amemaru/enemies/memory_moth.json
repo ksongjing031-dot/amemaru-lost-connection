@@ -1,0 +1,51 @@
+{
+  "_comment": "記憶喰いの蝶（17階の雑魚。Phase 0-A 9章の17階「記憶喰いの蝶」。enemy/garden/MemoryMoth.java）。花の記憶を吸って生きる、白紫の大きな蝶。鱗粉の粒（needle）。記憶喰い（devour：ひとりへ光の糸を伸ばし、予兆のあいだ記憶を吸う。崩せる構え〈break × 最大HP を削るか、よろめかせると止まる〉。止められないと、ロスト状態「忘却」oblivion_seconds 秒）。数値は【補完】",
+  "name": "記憶喰いの蝶",
+  "floor": 17,
+  "level": 69,
+  "description": "白紫の大きな蝶。翅の模様が、だれかの顔のように見える。花から花へ、記憶を吸って渡っていく。",
+  "stats": {
+    "hp": 5000,
+    "attack": 392,
+    "defense": 24,
+    "move_speed": 0.32,
+    "follow_range": 26,
+    "aggro_range": 16
+  },
+  "exp": 140,
+  "skills": {
+    "needle": {
+      "power": 1.0,
+      "windup": 0.8,
+      "cooldown": 2.8,
+      "range": 13.0,
+      "speed": 0.9
+    },
+    "devour": {
+      "power": 0.6,
+      "windup": 2.0,
+      "cooldown": 12.0,
+      "range": 10.0,
+      "break": 0.12
+    }
+  },
+  "behavior": {
+    "keep_distance": 6,
+    "hover_height": 2.5,
+    "oblivion_seconds": 8.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/memory_moth",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 0.3
+      }
+    ]
+  },
+  "lost": true
+}

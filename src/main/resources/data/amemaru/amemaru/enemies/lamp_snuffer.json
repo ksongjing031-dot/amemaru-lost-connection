@@ -1,0 +1,24 @@
+{
+  "_comment": "灯消し（街の襲撃のロストの軍勢【提案】）。人は襲わない（攻撃0なので skills は空）。いちばん近い、ともっている結晶灯（seek_range）へ飛び、頭の上で火消しの笠をかぶせて snuff_seconds 秒で消す。消している間に打たれると、はじかれてやり直す。数値は【補完】。enemy/raid/LampSnuffer.java",
+  "name": "灯消し",
+  "floor": 0,
+  "level": 36,
+  "lost": true,
+  "description": "灰色の羽の、白い小さな影。長い柄の先の、釣り鐘の形の笠で、灯をひとつずつ消してまわる。――暗い所が増えるほど、白い霧は入りやすくなる。",
+  "stats": {
+    "hp": 420,
+    "attack": 0,
+    "defense": 0,
+    "move_speed": 0.3,
+    "follow_range": 48,
+    "aggro_range": 0
+  },
+  "exp": 25,
+  "skills": {},
+  "behavior": {
+    "snuff_seconds": 3.0,
+    "seek_range": 48.0,
+    "pillar_wear": 0.0,
+    "crystal_wear": 0.0
+  }
+}

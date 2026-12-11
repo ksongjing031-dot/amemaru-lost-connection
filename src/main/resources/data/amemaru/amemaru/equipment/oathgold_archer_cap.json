@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 4,
+  "series": "誓金シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 41,
+    "crit": 3
+  },
+  "durability": 530,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:hush_incense",
+      "count": 1
+    }
+  ],
+  "description": "白い布を巻いた頭布。額に金の天秤の当て。"
+}

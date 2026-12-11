@@ -1,0 +1,37 @@
+{
+  "_comment": "被験者棟（本人だけ。一人一度）。番号の札の寝台・被験者の控室（休み処）【補完】",
+  "title": "被験者棟",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 14,
+    "zone": "ward"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/lab_ward_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "同じ形の寝台が、どこまでも並んでいる。頭の上の札には、名前の代わりに番号だけ。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "控室に、青い魂のたき火が燃えている。ここなら、ひと息つける。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/lab_ward_seen"
+      ]
+    }
+  ]
+}

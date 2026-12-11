@@ -1,0 +1,23 @@
+{
+  "slot": "head",
+  "generation": 4,
+  "series": "暁光シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 16,
+    "hp": 70
+  },
+  "durability": 1030,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_shell_shard",
+      "count": 1
+    }
+  ],
+  "description": "白殻を鱗のように重ねた兜。頭の上に、白殻の扇の飾り。額に暁の金の帯。"
+}

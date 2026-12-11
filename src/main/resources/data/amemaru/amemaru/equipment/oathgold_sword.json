@@ -1,0 +1,26 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "誓金シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 68
+  },
+  "durability": 950,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:oath_steel_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:temple_gold_leaf",
+      "count": 1
+    }
+  ],
+  "description": "誓いの鋼の白い刃に、誓いの文が金で刻まれた剣。鍔は天秤の竿の形で、両はしに小さな金の皿が下がって揺れる。振るうと、刻まれた文が灯る。"
+}

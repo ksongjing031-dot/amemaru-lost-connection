@@ -1,0 +1,27 @@
+{
+  "_comment": "はぐれたツノモフの子（11月30日。ゲーム体験の改善の1階の道中「救助のできごと」【提案】）。見た目はツノモフ（大きさ0.6倍）。叩かれず、だれも狙わない。右クリックした人についていき、柵（floors/floor1.json の route.rescues の pen）に入ると、連れてきた人とそばの仲間にごほうび。tower/RouteService.java が、今日の場所に出す。図鑑には出さない",
+  "name": "はぐれたツノモフの子",
+  "model": "amemaru:tsunomofu",
+  "floor": 1,
+  "level": 1,
+  "description": "群れからはぐれた、小さなツノモフの子。心細そうに鳴いている。そっと手をさしのべれば、ついてくるかもしれない。",
+  "stats": {
+    "hp": 400,
+    "attack": 0,
+    "defense": 0,
+    "move_speed": 0.27,
+    "follow_range": 32,
+    "aggro_range": 0
+  },
+  "exp": 0,
+  "skills": {},
+  "behavior": {
+    "herd_radius": 0,
+    "scale": 0.6,
+    "rescue": 1
+  },
+  "drops": {
+    "rare": []
+  },
+  "bestiary": false
+}

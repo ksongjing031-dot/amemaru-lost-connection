@@ -1,0 +1,23 @@
+{
+  "slot": "head",
+  "generation": 1,
+  "series": "真鍮シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 21,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 5,
+    "hp": 23
+  },
+  "durability": 550,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sentinel_plate",
+      "count": 1
+    }
+  ],
+  "description": "鋼の兜に、真鍮の面頬。顔のまん中に、監視眼のレンズの単眼。頭の上に真鍮のひれ、耳にぜんまい。"
+}

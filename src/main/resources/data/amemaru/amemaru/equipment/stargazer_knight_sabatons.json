@@ -1,0 +1,23 @@
+{
+  "slot": "feet",
+  "generation": 3,
+  "series": "星見シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 8,
+    "hp": 35
+  },
+  "durability": 860,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sentry_prism",
+      "count": 1
+    }
+  ],
+  "description": "黒い回路石の底の、白い板の鉄靴。"
+}

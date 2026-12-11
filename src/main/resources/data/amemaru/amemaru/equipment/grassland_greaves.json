@@ -1,0 +1,23 @@
+{
+  "slot": "legs",
+  "generation": 1,
+  "series": "草原シリーズ（重鎧）",
+  "rarity": "common",
+  "required_level": 3,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 2,
+    "hp": 9
+  },
+  "durability": 190,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:tsunomofu_fluff",
+      "count": 1
+    }
+  ],
+  "description": "綿入れの脚衣に、苔鉄の膝当てと革の帯。"
+}

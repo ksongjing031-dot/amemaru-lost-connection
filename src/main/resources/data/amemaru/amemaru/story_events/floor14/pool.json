@@ -1,0 +1,37 @@
+{
+  "_comment": "欠落の溜まり（本人だけ。一人一度）。ロストの発生地点（0-A のロストの侵食）。中継の灯から遠い深い所（改善計画 B-8 の第3章「撤退か前進か」）【補完】",
+  "title": "欠落の溜まり",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 14,
+    "zone": "pool"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/lab_pool_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "部屋じゅうが白い。床のあちこちから、白い粒が噴き上がっている。……ここが、ロストの湧く所なのか。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ここは、中継の灯から遠い。進むか、引き返すか。……決めるのは、自分たちだ。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/lab_pool_seen"
+      ]
+    }
+  ]
+}

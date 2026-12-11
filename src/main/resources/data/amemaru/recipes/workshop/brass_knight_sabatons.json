@@ -1,0 +1,23 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 3,
+  "mastery_exp": 20,
+  "ingredients": [
+    {
+      "item": "amemaru:sentinel_plate",
+      "count": 4
+    },
+    {
+      "item": "amemaru:drone_spring",
+      "count": 1
+    },
+    {
+      "item": "amemaru:moss_iron",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:brass_knight_sabatons"
+  }
+}

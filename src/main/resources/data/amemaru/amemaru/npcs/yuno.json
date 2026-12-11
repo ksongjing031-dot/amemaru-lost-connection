@@ -1,0 +1,28 @@
+{
+  "_comment": "祈願所の巫女ユノ（11月27日のご指示「ガチャを各層ごとに」の引く所【補完】）。立つ所は塔の入口の広間、転移の円の台に上がる段の前の西（入口の方を向き、門番バルドと並ぶ。12月6日のご要望「塔の所にいるNPCが話しかけづらい場所にいる」で、西の側廊の柱の陰から動かした。version 2）。見た目はプレイヤーと同じ形のスキン（tools/artgen/make_facility_npcs.py）。前から遊んでいるワールドにも現れるように、appears を1日目からにしている",
+  "name": "ユノ",
+  "title": "祈願所の巫女",
+  "skin": "amemaru:textures/entity/npc/yuno.png",
+  "slim": true,
+  "portrait_y": 1.32,
+  "expressions": [
+    "smile"
+  ],
+  "home": {
+    "place": "conelia",
+    "pos": [
+      -4.5,
+      4,
+      -161.5
+    ],
+    "yaw": 0,
+    "version": 2
+  },
+  "appears": {
+    "day_min": 1
+  },
+  "roles": [
+    "gacha"
+  ],
+  "talk_range": 5
+}

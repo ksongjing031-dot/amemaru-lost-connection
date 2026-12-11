@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 3,
+  "series": "蒼環シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 56,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 29,
+    "speed": 2
+  },
+  "durability": 490,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sync_thread",
+      "count": 1
+    }
+  ],
+  "description": "鋼の底に、青緑の鼻緒の草鞋。"
+}

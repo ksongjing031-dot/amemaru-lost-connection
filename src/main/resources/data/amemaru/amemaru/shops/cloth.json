@@ -1,0 +1,54 @@
+{
+  "name": "布と仕立て",
+  "sells": [
+    {
+      "item": "minecraft:leather_helmet",
+      "price": 80,
+      "look": "tailor_hat_indigo",
+      "color": "#3B4A8C"
+    },
+    {
+      "item": "minecraft:leather_chestplate",
+      "price": 120,
+      "look": "tailor_coat_indigo",
+      "color": "#3B4A8C"
+    },
+    {
+      "item": "minecraft:leather_leggings",
+      "price": 100,
+      "look": "tailor_trousers_indigo",
+      "color": "#3B4A8C"
+    },
+    {
+      "item": "minecraft:leather_boots",
+      "price": 70,
+      "look": "tailor_boots_indigo",
+      "color": "#3B4A8C"
+    },
+    {
+      "item": "minecraft:leather_helmet",
+      "price": 80,
+      "look": "tailor_hat_natural",
+      "color": "#E6DCC4"
+    },
+    {
+      "item": "minecraft:leather_chestplate",
+      "price": 120,
+      "look": "tailor_coat_natural",
+      "color": "#E6DCC4"
+    },
+    {
+      "item": "minecraft:leather_leggings",
+      "price": 100,
+      "look": "tailor_trousers_natural",
+      "color": "#E6DCC4"
+    },
+    {
+      "item": "minecraft:leather_boots",
+      "price": 70,
+      "look": "tailor_boots_natural",
+      "color": "#E6DCC4"
+    }
+  ],
+  "buys": []
+}

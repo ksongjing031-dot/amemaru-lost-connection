@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 2,
+  "series": "オーロラ氷シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 40,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 22,
+    "crit": 3
+  },
+  "durability": 380,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:attendant_cord",
+      "count": 1
+    }
+  ],
+  "description": "夜の色の頭巾。顔のまわりに、記憶喰いの牙のような氷の歯が並ぶ。"
+}

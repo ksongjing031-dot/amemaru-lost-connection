@@ -1,0 +1,62 @@
+{
+  "_comment": "主観測機（15階の名のある魔物。東の観測装置の区画の奥、東の結び門の守り手。観測装置の暴走体の体を借りる）。観測の光が二人に届き、長く続く（離れた人ほど狙われる。仲間のそばで戦う答えを先に学ぶ中ボス）。数値は【補完】",
+  "name": "主観測機",
+  "model": "amemaru:runaway_observer",
+  "floor": 15,
+  "level": 64,
+  "description": "観測環の調整をつかさどっていた、大きな観測の機械。レンズの奥で、七つの小さな光が、順にまたたいている。",
+  "stats": {
+    "hp": 46000,
+    "attack": 400,
+    "defense": 34,
+    "move_speed": 0.28,
+    "follow_range": 30,
+    "aggro_range": 18
+  },
+  "exp": 920,
+  "skills": {
+    "needle": {
+      "power": 1.1,
+      "windup": 0.8,
+      "cooldown": 2.2,
+      "range": 15.0,
+      "speed": 1.2
+    },
+    "observe": {
+      "power": 0.6,
+      "windup": 1.2,
+      "cooldown": 10.0,
+      "range": 20.0
+    }
+  },
+  "behavior": {
+    "keep_distance": 8,
+    "hover_height": 3.5,
+    "alone_range": 7.0,
+    "observe_count": 2,
+    "isolate_seconds": 10.0,
+    "unreached_seconds": 5.0,
+    "scale": 2.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/runaway_observer",
+    "rare": [
+      {
+        "item": "amemaru:executor_shard",
+        "chance": 35.0
+      },
+      {
+        "item": "amemaru:observer_lens",
+        "chance": 60.0
+      },
+      {
+        "item": "amemaru:prime_lens_charm",
+        "chance": 5.0
+      },
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 6.0
+      }
+    ]
+  }
+}

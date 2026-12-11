@@ -1,0 +1,23 @@
+{
+  "slot": "feet",
+  "generation": 1,
+  "series": "祈り石シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 14
+  },
+  "durability": 520,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:statue_shard",
+      "count": 1
+    }
+  ],
+  "description": "つま先に金をかぶせた、祈り石の鉄靴。"
+}

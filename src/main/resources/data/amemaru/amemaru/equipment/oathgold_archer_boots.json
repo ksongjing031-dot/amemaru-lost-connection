@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 4,
+  "series": "誓金シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 29,
+    "speed": 2
+  },
+  "durability": 530,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:hush_incense",
+      "count": 1
+    }
+  ],
+  "description": "足首に紺の巻き布の、白い長靴。"
+}

@@ -1,0 +1,26 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "光脈シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 76,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 72
+  },
+  "durability": 980,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:shell_plate",
+      "count": 1
+    },
+    {
+      "item": "amemaru:pulse_crystal",
+      "count": 1
+    }
+  ],
+  "description": "外殻の板金を打った黒い刃のまん中に、くもった結晶の導管が通る剣。振るうたびに、光の脈が鍔の結節から切っ先へ走る。"
+}

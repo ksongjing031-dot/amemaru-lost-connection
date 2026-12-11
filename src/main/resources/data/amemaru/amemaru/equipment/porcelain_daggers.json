@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "白磁シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 52,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "attack": 48,
+    "crit": 7
+  },
+  "durability": 780,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:warden_plate",
+      "count": 1
+    },
+    {
+      "item": "amemaru:signal_crystal",
+      "count": 1
+    }
+  ],
+  "description": "書庫で頁を切った、細く白い双刃。刃のふちは残響のインクで青く光り、手のまわりを光の文字がめぐる。"
+}

@@ -1,0 +1,43 @@
+{
+  "_comment": "コアの間（まん中の円い足場。本人だけ。一人一度）。12の環の灯台【補完】",
+  "title": "コアの間",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 20,
+    "zone": "core_hall"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/nexus_core_hall_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "円い足場のまん中に、黒い∅の紋。……NULLの印だ。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "足場のふちに、十二の灯台が並ぶ。灯っているのは、ひとつだけ。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……コネリアの方角の灯台だ。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/nexus_core_hall_seen"
+      ]
+    }
+  ]
+}

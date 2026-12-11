@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 2,
+  "series": "静氷シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 21,
+    "crit": 3
+  },
+  "durability": 350,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:fish_scale",
+      "count": 1
+    }
+  ],
+  "description": "大魚の白い鱗を重ねた、平たい笠。わきに凍て鶴の長い羽を一本さす。"
+}

@@ -1,0 +1,47 @@
+{
+  "_comment": "最終決戦の段階4「最終断絶」の始まり（0-A 17章「HUD・名前・パーティ表示がすべて消える。声とつながりだけが頼り」）。tower/finale/FinaleSeverance が、どこにいる人の画面にも流す。地の文は【補完】",
+  "title": "最終断絶",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:title",
+      "title": "段階4　最終断絶",
+      "subtitle": "声と、つながりだけを頼りに",
+      "ticks": 100
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.deactivate",
+      "volume": 1.4,
+      "pitch": 0.5
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い静けさが、世界じゅうに広がっていく。",
+      "ticks": 90,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "名前も、仲間の印も、何も見えない。……声と、つながりだけが残った。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "切れたら、近くの誰かとしゃがんで結び直す。その数が積み上がれば、きっと届く。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/finale_severance_seen"
+      ]
+    }
+  ]
+}

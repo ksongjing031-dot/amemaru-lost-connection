@@ -1,0 +1,55 @@
+{
+  "_comment": "誓いの文が完成したとき（階にいる人。tower/sanctum/SanctumService が物語の場所 oath として流す。一人一度）。Phase 0-A 9章の18階「古代の誓いの文が完成する（「我らはつながる。傷つくことを、知りながら」）」。台詞は【補完】",
+  "title": "誓いの文",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 18,
+    "zone": "oath"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sanctum_oath_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.activate",
+      "volume": 1.0,
+      "pitch": 0.9
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "碑にはまった四つの欠片が、ひとつの文になった。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「我らはつながる。傷つくことを、知りながら」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "創設者の像の手の中で、小さな灯がともった。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "広間の北で、至聖所の扉が、ゆっくりと開いていく。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sanctum_oath_seen"
+      ]
+    }
+  ]
+}

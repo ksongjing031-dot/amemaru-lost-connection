@@ -1,0 +1,38 @@
+{
+  "_comment": "銀冠の王弓（9階の祈願の★5。ガチャ限のユニーク武器。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "weapon",
+  "generation": 2,
+  "series": "9階の祈願",
+  "rarity": "unique",
+  "required_level": 42,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "attack": 32,
+    "crit": 7
+  },
+  "fixed": true,
+  "durability": 800,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "execute",
+      "threshold": 30,
+      "percent": 15
+    },
+    {
+      "type": "ally_power",
+      "threshold": 8,
+      "percent": 3
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crystal_shard",
+      "count": 3
+    }
+  ],
+  "description": "氷の近衛長が最後まで守ろうとした、王家の冠の銀を打ち直した長弓。弓の両はしに冠の尖りが立ち、弦を引くと霜の紋章が浮かぶ。近衛の隊列と並んで射るほど、矢は重くなる。（9階の祈願の品）"
+}

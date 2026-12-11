@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 2,
+  "series": "近衛氷シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 30,
+    "speed": 1
+  },
+  "durability": 410,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:lace_scrap",
+      "count": 1
+    }
+  ],
+  "description": "銀の留め金の、黒い布の靴。"
+}

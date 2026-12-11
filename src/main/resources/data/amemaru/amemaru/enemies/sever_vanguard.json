@@ -1,0 +1,57 @@
+{
+  "_comment": "断絶の尖兵（19階の雑魚。Phase 0-A 9章の19階「断絶の尖兵」。enemy/core/SeverVanguard.java）。NULLの白の軍勢の先ぶれ。白い刃の体の、すばやい兵。光の糸を運ぶ人を先にねらう（behavior.carrier_range の中）。断ち（cut。前の扇）。断ちの刃（dash：線の印のあと、線の上を駆け抜けて切る。当たると「断線」seconds 秒。光の糸を運ぶ人なら、糸が切れる〈循環路の守り霊が受け止めなければ〉）。数値は【補完】",
+  "name": "断絶の尖兵",
+  "floor": 19,
+  "level": 77,
+  "description": "白い刃を寄せ集めたような、細い兵。光の糸の気配に、まっさきに振り向く。切ることしか、知らない。",
+  "stats": {
+    "hp": 7000,
+    "attack": 480,
+    "defense": 32,
+    "move_speed": 0.34,
+    "follow_range": 28,
+    "aggro_range": 18
+  },
+  "exp": 190,
+  "skills": {
+    "cut": {
+      "power": 1.1,
+      "windup": 0.7,
+      "cooldown": 2.4,
+      "range": 3.2,
+      "angle": 100
+    },
+    "dash": {
+      "power": 1.4,
+      "windup": 0.9,
+      "cooldown": 9.0,
+      "range": 12.0,
+      "width": 1.3,
+      "speed": 1.1,
+      "seconds": 8.0,
+      "min_range": 4.0,
+      "recover": 0.8
+    }
+  },
+  "behavior": {
+    "carrier_range": 18.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/sever_vanguard",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.25
+      },
+      {
+        "item": "amemaru:gate_fragment",
+        "chance": 0.4
+      }
+    ]
+  },
+  "lost": true
+}

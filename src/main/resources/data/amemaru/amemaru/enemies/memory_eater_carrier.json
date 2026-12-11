@@ -1,0 +1,33 @@
+{
+  "_comment": "冠のかけらを抱えた記憶喰い（11月30日。10階の追跡のできごと【提案】）。記憶喰いの見た目を借りる。だれも襲わない（attack 0・aggro_range 0・技なし）。人が気づく距離に入るか傷つくと、記憶喰いの洞のねぐらへ漂って逃げ、ときどき止まって冠のかけらを抱え直す。巣に着く前に倒すと、ごほうび（倒されて弾けても、まわりの強化は消える）。数値は【補完】",
+  "name": "冠のかけらを抱えた記憶喰い",
+  "model": "amemaru:memory_eater",
+  "floor": 10,
+  "level": 42,
+  "description": "女王の冠から欠け落ちたかけらを、腹にしまいこんで漂う記憶喰い。かけらの中に、小さな人影が見える。",
+  "stats": {
+    "hp": 2400,
+    "attack": 0,
+    "defense": 14,
+    "move_speed": 0.3,
+    "follow_range": 18,
+    "aggro_range": 0
+  },
+  "exp": 55,
+  "skills": {},
+  "behavior": {
+    "burst_radius": 4.0,
+    "swell": 0.3,
+    "scale": 1.1
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/memory_eater",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 3.0
+      }
+    ]
+  },
+  "bestiary": false
+}

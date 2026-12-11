@@ -1,0 +1,13 @@
+{
+  "_comment": "水盤のお守り（12階の祈願の★4。ガチャ限のアクセサリー。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "charm",
+  "generation": 3,
+  "floor": 12,
+  "rarity": "legendary",
+  "effects": [
+    {
+      "type": "heat_resist",
+      "percent": 25
+    }
+  ]
+}

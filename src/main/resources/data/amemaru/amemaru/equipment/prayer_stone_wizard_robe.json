@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 1,
+  "series": "祈り石シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 5,
+    "mp": 46,
+    "magic": 5
+  },
+  "durability": 370,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 2
+    }
+  ],
+  "description": "葡萄色の長衣に、壁画の帯を縫った白いストール。胸の留め具は歌声の結晶。"
+}

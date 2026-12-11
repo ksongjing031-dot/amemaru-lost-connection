@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "星見シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 12,
+    "mp": 121,
+    "magic": 12
+  },
+  "durability": 600,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:severed_thread",
+      "count": 2
+    }
+  ],
+  "description": "夜空の色の観測衣。すそに七つの星の刺繍、胸に回路の線。"
+}

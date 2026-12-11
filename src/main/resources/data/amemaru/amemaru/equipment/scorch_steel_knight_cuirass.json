@@ -1,0 +1,23 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "灼鋼シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 44,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 14,
+    "hp": 70
+  },
+  "durability": 780,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:scorch_ore",
+      "count": 2
+    }
+  ],
+  "description": "黒曜石の板を重ねた肩当てと、胸に青い回路の円の紋の、灼鋼の胴鎧。真鍮の鋲の帯。"
+}

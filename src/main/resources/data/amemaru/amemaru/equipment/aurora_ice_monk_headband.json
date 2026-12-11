@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 2,
+  "series": "オーロラ氷シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 40,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 33,
+    "crit": 2
+  },
+  "durability": 410,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:attendant_cord",
+      "count": 1
+    }
+  ],
+  "description": "額に、侍従の銀紐の大きな飾り結び。うしろに長い紐の房。"
+}

@@ -1,0 +1,36 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "17階のレア装備",
+  "rarity": "epic",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "attack": 67,
+    "hp": 114
+  },
+  "durability": 950,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "heal_on_hit",
+      "chance": 100,
+      "percent": 4,
+      "source": "any"
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:shear_shard",
+      "count": 2
+    },
+    {
+      "item": "amemaru:keeper_blossom",
+      "count": 1
+    }
+  ],
+  "description": "庭守りの人形ハナモリの大きな剪定鋏を、拳に合わせて打ち直した籠手。拳の先で、二枚の刃が咲く花のようにひらいて閉じる。手の甲の金の花冠が、刈った記憶のかわりに、持ち主の傷を少しずつ癒やす。"
+}

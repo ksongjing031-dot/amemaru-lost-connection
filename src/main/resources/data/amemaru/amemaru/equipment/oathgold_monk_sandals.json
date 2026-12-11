@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 4,
+  "series": "誓金シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 37,
+    "speed": 2
+  },
+  "durability": 570,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:hush_incense",
+      "count": 1
+    }
+  ],
+  "description": "白い石の底に、紺の鼻緒の草鞋。"
+}

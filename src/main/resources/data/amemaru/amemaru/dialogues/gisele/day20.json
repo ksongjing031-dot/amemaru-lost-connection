@@ -1,0 +1,58 @@
+{
+  "_comment": "20日目の朝のジゼル（カジノ支配人。勝っても負けても笑う人が好き。街の噂の出どころ。口ぐせ「さあ、運命の輪を回しましょう」）。一人一度【補完】。カジノも開ける",
+  "npc": "amemaru:gisele",
+  "priority": 51,
+  "conditions": {
+    "opening": 2,
+    "day_min": 20,
+    "flags_none": [
+      "amemaru:ch4/finale_started",
+      "amemaru:ch4/ending_done",
+      "amemaru:ch4/epilogue",
+      "amemaru:story/gisele_day20_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "laugh",
+      "text": "あら、{player}。今日はさすがに、賭けにくる顔じゃないわね",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "街じゅう、噂でもちきりよ。……みんな、あなたたちの話ばかり",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "勝っても負けても笑う人が、わたしは好き。でも今日は、勝って笑って帰ってきて",
+      "next": "s4"
+    },
+    "s4": {
+      "expression": "laugh",
+      "text": "さあ、運命の輪を回しましょう。……今日だけは、あなたたちの手で",
+      "choices": [
+        {
+          "text": "カジノを見る",
+          "next": "end",
+          "actions": [
+            {
+              "type": "amemaru:open_casino"
+            }
+          ]
+        },
+        {
+          "text": "またあとで",
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/gisele_day20_seen"
+      ]
+    }
+  ]
+}

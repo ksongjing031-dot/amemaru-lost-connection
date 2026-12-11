@@ -12,6 +12,7 @@ import jp.amemaru.lostconnection.network.c2s.SceneStateC2S;
 import jp.amemaru.lostconnection.network.s2c.SceneS2C;
 import jp.amemaru.lostconnection.network.s2c.StoryTextS2C;
 import jp.amemaru.lostconnection.npc.NpcEntity;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -23,6 +24,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -63,9 +65,35 @@ public final class ScenePlayer {
     private static Vec3 cameraTarget;
     @Nullable
     private static Integer cameraActor;
+    /**
+     * 役者のどの高さを見るか（背の高さの割合。ふつうは目のあたりの 0.85）。遠くの役者は、足もとのあたりを見ると、
+     * 体が字幕の帯より上に写る（Phase 8 その1：霧の奥の少女。カメラの {@code look_height}）。
+     */
+    private static float cameraHeight = 0.85F;
     private static float cameraYaw;
     private static float cameraPitch;
     private static boolean cameraInit;
+    /**
+     * 12月7日（その19の3）：本人を離れたカメラ（エンディング）。{@code amemaru:camera} の {@code pos} から {@code to} へ動く、見えない
+     * カメラ（クライアントだけの印のエンティティ）。見る所は {@code look_at} から {@code look_to} へ。新しい場面（{@code cut}）では、
+     * 向きをすぐ合わせる。
+     */
+    @Nullable
+    private static Entity camEntity;
+    @Nullable
+    private static Vec3 camFrom;
+    @Nullable
+    private static Vec3 camTo;
+    private static int camAge;
+    private static int camLength = 1;
+    @Nullable
+    private static Vec3 lookTo;
+    private static int lookAge;
+    private static int lookLength = 1;
+    private static boolean cameraSnap;
+    private static boolean wasDetached;
+    @Nullable
+    private static CameraType savedCameraType;
     private static final Map<String, Integer> actors = new HashMap<>();
     private static final Map<Integer, ActorMove> moves = new HashMap<>();
     private static int nextActorId = ACTOR_ID_BASE;
@@ -148,8 +176,11 @@ public final class ScenePlayer {
                 level.removeEntity(id, Entity.RemovalReason.DISCARDED);
             }
         }
+        // 12月7日（その19の3）：本人を離れたカメラを戻す（そのときは、本人の向きは変えない）
+        boolean detached = wasDetached;
+        releaseDetached();
         // 演出の最後の向きを、本人の向きにする（視点が飛ばないように）
-        if (cameraInit && minecraft.player != null) {
+        if (cameraInit && !detached && minecraft.player != null) {
             minecraft.player.setYRot(cameraYaw);
             minecraft.player.setXRot(Mth.clamp(cameraPitch, -89.0F, 89.0F));
             minecraft.player.yRotO = cameraYaw;
@@ -159,7 +190,11 @@ public final class ScenePlayer {
         moves.clear();
         cameraTarget = null;
         cameraActor = null;
+        cameraHeight = 0.85F;
         cameraInit = false;
+        cameraSnap = false;
+        wasDetached = false;
+        lookTo = null;
         playing = false;
         linger = 0;
         hideHud = false;
@@ -181,6 +216,7 @@ public final class ScenePlayer {
         if (fadeLength > 0 && fadeTicks < fadeLength) {
             fadeTicks++;
         }
+        tickCamera(minecraft);
         tickActors(minecraft.level);
         if (playing) {
             stepTicks++;
@@ -288,11 +324,27 @@ public final class ScenePlayer {
                 if ("release".equals(string(step, "mode", ""))) {
                     cameraTarget = null;
                     cameraActor = null;
+                    lookTo = null;
+                    releaseDetached();
                 } else {
                     String actor = string(step, "actor", "");
                     cameraActor = actor.isEmpty() ? null : actors.get(actor);
                     cameraTarget = vec(step, "look_at");
+                    cameraHeight = (float) Math.max(0.0, Math.min(1.2, number(step, "look_height", 0.85)));
+                    lookTo = cameraTarget == null ? null : vec(step, "look_to");
+                    lookAge = 0;
+                    lookLength = Math.max(1, ticks);
+                    Vec3 pos = vec(step, "pos");
+                    if (pos != null) {
+                        detach(pos, vec(step, "to"), Math.max(1, ticks));
+                        cameraSnap = bool(step, "cut", true);
+                    }
                 }
+                stepLength = wait ? ticks : 0;
+            }
+            case "amemaru:fx" -> {
+                // 12月7日（その19の3）：エンディングの光（光の柱・広がる光・光の扉）
+                ClientEnding.fx(string(step, "name", ""), vec(step, "pos"), (float) number(step, "yaw", 0.0), Math.max(1, ticks));
                 stepLength = wait ? ticks : 0;
             }
             case "amemaru:actor" -> spawnActor(step);
@@ -347,10 +399,21 @@ public final class ScenePlayer {
                 }
                 if (at != null && minecraft.level != null) {
                     int count = integer(step, "count", 20);
-                    double spread = number(step, "spread", 1.0);
-                    for (int i = 0; i < count; i++) {
-                        minecraft.level.addParticle(particle, at.x + (Math.random() - 0.5) * spread * 2, at.y + Math.random() * spread,
-                                at.z + (Math.random() - 0.5) * spread * 2, 0.0, 0.03, 0.0);
+                    if ("ring".equals(string(step, "shape", ""))) {
+                        // 12月7日：輪（鐘の余韻の光の輪）。輪にそって粒を置き、外へ広げる
+                        double radius = number(step, "radius", 1.0);
+                        for (int i = 0; i < count; i++) {
+                            double a = Math.PI * 2.0 * i / count;
+                            double dx = Math.cos(a);
+                            double dz = Math.sin(a);
+                            minecraft.level.addParticle(particle, at.x + dx * radius, at.y, at.z + dz * radius, dx * 0.07, 0.0, dz * 0.07);
+                        }
+                    } else {
+                        double spread = number(step, "spread", 1.0);
+                        for (int i = 0; i < count; i++) {
+                            minecraft.level.addParticle(particle, at.x + (Math.random() - 0.5) * spread * 2, at.y + Math.random() * spread,
+                                    at.z + (Math.random() - 0.5) * spread * 2, 0.0, 0.03, 0.0);
+                        }
                     }
                 }
             }
@@ -402,11 +465,15 @@ public final class ScenePlayer {
             return null;
         }
         Vec3 target = cameraTarget;
+        if (target != null && lookTo != null) {
+            float t = Mth.clamp((lookAge + partialTick) / (float) lookLength, 0.0F, 1.0F);
+            target = target.lerp(lookTo, t * t * (3.0F - 2.0F * t));
+        }
         Minecraft minecraft = Minecraft.getInstance();
         if (cameraActor != null && minecraft.level != null) {
             Entity actor = minecraft.level.getEntity(cameraActor);
             if (actor != null) {
-                target = actor.getPosition(partialTick).add(0.0, actor.getBbHeight() * 0.85, 0.0);
+                target = actor.getPosition(partialTick).add(0.0, actor.getBbHeight() * cameraHeight, 0.0);
             }
         }
         if (target == null) {
@@ -418,6 +485,14 @@ public final class ScenePlayer {
         Vec3 d = target.subtract(eye);
         float yaw = (float) (Mth.atan2(d.z, d.x) * (180.0 / Math.PI)) - 90.0F;
         float pitch = (float) -(Mth.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * (180.0 / Math.PI));
+        if (cameraSnap) {
+            // 新しい場面（本人を離れたカメラ）：すぐ向ける
+            cameraYaw = yaw;
+            cameraPitch = pitch;
+            cameraInit = true;
+            cameraSnap = false;
+            return new float[]{cameraYaw, cameraPitch};
+        }
         if (!cameraInit) {
             cameraYaw = currentYaw;
             cameraPitch = currentPitch;
@@ -427,6 +502,86 @@ public final class ScenePlayer {
         cameraYaw += Mth.wrapDegrees(yaw - cameraYaw) * 0.08F;
         cameraPitch += (pitch - cameraPitch) * 0.08F;
         return new float[]{cameraYaw, cameraPitch};
+    }
+
+    // ---------------------------------------------------------------- 本人を離れたカメラ（12月7日。その19の3）
+
+    /** 本人を離れたカメラを使っているか（手を描かない・名前を出さない）。 */
+    public static boolean isDetached() {
+        return camEntity != null;
+    }
+
+    private static void detach(Vec3 from, @Nullable Vec3 to, int length) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null) {
+            return;
+        }
+        if (camEntity == null || camEntity.level() != minecraft.level) {
+            Entity entity = EntityType.MARKER.create(minecraft.level);
+            if (entity == null) {
+                return;
+            }
+            entity.noPhysics = true;
+            camEntity = entity;
+            if (savedCameraType == null) {
+                savedCameraType = minecraft.options.getCameraType();
+            }
+            // 三人称のままだと、カメラが4ブロック後ろへ下がる
+            minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+        }
+        camFrom = from;
+        camTo = to == null ? from : to;
+        camAge = 0;
+        camLength = Math.max(1, length);
+        camEntity.moveTo(from.x, from.y, from.z, cameraYaw, cameraPitch);
+        camEntity.xo = from.x;
+        camEntity.yo = from.y;
+        camEntity.zo = from.z;
+        wasDetached = true;
+        if (minecraft.getCameraEntity() != camEntity) {
+            minecraft.setCameraEntity(camEntity);
+        }
+    }
+
+    private static void tickCamera(Minecraft minecraft) {
+        if (lookTo != null && lookAge < lookLength) {
+            lookAge++;
+        }
+        if (camEntity == null) {
+            return;
+        }
+        if (minecraft.level == null || camEntity.level() != minecraft.level || minecraft.getCameraEntity() != camEntity) {
+            // ほかの所でカメラが替わった（生き返り・ほかの世界へ）：こちらは手を引く
+            camEntity = null;
+            if (savedCameraType != null) {
+                minecraft.options.setCameraType(savedCameraType);
+                savedCameraType = null;
+            }
+            return;
+        }
+        if (camAge < camLength) {
+            camAge++;
+        }
+        float t = camAge / (float) camLength;
+        Vec3 at = camFrom == null || camTo == null ? camEntity.position() : camFrom.lerp(camTo, t * t * (3.0F - 2.0F * t));
+        camEntity.xo = camEntity.getX();
+        camEntity.yo = camEntity.getY();
+        camEntity.zo = camEntity.getZ();
+        camEntity.setPos(at.x, at.y, at.z);
+    }
+
+    private static void releaseDetached() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (camEntity != null && minecraft.getCameraEntity() == camEntity && minecraft.player != null) {
+            minecraft.setCameraEntity(minecraft.player);
+        }
+        camEntity = null;
+        camFrom = null;
+        camTo = null;
+        if (savedCameraType != null) {
+            minecraft.options.setCameraType(savedCameraType);
+            savedCameraType = null;
+        }
     }
 
     // ---------------------------------------------------------------- JSON の小さな道具

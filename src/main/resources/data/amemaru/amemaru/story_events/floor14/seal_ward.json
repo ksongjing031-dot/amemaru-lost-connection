@@ -1,0 +1,37 @@
+{
+  "_comment": "封印の環の角の、封印盤の部屋（本人だけ。4つのどれかに初めて入ったとき一度）【補完】",
+  "title": "封印盤",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 14,
+    "zone": "seal_ward"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/lab_seal_room_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "台の上に、封印盤がある。札には「被験者棟の封印盤」。手をかざすと、構えになるらしい。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "構えは、少しの間しか続かない。ほかの角の仲間と、右上の欄で秒を合わせよう。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/lab_seal_room_seen"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "_comment": "中央の大廊下（本人だけ。一人一度）。半ば閉じた非常隔壁と警報ドローン【補完】",
+  "title": "中央の大廊下",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 14,
+    "zone": "corridor"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/lab_corridor_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "大廊下を、鉄の隔壁が三枚、半ばまでふさいでいる。下の低い口と、両わきの点検口だけが開いている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "隔壁の上で、赤い灯を回すドローンが見張っている。見つかれば、警報が鳴る。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/lab_corridor_seen"
+      ]
+    }
+  ]
+}

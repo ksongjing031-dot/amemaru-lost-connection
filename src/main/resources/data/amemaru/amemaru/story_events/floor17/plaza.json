@@ -1,0 +1,37 @@
+{
+  "_comment": "大つぼみの門前（本人だけ。一人一度）。大つぼみの門と水盤【補完】",
+  "title": "大つぼみの門前",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 17,
+    "zone": "plaza"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/garden_plaza_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "花の生け垣の大きな壁に、大きなつぼみの門。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "門は、庭じゅうで咲いた花の数に応えて開くらしい。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/garden_plaza_seen"
+      ]
+    }
+  ]
+}

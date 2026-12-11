@@ -1,0 +1,37 @@
+{
+  "_comment": "誓いの間（碑のそば。本人だけ。一人一度）。誓いの碑と、欠片をはめる所4つ【補完】",
+  "title": "誓いの間",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 18,
+    "zone": "oath_room"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sanctum_oath_room_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "広間のまん中に、白い碑。金のふちの文が、ところどころ欠けている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "欠けた所は四つ。……欠片は、神殿の四方の祠に納めた、と碑のわきに刻まれている。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sanctum_oath_room_seen"
+      ]
+    }
+  ]
+}

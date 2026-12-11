@@ -1,0 +1,51 @@
+{
+  "_comment": "エンディングのあとの祈願所の巫女ユノ（12月8日：20階の祈願「世界の祈願」のこと。札はエピローグで10枚届き、そのあとは16〜19階のボスを2回目から倒すと出る。docs/gear/gacha_f20.md）。エピローグの台詞のあと、一人一度。台詞は【補完】",
+  "npc": "amemaru:yuno",
+  "priority": 28,
+  "conditions": {
+    "flags_all": [
+      "amemaru:ch4/ending_done"
+    ],
+    "flags_none": [
+      "amemaru:story/yuno_world_wish_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "smile",
+      "text": "世界の祈願が、ひらきました。再び灯ったリンク・コアの記憶です",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "祈願札は、エピローグを迎えた方みなに、十枚ずつ届いています",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "そのあとは、十六階から十九階の主を、もう一度倒すと手に入ります",
+      "choices": [
+        {
+          "text": "祈願する",
+          "next": "end",
+          "actions": [
+            {
+              "type": "amemaru:open_gacha"
+            }
+          ]
+        },
+        {
+          "text": "またあとで",
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/yuno_world_wish_seen"
+      ]
+    }
+  ]
+}

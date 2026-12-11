@@ -1,0 +1,56 @@
+{
+  "_comment": "浮遊観測球（13階の雑魚。Phase 0-A 9章の13階「浮遊観測球」。enemy/archive/ObserverOrb.java）。宙に浮き、レンズから光の針を撃つ（needle）。観測（scan：狙った人をレンズの光で mark_seconds 秒照らす。まわり ally_range の敵は照らされた人を狙い、haste_seconds 秒速くなる）。数値は【補完】",
+  "name": "浮遊観測球",
+  "floor": 13,
+  "level": 52,
+  "description": "研究院の空を見張っていた観測の球。白い外殻のまん中に、青く光る大きなレンズ。まわりを細い環が回っている。レンズの光に照らされた者は、まわりの敵にすぐ見つかってしまう。",
+  "stats": {
+    "hp": 2400,
+    "attack": 316,
+    "defense": 18,
+    "move_speed": 0.3,
+    "follow_range": 26,
+    "aggro_range": 16
+  },
+  "exp": 92,
+  "skills": {
+    "needle": {
+      "power": 0.9,
+      "windup": 0.8,
+      "cooldown": 2.6,
+      "range": 13.0,
+      "speed": 1.1
+    },
+    "scan": {
+      "power": 0.0,
+      "windup": 0.6,
+      "cooldown": 12.0,
+      "range": 14.0
+    }
+  },
+  "behavior": {
+    "keep_distance": 7,
+    "hover_height": 3.5,
+    "mark_seconds": 6.0,
+    "haste_seconds": 6.0,
+    "ally_range": 12.0,
+    "scan_range": 14.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/observer_orb",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_violet",
+        "chance": 0.3
+      },
+      {
+        "item": "amemaru:archive_core_shard",
+        "chance": 0.8
+      }
+    ]
+  }
+}

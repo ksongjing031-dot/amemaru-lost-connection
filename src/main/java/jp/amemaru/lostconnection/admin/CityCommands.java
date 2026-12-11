@@ -1,5 +1,6 @@
 package jp.amemaru.lostconnection.admin;
 
+import jp.amemaru.lostconnection.AmemaruMod;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
@@ -29,6 +30,7 @@ import net.minecraft.world.phys.AABB;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import javax.annotation.Nullable;
 
 /**
  * 確かめ用のコマンド {@code /amemaru admin city …}（11月21日）：コネリアの街の11施設の構造物を、地図を組むときの位置と順番で
@@ -86,12 +88,14 @@ public final class CityCommands {
             new Placement("town/t1_4", "town", -96, -7, 8, false),
             new Placement("town/t1_5", "town", -96, -7, 56, false),
             new Placement("town/t1_6", "town", -96, -7, 104, false),
+            new Placement("town/t2_0", "town", -48, -7, -184, false),            // 11月22日：塔のまわりの塀（裏）
             new Placement("town/t2_1", "town", -48, -7, -136, false),
             new Placement("town/t2_2", "town", -48, -7, -88, false),
             new Placement("town/t2_3", "town", -48, -7, -40, false),
             new Placement("town/t2_4", "town", -48, -7, 8, false),
             new Placement("town/t2_5", "town", -48, -7, 56, false),
             new Placement("town/t2_6", "town", -48, -7, 104, false),
+            new Placement("town/t3_0", "town", 0, -7, -184, false),            // 11月22日：塔のまわりの塀（裏）
             new Placement("town/t3_1", "town", 0, -7, -136, false),
             new Placement("town/t3_2", "town", 0, -7, -88, false),
             new Placement("town/t3_3", "town", 0, -7, -40, false),
@@ -122,6 +126,8 @@ public final class CityCommands {
             new Placement("water_gate", "lake", -131, -9, 48, false),
             new Placement("fishing_alley", "fishing", -66, -1, 66, false),
             new Placement("casino", "casino", 5, -3, 68, false),                     // 商店街の南の後に置く
+            // 11月27日：カジノの地下遊技場（カジノの後に置く。1階の休み場の所と、階段の通る土台を上書きする）
+            new Placement("casino_parlor", "casino", 13, -11, 72, false),
             new Placement("tower_entrance", "tower", -22, 1, -177, false),
             new Placement("tower_plaza", "tower", -23, -1, -147, false),
             new Placement("weapon_forge_lit", "weapon", 92, 1, -23, true),
@@ -131,7 +137,8 @@ public final class CityCommands {
             new Placement("fishing_lakeside", "lake", -131, -9, 48, true),
             new Placement("fishing_pond_frozen", "fishing", -95, -9, 23, true),
             new Placement("casino_highlow", "casino", 5, -3, 68, true),
-            new Placement("casino_fishrace", "casino", 5, -3, 68, true),
+            // 11月27日：共同事業⑥は魚レースをやめて「カジノの新台入替」（2階の宴の間を新台の間に）
+            new Placement("casino_new_machines", "casino", 5, -3, 68, true),
             new Placement("tower_plaza_monument", "tower", -23, -1, -147, true));
 
     /** ゾーニングの図の道と広場（x0, z0, x1, z1。両端を含む）。中央広場と城壁沿いの道は丸いので別に見る。 */
@@ -163,6 +170,8 @@ public final class CityCommands {
             new View("fishing", -49.5, 1, 56.5, 90, 5),
             new View("lake", -99.5, 1, 88.5, 140, 15),
             new View("casino", -1.5, 1, 84.5, -90, -25),
+            // 11月27日：カジノの地下遊技場（ロビーから、島の並ぶ南を見る）
+            new View("parlor", 28.5, -9, 76.5, 0, 12),
             new View("tower", 0.5, 1, -109.5, 180, -20),
             // Phase 5：街並み（北西の環状路の家並み・南の門・北東の倉庫地区・北東の角の塔と城壁）
             new View("houses", -30.5, 1, -56.5, 90, -5),
@@ -179,7 +188,7 @@ public final class CityCommands {
             new View("stalls", -33.5, 30, 76.5, 180, 90),
             new View("frozen_pond", -79.5, 30, 46.5, 180, 90),
             new View("highlow", 22.5, 3, 92.5, 0, 20),
-            new View("fishrace", 25.5, 10, 80.5, 0, 35),
+            new View("new_machines", 26.5, 10, 78.5, 0, 22),
             new View("monument", -5.5, 2, -127.5, 108, -5),
             new View("forge", 93.5, 1, -14.5, 180, -10));
 
@@ -268,8 +277,10 @@ public final class CityCommands {
         List<CompoundTag> tags = new ArrayList<>();
         List<StructureTemplate> templates = new ArrayList<>();
         List<String> edited = new ArrayList<>();
+        // Phase 7 その4：完成した共同事業の「育ったあと」の形は、建て直しても重ねる
+        java.util.Set<String> overlays = jp.amemaru.lostconnection.town.ProjectService.builtOverlays(level.getServer());
         for (Placement placement : PLACEMENTS) {
-            if (placement.grown() && !grown) {
+            if (placement.grown() && !grown && !overlays.contains(placement.name())) {
                 tags.add(null);
                 templates.add(null);
                 continue;
@@ -349,10 +360,14 @@ public final class CityCommands {
         data.origin = origin.immutable();
         data.grown = grown;
         data.built = true;
+        data.overlays.clear();
+        data.overlays.addAll(overlays);
         data.setDirty();
         // Phase 5：街のNPCを立つ所に置き、塔の入口の「塔の灯り」と札を、今の解放に合わせる
         int npcs = jp.amemaru.lostconnection.npc.NpcService.spawnAll(level, origin);
         jp.amemaru.lostconnection.tower.TowerHall.update(level.getServer());
+        // Phase 6：フリーマーケットの露店の位置は街の真ん中から決まるので、全員に送り直す
+        jp.amemaru.lostconnection.economy.MarketService.broadcastStalls(level.getServer());
         builds++;
         long millis = System.currentTimeMillis() - started;
         AdminCommands.log(source, "city build " + origin.toShortString() + (grown ? " grown" : "") + " (" + changed + " ground blocks, "
@@ -382,6 +397,182 @@ public final class CityCommands {
     public static java.util.Optional<BlockPos> builtOrigin(ServerLevel level) {
         CityData data = CityData.get(level);
         return data.built ? java.util.Optional.of(data.origin) : java.util.Optional.empty();
+    }
+
+    /**
+     * Phase 7 その4：育ったあとの形をひとつ、今の街に重ねる（共同事業が完成した次の朝。11月20日に決定「完成した次の朝（ゲームの時刻の
+     * 6時）に、同じ所に重ねる。重ねる仕組みは Mod の側で作る」）。街を建てていない・もう重ねてある・形がないときは false。
+     * 重ねた形は建てた形の控えにも入れるので、あとの直しの書き出しで、施設の直しとまちがえない。
+     */
+    public static boolean placeOverlay(ServerLevel level, String name) {
+        CityData data = CityData.get(level);
+        Placement placement = findGrown(name);
+        if (placement == null || !data.built || data.includes(placement)) {
+            return false;
+        }
+        CompoundTag tag;
+        try {
+            tag = CityEdits.buildTag(level, placement);
+        } catch (CityEdits.EditsException e) {
+            AmemaruMod.LOGGER.error("[amemaru][city] cannot place {}: {}", name, e.getMessage());
+            return false;
+        }
+        if (tag == null) {
+            return false;
+        }
+        BlockPos at = data.origin.offset(placement.x(), placement.y(), placement.z());
+        StructureTemplate template = level.getStructureManager().readStructure(CityEdits.placementTag(tag, at));
+        template.placeInWorld(level, at, at, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS);
+        CityEdits.saveBuiltOne(level, placement, tag);
+        data.overlays.add(name);
+        data.setDirty();
+        AmemaruMod.LOGGER.info("[amemaru][city] placed the grown form {} at {}", name, at.toShortString());
+        return true;
+    }
+
+    /**
+     * 11月27日：あとから足したふつうの形（地下遊技場）を、前の版で街を建てたワールドに置く。街を建てていない・もう置いてある
+     * （建てた形の控えがある）・形がないときは false。置いた形は控えに入れる（あとの直しの書き出しで、施設の直しとまちがえない）。
+     */
+    public static boolean placeMissingBase(ServerLevel level, String name) {
+        CityData data = CityData.get(level);
+        Placement placement = null;
+        for (Placement p : PLACEMENTS) {
+            if (!p.grown() && p.name().equals(name)) {
+                placement = p;
+            }
+        }
+        if (placement == null || !data.built || CityEdits.hasBuiltCopy(level, name)) {
+            return false;
+        }
+        CompoundTag tag;
+        try {
+            tag = CityEdits.buildTag(level, placement);
+        } catch (CityEdits.EditsException e) {
+            AmemaruMod.LOGGER.error("[amemaru][city] cannot place {}: {}", name, e.getMessage());
+            return false;
+        }
+        if (tag == null) {
+            return false;
+        }
+        BlockPos at = data.origin.offset(placement.x(), placement.y(), placement.z());
+        StructureTemplate template = level.getStructureManager().readStructure(CityEdits.placementTag(tag, at));
+        template.placeInWorld(level, at, at, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS);
+        CityEdits.saveBuiltOne(level, placement, tag);
+        AmemaruMod.LOGGER.info("[amemaru][city] placed the new structure {} at {}", name, at.toShortString());
+        return true;
+    }
+
+    /** 11月27日：前の版の「育ったあと」の形の名前を、新しい名前に替える（共同事業⑥の魚レース → 新台入替）。替えたら true。 */
+    public static boolean renameOverlay(ServerLevel level, String from, String to) {
+        CityData data = CityData.get(level);
+        if (!data.overlays.remove(from)) {
+            return false;
+        }
+        data.setDirty();
+        return placeOverlay(level, to);
+    }
+
+    @Nullable
+    private static Placement findGrown(String name) {
+        for (Placement p : PLACEMENTS) {
+            if (p.grown() && p.name().equals(name)) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    /** 育ったあとの形の名前（共同事業の定義の確かめ）。 */
+    public static boolean isGrownForm(String name) {
+        return findGrown(name) != null;
+    }
+
+    // ---------------------------------------------------------------- 11月23日：新しいワールドを開いたら、街が建っている
+
+    /** 自動で建てるかの答え。 */
+    public enum AutoBuild {
+        /** 建てる。 */
+        BUILD,
+        /** もう決めた・もう建っている。 */
+        DECIDED,
+        /** 前から遊んでいるワールド（建てない。コマンドで建てられる）。 */
+        OLD_WORLD,
+        /** このModの平地のワールドではない（地面の高さが合わない）。 */
+        NOT_FLAT
+    }
+
+    /**
+     * 初めて開いたときに街を建てるか（{@code WorldSetup} から呼ぶ。自動テストからも呼ぶ）。
+     *
+     * @param built      もう街が建っているか
+     * @param decided    前に決めたか
+     * @param gameTime   ワールドの時間（新しいワールドは 0）
+     * @param surface    平地のワールドの地面の高さ（平地でなければ空）
+     * @param minBuild   いちばん下の高さ
+     * @param maxBuild   いちばん上の高さ（含まない）
+     */
+    public static AutoBuild decideAutoBuild(boolean built, boolean decided, long gameTime, java.util.OptionalInt surface,
+                                            int minBuild, int maxBuild) {
+        if (built || decided) {
+            return AutoBuild.DECIDED;
+        }
+        if (gameTime > 200L) {
+            return AutoBuild.OLD_WORLD;
+        }
+        if (surface.isEmpty() || surface.getAsInt() - GROUND_DEPTH < minBuild || surface.getAsInt() + CLEAR_HEIGHT >= maxBuild) {
+            return AutoBuild.NOT_FLAT;
+        }
+        return AutoBuild.BUILD;
+    }
+
+    /** 起動のときに、街を自動で建てるかを決めたか（自動テスト用）。 */
+    public static boolean autoChecked(ServerLevel level) {
+        return CityData.get(level).autoChecked;
+    }
+
+    /** 平地のワールドなら、地面のいちばん上のブロックの高さ。 */
+    public static java.util.OptionalInt flatSurface(ServerLevel level) {
+        if (level.getChunkSource().getGenerator() instanceof net.minecraft.world.level.levelgen.FlatLevelSource flat) {
+            List<net.minecraft.world.level.block.state.BlockState> layers = flat.settings().getLayers();
+            for (int i = layers.size() - 1; i >= 0; i--) {
+                if (!layers.get(i).isAir()) {
+                    return java.util.OptionalInt.of(level.getMinBuildHeight() + i);
+                }
+            }
+        }
+        return java.util.OptionalInt.empty();
+    }
+
+    /**
+     * 初めて開いたワールドに、その場で街を建てる（サーバーの起動のすぐ後。だれかが入る前に建て終える）。
+     * 決めたことは控えて、次からは決めない（街を壊しても、勝手に建て直さない）。
+     *
+     * @return 決めたこと
+     */
+    public static AutoBuild autoBuild(net.minecraft.server.MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        CityData data = CityData.get(level);
+        java.util.OptionalInt surface = flatSurface(level);
+        AutoBuild decision = decideAutoBuild(data.built, data.autoChecked, level.getGameTime(), surface,
+                level.getMinBuildHeight(), level.getMaxBuildHeight());
+        if (decision == AutoBuild.DECIDED) {
+            return decision;
+        }
+        data.autoChecked = true;
+        data.setDirty();
+        if (decision != AutoBuild.BUILD) {
+            jp.amemaru.lostconnection.AmemaruMod.LOGGER.info("[amemaru] The city was not built automatically ({}). Use /amemaru admin city build.",
+                    decision);
+            return decision;
+        }
+        BlockPos origin = new BlockPos(DEFAULT_ORIGIN.getX(), surface.getAsInt(), DEFAULT_ORIGIN.getZ());
+        CommandSourceStack source = server.createCommandSourceStack().withSuppressedOutput().withPermission(4).withLevel(level);
+        buildLoaded(source, level, origin, false, false);
+        // はじめの場所（死んだときに戻る所）：中央広場の大結晶の前（オープニングで目覚める所）
+        level.setDefaultSpawnPos(origin.offset(0, 1, 12), 180.0F);
+        jp.amemaru.lostconnection.AmemaruMod.LOGGER.info("[amemaru] Built the city of Conelia at {} for the new world", origin.toShortString());
+        return decision;
     }
 
     /** その構造物（map/conelia/ の後ろの名前）に、書き出した直しのファイルがあるか（自動テスト用） */
@@ -492,6 +683,10 @@ public final class CityCommands {
         boolean grown;
         /** このワールドに街を建てたか */
         boolean built;
+        /** 11月23日：初めて開いたときに、街を自動で建てるかを決めたか（決めたら、次からは決めない） */
+        boolean autoChecked;
+        /** Phase 7 その4：ひとつずつ重ねた「育ったあと」の形（完成した共同事業。構造物の名前） */
+        final java.util.Set<String> overlays = new java.util.LinkedHashSet<>();
 
         static CityData load(CompoundTag tag) {
             CityData data = new CityData();
@@ -500,7 +695,16 @@ public final class CityCommands {
                 data.built = !tag.contains("built") || tag.getBoolean("built");
             }
             data.grown = tag.getBoolean("grown");
+            data.autoChecked = tag.getBoolean("autoChecked");
+            for (net.minecraft.nbt.Tag t : tag.getList("overlays", net.minecraft.nbt.Tag.TAG_STRING)) {
+                data.overlays.add(t.getAsString());
+            }
             return data;
+        }
+
+        /** その形が、今の街に置いてあるか（ふつうの形・育ったあとの形をまとめて建てた・ひとつずつ重ねた）。 */
+        boolean includes(Placement placement) {
+            return !placement.grown() || grown || overlays.contains(placement.name());
         }
 
         @Override
@@ -510,6 +714,12 @@ public final class CityCommands {
             tag.putInt("z", origin.getZ());
             tag.putBoolean("grown", grown);
             tag.putBoolean("built", built);
+            tag.putBoolean("autoChecked", autoChecked);
+            net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+            for (String name : overlays) {
+                list.add(net.minecraft.nbt.StringTag.valueOf(name));
+            }
+            tag.put("overlays", list);
             return tag;
         }
 

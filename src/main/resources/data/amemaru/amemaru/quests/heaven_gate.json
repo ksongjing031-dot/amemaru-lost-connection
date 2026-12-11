@@ -1,0 +1,29 @@
+{
+  "_comment": "16日目：ガルドから「ギルドの鍵」を受け取り、16階の天門の向こうで、天門の双翼を倒す（ガルドの会話 gard/heaven_key で始まる）【補完】",
+  "name": "天門",
+  "kind": "story",
+  "giver": "amemaru:gard",
+  "report": "amemaru:gard",
+  "board": false,
+  "description": "ガルドから預かった「ギルドの鍵」を持って、16階・天空の回廊の果ての天門へ。四つの灯の橋を架けて天門の灯をそろえ、門の向こうの止まり木で、天門の双翼を倒そう。",
+  "requires": {},
+  "objectives": [
+    {
+      "type": "boss",
+      "count": 1,
+      "floor": 16,
+      "label": "天門の双翼を倒す"
+    }
+  ],
+  "rewards": {
+    "knots": 1400,
+    "exp": 2200,
+    "affinity": {
+      "amemaru:gard": 40
+    },
+    "flags": [
+      "amemaru:story/heaven_gate_reported"
+    ]
+  },
+  "order": 163
+}

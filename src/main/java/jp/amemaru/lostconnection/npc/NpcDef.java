@@ -10,7 +10,9 @@ import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * NPCの定義（データパックの {@code npcs/}。Phase 0-B 4.4「NPC（NpcEntity）：倒せない、押されない、その場から動かない。
@@ -28,13 +30,53 @@ import java.util.List;
  *   <li>{@code home}：立つ所。{@code place} が {@code conelia} なら、中央広場の真ん中（大結晶の場所。道の高さ）からの位置。
  *       街を建てたときに、ここに置く</li>
  *   <li>{@code roles}：役割（{@code job_registration}＝職業の登録の窓口、{@code tower_gate}＝塔の門番 など）</li>
+ *   <li>{@code battle_post}（12月8日。20日目の街）：最終決戦の間の持ち場（{@code home} と同じく、中央広場の真ん中からの位置と向き）。
+ *       決戦の間（四つの環から結びまで）はここに立ち、終わるともとの所へ戻る（{@code town.BattleDayService}）</li>
  * </ul>
  */
 public record NpcDef(ResourceLocation id, String name, String title, ResourceLocation skin, boolean slim, List<String> expressions,
                      @Nullable Home home, List<String> roles, double talkRange, @Nullable ResourceLocation model, float modelScale,
-                     float portraitY) {
+                     float portraitY, @Nullable jp.amemaru.lostconnection.story.Conditions appears, @Nullable Bond bond,
+                     @Nullable BattlePost battlePost) {
     /** 立つ所。 */
-    public record Home(String place, Vec3 pos, float yaw) {
+    /**
+     * 立つ所。{@code version}：立つ所を変えたときに1つ上げる（12月6日【補完】）。前から遊んでいるワールドで、前の所に立っている
+     * NPC（覚えている版が小さい）を、新しい所へ置き直す（{@code GuildEvents.updateHomes}）。
+     */
+    public record Home(String place, Vec3 pos, float yaw, int version) {
+    }
+
+    /** 12月8日：最終決戦の間の持ち場（中央広場の真ん中からの位置と向き。{@code town.BattleDayService}）。 */
+    public record BattlePost(Vec3 pos, float yaw) {
+    }
+
+    /**
+     * 親密度（Phase 0-A 14章「NPCとの親密度」。Phase 6 その3）。主要NPCだけが持つ。
+     *
+     * <ul>
+     *   <li>{@code loved}・{@code liked}：好きな物（贈ると親密度が大きく上がる）。それ以外の品でも少し上がる</li>
+     *   <li>{@code reactions}：贈られたときの一言（{@code loved}・{@code liked}・{@code normal}・{@code full}＝今日はもうもらった、
+     *       {@code frozen}＝記憶喪失中。Phase 8）</li>
+     *   <li>{@code gift}・{@code gift_count}：段階3「信頼」で渡す小さな贈り物。{@code keepsake}：段階4「親友」で渡すゆかりの小物（見た目だけ）</li>
+     * </ul>
+     */
+    public record Bond(List<ResourceLocation> loved, List<ResourceLocation> liked, Map<String, String> reactions,
+                       @Nullable ResourceLocation gift, int giftCount, @Nullable ResourceLocation keepsake) {
+        public String reaction(String key) {
+            return reactions.getOrDefault(key, "");
+        }
+
+        static Bond parse(JsonObject json) {
+            Map<String, String> reactions = new LinkedHashMap<>();
+            JsonObject r = Json.optionalObject(json, "reactions");
+            if (r != null) {
+                for (String key : r.keySet()) {
+                    reactions.put(key, Json.asString(r.get(key), "reactions." + key));
+                }
+            }
+            return new Bond(Json.idList(json, "loved"), Json.idList(json, "liked"), Map.copyOf(reactions), Json.optionalId(json, "gift"),
+                    Json.optionalInt(json, "gift_count", 1, 1, 64), Json.optionalId(json, "keepsake"));
+        }
     }
 
     public boolean hasRole(String role) {
@@ -72,7 +114,8 @@ public record NpcDef(ResourceLocation id, String name, String title, ResourceLoc
             }
             home = new Home(Json.optionalString(homeJson, "place", "conelia"),
                     new Vec3(Json.asNumber(pos.get(0), "home.pos"), Json.asNumber(pos.get(1), "home.pos"), Json.asNumber(pos.get(2), "home.pos")),
-                    (float) Json.optionalDouble(homeJson, "yaw", 0.0, -360.0, 360.0));
+                    (float) Json.optionalDouble(homeJson, "yaw", 0.0, -360.0, 360.0),
+                    Json.optionalInt(homeJson, "version", 1, 1, 1000));
         }
         List<String> roles = new ArrayList<>();
         JsonArray roleArray = Json.optionalArray(json, "roles");
@@ -81,10 +124,24 @@ public record NpcDef(ResourceLocation id, String name, String title, ResourceLoc
         }
         String modelText = Json.optionalString(json, "model", "");
         ResourceLocation model = modelText.isEmpty() ? null : Json.parseId(modelText, "model");
+        JsonObject appearsJson = Json.optionalObject(json, "appears");
+        JsonObject bondJson = Json.optionalObject(json, "bond");
+        BattlePost post = null;
+        JsonObject postJson = Json.optionalObject(json, "battle_post");
+        if (postJson != null) {
+            JsonArray pos = Json.array(postJson, "pos");
+            if (pos.size() != 3) {
+                throw new DefinitionException("「battle_post.pos」は [x, y, z] の3つの数にしてください");
+            }
+            post = new BattlePost(new Vec3(Json.asNumber(pos.get(0), "battle_post.pos"), Json.asNumber(pos.get(1), "battle_post.pos"),
+                    Json.asNumber(pos.get(2), "battle_post.pos")), (float) Json.optionalDouble(postJson, "yaw", 0.0, -360.0, 360.0));
+        }
         return new NpcDef(id, name, title, skin, slim, List.copyOf(expressions), home, List.copyOf(roles),
                 Json.optionalDouble(json, "talk_range", 5.0, 1.0, 32.0), model,
                 (float) Json.optionalDouble(json, "model_scale", 0.9375, 0.25, 4.0),
-                (float) Json.optionalDouble(json, "portrait_y", 1.35, 0.0, 4.0));
+                (float) Json.optionalDouble(json, "portrait_y", 1.35, 0.0, 4.0),
+                appearsJson == null ? null : jp.amemaru.lostconnection.story.Conditions.parse(appearsJson),
+                bondJson == null ? null : Bond.parse(bondJson), post);
     }
 
     // ---------------------------------------------------------------- クライアントへ（見た目に要る分だけ）
@@ -121,6 +178,7 @@ public record NpcDef(ResourceLocation id, String name, String title, ResourceLoc
         ResourceLocation model = buf.readBoolean() ? buf.readResourceLocation() : null;
         float modelScale = buf.readFloat();
         float portraitY = buf.readFloat();
-        return new NpcDef(id, name, title, skin, slim, List.copyOf(expressions), null, List.of(), 5.0, model, modelScale, portraitY);
+        return new NpcDef(id, name, title, skin, slim, List.copyOf(expressions), null, List.of(), 5.0, model, modelScale, portraitY, null,
+                null, null);
     }
 }

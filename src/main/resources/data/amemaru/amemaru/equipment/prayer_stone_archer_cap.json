@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 1,
+  "series": "祈り石シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 2,
+    "hp": 14,
+    "crit": 2
+  },
+  "durability": 280,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 1
+    }
+  ],
+  "description": "革の帽子のてっぺんに、聖獣の金のたてがみを立てたもの。額に祈り石の板。"
+}

@@ -1,0 +1,59 @@
+{
+  "_comment": "白の神殿騎士（18階の雑魚。Phase 0-A 9章の18階「白の神殿騎士」。enemy/sanctum/TempleKnight.java）。主のいない神殿を守り続ける、白い鎧の騎士。誓剣の薙ぎ（slash。前の扇）。誓剣の突き（thrust：少し離れた人へ線の印。width）。盾の構え（guard：正面の人へ大盾を seconds 秒構える。構えている間は、正面 angle 度から受けるダメージが front 倍。横か後ろへ回れば、ふつうに通る）。数値は【補完】",
+  "name": "白の神殿騎士",
+  "floor": 18,
+  "level": 73,
+  "description": "白い鎧に、金のふちの大盾。主のいない神殿を、今も守り続けている。兜の奥に、顔はない。",
+  "stats": {
+    "hp": 8200,
+    "attack": 430,
+    "defense": 44,
+    "move_speed": 0.28,
+    "follow_range": 26,
+    "aggro_range": 16
+  },
+  "exp": 170,
+  "skills": {
+    "slash": {
+      "power": 1.15,
+      "windup": 0.9,
+      "cooldown": 2.8,
+      "range": 3.6,
+      "angle": 110
+    },
+    "thrust": {
+      "power": 1.35,
+      "windup": 1.1,
+      "cooldown": 8.0,
+      "range": 7.5,
+      "width": 1.4
+    },
+    "guard": {
+      "power": 0.0,
+      "windup": 0.4,
+      "cooldown": 14.0,
+      "range": 6.0,
+      "seconds": 4.0,
+      "front": 0.3,
+      "angle": 100
+    }
+  },
+  "behavior": {},
+  "drops": {
+    "loot_table": "amemaru:entities/temple_knight",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_gold",
+        "chance": 0.25
+      },
+      {
+        "item": "amemaru:broken_halo",
+        "chance": 0.5
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 1,
+  "series": "祈り石シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 2,
+    "hp": 9,
+    "speed": 3
+  },
+  "durability": 280,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sacred_mane",
+      "count": 1
+    }
+  ],
+  "description": "底に祈り石を張った足袋。"
+}

@@ -1,0 +1,35 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "女王シリーズ（ウィザード）",
+  "rarity": "epic",
+  "required_level": 42,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "magic": 56,
+    "mp": 128
+  },
+  "durability": 690,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "kindred_power",
+      "threshold": 10,
+      "percent": 4
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crown_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:aurora_ice",
+      "count": 2
+    }
+  ],
+  "description": "白銀の杖の先の、氷の冠の輪。輪の中に浮かぶ紫の記憶の結晶は、持ち主が忘れかけたことを、そっと照らす。"
+}

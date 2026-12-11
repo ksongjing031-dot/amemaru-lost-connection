@@ -1,0 +1,57 @@
+{
+  "_comment": "隔離兵器（14階の雑魚。Phase 0-A 9章の14階「隔離兵器（壁を作ってパーティを分断する）」。enemy/lab/Isolator.java）。腕の薙ぎ（swipe。前の扇）。隔離の壁（wall：そば wall_range に人が2人以上いて、いちばん近い2人が wall_apart より近いと、2人のまん中に長さ wall_length・高さ wall_height の白い壁を wall_seconds 秒。人のいる所・空気でない所には立てない。兵器が倒れると消える）。孤立：そば ally_range に仲間のいない人には × isolated_taken。数値は【補完】",
+  "name": "隔離兵器",
+  "floor": 14,
+  "level": 57,
+  "description": "実験区画の隔離の機械。四つ脚の白い台の上に、壁を出す発生器の塔が立っている。人と人のあいだに白い壁を立て、離れた者から先に狙う。……実験の日、ここで誰と誰が引き離されたのだろう。",
+  "stats": {
+    "hp": 6200,
+    "attack": 360,
+    "defense": 50,
+    "move_speed": 0.2,
+    "follow_range": 24,
+    "aggro_range": 14
+  },
+  "exp": 120,
+  "skills": {
+    "swipe": {
+      "power": 1.2,
+      "windup": 0.9,
+      "cooldown": 2.6,
+      "range": 3.0,
+      "angle": 110
+    },
+    "wall": {
+      "power": 0.0,
+      "windup": 1.5,
+      "cooldown": 14.0,
+      "range": 14.0
+    }
+  },
+  "behavior": {
+    "wall_range": 14.0,
+    "wall_apart": 14.0,
+    "wall_length": 9.0,
+    "wall_height": 4.0,
+    "wall_seconds": 8.0,
+    "ally_range": 5.0,
+    "isolated_taken": 1.25
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/isolator",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.3
+      },
+      {
+        "item": "amemaru:chorus_core_shard",
+        "chance": 0.8
+      }
+    ]
+  }
+}

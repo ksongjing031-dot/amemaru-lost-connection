@@ -1,0 +1,58 @@
+{
+  "_comment": "最終決戦の間のドラン（工房で、支援隊の修理を指揮。Phase 0-A 8章）。何度でも。身につけている装備を、ただで直す（amemaru:battle_repair。ひとり10分に1回。結果はチャットに）・修理の段取り。台詞は【補完】",
+  "npc": "amemaru:doran",
+  "priority": 51,
+  "conditions": {
+    "opening": 2,
+    "flags_all": [
+      "amemaru:ch4/finale_started"
+    ],
+    "flags_none": [
+      "amemaru:ch4/finale_musubi",
+      "amemaru:ch4/ending_done",
+      "amemaru:ch4/epilogue"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "おう、{player}。得物の具合はどうだ",
+      "choices": [
+        {
+          "text": "装備を直してもらう",
+          "next": "r1",
+          "actions": [
+            {
+              "type": "amemaru:battle_repair"
+            }
+          ]
+        },
+        {
+          "text": "修理の段取りを聞く",
+          "next": "t1"
+        },
+        {
+          "text": "なんでもない",
+          "next": "bye"
+        }
+      ]
+    },
+    "r1": {
+      "text": "……どれ、見せてみろ"
+    },
+    "t1": {
+      "text": "傷んだ得物は、オレがただで直してやる。ひとり十分に一度だ",
+      "next": "t2"
+    },
+    "t2": {
+      "text": "職人の連中は、人の得物を直してやれ。今日は、いつもの倍、街の力になる",
+      "next": "t3"
+    },
+    "t3": {
+      "text": "前線の連中には、修理の道具を補給結晶から送ってやれ"
+    },
+    "bye": {
+      "text": "鉄は嘘をつかねぇ。……行ってこい"
+    }
+  }
+}

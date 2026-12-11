@@ -1,0 +1,42 @@
+{
+  "_comment": "ガルドの依頼「団員の名前」を終えた人（一度だけ）。団員の名前は呼ばない（エンディングで、ひとりずつ呼ぶ）。台詞は【補完】",
+  "npc": "amemaru:gard",
+  "priority": 36,
+  "conditions": {
+    "opening": 2,
+    "flags_all": [
+      "amemaru:story/knight_names_done"
+    ],
+    "flags_none": [
+      "amemaru:story/gard_relics_done_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "……11人分、そろったか",
+      "next": "s2"
+    },
+    "s2": {
+      "speaker": "narration",
+      "text": "ガルドは遺品をひとつずつ手に取り、刻まれた名前を、指でなぞった。声には出さない。",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "stern",
+      "text": "名前は、今は呼ばん。……全部が終わってからだ",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "遺品は、ギルドの奥の棚に並べておく。……ありがとう"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/gard_relics_done_seen"
+      ]
+    }
+  ]
+}

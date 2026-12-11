@@ -1,0 +1,35 @@
+{
+  "slot": "feet",
+  "generation": 3,
+  "series": "執行者シリーズ（ローグ）",
+  "rarity": "epic",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 4,
+    "hp": 28,
+    "speed": 4
+  },
+  "durability": 500,
+  "binding": "on_equip",
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:severed_thread",
+      "count": 1
+    }
+  ],
+  "set_effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ],
+  "description": "底に白い薄板を張った、黒い足袋。"
+}

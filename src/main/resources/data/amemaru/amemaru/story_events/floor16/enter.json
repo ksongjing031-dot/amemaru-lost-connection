@@ -1,0 +1,52 @@
+{
+  "_comment": "初めて16階に入ったとき（本人だけ）。雲海の上に浮かぶ回廊・途切れた橋と風の流れ・世界の縁（Phase 0-A 9章の16階）。光の橋の手引き。台詞は【補完】",
+  "title": "天空の回廊",
+  "trigger": {
+    "type": "amemaru:floor_enter",
+    "floor": 16
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:item.elytra.flying",
+      "volume": 0.5,
+      "pitch": 1.2
+    },
+    {
+      "type": "amemaru:title",
+      "title": "第4章　忘却された神域",
+      "subtitle": "16階　天空の回廊",
+      "ticks": 110
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "足もとの石の向こうは、どこまでも続く雲の海。風が、ごうと鳴っている。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "回廊は、ところどころで途切れている。……向こう岸に、金の縁の台が見える。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "東の空が、おかしい。空の果てに、白い壁のようなものが立っている。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "橋の両はしの台に、人が立てば――光の橋が架かるらしい。",
+      "ticks": 120,
+      "wait": false
+    }
+  ]
+}

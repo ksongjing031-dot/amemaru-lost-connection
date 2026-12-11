@@ -1,0 +1,37 @@
+{
+  "_comment": "古い人々の花畑（本人だけ。一人一度）。古代の人々の記憶の花【補完】",
+  "title": "古い人々の花畑",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 17,
+    "zone": "fields"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/garden_fields_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "花壇が、どこまでも並んでいる。花の一本一本から、古い声がこぼれてくる。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "笑い声も、泣き声もある。……見たくない記憶も、咲いている。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/garden_fields_seen"
+      ]
+    }
+  ]
+}

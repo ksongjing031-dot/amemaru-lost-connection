@@ -285,6 +285,11 @@ final class CityEdits {
         }
     }
 
+    /** 建てた形の控えがあるか（11月27日：あとから足した形を、前の版のワールドに置くかどうか） */
+    static boolean hasBuiltCopy(ServerLevel level, String name) {
+        return Files.isRegularFile(builtFile(level.getServer(), name));
+    }
+
     /** この構造物に、書き出した直しがあるか */
     static boolean hasEdits(ServerLevel level, CityCommands.Placement placement) {
         return Files.isRegularFile(editsFile(level.getServer(), placement.name()));
@@ -307,6 +312,17 @@ final class CityEdits {
     }
 
     /** 建てた形を控える（tags は PLACEMENTS と同じ並び。建てなかった構造物は null で、控えを消す） */
+    /** 建てた形の控えを、ひとつだけ書く（Phase 7 その4：育ったあとの形をひとつ重ねたとき）。 */
+    static void saveBuiltOne(ServerLevel level, CityCommands.Placement placement, CompoundTag tag) {
+        Path file = builtFile(level.getServer(), placement.name());
+        try {
+            Files.createDirectories(file.getParent());
+            NbtIo.writeCompressed(tag, file.toFile());
+        } catch (IOException e) {
+            AmemaruMod.LOGGER.error("[amemaru] city: cannot save {}", file, e);
+        }
+    }
+
     static void saveBuilt(ServerLevel level, List<CompoundTag> tags) {
         for (int i = 0; i < CityCommands.PLACEMENTS.size(); i++) {
             Path file = builtFile(level.getServer(), CityCommands.PLACEMENTS.get(i).name());
@@ -495,8 +511,10 @@ final class CityEdits {
     private static Analysis analyze(ServerLevel level, BlockPos origin, boolean grown, boolean scanOutside) throws EditsException {
         Analysis a = new Analysis();
         HolderLookup<Block> blocks = blocks(level);
+        CityCommands.CityData city = CityCommands.CityData.get(level);
         for (CityCommands.Placement placement : CityCommands.PLACEMENTS) {
-            if (placement.grown() && !grown) {
+            // ふつうの形と、まとめて建てた育ったあとの形・ひとつずつ重ねた育ったあとの形（Phase 7 その4）
+            if (placement.grown() && !grown && !city.overlays.contains(placement.name())) {
                 continue;
             }
             CompoundTag tag = knownTag(level, placement);
@@ -673,6 +691,11 @@ final class CityEdits {
             }
             return true;
         }
+        // 空気の種類（ふつうの空気・洞窟の空気など）は、見た目が同じなので直しにしない（11月29日。CIの自動テストで、
+        // 建てた直後のギルドの上の空が、まれに洞窟の空気として読めて、直しに数えられていた）
+        if (want.isAir() && now.isAir()) {
+            return true;
+        }
         if (pair(a, b, Blocks.GRASS_BLOCK, Blocks.DIRT) || pair(a, b, Blocks.DIRT_PATH, Blocks.DIRT)
                 || pair(a, b, Blocks.FARMLAND, Blocks.DIRT) || pair(a, b, Blocks.ICE, Blocks.WATER)
                 || pair(a, b, Blocks.FROSTED_ICE, Blocks.WATER) || pair(a, b, Blocks.SNOW, Blocks.AIR)) {
@@ -688,6 +711,10 @@ final class CityEdits {
         }
         // 火
         if (want.isAir() && b instanceof BaseFireBlock || now.isAir() && a instanceof BaseFireBlock) {
+            return true;
+        }
+        // 手提げランタンと灯りの小瓶の、見えない灯り（11月23日。持ち歩くと置いては消える。消し忘れても直しにしない）
+        if (want.isAir() && b == Blocks.LIGHT) {
             return true;
         }
         // 伸びる草木（サトウキビ・竹・つる・昆布）

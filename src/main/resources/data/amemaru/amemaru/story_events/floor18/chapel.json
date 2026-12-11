@@ -1,0 +1,37 @@
+{
+  "_comment": "静寂の聖堂（本人だけ。一人一度）。完全な静寂の区画（Phase 0-A 9章の18階 ロストの侵食）・沈黙の司祭【補完】",
+  "title": "静寂の聖堂",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 18,
+    "zone": "chapel"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sanctum_chapel_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "灰白の長い堂。足を踏み入れたとたん、音が消えた。自分の足音も、聞こえない。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "祭壇の奥に、欠片の光が見える。……声をかけても、仲間には届かない。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sanctum_chapel_seen"
+      ]
+    }
+  ]
+}

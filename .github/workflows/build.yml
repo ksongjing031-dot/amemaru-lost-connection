@@ -7,6 +7,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      photos:
+        description: CIの写真も撮る（20階までで数時間かかる。ふだんは起動の確かめとクライアントでの自動テストだけ）
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -63,12 +68,22 @@ jobs:
           retention-days: 7
 
       # 自動テスト（GameTest）を専用のサーバーで動かす。1つでも失敗したら、このステップを失敗にする。
+      # 12月1日：階が増えて、テストが8〜10分かかるようになった（14階のとき10分をこえて止まった）ので、16分にした
+      # 12月7日：18階の組で、ステップの16分をこえて止まると、ログが何も出ないまま終わる（どのテストで止まったか分からない）ので、
+      # サーバーは20分で止めて（timeout）、そのあと、下の結果とログの終わりを必ず出す。ステップは23分にした
       - name: 自動テスト（GameTest）を動かす
-        timeout-minutes: 10
+        timeout-minutes: 23
         run: |
-          ./gradlew runGameTestServer > gametest.log 2>&1 || true
+          timeout --signal=TERM --kill-after=30s 20m ./gradlew runGameTestServer > gametest.log 2>&1 || true
+          echo "----- テストの組（はじめと終わりの時刻） -----"
+          grep -E "Running test batch|batch .* (complete|done)|Ran [0-9]+ tests|GAME TESTS COMPLETE" gametest.log | tail -n 120 || true
           echo "----- テストの結果 -----"
           grep -E "GAME TESTS COMPLETE|required tests (passed|failed)|failed!|::|GameTestAssertException|amemaru" gametest.log | tail -n 80 || true
+          # 上の80行に入らなかった失敗と、定義の読み込みの問題を、すべて出す
+          echo "----- 失敗したテスト（すべて） -----"
+          grep -E "failed!|GameTestAssertException" gametest.log || true
+          echo "----- 定義の読み込み（問題があれば下に出る） -----"
+          grep -E "Loaded [0-9]+ definition|\[amemaru\].*ERROR|ERROR.*\[amemaru\]" gametest.log | head -n 120 || true
           if grep -q "required tests failed" gametest.log; then
             echo "::error::失敗した自動テストがあります"
             exit 1
@@ -117,8 +132,18 @@ jobs:
     name: クライアントで起動を確かめる
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    # 11月30日：写真が9階までで約85分、そのあとのクライアントの自動テストで90分を超えた（#56・#57）。10階を建てて写真を足すので、
+    # 写真とテストの段を150分、ジョブを165分にした
+    # 12月8日：写真はふだん撮らない（頼んだときだけ）。写真なしなら、起動からクライアントでの自動テストまで十数分。止まったときに
+    # 2時間半待たないよう、写真なしは段を45分・ジョブを60分にする（写真ありは、これまでどおり150分・165分）
+    timeout-minutes: ${{ (github.event_name == 'workflow_dispatch' && inputs.photos) && 165 || 60 }}
     steps:
+      # 11月26日：録った音を確かめるスクリプト（tools/ci）だけを取り出す
+      - name: 確かめのスクリプトを取り出す
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: tools/ci
+
       - name: Java 17 を用意する
         uses: actions/setup-java@v5
         with:
@@ -140,8 +165,78 @@ jobs:
       # 建物の写真が増えると長くなる（PHASE 11 の塔の入口まで110枚で約16〜18分。PHASE 10 のカジノまでの98枚で約13分半）。区画を足すたびに、ここの時間に収まるかを見る
       # 11月21日：装備のデザインの写真と、街全体の写真（街を空に建てて33枚）を足したので、45分にした
       # 11月21日（Phase 5）：写真の名前に数字（phase5_*）が入るので、取り出す名前に数字も入れた
-      - name: クライアントを起動し、ワールドに入って出る（画面写真も撮る）
-        timeout-minutes: 45
+      # 11月23日（Phase 8 その1）：Phase 7 までで約35分。2階を建てて写真を足すので、55分にした（ジョブは65分）
+      # 11月25日：5階までで約52分。6階を建てて写真を足すので、75分にした（ジョブは85分）
+      # 11月26日（「ボス戦のBGMがなっていない」のご指摘）：CIの機械には音の出口がない（前は「Failed to open OpenAL device」で音が
+      # 止まっていた）。OpenAL Soft の「wave」（鳴った音をそのまま WAV ファイルに書く）を使い、ボス戦の曲が本当に鳴っているかを、
+      # 録った音で確かめる（下の「ボス戦の音を確かめる」）。軽くするため、1チャンネル・11025Hz にする
+      - name: 音をファイルに録る設定
+        run: |
+          cat > "$RUNNER_TEMP/alsoft-ci.conf" <<EOF
+          [general]
+          drivers = wave
+          channels = mono
+          sample-type = int16
+          frequency = 11025
+          [wave]
+          file = $GITHUB_WORKSPACE/run/ci-audio.wav
+          EOF
+          cat "$RUNNER_TEMP/alsoft-ci.conf"
+          echo "ALSOFT_CONF=$RUNNER_TEMP/alsoft-ci.conf" >> "$GITHUB_ENV"
+          echo "ALSOFT_DRIVERS=wave" >> "$GITHUB_ENV"
+
+      # 12月8日：mc-runtime-test は、ゲームを起動する直前に画面の部品（mesa-vulkan-drivers など）を、部品の一覧を新しくせずに入れる。
+      # 12月5日から、CIの機械の一覧にある古い版が配布元から消えて（404）、ゲームを起動する前に止まっていた（起動の確かめが
+      # 一度も動かず、12月7日に足した19階の武器の動きで起動時に落ちるのを見逃した）。先に一覧を新しくする
+      - name: 画面の部品の一覧を新しくする
+        run: sudo apt-get update
+
+      # 12月8日：クライアントでの自動テストの途中で、ログが止まったまま時間切れになった（11月30日・12月8日。どちらも、あるテストが
+      # 落ちた直後から、どのスレッドのログも出なくなった）。ログが4分止まったら、ゲームの Java のスレッドのようすとメモリを
+      # 書き出しておき、どこで止まっているかを見られるようにする（最大3回。下の「止まったときのようすを出す」で表示する）
+      - name: 止まったときの見張りを置く
+        # 12月8日：mc-runtime-test は、クライアントでの自動テストがひとつでも落ちると、その場で（サーバーのスレッドから）
+        # System.exit を呼ぶ。ゲームの終わりの処理（Minecraft の shutdown hook）は、内蔵サーバーを止めるのにそのサーバーの
+        # スレッドを待つので、たがいに待ち合って止まり、ジョブの時間切れまで動かなかった（スレッドのようすで確かめた）。
+        # 見張りは、テストが落ちたあとログが60秒止まったら、ゲームを止めて、落ちたテストの名前をエラーとして出す。
+        # 落ちていないのにログが4分止まったときは、ようすを書き出す（3回まで）
+        run: |
+          mkdir -p run/logs watchdog
+          nohup bash -c '
+            dumps=0
+            while sleep 15; do
+              f=run/logs/latest.log
+              [ -f "$f" ] || continue
+              age=$(( $(date +%s) - $(stat -c %Y "$f") ))
+              failed=$(grep -m1 -o "Test failed: .*" "$f")
+              if [ -n "$failed" ]; then limit=60; else limit=240; fi
+              [ "$age" -gt "$limit" ] || continue
+              # ゲームの Java（クラスパスにゲームのライブラリが並ぶほう。HeadlessMC 自身の Java ではない）
+              pid=$(ps -C java -o pid=,args= | grep -F ".minecraft/libraries" | awk "NR==1{print \$1}")
+              [ -n "$pid" ] || continue
+              dumps=$((dumps + 1))
+              out="watchdog/dump-$dumps.txt"
+              {
+                echo "== $(date -u) ログが ${age} 秒止まっている（pid $pid）"
+                ps -o pid,rss,etime,args -C java | cut -c1-300
+                free -m
+                top -b -n 1 | head -n 15
+                "$JAVA_HOME/bin/jcmd" "$pid" Thread.print
+              } > "$out" 2>&1
+              if [ -n "$failed" ]; then
+                echo "::error title=クライアントでの自動テストが落ちました::${failed}（落ちたあと mc-runtime-test の終わり方で止まったので、見張りがゲームを止めました）"
+                kill -9 "$pid"
+                break
+              fi
+              kill -QUIT "$pid" 2>/dev/null || true
+              [ "$dumps" -lt 3 ] || break
+              sleep 240
+            done
+          ' > watchdog/watchdog.log 2>&1 &
+          echo "見張りを置きました"
+
+      - name: クライアントを起動し、ワールドに入って出る（写真は頼んだときだけ）
+        timeout-minutes: ${{ (github.event_name == 'workflow_dispatch' && inputs.photos) && 150 || 45 }}
         uses: headlesshq/mc-runtime-test@5.0.0
         with:
           mc: 1.20.1
@@ -149,8 +244,25 @@ jobs:
           regex: .*forge.*
           mc-runtime-test: forge
           java: 17
-          # -Damemaru.ci.screenshots=true で、HUD・ステータス画面・スキルの写真をログに書く（CiScreenshots.java）
-          headlessmc-command: --jvm "-Djava.awt.headless=true -Damemaru.ci.screenshots=true"
+          # -Damemaru.ci.screenshots=true：CIの確かめ（はじめのオープニングと街の自動建設を止める・音をファイルに録る）。
+          # -Damemaru.ci.photos：HUD・ステータス画面・建物・階の写真をログに書くか（CiScreenshots.java）。12月8日：20階までで写真が
+          # 数時間かかり、ジョブの時間に収まらない（11月30日は10階まででも時間切れ）。手で動かして photos を選んだときだけ撮る
+          # -DMcRuntimeGameTestCloseAnyScreen=true：自動テストがこの人（本物のプレイヤー）に開いた画面（スタッフロールなど）を閉じる。
+          # 閉じないと、mc-runtime-test は画面が閉じるまでテストの進みを見ない（12月8日：スタッフロールが開いたまま待っていた）
+          # -Xmx8G：メモリに余裕を持たせる（何も付けないと機械の4分の1の4GB。サーバーでの自動テストは6GB、機械は16GB）。
+          # 12月8日に自動テストの途中で止まったのは、メモリのせいではなかった（上の「止まったときの見張りを置く」を見る）
+          headlessmc-command: --jvm "-Xmx8G -Djava.awt.headless=true -DMcRuntimeGameTestCloseAnyScreen=true -Damemaru.ci.screenshots=true -Damemaru.ci.photos=${{ github.event_name == 'workflow_dispatch' && inputs.photos && 'true' || 'false' }}"
+
+      - name: 止まったときのようすを出す
+        if: always()
+        run: |
+          cat watchdog/watchdog.log 2>/dev/null || true
+          for f in watchdog/dump-*.txt; do
+            [ -f "$f" ] || continue
+            echo "::group::$f"
+            cat "$f"
+            echo "::endgroup::"
+          done
 
       - name: 画面写真を取り出す
         if: always()
@@ -187,4 +299,29 @@ jobs:
           name: screenshots-${{ github.run_number }}
           path: screenshots/*.png
           if-no-files-found: warn
+          retention-days: 7
+
+      - name: 録った音を確かめる Python を用意する
+        if: always()
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # 11月26日：録った音の、ボス戦の段取りの時刻のあたりに、そのボスの曲が入っているか（tools/ci/boss_audio.py）。
+      # 結果はログとジョブのまとめに出す。ボス戦の前後20秒の録音を保存する（聞いて確かめられる）
+      - name: ボス戦の音を確かめる
+        if: always()
+        run: |
+          ls -la run/ci-audio.wav || true
+          grep -h -E "OpenAL|Sound engine|audio clock|boss fx|Boss music" run/logs/*.log | head -n 60 || true
+          python3 -m pip install --quiet numpy scipy soundfile
+          python3 -I tools/ci/boss_audio.py run/ci-audio.wav run/logs/latest.log --mods run/mods --out audio
+
+      - name: ボス戦の音を保存する
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: boss-audio-${{ github.run_number }}
+          path: audio/*.wav
+          if-no-files-found: ignore
           retention-days: 7

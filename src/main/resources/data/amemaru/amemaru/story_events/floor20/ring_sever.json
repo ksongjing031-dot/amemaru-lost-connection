@@ -1,0 +1,37 @@
+{
+  "_comment": "断絶の環の足場（本人だけ。一人一度）【補完】",
+  "title": "断絶の環",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 20,
+    "zone": "ring_sever"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/nexus_ring_sever_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "赤い糸くずの舞う、環の足場。四本の杭に、切れた糸が絡みついている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……ここでは、つながりが細く、切れやすい。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/nexus_ring_sever_seen"
+      ]
+    }
+  ]
+}

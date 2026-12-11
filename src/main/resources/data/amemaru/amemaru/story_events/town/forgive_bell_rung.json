@@ -1,0 +1,102 @@
+{
+  "_comment": "クエスト「許しの鐘」を終えた人が、セレナと話したあと（鐘がもう誰かに託されているとき。RecallBellService#ceremony が流す）。セレナが清めた鐘を一度鳴らし、余韻が光の輪になる。鐘を託した人の名前は字幕のあとのチャットで伝える。台詞は【補完】",
+  "title": "許しの鐘",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:camera",
+      "look_at": {
+        "anchor": "crystal",
+        "offset": [
+          -98.4,
+          5.4,
+          0.0
+        ]
+      },
+      "ticks": 20,
+      "wait": false
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナ「……支度が、ととのいました。くもりが晴れて、舌も銀に」",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.bell.use",
+      "volume": 0.7,
+      "pitch": 1.6
+    },
+    {
+      "type": "amemaru:particles",
+      "particle": "minecraft:end_rod",
+      "shape": "ring",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -98.4,
+          5.4,
+          0.0
+        ]
+      },
+      "radius": 1.2,
+      "count": 28
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "十四年ぶりに、古い銀の鐘が鳴った。余韻が、光の輪になって広がっていく。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.chime",
+      "volume": 0.7,
+      "pitch": 1.4
+    },
+    {
+      "type": "amemaru:particles",
+      "particle": "minecraft:end_rod",
+      "shape": "ring",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -98.4,
+          5.4,
+          0.0
+        ]
+      },
+      "radius": 2.4,
+      "count": 40
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナ「……ありがとうございます、{player}さん。この音を、ずっと忘れていました」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナ「鐘は、もう、ほかの方に託しました。けれど、わたくしの鈴も、また澄んで鳴るようになりました」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:camera",
+      "mode": "release"
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    }
+  ]
+}

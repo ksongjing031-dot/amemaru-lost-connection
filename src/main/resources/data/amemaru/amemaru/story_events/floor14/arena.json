@@ -1,0 +1,43 @@
+{
+  "_comment": "同期実験場（本人だけ。一人一度）。ボスの前の物語。「わたしたちは、ひとつ。……くるしい」（確定）",
+  "title": "同期実験場",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 14,
+    "zone": "arena"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/lab_arena_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "円い大広間を、椅子の輪が段になって囲んでいる。数えきれないほどの椅子が、すべて、まん中を向いている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "まん中で、白い人影がいくつも溶けあった巨体が、ゆっくり顔を上げた。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「わたしたちは、ひとつ。……くるしい」",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/lab_arena_seen"
+      ]
+    }
+  ]
+}

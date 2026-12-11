@@ -1,0 +1,42 @@
+{
+  "_comment": "玉座の奥の、通信の装置（古代記録「NULLの通信記録」。女王を倒したあとに読める。TempleService.takeRelic の relic null_relay・requires ch2/queen_down）。NULLの名前が初めて出る【確定】。台詞は【補完】",
+  "title": "NULLの通信記録",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.ambient",
+      "volume": 0.8,
+      "pitch": 0.6
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "凍りついていた装置が、白い光を吐いた。乾いた声が、文字になって浮かび上がる。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「管理者NULL：対象地域の記憶を回収。苦痛指数、ゼロ」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "NULL。……女王に「忘れれば、もう誰も泣かない」とささやいた、白き声の名前。",
+      "ticks": 140,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "scope": "server",
+      "add": [
+        "amemaru:ch2/null_named"
+      ]
+    }
+  ]
+}

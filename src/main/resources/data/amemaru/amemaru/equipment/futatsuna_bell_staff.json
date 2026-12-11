@@ -1,0 +1,34 @@
+{
+  "_comment": "結び打ちの剣「ふたつ名」（ヒーラーの鈴杖。Phase 0-A 23章のユニーク。14日目の二人打ちで打ち上がり、贈られた人の職業の形になる。固有スキル「双打」は特殊効果 twin_resonance。12月1日【補完】。tools/datagen/build_futatsuna.py）",
+  "slot": "weapon",
+  "generation": 3,
+  "series": "結び打ちの剣（ヒーラーの鈴杖の形）",
+  "rarity": "unique",
+  "required_level": 56,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "magic": 66,
+    "mp": 165,
+    "heal_power": 15
+  },
+  "fixed": true,
+  "durability": 1000,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "twin_resonance",
+      "threshold": 1,
+      "percent": 60
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crystal_shard",
+      "count": 3
+    }
+  ],
+  "description": "黒鉄と銀を編んだ柄の先に、二つの鈴を下げた鈴杖。結びの鍛造の剣が、癒し手の手に合わせて打ち上がったもの。黒い鈴と銀の鈴には、それぞれ一つずつ名前が刻まれている。ふたつの鈴は、いつも同じ音で鳴る。（23章のユニーク。サーバーに一本だけ）"
+}

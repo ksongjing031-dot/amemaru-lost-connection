@@ -1,0 +1,34 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "執行者シリーズ（ナイト）",
+  "rarity": "epic",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 105
+  },
+  "durability": 960,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "retie_edge",
+      "threshold": 10,
+      "percent": 15
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:severed_thread",
+      "count": 2
+    }
+  ],
+  "description": "執行者の白い大鋏の、もう片方の刃を鍛え直した両手剣。刃を横切る黒い切れ目が、結び直したばかりの手の中で、白く光る。"
+}

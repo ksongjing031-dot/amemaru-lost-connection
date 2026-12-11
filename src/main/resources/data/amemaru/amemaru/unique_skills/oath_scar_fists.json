@@ -1,0 +1,48 @@
+{
+  "_comment": "ユニーク武器の固有スキル（11月28日【補完】。tools/datagen/build_unique_skills.py）",
+  "item": "amemaru:oath_scar_fists",
+  "name": "誓痕の構え",
+  "description": "拳を胸の前で合わせて構えると、手の甲の碑に金の文字が灯る。まわりの仲間（自分も）と誓いを結び、しばらく仲間の受けるダメージの一部を代わりに受ける。構えの輪の中の敵は、こちらから目を離せなくなり、金の拳圧で打たれる。",
+  "color": "#FFF4D6",
+  "cost": {
+    "mp": 32
+  },
+  "cooldown": 50,
+  "delivery": {
+    "type": "around",
+    "radius": 7,
+    "affects": "allies",
+    "include_self": true
+  },
+  "effects": [
+    {
+      "type": "shield_bond",
+      "duration": 8,
+      "share": 30
+    },
+    {
+      "type": "zone",
+      "radius": 5,
+      "duration": 8,
+      "interval": 1.0,
+      "follow": true,
+      "effects": [
+        {
+          "type": "taunt",
+          "duration": 1.5
+        },
+        {
+          "type": "damage",
+          "stat": "attack",
+          "coefficient": 0.3
+        }
+      ]
+    }
+  ],
+  "tags": [
+    "fist"
+  ],
+  "animation": "monk_stance",
+  "sound": "amemaru:skill.monk.hakkei",
+  "fx": "unique_oath_scar"
+}

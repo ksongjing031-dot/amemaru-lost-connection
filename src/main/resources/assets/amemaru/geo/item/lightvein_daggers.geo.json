@@ -1,0 +1,472 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.lightvein_daggers",
+    "texture_width": 64,
+    "texture_height": 64,
+    "visible_bounds_width": 2,
+    "visible_bounds_height": 3,
+    "visible_bounds_offset": [
+     0,
+     -0.0366,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "root",
+     "pivot": [
+      0,
+      -6.5,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -0.5,
+        -10.6,
+        -0.5
+       ],
+       "size": [
+        1,
+        1,
+        1
+       ],
+       "uv": [
+        28,
+        13
+       ],
+       "inflate": 0.2,
+       "pivot": [
+        0,
+        -10.1,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        45
+       ]
+      },
+      {
+       "origin": [
+        -0.5,
+        -9.4,
+        -0.5
+       ],
+       "size": [
+        1,
+        5,
+        1
+       ],
+       "uv": [
+        6,
+        0
+       ],
+       "inflate": 0.15
+      },
+      {
+       "origin": [
+        -1,
+        -4.6,
+        -1
+       ],
+       "size": [
+        2,
+        1,
+        2
+       ],
+       "uv": [
+        10,
+        0
+       ],
+       "inflate": -0.1
+      },
+      {
+       "origin": [
+        -3,
+        -3.3,
+        -0.5
+       ],
+       "size": [
+        6,
+        1,
+        1
+       ],
+       "uv": [
+        0,
+        13
+       ],
+       "inflate": -0.3,
+       "pivot": [
+        0,
+        -2.8,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        -32
+       ]
+      },
+      {
+       "origin": [
+        -3,
+        -3.3,
+        -0.5
+       ],
+       "size": [
+        6,
+        1,
+        1
+       ],
+       "uv": [
+        14,
+        13
+       ],
+       "inflate": -0.3,
+       "pivot": [
+        0,
+        -2.8,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        32
+       ]
+      }
+     ]
+    },
+    {
+     "name": "thread",
+     "pivot": [
+      0,
+      2,
+      0
+     ],
+     "parent": "root",
+     "cubes": [
+      {
+       "origin": [
+        -0.5,
+        -1.6,
+        -1
+       ],
+       "size": [
+        1,
+        11,
+        2
+       ],
+       "uv": [
+        0,
+        0
+       ],
+       "inflate": -0.4
+      }
+     ]
+    },
+    {
+     "name": "guard_gem",
+     "pivot": [
+      0,
+      -2.8,
+      0
+     ],
+     "parent": "root",
+     "cubes": [
+      {
+       "origin": [
+        -0.5,
+        -3.3,
+        -1.1
+       ],
+       "size": [
+        1,
+        1,
+        1
+       ],
+       "uv": [
+        32,
+        13
+       ],
+       "inflate": 0.05,
+       "pivot": [
+        0,
+        -2.8,
+        -0.6
+       ],
+       "rotation": [
+        0,
+        0,
+        45
+       ]
+      }
+     ]
+    },
+    {
+     "name": "facet_0",
+     "pivot": [
+      0,
+      0.3,
+      0
+     ],
+     "parent": "root",
+     "cubes": [
+      {
+       "origin": [
+        -1,
+        -0.7,
+        -0.5
+       ],
+       "size": [
+        2,
+        2,
+        1
+       ],
+       "uv": [
+        18,
+        0
+       ],
+       "inflate": 0.18,
+       "pivot": [
+        0,
+        0.3,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        45
+       ]
+      },
+      {
+       "origin": [
+        -1,
+        -0.7,
+        -0.5
+       ],
+       "size": [
+        2,
+        2,
+        1
+       ],
+       "uv": [
+        24,
+        0
+       ],
+       "inflate": 0.32,
+       "pivot": [
+        0,
+        0.3,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        45
+       ]
+      }
+     ]
+    },
+    {
+     "name": "facet_1",
+     "pivot": [
+      0,
+      3.3,
+      0
+     ],
+     "parent": "root",
+     "cubes": [
+      {
+       "origin": [
+        -1,
+        2.3,
+        -0.5
+       ],
+       "size": [
+        2,
+        2,
+        1
+       ],
+       "uv": [
+        30,
+        0
+       ],
+       "inflate": 0.18,
+       "pivot": [
+        0,
+        3.3,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        45
+       ]
+      },
+      {
+       "origin": [
+        -1,
+        2.3,
+        -0.5
+       ],
+       "size": [
+        2,
+        2,
+        1
+       ],
+       "uv": [
+        36,
+        0
+       ],
+       "inflate": 0.32,
+       "pivot": [
+        0,
+        3.3,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        45
+       ]
+      }
+     ]
+    },
+    {
+     "name": "facet_2",
+     "pivot": [
+      0,
+      6.3,
+      0
+     ],
+     "parent": "root",
+     "cubes": [
+      {
+       "origin": [
+        -1,
+        5.3,
+        -0.5
+       ],
+       "size": [
+        2,
+        2,
+        1
+       ],
+       "uv": [
+        42,
+        0
+       ],
+       "inflate": 0.18,
+       "pivot": [
+        0,
+        6.3,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        45
+       ]
+      },
+      {
+       "origin": [
+        -1,
+        5.3,
+        -0.5
+       ],
+       "size": [
+        2,
+        2,
+        1
+       ],
+       "uv": [
+        48,
+        0
+       ],
+       "inflate": 0.32,
+       "pivot": [
+        0,
+        6.3,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        45
+       ]
+      }
+     ]
+    },
+    {
+     "name": "facet_3",
+     "pivot": [
+      0,
+      8.9,
+      0
+     ],
+     "parent": "root",
+     "cubes": [
+      {
+       "origin": [
+        -0.5,
+        8.4,
+        -0.5
+       ],
+       "size": [
+        1,
+        1,
+        1
+       ],
+       "uv": [
+        36,
+        13
+       ],
+       "inflate": 0.12,
+       "pivot": [
+        0,
+        8.9,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        45
+       ]
+      },
+      {
+       "origin": [
+        -0.5,
+        8.4,
+        -0.5
+       ],
+       "size": [
+        1,
+        1,
+        1
+       ],
+       "uv": [
+        40,
+        13
+       ],
+       "inflate": 0.22,
+       "pivot": [
+        0,
+        8.9,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        45
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

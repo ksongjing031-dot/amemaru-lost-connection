@@ -95,6 +95,47 @@ public final class GearService {
     }
 
     /** 必要レベルと職業の条件を満たしているか。 */
+    /**
+     * 11月25日：防具を一式（頭・胴・脚・足を同じシリーズで）そろえているときの、一式の効果（胴の品の {@code set_effects}）。
+     * 4つとも使える（レベル・職業）・壊れていないときだけ。そろっていなければ空。
+     */
+    public static List<SpecialEffect> setEffects(Player player, PlayerData data) {
+        String series = null;
+        EquipmentDef chest = null;
+        EquipmentDefs.Snapshot snapshot = EquipmentDefs.server();
+        for (EquipmentSlot slot : ARMOR) {
+            ItemStack stack = player.getItemBySlot(slot);
+            if (!(stack.getItem() instanceof jp.amemaru.lostconnection.item.AmemaruArmorItem armor)) {
+                return List.of();
+            }
+            if (series == null) {
+                series = armor.series();
+            } else if (!series.equals(armor.series())) {
+                return List.of();
+            }
+            EquipmentDef def = snapshot.get(stack);
+            if (def == null || !usable(data, def) || GearData.isBroken(stack, def)) {
+                return List.of();
+            }
+            if (slot == EquipmentSlot.CHEST) {
+                chest = def;
+            }
+        }
+        return chest == null ? List.of() : chest.setEffects();
+    }
+
+    /** 着ている防具のうち、そのシリーズの数（一式の説明文に「今 n/4」と出す）。 */
+    public static int seriesWorn(Player player, String series) {
+        int count = 0;
+        for (EquipmentSlot slot : ARMOR) {
+            if (player.getItemBySlot(slot).getItem() instanceof jp.amemaru.lostconnection.item.AmemaruArmorItem armor
+                    && armor.series().equals(series)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     public static boolean usable(PlayerData data, EquipmentDef def) {
         if (data.getLevel() < def.requiredLevel()) {
             return false;
@@ -107,6 +148,8 @@ public final class GearService {
     public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             PlayerDataCapability.get(player).ifPresent(PlayerData::invalidateStats);
+            // Phase 7 その1：手渡し（作り手とちがう人が初めて身に着けた）
+            jp.amemaru.lostconnection.connection.ConnectionHandover.onEquip(player, event.getTo());
         }
     }
 
@@ -115,7 +158,8 @@ public final class GearService {
     /** 武器の耐久を減らす（攻撃が当たったとき・スキルを使ったとき）。動く武器は「使った」のアニメーションも流す。 */
     public static void wearWeapon(ServerPlayer player, boolean skill) {
         GeoWeaponItem.playUse(player);
-        if (player.getAbilities().instabuild) {
+        // 決闘の間は、武器の耐久は減らない（11月22日に決定。Phase 6 その4）
+        if (player.getAbilities().instabuild || jp.amemaru.lostconnection.social.DuelService.isolated(player)) {
             return;
         }
         ItemStack main = player.getMainHandItem();
@@ -128,27 +172,58 @@ public final class GearService {
             return;
         }
         int amount = skill ? snapshot.rules().skillUseLoss() : snapshot.rules().weaponHitLoss();
+        // Phase 7 その1：使った人を持ち主として覚える（ほかの人が修理したら「他人の装備の修理」）
+        jp.amemaru.lostconnection.connection.ConnectionHandover.markUser(player, main);
         if (GearData.wear(main, def, amount)) {
             onBroken(player, main);
         }
     }
 
-    /** 防具と盾の耐久を減らす（敵の攻撃を受けたとき）。 */
-    public static void wearArmor(ServerPlayer player) {
-        if (player.getAbilities().instabuild) {
+    /**
+     * 敵の攻撃を受けたとき、防具と盾の耐久を減らす（利き手の武器は減らない）。
+     *
+     * <p>11月24日のご指示（「防具を着ているときは耐久力が減るが、なかなか体力が減らない」）：1回ごとではなく、受けたダメージに
+     * 合わせて減らす。最大HPの {@code armor_hp_percent}% を受けるごとに {@code armor_hit} ずつ（端数は確率で）。</p>
+     *
+     * @param hpFraction 受けたダメージの、最大HPに対する割合（0.1 なら10%）
+     */
+        public static void wearArmor(ServerPlayer player, double hpFraction) {
+        // 決闘の間は、防具と盾の耐久は減らない（11月22日に決定。Phase 6 その4）
+        if (player.getAbilities().instabuild || jp.amemaru.lostconnection.social.DuelService.isolated(player)) {
             return;
         }
         EquipmentDefs.Snapshot snapshot = EquipmentDefs.server();
-        int amount = snapshot.rules().armorHitLoss();
+        int amount = armorLoss(snapshot.rules(), hpFraction, player.getRandom().nextDouble());
+        if (amount <= 0) {
+            return;
+        }
         for (ItemStack stack : activeGear(player)) {
             if (stack == player.getMainHandItem()) {
                 continue;
             }
             EquipmentDef def = snapshot.get(stack);
-            if (def != null && GearData.wear(stack, def, amount)) {
+            if (def == null) {
+                continue;
+            }
+            jp.amemaru.lostconnection.connection.ConnectionHandover.markUser(player, stack);
+            if (GearData.wear(stack, def, amount)) {
                 onBroken(player, stack);
             }
         }
+    }
+
+    /**
+     * 1回の攻撃で、防具と盾の耐久がいくつ減るか。{@code armor_hp_percent} が0なら、いつも {@code armor_hit}（前の形）。
+     *
+     * @param roll 端数を切り上げるかを決める、0以上1未満の数
+     */
+    public static int armorLoss(GearRules rules, double hpFraction, double roll) {
+        if (rules.armorHpPercent() <= 0.0) {
+            return rules.armorHitLoss();
+        }
+        double exact = rules.armorHitLoss() * Math.max(0.0, hpFraction) * 100.0 / rules.armorHpPercent();
+        int whole = (int) Math.floor(exact);
+        return whole + (roll < exact - whole ? 1 : 0);
     }
 
     private static void onBroken(ServerPlayer player, ItemStack stack) {

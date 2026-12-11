@@ -1,0 +1,33 @@
+{
+  "_comment": "鏡のかけらを抱えたつらら蝙蝠（11月30日。ゲーム体験改善の7階の追跡のできごと【提案】）。つらら蝙蝠の見た目を借りる。だれも襲わない（attack 0・aggro_range 0・技なし）。人が気づく距離に入るか傷つくと、西の鏡の庭の手前の巣へ飛んで逃げ、ときどき止まってかけらを抱え直す。巣に着く前に倒すと、ごほうび。数値は【補完】。",
+  "name": "鏡のかけらを抱えたつらら蝙蝠",
+  "model": "amemaru:icicle_bat",
+  "floor": 7,
+  "level": 30,
+  "lost": false,
+  "bestiary": false,
+  "description": "足の爪で、虹色に光る鏡のかけらをつかんだつらら蝙蝠。かけらには、森を通った旅人たちの顔が、いくつも映りこんでいる。",
+  "stats": {
+    "hp": 1700,
+    "attack": 0,
+    "defense": 9,
+    "move_speed": 0.24,
+    "follow_range": 18,
+    "aggro_range": 0
+  },
+  "exp": 46,
+  "skills": {},
+  "behavior": {
+    "scale": 1.15,
+    "hover_height": 3.0
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/icicle_bat",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 3.0
+      }
+    ]
+  }
+}

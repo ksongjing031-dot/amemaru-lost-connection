@@ -1,0 +1,64 @@
+{
+  "_comment": "3回目の街の襲撃（決戦の予行演習）のあと（物語フラグ ch4/raid3_done）。決戦の日に、誰がどこに立つか。台詞は【補完】",
+  "npc": "amemaru:gard",
+  "priority": 41,
+  "conditions": {
+    "opening": 2,
+    "day_min": 18,
+    "flags_all": [
+      "amemaru:ch4/raid3_done"
+    ],
+    "flags_none": [
+      "amemaru:story/gard_raid3_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "stern",
+      "text": "昨夜の稽古、見ていたぞ",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "決戦の日は、霧の数も、夜の長さも、昨夜より上だろう。……だが、立つ場所は同じだ",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "柱を直す者、荷を運ぶ者、灯をともす者、前に出る者",
+      "next": "s3b"
+    },
+    "s3b": {
+      "text": "昨夜、それぞれが自分の場所を見つけた",
+      "choices": [
+        {
+          "text": "自分の場所は、ここだ",
+          "next": "a1"
+        },
+        {
+          "text": "まだ迷っている",
+          "next": "a2"
+        }
+      ]
+    },
+    "a1": {
+      "expression": "smile",
+      "text": "いい顔だ。その顔のまま、本番に来い",
+      "next": "s4"
+    },
+    "a2": {
+      "text": "迷っていい。決戦の日に、そこに立っていればいい",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "行け。……命令は変わらん。生きて戻れ"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/gard_raid3_seen"
+      ]
+    }
+  ]
+}

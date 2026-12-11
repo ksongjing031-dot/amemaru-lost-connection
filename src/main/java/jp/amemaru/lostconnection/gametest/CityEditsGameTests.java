@@ -2,6 +2,7 @@ package jp.amemaru.lostconnection.gametest;
 
 import jp.amemaru.lostconnection.AmemaruMod;
 import jp.amemaru.lostconnection.admin.CityCommands;
+import jp.amemaru.lostconnection.raid.RaidCity;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -72,6 +73,8 @@ public final class CityEditsGameTests {
                     check(helper, CityCommands.builds > builds[0], "街が建ちません（" + (level.getGameTime() - start) + " tick）");
                 })
                 .thenExecute(() -> step(helper, "built"))
+                // 11月30日：街の襲撃の場所（raid_city/conelia.json）が、建てた街と合う
+                .thenExecute(() -> raidPoints(helper, level, origin))
                 // 落ちる砂利・水の流れ・形のつながりなどが落ち着くまで待つ
                 .thenIdle(60)
                 .thenExecute(() -> clean(helper, level, "建てた直後"))
@@ -112,6 +115,46 @@ public final class CityEditsGameTests {
                 .thenSucceed();
     }
 
+    /**
+     * 街の襲撃の場所（{@code tools/mapgen/raid_points.py} が街の形から書き出す）が、建てた街と合うか：結界の柱8本と、使う結晶灯の
+     * 頭が光り、前線の箱と補給所を置く所が空き、道の点・外の軍勢が現れる所・柱を叩く所・灯のそばの入り込む所に立てる。
+     */
+    private static void raidPoints(GameTestHelper helper, ServerLevel level, BlockPos origin) {
+        RaidCity city = RaidCity.current();
+        check(helper, city != null, "襲撃の街の場所（raid_city/conelia.json）が読めません");
+        for (RaidCity.Pillar pillar : city.pillars()) {
+            BlockPos head = origin.offset(pillar.head());
+            check(helper, level.getBlockState(head).is(Blocks.SEA_LANTERN), pillar.name() + "が建っていません（" + pillar.head() + "：" + level.getBlockState(head) + "）");
+            stand(helper, level, origin, pillar.hit(), pillar.name() + "を叩く所");
+        }
+        List<BlockPos> unlit = new java.util.ArrayList<>();
+        for (RaidCity.Lamp lamp : city.lamps()) {
+            if (!level.getBlockState(origin.offset(lamp.head())).is(Blocks.SEA_LANTERN)) {
+                unlit.add(lamp.head());
+            }
+            stand(helper, level, origin, lamp.spawn(), "結晶灯 " + lamp.head() + " のそばの入り込む所");
+        }
+        check(helper, unlit.isEmpty(), "襲撃で使う結晶灯の頭が、光っていません：" + unlit);
+        for (RaidCity.Box box : city.boxes()) {
+            net.minecraft.world.level.block.state.BlockState state = level.getBlockState(origin.offset(box.pos()));
+            check(helper, state.isAir() || state.canBeReplaced(), box.name() + "を置く所がふさがっています（" + box.pos() + "：" + state + "）");
+        }
+        city.nodes().forEach((name, pos) -> stand(helper, level, origin, pos, "道の点 " + name));
+        for (BlockPos pos : city.outside()) {
+            stand(helper, level, origin, pos, "外の軍勢が現れる所");
+        }
+        step(helper, "raid points match the city (" + city.pillars().size() + " pillars, " + city.lamps().size() + " lamps)");
+    }
+
+    /** 足もと（中央広場の真ん中からの位置）に立てるか：足と頭の所が通れて、下が通れない。 */
+    private static void stand(GameTestHelper helper, ServerLevel level, BlockPos origin, BlockPos local, String what) {
+        BlockPos feet = origin.offset(local);
+        boolean ok = level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
+                && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()
+                && !level.getBlockState(feet.below()).getCollisionShape(level, feet.below()).isEmpty();
+        check(helper, ok, what + "に立てません（" + local + "：" + level.getBlockState(feet.below()) + " / " + level.getBlockState(feet) + "）");
+    }
+
     private static void run(MinecraftServer server, CommandSourceStack source, String command) {
         server.getCommands().performPrefixedCommand(source, command);
     }
@@ -124,6 +167,32 @@ public final class CityEditsGameTests {
     private static void clean(GameTestHelper helper, ServerLevel level, String when) {
         List<String> unsaved = CityCommands.unsavedFacilities(level);
         check(helper, unsaved.isEmpty(), when + "なのに、直した所に見える施設があります " + unsaved + "（違いの見本はログの [amemaru][city]）");
+    }
+
+    /**
+     * 11月23日：新しいワールドを開いたら街が建っている。建てるかの決め方（新しいワールド・このModの平地・まだ決めていない）と、
+     * 自動テストのサーバーのワールドでは、建てないこと。
+     */
+    @GameTest(template = EMPTY)
+    public static void autoBuildDecision(GameTestHelper helper) {
+        java.util.OptionalInt flat64 = java.util.OptionalInt.of(64);
+        check(helper, CityCommands.decideAutoBuild(false, false, 0L, flat64, -64, 320) == CityCommands.AutoBuild.BUILD,
+                "新しいワールド（平地・地面64）に建てません");
+        check(helper, CityCommands.decideAutoBuild(true, false, 0L, flat64, -64, 320) == CityCommands.AutoBuild.DECIDED,
+                "もう建っている街を建て直します");
+        check(helper, CityCommands.decideAutoBuild(false, true, 0L, flat64, -64, 320) == CityCommands.AutoBuild.DECIDED,
+                "前に決めたワールドで、また建てます");
+        check(helper, CityCommands.decideAutoBuild(false, false, 72000L, flat64, -64, 320) == CityCommands.AutoBuild.OLD_WORLD,
+                "前から遊んでいるワールドに建てます");
+        check(helper, CityCommands.decideAutoBuild(false, false, 0L, java.util.OptionalInt.empty(), -64, 320)
+                == CityCommands.AutoBuild.NOT_FLAT, "平地でないワールドに建てます");
+        // ふつうのスーパーフラット（地面 −61）：下に13段の地面が作れない
+        check(helper, CityCommands.decideAutoBuild(false, false, 0L, java.util.OptionalInt.of(-61), -64, 320)
+                == CityCommands.AutoBuild.NOT_FLAT, "地面の低い平地に建てます");
+        // 自動テストのサーバーは、起動のときに建てるかを決めない（決めていれば、控えが残る）
+        check(helper, !CityCommands.autoChecked(helper.getLevel().getServer().overworld()),
+                "自動テストのサーバーで、起動のときに街を建てるかを決めました");
+        helper.succeed();
     }
 
     private static void check(GameTestHelper helper, boolean ok, String message) {

@@ -64,6 +64,11 @@ public class FloorSelectScreen extends Screen {
         graphics.drawString(font, Component.translatable("screen.amemaru.floor_select.title"), px0 + 10, py0 + 8, UiStyle.TEXT_HEADER, false);
         Component day = Component.translatable("screen.amemaru.floor_select.day", data.day());
         graphics.drawString(font, day, px1 - 10 - font.width(day), py0 + 8, UiStyle.TEXT_GOLD, false);
+        // 12月7日（その19の3の7）：イベント期間（記録と表示用。Phase 0-B の設定の表）
+        Component period = period(jp.amemaru.lostconnection.client.ClientStory.world());
+        if (period != null) {
+            graphics.drawString(font, period, px1 - 10 - font.width(period), py0 + 19, UiStyle.TEXT_DIM, false);
+        }
         for (int c = 0; c < 4; c++) {
             graphics.drawString(font, CHAPTERS[c], x0() + c * (CELL_W + 8) + 2, y0() - 12, 0xFF000000 | CHAPTER_COLORS[c], false);
         }
@@ -140,5 +145,20 @@ public class FloorSelectScreen extends Screen {
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    /** イベント期間（「イベント期間 12/1〜12/20」。終わっていれば「（終了）」、エピローグ中なら「（エピローグ）」）。決まっていなければ null。 */
+    @javax.annotation.Nullable
+    static Component period(jp.amemaru.lostconnection.network.s2c.WorldStateS2C world) {
+        if (world.eventStart() <= 0L) {
+            return null;
+        }
+        java.time.format.DateTimeFormatter f = java.time.format.DateTimeFormatter.ofPattern("M/d");
+        java.time.ZoneId zone = java.time.ZoneId.systemDefault();
+        String from = java.time.Instant.ofEpochMilli(world.eventStart()).atZone(zone).format(f);
+        String to = world.eventEnd() > 0L ? java.time.Instant.ofEpochMilli(world.eventEnd()).atZone(zone).format(f) : "";
+        String key = world.eventEnded() ? "screen.amemaru.floor_select.period_ended"
+                : world.epilogue() ? "screen.amemaru.floor_select.period_epilogue" : "screen.amemaru.floor_select.period";
+        return Component.translatable(key, from, to);
     }
 }

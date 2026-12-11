@@ -1,0 +1,64 @@
+{
+  "_comment": "19日目の前夜祭のNPCめぐり（Phase 0-A 16章「リリア『明日も、ちゃんと『おかえりなさい』って言わせてくださいね』」）。一人一度。親密度5の人には lilia/eve_mother（母のことを初めて自分から話す）。台詞は【補完】（確定の言葉はそのまま）",
+  "npc": "amemaru:lilia",
+  "priority": 52,
+  "conditions": {
+    "opening": 2,
+    "has_job": true,
+    "day_min": 19,
+    "day_max": 19,
+    "flags_any": [
+      "amemaru:ch4/festival",
+      "amemaru:ch4/festival_done"
+    ],
+    "flags_none": [
+      "amemaru:story/lilia_eve_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "smile",
+      "text": "{player}さん。……前夜祭、楽しんでますか？",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "帳場から広場を見ていたら、名簿の名前が、みんな灯りの下にいるみたいで",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "worried",
+      "text": "明日は、みんな塔の上へ行ってしまうんですよね",
+      "next": "s4"
+    },
+    "s4": {
+      "expression": "smile",
+      "text": "明日も、ちゃんと『おかえりなさい』って言わせてくださいね",
+      "choices": [
+        {
+          "text": "必ず帰ってくる",
+          "next": "a1"
+        },
+        {
+          "text": "リリアも、無理しないで",
+          "next": "a2"
+        }
+      ]
+    },
+    "a1": {
+      "expression": "smile",
+      "text": "……はい。約束ですよ"
+    },
+    "a2": {
+      "text": "わたしは、ここで待つのが仕事ですから。……ふふ、ありがとうございます"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/lilia_eve_seen"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "_comment": "記録の間で「リンク・コアの声（断片）」を読んだとき（本人だけ。階の定義の relics の core_voice。TempleService.takeRelic が物語フラグと記録帳を受けもつ）。記録の文は records/f19_core_voice.json のとおり（0-A 9章の19階「……呼んだのは、わたし……」。19日目から出してよい）。声は、15日目の召喚記録と同じ、リンク・コアの声（字幕の style core）。台詞は【補完】",
+  "title": "リンク・コアの声（断片）",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.resonate",
+      "volume": 1.0,
+      "pitch": 0.7
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "台の上の石が、かすかに脈打っている。……耳を近づけると、声がした。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "white",
+      "ticks": 20
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "white",
+      "to": "none",
+      "ticks": 40
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……呼んだのは、わたし……",
+      "ticks": 140,
+      "wait": true,
+      "style": "core"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "声は、それきり途切れた。石の奥で、まだ何かが、脈を打っている。",
+      "ticks": 120,
+      "wait": false
+    }
+  ]
+}

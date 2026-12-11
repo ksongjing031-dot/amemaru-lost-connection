@@ -1,0 +1,113 @@
+{
+  "_comment": "リンク・コアの再起動を、20階の外で見る（地上の防衛隊・支援隊と、ほかの階の人。tower/finale/EndingService）。北の空（本人から北）に光の柱と12の環（client/ClientEnding の sky_pillar）。地の文は【補完】",
+  "title": "北の空の光",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:camera",
+      "look_at": {
+        "anchor": "player",
+        "offset": [
+          0.0,
+          60.0,
+          -150.0
+        ]
+      },
+      "ticks": 40,
+      "wait": false
+    },
+    {
+      "type": "amemaru:fx",
+      "name": "sky_pillar",
+      "pos": {
+        "anchor": "player",
+        "offset": [
+          0.0,
+          -20.0,
+          -170.0
+        ]
+      },
+      "ticks": 320,
+      "wait": false
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.activate",
+      "volume": 1.2,
+      "pitch": 0.8
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "北の空に、光の柱が立った。塔の頂の方角だ。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "柱のまわりで、十二の環が、ひとつずつ灯っていく。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.resonate",
+      "volume": 1.2,
+      "pitch": 1.2
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "リンク・コアが、目を覚ました。",
+      "ticks": 80,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "あたたかい光が、空いっぱいに広がっていく。",
+      "ticks": 90,
+      "wait": true
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "white",
+      "ticks": 40,
+      "wait": true
+    },
+    {
+      "type": "amemaru:fx",
+      "name": "white",
+      "pos": {
+        "anchor": "player",
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "ticks": 1,
+      "wait": false
+    },
+    {
+      "type": "amemaru:camera",
+      "mode": "release"
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/core_reboot_seen"
+      ]
+    }
+  ]
+}

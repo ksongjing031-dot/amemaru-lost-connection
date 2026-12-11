@@ -47,6 +47,8 @@ public final class LevelService {
         if (source == ExpSource.GAMEPLAY) {
             scaled *= ServerConfig.EXP_MULTIPLIER.get();
             scaled *= 1.0 + catchUpBonus(player, data, growth) / 100.0;
+            // Phase 7 その1：大結晶の輝き段階（段階4で+3%、段階8で+6%）
+            scaled *= 1.0 + jp.amemaru.lostconnection.connection.ConnectionService.expBonusPercent(player.server) / 100.0;
         }
         long gained = Math.max(0L, Math.round(scaled));
         int cap = Math.min(growth.maxLevel(), ProgressionData.currentLevelCap(player.server));
@@ -146,14 +148,16 @@ public final class LevelService {
                 data.setMp(data.getStats().maxMp());
                 VitalsService.pushVanillaHealth(player, data);
             }
-            int statGain = growth.totalStatPoints(newLevel) - growth.totalStatPoints(oldLevel);
-            int skillGain = growth.totalSkillPoints(newLevel) - growth.totalSkillPoints(oldLevel);
-            // 最後の引数は、ステータス画面を開くキー（割り当てを変えていれば、変えた後のキーが出る）
-            player.displayClientMessage(Component.translatable("message.amemaru.level_up", newLevel, statGain, skillGain,
-                            Component.keybind("key.amemaru.status"))
+            // 11月24日：ステータスもスキルも、スキルツリーのポイントで振る（最後の引数は、スキルツリーを開くキー）
+            int gain = growth.totalStatPoints(newLevel) - growth.totalStatPoints(oldLevel)
+                    + growth.totalSkillPoints(newLevel) - growth.totalSkillPoints(oldLevel);
+            player.displayClientMessage(Component.translatable("message.amemaru.level_up", newLevel, gain,
+                            Component.keybind("key.amemaru.skill_tree"))
                     .withStyle(ChatFormatting.GOLD), false);
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8F, 1.0F);
+            // 覚醒（11月27日）：このレベルで目覚めたものを知らせる
+            jp.amemaru.lostconnection.job.AwakeningService.onLevelChanged(player, data, oldLevel, newLevel);
         }
         data.markDirty(PlayerData.SYNC_GROWTH);
     }
@@ -220,6 +224,9 @@ public final class LevelService {
             data.setLevel(growth.maxLevel());
             data.setExp(0);
         }
+        // 11月27日：計算し直す前に、受けたばかりのダメージ（バニラの体力の変化）を独自のHPに写す。写さずに下でバニラの
+        // 体力を置き直すと、そのダメージが消える（防具の耐久が減ったときの計算し直しで、敵のダメージが通らなかった）
+        VitalsService.absorbPending(player, data);
         data.applyStats(StatCalculator.compute(player, data, growth));
         // 素早さ：移動と攻撃の速さ（回避は受けたときに抽選する）
         SpeedService.apply(player, data);

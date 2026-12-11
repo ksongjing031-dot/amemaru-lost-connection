@@ -87,6 +87,12 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
     private static final EntityDataAccessor<String> DATA_VARIANT = SynchedEntityData.defineId(AmemaruMob.class, EntityDataSerializers.STRING);
     /** 見た目と当たりの大きさ（定義の behavior の scale。11月22日） */
     private static final EntityDataAccessor<Float> DATA_SCALE = SynchedEntityData.defineId(AmemaruMob.class, EntityDataSerializers.FLOAT);
+    /**
+     * 技のアニメーションの速さ（1 がふつう）。11月25日のご指示「ボスのモーションが早く近接職が辛いので技を出すまでの間隔を
+     * 遅くする」：予兆を長くした分だけ、技の動きもゆっくり見せる（打つ瞬間と、当たる時をそろえる）。
+     */
+    private static final EntityDataAccessor<Float> DATA_ACTION_SPEED = SynchedEntityData.defineId(AmemaruMob.class,
+            EntityDataSerializers.FLOAT);
 
     /** 倒れてから消えるまで（死ぬアニメーションの長さ）。 */
     private static final int DEATH_TICKS = 30;
@@ -132,6 +138,8 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
     private String guardianId;
     /** HPの倍率（ボスの人数補正。Phase 5）。 */
     private double hpMultiplier = 1.0;
+    /** 攻撃の倍率（ボスの人数補正と怒り。11月23日）。 */
+    private double attackMultiplier = 1.0;
 
     // ---- クライアントだけ
     private long telegraphStartClient;
@@ -168,6 +176,7 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         entityData.define(DATA_RETURNING, false);
         entityData.define(DATA_VARIANT, "");
         entityData.define(DATA_SCALE, 1.0F);
+        entityData.define(DATA_ACTION_SPEED, 1.0F);
     }
 
     // ---------------------------------------------------------------- 定義と数値
@@ -198,12 +207,23 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
     public void setVariant(@Nullable ResourceLocation variant) {
         this.variant = variant;
         appliedGeneration = -1;
+        // 11月25日：すぐに読めるように（7階のボスの写し身は、作ってすぐ、どの定義かを見る）
+        entityData.set(DATA_VARIANT, variant == null ? "" : variant.toString());
     }
 
     /** 攻撃のステータス（config の倍率をかけたもの）。 */
     public double attackPower() {
         EnemyDef def = def();
-        return def == null ? 0.0 : def.attack() * ServerConfig.ENEMY_ATTACK_MULTIPLIER.get();
+        return def == null ? 0.0 : def.attack() * ServerConfig.ENEMY_ATTACK_MULTIPLIER.get() * attackMultiplier;
+    }
+
+    /** 攻撃の倍率（ボスの人数補正と怒り。11月23日）。 */
+    public void setAttackMultiplier(double multiplier) {
+        attackMultiplier = Math.max(0.1, multiplier);
+    }
+
+    public double attackMultiplier() {
+        return attackMultiplier;
     }
 
     /** 防御のステータス。 */
@@ -238,7 +258,19 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(def.moveSpeed());
         getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(def.followRange());
         entityData.set(DATA_VARIANT, variant == null ? "" : variant.toString());
-        entityData.set(DATA_SCALE, (float) Math.max(0.3, Math.min(4.0, def.behavior().getOrDefault("scale", 1.0))));
+        entityData.set(DATA_SCALE, (float) Math.max(MIN_SCALE, Math.min(MAX_SCALE, def.behavior().getOrDefault("scale", defaultScale(def)))));
+    }
+
+    /** 大きさ（見た目と当たり）の下限と上限（倍。12月6日に名前をつけた。数は今までどおり）。 */
+    public static final double MIN_SCALE = 0.3;
+    public static final double MAX_SCALE = 4.0;
+
+    /**
+     * 定義に {@code behavior.scale} がないときの大きさ（ふつうの敵は 1。ボスは {@link jp.amemaru.lostconnection.enemy.boss.AmemaruBoss}
+     * が大きくする。11月30日）。
+     */
+    protected double defaultScale(EnemyDef def) {
+        return 1.0;
     }
 
     /** 同じ見た目の別の定義のID（なければ null。クライアントでも読める）。 */
@@ -278,6 +310,10 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         super.die(source);
         if (!level().isClientSide() && guardianId != null) {
             jp.amemaru.lostconnection.tower.TowerService.onGuardianDied(this);
+            // 11月30日：群れ長が倒れると、群れが散る（6階の道中）
+            if (level() instanceof ServerLevel server) {
+                jp.amemaru.lostconnection.tower.RouteService.onGuardianDied(server, this, guardianId);
+            }
         }
     }
 
@@ -344,7 +380,8 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         double value = -1.0;
         for (Map.Entry<UUID, Double> entry : threat.entrySet()) {
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(entry.getKey());
-            if (player != null && player.isAlive() && player.level() == level && entry.getValue() > value) {
+            if (player != null && player.isAlive() && player.level() == level && entry.getValue() > value
+                    && !jp.amemaru.lostconnection.job.StealthService.hidden(player)) {
                 best = player;
                 value = entry.getValue();
             }
@@ -396,6 +433,117 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         } else if (attacker instanceof Player player && (player.isCreative() || player.isSpectator())) {
             contributions.merge(player.getUUID(), Math.max(0.0, amount), Double::sum);
         }
+        noteStanceDamage(attacker, amount);
+    }
+
+    // ---------------------------------------------------------------- 崩せる構え・予兆の音の意味（11月30日）
+
+    /*
+     * 11月30日のご指示（ゲーム体験改善の追加指示書 5-2「攻撃を中断させる」「予兆は地面の範囲だけでなく、動き・音・環境を組み合わせる」）
+     * 【提案】：どのボスにも使える2つの小さな部品。使うかどうかは技ごと（呼んだボスだけ。ほかのボスは今のまま）。
+     * 1階の群れの長（中ボス）も使うので、ボスだけでなく敵の土台（AmemaruMob）に置く（11月30日・道中）。
+     *
+     * 崩せる構え：大きな技の溜めの間、高い鈴の音（Cue.BREAKABLE）で「崩せる」と知らせる。その間に、よろめき（ナイトの盾撃、
+     * モンクの掌打、受け流しの反撃など、今ある技の「よろめき」）を当てるか、決まった量を削ると、技は止まる（tickStance が
+     * STANCE_BROKEN を返す）。止めたあとの隙の長さ・弱り方は、ボスごとに決める。構えの前からのよろめきは数えない。
+     *
+     * 予兆の音の意味：同じ意味の技には、どのボスでも同じ音を足す（前のボスで覚えたことが、次のボスでも使える）。
+     */
+
+    /** 構えの1 tick の結果：続いている。 */
+    public static final int STANCE_HOLD = 0;
+    /** 構えの1 tick の結果：崩された（よろめき・削り）。 */
+    public static final int STANCE_BROKEN = 1;
+    /** 構えの1 tick の結果：崩されずに時間が来た（技を打つ）。 */
+    public static final int STANCE_DONE = 2;
+
+    /** 予兆の音の意味（どのボスでも同じ）。 */
+    public enum Cue {
+        /** 崩せる構え：高い鈴。 */
+        BREAKABLE,
+        /** 広い範囲（広間を横切る・全員を狙う大きな技）：低い角笛。 */
+        AREA
+    }
+
+    private int stanceTicks;
+    private double stanceNeeded;
+    private double stanceDamage;
+    private final java.util.Set<UUID> stanceHitters = new java.util.HashSet<>();
+
+    /** 崩せる構えを始める（{@code ticks} の溜め。{@code needed}：削って崩すのに要る量）。 */
+    protected void beginStance(ServerLevel level, int ticks, double needed) {
+        stanceTicks = Math.max(1, ticks);
+        stanceNeeded = Math.max(1.0, needed);
+        stanceDamage = 0.0;
+        stanceHitters.clear();
+        // 構える前に当たっていたよろめきは数えない（構えを見てから崩す）
+        removeEffect(jp.amemaru.lostconnection.core.registry.ModEffects.STAGGER.get());
+        cue(level, Cue.BREAKABLE);
+    }
+
+    /** 構えの1 tick（技が、溜めの間に毎 tick 呼ぶ）。 */
+    protected int tickStance() {
+        if (stanceTicks <= 0) {
+            return STANCE_DONE;
+        }
+        if (jp.amemaru.lostconnection.combat.StatusService.staggered(this) || stanceDamage >= stanceNeeded) {
+            stanceTicks = 0;
+            return STANCE_BROKEN;
+        }
+        return --stanceTicks <= 0 ? STANCE_DONE : STANCE_HOLD;
+    }
+
+    /** 構えをやめる（ほかの技に切りかえた・戦いをはじめからにした）。 */
+    protected void endStance() {
+        stanceTicks = 0;
+    }
+
+    /** 構えを、削った量も含めて消す（戦いをはじめからにしたとき）。 */
+    protected void clearStance() {
+        stanceTicks = 0;
+        stanceDamage = 0.0;
+        stanceHitters.clear();
+    }
+
+    /** 崩せる構えの途中か。 */
+    public boolean stanceActive() {
+        return stanceTicks > 0;
+    }
+
+    /** 自動テスト・様子の表示：崩すのに要る量と、今の構えで削った量。 */
+    public double stanceNeeded() {
+        return stanceNeeded;
+    }
+
+    public double stanceDamage() {
+        return stanceDamage;
+    }
+
+    /** 今の構えに攻撃を当てた人の数（2人以上で崩すと、隙が長いボスがある）。 */
+    protected int stanceHitterCount() {
+        return stanceHitters.size();
+    }
+
+    /** 構えの間に受けたダメージを数える（{@link #onDamagedBy} から）。 */
+    private void noteStanceDamage(@Nullable Entity attacker, double amount) {
+        if (stanceTicks > 0 && attacker instanceof ServerPlayer player) {
+            stanceDamage += Math.max(0.0, amount);
+            stanceHitters.add(player.getUUID());
+        }
+    }
+
+    /** 予兆の音（意味ごとに、どのボスでも同じ音）。 */
+    protected void cue(ServerLevel level, Cue cue) {
+        switch (cue) {
+            case BREAKABLE -> {
+                level.playSound(null, getX(), getY(), getZ(), net.minecraft.sounds.SoundEvents.BELL_BLOCK,
+                        net.minecraft.sounds.SoundSource.HOSTILE, 2.0F, 1.6F);
+                level.playSound(null, getX(), getY(), getZ(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,
+                        net.minecraft.sounds.SoundSource.HOSTILE, 2.0F, 1.5F);
+            }
+            case AREA -> level.playSound(null, getX(), getY(), getZ(), net.minecraft.sounds.SoundEvents.RAID_HORN.value(),
+                    net.minecraft.sounds.SoundSource.HOSTILE, 1.6F, 0.8F);
+        }
     }
 
     /** ナイトの「呼び声」：表の一番上に置く。 */
@@ -410,6 +558,15 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         setTarget(taunter);
     }
 
+    /** その人を見失う（潜伏。Phase 6 その2）：敵視を0にし、狙っていれば次の人に移る。 */
+    public void forgetThreat(UUID player) {
+        threat.remove(player);
+        LivingEntity target = getTarget();
+        if (target != null && target.getUUID().equals(player)) {
+            setTarget(topThreat());
+        }
+    }
+
     /** 敵視を足す（仲間を呼ぶ・群れで反撃するとき）。 */
     public void addThreat(ServerPlayer player, double amount) {
         threat.merge(player.getUUID(), amount, Double::sum);
@@ -422,6 +579,11 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
     /** その人の敵視の値（表になければ0）。 */
     public double threatOf(UUID player) {
         return threat.getOrDefault(player, 0.0);
+    }
+
+    /** 12月7日（その19の3の7）：敵視の表の写し（管理者の {@code debug hate} で見せる）。 */
+    public Map<UUID, Double> threatTable() {
+        return Map.copyOf(threat);
     }
 
     /** 攻撃を当てた人（UUID → 与えたダメージ）。 */
@@ -485,7 +647,9 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
                 continue;
             }
             double distance = player.distanceToSqr(this);
-            if (distance > range * range || distance >= bestDistance || !hasLineOfSight(player)) {
+            // 11月30日：背の高い草むらに身をひそめている人には、近くまで気づかない（1階の道中。ほかの階は 1.0）
+            double seen = range * jp.amemaru.lostconnection.tower.RouteService.hideFactor(player);
+            if (distance > seen * seen || distance >= bestDistance || !hasLineOfSight(player)) {
                 continue;
             }
             if (fov < 360.0 && !inFront(player.position(), fov / 2.0)) {
@@ -535,6 +699,12 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
 
     public void startCooldown(String skill, int ticks) {
         cooldowns.put(skill, level().getGameTime() + ticks);
+    }
+
+    /** 技のクールダウンの残り（tick。明けていれば 0。11月30日）。 */
+    public int cooldownLeft(String skill) {
+        Long until = cooldowns.get(skill);
+        return until == null ? 0 : (int) Math.max(0L, until - level().getGameTime());
     }
 
     /** 生まれた場所（追うのをやめて戻る場所）。 */
@@ -619,9 +789,46 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         super.onSyncedDataUpdated(key);
         if (DATA_TELEGRAPH.equals(key) && level().isClientSide()) {
             telegraphStartClient = level().getGameTime();
+            // 11月25日（8階）：静寂の間も、湖主の髭弓を持つ人には予兆の音が聞こえる
+            if (entityData.get(DATA_TELEGRAPH) != TELEGRAPH_NONE) {
+                net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
+                        () -> () -> jp.amemaru.lostconnection.client.LakeSoundFilter.onTelegraph(this));
+            }
         }
         if (DATA_SCALE.equals(key)) {
             refreshDimensions();
+        }
+    }
+
+    // ---------------------------------------------------------------- 11月30日：にせものの手がかり（7階）
+
+    /**
+     * にせもの（写し身・白角の幻）か（11月30日のご指示：ゲーム体験改善の7階「写し身の見分けに手がかりを複数（影の向き・足音・標の矢で
+     * 光る）」【提案】）。にせものは、足もとに影が出ない（{@code client.render}）・足音が氷の鈴のように澄んでいる・標の矢を受けると光る。
+     * クライアントでも同じ答え（形と同期した個体の定義から決める）。
+     */
+    public boolean fakeCopy() {
+        return false;
+    }
+
+    @Override
+    protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        if (fakeCopy()) {
+            // にせものの足音は、氷の鈴のように澄んでいる
+            playSound(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, 0.35F, 1.6F + random.nextFloat() * 0.3F);
+            return;
+        }
+        super.playStepSound(pos, state);
+    }
+
+    /** にせものが標の矢を受けている間は光る（壁ごしにも見える）。 */
+    private void tickFakeMark() {
+        if (!fakeCopy() || tickCount % 5 != 0) {
+            return;
+        }
+        boolean marked = jp.amemaru.lostconnection.combat.AfflictionService.marked(this);
+        if (marked != hasGlowingTag()) {
+            setGlowingTag(marked);
         }
     }
 
@@ -631,6 +838,7 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
     public void tick() {
         super.tick();
         if (level() instanceof ServerLevel level && isAlive()) {
+            tickFakeMark();
             if (appliedGeneration != EnemyDefs.loader().generation()) {
                 applyDefinition();
             }
@@ -647,6 +855,15 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
             }
             if (isReturning()) {
                 tickReturn();
+            }
+            // 12月5日：レアモンスターは、金色にきらめく（ふちの光は湧いたときに付ける）
+            if (tickCount % 6 == 0 && EnemyDefs.isRare(def())) {
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.WAX_ON, getX(), getY() + getBbHeight() * 0.6, getZ(), 2,
+                        getBbWidth() * 0.5, getBbHeight() * 0.4, getBbWidth() * 0.5, 0.0);
+                if (tickCount % 24 == 0) {
+                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, getX(), getY() + getBbHeight() + 0.2, getZ(), 1,
+                            0.2, 0.1, 0.2, 0.01);
+                }
             }
         }
     }
@@ -705,6 +922,10 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
     /** 戻る仕組みを使うか（ボスは使わない。部屋が戦いを終わらせる）。 */
     protected boolean usesLeash() {
         return true;
+    }
+
+    /** 技が人に当たった（{@link EnemyCombat#strike}）。敵ごとの追加の効き目（凍えなど）。11月25日。 */
+    public void onStruck(ServerPlayer player, double coefficient) {
     }
 
     /** 戦った（打たれた・打った）。押し出されても、戦っている間は戻らない。 */
@@ -813,11 +1034,31 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         animDeath = RawAnimation.begin().thenPlayAndHold(prefix + "death");
         controllers.add(new AnimationController<>(this, "main", 4, this::mainAnimation));
         AnimationController<AmemaruMob> action = new AnimationController<>(this, "action", 2, state -> PlayState.STOP);
+        action.setAnimationSpeedHandler(mob -> (double) mob.actionSpeed());
         action.triggerableAnim("attack", RawAnimation.begin().thenPlay(prefix + "attack"));
         for (String skill : actionNames()) {
             action.triggerableAnim(skill, RawAnimation.begin().thenPlay(prefix + skill));
         }
         controllers.add(action);
+    }
+
+    /**
+     * 11月30日（魔法の詠唱の設計 B-4）：隙にいるか（凍結・よろめきのほか、ボスの攻めどき。{@code SkillExecutor#inOpening}）。
+     * ふつうの敵は、凍結・よろめきだけ。
+     */
+    public boolean inOpening() {
+        return false;
+    }
+
+    /** 技が当たったとき（Phase 8：根が絡む・毒など、技ごとの追加の効き目。ふつうは何もしない）。 */
+    public void onSkillHit(String skill, ServerPlayer player) {
+    }
+
+    /**
+     * プレイヤーのスキルが当たった（効き目をかけたあと。11月30日：9階の近衛長の部下は、アーチャーの縫い止め・ローグの足払いで
+     * 誓いの鎖から外れる【提案】。ふつうは何もしない）。{@code skill} はスキルの名前（{@code amemaru:archer/pinning_arrow} など）。
+     */
+    public void onPlayerSkill(net.minecraft.resources.ResourceLocation skill, ServerPlayer caster) {
     }
 
     /** 「攻撃」のほかに使う技のアニメーションの名前（{@code skill_charge} など）。 */
@@ -832,9 +1073,95 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         return state.setAndContinue(state.isMoving() ? animWalk : animIdle);
     }
 
+    /**
+     * 受けるダメージの倍率（Phase 8 その2：3階の敵の「正面の装甲」「水の中」、ボスの炉心など）。{@code attacker} は打った人
+     * （分からなければ null）。ふつうは 1。
+     */
+    public double damageTakenMultiplier(@Nullable net.minecraft.world.entity.Entity attacker) {
+        return 1.0;
+    }
+
+    /** 撃つ針の見た目（{@link jp.amemaru.lostconnection.entity.CrystalNeedle#STYLE_CRYSTAL} など。11月28日）。 */
+    public int projectileStyle() {
+        return jp.amemaru.lostconnection.entity.CrystalNeedle.STYLE_CRYSTAL;
+    }
+
+    /** 撃つ針が、受ける人の守りのいくらを通り抜けるか（定義の behavior.pierce。ふつうは 0。11月28日）。 */
+    public double projectilePierce() {
+        EnemyDef def = def();
+        return def == null ? 0.0 : def.behavior("pierce", 0.0);
+    }
+
+    /**
+     * 突進（{@link jp.amemaru.lostconnection.enemy.ai.ChargeGoal}）が終わったとき。{@code hitWall}：線の途中で壁にぶつかった。
+     * 返す数は、すき（tick）の最低の長さ（ふつうは 0。11月28日：9階の氷の騎兵は、壁にぶつかるとよろめく）。
+     */
+    public int onChargeEnded(boolean hitWall) {
+        return 0;
+    }
+
+    /** 突進のクールダウン（tick。ふつうは定義どおり。11月28日：9階の霜蹄の旗手は、続けて突進する）。 */
+    public int chargeCooldown(int normal) {
+        return normal;
+    }
+
+    // ---------------------------------------------------------------- 11月30日：歌の守り（4階の祈りの導き手）
+
+    /** 歌の守りの終わり（ゲームの時。この時までは {@link #songGuardValue} 倍）。 */
+    private long songGuardUntil = -1L;
+    private double songGuardValue = 1.0;
+
+    /** 歌の守りを受ける（{@code ticks} の間、受けるダメージ {@code value} 倍。4階の祈りの導き手の守りの歌）。 */
+    public void applySongGuard(double value, int ticks) {
+        songGuardValue = value;
+        songGuardUntil = level().getGameTime() + ticks;
+    }
+
+    /** 歌の守りを消す（歌が止まった）。 */
+    public void clearSongGuard() {
+        songGuardUntil = -1L;
+    }
+
+    /** 歌の守りの倍率（守られていなければ 1）。{@link jp.amemaru.lostconnection.combat.TargetVitals} が掛ける。 */
+    public double songGuard() {
+        return songGuardUntil >= 0L && level().getGameTime() < songGuardUntil ? songGuardValue : 1.0;
+    }
+
+    /**
+     * 受けるダメージの倍率（魔力のダメージかどうかで変わる敵のため。11月24日：4階の結晶甲虫「硬いが魔法に弱い」）。
+     * ふつうは {@link #damageTakenMultiplier(net.minecraft.world.entity.Entity)} と同じ。
+     *
+     * @param magic 魔力のダメージか（スキルの効果が魔力で決まるとき）
+     */
+    public double damageTakenMultiplier(@Nullable net.minecraft.world.entity.Entity attacker, boolean magic) {
+        return damageTakenMultiplier(attacker);
+    }
+
+    /**
+     * 見た目で、見せる・隠すを切りかえるボーン（クライアントで読む。キーはボーンの名前、値は見せるか）。Phase 8 その2：
+     * 3階のボスの水の外套（水が引くと消え、炉心が見える）。
+     */
+    public java.util.Map<String, Boolean> boneToggles() {
+        return java.util.Map.of();
+    }
+
     /** 技のアニメーションを流す（サーバーから。まわりのクライアントに届く）。 */
     public void playAction(String name) {
+        playAction(name, 1.0F);
+    }
+
+    /** 技のアニメーションを、{@code speed} 倍の速さで流す（{@link #DATA_ACTION_SPEED}）。 */
+    public void playAction(String name, float speed) {
+        float clamped = Mth.clamp(speed, 0.3F, 2.0F);
+        if (entityData.get(DATA_ACTION_SPEED) != clamped) {
+            entityData.set(DATA_ACTION_SPEED, clamped);
+        }
         triggerAnim("action", name);
+    }
+
+    /** 技のアニメーションの速さ。 */
+    public float actionSpeed() {
+        return entityData.get(DATA_ACTION_SPEED);
     }
 
     @Override

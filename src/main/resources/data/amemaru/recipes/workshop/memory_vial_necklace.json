@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "accessory",
+  "mastery": 4,
+  "mastery_exp": 30,
+  "ingredients": [
+    {
+      "item": "amemaru:memory_shard",
+      "count": 3
+    },
+    {
+      "item": "amemaru:attendant_cord",
+      "count": 1
+    },
+    {
+      "item": "amemaru:aurora_ice",
+      "count": 1
+    },
+    {
+      "item": "amemaru:pedestal_cloth",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:memory_vial_necklace"
+  }
+}

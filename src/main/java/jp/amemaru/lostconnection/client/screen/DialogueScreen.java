@@ -47,6 +47,8 @@ public class DialogueScreen extends Screen {
     private boolean ends;
     private boolean read;
     private boolean replay;
+    /** 12月7日（その19の3の7）：テストモードの管理者が、まだ公開していない会話を見ている（見るだけ）。 */
+    private boolean preview;
     private int page;
     private long pageStart = Util.getMillis();
     private boolean showLog;
@@ -73,6 +75,7 @@ public class DialogueScreen extends Screen {
         ends = message.ends();
         read = message.read();
         replay = message.replay();
+        preview = message.preview();
         pageStart = Util.getMillis();
         done = false;
         if (!pages.isEmpty()) {
@@ -202,6 +205,18 @@ public class DialogueScreen extends Screen {
                 log.add(pages.get(i));
             }
             page = pages.size() - 1;
+        }
+        pageStart = Util.getMillis() - 100_000L;
+    }
+
+    /** 12月7日：今のまとまりの、はじめから数えて {@code index} 番目（0から）の吹き出しまで進め、文字をすべて出す（途中の言葉を撮る）。 */
+    public void ciPage(int index) {
+        int target = Math.max(0, Math.min(pages.size() - 1, index));
+        if (target > page) {
+            for (int i = page + 1; i <= target; i++) {
+                log.add(pages.get(i));
+            }
+            page = target;
         }
         pageStart = Util.getMillis() - 100_000L;
     }
@@ -341,7 +356,10 @@ public class DialogueScreen extends Screen {
                 graphics.drawString(font, def.title(), nx + nameW + 6, ny + 3, UiStyle.TEXT_DIM, true);
             }
         }
-        if (replay) {
+        if (preview) {
+            Component label = Component.translatable("screen.amemaru.dialogue.preview");
+            graphics.drawString(font, label, box[2] - font.width(label), box[1] - 11, 0xFFFFB0A0, false);
+        } else if (replay) {
             graphics.drawString(font, Component.translatable("screen.amemaru.dialogue.replay"), box[2] - 90, box[1] - 11, UiStyle.TEXT_DIM, false);
         }
         // 文

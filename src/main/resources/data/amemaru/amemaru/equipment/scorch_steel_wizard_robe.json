@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "灼鋼シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 44,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 10,
+    "mp": 93,
+    "magic": 10
+  },
+  "durability": 510,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:ember_wing",
+      "count": 2
+    }
+  ],
+  "description": "煤色の長衣に、赤橙のすそと青い回路の刺繍。胸に真鍮の歯車の留め具。"
+}

@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "近衛氷シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 10,
+    "hp": 49,
+    "crit": 2
+  },
+  "durability": 410,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:hound_collar",
+      "count": 2
+    }
+  ],
+  "description": "黒い狩りの上着に、猟犬の青い首輪をつないだたすき。腰に氷の角笛。"
+}

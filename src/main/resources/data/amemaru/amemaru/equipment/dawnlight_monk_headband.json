@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 4,
+  "series": "暁光シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 59,
+    "crit": 2
+  },
+  "durability": 610,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_shell_shard",
+      "count": 1
+    }
+  ],
+  "description": "白糸をよった鉢巻。うしろで結んだ長い端と、額の光粒の玉。"
+}

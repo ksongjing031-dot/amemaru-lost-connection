@@ -1,0 +1,40 @@
+{
+  "_comment": "ユニーク武器の固有スキル（11月28日【補完】。tools/datagen/build_unique_skills.py）",
+  "item": "amemaru:star_tie_bow",
+  "name": "七星結び",
+  "description": "弦を鳴らして光の矢を放つと、矢は敵から敵へ跳び、七つの星を光の糸で結ぶ。結ばれた敵はしばらく足が止まり、プレイヤーから受けるダメージが上がる。",
+  "color": "#E8EEF8",
+  "cost": {
+    "mp": 32
+  },
+  "cooldown": 40,
+  "delivery": {
+    "type": "chain",
+    "range": 28,
+    "jumps": 6,
+    "jump_range": 9,
+    "falloff": 0.95
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "stat": "attack",
+      "coefficient": 1.8
+    },
+    {
+      "type": "root",
+      "duration": 1.5
+    },
+    {
+      "type": "mark",
+      "value": 10,
+      "duration": 8
+    }
+  ],
+  "tags": [
+    "arrow"
+  ],
+  "animation": "archer_star_release",
+  "sound": "amemaru:skill.archer.sky_piercer",
+  "fx": "unique_star_tie"
+}

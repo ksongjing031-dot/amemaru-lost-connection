@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "白磁シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 52,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 13,
+    "hp": 66,
+    "crit": 2
+  },
+  "durability": 500,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:chimera_hide",
+      "count": 2
+    }
+  ],
+  "description": "白い磁器の肩当ての、革の胴着。背の矢筒に、青い羽根の矢。"
+}

@@ -31,10 +31,27 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
  */
 public class AmemaruMobRenderer<T extends AmemaruMob> extends GeoEntityRenderer<T> {
 
+    /** 半透明で描くか（4階の祈り手の残響：声だけが残った、淡い姿。11月24日）。 */
+    private final boolean translucent;
+    /** 足もとの影の大きさ（11月30日：にせもの（白角の幻など）は影を描かない）。 */
+    private final float baseShadow;
+
     public AmemaruMobRenderer(EntityRendererProvider.Context context, String name, float shadow) {
+        this(context, name, shadow, false);
+    }
+
+    public AmemaruMobRenderer(EntityRendererProvider.Context context, String name, float shadow, boolean translucent) {
         super(context, new AssetGeoModel<>("entity", name));
         addRenderLayer(new OptionalGlowLayer<>(this));
         shadowRadius = shadow;
+        baseShadow = shadow;
+        this.translucent = translucent;
+    }
+
+    @Override
+    public RenderType getRenderType(T animatable, ResourceLocation texture, @javax.annotation.Nullable MultiBufferSource bufferSource,
+                                    float partialTick) {
+        return translucent ? RenderType.entityTranslucent(texture) : super.getRenderType(animatable, texture, bufferSource, partialTick);
     }
 
     @Override
@@ -45,6 +62,8 @@ public class AmemaruMobRenderer<T extends AmemaruMob> extends GeoEntityRenderer<
 
     @Override
     public void render(T entity, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        // 11月30日：にせものには影がない（影は、この描き方のあとに shadowRadius で描かれる）
+        shadowRadius = entity.fakeCopy() ? 0.0F : baseShadow;
         float scale = entity.modelScale();
         if (Math.abs(scale - 1.0F) > 1.0E-3F) {
             // 大きな個体（群れの長など。定義の behavior の scale。11月22日）：体だけ大きく描く（名前とHPのバーはそのまま）
@@ -68,6 +87,10 @@ public class AmemaruMobRenderer<T extends AmemaruMob> extends GeoEntityRenderer<
         if (kind == AmemaruMob.TELEGRAPH_NONE || kind == AmemaruMob.TELEGRAPH_WINDUP) {
             return;
         }
+        // 11月25日（8階）：ボスの「静寂の帳」の間は、予兆の印が見えない（Phase 0-A 9章の8階のボス）
+        if (jp.amemaru.lostconnection.client.LakeSoundFilter.deepSilence()) {
+            return;
+        }
         float total = Math.max(1, entity.telegraphTicks());
         float age = entity.telegraphAge(partialTick);
         float progress = Mth.clamp(age / total, 0.0F, 1.0F);
@@ -78,7 +101,8 @@ public class AmemaruMobRenderer<T extends AmemaruMob> extends GeoEntityRenderer<
         int alpha = TelegraphDraw.alpha(progress, age);
         VertexConsumer consumer = TelegraphDraw.consumer(buffer);
         poseStack.pushPose();
-        poseStack.translate(0.0, 0.06, 0.0);
+        // 浅い水の中では、水面に描く（Phase 8 その2）
+        poseStack.translate(0.0, 0.06 + TelegraphDraw.waterLift(entity), 0.0);
         if (kind == AmemaruMob.TELEGRAPH_LINE) {
             // 体の向きではなく、予兆を出したときの向き（固定）で地面に帯を描く。幅は arg（0 なら 1.5）
             poseStack.mulPose(Axis.YP.rotationDegrees(-entity.telegraphYaw()));

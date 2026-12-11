@@ -1,0 +1,57 @@
+{
+  "_comment": "溶鉄スライム（12階の雑魚。Phase 0-A 9章の12階「溶鉄スライム」。enemy/forge/MoltenSlime.java）。押しつぶし（slam。まわりの円。熱）と体当たり（touch）。通った跡に溶鉄（踏むと熱が trail_heat たまる）。冷気の魔法か冷却材の瓶で harden_seconds 秒固まり、受けるダメージ × harden_taken。倒すと小さな溶鉄スライム（molten_slime_small）に split 匹分かれる。数値は【補完】",
+  "name": "溶鉄スライム",
+  "floor": 12,
+  "level": 48,
+  "description": "鋳型からこぼれた溶けた鉄が、冷えきらないまま動き出したもの。通った跡はしばらく赤く光り、踏むと熱い。冷気を浴びると、表面が黒く固まって動けなくなる。",
+  "stats": {
+    "hp": 4400,
+    "attack": 300,
+    "defense": 30,
+    "move_speed": 0.18,
+    "follow_range": 20,
+    "aggro_range": 12
+  },
+  "exp": 96,
+  "skills": {
+    "slam": {
+      "power": 1.2,
+      "windup": 1.1,
+      "cooldown": 4.0,
+      "range": 2.6,
+      "angle": 360,
+      "heat": 8.0
+    },
+    "touch": {
+      "power": 0.9,
+      "windup": 0.5,
+      "cooldown": 1.6,
+      "range": 1.8,
+      "angle": 90,
+      "heat": 4.0
+    }
+  },
+  "behavior": {
+    "trail_heat": 2.5,
+    "harden_seconds": 3.0,
+    "harden_taken": 1.5,
+    "split": 2
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/molten_slime",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_crimson",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_amber",
+        "chance": 0.3
+      },
+      {
+        "item": "amemaru:forge_heart_shard",
+        "chance": 0.8
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "_comment": "天門が開いたあと（ch4/heaven_gate）。鍵は応えず、ノアが開けたことを聞く。NULLの声を街でも聞いた。台詞は【補完】",
+  "npc": "amemaru:gard",
+  "priority": 45,
+  "conditions": {
+    "opening": 2,
+    "day_min": 16,
+    "flags_all": [
+      "amemaru:ch4/heaven_gate"
+    ],
+    "flags_none": [
+      "amemaru:story/gard_heaven_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "stern",
+      "text": "聞こえたぞ。塔の上からの声だ。……街じゅうの者が、空を見上げていた",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "天門は、鍵に応えず……あの娘が触れて開いた、か",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "古い記録も、間違えることがある。……だが、その鍵は持っていろ。お前たちのものだ",
+      "next": "s4"
+    },
+    "s4": {
+      "expression": "stern",
+      "text": "声の主が何者でも、命令は変わらん。生きて戻れ",
+      "choices": [
+        {
+          "text": "わかった",
+          "actions": [
+            {
+              "type": "amemaru:set_flags",
+              "add": [
+                "amemaru:story/gard_heaven_seen"
+              ]
+            }
+          ],
+          "next": "end"
+        }
+      ]
+    }
+  }
+}

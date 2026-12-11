@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 3,
+  "series": "白磁シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 52,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 11,
+    "hp": 59,
+    "speed": 1,
+    "crit": 2
+  },
+  "durability": 500,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:chimera_hide",
+      "count": 2
+    }
+  ],
+  "description": "書庫の暗がりに溶ける、紺の装束。胸を交差するインクの染みた帯。"
+}

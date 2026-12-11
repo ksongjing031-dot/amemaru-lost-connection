@@ -43,7 +43,8 @@ public record FloorDef(
         String pillarsDoneMessage,
         List<SpawnZone> spawns,
         @Nullable Tablet tablet,
-        Extras extras) {
+        Extras extras,
+        FloorFeatures features) {
 
     /** 足もとの位置と向き（yaw 0 が南、90 が西、180 が北、−90 が東）。 */
     public record Spot(Vec3 pos, float yaw) {
@@ -86,13 +87,20 @@ public record FloorDef(
 
     /**
      * 仕掛け石の組：{@code stones} をすべて {@code windowSeconds} 秒のうちに押すと、門（{@code gateMin}〜{@code gateMax} の格子）が
-     * {@code openSeconds} 秒ひらく。
+     * {@code openSeconds} 秒ひらく。11月30日：{@code soloSeconds}（ひとりで階にいるときの秒。なければ {@code windowSeconds}）。
+     * 2人で手分けして同時に押す仕掛け（5階の砦の内郭の門）を、ひとりでも走って押せるように。
      */
-    public record SwitchGroup(String id, List<BlockPos> stones, int windowSeconds, int openSeconds, BlockPos gateMin, BlockPos gateMax) {
+    public record SwitchGroup(String id, List<BlockPos> stones, int windowSeconds, int openSeconds, BlockPos gateMin, BlockPos gateMax,
+                              int soloSeconds) {
     }
 
-    /** 古代の宝箱：人それぞれ1度だけ開けられる。中身は {@code lootTable} と、{@code knotsMin}〜{@code knotsMax} のノット。 */
-    public record ChestDef(int index, BlockPos pos, @Nullable ResourceLocation lootTable, int knotsMin, int knotsMax) {
+    /**
+     * 古代の宝箱：人それぞれ1度だけ開けられる。中身は {@code lootTable} と、{@code knotsMin}〜{@code knotsMax} のノット。
+     * {@code guardian} があれば、その守り手（名のある魔物）を倒した人（とパーティ）だけが開けられる（Phase 8 その1【補完】）。
+     * {@code choice}（11月30日。改善計画 B-2 の「選ぶ宝箱」【提案】）：同じ名前の宝箱は、人ごとに、どれか1つしか開けられない。
+     */
+    public record ChestDef(int index, BlockPos pos, @Nullable ResourceLocation lootTable, int knotsMin, int knotsMax, String guardian,
+                           String choice) {
     }
 
     /**
@@ -131,14 +139,61 @@ public record FloorDef(
      * 敵の湧く所。{@code route} があれば、その道を巡回する（石くれ兵）。{@code activation} の中に人がいる間だけ湧く
      * （人のいない所には敵を出さない。Phase 0-B 11章）。
      */
+    /**
+     * 湧く所。{@code inWater}：水の中に湧かせる（3階の牙ナマズ。Phase 8 その2）。
+     *
+     * <p>{@code daily}：日替わり（11月30日の追加指示書「何度来ても同じにならないように」【提案】）。進行日ごとに、この中の1つが
+     * 今日の湧き方になる（同じ日は誰にも同じ。{@link FloorRoute#dayIndex}）。書いていない項目は、もとの湧く所のまま
+     * （場所 {@code center}・巡回の道 {@code route}・群れの数 {@code group}・上限 {@code max} などを入れ替える）。</p>
+     *
+     * <p>{@code variant}（11月30日。2階の「灯を運ぶ迷い灯」から【提案】）：湧く敵の個体の定義（{@code enemy} の見た目を借りる
+     * 定義。名のある魔物の {@code variant} と同じ）。日替わりで {@code enemy} を入れ替えたときは、書いていなければ個体なし。</p>
+     */
     public record SpawnZone(String id, ResourceLocation enemy, Vec3 center, double radius, int max, int respawnSeconds,
-                            int groupMin, int groupMax, double activation, List<BlockPos> route) {
+                            int groupMin, int groupMax, double activation, List<BlockPos> route, boolean inWater,
+                            List<SpawnZone> daily, @Nullable ResourceLocation variant) {
+        /** 今日の湧き方（日替わりがなければ、このまま）。 */
+        public SpawnZone forDay(int day, int floor) {
+            if (daily.isEmpty()) {
+                return this;
+            }
+            return daily.get(FloorRoute.dayIndex(day, floor, id, daily.size()));
+        }
     }
 
-    /** ボスの部屋。{@code seal} は入口の封印のブロックの範囲（両端を含む）。 */
+    /**
+     * ボスの人数補正（HPのほかの分）と怒り（11月23日）。参加者が1人増えるごとに、攻撃が {@code attackPerExtraPlayer}、
+     * 技の間が {@code pacePerExtraPlayer} の割合で変わる（技の間は 0.6 倍まで）。{@code enrageSeconds} 秒たつと怒る（0 なら怒らない）。
+     */
+    /**
+     * 人数補正（11月23日）。{@code hpMinPlayers}：HPは、部屋の人がこの人数より少なくても、この人数ぶんにする
+     * （11月24日のご指示「ソロでは全然倒せない、パーティーで挑まないと絶対にクリアできないぐらいの難易度」【補完】）。
+     */
+    public record Scaling(double attackPerExtraPlayer, double pacePerExtraPlayer, int enrageSeconds, int hpMinPlayers) {
+        public static final Scaling NONE = new Scaling(0.0, 0.0, 0, 1);
+
+        /** HPの倍率（1人ぶんの何倍か）。 */
+        public double hpMultiplier(double hpPerExtraPlayer, int players) {
+            return 1.0 + hpPerExtraPlayer * Math.max(0, Math.max(players, hpMinPlayers) - 1);
+        }
+
+        public double attackMultiplier(int players) {
+            return 1.0 + attackPerExtraPlayer * Math.max(0, players - 1);
+        }
+
+        public double pace(int players) {
+            return Math.max(0.6, 1.0 - pacePerExtraPlayer * Math.max(0, players - 1));
+        }
+    }
+
+    /**
+     * ボスの部屋。{@code seal} は入口の封印のブロックの範囲（両端を含む）。{@code exit} は門へ戻る円、
+     * {@code next} は次の階の入口へ進む円（11月24日のご指示「クリアした層から次の層へそのまま行けるようにする」。ないときは null）。
+     */
     public record BossRoomDef(ResourceLocation boss, Spot spawn, Vec3 arenaCenter, double arenaRadius, int arenaYMin,
                               int arenaYMax, BlockPos sealMin, BlockPos sealMax, double startRadius, int respawnSeconds,
-                              int maxPlayers, double hpPerExtraPlayer, Circle exit, String name) {
+                              int maxPlayers, double hpPerExtraPlayer, Circle exit, String name, Scaling scaling,
+                              @Nullable Circle next) {
         /** 戦いの間だけ、部屋の円のまわりに足すはば（門の通路のぶん）。 */
         public static final double FIGHT_MARGIN = 4.0;
 
@@ -239,19 +294,16 @@ public record FloorDef(
         JsonArray spawnArray = Json.optionalArray(json, "spawns");
         for (int i = 0; i < spawnArray.size(); i++) {
             JsonObject s = Json.asObject(spawnArray.get(i), "spawns");
-            List<BlockPos> route = new ArrayList<>();
-            JsonArray r = Json.optionalArray(s, "route");
-            for (int k = 0; k < r.size(); k++) {
-                route.add(blockPos(r.get(k).getAsJsonArray(), "spawns.route"));
+            SpawnZone base = spawnZone(s, Json.optionalString(s, "id", "zone" + i), null);
+            // 11月30日：日替わり（書いていない項目は、もとの湧く所のまま）
+            List<SpawnZone> daily = new ArrayList<>();
+            JsonArray dailyArray = Json.optionalArray(s, "daily");
+            for (int k = 0; k < dailyArray.size(); k++) {
+                daily.add(spawnZone(Json.asObject(dailyArray.get(k), "spawns.daily"), base.id(), base));
             }
-            JsonArray group = Json.optionalArray(s, "group");
-            int gMin = group.size() == 2 ? (int) Json.asNumber(group.get(0), "group") : 1;
-            int gMax = group.size() == 2 ? (int) Json.asNumber(group.get(1), "group") : gMin;
-            spawns.add(new SpawnZone(Json.optionalString(s, "id", "zone" + i), Json.id(s, "enemy"),
-                    vec(Json.array(s, "center"), "spawns.center"), Json.optionalDouble(s, "radius", 12.0, 1.0, 256.0),
-                    Json.optionalInt(s, "max", 4, 0, 64), Json.optionalInt(s, "respawn_seconds", 30, 1, 3600),
-                    Math.max(1, gMin), Math.max(Math.max(1, gMin), gMax),
-                    Json.optionalDouble(s, "activation", 64.0, 8.0, 512.0), List.copyOf(route)));
+            spawns.add(daily.isEmpty() ? base : new SpawnZone(base.id(), base.enemy(), base.center(), base.radius(), base.max(),
+                    base.respawnSeconds(), base.groupMin(), base.groupMax(), base.activation(), base.route(), base.inWater(),
+                    List.copyOf(daily), base.variant()));
         }
         JsonObject tabletJson = Json.optionalObject(json, "tablet");
         Tablet tablet = tabletJson == null ? null : new Tablet(blockPos(Json.array(tabletJson, "pos"), "tablet.pos"),
@@ -265,11 +317,54 @@ public record FloorDef(
         }
         for (Guardian guardian : extras.guardians()) {
             if (guardian.pillar() >= pillars.size()) {
-                throw new DefinitionException("守り手「" + guardian.id() + "」の石柱の番号が大きすぎます");
+                throw new DefinitionException("守り手「" + guardian.id() + "」の石柱の番号が大きすぎます（石柱のない守り手は -1）");
+            }
+        }
+        for (ChestDef chest : extras.chests()) {
+            if (!chest.guardian().isEmpty() && extras.guardian(chest.guardian()) == null) {
+                throw new DefinitionException("宝箱 " + (chest.index() + 1) + " の守り手「" + chest.guardian() + "」が「guardians」にありません");
             }
         }
         return new FloorDef(id, number, chapter, name, chapterTitle, min, max, origin, sx, sy, sz, prefix, piece, entrance,
-                back, boss, List.copyOf(pillars), done, List.copyOf(spawns), tablet, extras);
+                back, boss, List.copyOf(pillars), done, List.copyOf(spawns), tablet, extras, FloorFeatures.parse(json));
+    }
+
+    /** 湧く所を1つ読む（{@code base} があれば、書いていない項目は base のまま。日替わりの1つ）。 */
+    private static SpawnZone spawnZone(JsonObject s, String id, @Nullable SpawnZone base) {
+        List<BlockPos> route = new ArrayList<>();
+        if (s.has("route")) {
+            JsonArray r = Json.optionalArray(s, "route");
+            for (int k = 0; k < r.size(); k++) {
+                route.add(blockPos(r.get(k).getAsJsonArray(), "spawns.route"));
+            }
+        } else if (base != null) {
+            route.addAll(base.route());
+        }
+        int gMin;
+        int gMax;
+        JsonArray group = Json.optionalArray(s, "group");
+        if (group.size() == 2) {
+            gMin = (int) Json.asNumber(group.get(0), "group");
+            gMax = (int) Json.asNumber(group.get(1), "group");
+        } else if (base != null) {
+            gMin = base.groupMin();
+            gMax = base.groupMax();
+        } else {
+            gMin = 1;
+            gMax = 1;
+        }
+        ResourceLocation enemy = base != null && !s.has("enemy") ? base.enemy() : Json.id(s, "enemy");
+        // 個体：書いていなければ、もとの湧く所の個体（日替わりで敵を入れ替えたときは、個体なし）
+        ResourceLocation variant = s.has("variant") ? Json.optionalId(s, "variant")
+                : base != null && !s.has("enemy") ? base.variant() : null;
+        Vec3 center = base != null && !s.has("center") ? base.center() : vec(Json.array(s, "center"), "spawns.center");
+        return new SpawnZone(id, enemy, center,
+                Json.optionalDouble(s, "radius", base != null ? base.radius() : 12.0, 1.0, 256.0),
+                Json.optionalInt(s, "max", base != null ? base.max() : 4, 0, 64),
+                Json.optionalInt(s, "respawn_seconds", base != null ? base.respawnSeconds() : 30, 1, 3600),
+                Math.max(1, gMin), Math.max(Math.max(1, gMin), gMax),
+                Json.optionalDouble(s, "activation", base != null ? base.activation() : 64.0, 8.0, 512.0), List.copyOf(route),
+                Json.optionalBoolean(s, "in_water", base != null && base.inWater()), List.of(), variant);
     }
 
     private static Requirement requirement(JsonObject json) {
@@ -288,7 +383,7 @@ public record FloorDef(
             JsonObject g = Json.asObject(element, "guardians");
             list.add(new Guardian(Json.string(g, "id"), Json.id(g, "enemy"), Json.optionalId(g, "variant"),
                     vec(Json.array(g, "pos"), "guardians.pos"), Json.optionalInt(g, "respawn_seconds", 180, 5, 86400),
-                    Json.optionalDouble(g, "activation", 48.0, 8.0, 512.0), Json.optionalInt(g, "pillar", 0, 0, 31)));
+                    Json.optionalDouble(g, "activation", 48.0, 8.0, 512.0), Json.optionalInt(g, "pillar", 0, -1, 31)));
         }
         return List.copyOf(list);
     }
@@ -313,7 +408,8 @@ public record FloorDef(
             list.add(new SwitchGroup(Json.string(g, "id"), List.copyOf(stones), Json.optionalInt(g, "window_seconds", 10, 1, 600),
                     Json.optionalInt(g, "open_seconds", 60, 1, 3600),
                     new BlockPos(Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY()), Math.min(a.getZ(), b.getZ())),
-                    new BlockPos(Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()), Math.max(a.getZ(), b.getZ()))));
+                    new BlockPos(Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()), Math.max(a.getZ(), b.getZ())),
+                    Json.optionalInt(g, "solo_seconds", Json.optionalInt(g, "window_seconds", 10, 1, 600), 1, 600)));
         }
         return List.copyOf(list);
     }
@@ -328,7 +424,8 @@ public record FloorDef(
             JsonObject c = Json.asObject(array.get(i), "chests");
             int min = Json.optionalInt(c, "knots_min", 0, 0, 1_000_000);
             int max = Json.optionalInt(c, "knots_max", min, min, 1_000_000);
-            list.add(new ChestDef(i, blockPos(Json.array(c, "pos"), "chests.pos"), Json.optionalId(c, "loot"), min, max));
+            list.add(new ChestDef(i, blockPos(Json.array(c, "pos"), "chests.pos"), Json.optionalId(c, "loot"), min, max,
+                    Json.optionalString(c, "guardian", ""), Json.optionalString(c, "choice", "")));
         }
         return List.copyOf(list);
     }
@@ -358,7 +455,12 @@ public record FloorDef(
                 Json.intInRange(arena, "y_min", -64, 512), Json.intInRange(arena, "y_max", -64, 512), min, max,
                 Json.optionalDouble(json, "start_radius", 16.0, 1.0, 128.0), Json.optionalInt(json, "respawn_seconds", 60, 0, 86400),
                 Json.optionalInt(json, "max_players", 6, 1, 64), Json.optionalDouble(json, "hp_per_extra_player", 0.6, 0.0, 10.0),
-                circle(Json.object(json, "exit"), "boss_room.exit"), Json.optionalString(json, "name", ""));
+                circle(Json.object(json, "exit"), "boss_room.exit"), Json.optionalString(json, "name", ""),
+                new Scaling(Json.optionalDouble(json, "attack_per_extra_player", 0.0, 0.0, 5.0),
+                        Json.optionalDouble(json, "pace_per_extra_player", 0.0, 0.0, 0.5),
+                        Json.optionalInt(json, "enrage_seconds", 0, 0, 7200),
+                        Json.optionalInt(json, "hp_min_players", 1, 1, 64)),
+                json.has("next") ? circle(Json.object(json, "next"), "boss_room.next") : null);
     }
 
     private static Spot spot(JsonObject json, String name) {

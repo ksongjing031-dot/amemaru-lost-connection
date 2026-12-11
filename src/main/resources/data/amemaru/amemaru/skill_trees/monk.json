@@ -1,0 +1,1438 @@
+{
+  "_comment": "スキルツリー（tools/datagen/build_skill_trees.py が書き出す。手で直さない）。節（core：職業の核・skill：スキル・stat：ステータスの小さな節・notable：大きな節・form：型の節）と、つながり（links）。x・y はツリーの単位（右・下が正）",
+  "job": "amemaru:monk",
+  "nodes": [
+    {
+      "id": "core",
+      "kind": "core",
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "id": "s:monk/adamant_body",
+      "kind": "skill",
+      "skill": "amemaru:monk/adamant_body",
+      "x": -167.8,
+      "y": -49.7,
+      "start": false
+    },
+    {
+      "id": "s:monk/kien",
+      "kind": "skill",
+      "skill": "amemaru:monk/kien",
+      "x": -244.5,
+      "y": -72.4,
+      "start": false
+    },
+    {
+      "id": "s:monk/chain_kicks",
+      "kind": "skill",
+      "skill": "amemaru:monk/chain_kicks",
+      "x": -321.2,
+      "y": -95.1,
+      "start": false
+    },
+    {
+      "id": "s:monk/back_strike",
+      "kind": "skill",
+      "skill": "amemaru:monk/back_strike",
+      "x": -397.9,
+      "y": -117.9,
+      "start": false
+    },
+    {
+      "id": "n:hard:3",
+      "kind": "notable",
+      "name": "剛の拳",
+      "x": -474.6,
+      "y": -140.6,
+      "percent": {
+        "attack": 6
+      }
+    },
+    {
+      "id": "s:monk/jab_combo",
+      "kind": "skill",
+      "skill": "amemaru:monk/jab_combo",
+      "x": -79.2,
+      "y": -52.4,
+      "start": true
+    },
+    {
+      "id": "s:monk/spin_kick",
+      "kind": "skill",
+      "skill": "amemaru:monk/spin_kick",
+      "x": -145.9,
+      "y": -96.6,
+      "start": false
+    },
+    {
+      "id": "s:monk/hakkei",
+      "kind": "skill",
+      "skill": "amemaru:monk/hakkei",
+      "x": -212.6,
+      "y": -140.7,
+      "start": false
+    },
+    {
+      "id": "s:monk/rising_dragon",
+      "kind": "skill",
+      "skill": "amemaru:monk/rising_dragon",
+      "x": -279.4,
+      "y": -184.9,
+      "start": false
+    },
+    {
+      "id": "s:monk/mountain_breaker",
+      "kind": "skill",
+      "skill": "amemaru:monk/mountain_breaker",
+      "x": -346.1,
+      "y": -229.1,
+      "start": false
+    },
+    {
+      "id": "s:monk/thunder_fist",
+      "kind": "skill",
+      "skill": "amemaru:monk/thunder_fist",
+      "x": -412.8,
+      "y": -273.2,
+      "start": false
+    },
+    {
+      "id": "s:monk/collapsing_fist",
+      "kind": "skill",
+      "skill": "amemaru:monk/collapsing_fist",
+      "x": -162.2,
+      "y": -196.8,
+      "start": false
+    },
+    {
+      "id": "s:monk/hundred_fists",
+      "kind": "skill",
+      "skill": "amemaru:monk/hundred_fists",
+      "x": -213.1,
+      "y": -258.5,
+      "start": false
+    },
+    {
+      "id": "g:hard:4:1",
+      "kind": "stat",
+      "x": -264.0,
+      "y": -320.2,
+      "stats": {
+        "crit": 1.2
+      }
+    },
+    {
+      "id": "n:hard:1",
+      "kind": "notable",
+      "name": "鉄の芯",
+      "x": -314.9,
+      "y": -382.0,
+      "stats": {
+        "crit": 2
+      },
+      "percent": {
+        "hp": 6
+      }
+    },
+    {
+      "id": "s:monk/combo_mastery",
+      "kind": "skill",
+      "skill": "amemaru:monk/combo_mastery",
+      "x": -67.0,
+      "y": -161.7,
+      "start": false
+    },
+    {
+      "id": "s:monk/iron_body",
+      "kind": "skill",
+      "skill": "amemaru:monk/iron_body",
+      "x": -97.6,
+      "y": -235.6,
+      "start": false
+    },
+    {
+      "id": "s:monk/battle_aura",
+      "kind": "skill",
+      "skill": "amemaru:monk/battle_aura",
+      "x": -128.2,
+      "y": -309.5,
+      "start": false
+    },
+    {
+      "id": "s:monk/flowing_ki",
+      "kind": "skill",
+      "skill": "amemaru:monk/flowing_ki",
+      "x": -158.8,
+      "y": -383.4,
+      "start": false
+    },
+    {
+      "id": "s:monk/finishing_blow",
+      "kind": "skill",
+      "skill": "amemaru:monk/finishing_blow",
+      "x": -189.4,
+      "y": -457.3,
+      "start": false
+    },
+    {
+      "id": "b21",
+      "kind": "stat",
+      "x": -206.2,
+      "y": -61.1,
+      "stats": {
+        "attack": 2
+      }
+    },
+    {
+      "id": "b22",
+      "kind": "stat",
+      "x": -282.9,
+      "y": -83.8,
+      "stats": {
+        "crit": 1.0
+      }
+    },
+    {
+      "id": "b23",
+      "kind": "stat",
+      "x": -359.5,
+      "y": -106.5,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "b24",
+      "kind": "stat",
+      "x": -436.2,
+      "y": -129.2,
+      "stats": {
+        "crit": 1.2
+      }
+    },
+    {
+      "id": "b25",
+      "kind": "stat",
+      "x": -112.6,
+      "y": -74.5,
+      "stats": {
+        "attack": 2
+      }
+    },
+    {
+      "id": "b26",
+      "kind": "stat",
+      "x": -179.2,
+      "y": -118.6,
+      "stats": {
+        "hp": 24
+      }
+    },
+    {
+      "id": "b27",
+      "kind": "stat",
+      "x": -246.0,
+      "y": -162.8,
+      "stats": {
+        "attack": 2
+      }
+    },
+    {
+      "id": "b28",
+      "kind": "stat",
+      "x": -312.8,
+      "y": -207.0,
+      "stats": {
+        "hp": 28
+      }
+    },
+    {
+      "id": "b29",
+      "kind": "stat",
+      "x": -379.5,
+      "y": -251.1,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "b30",
+      "kind": "stat",
+      "x": -187.6,
+      "y": -227.7,
+      "stats": {
+        "attack": 2
+      }
+    },
+    {
+      "id": "b31",
+      "kind": "stat",
+      "x": -238.6,
+      "y": -289.4,
+      "stats": {
+        "crit": 1.2
+      }
+    },
+    {
+      "id": "b32",
+      "kind": "stat",
+      "x": -289.4,
+      "y": -351.1,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "b33",
+      "kind": "stat",
+      "x": -82.3,
+      "y": -198.6,
+      "stats": {
+        "hp": 24
+      }
+    },
+    {
+      "id": "b34",
+      "kind": "stat",
+      "x": -112.9,
+      "y": -272.6,
+      "stats": {
+        "defense": 2
+      }
+    },
+    {
+      "id": "b35",
+      "kind": "stat",
+      "x": -143.5,
+      "y": -346.4,
+      "stats": {
+        "hp": 28
+      }
+    },
+    {
+      "id": "b36",
+      "kind": "stat",
+      "x": -174.1,
+      "y": -420.4,
+      "stats": {
+        "defense": 3
+      }
+    },
+    {
+      "id": "b37",
+      "kind": "stat",
+      "x": -39.6,
+      "y": -26.2,
+      "stats": {
+        "hp": 20
+      }
+    },
+    {
+      "id": "b38",
+      "kind": "stat",
+      "x": -106.5,
+      "y": -129.1,
+      "stats": {
+        "attack": 2
+      }
+    },
+    {
+      "id": "b39",
+      "kind": "stat",
+      "x": -300.3,
+      "y": -140.0,
+      "stats": {
+        "attack": 2
+      }
+    },
+    {
+      "id": "b40",
+      "kind": "stat",
+      "x": -246.2,
+      "y": -221.7,
+      "stats": {
+        "attack": 2
+      }
+    },
+    {
+      "id": "b41",
+      "kind": "stat",
+      "x": -170.6,
+      "y": -284.0,
+      "stats": {
+        "attack": 2
+      }
+    },
+    {
+      "id": "b42",
+      "kind": "stat",
+      "x": -454.0,
+      "y": -184.8,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "b43",
+      "kind": "stat",
+      "x": -433.4,
+      "y": -229.0,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "b44",
+      "kind": "stat",
+      "x": -380.2,
+      "y": -309.5,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "b45",
+      "kind": "stat",
+      "x": -347.5,
+      "y": -345.7,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "b46",
+      "kind": "stat",
+      "x": -273.1,
+      "y": -407.1,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "b47",
+      "kind": "stat",
+      "x": -231.2,
+      "y": -432.2,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "s:monk/hundred_bond",
+      "kind": "skill",
+      "skill": "amemaru:monk/hundred_bond",
+      "x": -492.0,
+      "y": -325.6,
+      "start": false
+    },
+    {
+      "id": "b49",
+      "kind": "stat",
+      "x": -452.4,
+      "y": -299.4,
+      "stats": {
+        "hp": 28
+      }
+    },
+    {
+      "id": "s:monk/kaisei_fist",
+      "kind": "skill",
+      "skill": "amemaru:monk/kaisei_fist",
+      "x": 167.8,
+      "y": -49.7,
+      "start": false
+    },
+    {
+      "id": "s:monk/air_palm",
+      "kind": "skill",
+      "skill": "amemaru:monk/air_palm",
+      "x": 244.5,
+      "y": -72.4,
+      "start": false
+    },
+    {
+      "id": "g:soft:3:3",
+      "kind": "stat",
+      "x": 321.2,
+      "y": -95.1,
+      "stats": {
+        "speed": 1
+      }
+    },
+    {
+      "id": "g:soft:4:3",
+      "kind": "stat",
+      "x": 397.9,
+      "y": -117.9,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "n:soft:3",
+      "kind": "notable",
+      "name": "柔の体",
+      "x": 474.6,
+      "y": -140.6,
+      "percent": {
+        "hp": 6,
+        "defense": 4
+      }
+    },
+    {
+      "id": "s:monk/palm_strike",
+      "kind": "skill",
+      "skill": "amemaru:monk/palm_strike",
+      "x": 79.2,
+      "y": -52.4,
+      "start": true
+    },
+    {
+      "id": "s:monk/flowing_stance",
+      "kind": "skill",
+      "skill": "amemaru:monk/flowing_stance",
+      "x": 145.9,
+      "y": -96.6,
+      "start": false
+    },
+    {
+      "id": "s:monk/ki_share",
+      "kind": "skill",
+      "skill": "amemaru:monk/ki_share",
+      "x": 212.6,
+      "y": -140.7,
+      "start": false
+    },
+    {
+      "id": "s:monk/ki_bullet",
+      "kind": "skill",
+      "skill": "amemaru:monk/ki_bullet",
+      "x": 279.4,
+      "y": -184.9,
+      "start": false
+    },
+    {
+      "id": "s:monk/ki_vortex",
+      "kind": "skill",
+      "skill": "amemaru:monk/ki_vortex",
+      "x": 346.1,
+      "y": -229.1,
+      "start": false
+    },
+    {
+      "id": "s:monk/inch_punch",
+      "kind": "skill",
+      "skill": "amemaru:monk/inch_punch",
+      "x": 412.8,
+      "y": -273.2,
+      "start": false
+    },
+    {
+      "id": "s:monk/shrink_step",
+      "kind": "skill",
+      "skill": "amemaru:monk/shrink_step",
+      "x": 162.2,
+      "y": -196.8,
+      "start": false
+    },
+    {
+      "id": "s:monk/turning_throw",
+      "kind": "skill",
+      "skill": "amemaru:monk/turning_throw",
+      "x": 213.1,
+      "y": -258.5,
+      "start": false
+    },
+    {
+      "id": "g:soft:4:1",
+      "kind": "stat",
+      "x": 264.0,
+      "y": -320.2,
+      "stats": {
+        "defense": 3
+      }
+    },
+    {
+      "id": "n:soft:1",
+      "kind": "notable",
+      "name": "流れる気",
+      "x": 314.9,
+      "y": -382.0,
+      "stats": {
+        "speed": 3,
+        "cooldown_reduction": 3
+      }
+    },
+    {
+      "id": "s:monk/allied_fists",
+      "kind": "skill",
+      "skill": "amemaru:monk/allied_fists",
+      "x": 67.0,
+      "y": -161.7,
+      "start": false
+    },
+    {
+      "id": "s:monk/receiving_art",
+      "kind": "skill",
+      "skill": "amemaru:monk/receiving_art",
+      "x": 97.6,
+      "y": -235.6,
+      "start": false
+    },
+    {
+      "id": "s:monk/soft_way",
+      "kind": "skill",
+      "skill": "amemaru:monk/soft_way",
+      "x": 128.2,
+      "y": -309.5,
+      "start": false
+    },
+    {
+      "id": "s:monk/calm_breath",
+      "kind": "skill",
+      "skill": "amemaru:monk/calm_breath",
+      "x": 158.8,
+      "y": -383.4,
+      "start": false
+    },
+    {
+      "id": "s:monk/reading_flow",
+      "kind": "skill",
+      "skill": "amemaru:monk/reading_flow",
+      "x": 189.4,
+      "y": -457.3,
+      "start": false
+    },
+    {
+      "id": "b70",
+      "kind": "stat",
+      "x": 206.2,
+      "y": -61.1,
+      "stats": {
+        "speed": 1
+      }
+    },
+    {
+      "id": "b71",
+      "kind": "stat",
+      "x": 282.9,
+      "y": -83.8,
+      "stats": {
+        "attack": 2
+      }
+    },
+    {
+      "id": "b72",
+      "kind": "stat",
+      "x": 359.5,
+      "y": -106.5,
+      "stats": {
+        "speed": 2
+      }
+    },
+    {
+      "id": "b73",
+      "kind": "stat",
+      "x": 436.2,
+      "y": -129.2,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "b74",
+      "kind": "stat",
+      "x": 112.6,
+      "y": -74.5,
+      "stats": {
+        "hp": 20
+      }
+    },
+    {
+      "id": "b75",
+      "kind": "stat",
+      "x": 179.2,
+      "y": -118.6,
+      "stats": {
+        "attack": 2
+      }
+    },
+    {
+      "id": "b76",
+      "kind": "stat",
+      "x": 246.0,
+      "y": -162.8,
+      "stats": {
+        "hp": 24
+      }
+    },
+    {
+      "id": "b77",
+      "kind": "stat",
+      "x": 312.8,
+      "y": -207.0,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "b78",
+      "kind": "stat",
+      "x": 379.5,
+      "y": -251.1,
+      "stats": {
+        "hp": 28
+      }
+    },
+    {
+      "id": "b79",
+      "kind": "stat",
+      "x": 187.6,
+      "y": -227.7,
+      "stats": {
+        "speed": 1
+      }
+    },
+    {
+      "id": "b80",
+      "kind": "stat",
+      "x": 238.6,
+      "y": -289.4,
+      "stats": {
+        "defense": 3
+      }
+    },
+    {
+      "id": "b81",
+      "kind": "stat",
+      "x": 289.4,
+      "y": -351.1,
+      "stats": {
+        "speed": 2
+      }
+    },
+    {
+      "id": "b82",
+      "kind": "stat",
+      "x": 82.3,
+      "y": -198.6,
+      "stats": {
+        "hp": 24
+      }
+    },
+    {
+      "id": "b83",
+      "kind": "stat",
+      "x": 112.9,
+      "y": -272.6,
+      "stats": {
+        "mp": 12
+      }
+    },
+    {
+      "id": "b84",
+      "kind": "stat",
+      "x": 143.5,
+      "y": -346.4,
+      "stats": {
+        "hp": 28
+      }
+    },
+    {
+      "id": "b85",
+      "kind": "stat",
+      "x": 174.1,
+      "y": -420.4,
+      "stats": {
+        "mp": 14
+      }
+    },
+    {
+      "id": "b86",
+      "kind": "stat",
+      "x": 39.6,
+      "y": -26.2,
+      "stats": {
+        "hp": 20
+      }
+    },
+    {
+      "id": "b87",
+      "kind": "stat",
+      "x": 106.5,
+      "y": -129.1,
+      "stats": {
+        "hp": 20
+      }
+    },
+    {
+      "id": "b88",
+      "kind": "stat",
+      "x": 300.3,
+      "y": -140.0,
+      "stats": {
+        "hp": 24
+      }
+    },
+    {
+      "id": "b89",
+      "kind": "stat",
+      "x": 246.2,
+      "y": -221.7,
+      "stats": {
+        "hp": 24
+      }
+    },
+    {
+      "id": "b90",
+      "kind": "stat",
+      "x": 170.6,
+      "y": -284.0,
+      "stats": {
+        "hp": 24
+      }
+    },
+    {
+      "id": "b91",
+      "kind": "stat",
+      "x": 454.0,
+      "y": -184.8,
+      "stats": {
+        "hp": 28
+      }
+    },
+    {
+      "id": "b92",
+      "kind": "stat",
+      "x": 433.4,
+      "y": -229.0,
+      "stats": {
+        "hp": 28
+      }
+    },
+    {
+      "id": "b93",
+      "kind": "stat",
+      "x": 380.2,
+      "y": -309.5,
+      "stats": {
+        "hp": 28
+      }
+    },
+    {
+      "id": "b94",
+      "kind": "stat",
+      "x": 347.5,
+      "y": -345.7,
+      "stats": {
+        "hp": 28
+      }
+    },
+    {
+      "id": "b95",
+      "kind": "stat",
+      "x": 273.1,
+      "y": -407.1,
+      "stats": {
+        "hp": 28
+      }
+    },
+    {
+      "id": "b96",
+      "kind": "stat",
+      "x": 231.2,
+      "y": -432.2,
+      "stats": {
+        "hp": 28
+      }
+    },
+    {
+      "id": "s:monk/heaven_earth",
+      "kind": "skill",
+      "skill": "amemaru:monk/heaven_earth",
+      "x": 492.0,
+      "y": -325.6,
+      "start": false
+    },
+    {
+      "id": "b98",
+      "kind": "stat",
+      "x": 452.4,
+      "y": -299.4,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "n:bridge:2",
+      "kind": "notable",
+      "name": "剛柔一体",
+      "x": 0.0,
+      "y": -255.0,
+      "percent": {
+        "attack": 3,
+        "hp": 4
+      }
+    },
+    {
+      "id": "b100",
+      "kind": "stat",
+      "x": -48.8,
+      "y": -245.3,
+      "stats": {
+        "hp": 24
+      }
+    },
+    {
+      "id": "b101",
+      "kind": "stat",
+      "x": 48.8,
+      "y": -245.3,
+      "stats": {
+        "attack": 2
+      }
+    },
+    {
+      "id": "n:bridge:4",
+      "kind": "notable",
+      "name": "練気",
+      "x": 0.0,
+      "y": -415.0,
+      "stats": {
+        "defense": 5
+      },
+      "percent": {
+        "attack": 3,
+        "mp": 5
+      }
+    },
+    {
+      "id": "b103",
+      "kind": "stat",
+      "x": -105.9,
+      "y": -393.9,
+      "stats": {
+        "speed": 2
+      }
+    },
+    {
+      "id": "b104",
+      "kind": "stat",
+      "x": -52.9,
+      "y": -404.5,
+      "stats": {
+        "hp": 28
+      }
+    },
+    {
+      "id": "b105",
+      "kind": "stat",
+      "x": 105.9,
+      "y": -393.9,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "b106",
+      "kind": "stat",
+      "x": 52.9,
+      "y": -404.5,
+      "stats": {
+        "speed": 2
+      }
+    }
+  ],
+  "links": [
+    [
+      "b100",
+      "n:bridge:2"
+    ],
+    [
+      "b100",
+      "s:monk/iron_body"
+    ],
+    [
+      "b101",
+      "n:bridge:2"
+    ],
+    [
+      "b101",
+      "s:monk/receiving_art"
+    ],
+    [
+      "b103",
+      "b104"
+    ],
+    [
+      "b103",
+      "s:monk/flowing_ki"
+    ],
+    [
+      "b104",
+      "n:bridge:4"
+    ],
+    [
+      "b105",
+      "b106"
+    ],
+    [
+      "b105",
+      "s:monk/calm_breath"
+    ],
+    [
+      "b106",
+      "n:bridge:4"
+    ],
+    [
+      "b21",
+      "s:monk/adamant_body"
+    ],
+    [
+      "b21",
+      "s:monk/kien"
+    ],
+    [
+      "b22",
+      "s:monk/chain_kicks"
+    ],
+    [
+      "b22",
+      "s:monk/kien"
+    ],
+    [
+      "b23",
+      "s:monk/back_strike"
+    ],
+    [
+      "b23",
+      "s:monk/chain_kicks"
+    ],
+    [
+      "b24",
+      "n:hard:3"
+    ],
+    [
+      "b24",
+      "s:monk/back_strike"
+    ],
+    [
+      "b25",
+      "s:monk/jab_combo"
+    ],
+    [
+      "b25",
+      "s:monk/spin_kick"
+    ],
+    [
+      "b26",
+      "s:monk/hakkei"
+    ],
+    [
+      "b26",
+      "s:monk/spin_kick"
+    ],
+    [
+      "b27",
+      "s:monk/hakkei"
+    ],
+    [
+      "b27",
+      "s:monk/rising_dragon"
+    ],
+    [
+      "b28",
+      "s:monk/mountain_breaker"
+    ],
+    [
+      "b28",
+      "s:monk/rising_dragon"
+    ],
+    [
+      "b29",
+      "s:monk/mountain_breaker"
+    ],
+    [
+      "b29",
+      "s:monk/thunder_fist"
+    ],
+    [
+      "b30",
+      "s:monk/collapsing_fist"
+    ],
+    [
+      "b30",
+      "s:monk/hundred_fists"
+    ],
+    [
+      "b31",
+      "g:hard:4:1"
+    ],
+    [
+      "b31",
+      "s:monk/hundred_fists"
+    ],
+    [
+      "b32",
+      "g:hard:4:1"
+    ],
+    [
+      "b32",
+      "n:hard:1"
+    ],
+    [
+      "b33",
+      "s:monk/combo_mastery"
+    ],
+    [
+      "b33",
+      "s:monk/iron_body"
+    ],
+    [
+      "b34",
+      "s:monk/battle_aura"
+    ],
+    [
+      "b34",
+      "s:monk/iron_body"
+    ],
+    [
+      "b35",
+      "s:monk/battle_aura"
+    ],
+    [
+      "b35",
+      "s:monk/flowing_ki"
+    ],
+    [
+      "b36",
+      "s:monk/finishing_blow"
+    ],
+    [
+      "b36",
+      "s:monk/flowing_ki"
+    ],
+    [
+      "b37",
+      "core"
+    ],
+    [
+      "b37",
+      "s:monk/jab_combo"
+    ],
+    [
+      "b38",
+      "s:monk/combo_mastery"
+    ],
+    [
+      "b38",
+      "s:monk/spin_kick"
+    ],
+    [
+      "b39",
+      "s:monk/chain_kicks"
+    ],
+    [
+      "b39",
+      "s:monk/rising_dragon"
+    ],
+    [
+      "b40",
+      "s:monk/hundred_fists"
+    ],
+    [
+      "b40",
+      "s:monk/rising_dragon"
+    ],
+    [
+      "b41",
+      "s:monk/battle_aura"
+    ],
+    [
+      "b41",
+      "s:monk/hundred_fists"
+    ],
+    [
+      "b42",
+      "b43"
+    ],
+    [
+      "b42",
+      "n:hard:3"
+    ],
+    [
+      "b43",
+      "s:monk/thunder_fist"
+    ],
+    [
+      "b44",
+      "b45"
+    ],
+    [
+      "b44",
+      "s:monk/thunder_fist"
+    ],
+    [
+      "b45",
+      "n:hard:1"
+    ],
+    [
+      "b46",
+      "b47"
+    ],
+    [
+      "b46",
+      "n:hard:1"
+    ],
+    [
+      "b47",
+      "s:monk/finishing_blow"
+    ],
+    [
+      "b49",
+      "s:monk/hundred_bond"
+    ],
+    [
+      "b49",
+      "s:monk/thunder_fist"
+    ],
+    [
+      "b70",
+      "s:monk/air_palm"
+    ],
+    [
+      "b70",
+      "s:monk/kaisei_fist"
+    ],
+    [
+      "b71",
+      "g:soft:3:3"
+    ],
+    [
+      "b71",
+      "s:monk/air_palm"
+    ],
+    [
+      "b72",
+      "g:soft:3:3"
+    ],
+    [
+      "b72",
+      "g:soft:4:3"
+    ],
+    [
+      "b73",
+      "g:soft:4:3"
+    ],
+    [
+      "b73",
+      "n:soft:3"
+    ],
+    [
+      "b74",
+      "s:monk/flowing_stance"
+    ],
+    [
+      "b74",
+      "s:monk/palm_strike"
+    ],
+    [
+      "b75",
+      "s:monk/flowing_stance"
+    ],
+    [
+      "b75",
+      "s:monk/ki_share"
+    ],
+    [
+      "b76",
+      "s:monk/ki_bullet"
+    ],
+    [
+      "b76",
+      "s:monk/ki_share"
+    ],
+    [
+      "b77",
+      "s:monk/ki_bullet"
+    ],
+    [
+      "b77",
+      "s:monk/ki_vortex"
+    ],
+    [
+      "b78",
+      "s:monk/inch_punch"
+    ],
+    [
+      "b78",
+      "s:monk/ki_vortex"
+    ],
+    [
+      "b79",
+      "s:monk/shrink_step"
+    ],
+    [
+      "b79",
+      "s:monk/turning_throw"
+    ],
+    [
+      "b80",
+      "g:soft:4:1"
+    ],
+    [
+      "b80",
+      "s:monk/turning_throw"
+    ],
+    [
+      "b81",
+      "g:soft:4:1"
+    ],
+    [
+      "b81",
+      "n:soft:1"
+    ],
+    [
+      "b82",
+      "s:monk/allied_fists"
+    ],
+    [
+      "b82",
+      "s:monk/receiving_art"
+    ],
+    [
+      "b83",
+      "s:monk/receiving_art"
+    ],
+    [
+      "b83",
+      "s:monk/soft_way"
+    ],
+    [
+      "b84",
+      "s:monk/calm_breath"
+    ],
+    [
+      "b84",
+      "s:monk/soft_way"
+    ],
+    [
+      "b85",
+      "s:monk/calm_breath"
+    ],
+    [
+      "b85",
+      "s:monk/reading_flow"
+    ],
+    [
+      "b86",
+      "core"
+    ],
+    [
+      "b86",
+      "s:monk/palm_strike"
+    ],
+    [
+      "b87",
+      "s:monk/allied_fists"
+    ],
+    [
+      "b87",
+      "s:monk/flowing_stance"
+    ],
+    [
+      "b88",
+      "g:soft:3:3"
+    ],
+    [
+      "b88",
+      "s:monk/ki_bullet"
+    ],
+    [
+      "b89",
+      "s:monk/ki_bullet"
+    ],
+    [
+      "b89",
+      "s:monk/turning_throw"
+    ],
+    [
+      "b90",
+      "s:monk/soft_way"
+    ],
+    [
+      "b90",
+      "s:monk/turning_throw"
+    ],
+    [
+      "b91",
+      "b92"
+    ],
+    [
+      "b91",
+      "n:soft:3"
+    ],
+    [
+      "b92",
+      "s:monk/inch_punch"
+    ],
+    [
+      "b93",
+      "b94"
+    ],
+    [
+      "b93",
+      "s:monk/inch_punch"
+    ],
+    [
+      "b94",
+      "n:soft:1"
+    ],
+    [
+      "b95",
+      "b96"
+    ],
+    [
+      "b95",
+      "n:soft:1"
+    ],
+    [
+      "b96",
+      "s:monk/reading_flow"
+    ],
+    [
+      "b98",
+      "s:monk/heaven_earth"
+    ],
+    [
+      "b98",
+      "s:monk/inch_punch"
+    ],
+    [
+      "s:monk/adamant_body",
+      "s:monk/spin_kick"
+    ],
+    [
+      "s:monk/collapsing_fist",
+      "s:monk/hakkei"
+    ],
+    [
+      "s:monk/collapsing_fist",
+      "s:monk/iron_body"
+    ],
+    [
+      "s:monk/flowing_stance",
+      "s:monk/kaisei_fist"
+    ],
+    [
+      "s:monk/ki_share",
+      "s:monk/shrink_step"
+    ],
+    [
+      "s:monk/receiving_art",
+      "s:monk/shrink_step"
+    ]
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "_comment": "19日目の前夜祭のNPCめぐり。リリアとの親密度が5の人には、母のことを初めて自分から話す（Phase 0-A 16章「親密度5なら母のことを初めて自分から話す」・8章「今も毎朝、療養所の母に『はじめまして』と挨拶してから仕事に行く」）。エンディングの言葉は使わない。台詞は【補完】（確定の言葉はそのまま）",
+  "npc": "amemaru:lilia",
+  "priority": 53,
+  "conditions": {
+    "opening": 2,
+    "has_job": true,
+    "day_min": 19,
+    "day_max": 19,
+    "flags_any": [
+      "amemaru:ch4/festival",
+      "amemaru:ch4/festival_done"
+    ],
+    "flags_none": [
+      "amemaru:story/lilia_eve_seen"
+    ],
+    "affinity_min": 5
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "smile",
+      "text": "{player}さん。……少しだけ、聞いてもらってもいいですか",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "わたしの母は、療養所にいます。マルグリットっていいます",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "母は、わたしのことを覚えていません。だから毎朝、『はじめまして』って挨拶してから、ここに来るんです",
+      "next": "s4"
+    },
+    "s4": {
+      "expression": "worried",
+      "text": "さみしくないって言ったら、うそになります。でも、母が笑ってくれる朝は、それだけでうれしいんです",
+      "next": "s5"
+    },
+    "s5": {
+      "expression": "smile",
+      "text": "……母のこと、自分から話したのは、{player}さんがはじめてです",
+      "next": "s6"
+    },
+    "s6": {
+      "expression": "smile",
+      "text": "明日も、ちゃんと『おかえりなさい』って言わせてくださいね",
+      "choices": [
+        {
+          "text": "必ず帰ってくる",
+          "next": "a1"
+        },
+        {
+          "text": "リリアも、無理しないで",
+          "next": "a2"
+        }
+      ]
+    },
+    "a1": {
+      "expression": "smile",
+      "text": "……はい。約束ですよ"
+    },
+    "a2": {
+      "text": "わたしは、ここで待つのが仕事ですから。……ふふ、ありがとうございます"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/lilia_eve_seen"
+      ]
+    }
+  ]
+}

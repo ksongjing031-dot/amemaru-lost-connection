@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "gate=0,open=false": {
+      "model": "amemaru:block/gate_seal_sever_closed"
+    },
+    "gate=0,open=true": {
+      "model": "amemaru:block/gate_seal_sever_open"
+    },
+    "gate=1,open=false": {
+      "model": "amemaru:block/gate_seal_oblivion_closed"
+    },
+    "gate=1,open=true": {
+      "model": "amemaru:block/gate_seal_oblivion_open"
+    },
+    "gate=2,open=false": {
+      "model": "amemaru:block/gate_seal_silence_closed"
+    },
+    "gate=2,open=true": {
+      "model": "amemaru:block/gate_seal_silence_open"
+    },
+    "gate=3,open=false": {
+      "model": "amemaru:block/gate_seal_null_closed"
+    },
+    "gate=3,open=true": {
+      "model": "amemaru:block/gate_seal_null_open"
+    }
+  }
+}

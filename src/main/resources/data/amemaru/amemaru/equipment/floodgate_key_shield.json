@@ -3,13 +3,13 @@
   "generation": 1,
   "series": "3階のレア装備",
   "rarity": "epic",
-  "required_level": 7,
+  "required_level": 15,
   "jobs": [
     "amemaru:knight"
   ],
   "stats": {
-    "defense": 11,
-    "hp": 50
+    "defense": 8,
+    "hp": 30
   },
   "durability": 600,
   "binding": "on_equip",

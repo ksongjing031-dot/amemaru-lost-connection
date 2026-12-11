@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "暁光シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "attack": 70,
+    "hp": 118
+  },
+  "durability": 1010,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_shell_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:core_mote",
+      "count": 1
+    }
+  ],
+  "description": "白殻の板を重ねた籠手。手の甲で白糸が大きな結び目をつくり、ほどけた二本の端が揺れる。打つたびに、結び目が光る。"
+}

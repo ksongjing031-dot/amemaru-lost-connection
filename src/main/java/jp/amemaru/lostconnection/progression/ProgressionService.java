@@ -79,7 +79,11 @@ public final class ProgressionService {
         for (ProgressionData.Scheduled s : due) {
             switch (s.kind()) {
                 case UNLOCK_FLOOR -> unlockFloor(server, s.value(), true);
-                case DAY -> setDay(server, s.value());
+                case DAY -> {
+                    // 12月7日（その19の3の7）：予告していた進行日の変わり目の前にも、バックアップを取る
+                    jp.amemaru.lostconnection.admin.BackupService.backup(server, "day" + s.value());
+                    setDay(server, s.value());
+                }
                 case ANNOUNCE -> broadcast(server, Component.literal(s.text()), AnnouncementS2C.Kind.EVENT);
             }
         }
@@ -117,6 +121,42 @@ public final class ProgressionService {
             broadcast(server, announce.isBlank() ? Component.translatable("message.amemaru.day.banner", now) : Component.literal(announce),
                     AnnouncementS2C.Kind.DAY);
         }
+        // Phase 6：フリーマーケットの相場の変動・出品と露店の期限
+        jp.amemaru.lostconnection.economy.MarketService.onDayChanged(server, before, now);
+        // Phase 7 その4：共同事業の受付の始まりと、完成していた共同事業の施設が変わる（次の朝）
+        jp.amemaru.lostconnection.town.ProjectService.onDayChanged(server, before, now);
+        // 12月7日：前夜祭のおひらきのあとのリリアの一言は、その日のうちだけ（画面に送り直す）
+        jp.amemaru.lostconnection.town.FestivalService.syncAll(server);
+        // 12月7日：20日目になっても「誓いの残り火」を託していなければ、ガルドの依頼を最初に終えた人に届ける
+        jp.amemaru.lostconnection.town.KnightOathService.onDayChanged(server, now);
+        // Phase 8 その1：迷いの森の結び目の灯は、進行日が変わると消える
+        jp.amemaru.lostconnection.tower.forest.LostWoodsService.onDayChanged(server);
+        // Phase 8 その2：3階の水門は、進行日が変わると閉じる（水が戻る）
+        jp.amemaru.lostconnection.tower.waterway.FloodgateService.onDayChanged(server);
+        // 11月24日（4階）：壁画は朝に崩れ、音の順番の扉も閉じる
+        jp.amemaru.lostconnection.tower.temple.TempleService.onDayChanged(server);
+        // 11月25日（6階）：記憶の氷像は、朝にはまた凍っている
+        jp.amemaru.lostconnection.tower.village.VillageService.onDayChanged(server);
+        jp.amemaru.lostconnection.tower.iceforest.LightMazeService.onDayChanged(server);
+        // 11月25日（8階）：鐘はまた沈黙し、石橋は沈み、祠のふたは閉じる。湖の音も消える
+        jp.amemaru.lostconnection.tower.lake.BellService.onDayChanged(server);
+        // 11月28日（9階）：王家の肖像画は、また空白に戻る
+        jp.amemaru.lostconnection.tower.castle.LineageService.onDayChanged(server);
+        // 11月30日（10階）：記憶の灯は消え、灯の扉は閉じる
+        jp.amemaru.lostconnection.tower.throne.MemoryLampService.onDayChanged(server);
+        // 11月30日（11階）：線路の荷車の届いた印が消え、選鉱場の門は閉じる
+        jp.amemaru.lostconnection.tower.mine.TrackService.onDayChanged(server);
+        jp.amemaru.lostconnection.tower.forge.ForgeService.onDayChanged(server);
+        jp.amemaru.lostconnection.tower.archive.ArchiveService.onDayChanged(server);
+        jp.amemaru.lostconnection.tower.lab.BulkheadService.onDayChanged(server);
+        jp.amemaru.lostconnection.tower.nexus.NexusService.onDayChanged(server);
+        jp.amemaru.lostconnection.tower.sky.SkyService.onDayChanged(server);
+        jp.amemaru.lostconnection.tower.garden.GardenService.onDayChanged(server);
+        jp.amemaru.lostconnection.tower.sanctum.SanctumService.onDayChanged(server);
+        // 12月7日（19階）：つないだ循環路は暗くなり、運んでいた光の糸は切れる（中枢の扉は、物語フラグなので開いたまま）
+        jp.amemaru.lostconnection.tower.core.CoreService.onDayChanged(server);
+        // 12月7日（その19の3の7）：イベント期間の始まり・加護の自動強化（設定）
+        EpilogueService.onDayChanged(server, before, now);
         broadcastWorldState(server);
         TowerHall.update(server);
         return now;

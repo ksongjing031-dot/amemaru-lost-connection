@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "氷角シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 28,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 7,
+    "mp": 65,
+    "magic": 7
+  },
+  "durability": 410,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:icicle_wing",
+      "count": 2
+    }
+  ],
+  "description": "夜の色の長衣に、肩から背へ蝙蝠の翼の小さな肩掛け。胸に鏡氷の板。"
+}

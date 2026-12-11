@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 2,
+  "series": "オーロラ氷シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 40,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 33,
+    "speed": 1
+  },
+  "durability": 430,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:attendant_cord",
+      "count": 1
+    }
+  ],
+  "description": "銀紐の飾りの、夜の色の布の靴。"
+}

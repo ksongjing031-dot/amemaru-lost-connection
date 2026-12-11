@@ -1,5 +1,5 @@
 {
-  "_comment": "門番バルド（Phase 0-A 8章）。塔の門番。第七次遠征の数少ない生き残りで、ガルドの元部下。無口。立つ所は塔の入口の広間、書見台の東（転移の円の台を向く）。11月22日から、凹凸のある立体のモデル（model）で描く（tools/artgen/make_npc_models.py）",
+  "_comment": "門番バルド（Phase 0-A 8章）。塔の門番。第七次遠征の数少ない生き残りで、ガルドの元部下。無口。立つ所は塔の入口の広間、転移の円の台に上がる段の前の東（入口の方を向く。12月6日のご要望「塔の所にいるNPCが話しかけづらい場所にいる」で、書見台の東の奥から動かした。version 2）。11月22日から、凹凸のある立体のモデル（model）で描く（tools/artgen/make_npc_models.py）",
   "name": "バルド",
   "title": "塔の門番",
   "skin": "amemaru:textures/entity/npc/bard.png",
@@ -10,8 +10,9 @@
   "expressions": [],
   "home": {
     "place": "conelia",
-    "pos": [12.5, 4, -164.5],
-    "yaw": 90
+    "pos": [4.5, 4, -161.5],
+    "yaw": 0,
+    "version": 2
   },
   "roles": ["tower_gate"],
   "talk_range": 5

@@ -1,0 +1,120 @@
+{
+  "_comment": "思い出の花壇に入ったとき（本人だけ。一人一度）。塔を登った人たちの記憶の花（1〜16階のボスを初めて倒した日と、倒した人の名前。サーバーの記録）の中に、ノアの花だけがない（Phase 0-A 9章の17階「ノアの記憶の花だけがない（「わたしの花は、ないね」）」）。なぜないのかは、だれも断定しない（ノアの正体 ✕）。台詞は【補完】",
+  "title": "思い出の花壇",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 17,
+    "zone": "flowerbed"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/garden_flowerbed_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "円い花壇に、金色の花が並んでいる。花の一本一本に、名前が刻まれている。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……知っている名前もある。この塔を登った人たちの、記憶の花だ。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor",
+      "id": "noa",
+      "npc": "amemaru:noa",
+      "pos": {
+        "anchor": "floor",
+        "offset": [
+          432.5,
+          41,
+          462.5
+        ]
+      },
+      "yaw": 180.0
+    },
+    {
+      "type": "amemaru:actor_move",
+      "id": "noa",
+      "to": {
+        "anchor": "floor",
+        "offset": [
+          432.5,
+          41,
+          457.5
+        ]
+      },
+      "ticks": 50,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ノア「みんなの花、きれいだね。ちゃんと、覚えてるんだ」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor_look",
+      "id": "noa",
+      "look_at": {
+        "anchor": "floor",
+        "offset": [
+          432.5,
+          41.5,
+          454.5
+        ]
+      }
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ノアが、花壇のはしの、何も咲いていない土を見つめた。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ノア「……わたしの花は、ないね」",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "その土だけが、何も咲かずに、やわらかい。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ノア「ううん、いいの。わたしは、ここにいるから」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor_remove",
+      "id": "noa"
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/garden_flowerbed_seen",
+        "amemaru:story/garden_flowerbed_zone_seen"
+      ]
+    }
+  ]
+}

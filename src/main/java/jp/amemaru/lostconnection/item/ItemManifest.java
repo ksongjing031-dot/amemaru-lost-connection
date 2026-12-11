@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Modに同梱したJSON（{@code amemaru/item_types.json}）から、装備・アクセサリー・素材・結晶果のアイテムの種類を
+ * Modに同梱したJSON（{@code amemaru/item_types.json}）から、装備・アクセサリー・素材・結晶果・消耗品（Phase 6）・魚（Phase 7）のアイテムの種類を
  * 起動時に登録する（Phase 0-B 4.3「アイテムの種類（IDと見た目）は起動時に登録する必要があるため、Modに同梱したJSONから
  * 起動時に登録します。攻撃力やドロップ率などの数値は、データパックで後から変えられます」）。
  *
@@ -44,7 +44,7 @@ public final class ItemManifest {
 
     /** アイテムの分類。 */
     public enum Category {
-        WEAPON, SHIELD, ARMOR, ACCESSORY, MATERIAL, FRUIT
+        WEAPON, SHIELD, ARMOR, ACCESSORY, MATERIAL, FRUIT, CONSUMABLE, FISH
     }
 
     private ItemManifest() {
@@ -95,7 +95,14 @@ public final class ItemManifest {
                 throw new IllegalStateException(PATH + "：アクセサリー " + id + " の slot が分かりません");
             }
             boolean visible = "geckolib".equals(optional(entry, "model", "none"));
-            manifest.add(register, Category.ACCESSORY, id, () -> new AccessoryItem(slot, visible, new Item.Properties()));
+            boolean ear = entry.has("warning_ear") && entry.get("warning_ear").getAsBoolean();
+            // 12月7日（その19の3の5）：kind「home_bookmark」＝23章のユニーク「おかえりのしおり」（手に持って右クリックで「帰る場所」）
+            if ("home_bookmark".equals(optional(entry, "kind", ""))) {
+                manifest.add(register, Category.ACCESSORY, id,
+                        () -> new jp.amemaru.lostconnection.accessory.BookmarkItem(slot, visible, new Item.Properties()));
+                continue;
+            }
+            manifest.add(register, Category.ACCESSORY, id, () -> new AccessoryItem(slot, visible, ear, new Item.Properties()));
         }
         for (JsonObject entry : objects(json, "materials")) {
             String id = string(entry, "id");
@@ -108,6 +115,57 @@ public final class ItemManifest {
             StatType stat = StatType.byId(string(entry, "stat"))
                     .orElseThrow(() -> new IllegalStateException(PATH + "：結晶果 " + id + " の stat が分かりません"));
             manifest.add(register, Category.FRUIT, id, () -> new CrystalFruitItem(stat, new Item.Properties().stacksTo(16)));
+        }
+        for (JsonObject entry : objects(json, "consumables")) {
+            String id = string(entry, "id");
+            int stack = entry.has("stack") ? entry.get("stack").getAsInt() : 16;
+            int size = Math.max(1, Math.min(64, stack));
+            manifest.add(register, Category.CONSUMABLE, id, () -> new ConsumableItem(new Item.Properties().stacksTo(size)));
+        }
+        // 11月23日の直し（店の品を実用的なものに）：店で売る道具。kind で品の働きを決める
+        for (JsonObject entry : objects(json, "tools")) {
+            String id = string(entry, "id");
+            String kind = string(entry, "kind");
+            int stack = entry.has("stack") ? entry.get("stack").getAsInt() : 16;
+            int size = Math.max(1, Math.min(64, stack));
+            java.util.function.Supplier<Item> factory = switch (kind) {
+                case "return" -> () -> new ReturnFeatherItem(new Item.Properties().stacksTo(size));
+                case "repair" -> () -> new RepairKitItem(new Item.Properties().stacksTo(size));
+                case "lantern" -> () -> new HandLanternItem(new Item.Properties().stacksTo(size));
+                case "vial" -> () -> new LanternVialItem(new Item.Properties().stacksTo(size));
+                // Phase 8 その1：毒消しの薬（薬屋）と、2階の結び目の灯（迷いの森の鐘でもらう）
+                case "antidote" -> () -> new AntidoteItem(new Item.Properties().stacksTo(size));
+                case "knot_cord" -> () -> new KnotCordItem(new Item.Properties().stacksTo(size));
+                case "knot" -> () -> new jp.amemaru.lostconnection.tower.forest.KnotLanternItem(new Item.Properties().stacksTo(size));
+                case "warden" -> () -> new jp.amemaru.lostconnection.tower.forest.WardenLightItem(new Item.Properties().stacksTo(size));
+                // 11月25日：6階の熱の結晶（熱の炉でもらう）と、記憶の結晶（ボスとの戦いの間に、広場のまわりの家に現れる）
+                case "heat" -> () -> new jp.amemaru.lostconnection.tower.village.HeatCrystalItem(false, new Item.Properties().stacksTo(size));
+                case "memory" -> () -> new jp.amemaru.lostconnection.tower.village.HeatCrystalItem(true, new Item.Properties().stacksTo(size));
+                // 11月30日：10階の温もりの灯（運ぶと足が遅い。凍った仲間を溶かす）
+                case "warmth" -> () -> new jp.amemaru.lostconnection.tower.throne.WarmthLanternItem(new Item.Properties().stacksTo(size));
+                // 12月1日：14日目の二人打ちの剣（贈る前）と、エミルの金槌（23章のユニーク）
+                case "futatsuna_blade" -> () -> new jp.amemaru.lostconnection.town.FutatsunaBladeItem(new Item.Properties());
+                case "emil_strike_hammer" -> () -> new jp.amemaru.lostconnection.town.EmilHammerItem(new Item.Properties());
+                // 12月7日：19日目の前夜祭で最も街を盛り上げた人に贈る「祭りの灯籠」（23章のユニーク。手に持つ飾り）
+                case "festival_lantern" -> () -> new jp.amemaru.lostconnection.town.FestivalLanternItem(new Item.Properties().stacksTo(1));
+                // 12月7日（その19の3の5）：23章のユニーク「ポッカの五十年竿」（釣り竿。壊れない）と「真眼の拡大鏡」（装飾師の道具）
+                case "pokka_rod" -> () -> new jp.amemaru.lostconnection.fishing.PokkaRodItem(new Item.Properties().stacksTo(1));
+                case "unique_tool" -> () -> new jp.amemaru.lostconnection.equipment.UniqueToolItem(new Item.Properties().stacksTo(1));
+                default -> throw new IllegalStateException(PATH + "：道具 " + id + " の kind が分かりません（" + kind + "）");
+            };
+            manifest.add(register, Category.CONSUMABLE, id, factory);
+        }
+        // Phase 7 その2：魚（★の数は rarity。数値はデータパックの fish/）
+        for (JsonObject entry : objects(json, "fish")) {
+            String id = string(entry, "id");
+            int stars = entry.has("rarity") ? entry.get("rarity").getAsInt() : 1;
+            manifest.add(register, Category.FISH, id, () -> new jp.amemaru.lostconnection.fishing.FishItem(stars, new Item.Properties()));
+        }
+        // Phase 7 その4：ペトラ・ポムの料理屋の料理（食べると、しばらく強くなる）
+        for (JsonObject entry : objects(json, "dishes")) {
+            String id = string(entry, "id");
+            manifest.add(register, Category.CONSUMABLE, id, () -> new jp.amemaru.lostconnection.town.DishItem(new Item.Properties().stacksTo(16)
+                    .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationMod(0.6F).alwaysEat().build())));
         }
         AmemaruMod.LOGGER.info("[amemaru] Registered {} item type(s) from {}", manifest.items.size(), PATH);
         return manifest;

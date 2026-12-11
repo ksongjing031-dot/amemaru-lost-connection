@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "鍛鉄シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 48,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "attack": 45,
+    "crit": 7
+  },
+  "durability": 750,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:forged_ingot",
+      "count": 1
+    },
+    {
+      "item": "amemaru:hammer_pin",
+      "count": 1
+    }
+  ],
+  "description": "番犬の牙のように刻んだ刃の、鍛鉄の双刃。刃のふちが白く焼けて光り、手のまわりを火花がめぐる。"
+}

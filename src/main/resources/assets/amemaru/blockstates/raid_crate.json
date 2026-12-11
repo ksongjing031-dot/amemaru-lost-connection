@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "depot=false": {
+      "model": "amemaru:block/raid_crate"
+    },
+    "depot=true": {
+      "model": "amemaru:block/raid_crate_depot"
+    }
+  }
+}

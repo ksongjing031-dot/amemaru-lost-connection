@@ -1,0 +1,46 @@
+{
+  "_comment": "初めて12階に入ったとき（本人だけ）。溶岩の上の古代の大工房。巨大な金床、自動で動く槌の腕、鋳型、運搬帯（Phase 0-A 9章の12階）。熱と双つの炉の手引き。台詞は【補完】",
+  "title": "溶岩の工房",
+  "trigger": {
+    "type": "amemaru:floor_enter",
+    "floor": 12
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:wait",
+      "ticks": 60
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.anvil.use",
+      "volume": 0.9,
+      "pitch": 0.6
+    },
+    {
+      "type": "amemaru:title",
+      "title": "第3章　灼熱の深層",
+      "subtitle": "12階　溶岩の工房",
+      "ticks": 110
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "鉄を打つ音が、どこまでも響いている。溶岩の川の上に、古代の大工房が広がっていた。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "誰もいないのに、槌は振り下ろされ、運搬帯は回りつづけている。……何を作っているのだろう。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "熱い所では、体に熱がたまる。冷却塔の水盤や、冷気の魔法で冷やそう。双つの炉は、ふたりで息を合わせて打つ。",
+      "ticks": 130,
+      "wait": false
+    }
+  ]
+}

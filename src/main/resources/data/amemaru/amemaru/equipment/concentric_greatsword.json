@@ -1,0 +1,37 @@
+{
+  "_comment": "同心の大剣（14階の祈願の★5。ガチャ限のユニーク武器。11月27日【補完】。tools/datagen/build_gacha.py）",
+  "slot": "weapon",
+  "generation": 3,
+  "series": "14階の祈願",
+  "rarity": "unique",
+  "required_level": 62,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 93
+  },
+  "fixed": true,
+  "durability": 1000,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "oath_guard",
+      "threshold": 8,
+      "percent": 8
+    },
+    {
+      "type": "party_ward",
+      "threshold": 8,
+      "percent": 4
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:crystal_shard",
+      "count": 3
+    }
+  ],
+  "description": "同期体の集合の胸で、三つの輪が重なって回っていた同期の核を、鍔に抱いた大剣。三つの輪はばらばらに回り、ときどき、ひとつの輪のように重なる。持ち主は、そばの仲間の痛みを少し代わりに受け、仲間の輪を守る。……痛みを分け合うのは、ひとりで抱えるためではない。（14階の祈願の品）"
+}

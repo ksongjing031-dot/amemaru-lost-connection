@@ -1,0 +1,19 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 1,
+  "mastery_exp": 6,
+  "ingredients": [
+    {
+      "item": "amemaru:chipped_fang",
+      "count": 1
+    },
+    {
+      "item": "amemaru:tsunomofu_fluff",
+      "count": 2
+    }
+  ],
+  "result": {
+    "item": "amemaru:grassland_cap"
+  }
+}

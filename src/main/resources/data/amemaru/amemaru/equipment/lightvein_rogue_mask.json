@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 4,
+  "series": "光脈シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 76,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 38,
+    "crit": 3
+  },
+  "durability": 550,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sever_edge",
+      "count": 1
+    }
+  ],
+  "description": "断ちの刃片を重ねた、白い面。目のすき間だけが暗い。"
+}

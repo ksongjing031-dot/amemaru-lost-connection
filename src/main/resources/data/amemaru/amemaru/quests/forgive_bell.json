@@ -1,0 +1,48 @@
+{
+  "_comment": "17日目（11章の serena_confession）：セレナの告白（town/serena_confession）のあとに始まる。セレナが十四年鳴らせずにいた、記憶守の家の古い銀の鐘を、もう一度鳴らす支度をする【補完】。報告はセレナと話して、会話の終わり（amemaru:forgive_bell）。最初に終えた人に、23章のユニーク「呼び戻しの鐘」が託される（town/RecallBellService）",
+  "name": "許しの鐘",
+  "kind": "story",
+  "giver": "amemaru:serena",
+  "report": "amemaru:serena",
+  "board": false,
+  "description": "セレナが十四年、鳴らせずにいた記憶守の家の古い銀の鐘。くもった鐘を17階の「記憶の露」で清め、切れた吊り紐を「光の糸」で結び直そう。鐘の舌はドランに、鳴らす日のことはリリアに。そろったら、結びの教会のセレナのところへ。",
+  "requires": {},
+  "objectives": [
+    {
+      "type": "collect",
+      "item": "amemaru:memory_dew",
+      "count": 3,
+      "consume": true,
+      "label": "記憶の露を3つ届ける（くもった鐘を清める）"
+    },
+    {
+      "type": "collect",
+      "item": "amemaru:light_thread",
+      "count": 2,
+      "consume": true,
+      "label": "光の糸を2本届ける（切れた吊り紐を結び直す）"
+    },
+    {
+      "type": "talk",
+      "npc": "amemaru:doran",
+      "label": "武器工房"
+    },
+    {
+      "type": "talk",
+      "npc": "amemaru:lilia",
+      "label": "冒険者ギルド"
+    }
+  ],
+  "rewards": {
+    "knots": 1600,
+    "exp": 2600,
+    "affinity": {
+      "amemaru:serena": 40,
+      "amemaru:lilia": 20
+    },
+    "flags": [
+      "amemaru:story/forgive_bell_done"
+    ]
+  },
+  "order": 166
+}

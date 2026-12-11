@@ -1,0 +1,132 @@
+{
+  "_comment": "7階のボス、鏡像獣リフレクタ（Phase 0-A 9章の7階：パーティメンバーの写し身を作る。本物の見分け方は、名前の表示とHPバーの動き。ロスト状態「薄れ」の初登場）。技：claw（前の扇。押す）・shards（線。凍え chill）・prism（見ている方の細い扇 angle。当たると薄れ fade_seconds 秒）・scatter（第2段階から。みんなの足もとに円 range）・mirror（戦う人ひとりずつの写し身を、max 体まで range の所に作り、全員を薄れ fade_seconds 秒。写し身が残っている間は受けるダメージが ward 倍。すべて倒すと open_seconds 秒、受けるダメージが broken 倍。last 秒残った写し身は本体へ戻り、1体ごとにHPが heal% 戻る。first 秒から。段階が変わるたびにも使う）。HPは2人のときの基準（ひとりでも2人ぶん）。数値は【補完】（tools/balance/estimate.py の目安） 11月27日のご指示「ボスはもっとHPが多くていい（パーティー推奨）」「どんな攻撃があるかを理解しないとクリアできない形に」「何回も挑戦してやっと勝てる形に」【補完】：HPを1.5倍、予兆のある強い技（power 1.2以上）を1.25倍、固有のギミックをしくじったときの一撃を、ほかのどの技よりも強くした（HP 96000→144000・claw 1.35→1.7・shards 1.45→1.8） 11月27日のご指示「ボスのHPバーはオリジナルでそれぞれのボスのデザインに。一層は1ゲージ、強くなるにつれて本数を増やす」【補完】：HPの帯を 4 本に分ける（behavior.hp_bars）。 11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を追加して他のプレイヤーが一方的に攻撃できる状態を減らす」【補完】：volley（一斉の印：参加者全員の足もとに円。waves 回、gap 秒ずつ遅れて追いかける）と nova（大技：kinds 1=ボスのまわり range・2=ボスのそばの金の円 safe_radius の外ぜんぶ・4=部屋の金の円 safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。。11月30日（ゲーム体験改善の7階【提案】）：湖のほとりのプリズム（floors/floor7.json の boss_marks.prisms）。右クリックで prism_step 度ずつ向きが変わり（しゃがむと逆回り。はじめは湖のまん中から prism_start 度）、光（prism_range ブロック・はば prism_radius）を prism_hold 秒当て続けると、鏡の鎧が割れて open_seconds 秒 broken 倍（写し身が残っていても）。割れたあと prism_cooldown 秒は割れない。戦いの間に結び直すと、reveal_range ブロックの写し身が reveal_seconds 秒光る",
+  "name": "鏡像獣リフレクタ",
+  "floor": 7,
+  "level": 35,
+  "description": "氷と鏡の板でできた、獅子のような獣。放射状に並ぶ鏡のたてがみに、近づく者の姿を映し取る。映し取られた姿は、たてがみから歩き出し、本物の隣に並ぶ。……どちらが本物か、名前を呼んで確かめることは、もうできない。",
+  "stats": {
+    "hp": 144000,
+    "attack": 214,
+    "defense": 20,
+    "move_speed": 0.17,
+    "follow_range": 64,
+    "aggro_range": 30
+  },
+  "exp": 2600,
+  "skills": {
+    "claw": {
+      "power": 1.7,
+      "windup": 1.3,
+      "anim_windup": 1.1,
+      "cooldown": 6.0,
+      "range": 6.5,
+      "angle": 110,
+      "push": 0.9
+    },
+    "shards": {
+      "power": 1.8,
+      "windup": 1.6,
+      "anim_windup": 1.4,
+      "cooldown": 10.0,
+      "range": 24.0,
+      "width": 2.4,
+      "chill": 1
+    },
+    "prism": {
+      "power": 1.15,
+      "windup": 2.0,
+      "anim_windup": 1.8,
+      "cooldown": 16.0,
+      "range": 20.0,
+      "angle": 50,
+      "fade_seconds": 12.0,
+      "first": 10.0
+    },
+    "scatter": {
+      "power": 1.1,
+      "windup": 1.6,
+      "anim_windup": 1.4,
+      "cooldown": 18.0,
+      "range": 3.0,
+      "first": 15.0
+    },
+    "mirror": {
+      "windup": 2.0,
+      "anim_windup": 2.0,
+      "cooldown": 60.0,
+      "range": 6.0,
+      "first": 20.0,
+      "max": 6,
+      "fade_seconds": 20.0,
+      "ward": 0.3,
+      "broken": 1.3,
+      "open_seconds": 10.0,
+      "last": 45.0,
+      "heal": 3.0,
+      "prism_step": 15.0,
+      "prism_start": 90.0,
+      "prism_range": 70.0,
+      "prism_radius": 1.8,
+      "prism_hold": 1.5,
+      "prism_cooldown": 20.0,
+      "reveal_range": 24.0,
+      "reveal_seconds": 8.0
+    },
+    "volley": {
+      "power": 1.2,
+      "windup": 1.5,
+      "cooldown": 22.0,
+      "range": 2.8,
+      "waves": 3,
+      "gap": 0.9,
+      "first": 14.0,
+      "lift": 0.35
+    },
+    "nova": {
+      "power": 2.1,
+      "windup": 3.2,
+      "cooldown": 46.0,
+      "range": 15.0,
+      "kinds": 6,
+      "safe_count": 3,
+      "safe_radius": 4.5,
+      "first": 30.0,
+      "lift": 0.6
+    }
+  },
+  "behavior": {
+    "hp_bars": 4
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/reflecta",
+    "pity": true,
+    "rare": [
+      {
+        "item": "amemaru:mirror_ice_daggers",
+        "chance": 5,
+        "rarity": "epic"
+      },
+      {
+        "item": "amemaru:prism_shard",
+        "chance": 100,
+        "count": 2,
+        "pity": false
+      },
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 20,
+        "pity": false
+      },
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 15,
+        "pity": false
+      },
+      {
+        "item": "amemaru:crystal_fruit_violet",
+        "chance": 15,
+        "pity": false
+      }
+    ]
+  }
+}

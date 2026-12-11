@@ -1,0 +1,55 @@
+{
+  "_comment": "20日目の朝、中枢の扉の前のノア（19日目から扉を支えに残っている。0-A 8章「20日目 NULLに語りかける」は決戦の問いかけのあと〈その19の2の2〉）。一人一度。正体には触れない。エンディングの「またね」は使わない【補完】",
+  "npc": "amemaru:noa_gate",
+  "priority": 45,
+  "conditions": {
+    "opening": 2,
+    "day_min": 20,
+    "flags_none": [
+      "amemaru:ch4/finale_started",
+      "amemaru:ch4/ending_done",
+      "amemaru:ch4/epilogue",
+      "amemaru:story/noa_gate_day20_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "……来たね、{player}",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "扉の向こうで、白い静けさが待ってる",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "でも、今日は、ひとりで行くんじゃないよ",
+      "choices": [
+        {
+          "text": "ノアは？",
+          "next": "a1"
+        },
+        {
+          "text": "行ってくる",
+          "next": "s4"
+        }
+      ]
+    },
+    "a1": {
+      "text": "わたしも、あとから行く。……みんなの声、ちゃんと聞いていたいから",
+      "next": "s4"
+    },
+    "s4": {
+      "expression": "smile",
+      "text": "……いってらっしゃい"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/noa_gate_day20_seen"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "slot": "feet",
+  "generation": 3,
+  "series": "執行者シリーズ（ヒーラー）",
+  "rarity": "epic",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 4,
+    "mp": 35,
+    "speed": 2
+  },
+  "durability": 560,
+  "binding": "on_equip",
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:executor_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:severed_thread",
+      "count": 1
+    }
+  ],
+  "set_effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    }
+  ],
+  "description": "糸の紐で結ぶ、白い靴。"
+}

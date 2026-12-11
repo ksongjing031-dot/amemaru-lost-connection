@@ -1,0 +1,181 @@
+{
+  "_comment": "異界観測所の奥の台座で「召喚記録」を読んだとき（階の定義の relics の summoning。TempleService.takeRelic が記録帳を受けもち、tower/nexus/NexusService.onRelicTaken が、サーバーにいるほかの人の画面にも流す。0-A 4章「リンク・コアの声で、字幕をつけてサーバー全体に流します。一行が一吹き出しです」）。召喚記録の文面（0-A 4章の案）・画面中央の確定文・大結晶の前のNPCの反応・星空を見上げるノア（0-A 4章「15日目の演出の流れ」）。物語フラグ ch3/summon_truth（0-A 11章のsummon_truth。サーバー全体）。見届けた人に称号「結び手」（NexusService.onSceneFinished。見逃した人は、記憶の再生で）。クエスト summon_record を始める",
+  "title": "召喚記録",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.ambient",
+      "volume": 1.0,
+      "pitch": 0.7
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "台座の石板が、白く光りはじめた。……遠く、コネリアの大結晶と同じ光だ。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "white",
+      "ticks": 30
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "white",
+      "to": "none",
+      "ticks": 50
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "召喚記録　第一号",
+      "ticks": 110,
+      "wait": true,
+      "style": "core"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "接続先を確認。「あめまるさん」と呼ばれる集い。",
+      "ticks": 130,
+      "wait": true,
+      "style": "core"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "この者たちは、長い時をかけて言葉を交わしてきた。",
+      "ticks": 130,
+      "wait": true,
+      "style": "core"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ぶつかり、離れ、それでも戻ってきた。",
+      "ticks": 110,
+      "wait": true,
+      "style": "core"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "特別な力は、ない。",
+      "ticks": 110,
+      "wait": true,
+      "style": "core"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "けれど、つながりは一度も途切れなかった。",
+      "ticks": 130,
+      "wait": true,
+      "style": "core"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……この者たちならば。",
+      "ticks": 110,
+      "wait": true,
+      "style": "core"
+    },
+    {
+      "type": "amemaru:wait",
+      "ticks": 30
+    },
+    {
+      "type": "amemaru:title",
+      "title": "",
+      "subtitle": "召喚されたのは、特別な力を持つ英雄だからではない。",
+      "ticks": 130
+    },
+    {
+      "type": "amemaru:wait",
+      "ticks": 130
+    },
+    {
+      "type": "amemaru:title",
+      "title": "",
+      "subtitle": "特別な力を持っていなくても、誰かとつながり続けてきた人々だったからである。",
+      "ticks": 170
+    },
+    {
+      "type": "amemaru:wait",
+      "ticks": 170
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "――同じころ、コネリアの大結晶の前。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "リリア「……いつか、帰っちゃうんですか？」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルド「呼ばれようが迷い込もうが、お前たちは俺の冒険者だ」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドラン「なんだ、そんなことかよ。……ここにいるなら、それでいい」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナ「つながりが、あなたたちを連れてきてくれたのですね」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "エルネスト「わしの四十年は、この一頁のためにあった」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "観測所の窓の前で、ノアが、何も言わずに星空を見上げている。",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "この日から、街の人は、あなたたちを「結び手」と呼ぶ。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:start_quest",
+      "quest": "amemaru:summon_record"
+    },
+    {
+      "type": "amemaru:set_flags",
+      "scope": "server",
+      "add": [
+        "amemaru:ch3/summon_truth"
+      ]
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/f15_summoning_read"
+      ]
+    }
+  ]
+}

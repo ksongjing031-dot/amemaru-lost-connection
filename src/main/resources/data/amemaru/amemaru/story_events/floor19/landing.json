@@ -1,0 +1,37 @@
+{
+  "_comment": "外殻の縁（降り口。本人だけ。一人一度）。休み処と戻りの円【補完】",
+  "title": "外殻の縁",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 19,
+    "zone": "landing"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/core_landing_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "暗い金属の縁に、たき火が燃えている。外殻の降り口だ。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "縁の向こうは、底のない闇。……落ちれば、灯の所まで戻される。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/core_landing_seen"
+      ]
+    }
+  ]
+}

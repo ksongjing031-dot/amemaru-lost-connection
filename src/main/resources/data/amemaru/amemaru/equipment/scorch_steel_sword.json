@@ -1,0 +1,26 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "灼鋼シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 44,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 45
+  },
+  "durability": 720,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:scorch_ore",
+      "count": 1
+    },
+    {
+      "item": "amemaru:drill_tip",
+      "count": 1
+    }
+  ],
+  "description": "真鍮の翼を左右に広げた鍔の、灼鋼の剣。鍔のまん中に溶岩の核の宝玉。刃の芯を、赤橙の熱の筋が走る。"
+}

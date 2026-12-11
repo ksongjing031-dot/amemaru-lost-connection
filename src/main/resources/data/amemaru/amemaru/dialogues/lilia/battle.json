@@ -1,0 +1,71 @@
+{
+  "_comment": "最終決戦の間のリリア（補給結晶のそばの持ち場で、支援隊を率いる。Phase 0-A 8章・17章「倒れた本隊の人が支援隊へ移る」）。何度でも。支援隊に加わる・支援隊の仕事・ギルドの窓口。{battle_role} は今の役割。優先度は49（職業がまだの人には、職業選び〈50〉が先）。台詞は【補完】",
+  "npc": "amemaru:lilia",
+  "priority": 49,
+  "conditions": {
+    "opening": 2,
+    "flags_all": [
+      "amemaru:ch4/finale_started"
+    ],
+    "flags_none": [
+      "amemaru:ch4/finale_musubi",
+      "amemaru:ch4/ending_done",
+      "amemaru:ch4/epilogue"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "smile",
+      "text": "{player}さん、おかえりなさい！ 支援隊は、ここです（今：{battle_role}）",
+      "choices": [
+        {
+          "text": "支援隊に加わる",
+          "next": "j1",
+          "actions": [
+            {
+              "type": "amemaru:battle_roster",
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "text": "支援隊の仕事を聞く",
+          "next": "t1"
+        },
+        {
+          "text": "ギルドの窓口を見たい",
+          "next": "end",
+          "actions": [
+            {
+              "type": "amemaru:open_guild",
+              "tab": "quests"
+            }
+          ]
+        },
+        {
+          "text": "なんでもない",
+          "next": "bye"
+        }
+      ]
+    },
+    "j1": {
+      "expression": "smile",
+      "text": "ありがとうございます！ まずは、料理や薬を補給結晶へ"
+    },
+    "t1": {
+      "text": "料理や薬、修理の道具を手に持って補給結晶にふれると、前線の補給箱へ届きます",
+      "next": "t2"
+    },
+    "t2": {
+      "text": "工房ではドランさんが直して、教会ではセレナさんが祈りをまとめています",
+      "next": "t3"
+    },
+    "t3": {
+      "text": "倒れた人も、ここからまた支えられます。……持ち場は、途中で変えていいんです"
+    },
+    "bye": {
+      "text": "はい。……どうか、気をつけて"
+    }
+  }
+}

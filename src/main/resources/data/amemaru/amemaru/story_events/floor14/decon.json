@@ -1,0 +1,37 @@
+{
+  "_comment": "除染の間（本人だけ。一人一度）。散水の管と、白く欠けた床【補完】",
+  "title": "除染の間",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 14,
+    "zone": "decon"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/lab_decon_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "天井から、散水の管が下がっている。床の縞の向こうで、白い粒が静かに噴き上がっていた。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "白く欠けた所に長くいると、仲間の並びが乱れる。……名前を読んで、確かめよう。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/lab_decon_seen"
+      ]
+    }
+  ]
+}

@@ -6,7 +6,7 @@
   "chapter_title": "第1章　失われた古代領域",
   "recommended_level": [
     1,
-    4
+    8
   ],
   "origin": [
     3904,
@@ -72,10 +72,22 @@
     "start_radius": 20,
     "respawn_seconds": 120,
     "max_players": 8,
+    "hp_min_players": 2,
     "hp_per_extra_player": 0.6,
+    "attack_per_extra_player": 0.1,
+    "pace_per_extra_player": 0.05,
+    "enrage_seconds": 900,
     "exit": {
       "center": [
         192.5,
+        15,
+        38.5
+      ],
+      "radius": 2.6
+    },
+    "next": {
+      "center": [
+        199.5,
         15,
         38.5
       ],
@@ -145,18 +157,43 @@
         3,
         5
       ],
-      "activation": 56
+      "activation": 56,
+      "daily": [
+        {},
+        {
+          "center": [
+            112,
+            13,
+            340
+          ],
+          "group": [
+            2,
+            4
+          ]
+        },
+        {
+          "center": [
+            146,
+            11,
+            350
+          ],
+          "group": [
+            4,
+            5
+          ]
+        }
+      ]
     },
     {
       "id": "meadow_southeast",
       "enemy": "amemaru:tsunomofu",
       "center": [
-        250,
-        11,
-        340
+        212,
+        8,
+        336
       ],
-      "radius": 18,
-      "max": 7,
+      "radius": 12,
+      "max": 6,
       "respawn_seconds": 40,
       "group": [
         3,
@@ -179,17 +216,42 @@
         3,
         4
       ],
-      "activation": 56
+      "activation": 56,
+      "daily": [
+        {},
+        {
+          "center": [
+            238,
+            9,
+            282
+          ],
+          "group": [
+            2,
+            3
+          ]
+        },
+        {
+          "center": [
+            262,
+            11,
+            284
+          ],
+          "group": [
+            4,
+            5
+          ]
+        }
+      ]
     },
     {
       "id": "meadow_west",
       "enemy": "amemaru:tsunomofu",
       "center": [
-        124,
-        14,
-        236
+        152,
+        12,
+        222
       ],
-      "radius": 16,
+      "radius": 12,
       "max": 6,
       "respawn_seconds": 40,
       "group": [
@@ -213,7 +275,32 @@
         3,
         4
       ],
-      "activation": 56
+      "activation": 56,
+      "daily": [
+        {},
+        {
+          "center": [
+            246,
+            16,
+            132
+          ],
+          "group": [
+            2,
+            3
+          ]
+        },
+        {
+          "center": [
+            278,
+            12,
+            146
+          ],
+          "group": [
+            4,
+            5
+          ]
+        }
+      ]
     },
     {
       "id": "meadow_center",
@@ -230,7 +317,32 @@
         2,
         4
       ],
-      "activation": 56
+      "activation": 56,
+      "daily": [
+        {},
+        {
+          "center": [
+            140,
+            11,
+            188
+          ],
+          "group": [
+            3,
+            4
+          ]
+        },
+        {
+          "center": [
+            160,
+            11,
+            202
+          ],
+          "group": [
+            2,
+            3
+          ]
+        }
+      ]
     },
     {
       "id": "hill_herd",
@@ -364,6 +476,37 @@
           10,
           203
         ]
+      ],
+      "daily": [
+        {},
+        {
+          "route": [
+            [
+              294,
+              10,
+              188
+            ],
+            [
+              312,
+              10,
+              188
+            ]
+          ]
+        },
+        {
+          "route": [
+            [
+              294,
+              10,
+              203
+            ],
+            [
+              312,
+              10,
+              203
+            ]
+          ]
+        }
       ]
     },
     {
@@ -408,6 +551,47 @@
           10,
           188
         ]
+      ],
+      "daily": [
+        {},
+        {
+          "route": [
+            [
+              313,
+              10,
+              182
+            ],
+            [
+              329,
+              10,
+              182
+            ],
+            [
+              335,
+              10,
+              179
+            ]
+          ]
+        },
+        {
+          "route": [
+            [
+              335,
+              10,
+              179
+            ],
+            [
+              345,
+              10,
+              179
+            ],
+            [
+              345,
+              10,
+              188
+            ]
+          ]
+        }
       ]
     },
     {
@@ -452,18 +636,93 @@
           10,
           219
         ]
+      ],
+      "daily": [
+        {},
+        {
+          "route": [
+            [
+              313,
+              10,
+              209
+            ],
+            [
+              328,
+              10,
+              209
+            ],
+            [
+              345,
+              10,
+              209
+            ]
+          ]
+        },
+        {
+          "route": [
+            [
+              345,
+              10,
+              209
+            ],
+            [
+              345,
+              10,
+              219
+            ],
+            [
+              322,
+              10,
+              219
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rift_floor",
+      "enemy": "amemaru:ishikure_soldier",
+      "center": [
+        132,
+        5,
+        232
+      ],
+      "radius": 6,
+      "max": 2,
+      "respawn_seconds": 50,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 48,
+      "route": [
+        [
+          121,
+          5,
+          216
+        ],
+        [
+          132,
+          5,
+          232
+        ],
+        [
+          143,
+          5,
+          248
+        ]
       ]
     },
     {
       "id": "crystals_east",
       "enemy": "amemaru:crystal_bee",
       "center": [
-        282,
-        10,
-        236
+        258,
+        19,
+        200
       ],
-      "radius": 10,
-      "max": 4,
+      "radius": 7,
+      "max": 3,
       "respawn_seconds": 45,
       "group": [
         1,
@@ -606,6 +865,74 @@
         2
       ],
       "activation": 56
+    },
+    {
+      "id": "cut_west",
+      "enemy": "amemaru:ishikure_soldier",
+      "center": [
+        234,
+        11,
+        184
+      ],
+      "radius": 4,
+      "max": 2,
+      "respawn_seconds": 50,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 48,
+      "route": [
+        [
+          223,
+          12,
+          182
+        ],
+        [
+          234,
+          11,
+          184
+        ],
+        [
+          244,
+          11,
+          187
+        ]
+      ]
+    },
+    {
+      "id": "cut_east",
+      "enemy": "amemaru:ishikure_soldier",
+      "center": [
+        265,
+        11,
+        191
+      ],
+      "radius": 4,
+      "max": 2,
+      "respawn_seconds": 50,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 48,
+      "route": [
+        [
+          252,
+          11,
+          188
+        ],
+        [
+          265,
+          11,
+          191
+        ],
+        [
+          275,
+          10,
+          193
+        ]
+      ]
     }
   ],
   "guardians": [
@@ -734,6 +1061,38 @@
         208
       ],
       "loot": "amemaru:chests/floor1_ancient"
+    },
+    {
+      "pos": [
+        133,
+        5,
+        238
+      ],
+      "loot": "amemaru:chests/floor1_ancient"
+    },
+    {
+      "pos": [
+        252,
+        10,
+        334
+      ],
+      "loot": "amemaru:chests/floor1_ancient"
+    },
+    {
+      "pos": [
+        253,
+        11,
+        183
+      ],
+      "loot": "amemaru:chests/floor1_ancient"
+    },
+    {
+      "pos": [
+        60,
+        14,
+        221
+      ],
+      "loot": "amemaru:chests/floor1_ancient"
     }
   ],
   "extra_drops": [
@@ -744,5 +1103,132 @@
       "pillar": 2,
       "keep": 3
     }
-  ]
+  ],
+  "route": {
+    "hide_in_grass": 0.4,
+    "rest_spots": [
+      {
+        "id": "gate_fire",
+        "name": "道標のたき火",
+        "pos": [
+          183,
+          15,
+          97
+        ],
+        "radius": 5.0
+      }
+    ],
+    "tablets": [
+      {
+        "pos": [
+          201,
+          16,
+          96
+        ],
+        "title": "道標の石板・二",
+        "text": "主が角を低く構え、鈴が鳴ったなら、ひるませよ。ひとりの剣では足りずとも、重ねた手は角を止める"
+      },
+      {
+        "pos": [
+          57,
+          15,
+          221
+        ],
+        "title": "草原の祈り手の覚え書き",
+        "text": "主は、もとは草原の守り手であった。角を低く構えるとき、主は鈴の音を聞いている。鈴が鳴りやむ前に、みなで主をひるませよ。角は空を切るだろう\n野に立つ石は、古い祈りのしるし。主の突進は石に阻まれ、主の咆哮は石の陰に届かない。砕けた石は、二度と立たない"
+      }
+    ],
+    "rescues": [
+      {
+        "id": "lost_kid",
+        "name": "はぐれたツノモフの子",
+        "enemy": "amemaru:tsunomofu",
+        "variant": "amemaru:tsunomofu_kid",
+        "spots": [
+          [
+            100,
+            14,
+            258
+          ],
+          [
+            142,
+            13,
+            206
+          ],
+          [
+            116,
+            14,
+            332
+          ]
+        ],
+        "pen": [
+          197,
+          11,
+          257,
+          205,
+          15,
+          265
+        ],
+        "activation": 40,
+        "respawn_seconds": 180,
+        "exp": 60,
+        "items": [
+          {
+            "item": "amemaru:tsunomofu_fluff",
+            "count": 4
+          },
+          {
+            "item": "amemaru:echo_fragment",
+            "count": 1
+          }
+        ],
+        "hint": "入口から北へのびる道の東、二つの小川のあいだにある古い柵",
+        "clue": "ツノモフたちは、角笛の音を聞くと一斉に駆けだすという。草原の主の角笛にも、気をつけよう"
+      }
+    ],
+    "chases": [
+      {
+        "id": "glow_wolf",
+        "name": "光を帯びた狼",
+        "enemy": "amemaru:kakekiba_wolf",
+        "variant": "amemaru:kakekiba_wolf_glow",
+        "spots": [
+          [
+            146,
+            14,
+            118
+          ],
+          [
+            126,
+            14,
+            74
+          ],
+          [
+            104,
+            15,
+            124
+          ]
+        ],
+        "den": [
+          70,
+          12,
+          60
+        ],
+        "activation": 44,
+        "notice": 14,
+        "respawn_seconds": 240,
+        "exp": 50,
+        "items": [
+          {
+            "item": "amemaru:light_shard",
+            "count": 1
+          },
+          {
+            "item": "amemaru:crystal_shard",
+            "count": 2
+          }
+        ]
+      }
+    ]
+  }
 }

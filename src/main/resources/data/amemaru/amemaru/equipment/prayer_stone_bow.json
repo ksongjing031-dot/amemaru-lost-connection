@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 1,
+  "series": "祈り石シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 18,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "attack": 21,
+    "crit": 3
+  },
+  "durability": 520,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:statue_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:song_crystal",
+      "count": 1
+    }
+  ],
+  "description": "祈り石の細い板を重ねた弓。両の弭に、聖獣の金のたてがみの房。"
+}

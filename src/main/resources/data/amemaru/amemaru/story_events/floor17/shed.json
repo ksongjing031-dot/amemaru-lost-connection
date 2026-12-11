@@ -1,0 +1,37 @@
+{
+  "_comment": "庭師の道具小屋（本人だけ。一人一度）。庭師のメモ（古代記録）・庭師頭【補完】",
+  "title": "庭師の道具小屋",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 17,
+    "zone": "shed"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/garden_shed_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "木の小屋のまわりに、鋏や如雨露が、きちんと並べてある。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "小屋の机の上に、古い書きつけが一枚。……庭師の字だ。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/garden_shed_seen"
+      ]
+    }
+  ]
+}

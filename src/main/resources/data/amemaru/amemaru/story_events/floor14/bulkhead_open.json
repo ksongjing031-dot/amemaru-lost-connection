@@ -1,0 +1,32 @@
+{
+  "_comment": "4つの封印が解け、第一隔壁が開いたとき（階にいる人みな。tower/lab/BulkheadService が物語の場所 bulkhead_open として流す。その日に一度）【補完】",
+  "title": "第一隔壁",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 14,
+    "zone": "bulkhead_open"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.piston.extend",
+      "volume": 1.0,
+      "pitch": 0.5
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "四つの錠が、緑に光った。区画じゅうの警報灯が、ひとつ、またひとつと消えていく。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "第一隔壁が開いた。奥は、制御室。……その先から、たくさんの声が重なった歌が聞こえる。",
+      "ticks": 120,
+      "wait": false
+    }
+  ]
+}

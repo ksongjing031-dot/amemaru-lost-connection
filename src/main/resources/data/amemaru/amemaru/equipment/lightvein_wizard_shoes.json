@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 4,
+  "series": "光脈シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 76,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 56,
+    "speed": 1
+  },
+  "durability": 620,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:null_facet",
+      "count": 1
+    }
+  ],
+  "description": "環の金の留め具の、青緑の短靴。"
+}

@@ -1,0 +1,26 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "天輝シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 99
+  },
+  "durability": 960,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:skyglow_stone",
+      "count": 2
+    },
+    {
+      "item": "amemaru:silver_feather",
+      "count": 1
+    }
+  ],
+  "description": "天門の扉の板を写した、幅の広い白金の両手剣。刃に刻まれた金の古代文字が、一段ずつ灯る。鍔は門の楣で、まん中に鍵穴。"
+}

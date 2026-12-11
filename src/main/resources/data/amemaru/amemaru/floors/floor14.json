@@ -1,0 +1,1712 @@
+{
+  "_comment": "塔の14階「封印された実験区画」（tools/mapgen/build_floor14.py が書き出す。手で直すときは、スクリプトを直して作り直す）",
+  "floor": 14,
+  "chapter": 3,
+  "name": "封印された実験区画",
+  "chapter_title": "第3章　灼熱の深層",
+  "recommended_level": [
+    56,
+    63
+  ],
+  "origin": [
+    56936,
+    60,
+    -408
+  ],
+  "size": [
+    816,
+    128,
+    816
+  ],
+  "structure": "amemaru:map/floor14/",
+  "piece_size": 48,
+  "entrance": {
+    "pos": [
+      408.5,
+      41,
+      784.5
+    ],
+    "yaw": 180
+  },
+  "return_circle": {
+    "center": [
+      408.5,
+      41,
+      792.5
+    ],
+    "radius": 2.6
+  },
+  "boss_room": {
+    "boss": "amemaru:chorus",
+    "name": "同期実験場",
+    "spawn": {
+      "pos": [
+        408.5,
+        31,
+        73.5
+      ],
+      "yaw": 0
+    },
+    "arena": {
+      "center": [
+        408.5,
+        31,
+        88.5
+      ],
+      "radius": 57.0,
+      "y_min": 28,
+      "y_max": 70
+    },
+    "seal": [
+      [
+        398,
+        31,
+        146
+      ],
+      [
+        418,
+        38,
+        146
+      ]
+    ],
+    "start_radius": 46,
+    "respawn_seconds": 180,
+    "max_players": 6,
+    "hp_min_players": 2,
+    "hp_per_extra_player": 0.45,
+    "attack_per_extra_player": 0.05,
+    "pace_per_extra_player": 0.03,
+    "enrage_seconds": 1080,
+    "exit": {
+      "center": [
+        398.5,
+        33,
+        37.5
+      ],
+      "radius": 2.6
+    },
+    "next": {
+      "center": [
+        405.5,
+        33,
+        37.5
+      ],
+      "radius": 2.6
+    }
+  },
+  "pillars": [],
+  "pillars_done": "四つの錠が緑に光り、第一隔壁が、重い音を立てて開いた……",
+  "spawns": [
+    {
+      "id": "ent_mass",
+      "enemy": "amemaru:lacuna_mass",
+      "center": [
+        380,
+        41,
+        752
+      ],
+      "radius": 8,
+      "max": 1,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 26
+    },
+    {
+      "id": "decon_isolator",
+      "enemy": "amemaru:isolator",
+      "center": [
+        408,
+        41,
+        700
+      ],
+      "radius": 10,
+      "max": 1,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 28
+    },
+    {
+      "id": "main_drones",
+      "enemy": "amemaru:alarm_drone",
+      "center": [
+        408,
+        44,
+        640
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "main_unison",
+      "enemy": "amemaru:unison",
+      "center": [
+        408,
+        41,
+        610
+      ],
+      "radius": 6,
+      "max": 3,
+      "respawn_seconds": 120,
+      "group": [
+        3,
+        3
+      ],
+      "activation": 30
+    },
+    {
+      "id": "duct_mass_w",
+      "enemy": "amemaru:lacuna_mass",
+      "center": [
+        366,
+        41,
+        620
+      ],
+      "radius": 2,
+      "max": 1,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 24
+    },
+    {
+      "id": "duct_mass_e",
+      "enemy": "amemaru:lacuna_mass",
+      "center": [
+        450,
+        41,
+        660
+      ],
+      "radius": 2,
+      "max": 1,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 24
+    },
+    {
+      "id": "ring_s_isolator",
+      "enemy": "amemaru:isolator",
+      "center": [
+        360,
+        41,
+        570
+      ],
+      "radius": 6,
+      "max": 1,
+      "respawn_seconds": 110,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 28
+    },
+    {
+      "id": "ring_s_unison",
+      "enemy": "amemaru:unison",
+      "center": [
+        460,
+        41,
+        570
+      ],
+      "radius": 5,
+      "max": 3,
+      "respawn_seconds": 120,
+      "group": [
+        3,
+        3
+      ],
+      "activation": 28
+    },
+    {
+      "id": "ring_w_unison",
+      "enemy": "amemaru:unison",
+      "center": [
+        300,
+        41,
+        480
+      ],
+      "radius": 5,
+      "max": 3,
+      "respawn_seconds": 120,
+      "group": [
+        3,
+        3
+      ],
+      "activation": 28
+    },
+    {
+      "id": "ring_e_mass",
+      "enemy": "amemaru:lacuna_mass",
+      "center": [
+        516,
+        41,
+        500
+      ],
+      "radius": 5,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 28
+    },
+    {
+      "id": "ring_n_drones",
+      "enemy": "amemaru:alarm_drone",
+      "center": [
+        408,
+        44,
+        390
+      ],
+      "radius": 8,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 28
+    },
+    {
+      "id": "hub_isolators",
+      "enemy": "amemaru:isolator",
+      "center": [
+        380,
+        41,
+        460
+      ],
+      "radius": 12,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32,
+      "daily": [
+        {},
+        {
+          "center": [
+            436,
+            41,
+            450
+          ]
+        },
+        {
+          "center": [
+            380,
+            41,
+            510
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hub_unison",
+      "enemy": "amemaru:unison",
+      "center": [
+        440,
+        41,
+        500
+      ],
+      "radius": 8,
+      "max": 3,
+      "respawn_seconds": 120,
+      "group": [
+        3,
+        3
+      ],
+      "activation": 30
+    },
+    {
+      "id": "power_isolators",
+      "enemy": "amemaru:isolator",
+      "center": [
+        130,
+        41,
+        670
+      ],
+      "radius": 20,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 34,
+      "daily": [
+        {},
+        {
+          "center": [
+            220,
+            41,
+            620
+          ]
+        },
+        {
+          "center": [
+            90,
+            41,
+            700
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "power_mass",
+      "enemy": "amemaru:lacuna_mass",
+      "center": [
+        240,
+        41,
+        680
+      ],
+      "radius": 16,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 30
+    },
+    {
+      "id": "power_unison",
+      "enemy": "amemaru:unison",
+      "center": [
+        160,
+        41,
+        620
+      ],
+      "radius": 8,
+      "max": 3,
+      "respawn_seconds": 120,
+      "group": [
+        3,
+        3
+      ],
+      "activation": 30
+    },
+    {
+      "id": "ward_unison_w",
+      "enemy": "amemaru:unison",
+      "center": [
+        570,
+        41,
+        670
+      ],
+      "radius": 8,
+      "max": 3,
+      "respawn_seconds": 120,
+      "group": [
+        3,
+        3
+      ],
+      "activation": 30
+    },
+    {
+      "id": "ward_unison_e",
+      "enemy": "amemaru:unison",
+      "center": [
+        660,
+        41,
+        670
+      ],
+      "radius": 8,
+      "max": 3,
+      "respawn_seconds": 120,
+      "group": [
+        3,
+        3
+      ],
+      "activation": 30
+    },
+    {
+      "id": "ward_mass",
+      "enemy": "amemaru:lacuna_mass",
+      "center": [
+        620,
+        41,
+        700
+      ],
+      "radius": 10,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 28
+    },
+    {
+      "id": "train_unison_w",
+      "enemy": "amemaru:unison",
+      "center": [
+        95,
+        41,
+        330
+      ],
+      "radius": 10,
+      "max": 3,
+      "respawn_seconds": 110,
+      "group": [
+        3,
+        3
+      ],
+      "activation": 32
+    },
+    {
+      "id": "train_unison_m",
+      "enemy": "amemaru:unison",
+      "center": [
+        165,
+        41,
+        300
+      ],
+      "radius": 10,
+      "max": 6,
+      "respawn_seconds": 110,
+      "group": [
+        3,
+        3
+      ],
+      "activation": 32,
+      "daily": [
+        {},
+        {
+          "center": [
+            95,
+            41,
+            300
+          ]
+        },
+        {
+          "center": [
+            235,
+            41,
+            340
+          ],
+          "group": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "train_unison_e",
+      "enemy": "amemaru:unison",
+      "center": [
+        235,
+        41,
+        300
+      ],
+      "radius": 10,
+      "max": 3,
+      "respawn_seconds": 110,
+      "group": [
+        3,
+        3
+      ],
+      "activation": 32
+    },
+    {
+      "id": "train_drones",
+      "enemy": "amemaru:alarm_drone",
+      "center": [
+        165,
+        44,
+        350
+      ],
+      "radius": 10,
+      "max": 1,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "obs_drones_w",
+      "enemy": "amemaru:alarm_drone",
+      "center": [
+        600,
+        44,
+        310
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 34,
+      "daily": [
+        {},
+        {
+          "center": [
+            620,
+            44,
+            350
+          ]
+        },
+        {
+          "center": [
+            580,
+            44,
+            270
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs_drones_e",
+      "enemy": "amemaru:alarm_drone",
+      "center": [
+        700,
+        44,
+        310
+      ],
+      "radius": 14,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 34
+    },
+    {
+      "id": "obs_isolators",
+      "enemy": "amemaru:isolator",
+      "center": [
+        650,
+        41,
+        360
+      ],
+      "radius": 12,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 30
+    },
+    {
+      "id": "cells_isolators",
+      "enemy": "amemaru:isolator",
+      "center": [
+        150,
+        41,
+        130
+      ],
+      "radius": 22,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 36
+    },
+    {
+      "id": "cells_mass",
+      "enemy": "amemaru:lacuna_mass",
+      "center": [
+        90,
+        41,
+        130
+      ],
+      "radius": 16,
+      "max": 3,
+      "respawn_seconds": 90,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 32,
+      "daily": [
+        {},
+        {
+          "center": [
+            200,
+            41,
+            170
+          ]
+        },
+        {
+          "center": [
+            70,
+            41,
+            90
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cells_unison",
+      "enemy": "amemaru:unison",
+      "center": [
+        220,
+        41,
+        130
+      ],
+      "radius": 8,
+      "max": 3,
+      "respawn_seconds": 120,
+      "group": [
+        3,
+        3
+      ],
+      "activation": 30
+    },
+    {
+      "id": "pool_mass_s",
+      "enemy": "amemaru:lacuna_mass",
+      "center": [
+        620,
+        41,
+        170
+      ],
+      "radius": 20,
+      "max": 4,
+      "respawn_seconds": 80,
+      "group": [
+        2,
+        2
+      ],
+      "activation": 36,
+      "daily": [
+        {},
+        {
+          "center": [
+            660,
+            41,
+            150
+          ]
+        },
+        {
+          "center": [
+            580,
+            41,
+            120
+          ],
+          "group": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pool_mass_n",
+      "enemy": "amemaru:lacuna_mass",
+      "center": [
+        600,
+        41,
+        110
+      ],
+      "radius": 18,
+      "max": 3,
+      "respawn_seconds": 80,
+      "group": [
+        1,
+        2
+      ],
+      "activation": 34
+    },
+    {
+      "id": "pool_drones",
+      "enemy": "amemaru:alarm_drone",
+      "center": [
+        650,
+        45,
+        140
+      ],
+      "radius": 16,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 32
+    },
+    {
+      "id": "pool_path",
+      "enemy": "amemaru:lacuna_mass",
+      "center": [
+        620,
+        41,
+        220
+      ],
+      "radius": 2,
+      "max": 2,
+      "respawn_seconds": 100,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 26
+    },
+    {
+      "id": "front_drone",
+      "enemy": "amemaru:alarm_drone",
+      "center": [
+        440,
+        44,
+        330
+      ],
+      "radius": 8,
+      "max": 1,
+      "respawn_seconds": 120,
+      "group": [
+        1,
+        1
+      ],
+      "activation": 28
+    }
+  ],
+  "guardians": [
+    {
+      "id": "mother",
+      "enemy": "amemaru:lacuna_mass",
+      "variant": "amemaru:lacuna_mother",
+      "pos": [
+        628.5,
+        41,
+        84.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 30,
+      "pillar": -1
+    },
+    {
+      "id": "duet",
+      "enemy": "amemaru:unison",
+      "variant": "amemaru:synced_duet",
+      "pos": [
+        90.5,
+        41,
+        258.5
+      ],
+      "respawn_seconds": 300,
+      "activation": 30,
+      "pillar": -1
+    }
+  ],
+  "chests": [
+    {
+      "pos": [
+        447,
+        41,
+        295
+      ],
+      "loot": "amemaru:chests/floor14_lab"
+    },
+    {
+      "pos": [
+        470,
+        41,
+        376
+      ],
+      "loot": "amemaru:chests/floor14_choice_medicine",
+      "choice": "front"
+    },
+    {
+      "pos": [
+        470,
+        41,
+        370
+      ],
+      "loot": "amemaru:chests/floor14_choice_tools",
+      "choice": "front"
+    },
+    {
+      "pos": [
+        696,
+        41,
+        64
+      ],
+      "loot": "amemaru:chests/floor14_lab",
+      "guardian": "mother"
+    },
+    {
+      "pos": [
+        560,
+        41,
+        64
+      ],
+      "loot": "amemaru:chests/floor14_deep"
+    },
+    {
+      "pos": [
+        26,
+        41,
+        134
+      ],
+      "loot": "amemaru:chests/floor14_deep"
+    },
+    {
+      "pos": [
+        257,
+        41,
+        63
+      ],
+      "loot": "amemaru:chests/floor14_lab"
+    },
+    {
+      "pos": [
+        753,
+        41,
+        377
+      ],
+      "loot": "amemaru:chests/floor14_lab"
+    },
+    {
+      "pos": [
+        63,
+        41,
+        243
+      ],
+      "loot": "amemaru:chests/floor14_lab",
+      "guardian": "duet"
+    },
+    {
+      "pos": [
+        753,
+        41,
+        603
+      ],
+      "loot": "amemaru:chests/floor14_lab"
+    },
+    {
+      "pos": [
+        63,
+        41,
+        737
+      ],
+      "loot": "amemaru:chests/floor14_lab"
+    },
+    {
+      "pos": [
+        461,
+        41,
+        521
+      ],
+      "loot": "amemaru:chests/floor14_lab"
+    },
+    {
+      "pos": [
+        397,
+        41,
+        790
+      ],
+      "loot": "amemaru:chests/floor14_lab"
+    }
+  ],
+  "environment": {
+    "fog": [
+      26,
+      160
+    ],
+    "fog_color": "#2A2226"
+  },
+  "abyss_y": 24,
+  "waypoints": [
+    {
+      "id": "front",
+      "name": "第一隔壁の前の灯",
+      "pos": [
+        360,
+        41,
+        370
+      ],
+      "arrive": {
+        "pos": [
+          360.5,
+          41,
+          372.5
+        ],
+        "yaw": 0
+      }
+    },
+    {
+      "id": "ward",
+      "name": "被験者の控室の灯",
+      "pos": [
+        742,
+        41,
+        690
+      ],
+      "arrive": {
+        "pos": [
+          742.5,
+          41,
+          692.5
+        ],
+        "yaw": 0
+      }
+    }
+  ],
+  "travel_stone": [
+    400,
+    41,
+    786
+  ],
+  "seal_requires": "bulkhead+guardians",
+  "bulkhead": {
+    "name": "第一隔壁",
+    "consoles": [
+      {
+        "id": "power",
+        "name": "動力棟の封印盤",
+        "where": "動力棟",
+        "pos": [
+          292,
+          41,
+          578
+        ]
+      },
+      {
+        "id": "ward",
+        "name": "被験者棟の封印盤",
+        "where": "被験者棟",
+        "pos": [
+          524,
+          41,
+          578
+        ]
+      },
+      {
+        "id": "training",
+        "name": "訓練棟の封印盤",
+        "where": "訓練棟",
+        "pos": [
+          292,
+          41,
+          382
+        ]
+      },
+      {
+        "id": "observe",
+        "name": "観測棟の封印盤",
+        "where": "観測棟",
+        "pos": [
+          524,
+          41,
+          382
+        ]
+      }
+    ],
+    "hold": [
+      150,
+      50,
+      35,
+      15
+    ],
+    "lock_seconds": 10,
+    "alarm": {
+      "enemy": "amemaru:isolator",
+      "variant": "amemaru:isolator_cast",
+      "count": 1
+    },
+    "gate": {
+      "box": [
+        394,
+        41,
+        299,
+        422,
+        50,
+        299
+      ],
+      "block": "minecraft:iron_block"
+    },
+    "locks": [
+      [
+        398,
+        52,
+        299
+      ],
+      [
+        405,
+        52,
+        299
+      ],
+      [
+        412,
+        52,
+        299
+      ],
+      [
+        419,
+        52,
+        299
+      ]
+    ],
+    "vents": [
+      [
+        586,
+        40,
+        156,
+        594,
+        47,
+        164
+      ],
+      [
+        636,
+        40,
+        106,
+        644,
+        47,
+        114
+      ],
+      [
+        666,
+        40,
+        166,
+        674,
+        47,
+        174
+      ],
+      [
+        147,
+        40,
+        127,
+        153,
+        47,
+        133
+      ],
+      [
+        598,
+        40,
+        698,
+        602,
+        47,
+        702
+      ],
+      [
+        514,
+        40,
+        468,
+        518,
+        47,
+        472
+      ],
+      [
+        401,
+        40,
+        638,
+        405,
+        47,
+        642
+      ],
+      [
+        365,
+        40,
+        649,
+        367,
+        47,
+        651
+      ],
+      [
+        386,
+        40,
+        702,
+        390,
+        47,
+        706
+      ]
+    ],
+    "vent_seconds": 12,
+    "vent_ticks": 160
+  },
+  "relics": [
+    {
+      "id": "last_day",
+      "pos": [
+        408,
+        41,
+        224
+      ],
+      "items": [],
+      "flag": "amemaru:ch3/severance_truth",
+      "event": "amemaru:floor14/last_day",
+      "record": "amemaru:f14_last_day"
+    }
+  ],
+  "boss_marks": {
+    "center": [
+      [
+        408,
+        31,
+        88
+      ]
+    ],
+    "consoles": [
+      [
+        408,
+        31,
+        52
+      ],
+      [
+        444,
+        31,
+        88
+      ],
+      [
+        408,
+        31,
+        124
+      ],
+      [
+        372,
+        31,
+        88
+      ]
+    ]
+  },
+  "story_zones": [
+    {
+      "id": "arena",
+      "box": [
+        352,
+        30,
+        32,
+        464,
+        60,
+        144
+      ]
+    },
+    {
+      "id": "control",
+      "box": [
+        366,
+        40,
+        216,
+        450,
+        52,
+        298
+      ]
+    },
+    {
+      "id": "front",
+      "box": [
+        340,
+        40,
+        300,
+        476,
+        56,
+        383
+      ]
+    },
+    {
+      "id": "pool",
+      "box": [
+        556,
+        40,
+        60,
+        700,
+        60,
+        200
+      ]
+    },
+    {
+      "id": "cells",
+      "box": [
+        40,
+        40,
+        60,
+        260,
+        52,
+        200
+      ]
+    },
+    {
+      "id": "observatory",
+      "box": [
+        734,
+        40,
+        213,
+        750,
+        50,
+        239
+      ]
+    },
+    {
+      "id": "observe",
+      "box": [
+        546,
+        40,
+        240,
+        756,
+        54,
+        380
+      ]
+    },
+    {
+      "id": "training",
+      "box": [
+        60,
+        40,
+        240,
+        270,
+        54,
+        380
+      ]
+    },
+    {
+      "id": "ward",
+      "box": [
+        520,
+        40,
+        600,
+        756,
+        52,
+        740
+      ]
+    },
+    {
+      "id": "power",
+      "box": [
+        60,
+        40,
+        600,
+        296,
+        56,
+        740
+      ]
+    },
+    {
+      "id": "hub",
+      "box": [
+        352,
+        40,
+        436,
+        464,
+        56,
+        524
+      ]
+    },
+    {
+      "id": "seal_power",
+      "box": [
+        289,
+        40,
+        559,
+        311,
+        50,
+        581
+      ]
+    },
+    {
+      "id": "seal_ward",
+      "box": [
+        505,
+        40,
+        559,
+        527,
+        50,
+        581
+      ]
+    },
+    {
+      "id": "seal_training",
+      "box": [
+        289,
+        40,
+        379,
+        311,
+        50,
+        401
+      ]
+    },
+    {
+      "id": "seal_observe",
+      "box": [
+        505,
+        40,
+        379,
+        527,
+        50,
+        401
+      ]
+    },
+    {
+      "id": "corridor",
+      "box": [
+        398,
+        40,
+        574,
+        418,
+        52,
+        679
+      ]
+    },
+    {
+      "id": "ducts",
+      "box": [
+        362,
+        40,
+        574,
+        454,
+        46,
+        716
+      ]
+    },
+    {
+      "id": "decon",
+      "box": [
+        380,
+        40,
+        680,
+        436,
+        52,
+        739
+      ]
+    },
+    {
+      "id": "enter",
+      "box": [
+        352,
+        40,
+        740,
+        464,
+        58,
+        800
+      ]
+    }
+  ],
+  "route": {
+    "rest_spots": [
+      {
+        "id": "ward",
+        "name": "被験者の控室",
+        "pos": [
+          742,
+          41,
+          670
+        ],
+        "radius": 8.0
+      },
+      {
+        "id": "front",
+        "name": "第一隔壁の前",
+        "pos": [
+          372,
+          41,
+          370
+        ],
+        "radius": 6.0
+      }
+    ],
+    "tablets": [
+      {
+        "pos": [
+          420,
+          41,
+          770
+        ],
+        "title": "搬入口の掲示",
+        "text": "実験区画の搬入口の掲示。「実験の日より、区画は封鎖中。第一隔壁は、四つの棟の封印盤で閉じている」……古い掲示の下に、新しい走り書き。「封印の環の四つの角に、封印盤がある。四つをほぼ同時に構えれば、第一隔壁が開く。手分けしろ」\n警報灯が赤いままだ。白く欠けた所に長くいると、仲間の並びが乱れる。名前を読んで、確かめろ"
+      },
+      {
+        "pos": [
+          394,
+          41,
+          490
+        ],
+        "title": "封印の手順",
+        "text": "封印の手順。封印盤に手をかざす（右クリック）と、盤が構えになる。構えは少しの間だけ続く（人が少ないほど長い）。\n四つの封印盤が同時に構えになると、封印が解ける。構えのまま時間が切れると警報が鳴り、しばらく構えられない。警備が駆けつける。\n右上の欄に、四つの盤の残りの秒が出る。ほかの角の仲間と、合わせろ"
+      },
+      {
+        "pos": [
+          262,
+          41,
+          372
+        ],
+        "title": "同期訓練の記録",
+        "text": "同期訓練の記録。「被験者は三人一組。同じ時に、同じ動き。ひとりが傷つけば、三人が傷つく」。\n頁のすみに、別の字で。「二人の同期体は、同じだけ傷つけないと、歌いだす。歌は傷を癒やす。少ない方を、先に」"
+      },
+      {
+        "pos": [
+          554,
+          41,
+          372
+        ],
+        "title": "観測準備室の日誌",
+        "text": "観測準備室の日誌。「観測環の調整、本日も延期」「異界観測所への通路は、実験の日から封鎖」。\n最後の頁に、震えた字で一行だけ。「回路が、まだ鳴っている」"
+      },
+      {
+        "pos": [
+          26,
+          41,
+          126
+        ],
+        "title": "隔離棟の注意書き",
+        "text": "隔離棟の注意書き。「隔離兵器は、ふたりのあいだに壁を立てる。離れた者を、先に狙う。壁を回りこめ。兵器を倒せば、壁は消える」\n「欠落の塊に触れるな。触れた者は、仲間の並びが乱れる。乱れたら、仲間のそばでしゃがめ（結び直し）」"
+      },
+      {
+        "pos": [
+          446,
+          41,
+          370
+        ],
+        "title": "第一隔壁の銘",
+        "text": "第一隔壁の銘。「この先、同期実験場。全域同期の実験は、ここで行われる」。\n隔壁の上の四つの錠は、四つの封印盤に応える。構えれば橙に、解ければ緑に光る"
+      },
+      {
+        "pos": [
+          400,
+          41,
+          210
+        ],
+        "title": "同期実験場の注意書き",
+        "text": "同期実験場の注意書き。実験の参加者の残響が、ひとつに融けあっている。\n白い糸で結ばれた二人は、痛みを分けあう。十分に離れるか、回復役にほどいてもらえ。\n体が分かれたら、手分けして、同じだけ削れ。削られない体は歌い、傷を癒やす。\n実験場の四つの封印盤が光ったら、四つを同時に構えよ。儀が破れれば、残響は止まる"
+      }
+    ],
+    "chases": [
+      {
+        "id": "lens_drone",
+        "name": "レンズを抱えた警報ドローン",
+        "enemy": "amemaru:alarm_drone",
+        "variant": "amemaru:alarm_drone_carrier",
+        "spots": [
+          [
+            200,
+            41,
+            620
+          ],
+          [
+            120,
+            41,
+            690
+          ],
+          [
+            250,
+            41,
+            720
+          ]
+        ],
+        "den": [
+          74,
+          42,
+          612
+        ],
+        "activation": 40,
+        "notice": 12,
+        "respawn_seconds": 240,
+        "exp": 260,
+        "items": [
+          {
+            "item": "amemaru:alarm_lens",
+            "count": 3
+          },
+          {
+            "item": "amemaru:bulkhead_plate",
+            "count": 1
+          }
+        ],
+        "escaped": "%sは、充電台の中へ逃げこんだ……",
+        "caught": "%sを落とした！ 抱えていたレンズは、まだ割れていない"
+      }
+    ],
+    "defenses": [
+      {
+        "id": "power_guard",
+        "name": "動力炉の守り",
+        "altar": [
+          160,
+          41,
+          700
+        ],
+        "radius": 26,
+        "reach": 7,
+        "seconds": 60,
+        "hp": 100,
+        "wear": 2.5,
+        "cooldown_seconds": 30,
+        "waves": [
+          {
+            "at": 0,
+            "enemy": "amemaru:lacuna_mass",
+            "count": 2
+          },
+          {
+            "at": 10,
+            "enemy": "amemaru:isolator",
+            "count": 1
+          },
+          {
+            "at": 20,
+            "enemy": "amemaru:lacuna_mass",
+            "count": 3
+          },
+          {
+            "at": 30,
+            "enemy": "amemaru:unison",
+            "count": 3
+          },
+          {
+            "at": 40,
+            "enemy": "amemaru:lacuna_mass",
+            "count": 2
+          }
+        ],
+        "spawns": [
+          [
+            80,
+            41,
+            620
+          ],
+          [
+            280,
+            41,
+            620
+          ],
+          [
+            80,
+            41,
+            730
+          ],
+          [
+            280,
+            41,
+            730
+          ]
+        ],
+        "exp": 340,
+        "items": [
+          {
+            "item": "amemaru:sync_thread",
+            "count": 2
+          },
+          {
+            "item": "amemaru:lacuna_dust",
+            "count": 2
+          }
+        ],
+        "start": "動力炉を守れ！ %s秒、欠落の塊に炉の光を食べさせるな",
+        "done": "%sを守りきった！ 動力炉の青い光が、静かに戻った",
+        "failed": "%sの光が、白く欠けてしまった……"
+      }
+    ],
+    "alarms": [
+      {
+        "id": "observe_alarm",
+        "name": "観測準備棟の警報",
+        "box": [
+          546,
+          40,
+          240,
+          756,
+          54,
+          380
+        ],
+        "enemy": "amemaru:isolator",
+        "count": 1,
+        "points": 2,
+        "cooldown_seconds": 60,
+        "by": [
+          "amemaru:alarm_drone"
+        ],
+        "spawns": [
+          [
+            560,
+            41,
+            250
+          ],
+          [
+            740,
+            41,
+            250
+          ],
+          [
+            560,
+            41,
+            370
+          ],
+          [
+            740,
+            41,
+            370
+          ]
+        ],
+        "text": "警報ドローンの赤い灯が回る！ 隔離兵器が駆けつけてくる"
+      },
+      {
+        "id": "corridor_alarm",
+        "name": "大廊下の警報",
+        "box": [
+          398,
+          40,
+          574,
+          418,
+          52,
+          679
+        ],
+        "enemy": "amemaru:unison",
+        "count": 3,
+        "points": 1,
+        "cooldown_seconds": 90,
+        "by": [
+          "amemaru:alarm_drone"
+        ],
+        "spawns": [
+          [
+            408,
+            41,
+            676
+          ],
+          [
+            408,
+            41,
+            578
+          ]
+        ],
+        "text": "警報ドローンの赤い灯が回る！ 同期体の隊が駆けつけてくる"
+      }
+    ],
+    "scatter": {
+      "guardian": "mother",
+      "enemy": "amemaru:lacuna_mass",
+      "seconds": 600,
+      "message": "欠落の母塊が崩れると、白い塊たちは、溜まりの奥へ散っていった……"
+    }
+  }
+}

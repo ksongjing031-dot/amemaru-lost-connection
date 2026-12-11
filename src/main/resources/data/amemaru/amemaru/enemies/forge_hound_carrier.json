@@ -1,0 +1,31 @@
+{
+  "_comment": "鍛鉄の地金をくわえた炉の番犬（12階の追跡のできごと【提案】）。炉の番犬の見た目を借りる。だれも襲わない（attack 0・aggro_range 0・技なし）。人が気づく距離に入るか傷つくと、檻の奥の寝床へ逃げ、ときどき止まって地金をくわえ直す。寝床に着く前に倒すと、ごほうび。数値は【補完】",
+  "name": "鍛鉄の地金をくわえた炉の番犬",
+  "model": "amemaru:forge_hound",
+  "floor": 12,
+  "level": 49,
+  "description": "まだ赤い鍛鉄の地金を、大事そうにくわえた炉の番犬。人の足音を聞くと、檻の奥の寝床へ一目散に逃げていく。",
+  "stats": {
+    "hp": 3800,
+    "attack": 0,
+    "defense": 28,
+    "move_speed": 0.38,
+    "follow_range": 18,
+    "aggro_range": 0
+  },
+  "exp": 60,
+  "skills": {},
+  "behavior": {
+    "scale": 1.1
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/forge_hound",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_amber",
+        "chance": 3.0
+      }
+    ]
+  },
+  "bestiary": false
+}

@@ -1,0 +1,1051 @@
+{
+  "_comment": "最終決戦のエンディング（コネリア。0-A 17章「エンディング」の順のまま：光が広がる【確定】・療養所のマルグリットとリリア（確定の言葉）・ガルドが団員11人の名前を一人ずつ・ドランが金槌に三つ目の名前（二人打ちをした人。いなければ、空けたまま）・セレナの鐘とマルグリットとリリア・エルネストの石板（確定の一行。意味は説明しない）・リンク・コアの最後の台詞【確定】・光の扉【確定】とノアの「またね」（どこへ行ったかは描かない）。カメラは本人を離れて映す（場所は tools/datagen/build_ending_data.py が街の形から探した ending_cameras.json）。地の文・ドランとエルネストの短い台詞は【補完】。見終えると本人の印 story/ending_seen",
+  "title": "エンディング",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "white",
+      "to": "none",
+      "ticks": 70,
+      "wait": false
+    },
+    {
+      "type": "amemaru:camera",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          0.0,
+          75.0,
+          -170.0
+        ]
+      },
+      "to": {
+        "anchor": "crystal",
+        "offset": [
+          0.0,
+          68.0,
+          -118.0
+        ]
+      },
+      "look_at": {
+        "anchor": "crystal",
+        "offset": [
+          0.0,
+          28.0,
+          0.0
+        ]
+      },
+      "ticks": 170,
+      "wait": false
+    },
+    {
+      "type": "amemaru:fx",
+      "name": "light_wave",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "ticks": 420,
+      "wait": false
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.power_select",
+      "volume": 1.0,
+      "pitch": 0.9
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "塔の頂から、光がまっすぐに降りてくる。",
+      "ticks": 90,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "光は大結晶に届き、輪になって、コネリアの街へ広がっていく。",
+      "ticks": 90,
+      "wait": true
+    },
+    {
+      "type": "amemaru:camera",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          0.0,
+          88.0,
+          -46.0
+        ]
+      },
+      "to": {
+        "anchor": "crystal",
+        "offset": [
+          0.0,
+          112.0,
+          58.0
+        ]
+      },
+      "look_at": {
+        "anchor": "crystal",
+        "offset": [
+          0.0,
+          10.0,
+          40.0
+        ]
+      },
+      "look_to": {
+        "anchor": "crystal",
+        "offset": [
+          0.0,
+          0.0,
+          520.0
+        ]
+      },
+      "ticks": 200,
+      "wait": false
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.resonate",
+      "volume": 1.0,
+      "pitch": 1.1
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "城壁を越え、湖を越えて――遠くの村々まで。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "途切れていた糸が、あちこちで、そっと結び直されていく。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "white",
+      "ticks": 20,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor",
+      "id": "marguerite",
+      "npc": "amemaru:marguerite",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -102.0,
+          3.0,
+          -15.0
+        ]
+      },
+      "yaw": -40.0
+    },
+    {
+      "type": "amemaru:actor",
+      "id": "lilia",
+      "npc": "amemaru:lilia",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -99.0,
+          3.0,
+          -13.0
+        ]
+      },
+      "yaw": 124.0
+    },
+    {
+      "type": "amemaru:camera",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -99.0,
+          4.6,
+          -16.0
+        ]
+      },
+      "look_at": {
+        "anchor": "crystal",
+        "offset": [
+          -101.0,
+          4.4,
+          -14.5
+        ]
+      },
+      "ticks": 400,
+      "wait": false
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "white",
+      "to": "none",
+      "ticks": 30,
+      "wait": false
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "療養所の小さな部屋。窓辺に、マルグリットが立っている。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.wooden_door.open",
+      "volume": 0.8,
+      "pitch": 1.0,
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -99.0,
+          3.0,
+          -13.0
+        ]
+      }
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "毎朝の「はじめまして」を言おうとして、リリアは息をのんだ。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor",
+      "id": "marguerite",
+      "npc": "amemaru:marguerite",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -102.0,
+          3.0,
+          -15.0
+        ]
+      },
+      "yaw": -40.0,
+      "expression": "tears"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……リリア？　おかえり",
+      "ticks": 120,
+      "wait": true,
+      "speaker": "マルグリット"
+    },
+    {
+      "type": "amemaru:actor_move",
+      "id": "lilia",
+      "to": {
+        "anchor": "crystal",
+        "offset": [
+          -100.0,
+          3.0,
+          -14.0
+        ]
+      },
+      "ticks": 30,
+      "wait": false
+    },
+    {
+      "type": "amemaru:actor",
+      "id": "lilia",
+      "npc": "amemaru:lilia",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -100.0,
+          3.0,
+          -14.0
+        ]
+      },
+      "yaw": 120.0,
+      "expression": "smile"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ただいま",
+      "ticks": 100,
+      "wait": true,
+      "speaker": "リリア"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "戻ってきたのは、名前だけではなかった。十四年ぶんの朝が、ふたりの間にあった。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "white",
+      "ticks": 20,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor_remove",
+      "id": "marguerite"
+    },
+    {
+      "type": "amemaru:actor_remove",
+      "id": "lilia"
+    },
+    {
+      "type": "amemaru:actor",
+      "id": "gard",
+      "npc": "amemaru:gard",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -11.0,
+          1.0,
+          0.0
+        ]
+      },
+      "yaw": -90.0,
+      "expression": "stern"
+    },
+    {
+      "type": "amemaru:camera",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -10.0,
+          2.8,
+          5.5
+        ]
+      },
+      "look_at": {
+        "anchor": "crystal",
+        "offset": [
+          -8.0,
+          3.2,
+          0.0
+        ]
+      },
+      "look_to": {
+        "anchor": "crystal",
+        "offset": [
+          -6.0,
+          9.0,
+          0.0
+        ]
+      },
+      "ticks": 700,
+      "wait": false
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "white",
+      "to": "none",
+      "ticks": 30,
+      "wait": false
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "大結晶の前に、ガルドが立っている。",
+      "ticks": 90,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "オスヴァルト",
+      "ticks": 44,
+      "wait": true,
+      "speaker": "ガルド"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "イルゼ",
+      "ticks": 44,
+      "wait": true,
+      "speaker": "ガルド"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "クラウス",
+      "ticks": 44,
+      "wait": true,
+      "speaker": "ガルド"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ディルク",
+      "ticks": 44,
+      "wait": true,
+      "speaker": "ガルド"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ヨナス",
+      "ticks": 44,
+      "wait": true,
+      "speaker": "ガルド"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ベルント",
+      "ticks": 44,
+      "wait": true,
+      "speaker": "ガルド"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ハロルド",
+      "ticks": 44,
+      "wait": true,
+      "speaker": "ガルド"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "エーリク",
+      "ticks": 44,
+      "wait": true,
+      "speaker": "ガルド"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "マティアス",
+      "ticks": 44,
+      "wait": true,
+      "speaker": "ガルド"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セドリック",
+      "ticks": 44,
+      "wait": true,
+      "speaker": "ガルド"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "アンセルム",
+      "ticks": 44,
+      "wait": true,
+      "speaker": "ガルド"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "十五年ぶりに呼ばれた名前が、ひとつずつ、光の中へ溶けていった。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "white",
+      "ticks": 20,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor_remove",
+      "id": "gard"
+    },
+    {
+      "type": "amemaru:actor",
+      "id": "doran",
+      "npc": "amemaru:doran",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          88.0,
+          2.0,
+          -17.0
+        ]
+      },
+      "yaw": 180.0
+    },
+    {
+      "type": "amemaru:camera",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          88.5,
+          4.6,
+          -18.5
+        ]
+      },
+      "look_at": {
+        "anchor": "crystal",
+        "offset": [
+          88.0,
+          2.4,
+          -17.0
+        ]
+      },
+      "ticks": 360,
+      "wait": false
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "white",
+      "to": "none",
+      "ticks": 30,
+      "wait": false
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.anvil.use",
+      "volume": 0.5,
+      "pitch": 1.4,
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          88.0,
+          2.0,
+          -17.0
+        ]
+      }
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "工房の奥で、ドランが金槌の柄に、細いたがねを当てている。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "柄には、ドランとエミルの名。その下に、三つ目の名前――{futatsuna_smith}。",
+      "ticks": 120,
+      "wait": true,
+      "if_story": "amemaru:ch3/futatsuna_forged"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……これで三人だ。重くなったぜ",
+      "ticks": 100,
+      "wait": true,
+      "speaker": "ドラン",
+      "if_story": "amemaru:ch3/futatsuna_forged"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "柄には、ドランとエミルの名。ドランはその下を、そっと空けたままにした。",
+      "ticks": 120,
+      "wait": true,
+      "unless_story": "amemaru:ch3/futatsuna_forged"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……いつか、ここに刻む名前ができるさ",
+      "ticks": 100,
+      "wait": true,
+      "speaker": "ドラン",
+      "unless_story": "amemaru:ch3/futatsuna_forged"
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "white",
+      "ticks": 20,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor_remove",
+      "id": "doran"
+    },
+    {
+      "type": "amemaru:actor",
+      "id": "serena",
+      "npc": "amemaru:serena",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -77.0,
+          22.0,
+          -14.0
+        ]
+      },
+      "yaw": -90.0
+    },
+    {
+      "type": "amemaru:actor",
+      "id": "marguerite",
+      "npc": "amemaru:marguerite",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -66.0,
+          1.0,
+          -3.0
+        ]
+      },
+      "yaw": 90.0,
+      "expression": "smile"
+    },
+    {
+      "type": "amemaru:actor",
+      "id": "lilia",
+      "npc": "amemaru:lilia",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -66.0,
+          1.0,
+          -1.0
+        ]
+      },
+      "yaw": 90.0,
+      "expression": "smile"
+    },
+    {
+      "type": "amemaru:camera",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -69.5,
+          24.0,
+          -12.0
+        ]
+      },
+      "look_at": {
+        "anchor": "crystal",
+        "offset": [
+          -77.0,
+          23.4,
+          -14.0
+        ]
+      },
+      "ticks": 160,
+      "wait": false
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "white",
+      "to": "none",
+      "ticks": 30,
+      "wait": false
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.bell.use",
+      "volume": 1.6,
+      "pitch": 0.9,
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -77.0,
+          22.0,
+          -14.0
+        ]
+      }
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "教会の鐘が鳴る。鐘を鳴らしているのは、セレナだ。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.bell.use",
+      "volume": 1.6,
+      "pitch": 0.9,
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -77.0,
+          22.0,
+          -14.0
+        ]
+      }
+    },
+    {
+      "type": "amemaru:camera",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -72.5,
+          21.0,
+          -8.5
+        ]
+      },
+      "look_at": {
+        "anchor": "crystal",
+        "offset": [
+          -66.0,
+          2.2,
+          -2.0
+        ]
+      },
+      "ticks": 240,
+      "wait": false
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "鐘楼から見おろす教会の前に、マルグリットとリリアが並んで立っている。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.bell.use",
+      "volume": 1.6,
+      "pitch": 0.9,
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          -77.0,
+          22.0,
+          -14.0
+        ]
+      }
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナは鐘を鳴らしながら、ふたりを見つめていた。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "white",
+      "ticks": 20,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor_remove",
+      "id": "serena"
+    },
+    {
+      "type": "amemaru:actor_remove",
+      "id": "marguerite"
+    },
+    {
+      "type": "amemaru:actor_remove",
+      "id": "lilia"
+    },
+    {
+      "type": "amemaru:actor",
+      "id": "ernesto",
+      "npc": "amemaru:ernesto",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          33.0,
+          10.0,
+          -67.0
+        ]
+      },
+      "yaw": -90.0,
+      "expression": "excited"
+    },
+    {
+      "type": "amemaru:camera",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          35.5,
+          11.6,
+          -66.5
+        ]
+      },
+      "look_at": {
+        "anchor": "crystal",
+        "offset": [
+          33.0,
+          11.2,
+          -67.0
+        ]
+      },
+      "ticks": 320,
+      "wait": false
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "white",
+      "to": "none",
+      "ticks": 30,
+      "wait": false
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.enchantment_table.use",
+      "volume": 1.0,
+      "pitch": 0.8,
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          33.0,
+          10.0,
+          -67.0
+        ]
+      }
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "エルネストの手の中で、古い石板が光りはじめた。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "四十年、読めなかった最後の一行。",
+      "ticks": 80,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……呼び声に、応えて",
+      "ticks": 120,
+      "wait": true,
+      "speaker": "",
+      "style": "ancient"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……読める。読めるぞ……",
+      "ticks": 90,
+      "wait": true,
+      "speaker": "エルネスト"
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "white",
+      "ticks": 20,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor_remove",
+      "id": "ernesto"
+    },
+    {
+      "type": "amemaru:camera",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          5.5,
+          2.4,
+          11.0
+        ]
+      },
+      "look_at": {
+        "anchor": "crystal",
+        "offset": [
+          0.0,
+          18.0,
+          0.0
+        ]
+      },
+      "look_to": {
+        "anchor": "crystal",
+        "offset": [
+          0.0,
+          24.0,
+          0.0
+        ]
+      },
+      "ticks": 420,
+      "wait": false
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "white",
+      "to": "none",
+      "ticks": 30,
+      "wait": false
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.chime",
+      "volume": 1.4,
+      "pitch": 0.8
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "あなたたちの役目は終わりました。",
+      "ticks": 120,
+      "wait": true,
+      "speaker": "リンク・コア",
+      "style": "core"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "この世界は、再びつながりを取り戻すでしょう。",
+      "ticks": 130,
+      "wait": true,
+      "speaker": "リンク・コア",
+      "style": "core"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……ですが、あなたたちがここへ来た理由は、本当にそれだけだったのでしょうか。",
+      "ticks": 170,
+      "wait": true,
+      "speaker": "リンク・コア",
+      "style": "core"
+    },
+    {
+      "type": "amemaru:camera",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          1.0,
+          2.5,
+          19.0
+        ]
+      },
+      "look_at": {
+        "anchor": "crystal",
+        "offset": [
+          0.8,
+          3.2,
+          10.0
+        ]
+      },
+      "ticks": 600,
+      "wait": false
+    },
+    {
+      "type": "amemaru:fx",
+      "name": "door",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          0.0,
+          1.0,
+          10.0
+        ]
+      },
+      "ticks": 60,
+      "wait": false
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.activate",
+      "volume": 1.0,
+      "pitch": 1.4,
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          0.0,
+          1.0,
+          10.0
+        ]
+      }
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "大結晶の前に、見慣れたようで見慣れない光の扉が、静かに立ちあがった。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "どこかで見たことがあるような、やわらかな光だった。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:actor",
+      "id": "noa",
+      "npc": "amemaru:noa",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          2.6,
+          1.0,
+          10.2
+        ]
+      },
+      "yaw": 0.0
+    },
+    {
+      "type": "amemaru:particles",
+      "particle": "minecraft:end_rod",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          2.6,
+          1.0,
+          10.2
+        ]
+      },
+      "count": 20,
+      "spread": 0.6
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "扉のそばに、ノアが立っていた。",
+      "ticks": 90,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "またね",
+      "ticks": 90,
+      "wait": true,
+      "speaker": "ノア"
+    },
+    {
+      "type": "amemaru:particles",
+      "particle": "minecraft:end_rod",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          2.6,
+          2.0,
+          10.2
+        ]
+      },
+      "count": 60,
+      "spread": 0.9
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.chime",
+      "volume": 1.0,
+      "pitch": 1.6,
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          2.6,
+          1.0,
+          10.2
+        ]
+      }
+    },
+    {
+      "type": "amemaru:actor_remove",
+      "id": "noa"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "光にまぎれて、ノアの姿は見えなくなった。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:wait",
+      "ticks": 40
+    },
+    {
+      "type": "amemaru:camera",
+      "mode": "release"
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/ending_seen"
+      ]
+    }
+  ]
+}

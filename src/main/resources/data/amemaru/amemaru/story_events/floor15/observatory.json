@@ -1,0 +1,37 @@
+{
+  "_comment": "異界観測所（本人だけ。一人一度。扉が開いてから入れる）。観測所の窓の星空（Phase 0-A 9章の15階「観測所の窓には、いくつもの光の球が浮かぶ星空」）。壁の伏線は石板（説明はしない）【補完】",
+  "title": "異界観測所",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 15,
+    "zone": "observatory"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/nexus_observatory_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い磁器の壁に囲まれた、静かな部屋。北の大きな窓の外に、光の球がいくつも浮かんでいる。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ひときわ大きな七つの灯。そのうちのひとつだけが、ほかと違う色で、またたいている。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/nexus_observatory_seen"
+      ]
+    }
+  ]
+}

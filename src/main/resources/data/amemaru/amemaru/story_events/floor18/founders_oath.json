@@ -1,0 +1,41 @@
+{
+  "_comment": "誓いの間で「創設者たちの誓い」を読んだとき（本人だけ。階の定義の relics の founders_oath。TempleService.takeRelic が物語フラグと記録帳を受けもつ）。記録の文は records/f18_founders_oath.json のとおり。台詞は【補完】",
+  "title": "創設者たちの誓い",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:item.book.page_turn",
+      "volume": 1.0,
+      "pitch": 0.9
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "台の上の書に、金の文字が刻まれている。……創設者たちの誓い。",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「われら創設者は誓う。この塔を、つながる者のために建てる。ひとりでは登れぬように。」",
+      "ticks": 150,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "「誰かを置いていかないこと。置いていかれた者を、迎えに行くこと。」",
+      "ticks": 150,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "塔そのものが、誓いの形だったのかもしれない。",
+      "ticks": 120,
+      "wait": false
+    }
+  ]
+}

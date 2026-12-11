@@ -47,16 +47,38 @@ public final class PartyHud {
         if (minecraft.player == null || minecraft.options.renderDebug || minecraft.options.hideGui) {
             return;
         }
+        // 11月25日（8階）：ボスの「静寂の帳」の間は、パーティの欄も消える（Phase 0-A 9章の8階のボス）
+        if (LakeSoundFilter.deepSilence() || LostClientEvents.totalOblivion()) {
+            // 11月30日（10階）：女王の「全忘却」の間も、パーティの欄が消える（Phase 0-A 10章）
+            bottom = 0;
+            return;
+        }
         PartyStateS2C state = ClientParty.state();
         Font font = minecraft.font;
         UUID self = minecraft.player.getUUID();
         int y = Y;
+        bottom = 0;
         if (state.inParty()) {
+            java.util.List<PartyStateS2C.Member> rows = new java.util.ArrayList<>();
+            // 12月1日（15階）：断ち切られた人は、パーティから一時的に外れる（欄から消える。自分が断ち切られていれば、仲間はひとりも
+            // 見えない。Phase 0-A 10章の断絶の執行者「断ち切り」）
+            boolean selfCut = ClientNexus.selfCut();
             for (PartyStateS2C.Member member : state.members()) {
-                if (member.id().equals(self)) {
-                    continue;
+                if (!member.id().equals(self) && !selfCut && !ClientNexus.isCut(member.id())) {
+                    rows.add(member);
                 }
+            }
+            // 12月1日（14階）：ロスト状態「乱れ」の間は、並びが入れ替わり（1.5秒ごと）、ノイズが走る（Phase 0-A 13章の表。並びで
+            // 仲間を覚えていると、誰のHPが減っているのか分からなくなる。名前を読んで確かめる）
+            boolean disorder = LostClientEvents.disordered();
+            if (disorder && rows.size() > 1 && minecraft.level != null) {
+                java.util.Collections.shuffle(rows, new java.util.Random(minecraft.level.getGameTime() / 30L * 31L + 7L));
+            }
+            for (PartyStateS2C.Member member : rows) {
                 drawMember(graphics, font, member, y);
+                if (disorder) {
+                    noise(graphics, y);
+                }
                 y += ROW;
             }
         }
@@ -72,12 +94,35 @@ public final class PartyHud {
             graphics.drawString(font, text, X + 2, y, 0xFF8FD3FF, true);
             y += 15;
         }
+        bottom = y > Y ? y : 0;
+    }
+
+    private static final java.util.Random NOISE = new java.util.Random();
+
+    /** 「乱れ」のノイズ：欄を横切る、ちらつく白い線（絵のたびに変わる）。 */
+    private static void noise(GuiGraphics graphics, int y) {
+        int lines = 2 + NOISE.nextInt(3);
+        for (int i = 0; i < lines; i++) {
+            int ly = y - 2 + NOISE.nextInt(ROW - 3);
+            int x0 = X - 2 + NOISE.nextInt(WIDTH / 2);
+            int w = 12 + NOISE.nextInt(WIDTH - 12);
+            int alpha = 0x60 + NOISE.nextInt(0x80);
+            graphics.fill(x0, ly, Math.min(X - 2 + WIDTH, x0 + w), ly + 1, alpha << 24 | 0xE8EEF5);
+        }
+    }
+
+    /** パーティの枠（と誘い）の下の端（出していなければ0。戦い方の手がかりを、その下に出すため。11月24日）。 */
+    private static int bottom;
+
+    public static int bottom() {
+        return bottom;
     }
 
     private static void drawMember(GuiGraphics graphics, Font font, PartyStateS2C.Member member, int y) {
         graphics.fill(X - 2, y - 2, X - 2 + WIDTH, y + ROW - 4, PANEL);
         graphics.fill(X - 2, y - 2, X - 1, y + ROW - 4, member.down() ? DOWN : PANEL_EDGE);
-        String name = (member.leader() ? "★" : "") + member.name();
+        // 11月25日：ロスト状態「薄れ」のあいだは、仲間の名前が「？？？」に見える（この欄に自分は出ない）
+        String name = (member.leader() ? "★" : "") + (LostClientEvents.namesHidden() ? LostClientEvents.HIDDEN : member.name());
         int nameColor = !member.online() ? TEXT_DIM : member.leader() ? LEADER : TEXT;
         graphics.drawString(font, font.plainSubstrByWidth(name, WIDTH - 34), X + 2, y, nameColor, true);
         // ダウンの間は、レベルの代わりに「ダウン 残りの秒」を同じ所に書く（重ならないように）
@@ -103,6 +148,13 @@ public final class PartyHud {
             graphics.fill(X + 2, barY, X + 2 + Math.round(BAR_W * ratio), barY + BAR_H, alpha | (DOWN & 0xFFFFFF));
             Component text = Component.translatable("hud.amemaru.party.down", (left + 19) / 20).withStyle(ChatFormatting.RED);
             graphics.drawString(font, text, X + WIDTH - 6 - font.width(text), y, DOWN, true);
+            return;
+        }
+        // 11月25日：ロスト状態「断線」の間は、仲間のHPが消える（切れた糸のような、とぎれとぎれの線だけ）
+        if (LostClientEvents.severed()) {
+            for (int x = 0; x < BAR_W; x += 7) {
+                graphics.fill(X + 2 + x, barY + 2, X + 2 + Math.min(BAR_W, x + 4), barY + 3, 0xFF8892A6);
+            }
             return;
         }
         float hp = Mth.clamp(member.hp(), 0.0F, 1.0F);

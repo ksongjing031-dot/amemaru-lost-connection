@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "amemaru:block/reconstruction_terminal"
+    },
+    "facing=west": {
+      "model": "amemaru:block/reconstruction_terminal",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "amemaru:block/reconstruction_terminal",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "amemaru:block/reconstruction_terminal",
+      "y": 270
+    }
+  }
+}

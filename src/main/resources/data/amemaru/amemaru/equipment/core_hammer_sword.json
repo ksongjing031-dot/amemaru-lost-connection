@@ -1,0 +1,33 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "12階のレア装備",
+  "rarity": "epic",
+  "required_level": 52,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "attack": 88
+  },
+  "durability": 860,
+  "binding": "on_equip",
+  "effects": [
+    {
+      "type": "link_finisher",
+      "percent": 10
+    }
+  ],
+  "rare": true,
+  "repair": [
+    {
+      "item": "amemaru:forged_ingot",
+      "count": 2
+    },
+    {
+      "item": "amemaru:forge_heart_shard",
+      "count": 1
+    }
+  ],
+  "description": "炉心の巨人フォージハートの大槌の頭を、鍔に打ちこんだ両手剣。鍔のまん中で、小さな炉心が脈を打って燃える。ふたりで打つ一撃に、もうひと打ちの重さが乗る。"
+}

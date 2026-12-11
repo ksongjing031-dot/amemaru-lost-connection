@@ -1,0 +1,49 @@
+{
+  "_comment": "最終決戦の段階3「問いかけ」の問い（0-A 17章。tower/finale/FinaleQuestion が、戦いが止まって3秒後に、どこにいる人の画面にも流す。20階の人もコネリアの人も見るので、カメラは動かさない）。確定の問いはそのまま。前の2行と NULL の前置きは【補完】。場面のあと、答えの画面が開く",
+  "title": "NULLの問いかけ",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.resonate",
+      "volume": 1.0,
+      "pitch": 0.6
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "戦いが止まった。白い長衣の人影が、ひとりひとりを見つめている。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……どこにいても、その声は聞こえた。",
+      "ticks": 70,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……ひとつだけ、聞かせてください",
+      "ticks": 80,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "傷つくと知っていながら、なぜ誰かとつながろうとするのですか",
+      "ticks": 160,
+      "wait": true,
+      "speaker": "NULL"
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/finale_question_seen"
+      ]
+    }
+  ]
+}

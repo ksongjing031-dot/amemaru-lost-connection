@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "近衛氷シリーズ（モンク）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:monk"
+  ],
+  "stats": {
+    "defense": 10,
+    "hp": 60,
+    "speed": 1
+  },
+  "durability": 440,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:lace_scrap",
+      "count": 2
+    }
+  ],
+  "description": "白い道着に、青い打ち合わせと帯。背に雪の花の印。首に封蝋の珠の数珠。"
+}

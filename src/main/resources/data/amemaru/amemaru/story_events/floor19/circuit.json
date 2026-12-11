@@ -1,0 +1,37 @@
+{
+  "_comment": "循環路（暗い橋の上。本人だけ。一人一度）。ロストの侵食：暗い循環路【補完】",
+  "title": "循環路",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 19,
+    "zone": "circuit"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/core_circuit_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "暗い橋の上を歩くと、足もとの導管が、かすかに冷たい。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "長くいると、心が少しずつ薄れていく気がする。……光の糸を運べば、この橋に光が戻る。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/core_circuit_seen"
+      ]
+    }
+  ]
+}

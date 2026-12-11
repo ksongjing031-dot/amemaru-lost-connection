@@ -1,0 +1,24 @@
+{
+  "slot": "feet",
+  "generation": 3,
+  "series": "星見シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 3,
+    "mp": 31,
+    "speed": 1
+  },
+  "durability": 540,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:severed_thread",
+      "count": 1
+    }
+  ],
+  "description": "やわらかい白い糸の布の靴。"
+}

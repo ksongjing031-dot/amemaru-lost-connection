@@ -41,11 +41,16 @@ public final class ServerEvents {
         event.addListener(GrowthRules.loader());
         event.addListener(SkillRegistry.jobLoader());
         event.addListener(SkillRegistry.skillLoader());
+        event.addListener(SkillRegistry.treeLoader());
+        // 11月24日：スキルに重ねて鳴らす音
+        event.addListener(jp.amemaru.lostconnection.job.def.SkillSounds.loader());
         // Phase 3：装備・アクセサリー・敵・生産
         event.addListener(GearRules.loader());
         event.addListener(EquipmentDefs.loader());
         event.addListener(AccessoryRules.loader());
         event.addListener(AccessoryDefs.loader());
+        // 11月28日：ユニーク武器の固有スキル
+        event.addListener(jp.amemaru.lostconnection.equipment.UniqueSkills.loader());
         event.addListener(EnemyDefs.loader());
         event.addListener(ProductionRules.loader());
         // Phase 5：塔の階・NPC・会話・ストーリーイベント・はじめの手引き・進行日の予定
@@ -55,12 +60,43 @@ public final class ServerEvents {
         event.addListener(jp.amemaru.lostconnection.story.StoryEventManager.loader());
         event.addListener(jp.amemaru.lostconnection.story.GuideService.loader());
         event.addListener(jp.amemaru.lostconnection.progression.DaySchedule.loader());
+        // Phase 6：店・相場・消耗品・フリーマーケットの露店の区画
+        event.addListener(jp.amemaru.lostconnection.economy.MarketStalls.loader());
+        event.addListener(jp.amemaru.lostconnection.economy.MarketPrices.loader());
+        event.addListener(jp.amemaru.lostconnection.economy.ShopDefs.loader());
+        event.addListener(jp.amemaru.lostconnection.item.ConsumableDefs.loader());
+        // Phase 6 その3：称号・古代記録・クエスト
+        event.addListener(jp.amemaru.lostconnection.guild.TitleDefs.loader());
+        event.addListener(jp.amemaru.lostconnection.guild.RecordDefs.loader());
+        event.addListener(jp.amemaru.lostconnection.guild.QuestDefs.loader());
+        // Phase 7 その1：コネクション量（増える行動と量・輝き段階の決まり）
+        event.addListener(jp.amemaru.lostconnection.connection.ConnectionActionDefs.loader());
+        event.addListener(jp.amemaru.lostconnection.connection.ConnectionRules.loader());
+        // Phase 7 その2：魚の表と釣りの決まり
+        event.addListener(jp.amemaru.lostconnection.fishing.FishDefs.loader());
+        event.addListener(jp.amemaru.lostconnection.fishing.FishingRules.loader());
+        // Phase 7 その3：カジノの倍率と上限・景品
+        event.addListener(jp.amemaru.lostconnection.casino.CasinoRules.loader());
+        // 11月27日：地下遊技場の機種（パチンコとスロット）
+        event.addListener(jp.amemaru.lostconnection.casino.parlor.ParlorModels.loader());
+        event.addListener(jp.amemaru.lostconnection.gacha.GachaRules.loader());
+        // Phase 7 その4：共同事業
+        event.addListener(jp.amemaru.lostconnection.town.ProjectDefs.loader());
+        event.addListener(jp.amemaru.lostconnection.town.RestaurantRules.loader());
+        // 11月30日：街の襲撃（events/ と、街の場所 raid_city/）
+        event.addListener(jp.amemaru.lostconnection.raid.RaidDefs.loader());
+        event.addListener(jp.amemaru.lostconnection.raid.RaidCity.loader());
     }
 
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) {
         if (ServerConfig.APPLY_GAME_RULES.get()) {
             GameRuleSetup.apply(event.getServer());
+        }
+        // 11月23日：新しいワールドを開いたら、街が建っている（CIの写真と、自動テストのサーバーは除く。CIは自分で建てる）
+        if (ServerConfig.AUTO_BUILD_CITY.get() && !Boolean.getBoolean("amemaru.ci.screenshots")
+                && !(event.getServer() instanceof net.minecraft.gametest.framework.GameTestServer)) {
+            jp.amemaru.lostconnection.admin.CityCommands.autoBuild(event.getServer());
         }
         // 職業とスキルの一覧を作っておく（参照切れなどの問題を、起動時のログに出すため）
         SkillRegistry.get();
@@ -76,18 +112,28 @@ public final class ServerEvents {
         SyncContentS2C content = SyncContentS2C.current();
         ServerPlayer joining = event.getPlayer();
         jp.amemaru.lostconnection.network.s2c.SyncNpcsS2C npcs = jp.amemaru.lostconnection.network.s2c.SyncNpcsS2C.current();
+        jp.amemaru.lostconnection.network.s2c.MarketStallsS2C stalls =
+                jp.amemaru.lostconnection.network.s2c.MarketStallsS2C.current(event.getPlayerList().getServer());
+        // 11月28日：ユニーク武器の固有スキル（職業のスキルの一覧の後に送る）
+        jp.amemaru.lostconnection.network.s2c.SyncUniqueSkillsS2C uniques = jp.amemaru.lostconnection.network.s2c.SyncUniqueSkillsS2C.current();
         if (joining != null) {
             ModNetwork.sendTo(joining, definitions);
+            ModNetwork.sendTo(joining, uniques);
             ModNetwork.sendTo(joining, content);
             ModNetwork.sendTo(joining, npcs);
+            ModNetwork.sendTo(joining, stalls);
             DataReport.notifyAdmins(List.of(joining));
             return;
         }
+        // Phase 6 その3：称号の一覧（/reload の後）
+        jp.amemaru.lostconnection.guild.GuildService.sendCatalogToAll(event.getPlayerList().getServer());
         List<ServerPlayer> players = event.getPlayerList().getPlayers();
         for (ServerPlayer player : players) {
             ModNetwork.sendTo(player, definitions);
+            ModNetwork.sendTo(player, uniques);
             ModNetwork.sendTo(player, content);
             ModNetwork.sendTo(player, npcs);
+            ModNetwork.sendTo(player, stalls);
             PlayerDataCapability.get(player).ifPresent(data -> {
                 LevelService.recompute(player, data);
                 // 定義の番号が変わっているかもしれないので、すべて送り直す

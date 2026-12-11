@@ -55,9 +55,14 @@ public final class SyncPlayerDataS2C {
     private int[] learnedSkills = new int[0];
     private int[] learnedRanks = new int[0];
     private int[] loadout = new int[0];
+    /** スキルツリーで取ったステータスの節（11月24日）。 */
+    private String[] treeNodes = new String[0];
     // ゲージ
     private float gauge;
     private int gaugeMax;
+    /** モンクの連撃の数と、消えるまでの tick（Phase 6 その2）。 */
+    private int combo;
+    private int comboRemaining;
     // クールダウン
     private int[] cooldownSkills = new int[0];
     private int[] cooldownRemaining = new int[0];
@@ -133,9 +138,12 @@ public final class SyncPlayerDataS2C {
         for (int i = 0; i < PlayerData.LOADOUT_SIZE; i++) {
             message.loadout[i] = snapshot.skillIndex(data.getLoadout(i));
         }
+        message.treeNodes = data.getTreeNodes().toArray(new String[0]);
 
         message.gauge = (float) data.getGauge();
         message.gaugeMax = GaugeService.max(data);
+        message.combo = data.getCombo();
+        message.comboRemaining = data.getCombo() > 0 ? (int) Math.max(0L, data.getComboUntil() - now) : 0;
 
         Map<ResourceLocation, SkillCooldown> cooldowns = data.getCooldowns();
         int[] cdSkills = new int[cooldowns.size()];
@@ -144,6 +152,10 @@ public final class SyncPlayerDataS2C {
         int cdCount = 0;
         for (Map.Entry<ResourceLocation, SkillCooldown> entry : cooldowns.entrySet()) {
             int index = snapshot.skillIndex(entry.getKey());
+            if (index < 0 && jp.amemaru.lostconnection.equipment.UniqueSkills.isUniqueSkillId(entry.getKey())) {
+                // 11月28日：ユニーク武器の固有スキル（番号は UniqueSkills.INDEX_BASE から）
+                index = jp.amemaru.lostconnection.equipment.UniqueSkills.indexOfSkill(entry.getKey());
+            }
             int remaining = entry.getValue().remaining(now);
             if (index >= 0 && remaining > 0) {
                 cdSkills[cdCount] = index;
@@ -208,10 +220,16 @@ public final class SyncPlayerDataS2C {
             for (int value : loadout) {
                 buf.writeVarInt(value + 1);
             }
+            buf.writeVarInt(treeNodes.length);
+            for (String node : treeNodes) {
+                buf.writeUtf(node, 64);
+            }
         }
         if ((sections & PlayerData.SYNC_GAUGE) != 0) {
             buf.writeFloat(gauge);
             buf.writeVarInt(gaugeMax);
+            buf.writeVarInt(combo);
+            buf.writeVarInt(comboRemaining);
         }
         if ((sections & PlayerData.SYNC_COOLDOWNS) != 0) {
             buf.writeVarInt(cooldownSkills.length);
@@ -290,10 +308,17 @@ public final class SyncPlayerDataS2C {
             for (int i = 0; i < slots; i++) {
                 message.loadout[i] = buf.readVarInt() - 1;
             }
+            int nodes = checkLength(buf.readVarInt(), 1024);
+            message.treeNodes = new String[nodes];
+            for (int i = 0; i < nodes; i++) {
+                message.treeNodes[i] = buf.readUtf(64);
+            }
         }
         if ((sections & PlayerData.SYNC_GAUGE) != 0) {
             message.gauge = buf.readFloat();
             message.gaugeMax = buf.readVarInt();
+            message.combo = Math.min(99, buf.readVarInt());
+            message.comboRemaining = buf.readVarInt();
         }
         if ((sections & PlayerData.SYNC_COOLDOWNS) != 0) {
             int count = checkLength(buf.readVarInt(), MAX_SKILLS);
@@ -407,12 +432,24 @@ public final class SyncPlayerDataS2C {
         return learnedRanks;
     }
 
+    public String[] treeNodes() {
+        return treeNodes;
+    }
+
     public int[] loadout() {
         return loadout;
     }
 
     public float gauge() {
         return gauge;
+    }
+
+    public int combo() {
+        return combo;
+    }
+
+    public int comboRemaining() {
+        return comboRemaining;
     }
 
     public int gaugeMax() {

@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 4,
+  "series": "誓金シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "attack": 63,
+    "crit": 10
+  },
+  "durability": 950,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:oath_stone_chip",
+      "count": 1
+    },
+    {
+      "item": "amemaru:temple_gold_leaf",
+      "count": 1
+    }
+  ],
+  "description": "白い大理石の腕に、金の縁を重ねた弓。握りのうしろに金の光輪が立ち、ゆっくりめぐる。弦は、光輪からほどいた光の糸。"
+}

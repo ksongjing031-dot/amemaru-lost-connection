@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 2,
+  "series": "近衛氷シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "attack": 35,
+    "crit": 5
+  },
+  "durability": 650,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:guard_ice",
+      "count": 1
+    },
+    {
+      "item": "amemaru:castle_ice",
+      "count": 1
+    }
+  ],
+  "description": "反りのある細い刃の短剣。手を守る銀の弓形の鍔と、封蝋の柄頭。氷の騎兵が腰に下げていたもの。"
+}

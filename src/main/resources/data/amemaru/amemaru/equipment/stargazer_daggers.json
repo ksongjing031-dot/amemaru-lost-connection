@@ -1,0 +1,27 @@
+{
+  "slot": "weapon",
+  "generation": 3,
+  "series": "星見シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "attack": 54,
+    "crit": 8
+  },
+  "durability": 850,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sentry_prism",
+      "count": 1
+    },
+    {
+      "item": "amemaru:circuit_stone",
+      "count": 1
+    }
+  ],
+  "description": "細い白い双刃。二つの刃の柄頭を、結び直した白い糸がつなぐ。糸の結び目が、青緑に光る。"
+}

@@ -1,0 +1,29 @@
+{
+  "_comment": "2回目の街の襲撃の予告（カウントダウンの間に、街と塔前広場にいる人の画面で。襲撃の画面は隠さない。塔の中で戦っている人は止めない）。日ごとの表「14日目：2回目の襲撃（夜）」。10日目に団員の名前を取り戻したガルド。台詞は【補完】",
+  "title": "灰霧の夜",
+  "trigger": {
+    "type": "amemaru:raid_start",
+    "raid": "amemaru:town_raid_2"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "塔のふもとから、灰色の霧が流れこんでくる。前の夜より、霧の兵の列が長い。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "城壁の上で、ガルドが、持ち場につく顔をひとりずつ確かめていた。",
+      "ticks": 110,
+      "wait": false
+    }
+  ]
+}

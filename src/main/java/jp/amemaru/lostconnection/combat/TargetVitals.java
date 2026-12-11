@@ -57,11 +57,34 @@ public final class TargetVitals {
      * Phase 0-A 11章）。
      */
     public static double takenMultiplier(LivingEntity entity) {
+        return takenMultiplier(entity, null);
+    }
+
+    /**
+     * 受けるダメージの倍率。{@code attacker} は打った人（分からなければ null）。Phase 8 その2（3階）：敵ごとの受け方
+     * （{@link AmemaruMob#damageTakenMultiplier}：正面の装甲・水の中・ボスの炉心）も掛ける。
+     */
+    public static double takenMultiplier(LivingEntity entity, @javax.annotation.Nullable net.minecraft.world.entity.Entity attacker) {
+        return takenMultiplier(entity, attacker, false);
+    }
+
+    /**
+     * 受けるダメージの倍率。{@code magic} は魔力のダメージか（スキルの効果が魔力で決まるとき。11月24日：4階の結晶甲虫
+     * 「硬いが魔法に弱い」）。
+     */
+    public static double takenMultiplier(LivingEntity entity, @javax.annotation.Nullable net.minecraft.world.entity.Entity attacker,
+                                         boolean magic) {
+        double multiplier = 1.0;
         if (entity instanceof jp.amemaru.lostconnection.enemy.boss.AmemaruBoss boss && boss.room() != null && boss.getServer() != null) {
-            return jp.amemaru.lostconnection.progression.ProgressionService.blessingMultiplier(boss.getServer(),
+            multiplier *= jp.amemaru.lostconnection.progression.ProgressionService.blessingMultiplier(boss.getServer(),
                     boss.room().floor().number());
         }
-        return 1.0;
+        if (entity instanceof AmemaruMob mob) {
+            multiplier *= mob.damageTakenMultiplier(attacker, magic);
+            // 11月30日：4階の祈りの導き手の守りの歌に守られている間
+            multiplier *= mob.songGuard();
+        }
+        return multiplier;
     }
 
     /** 防御（防御崩しの間は {@link StatusService#ARMOR_BREAK_DEFENSE} だけ下がる）。 */

@@ -69,7 +69,70 @@ public final class GearTooltips {
             accessoryLines(stack, accessory, lines);
         }
         tooltip.addAll(Math.min(1, tooltip.size()), lines);
+        // 12月7日（その19の3の4）：ユニーク装備の台帳の番号と、名前の刻印・譲渡の記録（0-A 23章の共通のルール）
+        uniqueLedgerLines(stack, tooltip);
         wrapLongLines(tooltip);
+    }
+
+    /**
+     * ユニーク装備の台帳の番号・「〇〇が手にした（n日目）」・「〇〇から△△へ（n日目）」。零の欠片は、持ち主の名前がときどき一度消え、
+     * また書かれる（0-A 23章「持ち主の名前を刻もうとすると一度消え、また書かれる」。伏線2）。
+     */
+    private static void uniqueLedgerLines(ItemStack stack, List<Component> tooltip) {
+        net.minecraft.nbt.CompoundTag mark = stack.getTagElement(jp.amemaru.lostconnection.equipment.UniqueService.TAG);
+        if (mark == null) {
+            return;
+        }
+        String id = mark.getString("id");
+        jp.amemaru.lostconnection.equipment.UniqueService.Entry entry = jp.amemaru.lostconnection.equipment.UniqueService.entry(id);
+        tooltip.add(Component.translatable("tooltip.amemaru.unique.serial", mark.getLong("serial")).withStyle(ChatFormatting.LIGHT_PURPLE));
+        if (entry != null && !entry.stamped()) {
+            String name = mark.getString("first");
+            if (jp.amemaru.lostconnection.tower.finale.ZeroShardService.UNIQUE.equals(id)) {
+                name = flicker(name);
+            }
+            tooltip.add(Component.translatable("tooltip.amemaru.unique.first", name, mark.getInt("day")).withStyle(ChatFormatting.GRAY));
+        }
+        for (net.minecraft.nbt.Tag t : mark.getList("history", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            net.minecraft.nbt.CompoundTag move = (net.minecraft.nbt.CompoundTag) t;
+            tooltip.add(Component.translatable("tooltip.amemaru.unique.moved", move.getString("from"), move.getString("to"), move.getInt("day"))
+                    .withStyle(ChatFormatting.GRAY));
+        }
+        // 12月7日（その19の3の6）：共鳴の段階と、一緒に使った仲間の数（次の段まで）
+        int stage = jp.amemaru.lostconnection.equipment.UniqueResonance.stage(stack);
+        int together = jp.amemaru.lostconnection.equipment.UniqueResonance.together(stack);
+        String roman = stage >= 3 ? "Ⅲ" : stage == 2 ? "Ⅱ" : "Ⅰ";
+        if (stage >= 3) {
+            tooltip.add(Component.translatable("tooltip.amemaru.unique.resonance_max", roman, together).withStyle(ChatFormatting.LIGHT_PURPLE));
+        } else {
+            int next = stage == 2 ? jp.amemaru.lostconnection.equipment.UniqueResonance.STAGE_3 : jp.amemaru.lostconnection.equipment.UniqueResonance.STAGE_2;
+            tooltip.add(Component.translatable("tooltip.amemaru.unique.resonance", roman, together, next).withStyle(ChatFormatting.DARK_PURPLE));
+        }
+        if (stage >= 3 && "futatsuna".equals(id)) {
+            net.minecraft.nbt.CompoundTag f = stack.getTag() == null ? null : stack.getTag().getCompound("Futatsuna");
+            if (f != null && !f.getString("smith").isEmpty()) {
+                tooltip.add(Component.translatable("tooltip.amemaru.futatsuna.third_name", f.getString("smith")).withStyle(ChatFormatting.WHITE));
+            }
+        }
+        // 世代の更新（鍛え直し）
+        net.minecraft.nbt.CompoundTag reforge = stack.getTagElement(jp.amemaru.lostconnection.equipment.UniqueReforge.TAG);
+        if (reforge != null) {
+            tooltip.add(Component.translatable("tooltip.amemaru.unique.reforged", reforge.getInt("gen"), reforge.getString("smith"),
+                    reforge.getInt("day"), String.format(java.util.Locale.ROOT, "%.1f", reforge.getDouble("bonus"))).withStyle(ChatFormatting.GOLD));
+        }
+    }
+
+    /** 零の欠片の持ち主の名前：5秒ごとに、一度消えて（0.4秒）、一文字ずつ書きなおされる（0.6秒）。 */
+    private static String flicker(String name) {
+        long t = System.currentTimeMillis() % 5000L;
+        if (t < 400L) {
+            return "";
+        }
+        if (t < 1000L && !name.isEmpty()) {
+            int shown = (int) Math.min(name.length(), Math.max(1L, (t - 400L) * name.length() / 600L));
+            return name.substring(0, shown);
+        }
+        return name;
     }
 
     /** このModの品の説明文で、長すぎる行を折り返す（説明・特殊効果の文が画面の端まで伸びないように）。色と書式は保つ。 */
@@ -151,7 +214,26 @@ public final class GearTooltips {
         for (SpecialEffect effect : def.effects()) {
             lines.add(Component.translatable("tooltip.amemaru.effect", effect.describe()).withStyle(ChatFormatting.LIGHT_PURPLE));
         }
-        if (def.rare()) {
+        uniqueSkillLines(stack, lines);
+        // 11月25日：一式の効果（頭・胴・脚・足を同じシリーズでそろえると効く。今そろっている数も出す）
+        if (!def.setEffects().isEmpty() && stack.getItem() instanceof jp.amemaru.lostconnection.item.AmemaruArmorItem armor) {
+            net.minecraft.client.player.LocalPlayer local = net.minecraft.client.Minecraft.getInstance().player;
+            int worn = local == null ? 0 : jp.amemaru.lostconnection.equipment.GearService.seriesWorn(local, armor.series());
+            lines.add(Component.translatable("tooltip.amemaru.set_bonus", worn).withStyle(worn >= 4 ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+            for (SpecialEffect effect : def.setEffects()) {
+                lines.add(Component.translatable("tooltip.amemaru.set_effect", effect.describe())
+                        .withStyle(worn >= 4 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.DARK_GRAY));
+            }
+        }
+        // 12月7日：見た目の装備（20階の記念品「零の残光」）と、受け取った人の名前と日
+        if (def.cosmetic()) {
+            lines.add(Component.translatable("tooltip.amemaru.gear.cosmetic").withStyle(ChatFormatting.GRAY));
+            net.minecraft.nbt.CompoundTag keepsake = stack.getTagElement(jp.amemaru.lostconnection.tower.finale.ZeroAfterglow.TAG);
+            if (keepsake != null && !keepsake.getString("name").isEmpty()) {
+                lines.add(Component.translatable("tooltip.amemaru.finale_keepsake", keepsake.getString("name"), keepsake.getString("date"))
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
+        } else if (def.rare()) {
             lines.add(Component.translatable("tooltip.amemaru.rare_gear").withStyle(ChatFormatting.DARK_PURPLE));
         }
 
@@ -167,8 +249,12 @@ public final class GearTooltips {
             for (ResourceLocation id : def.jobs()) {
                 names.add(jobName(id));
             }
+            // 3階からの職業ごとの装備（Phase 8 その2）は「ナイト専用」のように出す
+            MutableComponent jobs = names.size() == 1
+                    ? Component.translatable("tooltip.amemaru.job_only", names.get(0))
+                    : Component.literal(String.join("・", names));
             requirement.append(Component.literal(" ・ ").withStyle(ChatFormatting.DARK_GRAY))
-                    .append(Component.literal(String.join("・", names)).withStyle(jobOk ? ChatFormatting.GRAY : ChatFormatting.RED));
+                    .append(jobs.withStyle(jobOk ? ChatFormatting.GRAY : ChatFormatting.RED));
         }
         lines.add(requirement);
 
@@ -193,6 +279,30 @@ public final class GearTooltips {
         if (GearData.isRareDrop(stack)) {
             lines.add(Component.translatable("tooltip.amemaru.rare_drop").withStyle(ChatFormatting.AQUA));
         }
+        // 12月1日：結び打ちの剣「ふたつ名」（23章のユニーク）の刻まれた名前・打った人・持ち主
+        net.minecraft.nbt.CompoundTag futatsuna = stack.getTag() == null ? null : stack.getTag().getCompound("Futatsuna");
+        if (futatsuna != null && !futatsuna.isEmpty()) {
+            lines.add(Component.translatable("tooltip.amemaru.futatsuna.names").withStyle(ChatFormatting.WHITE));
+            if (!futatsuna.getString("smith").isEmpty()) {
+                lines.add(Component.translatable("tooltip.amemaru.futatsuna.smith", futatsuna.getString("smith"), futatsuna.getInt("day"))
+                        .withStyle(ChatFormatting.GRAY));
+            }
+            if (!futatsuna.getString("owner").isEmpty()) {
+                lines.add(Component.translatable("tooltip.amemaru.futatsuna.owner", futatsuna.getString("owner"),
+                        futatsuna.getString("smith")).withStyle(ChatFormatting.GRAY));
+            }
+        }
+        // 12月7日：呼び戻しの鐘（23章のユニーク）の刻まれた紋と、託された人
+        net.minecraft.nbt.CompoundTag bell = stack.getTag() == null ? null
+                : stack.getTag().getCompound(jp.amemaru.lostconnection.town.RecallBellService.TAG);
+        if (bell != null && !bell.isEmpty()) {
+            lines.add(Component.translatable("tooltip.amemaru.recall_bell.unique").withStyle(ChatFormatting.LIGHT_PURPLE));
+            lines.add(Component.translatable("tooltip.amemaru.recall_bell.crest").withStyle(ChatFormatting.WHITE));
+            if (!bell.getString("holder").isEmpty()) {
+                lines.add(Component.translatable("tooltip.amemaru.recall_bell.holder", bell.getString("holder"), bell.getInt("day"))
+                        .withStyle(ChatFormatting.GRAY));
+            }
+        }
         if (!def.description().isEmpty()) {
             lines.add(Component.literal(def.description()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         }
@@ -202,6 +312,30 @@ public final class GearTooltips {
             lines.add(Component.translatable("tooltip.amemaru.binds_on_equip").withStyle(ChatFormatting.GRAY));
         }
         compareGear(stack, def, rules, lines);
+    }
+
+    /**
+     * ユニーク武器の固有スキル（11月28日【補完】）：名前とキー、説明、MP・クールダウン、効き目の一覧。色は武器の色。
+     */
+    private static void uniqueSkillLines(ItemStack stack, List<Component> lines) {
+        jp.amemaru.lostconnection.network.s2c.SyncUniqueSkillsS2C.Entry entry = ClientUniqueSkills.forStack(stack);
+        if (entry == null) {
+            return;
+        }
+        SyncDefinitionsS2C.SkillInfo skill = entry.skill();
+        int color = entry.color();
+        lines.add(Component.translatable("tooltip.amemaru.unique_skill", skill.name(),
+                KeyBindings.UNIQUE_SKILL.getTranslatedKeyMessage()).withStyle(style -> style.withColor(color).withBold(true)));
+        lines.add(Component.literal(skill.description()).withStyle(ChatFormatting.GRAY));
+        int mp = skill.mpCost().length > 0 ? skill.mpCost()[0] : 0;
+        float cooldown = skill.cooldown().length > 0 ? skill.cooldown()[0] : 0.0F;
+        lines.add(Component.translatable("tooltip.amemaru.unique_skill_cost", mp, String.format(Locale.ROOT, "%.0f", cooldown))
+                .withStyle(ChatFormatting.DARK_AQUA));
+        if (!skill.details().isEmpty()) {
+            for (String line : skill.details().get(0)) {
+                lines.add(Component.literal("・" + line).withStyle(style -> style.withColor(jp.amemaru.lostconnection.client.fx.Fx.mix(color, 0xFFFFFF, 0.45F))));
+            }
+        }
     }
 
     /** 今の装備（同じ場所）との比較。 */
@@ -240,6 +374,22 @@ public final class GearTooltips {
                 .append(Component.translatable(item.slot().translationKey()).withStyle(ChatFormatting.GRAY))
                 .append(Component.literal(" ・ ").withStyle(ChatFormatting.DARK_GRAY))
                 .append(Component.translatable("tooltip.amemaru.generation", AccessoryData.generation(stack)).withStyle(ChatFormatting.GRAY)));
+        // 11月24日：固有の特殊効果と、品の説明（何階の品か）。言語ファイルの .effect・.desc（tools/datagen/build_floor_accessories.py）
+        String base = stack.getDescriptionId();
+        if (net.minecraft.client.resources.language.I18n.exists(base + ".effect")) {
+            if (rarity == Rarity.UNIQUE) {
+                // 11月28日：ユニークのアクセサリーの効果は「固有スキル」（条件がそろうと自動で働き、状態のアイコンと足もとの環で見える）
+                lines.add(Component.translatable("tooltip.amemaru.unique_auto", Component.translatable(base + ".effect"))
+                        .withStyle(style -> style.withColor(0x5FE0A8).withBold(true)));
+                lines.add(Component.translatable("tooltip.amemaru.unique_auto_hint").withStyle(ChatFormatting.DARK_AQUA));
+            } else {
+                lines.add(Component.translatable("tooltip.amemaru.effect", Component.translatable(base + ".effect"))
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
+        }
+        if (net.minecraft.client.resources.language.I18n.exists(base + ".desc")) {
+            lines.add(Component.translatable(base + ".desc").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        }
         if (!AccessoryData.isRolled(stack)) {
             lines.add(Component.translatable("tooltip.amemaru.unrolled").withStyle(ChatFormatting.DARK_GRAY));
             return;
@@ -252,10 +402,26 @@ public final class GearTooltips {
         }
         AccessoryData.StatLine main = AccessoryData.main(stack);
         if (main != null) {
-            lines.add(statLine("tooltip.amemaru.accessory.main", main).withStyle(ChatFormatting.BLUE));
+            MutableComponent mainLine = statLine("tooltip.amemaru.accessory.main", main).withStyle(ChatFormatting.BLUE);
+            if (AccessoryData.enhance(stack) > 0) {
+                // 強化でメインが伸びた分（Phase 6 その4）
+                StatType type = main.type();
+                mainLine.append(Component.translatable("tooltip.amemaru.accessory.main_enhanced",
+                        type.format(AccessoryData.effectiveMain(stack, main)),
+                        String.format(Locale.ROOT, "%.0f", AccessoryData.enhance(stack) * AccessoryData.mainPercent(stack)))
+                        .withStyle(ChatFormatting.AQUA));
+            }
+            lines.add(mainLine);
         }
         for (AccessoryData.StatLine sub : AccessoryData.subs(stack)) {
-            lines.add(statLine("tooltip.amemaru.accessory.sub", sub).withStyle(ChatFormatting.DARK_AQUA));
+            MutableComponent subLine = statLine("tooltip.amemaru.accessory.sub", sub).withStyle(ChatFormatting.DARK_AQUA);
+            if (sub.rolls() > 1) {
+                subLine.append(Component.translatable("tooltip.amemaru.accessory.rolls", sub.rolls()).withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
+            if (sub.locked()) {
+                subLine.append(Component.translatable("tooltip.amemaru.accessory.locked").withStyle(ChatFormatting.GOLD));
+            }
+            lines.add(subLine);
         }
         lines.add(Component.translatable("tooltip.amemaru.accessory.enhance", AccessoryData.enhance(stack),
                 AccessoryData.rerolls(stack)).withStyle(ChatFormatting.DARK_GRAY));
@@ -318,7 +484,11 @@ public final class GearTooltips {
 
     private static Map<StatType, Double> totals(ItemStack stack) {
         Map<StatType, Double> map = new EnumMap<>(StatType.class);
-        for (AccessoryData.StatLine line : AccessoryData.allLines(stack)) {
+        AccessoryData.StatLine main = AccessoryData.main(stack);
+        if (main != null) {
+            map.merge(main.type(), AccessoryData.effectiveMain(stack, main), Double::sum);
+        }
+        for (AccessoryData.StatLine line : AccessoryData.subs(stack)) {
             map.merge(line.type(), line.value(), Double::sum);
         }
         return map;
@@ -344,7 +514,14 @@ public final class GearTooltips {
         if (diffs.isEmpty()) {
             lines.add(Component.translatable("tooltip.amemaru.compare_same").withStyle(ChatFormatting.DARK_GRAY));
         } else {
-            lines.addAll(diffs);
+            // 11月28日：ツールチップが縦に長くならないよう、2つずつ1行にまとめる
+            for (int k = 0; k < diffs.size(); k += 2) {
+                MutableComponent row = Component.empty().append(diffs.get(k));
+                if (k + 1 < diffs.size()) {
+                    row.append(Component.literal("　").withStyle(ChatFormatting.DARK_GRAY)).append(diffs.get(k + 1));
+                }
+                lines.add(row);
+            }
         }
     }
 

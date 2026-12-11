@@ -96,18 +96,52 @@ public final class AccessoryService {
         return stacks.getStacks().getStackInSlot(index);
     }
 
-    /** 付けているアクセサリーのステータスを足す（メインとサブ。%のステータスは%のまま足す）。 */
+    /** 付けているアクセサリーのステータスを足す（メインとサブ。%のステータスは%のまま足す。メインは強化の伸びを入れる）。 */
     @SubscribeEvent
     public static void onCollectStats(CollectStatsEvent event) {
         ServerPlayer player = event.getPlayer();
         if (player == null) {
             return;
         }
+        double allStats = 0.0;
         for (ItemStack stack : equipped(player)) {
-            for (AccessoryData.StatLine line : AccessoryData.allLines(stack)) {
+            // メインは強化1段ごとに +5%（Phase 6 その4。Phase 0-A 21章）
+            AccessoryData.StatLine main = AccessoryData.main(stack);
+            if (main != null) {
+                event.addFlat(main.type(), AccessoryData.effectiveMain(stack, main));
+            }
+            for (AccessoryData.StatLine line : AccessoryData.subs(stack)) {
                 event.addFlat(line.type(), line.value());
             }
+            allStats += allStatsPercent(stack);
         }
+        // 12月7日：特殊効果「全ステータス +%」（19階のボスのレア「四門の印」。いくつあっても20%まで）
+        if (allStats > 0.0) {
+            double percent = Math.min(ALL_STATS_CAP, allStats);
+            for (jp.amemaru.lostconnection.player.StatType type : jp.amemaru.lostconnection.player.StatType.all()) {
+                if (type.isAllocatable()) {
+                    event.addPercent(type, percent);
+                }
+            }
+        }
+    }
+
+    /** 特殊効果「全ステータス +%」の上限（いくつ着けても）。 */
+    public static final double ALL_STATS_CAP = 20.0;
+
+    /** その品の特殊効果「全ステータス +%」の値（ないものは0）。 */
+    public static double allStatsPercent(ItemStack stack) {
+        AccessoryDef def = AccessoryDefs.get(stack);
+        if (def == null) {
+            return 0.0;
+        }
+        double total = 0.0;
+        for (jp.amemaru.lostconnection.equipment.SpecialEffect effect : def.effects()) {
+            if (effect.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.ALL_STATS) {
+                total += effect.percent();
+            }
+        }
+        return total;
     }
 
     /** 付けかえたら、ステータスを計算し直す（Curios の知らせ）。 */
@@ -216,12 +250,9 @@ public final class AccessoryService {
         ModNetwork.sendTo(player, new SpecialMomentS2C(SpecialMomentS2C.Kind.PERFECT_ACCESSORY, stack.copy()));
         player.server.getPlayerList().broadcastSystemMessage(Component.translatable("message.amemaru.accessory.perfect_announce",
                 player.getDisplayName(), stack.getDisplayName()).withStyle(ChatFormatting.LIGHT_PURPLE), false);
-        PlayerDataCapability.get(player).ifPresent(data -> {
-            if (data.getAdventure().addPendingTitle(PERFECT_TITLE)) {
-                player.displayClientMessage(Component.translatable("message.amemaru.title.pending",
-                        Component.translatable("title.amemaru.perfect_crystal")).withStyle(ChatFormatting.GOLD), false);
-            }
-        });
+        // Phase 6 その3：称号「完璧の結晶」と、限定称号「最初の完璧」（預かりの印も残す。前の版のデータとの互換のため）
+        PlayerDataCapability.get(player).ifPresent(data -> data.getAdventure().addPendingTitle(PERFECT_TITLE));
+        jp.amemaru.lostconnection.guild.GuildHooks.onPerfectAccessory(player);
     }
 
     /** 本人の手に入ったアクセサリー（作った・拾った）を確かめる。 */

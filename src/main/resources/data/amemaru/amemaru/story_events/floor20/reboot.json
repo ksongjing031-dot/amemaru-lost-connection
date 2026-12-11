@@ -1,0 +1,127 @@
+{
+  "_comment": "リンク・コアの再起動（0-A 17章「NULLが倒れ、リンク・コアが再起動する。12の環がすべて光り」【確定】・6章「再起動後は虹色の光を放つ」）。光が核を貫いた場面のあと、20階にいる人だけ（tower/finale/EndingService）。カメラは本人を離れ、リンク・コアの球のまわりを回る。12の環がひとつずつ光るのは、決戦の札の reboot の知らせ（client/ClientFinale）。地の文は【補完】",
+  "title": "リンク・コアの再起動",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:camera",
+      "pos": {
+        "anchor": "floor",
+        "offset": [
+          322.5,
+          68.0,
+          322.5
+        ]
+      },
+      "to": {
+        "anchor": "floor",
+        "offset": [
+          258.5,
+          74.0,
+          326.5
+        ]
+      },
+      "look_at": {
+        "anchor": "floor",
+        "offset": [
+          288.5,
+          76.0,
+          288.5
+        ]
+      },
+      "ticks": 360,
+      "wait": false
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.power_select",
+      "volume": 1.6,
+      "pitch": 0.7
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "リンク・コアの奥で、小さな光がともった。",
+      "ticks": 90,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "光は球いっぱいに満ちて、白い紋を、内側から溶かしていく。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.beacon.activate",
+      "volume": 1.6,
+      "pitch": 1.0
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "十二の環が、ひとつずつ、金色に灯っていく。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.resonate",
+      "volume": 1.6,
+      "pitch": 1.2
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "リンク・コアが、目を覚ました。",
+      "ticks": 80,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "虹色の光が、塔の頂から、世界へあふれ出していく。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:fade",
+      "from": "none",
+      "to": "white",
+      "ticks": 40,
+      "wait": true
+    },
+    {
+      "type": "amemaru:fx",
+      "name": "white",
+      "pos": {
+        "anchor": "floor",
+        "offset": [
+          288.5,
+          76.0,
+          288.5
+        ]
+      },
+      "ticks": 1,
+      "wait": false
+    },
+    {
+      "type": "amemaru:camera",
+      "mode": "release"
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/core_reboot_seen"
+      ]
+    }
+  ]
+}

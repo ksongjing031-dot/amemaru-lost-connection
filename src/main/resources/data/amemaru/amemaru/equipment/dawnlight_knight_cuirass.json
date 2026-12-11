@@ -1,0 +1,23 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "暁光シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 80,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 24,
+    "hp": 118
+  },
+  "durability": 1100,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:white_shell_shard",
+      "count": 2
+    }
+  ],
+  "description": "白殻の鱗の板を重ねた胸甲。胸に、十二の金の点が輪にならぶ藍の円盤。"
+}

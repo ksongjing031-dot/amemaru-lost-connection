@@ -1,0 +1,37 @@
+{
+  "_comment": "観測装置の区画（本人だけ。一人一度）。レンズと星図、暴走する観測の機械【補完】",
+  "title": "観測装置の区画",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 15,
+    "zone": "east"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/nexus_east_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "大きなレンズが、空の外へ向いたまま止まっている。壁一面に、七つの点を結んだ星図。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "浮かぶ観測の機械が、まだ動いている。……離れて立つ者を、見つけたがっているようだ。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/nexus_east_seen"
+      ]
+    }
+  ]
+}

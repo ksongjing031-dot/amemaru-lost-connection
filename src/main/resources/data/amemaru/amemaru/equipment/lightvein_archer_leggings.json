@@ -1,0 +1,24 @@
+{
+  "slot": "legs",
+  "generation": 4,
+  "series": "光脈シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 76,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 15,
+    "hp": 67,
+    "speed": 1
+  },
+  "durability": 550,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:shell_plate",
+      "count": 1
+    }
+  ],
+  "description": "膝に外殻の板金の当ての、青緑の脚絆。"
+}

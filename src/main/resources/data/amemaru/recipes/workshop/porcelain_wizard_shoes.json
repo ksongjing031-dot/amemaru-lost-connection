@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 5,
+  "mastery_exp": 32,
+  "ingredients": [
+    {
+      "item": "amemaru:research_paper",
+      "count": 3
+    },
+    {
+      "item": "amemaru:ghost_ink",
+      "count": 1
+    },
+    {
+      "item": "amemaru:signal_crystal",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:porcelain_wizard_shoes"
+  }
+}

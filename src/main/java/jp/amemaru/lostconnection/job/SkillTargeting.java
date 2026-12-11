@@ -57,8 +57,16 @@ public final class SkillTargeting {
     public static Aim resolve(ServerPlayer player, SkillDef skill, int rank, int entityId, @Nullable Vec3 point) {
         DeliveryDef delivery = skill.delivery();
         return switch (delivery.type()) {
-            case TARGET, CHAIN -> {
+            case TARGET, CHAIN, BEHIND -> {
+                if (delivery.downed()) {
+                    yield resolveDowned(player, delivery.range(rank), entityId);
+                }
                 Aim aim = resolveEntity(player, delivery.range(rank), delivery.affects(), delivery.includeSelf(), entityId);
+                if (aim.failure() != null && delivery.smart()) {
+                    // 回復の技：狙った先に味方がいなければ、まわりでいちばん傷ついた味方（いなければ自分）
+                    ServerPlayer lowest = HitHooks.lowestAlly(player, delivery.range(rank));
+                    yield new Aim(lowest != null ? lowest : player, null, null);
+                }
                 // 味方を狙う技で、狙える味方がいなければ自分にかける（光の帳）
                 yield aim.failure() != null && delivery.fallbackSelf() ? new Aim(player, null, null) : aim;
             }
@@ -72,11 +80,21 @@ public final class SkillTargeting {
     public static Aim recheck(ServerPlayer player, SkillDef skill, int rank, int entityId, @Nullable Vec3 point) {
         DeliveryDef delivery = skill.delivery();
         return switch (delivery.type()) {
-            case TARGET, CHAIN -> {
+            case TARGET, CHAIN, BEHIND -> {
                 Entity entity = player.level().getEntity(entityId);
+                if (delivery.downed()) {
+                    if (entity instanceof ServerPlayer downed && downedAlly(player, downed, delivery.range(rank) + 2.0)) {
+                        yield new Aim(downed, null, null);
+                    }
+                    yield Aim.fail(SkillService.Failure.NO_ALLY);
+                }
                 if (entity instanceof LivingEntity living && valid(player, living, delivery.range(rank) + 2.0, delivery.affects(),
                         delivery.includeSelf(), -1.0)) {
                     yield new Aim(living, null, null);
+                }
+                if (delivery.smart()) {
+                    ServerPlayer lowest = HitHooks.lowestAlly(player, delivery.range(rank));
+                    yield new Aim(lowest != null ? lowest : player, null, null);
                 }
                 if (delivery.fallbackSelf()) {
                     yield new Aim(player, null, null);
@@ -92,6 +110,46 @@ public final class SkillTargeting {
             }
             default -> Aim.NONE;
         };
+    }
+
+    /** ダウンしている味方を狙う（呼び戻し）：狙った相手か、視線の近くか、いちばん近い人。 */
+    private static Aim resolveDowned(ServerPlayer player, double range, int entityId) {
+        if (entityId >= 0 && player.level().getEntity(entityId) instanceof ServerPlayer aimed && downedAlly(player, aimed, range + 1.0)) {
+            return new Aim(aimed, null, null);
+        }
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+        ServerPlayer best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (ServerPlayer other : player.serverLevel().players()) {
+            if (!downedAlly(player, other, range)) {
+                continue;
+            }
+            double dot = direction(eye, other).dot(look);
+            double score = (1.0 - dot) * 100.0 + other.distanceToSqr(player) * 0.01;
+            if (score < bestScore) {
+                best = other;
+                bestScore = score;
+            }
+        }
+        return best != null ? new Aim(best, null, null) : Aim.fail(SkillService.Failure.NO_ALLY);
+    }
+
+    /** ダウンしている味方で、射程の中か（壁は問わない：鈴の音は届く）。 */
+    public static boolean downedAlly(ServerPlayer caster, ServerPlayer other, double range) {
+        return other != caster && other.isAlive() && !other.isSpectator() && other.level() == caster.level()
+                && jp.amemaru.lostconnection.player.DownHandler.isDown(other) && other.distanceToSqr(caster) <= range * range;
+    }
+
+    /** 自分のまわりの、ダウンしている味方（大いなる呼び声）。 */
+    public static List<LivingEntity> downedAround(ServerPlayer player, double radius) {
+        List<LivingEntity> list = new ArrayList<>();
+        for (ServerPlayer other : player.serverLevel().players()) {
+            if (downedAlly(player, other, radius)) {
+                list.add(other);
+            }
+        }
+        return list;
     }
 
     private static Aim resolveEntity(ServerPlayer player, double range, Affects affects, boolean includeSelf, int entityId) {
@@ -129,7 +187,7 @@ public final class SkillTargeting {
      */
     public static boolean valid(ServerPlayer player, LivingEntity entity, double range, Affects affects, boolean includeSelf,
                                 double minDot) {
-        boolean kind = affects == Affects.ENEMIES ? CombatTargets.isEnemy(entity) : CombatTargets.isAlly(player, entity, includeSelf);
+        boolean kind = affects == Affects.ENEMIES ? CombatTargets.isEnemyOf(player, entity) : CombatTargets.isAlly(player, entity, includeSelf);
         if (!kind) {
             return false;
         }
@@ -178,9 +236,14 @@ public final class SkillTargeting {
 
     /** 地点のまわりの敵（高さは上下3ブロックまで）。 */
     public static List<LivingEntity> enemiesNear(ServerLevel level, Vec3 center, double radius) {
+        return enemiesNear(null, level, center, radius);
+    }
+
+    /** 地点のまわりの、{@code caster} から見た敵（決闘の相手を含む。Phase 6 その4）。 */
+    public static List<LivingEntity> enemiesNear(@Nullable ServerPlayer caster, ServerLevel level, Vec3 center, double radius) {
         AABB box = new AABB(center.x - radius, center.y - 3.0, center.z - radius, center.x + radius, center.y + 3.0, center.z + radius);
         List<LivingEntity> list = new ArrayList<>(level.getEntitiesOfClass(LivingEntity.class, box, entity -> {
-            if (!CombatTargets.isEnemy(entity)) {
+            if (!CombatTargets.isEnemyOf(caster, entity)) {
                 return false;
             }
             double dx = entity.getX() - center.x;
@@ -194,10 +257,15 @@ public final class SkillTargeting {
 
     /** 線（from → to、太さ width）に触れる敵。近い順。 */
     public static List<LivingEntity> alongLine(ServerLevel level, Vec3 from, Vec3 to, double width) {
+        return alongLine(null, level, from, to, width);
+    }
+
+    /** 線に触れる、{@code caster} から見た敵（決闘の相手を含む。Phase 6 その4）。 */
+    public static List<LivingEntity> alongLine(@Nullable ServerPlayer caster, ServerLevel level, Vec3 from, Vec3 to, double width) {
         double half = width / 2.0;
         AABB box = new AABB(from, to).inflate(half + 1.0);
         List<LivingEntity> list = new ArrayList<>(level.getEntitiesOfClass(LivingEntity.class, box, entity ->
-                CombatTargets.isEnemy(entity) && (entity.getBoundingBox().inflate(half).contains(from)
+                CombatTargets.isEnemyOf(caster, entity) && (entity.getBoundingBox().inflate(half).contains(from)
                         || entity.getBoundingBox().inflate(half).clip(from, to).isPresent())));
         list.sort(Comparator.comparingDouble(entity -> entity.distanceToSqr(from)));
         return list;
@@ -222,7 +290,7 @@ public final class SkillTargeting {
     public static List<LivingEntity> branded(ServerPlayer player, double range) {
         AABB box = player.getBoundingBox().inflate(range, Math.min(range, 8.0), range);
         List<LivingEntity> list = new ArrayList<>(player.level().getEntitiesOfClass(LivingEntity.class, box, entity ->
-                CombatTargets.isEnemy(entity) && StatusService.brands(entity) > 0 && entity.distanceToSqr(player) <= range * range));
+                CombatTargets.isEnemyOf(player, entity) && StatusService.brands(entity) > 0 && entity.distanceToSqr(player) <= range * range));
         list.sort(Comparator.comparingDouble(entity -> entity.distanceToSqr(player)));
         return list;
     }
@@ -249,7 +317,8 @@ public final class SkillTargeting {
     public static List<LivingEntity> around(ServerPlayer player, double radius, Affects affects, boolean includeSelf) {
         AABB box = player.getBoundingBox().inflate(radius, 3.0, radius);
         List<LivingEntity> list = new ArrayList<>(player.level().getEntitiesOfClass(LivingEntity.class, box, entity -> {
-            boolean kind = affects == Affects.ENEMIES ? CombatTargets.isEnemy(entity) : CombatTargets.isAlly(player, entity, includeSelf);
+            boolean kind = affects == Affects.ENEMIES ? CombatTargets.isEnemyOf(player, entity)
+                    : CombatTargets.isAlly(player, entity, includeSelf);
             if (!kind) {
                 return false;
             }

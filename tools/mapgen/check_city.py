@@ -13,6 +13,7 @@ town/t*_*.nbt。道・中央広場・城壁と門・家・倉庫・灯り・木�
   - 灯りの並び：灯りの種類と数、古代の結晶灯の置き場所、入口の横の壁のランタン、大きな吊り灯、暗くて湧ける所
   - つながる道：ゾーニングの図の道と広場（まだ作っていない所は、道の高さの地面として足す）だけを通って、
                 中央広場から跳ばずに各施設の中へ入れるか
+                12月6日：城壁の外の野原（構造物の置かない草地。ゲームでは街を建てるときに作る）へ歩いて出られないか
 
 座標は世界の座標（大結晶が x 0・z 0。x が東、z が南）。高さ y は道のブロックが 0（足もとが 1）。
 
@@ -53,6 +54,7 @@ PLACEMENTS = [
     ("water_gate", (-131, -9, 48), "釣り堀", None),
     ("fishing_alley", (-66, -1, 66), "釣り堀", None),
     ("casino", (5, -3, 68), "カジノ", None),                          # 商店街の南の後に置く
+    ("casino_parlor", (13, -11, 72), "カジノ", None),                 # カジノの後に置く（地下遊技場。1階の休み場を階段にする）
     ("tower_entrance", (-22, 1, -177), "塔の入口", None),
     ("tower_plaza", (-23, -1, -147), "塔の入口", None),
     # ---- 育ったあとに重ねる形（土台と同じ所）
@@ -63,7 +65,7 @@ PLACEMENTS = [
     ("fishing_lakeside", (-131, -9, 48), "釣り堀", "water_gate"),
     ("fishing_pond_frozen", (-95, -9, 23), "釣り堀", "fishing_pond"),
     ("casino_highlow", (5, -3, 68), "カジノ", "casino"),
-    ("casino_fishrace", (5, -3, 68), "カジノ", "casino"),
+    ("casino_new_machines", (5, -3, 68), "カジノ", "casino"),
     ("tower_plaza_monument", (-23, -1, -147), "塔の入口", "tower_plaza"),
 ]
 # 街並み（Phase 5。build_city.py が書き出す区画。地面を作った後、11の施設より先に置く）
@@ -275,7 +277,9 @@ NONSOLID = ("_stairs", "_slab", "_fence", "_fence_gate", "_wall", "_pane", "_tra
             "tripwire_hook", "tripwire", "cobweb", "vine", "azalea", "decorated_pot", "stonecutter", "enchanting_table",
             "chest", "rail", "glass", "_leaves", "dirt_path", "farmland", "head", "skull", "candle_cake", "cake",
             "lily_pad", "sea_pickle", "_coral", "bamboo", "sugar_cane", "flower", "petals", "carpet", "conduit",
-            "daylight_detector", "repeater", "comparator", "redstone_wire", "lever", "seagrass", "kelp")
+            "daylight_detector", "repeater", "comparator", "redstone_wire", "lever", "seagrass", "kelp",
+            # Phase 6 の店の呼び鈴（上の面が平らでないので、上に魔物は湧かない。倉庫の封印箱は1マスの箱なので入れない）
+            "shop_counter")
 GLOW15 = {"sea_lantern", "glowstone", "shroomlight", "jack_o_lantern", "lava", "beacon", "redstone_lamp",
           "ochre_froglight", "pearlescent_froglight", "verdant_froglight"}
 EMIT = {"lantern": 15, "sea_lantern": 15, "glowstone": 15, "shroomlight": 15, "jack_o_lantern": 15, "campfire": 15,
@@ -786,6 +790,58 @@ def walkable_cells(city, bounds):
     return out
 
 
+def open_field(city, pad=48):
+    """城壁の外（半径116より外）で、構造物の置かないマスのうち、街の外の野原へつながるもの（(x, z) の集まり）。ゲームの中では、
+    街を建てる範囲（x −144〜135、z −184〜127）のそのマスは道の高さの草地（CityCommands#surface の「城壁の外の草地」）、
+    範囲の外はワールドの地面。範囲より pad 広い箱の縁から、構造物の置かないマスだけを通ってつながる所を集める
+    （塀と城壁で囲まれた小さなすき間は入らない）"""
+    cols = set((x, z) for (x, y, z) in city.owner)
+    x0, x1, z0, z1 = -144 - pad, 135 + pad, -184 - pad, 127 + pad
+
+    def field(x, z):
+        return (x, z) not in cols and math.hypot(x, z) >= WALL_OUT
+
+    seen = set()
+    q = deque()
+    for x in range(x0, x1 + 1):
+        for z in (z0, z1):
+            if field(x, z) and (x, z) not in seen:
+                seen.add((x, z))
+                q.append((x, z))
+    for z in range(z0, z1 + 1):
+        for x in (x0, x1):
+            if field(x, z) and (x, z) not in seen:
+                seen.add((x, z))
+                q.append((x, z))
+    while q:
+        x, z = q.popleft()
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, nz = x + dx, z + dz
+            if x0 <= nx <= x1 and z0 <= nz <= z1 and (nx, nz) not in seen and field(nx, nz):
+                seen.add((nx, nz))
+                q.append((nx, nz))
+    return seen
+
+
+def field_exits(city, reach):
+    """12月6日：中央広場から歩いて行ける所のうち、となりが街の外の野原（open_field）で、そこへ出られる所。城壁の外の
+    塔前広場と塔の入口（11月22日）・湖畔の釣り場（12月6日）は塀で囲むので、0 のはず。返すのは (歩ける所, 出られる先の (x, z), 施設)"""
+    opened = open_field(city)
+    out = []
+    for (x, y, z) in reach:
+        if math.hypot(x, z) < WALL_OUT or not (0 <= y <= 2):
+            continue
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, nz = x + dx, z + dz
+            if (nx, nz) not in opened:
+                continue
+            # 草地の足もとは y 1。今いる所の足もとが 0〜2 なら、歩くか1段跳ぶか下りるかで出られる（草地の上は空気）
+            if all(free(city, x, yy, z) for yy in range(max(y, 1), 3)):
+                out.append(((x, y, z), (nx, nz), city.facility_at((x, y - 1, z))))
+                break
+    return out
+
+
 # ---------------------------------------------------------------- まとめて確かめる
 BOUNDS = ((-140, 130), (-12, 60), (-180, 125))
 
@@ -815,7 +871,7 @@ def _fish(x, z, y):
     return (x, y, z)
 
 
-G_T, G_C, BT_C, F2_C = 4, 3, -1, 10
+G_T, G_C, BT_C, F2_C, PB_C = 4, 3, -1, 10, -9
 GOALS = {
     "塔の入口": {k: _tower(*v) for k, v in {
         "広場のいちばん上の段": (0, -144, 4), "広場の西の端": (-22, -120, 1), "広場の東の端": (22, -138, 3),
@@ -836,7 +892,12 @@ GOALS = {
         "働く人の場所": (23, 5, G_C), "地下室": (25, 4, BT_C), "2階の踊り場": (23, 21, F2_C), "宴の間": (15, 12, F2_C),
         "舞台": (20, 12, F2_C + 1), "支配人室": (3, 12, F2_C), "表の露台": (-1, 12, F2_C), "帳場": (3, 6, F2_C),
         "働く人の部屋": (3, 20, F2_C), "催しの道具の部屋": (25, 4, F2_C), "ジゼルの部屋": (25, 13, F2_C),
-        "北西の小塔の張り出し": (0, 1, F2_C)}.items()} | {k: _fish(*v) for k, v in {
+        "北西の小塔の張り出し": (0, 1, F2_C),
+        # 地下遊技場（11月27日）：1階の階段の口から折り返しの階段で下りる
+        "地下遊技場への階段の口（1階）": (10, 6, G_C), "階段の北の踊り場（上）": (9, 1, 0),
+        "階段の南の踊り場": (10, 5, -3), "階段の北の踊り場（下）": (9, 1, -6), "地下遊技場のロビー": (15, 4, PB_C),
+        "パチンコの島の間の通路": (7, 11, PB_C), "スロットの島の間の通路": (20, 11, PB_C), "交換所の窓口の前": (14, 21, PB_C),
+        "地下の休み場": (2, 20, PB_C)}.items()} | {k: _fish(*v) for k, v in {
         "北の路地": (20, 69, 1), "東の裏の通路": (44, 90, 1), "南の小道": (30, 98, 1), "裏口の外": (45, 77, 1)}.items()},
     "結びの教会": {k: _church(*v) for k, v in {
         "入口の中": (32, 22, 3), "長椅子の間の通路": (25, 22, 3), "呼び戻しの円の真ん中（復活の場所）": (13, 22, 3),
@@ -872,8 +933,8 @@ GROWN_POP = {"塔の入口": ["記念碑の場所"], "カジノ": ["宴の間"]}
 GROWN_ADD = {
     "塔の入口": {"記念碑の前（碑文を読む所）": _tower(-10, -130, 2)},
     "カジノ": {k: _casino(*v) for k, v in {
-        "ハイ＆ローの係（卓の奥）": (9, 24, G_C), "ハイ＆ローの卓の前": (9, 21, G_C), "魚レースの北の見物": (12, 8, F2_C),
-        "魚レースの南の見物": (12, 18, F2_C), "宴の間（北）": (15, 7, F2_C)}.items()},
+        "ハイ＆ローの係（卓の奥）": (9, 24, G_C), "ハイ＆ローの卓の前": (9, 21, G_C), "新台の間の北の通路": (13, 8, F2_C),
+        "新台の間の島の間": (13, 11, F2_C), "宴の間（北）": (15, 7, F2_C)}.items()},
 }
 GOALS_GROWN = {
     "釣り堀（湖畔の釣り場）": {k: _fish(*v) for k, v in {
@@ -1060,6 +1121,12 @@ def check(stage, verbose=True):
                             "indoor_reach_back": rb_in, "edges": conn, "edges_both": both, "edge_feet_y": dict(ys)}
         pr(f"  {fac}: 屋根の下で立てる所 {len(indoor)}（行ける {r_in}、行けて戻れる {rb_in}）")
         pr(f"     道との境目（行き来できるマス）: {conn}  そのうち行き帰りとも中央広場とつながる: {both}  足もとの高さ: {dict(ys)}")
+    # 12月6日：城壁の外の野原へ出られる所（塔前広場・塔の入口・湖畔の釣り場は塀で囲む）
+    exits = field_exits(city, reach)
+    res["field_exits"] = len(exits)
+    pr(f"  城壁の外の野原へ出られる所（となりが草地）: {len(exits)}", dict(Counter(f for _, _, f in exits)))
+    for e in sorted(exits)[:10]:
+        pr("    ", e)
     # 外へ開く扉の、外の側へ行けて戻れるか（鉄の扉は働く人だけなので除く）
     door_bad = []
     for (x, y, z), n, sgn, f in doors:

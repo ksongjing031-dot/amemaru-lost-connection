@@ -1,0 +1,51 @@
+{
+  "_comment": "無垢の歩哨（15階の雑魚。Phase 0-A 9章の15階「無垢の歩哨（白い幾何学の兵）」。0-A 5章の NULL の力「白の眷属：切れた糸から白い兵を作る」。enemy/nexus/InnocentSentry.java）。槍の突き（thrust。前の扇）。白の閃き（flash：前の扇の人を少し打ち、ロスト状態「名奪い」flash_seconds 秒）。隊列：そば formation_range に、ほかの歩哨が2体以上いると、受けるダメージ × formation_taken。数値は【補完】",
+  "name": "無垢の歩哨",
+  "floor": 15,
+  "level": 61,
+  "description": "白い立方体の胴に、八面体の頭。頭の上に、細い白い輪が浮かんでいる。三体で隊を組み、同じ向きに槍を構える。胸のどこにも、名前はない。",
+  "stats": {
+    "hp": 7600,
+    "attack": 352,
+    "defense": 52,
+    "move_speed": 0.2,
+    "follow_range": 24,
+    "aggro_range": 14
+  },
+  "exp": 135,
+  "skills": {
+    "thrust": {
+      "power": 1.2,
+      "windup": 0.9,
+      "cooldown": 2.8,
+      "range": 3.4,
+      "angle": 70
+    },
+    "flash": {
+      "power": 0.6,
+      "windup": 1.0,
+      "cooldown": 12.0,
+      "range": 7.0,
+      "angle": 70
+    }
+  },
+  "behavior": {
+    "flash_seconds": 6.0,
+    "formation_range": 5.0,
+    "formation_taken": 0.7
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/innocent_sentry",
+    "rare": [
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 0.6
+      },
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 0.3
+      }
+    ]
+  },
+  "lost": true
+}

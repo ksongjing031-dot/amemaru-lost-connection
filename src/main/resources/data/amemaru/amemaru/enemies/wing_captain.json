@@ -1,0 +1,59 @@
+{
+  "_comment": "双翼の天翼長（16階の名のある魔物。天翼兵の宿営。2体1組。天翼兵の体を借りる 1.5倍）。対の契り（pair_revive 秒：片方が倒れても、もう片方が呼び戻しを歌う。その秒のうちに2体とも倒すと消える。間に合わないと revive_hp で起き上がる。ボス「天門の双翼」の、10秒以内に両方を倒さないと互いを蘇らせる決まりを先に学ぶ中ボス）。急降下が速い。数値は【補完】",
+  "name": "双翼の天翼長",
+  "model": "amemaru:wing_soldier",
+  "floor": 16,
+  "level": 68,
+  "description": "天翼兵を率いる、二人一組の長。ひとりが膝をつけば、もうひとりが歌って呼び戻す。……天門の双翼に仕えた、古い誓いの名残り。",
+  "stats": {
+    "hp": 42000,
+    "attack": 430,
+    "defense": 40,
+    "move_speed": 0.32,
+    "follow_range": 30,
+    "aggro_range": 18
+  },
+  "exp": 900,
+  "skills": {
+    "halberd": {
+      "power": 1.4,
+      "windup": 0.85,
+      "cooldown": 2.4,
+      "range": 4.0,
+      "angle": 120
+    },
+    "dive": {
+      "power": 1.6,
+      "windup": 1.0,
+      "cooldown": 7.0,
+      "range": 16.0,
+      "radius": 3.5
+    }
+  },
+  "behavior": {
+    "pair_revive": 10.0,
+    "revive_hp": 0.5,
+    "scale": 1.5
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/wing_soldier",
+    "rare": [
+      {
+        "item": "amemaru:twin_wing_plume",
+        "chance": 35.0
+      },
+      {
+        "item": "amemaru:silver_feather",
+        "chance": 60.0
+      },
+      {
+        "item": "amemaru:captain_vow_feather",
+        "chance": 5.0
+      },
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 12.0
+      }
+    ]
+  }
+}

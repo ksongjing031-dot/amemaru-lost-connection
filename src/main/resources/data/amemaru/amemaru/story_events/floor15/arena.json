@@ -1,0 +1,43 @@
+{
+  "_comment": "中枢（本人だけ。一人一度）。ボスの前の物語。開戦の台詞は「接続を確認。切断する」（確定。ボスが言う）",
+  "title": "異界観測環の下",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 15,
+    "zone": "arena"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/nexus_arena_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "円い台の上に、巨大な環が浮かんでいる。環の内がわは、星のない夜空のように暗い。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い仮面の処刑人が、両手の大鋏をゆっくりと開いた。外套の糸が、風もないのに揺れている。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "仮面の奥から、平らな声がした。……来訪者の数を、数えている。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/nexus_arena_seen"
+      ]
+    }
+  ]
+}

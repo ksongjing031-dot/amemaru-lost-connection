@@ -1,0 +1,23 @@
+{
+  "slot": "legs",
+  "generation": 3,
+  "series": "灼鋼シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 44,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 11,
+    "hp": 56
+  },
+  "durability": 730,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:scorch_ore",
+      "count": 1
+    }
+  ],
+  "description": "膝に黒曜石の板の、灼鋼の脚甲。"
+}

@@ -1,0 +1,52 @@
+{
+  "_comment": "19日目の前夜祭の NPCめぐり（ガルド）。剣と盾を託される人でない人に（一人一度）。台詞は【補完】。20日目の役目（隊を率いる）と、エンディング（団員の名前をひとりずつ呼ぶ）には触れない",
+  "npc": "amemaru:gard",
+  "priority": 52,
+  "conditions": {
+    "opening": 2,
+    "has_job": true,
+    "day_min": 19,
+    "day_max": 19,
+    "flags_any": [
+      "amemaru:ch4/festival",
+      "amemaru:ch4/festival_done"
+    ],
+    "flags_none": [
+      "amemaru:story/gard_eve_seen",
+      "amemaru:story/ember_oath_candidate"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "speaker": "narration",
+      "text": "ギルドの奥。ガルドは窓辺に立って、広場の灯りを見ていた。",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "……来たか。15年前の前の晩は、こんなに明るくなかった",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "stern",
+      "text": "あの晩、俺たちは名前を呼び合わずに眠った。明日も呼べると思っていたからな",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "今夜は呼んでおけ。仲間の名前を。……明日の朝も、呼べるように",
+      "next": "s5"
+    },
+    "s5": {
+      "expression": "smile",
+      "text": "行け。祭りは、まだ続いている"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/gard_eve_seen"
+      ]
+    }
+  ]
+}

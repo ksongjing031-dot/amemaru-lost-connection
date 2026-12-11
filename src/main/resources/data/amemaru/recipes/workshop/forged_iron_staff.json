@@ -1,0 +1,31 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "weapon",
+  "mastery": 6,
+  "mastery_exp": 40,
+  "ingredients": [
+    {
+      "item": "amemaru:forged_ingot",
+      "count": 3
+    },
+    {
+      "item": "amemaru:mold_shard",
+      "count": 3
+    },
+    {
+      "item": "amemaru:spark_ember",
+      "count": 1
+    },
+    {
+      "item": "amemaru:forge_heart_shard",
+      "count": 1
+    },
+    {
+      "item": "amemaru:crystal_filigree",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:forged_iron_staff"
+  }
+}

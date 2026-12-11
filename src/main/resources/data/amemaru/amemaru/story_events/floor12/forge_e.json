@@ -1,0 +1,31 @@
+{
+  "_comment": "東の炉（本人だけ。一人一度）【補完】",
+  "title": "東の炉",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 12,
+    "zone": "forge_e"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/forge_forge_e_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "東の炉。西の炉と同じ形をしている。……二つの鍵で、ひとつの大扉を開けるのだ。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/forge_forge_e_seen"
+      ]
+    }
+  ]
+}

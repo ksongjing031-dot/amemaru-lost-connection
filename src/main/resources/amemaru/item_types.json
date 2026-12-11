@@ -2,10 +2,11 @@
   "_comment": [
     "アイテムの種類（IDと見た目の作り）。ゲームの起動時に登録するため、データパックでは変えられない（Phase 0-B 4.3）。",
     "数値は data/amemaru/amemaru/equipment/・accessories/ に書く。足すときは、言語ファイル・モデル・絵と一緒に足す。",
-    "weapons.kind：sword（片手剣）・greatsword（両手剣）・staff（杖）。model が geckolib なら GeckoLib で描く（動く・光る武器）",
+    "weapons.kind：sword（片手剣）・greatsword（両手剣）・staff（杖）・bell_staff（鈴杖）・bow（弓）・daggers（二刀の短剣）・fist（籠手）。model が geckolib なら GeckoLib で描く（動く・光る武器）",
     "armor：series（見た目のシリーズ。geo/armor/<series>.geo.json）と、場所ごとのアイテムのID",
     "accessories.slot：ring・necklace・bracelet・charm・clasp。model が geckolib なら体に表示する（geo/accessory/<ID>.geo.json）",
-    "materials.rarity：名前の色。fruits.stat：結晶果が上げるステータス"
+    "materials.rarity：名前の色。fruits.stat：結晶果が上げるステータス",
+    "dishes：ペトラ・ポムの料理屋の料理（Phase 7 その4。食べると、しばらく強くなる。強化の数は data/amemaru/amemaru/restaurant/）"
   ],
   "weapons": [
     {
@@ -44,6 +45,868 @@
       "id": "bee_crystal_staff",
       "kind": "staff",
       "model": "geckolib"
+    },
+    {
+      "id": "elder_branch_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "prayer_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "guardian_greatsword",
+      "kind": "greatsword"
+    },
+    {
+      "id": "guardian_staff",
+      "kind": "staff"
+    },
+    {
+      "id": "guardian_bell_staff",
+      "kind": "bell_staff"
+    },
+    {
+      "id": "guardian_bow",
+      "kind": "bow"
+    },
+    {
+      "id": "guardian_daggers",
+      "kind": "daggers"
+    },
+    {
+      "id": "guardian_gauntlets",
+      "kind": "fist"
+    },
+    {
+      "id": "apprentice_bell_staff",
+      "kind": "bell_staff"
+    },
+    {
+      "id": "ancient_stone_bell_staff",
+      "kind": "bell_staff"
+    },
+    {
+      "id": "apprentice_bow",
+      "kind": "bow"
+    },
+    {
+      "id": "ancient_stone_bow",
+      "kind": "bow"
+    },
+    {
+      "id": "apprentice_daggers",
+      "kind": "daggers"
+    },
+    {
+      "id": "ancient_stone_daggers",
+      "kind": "daggers"
+    },
+    {
+      "id": "apprentice_gauntlets",
+      "kind": "fist"
+    },
+    {
+      "id": "ancient_stone_gauntlets",
+      "kind": "fist"
+    },
+    {
+      "id": "ryumon_sword",
+      "kind": "sword"
+    },
+    {
+      "id": "ryumon_greatsword",
+      "kind": "greatsword"
+    },
+    {
+      "id": "ryumon_staff",
+      "kind": "staff"
+    },
+    {
+      "id": "ryumon_bell_staff",
+      "kind": "bell_staff"
+    },
+    {
+      "id": "ryumon_bow",
+      "kind": "bow"
+    },
+    {
+      "id": "ryumon_daggers",
+      "kind": "daggers"
+    },
+    {
+      "id": "ryumon_gauntlets",
+      "kind": "fist"
+    },
+    {
+      "id": "frost_silver_sword",
+      "kind": "sword"
+    },
+    {
+      "id": "frost_silver_greatsword",
+      "kind": "greatsword"
+    },
+    {
+      "id": "frost_silver_staff",
+      "kind": "staff"
+    },
+    {
+      "id": "frost_silver_bell_staff",
+      "kind": "bell_staff"
+    },
+    {
+      "id": "frost_silver_bow",
+      "kind": "bow"
+    },
+    {
+      "id": "frost_silver_daggers",
+      "kind": "daggers"
+    },
+    {
+      "id": "frost_silver_gauntlets",
+      "kind": "fist"
+    },
+    {
+      "id": "mirror_ice_daggers",
+      "kind": "daggers"
+    },
+    {
+      "id": "lake_lord_whisker_bow",
+      "kind": "bow"
+    },
+    {
+      "id": "earth_horn_greatsword",
+      "kind": "greatsword"
+    },
+    {
+      "id": "millennium_tree_staff",
+      "kind": "staff"
+    },
+    {
+      "id": "tide_chime_bow",
+      "kind": "bow"
+    },
+    {
+      "id": "hymn_great_bell",
+      "kind": "bell_staff"
+    },
+    {
+      "id": "jade_oath_sword",
+      "kind": "sword"
+    },
+    {
+      "id": "snowlight_fists",
+      "kind": "fist"
+    },
+    {
+      "id": "mirror_moon_daggers",
+      "kind": "daggers"
+    },
+    {
+      "id": "still_lake_pearl_staff",
+      "kind": "staff"
+    },
+    {
+      "id": "silver_crown_bow",
+      "kind": "bow"
+    },
+    {
+      "id": "queen_greatsword",
+      "kind": "greatsword"
+    },
+    {
+      "id": "queen_staff",
+      "kind": "staff"
+    },
+    {
+      "id": "queen_bell_staff",
+      "kind": "bell_staff"
+    },
+    {
+      "id": "queen_bow",
+      "kind": "bow"
+    },
+    {
+      "id": "queen_daggers",
+      "kind": "daggers"
+    },
+    {
+      "id": "queen_gauntlets",
+      "kind": "fist"
+    },
+    {
+      "id": "prayer_stone_sword",
+      "kind": "sword"
+    },
+    {
+      "id": "prayer_stone_greatsword",
+      "kind": "greatsword"
+    },
+    {
+      "id": "prayer_stone_staff",
+      "kind": "staff"
+    },
+    {
+      "id": "prayer_stone_bell_staff",
+      "kind": "bell_staff"
+    },
+    {
+      "id": "prayer_stone_bow",
+      "kind": "bow"
+    },
+    {
+      "id": "prayer_stone_daggers",
+      "kind": "daggers"
+    },
+    {
+      "id": "prayer_stone_gauntlets",
+      "kind": "fist"
+    },
+    {
+      "id": "brass_sword",
+      "kind": "sword"
+    },
+    {
+      "id": "brass_greatsword",
+      "kind": "greatsword"
+    },
+    {
+      "id": "brass_staff",
+      "kind": "staff"
+    },
+    {
+      "id": "brass_bell_staff",
+      "kind": "bell_staff"
+    },
+    {
+      "id": "brass_bow",
+      "kind": "bow"
+    },
+    {
+      "id": "brass_daggers",
+      "kind": "daggers"
+    },
+    {
+      "id": "brass_gauntlets",
+      "kind": "fist"
+    },
+    {
+      "id": "ice_antler_sword",
+      "kind": "sword"
+    },
+    {
+      "id": "ice_antler_greatsword",
+      "kind": "greatsword"
+    },
+    {
+      "id": "ice_antler_staff",
+      "kind": "staff"
+    },
+    {
+      "id": "ice_antler_bell_staff",
+      "kind": "bell_staff"
+    },
+    {
+      "id": "ice_antler_bow",
+      "kind": "bow"
+    },
+    {
+      "id": "ice_antler_daggers",
+      "kind": "daggers"
+    },
+    {
+      "id": "ice_antler_gauntlets",
+      "kind": "fist"
+    },
+    {
+      "id": "silent_ice_sword",
+      "kind": "sword"
+    },
+    {
+      "id": "silent_ice_greatsword",
+      "kind": "greatsword"
+    },
+    {
+      "id": "silent_ice_staff",
+      "kind": "staff"
+    },
+    {
+      "id": "silent_ice_bell_staff",
+      "kind": "bell_staff"
+    },
+    {
+      "id": "silent_ice_bow",
+      "kind": "bow"
+    },
+    {
+      "id": "silent_ice_daggers",
+      "kind": "daggers"
+    },
+    {
+      "id": "silent_ice_gauntlets",
+      "kind": "fist"
+    },
+    {
+      "id": "guard_ice_sword",
+      "kind": "sword"
+    },
+    {
+      "id": "guard_ice_greatsword",
+      "kind": "greatsword"
+    },
+    {
+      "id": "guard_ice_staff",
+      "kind": "staff"
+    },
+    {
+      "id": "guard_ice_bell_staff",
+      "kind": "bell_staff"
+    },
+    {
+      "id": "guard_ice_bow",
+      "kind": "bow"
+    },
+    {
+      "id": "guard_ice_daggers",
+      "kind": "daggers"
+    },
+    {
+      "id": "guard_ice_gauntlets",
+      "kind": "fist"
+    },
+    {
+      "id": "aurora_ice_sword",
+      "kind": "sword"
+    },
+    {
+      "id": "aurora_ice_greatsword",
+      "kind": "greatsword"
+    },
+    {
+      "id": "aurora_ice_staff",
+      "kind": "staff"
+    },
+    {
+      "id": "aurora_ice_bell_staff",
+      "kind": "bell_staff"
+    },
+    {
+      "id": "aurora_ice_bow",
+      "kind": "bow"
+    },
+    {
+      "id": "aurora_ice_daggers",
+      "kind": "daggers"
+    },
+    {
+      "id": "aurora_ice_gauntlets",
+      "kind": "fist"
+    },
+    {
+      "id": "never_forget_bell",
+      "kind": "bell_staff"
+    },
+    {
+      "id": "scorch_steel_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "scorch_steel_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "scorch_steel_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "scorch_steel_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "scorch_steel_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "scorch_steel_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "scorch_steel_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
+    },
+    {
+      "id": "drill_fist",
+      "kind": "fist",
+      "model": "geckolib"
+    },
+    {
+      "id": "core_fire_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "forged_iron_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "forged_iron_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "forged_iron_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "forged_iron_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "forged_iron_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "forged_iron_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "forged_iron_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
+    },
+    {
+      "id": "core_hammer_sword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "twin_forge_fists",
+      "kind": "fist",
+      "model": "geckolib"
+    },
+    {
+      "id": "porcelain_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "porcelain_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "porcelain_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "porcelain_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "porcelain_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "porcelain_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "porcelain_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
+    },
+    {
+      "id": "index_ring_tome",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "futatsuna_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "futatsuna_tome",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "futatsuna_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "futatsuna_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "futatsuna_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "futatsuna_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
+    },
+    {
+      "id": "halo_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "halo_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "halo_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "halo_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "halo_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "halo_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "halo_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
+    },
+    {
+      "id": "sync_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "concentric_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "stargazer_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "stargazer_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "stargazer_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "stargazer_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "stargazer_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "stargazer_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "stargazer_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
+    },
+    {
+      "id": "severing_shears",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "executor_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "executor_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "executor_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "executor_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "executor_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "executor_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
+    },
+    {
+      "id": "star_tie_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "skyglow_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "skyglow_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "skyglow_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "skyglow_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "skyglow_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "skyglow_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "skyglow_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
+    },
+    {
+      "id": "weathervane_bell",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "dewbloom_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "dewbloom_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "dewbloom_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "dewbloom_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "dewbloom_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "dewbloom_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "dewbloom_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
+    },
+    {
+      "id": "keeper_shears",
+      "kind": "fist",
+      "model": "geckolib"
+    },
+    {
+      "id": "rebloom_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "recall_bell",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "oathgold_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "oathgold_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "oathgold_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "oathgold_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "oathgold_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "oathgold_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "oathgold_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
+    },
+    {
+      "id": "oath_scar_fists",
+      "kind": "fist",
+      "model": "geckolib"
+    },
+    {
+      "id": "lightvein_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "lightvein_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "lightvein_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "lightvein_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "lightvein_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "lightvein_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "lightvein_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
+    },
+    {
+      "id": "eight_path_tome",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "ember_oath_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "observer_gaze",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "dawnlight_sword",
+      "kind": "sword",
+      "model": "geckolib"
+    },
+    {
+      "id": "dawnlight_greatsword",
+      "kind": "greatsword",
+      "model": "geckolib"
+    },
+    {
+      "id": "dawnlight_staff",
+      "kind": "staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "dawnlight_bell_staff",
+      "kind": "bell_staff",
+      "model": "geckolib"
+    },
+    {
+      "id": "dawnlight_bow",
+      "kind": "bow",
+      "model": "geckolib"
+    },
+    {
+      "id": "dawnlight_daggers",
+      "kind": "daggers",
+      "model": "geckolib"
+    },
+    {
+      "id": "dawnlight_gauntlets",
+      "kind": "fist",
+      "model": "geckolib"
+    },
+    {
+      "id": "rainbow_ring_oath_sword",
+      "kind": "sword",
+      "model": "geckolib"
     }
   ],
   "shields": [
@@ -55,6 +918,66 @@
     },
     {
       "id": "floodgate_key_shield"
+    },
+    {
+      "id": "ryumon_shield"
+    },
+    {
+      "id": "frost_silver_shield"
+    },
+    {
+      "id": "royal_oath_shield"
+    },
+    {
+      "id": "prayer_stone_shield"
+    },
+    {
+      "id": "brass_shield"
+    },
+    {
+      "id": "ice_antler_shield"
+    },
+    {
+      "id": "silent_ice_shield"
+    },
+    {
+      "id": "guard_ice_shield"
+    },
+    {
+      "id": "aurora_ice_shield"
+    },
+    {
+      "id": "scorch_steel_shield"
+    },
+    {
+      "id": "forged_iron_shield"
+    },
+    {
+      "id": "porcelain_shield"
+    },
+    {
+      "id": "halo_shield"
+    },
+    {
+      "id": "stargazer_shield"
+    },
+    {
+      "id": "skyglow_shield"
+    },
+    {
+      "id": "dewbloom_shield"
+    },
+    {
+      "id": "oathgold_shield"
+    },
+    {
+      "id": "lightvein_shield"
+    },
+    {
+      "id": "ember_oath_shield"
+    },
+    {
+      "id": "dawnlight_shield"
     }
   ],
   "armor": [
@@ -74,6 +997,1221 @@
         "chest": "ancient_stone_robe",
         "legs": "ancient_stone_legwear",
         "feet": "ancient_stone_boots"
+      }
+    },
+    {
+      "series": "ancient_stone_light",
+      "pieces": {
+        "head": "ancient_stone_circlet",
+        "chest": "ancient_stone_jerkin",
+        "legs": "ancient_stone_breeches",
+        "feet": "ancient_stone_shoes"
+      }
+    },
+    {
+      "series": "ryumon_knight",
+      "pieces": {
+        "head": "ryumon_knight_helm",
+        "chest": "ryumon_knight_cuirass",
+        "legs": "ryumon_knight_greaves",
+        "feet": "ryumon_knight_sabatons"
+      }
+    },
+    {
+      "series": "ryumon_wizard",
+      "pieces": {
+        "head": "ryumon_wizard_hat",
+        "chest": "ryumon_wizard_robe",
+        "legs": "ryumon_wizard_legwear",
+        "feet": "ryumon_wizard_shoes"
+      }
+    },
+    {
+      "series": "ryumon_healer",
+      "pieces": {
+        "head": "ryumon_healer_hood",
+        "chest": "ryumon_healer_robe",
+        "legs": "ryumon_healer_legwear",
+        "feet": "ryumon_healer_shoes"
+      }
+    },
+    {
+      "series": "ryumon_archer",
+      "pieces": {
+        "head": "ryumon_archer_cap",
+        "chest": "ryumon_archer_jerkin",
+        "legs": "ryumon_archer_leggings",
+        "feet": "ryumon_archer_boots"
+      }
+    },
+    {
+      "series": "ryumon_rogue",
+      "pieces": {
+        "head": "ryumon_rogue_mask",
+        "chest": "ryumon_rogue_garb",
+        "legs": "ryumon_rogue_leggings",
+        "feet": "ryumon_rogue_tabi"
+      }
+    },
+    {
+      "series": "ryumon_monk",
+      "pieces": {
+        "head": "ryumon_monk_headband",
+        "chest": "ryumon_monk_gi",
+        "legs": "ryumon_monk_hakama",
+        "feet": "ryumon_monk_sandals"
+      }
+    },
+    {
+      "series": "guardian_knight",
+      "pieces": {
+        "head": "guardian_knight_helm",
+        "chest": "guardian_knight_shell",
+        "legs": "guardian_knight_greaves",
+        "feet": "guardian_knight_sabatons"
+      }
+    },
+    {
+      "series": "guardian_wizard",
+      "pieces": {
+        "head": "guardian_wizard_hat",
+        "chest": "guardian_wizard_shell",
+        "legs": "guardian_wizard_legwear",
+        "feet": "guardian_wizard_shoes"
+      }
+    },
+    {
+      "series": "guardian_healer",
+      "pieces": {
+        "head": "guardian_healer_hood",
+        "chest": "guardian_healer_shell",
+        "legs": "guardian_healer_legwear",
+        "feet": "guardian_healer_shoes"
+      }
+    },
+    {
+      "series": "guardian_archer",
+      "pieces": {
+        "head": "guardian_archer_cap",
+        "chest": "guardian_archer_shell",
+        "legs": "guardian_archer_leggings",
+        "feet": "guardian_archer_boots"
+      }
+    },
+    {
+      "series": "guardian_rogue",
+      "pieces": {
+        "head": "guardian_rogue_mask",
+        "chest": "guardian_rogue_shell",
+        "legs": "guardian_rogue_leggings",
+        "feet": "guardian_rogue_tabi"
+      }
+    },
+    {
+      "series": "guardian_monk",
+      "pieces": {
+        "head": "guardian_monk_headband",
+        "chest": "guardian_monk_shell",
+        "legs": "guardian_monk_hakama",
+        "feet": "guardian_monk_sandals"
+      }
+    },
+    {
+      "series": "frost_silver_knight",
+      "pieces": {
+        "head": "frost_silver_knight_helm",
+        "chest": "frost_silver_knight_cuirass",
+        "legs": "frost_silver_knight_greaves",
+        "feet": "frost_silver_knight_sabatons"
+      }
+    },
+    {
+      "series": "frost_silver_wizard",
+      "pieces": {
+        "head": "frost_silver_wizard_hat",
+        "chest": "frost_silver_wizard_robe",
+        "legs": "frost_silver_wizard_legwear",
+        "feet": "frost_silver_wizard_shoes"
+      }
+    },
+    {
+      "series": "frost_silver_healer",
+      "pieces": {
+        "head": "frost_silver_healer_hood",
+        "chest": "frost_silver_healer_robe",
+        "legs": "frost_silver_healer_legwear",
+        "feet": "frost_silver_healer_shoes"
+      }
+    },
+    {
+      "series": "frost_silver_archer",
+      "pieces": {
+        "head": "frost_silver_archer_cap",
+        "chest": "frost_silver_archer_jerkin",
+        "legs": "frost_silver_archer_leggings",
+        "feet": "frost_silver_archer_boots"
+      }
+    },
+    {
+      "series": "frost_silver_rogue",
+      "pieces": {
+        "head": "frost_silver_rogue_mask",
+        "chest": "frost_silver_rogue_garb",
+        "legs": "frost_silver_rogue_leggings",
+        "feet": "frost_silver_rogue_tabi"
+      }
+    },
+    {
+      "series": "frost_silver_monk",
+      "pieces": {
+        "head": "frost_silver_monk_headband",
+        "chest": "frost_silver_monk_gi",
+        "legs": "frost_silver_monk_hakama",
+        "feet": "frost_silver_monk_sandals"
+      }
+    },
+    {
+      "series": "mayor_fur",
+      "pieces": {
+        "head": "mayor_fur_hat",
+        "chest": "mayor_fur_coat",
+        "legs": "mayor_fur_leggings",
+        "feet": "mayor_fur_boots"
+      }
+    },
+    {
+      "series": "queen_knight",
+      "pieces": {
+        "head": "queen_knight_helm",
+        "chest": "queen_knight_mantle",
+        "legs": "queen_knight_greaves",
+        "feet": "queen_knight_sabatons"
+      }
+    },
+    {
+      "series": "queen_wizard",
+      "pieces": {
+        "head": "queen_wizard_hat",
+        "chest": "queen_wizard_mantle",
+        "legs": "queen_wizard_legwear",
+        "feet": "queen_wizard_shoes"
+      }
+    },
+    {
+      "series": "queen_healer",
+      "pieces": {
+        "head": "queen_healer_hood",
+        "chest": "queen_healer_mantle",
+        "legs": "queen_healer_legwear",
+        "feet": "queen_healer_shoes"
+      }
+    },
+    {
+      "series": "queen_archer",
+      "pieces": {
+        "head": "queen_archer_cap",
+        "chest": "queen_archer_mantle",
+        "legs": "queen_archer_leggings",
+        "feet": "queen_archer_boots"
+      }
+    },
+    {
+      "series": "queen_rogue",
+      "pieces": {
+        "head": "queen_rogue_mask",
+        "chest": "queen_rogue_mantle",
+        "legs": "queen_rogue_leggings",
+        "feet": "queen_rogue_tabi"
+      }
+    },
+    {
+      "series": "queen_monk",
+      "pieces": {
+        "head": "queen_monk_headband",
+        "chest": "queen_monk_mantle",
+        "legs": "queen_monk_hakama",
+        "feet": "queen_monk_sandals"
+      }
+    },
+    {
+      "series": "grassland_plate",
+      "pieces": {
+        "head": "grassland_helm",
+        "chest": "grassland_cuirass",
+        "legs": "grassland_greaves",
+        "feet": "grassland_sabatons"
+      }
+    },
+    {
+      "series": "grassland_cloth",
+      "pieces": {
+        "head": "grassland_hat",
+        "chest": "grassland_robe",
+        "legs": "grassland_skirt",
+        "feet": "grassland_slippers"
+      }
+    },
+    {
+      "series": "grassland_light",
+      "pieces": {
+        "head": "grassland_cap",
+        "chest": "grassland_vest",
+        "legs": "grassland_leggings",
+        "feet": "grassland_shoes"
+      }
+    },
+    {
+      "series": "prayer_stone_knight",
+      "pieces": {
+        "head": "prayer_stone_knight_helm",
+        "chest": "prayer_stone_knight_cuirass",
+        "legs": "prayer_stone_knight_greaves",
+        "feet": "prayer_stone_knight_sabatons"
+      }
+    },
+    {
+      "series": "prayer_stone_wizard",
+      "pieces": {
+        "head": "prayer_stone_wizard_hat",
+        "chest": "prayer_stone_wizard_robe",
+        "legs": "prayer_stone_wizard_legwear",
+        "feet": "prayer_stone_wizard_shoes"
+      }
+    },
+    {
+      "series": "prayer_stone_healer",
+      "pieces": {
+        "head": "prayer_stone_healer_hood",
+        "chest": "prayer_stone_healer_robe",
+        "legs": "prayer_stone_healer_legwear",
+        "feet": "prayer_stone_healer_shoes"
+      }
+    },
+    {
+      "series": "prayer_stone_archer",
+      "pieces": {
+        "head": "prayer_stone_archer_cap",
+        "chest": "prayer_stone_archer_jerkin",
+        "legs": "prayer_stone_archer_leggings",
+        "feet": "prayer_stone_archer_boots"
+      }
+    },
+    {
+      "series": "prayer_stone_rogue",
+      "pieces": {
+        "head": "prayer_stone_rogue_mask",
+        "chest": "prayer_stone_rogue_garb",
+        "legs": "prayer_stone_rogue_leggings",
+        "feet": "prayer_stone_rogue_tabi"
+      }
+    },
+    {
+      "series": "prayer_stone_monk",
+      "pieces": {
+        "head": "prayer_stone_monk_headband",
+        "chest": "prayer_stone_monk_gi",
+        "legs": "prayer_stone_monk_hakama",
+        "feet": "prayer_stone_monk_sandals"
+      }
+    },
+    {
+      "series": "brass_knight",
+      "pieces": {
+        "head": "brass_knight_helm",
+        "chest": "brass_knight_cuirass",
+        "legs": "brass_knight_greaves",
+        "feet": "brass_knight_sabatons"
+      }
+    },
+    {
+      "series": "brass_wizard",
+      "pieces": {
+        "head": "brass_wizard_hat",
+        "chest": "brass_wizard_robe",
+        "legs": "brass_wizard_legwear",
+        "feet": "brass_wizard_shoes"
+      }
+    },
+    {
+      "series": "brass_healer",
+      "pieces": {
+        "head": "brass_healer_hood",
+        "chest": "brass_healer_robe",
+        "legs": "brass_healer_legwear",
+        "feet": "brass_healer_shoes"
+      }
+    },
+    {
+      "series": "brass_archer",
+      "pieces": {
+        "head": "brass_archer_cap",
+        "chest": "brass_archer_jerkin",
+        "legs": "brass_archer_leggings",
+        "feet": "brass_archer_boots"
+      }
+    },
+    {
+      "series": "brass_rogue",
+      "pieces": {
+        "head": "brass_rogue_mask",
+        "chest": "brass_rogue_garb",
+        "legs": "brass_rogue_leggings",
+        "feet": "brass_rogue_tabi"
+      }
+    },
+    {
+      "series": "brass_monk",
+      "pieces": {
+        "head": "brass_monk_headband",
+        "chest": "brass_monk_gi",
+        "legs": "brass_monk_hakama",
+        "feet": "brass_monk_sandals"
+      }
+    },
+    {
+      "series": "ice_antler_knight",
+      "pieces": {
+        "head": "ice_antler_knight_helm",
+        "chest": "ice_antler_knight_cuirass",
+        "legs": "ice_antler_knight_greaves",
+        "feet": "ice_antler_knight_sabatons"
+      }
+    },
+    {
+      "series": "ice_antler_wizard",
+      "pieces": {
+        "head": "ice_antler_wizard_hat",
+        "chest": "ice_antler_wizard_robe",
+        "legs": "ice_antler_wizard_legwear",
+        "feet": "ice_antler_wizard_shoes"
+      }
+    },
+    {
+      "series": "ice_antler_healer",
+      "pieces": {
+        "head": "ice_antler_healer_hood",
+        "chest": "ice_antler_healer_robe",
+        "legs": "ice_antler_healer_legwear",
+        "feet": "ice_antler_healer_shoes"
+      }
+    },
+    {
+      "series": "ice_antler_archer",
+      "pieces": {
+        "head": "ice_antler_archer_cap",
+        "chest": "ice_antler_archer_jerkin",
+        "legs": "ice_antler_archer_leggings",
+        "feet": "ice_antler_archer_boots"
+      }
+    },
+    {
+      "series": "ice_antler_rogue",
+      "pieces": {
+        "head": "ice_antler_rogue_mask",
+        "chest": "ice_antler_rogue_garb",
+        "legs": "ice_antler_rogue_leggings",
+        "feet": "ice_antler_rogue_tabi"
+      }
+    },
+    {
+      "series": "ice_antler_monk",
+      "pieces": {
+        "head": "ice_antler_monk_headband",
+        "chest": "ice_antler_monk_gi",
+        "legs": "ice_antler_monk_hakama",
+        "feet": "ice_antler_monk_sandals"
+      }
+    },
+    {
+      "series": "silent_ice_knight",
+      "pieces": {
+        "head": "silent_ice_knight_helm",
+        "chest": "silent_ice_knight_cuirass",
+        "legs": "silent_ice_knight_greaves",
+        "feet": "silent_ice_knight_sabatons"
+      }
+    },
+    {
+      "series": "silent_ice_wizard",
+      "pieces": {
+        "head": "silent_ice_wizard_hat",
+        "chest": "silent_ice_wizard_robe",
+        "legs": "silent_ice_wizard_legwear",
+        "feet": "silent_ice_wizard_shoes"
+      }
+    },
+    {
+      "series": "silent_ice_healer",
+      "pieces": {
+        "head": "silent_ice_healer_hood",
+        "chest": "silent_ice_healer_robe",
+        "legs": "silent_ice_healer_legwear",
+        "feet": "silent_ice_healer_shoes"
+      }
+    },
+    {
+      "series": "silent_ice_archer",
+      "pieces": {
+        "head": "silent_ice_archer_cap",
+        "chest": "silent_ice_archer_jerkin",
+        "legs": "silent_ice_archer_leggings",
+        "feet": "silent_ice_archer_boots"
+      }
+    },
+    {
+      "series": "silent_ice_rogue",
+      "pieces": {
+        "head": "silent_ice_rogue_mask",
+        "chest": "silent_ice_rogue_garb",
+        "legs": "silent_ice_rogue_leggings",
+        "feet": "silent_ice_rogue_tabi"
+      }
+    },
+    {
+      "series": "silent_ice_monk",
+      "pieces": {
+        "head": "silent_ice_monk_headband",
+        "chest": "silent_ice_monk_gi",
+        "legs": "silent_ice_monk_hakama",
+        "feet": "silent_ice_monk_sandals"
+      }
+    },
+    {
+      "series": "guard_ice_knight",
+      "pieces": {
+        "head": "guard_ice_knight_helm",
+        "chest": "guard_ice_knight_cuirass",
+        "legs": "guard_ice_knight_greaves",
+        "feet": "guard_ice_knight_sabatons"
+      }
+    },
+    {
+      "series": "guard_ice_wizard",
+      "pieces": {
+        "head": "guard_ice_wizard_hat",
+        "chest": "guard_ice_wizard_robe",
+        "legs": "guard_ice_wizard_legwear",
+        "feet": "guard_ice_wizard_shoes"
+      }
+    },
+    {
+      "series": "guard_ice_healer",
+      "pieces": {
+        "head": "guard_ice_healer_hood",
+        "chest": "guard_ice_healer_robe",
+        "legs": "guard_ice_healer_legwear",
+        "feet": "guard_ice_healer_shoes"
+      }
+    },
+    {
+      "series": "guard_ice_archer",
+      "pieces": {
+        "head": "guard_ice_archer_cap",
+        "chest": "guard_ice_archer_jerkin",
+        "legs": "guard_ice_archer_leggings",
+        "feet": "guard_ice_archer_boots"
+      }
+    },
+    {
+      "series": "guard_ice_rogue",
+      "pieces": {
+        "head": "guard_ice_rogue_mask",
+        "chest": "guard_ice_rogue_garb",
+        "legs": "guard_ice_rogue_leggings",
+        "feet": "guard_ice_rogue_tabi"
+      }
+    },
+    {
+      "series": "guard_ice_monk",
+      "pieces": {
+        "head": "guard_ice_monk_headband",
+        "chest": "guard_ice_monk_gi",
+        "legs": "guard_ice_monk_hakama",
+        "feet": "guard_ice_monk_sandals"
+      }
+    },
+    {
+      "series": "aurora_ice_knight",
+      "pieces": {
+        "head": "aurora_ice_knight_helm",
+        "chest": "aurora_ice_knight_cuirass",
+        "legs": "aurora_ice_knight_greaves",
+        "feet": "aurora_ice_knight_sabatons"
+      }
+    },
+    {
+      "series": "aurora_ice_wizard",
+      "pieces": {
+        "head": "aurora_ice_wizard_hat",
+        "chest": "aurora_ice_wizard_robe",
+        "legs": "aurora_ice_wizard_legwear",
+        "feet": "aurora_ice_wizard_shoes"
+      }
+    },
+    {
+      "series": "aurora_ice_healer",
+      "pieces": {
+        "head": "aurora_ice_healer_hood",
+        "chest": "aurora_ice_healer_robe",
+        "legs": "aurora_ice_healer_legwear",
+        "feet": "aurora_ice_healer_shoes"
+      }
+    },
+    {
+      "series": "aurora_ice_archer",
+      "pieces": {
+        "head": "aurora_ice_archer_cap",
+        "chest": "aurora_ice_archer_jerkin",
+        "legs": "aurora_ice_archer_leggings",
+        "feet": "aurora_ice_archer_boots"
+      }
+    },
+    {
+      "series": "aurora_ice_rogue",
+      "pieces": {
+        "head": "aurora_ice_rogue_mask",
+        "chest": "aurora_ice_rogue_garb",
+        "legs": "aurora_ice_rogue_leggings",
+        "feet": "aurora_ice_rogue_tabi"
+      }
+    },
+    {
+      "series": "aurora_ice_monk",
+      "pieces": {
+        "head": "aurora_ice_monk_headband",
+        "chest": "aurora_ice_monk_gi",
+        "legs": "aurora_ice_monk_hakama",
+        "feet": "aurora_ice_monk_sandals"
+      }
+    },
+    {
+      "series": "scorch_steel_knight",
+      "pieces": {
+        "head": "scorch_steel_knight_helm",
+        "chest": "scorch_steel_knight_cuirass",
+        "legs": "scorch_steel_knight_greaves",
+        "feet": "scorch_steel_knight_sabatons"
+      }
+    },
+    {
+      "series": "scorch_steel_wizard",
+      "pieces": {
+        "head": "scorch_steel_wizard_hat",
+        "chest": "scorch_steel_wizard_robe",
+        "legs": "scorch_steel_wizard_legwear",
+        "feet": "scorch_steel_wizard_shoes"
+      }
+    },
+    {
+      "series": "scorch_steel_healer",
+      "pieces": {
+        "head": "scorch_steel_healer_hood",
+        "chest": "scorch_steel_healer_robe",
+        "legs": "scorch_steel_healer_legwear",
+        "feet": "scorch_steel_healer_shoes"
+      }
+    },
+    {
+      "series": "scorch_steel_archer",
+      "pieces": {
+        "head": "scorch_steel_archer_cap",
+        "chest": "scorch_steel_archer_jerkin",
+        "legs": "scorch_steel_archer_leggings",
+        "feet": "scorch_steel_archer_boots"
+      }
+    },
+    {
+      "series": "scorch_steel_rogue",
+      "pieces": {
+        "head": "scorch_steel_rogue_mask",
+        "chest": "scorch_steel_rogue_garb",
+        "legs": "scorch_steel_rogue_leggings",
+        "feet": "scorch_steel_rogue_tabi"
+      }
+    },
+    {
+      "series": "scorch_steel_monk",
+      "pieces": {
+        "head": "scorch_steel_monk_headband",
+        "chest": "scorch_steel_monk_gi",
+        "legs": "scorch_steel_monk_hakama",
+        "feet": "scorch_steel_monk_sandals"
+      }
+    },
+    {
+      "series": "forged_iron_knight",
+      "pieces": {
+        "head": "forged_iron_knight_helm",
+        "chest": "forged_iron_knight_cuirass",
+        "legs": "forged_iron_knight_greaves",
+        "feet": "forged_iron_knight_sabatons"
+      }
+    },
+    {
+      "series": "forged_iron_wizard",
+      "pieces": {
+        "head": "forged_iron_wizard_hat",
+        "chest": "forged_iron_wizard_robe",
+        "legs": "forged_iron_wizard_legwear",
+        "feet": "forged_iron_wizard_shoes"
+      }
+    },
+    {
+      "series": "forged_iron_healer",
+      "pieces": {
+        "head": "forged_iron_healer_hood",
+        "chest": "forged_iron_healer_robe",
+        "legs": "forged_iron_healer_legwear",
+        "feet": "forged_iron_healer_shoes"
+      }
+    },
+    {
+      "series": "forged_iron_archer",
+      "pieces": {
+        "head": "forged_iron_archer_cap",
+        "chest": "forged_iron_archer_jerkin",
+        "legs": "forged_iron_archer_leggings",
+        "feet": "forged_iron_archer_boots"
+      }
+    },
+    {
+      "series": "forged_iron_rogue",
+      "pieces": {
+        "head": "forged_iron_rogue_mask",
+        "chest": "forged_iron_rogue_garb",
+        "legs": "forged_iron_rogue_leggings",
+        "feet": "forged_iron_rogue_tabi"
+      }
+    },
+    {
+      "series": "forged_iron_monk",
+      "pieces": {
+        "head": "forged_iron_monk_headband",
+        "chest": "forged_iron_monk_gi",
+        "legs": "forged_iron_monk_hakama",
+        "feet": "forged_iron_monk_sandals"
+      }
+    },
+    {
+      "series": "porcelain_knight",
+      "pieces": {
+        "head": "porcelain_knight_helm",
+        "chest": "porcelain_knight_cuirass",
+        "legs": "porcelain_knight_greaves",
+        "feet": "porcelain_knight_sabatons"
+      }
+    },
+    {
+      "series": "porcelain_wizard",
+      "pieces": {
+        "head": "porcelain_wizard_hat",
+        "chest": "porcelain_wizard_robe",
+        "legs": "porcelain_wizard_legwear",
+        "feet": "porcelain_wizard_shoes"
+      }
+    },
+    {
+      "series": "porcelain_healer",
+      "pieces": {
+        "head": "porcelain_healer_hood",
+        "chest": "porcelain_healer_robe",
+        "legs": "porcelain_healer_legwear",
+        "feet": "porcelain_healer_shoes"
+      }
+    },
+    {
+      "series": "porcelain_archer",
+      "pieces": {
+        "head": "porcelain_archer_cap",
+        "chest": "porcelain_archer_jerkin",
+        "legs": "porcelain_archer_leggings",
+        "feet": "porcelain_archer_boots"
+      }
+    },
+    {
+      "series": "porcelain_rogue",
+      "pieces": {
+        "head": "porcelain_rogue_mask",
+        "chest": "porcelain_rogue_garb",
+        "legs": "porcelain_rogue_leggings",
+        "feet": "porcelain_rogue_tabi"
+      }
+    },
+    {
+      "series": "porcelain_monk",
+      "pieces": {
+        "head": "porcelain_monk_headband",
+        "chest": "porcelain_monk_gi",
+        "legs": "porcelain_monk_hakama",
+        "feet": "porcelain_monk_sandals"
+      }
+    },
+    {
+      "series": "recorder_glasses",
+      "pieces": {
+        "head": "recorder_glasses"
+      }
+    },
+    {
+      "series": "halo_knight",
+      "pieces": {
+        "head": "halo_knight_helm",
+        "chest": "halo_knight_cuirass",
+        "legs": "halo_knight_greaves",
+        "feet": "halo_knight_sabatons"
+      }
+    },
+    {
+      "series": "halo_wizard",
+      "pieces": {
+        "head": "halo_wizard_hat",
+        "chest": "halo_wizard_robe",
+        "legs": "halo_wizard_legwear",
+        "feet": "halo_wizard_shoes"
+      }
+    },
+    {
+      "series": "halo_healer",
+      "pieces": {
+        "head": "halo_healer_hood",
+        "chest": "halo_healer_robe",
+        "legs": "halo_healer_legwear",
+        "feet": "halo_healer_shoes"
+      }
+    },
+    {
+      "series": "halo_archer",
+      "pieces": {
+        "head": "halo_archer_cap",
+        "chest": "halo_archer_jerkin",
+        "legs": "halo_archer_leggings",
+        "feet": "halo_archer_boots"
+      }
+    },
+    {
+      "series": "halo_rogue",
+      "pieces": {
+        "head": "halo_rogue_mask",
+        "chest": "halo_rogue_garb",
+        "legs": "halo_rogue_leggings",
+        "feet": "halo_rogue_tabi"
+      }
+    },
+    {
+      "series": "halo_monk",
+      "pieces": {
+        "head": "halo_monk_headband",
+        "chest": "halo_monk_gi",
+        "legs": "halo_monk_hakama",
+        "feet": "halo_monk_sandals"
+      }
+    },
+    {
+      "series": "stargazer_knight",
+      "pieces": {
+        "head": "stargazer_knight_helm",
+        "chest": "stargazer_knight_cuirass",
+        "legs": "stargazer_knight_greaves",
+        "feet": "stargazer_knight_sabatons"
+      }
+    },
+    {
+      "series": "stargazer_wizard",
+      "pieces": {
+        "head": "stargazer_wizard_hat",
+        "chest": "stargazer_wizard_robe",
+        "legs": "stargazer_wizard_legwear",
+        "feet": "stargazer_wizard_shoes"
+      }
+    },
+    {
+      "series": "stargazer_healer",
+      "pieces": {
+        "head": "stargazer_healer_hood",
+        "chest": "stargazer_healer_robe",
+        "legs": "stargazer_healer_legwear",
+        "feet": "stargazer_healer_shoes"
+      }
+    },
+    {
+      "series": "stargazer_archer",
+      "pieces": {
+        "head": "stargazer_archer_cap",
+        "chest": "stargazer_archer_jerkin",
+        "legs": "stargazer_archer_leggings",
+        "feet": "stargazer_archer_boots"
+      }
+    },
+    {
+      "series": "stargazer_rogue",
+      "pieces": {
+        "head": "stargazer_rogue_mask",
+        "chest": "stargazer_rogue_garb",
+        "legs": "stargazer_rogue_leggings",
+        "feet": "stargazer_rogue_tabi"
+      }
+    },
+    {
+      "series": "stargazer_monk",
+      "pieces": {
+        "head": "stargazer_monk_headband",
+        "chest": "stargazer_monk_gi",
+        "legs": "stargazer_monk_hakama",
+        "feet": "stargazer_monk_sandals"
+      }
+    },
+    {
+      "series": "retie_mantle",
+      "pieces": {
+        "chest": "retie_mantle"
+      }
+    },
+    {
+      "series": "executor_knight",
+      "pieces": {
+        "head": "executor_knight_helm",
+        "chest": "executor_knight_mantle",
+        "legs": "executor_knight_greaves",
+        "feet": "executor_knight_sabatons"
+      }
+    },
+    {
+      "series": "executor_wizard",
+      "pieces": {
+        "head": "executor_wizard_hat",
+        "chest": "executor_wizard_mantle",
+        "legs": "executor_wizard_legwear",
+        "feet": "executor_wizard_shoes"
+      }
+    },
+    {
+      "series": "executor_healer",
+      "pieces": {
+        "head": "executor_healer_hood",
+        "chest": "executor_healer_mantle",
+        "legs": "executor_healer_legwear",
+        "feet": "executor_healer_shoes"
+      }
+    },
+    {
+      "series": "executor_archer",
+      "pieces": {
+        "head": "executor_archer_cap",
+        "chest": "executor_archer_mantle",
+        "legs": "executor_archer_leggings",
+        "feet": "executor_archer_boots"
+      }
+    },
+    {
+      "series": "executor_rogue",
+      "pieces": {
+        "head": "executor_rogue_mask",
+        "chest": "executor_rogue_mantle",
+        "legs": "executor_rogue_leggings",
+        "feet": "executor_rogue_tabi"
+      }
+    },
+    {
+      "series": "executor_monk",
+      "pieces": {
+        "head": "executor_monk_headband",
+        "chest": "executor_monk_mantle",
+        "legs": "executor_monk_hakama",
+        "feet": "executor_monk_sandals"
+      }
+    },
+    {
+      "series": "skyglow_knight",
+      "pieces": {
+        "head": "skyglow_knight_helm",
+        "chest": "skyglow_knight_cuirass",
+        "legs": "skyglow_knight_greaves",
+        "feet": "skyglow_knight_sabatons"
+      }
+    },
+    {
+      "series": "skyglow_wizard",
+      "pieces": {
+        "head": "skyglow_wizard_hat",
+        "chest": "skyglow_wizard_robe",
+        "legs": "skyglow_wizard_legwear",
+        "feet": "skyglow_wizard_shoes"
+      }
+    },
+    {
+      "series": "skyglow_healer",
+      "pieces": {
+        "head": "skyglow_healer_hood",
+        "chest": "skyglow_healer_robe",
+        "legs": "skyglow_healer_legwear",
+        "feet": "skyglow_healer_shoes"
+      }
+    },
+    {
+      "series": "skyglow_archer",
+      "pieces": {
+        "head": "skyglow_archer_cap",
+        "chest": "skyglow_archer_jerkin",
+        "legs": "skyglow_archer_leggings",
+        "feet": "skyglow_archer_boots"
+      }
+    },
+    {
+      "series": "skyglow_rogue",
+      "pieces": {
+        "head": "skyglow_rogue_mask",
+        "chest": "skyglow_rogue_garb",
+        "legs": "skyglow_rogue_leggings",
+        "feet": "skyglow_rogue_tabi"
+      }
+    },
+    {
+      "series": "skyglow_monk",
+      "pieces": {
+        "head": "skyglow_monk_headband",
+        "chest": "skyglow_monk_gi",
+        "legs": "skyglow_monk_hakama",
+        "feet": "skyglow_monk_sandals"
+      }
+    },
+    {
+      "series": "twin_wing_mantle",
+      "pieces": {
+        "chest": "twin_wing_mantle"
+      }
+    },
+    {
+      "series": "dewbloom_knight",
+      "pieces": {
+        "head": "dewbloom_knight_helm",
+        "chest": "dewbloom_knight_cuirass",
+        "legs": "dewbloom_knight_greaves",
+        "feet": "dewbloom_knight_sabatons"
+      }
+    },
+    {
+      "series": "dewbloom_wizard",
+      "pieces": {
+        "head": "dewbloom_wizard_hat",
+        "chest": "dewbloom_wizard_robe",
+        "legs": "dewbloom_wizard_legwear",
+        "feet": "dewbloom_wizard_shoes"
+      }
+    },
+    {
+      "series": "dewbloom_healer",
+      "pieces": {
+        "head": "dewbloom_healer_hood",
+        "chest": "dewbloom_healer_robe",
+        "legs": "dewbloom_healer_legwear",
+        "feet": "dewbloom_healer_shoes"
+      }
+    },
+    {
+      "series": "dewbloom_archer",
+      "pieces": {
+        "head": "dewbloom_archer_cap",
+        "chest": "dewbloom_archer_jerkin",
+        "legs": "dewbloom_archer_leggings",
+        "feet": "dewbloom_archer_boots"
+      }
+    },
+    {
+      "series": "dewbloom_rogue",
+      "pieces": {
+        "head": "dewbloom_rogue_mask",
+        "chest": "dewbloom_rogue_garb",
+        "legs": "dewbloom_rogue_leggings",
+        "feet": "dewbloom_rogue_tabi"
+      }
+    },
+    {
+      "series": "dewbloom_monk",
+      "pieces": {
+        "head": "dewbloom_monk_headband",
+        "chest": "dewbloom_monk_gi",
+        "legs": "dewbloom_monk_hakama",
+        "feet": "dewbloom_monk_sandals"
+      }
+    },
+    {
+      "series": "oathgold_knight",
+      "pieces": {
+        "head": "oathgold_knight_helm",
+        "chest": "oathgold_knight_cuirass",
+        "legs": "oathgold_knight_greaves",
+        "feet": "oathgold_knight_sabatons"
+      }
+    },
+    {
+      "series": "oathgold_wizard",
+      "pieces": {
+        "head": "oathgold_wizard_hat",
+        "chest": "oathgold_wizard_robe",
+        "legs": "oathgold_wizard_legwear",
+        "feet": "oathgold_wizard_shoes"
+      }
+    },
+    {
+      "series": "oathgold_healer",
+      "pieces": {
+        "head": "oathgold_healer_hood",
+        "chest": "oathgold_healer_robe",
+        "legs": "oathgold_healer_legwear",
+        "feet": "oathgold_healer_shoes"
+      }
+    },
+    {
+      "series": "oathgold_archer",
+      "pieces": {
+        "head": "oathgold_archer_cap",
+        "chest": "oathgold_archer_jerkin",
+        "legs": "oathgold_archer_leggings",
+        "feet": "oathgold_archer_boots"
+      }
+    },
+    {
+      "series": "oathgold_rogue",
+      "pieces": {
+        "head": "oathgold_rogue_mask",
+        "chest": "oathgold_rogue_garb",
+        "legs": "oathgold_rogue_leggings",
+        "feet": "oathgold_rogue_tabi"
+      }
+    },
+    {
+      "series": "oathgold_monk",
+      "pieces": {
+        "head": "oathgold_monk_headband",
+        "chest": "oathgold_monk_gi",
+        "legs": "oathgold_monk_hakama",
+        "feet": "oathgold_monk_sandals"
+      }
+    },
+    {
+      "series": "question_robe",
+      "pieces": {
+        "chest": "question_robe"
+      }
+    },
+    {
+      "series": "lightvein_knight",
+      "pieces": {
+        "head": "lightvein_knight_helm",
+        "chest": "lightvein_knight_cuirass",
+        "legs": "lightvein_knight_greaves",
+        "feet": "lightvein_knight_sabatons"
+      }
+    },
+    {
+      "series": "lightvein_wizard",
+      "pieces": {
+        "head": "lightvein_wizard_hat",
+        "chest": "lightvein_wizard_robe",
+        "legs": "lightvein_wizard_legwear",
+        "feet": "lightvein_wizard_shoes"
+      }
+    },
+    {
+      "series": "lightvein_healer",
+      "pieces": {
+        "head": "lightvein_healer_hood",
+        "chest": "lightvein_healer_robe",
+        "legs": "lightvein_healer_legwear",
+        "feet": "lightvein_healer_shoes"
+      }
+    },
+    {
+      "series": "lightvein_archer",
+      "pieces": {
+        "head": "lightvein_archer_cap",
+        "chest": "lightvein_archer_jerkin",
+        "legs": "lightvein_archer_leggings",
+        "feet": "lightvein_archer_boots"
+      }
+    },
+    {
+      "series": "lightvein_rogue",
+      "pieces": {
+        "head": "lightvein_rogue_mask",
+        "chest": "lightvein_rogue_garb",
+        "legs": "lightvein_rogue_leggings",
+        "feet": "lightvein_rogue_tabi"
+      }
+    },
+    {
+      "series": "lightvein_monk",
+      "pieces": {
+        "head": "lightvein_monk_headband",
+        "chest": "lightvein_monk_gi",
+        "legs": "lightvein_monk_hakama",
+        "feet": "lightvein_monk_sandals"
+      }
+    },
+    {
+      "series": "first_page",
+      "pieces": {
+        "head": "first_page"
+      }
+    },
+    {
+      "series": "dawnlight_knight",
+      "pieces": {
+        "head": "dawnlight_knight_helm",
+        "chest": "dawnlight_knight_cuirass",
+        "legs": "dawnlight_knight_greaves",
+        "feet": "dawnlight_knight_sabatons"
+      }
+    },
+    {
+      "series": "dawnlight_wizard",
+      "pieces": {
+        "head": "dawnlight_wizard_hat",
+        "chest": "dawnlight_wizard_robe",
+        "legs": "dawnlight_wizard_legwear",
+        "feet": "dawnlight_wizard_shoes"
+      }
+    },
+    {
+      "series": "dawnlight_healer",
+      "pieces": {
+        "head": "dawnlight_healer_hood",
+        "chest": "dawnlight_healer_robe",
+        "legs": "dawnlight_healer_legwear",
+        "feet": "dawnlight_healer_shoes"
+      }
+    },
+    {
+      "series": "dawnlight_archer",
+      "pieces": {
+        "head": "dawnlight_archer_cap",
+        "chest": "dawnlight_archer_jerkin",
+        "legs": "dawnlight_archer_leggings",
+        "feet": "dawnlight_archer_boots"
+      }
+    },
+    {
+      "series": "dawnlight_rogue",
+      "pieces": {
+        "head": "dawnlight_rogue_mask",
+        "chest": "dawnlight_rogue_garb",
+        "legs": "dawnlight_rogue_leggings",
+        "feet": "dawnlight_rogue_tabi"
+      }
+    },
+    {
+      "series": "dawnlight_monk",
+      "pieces": {
+        "head": "dawnlight_monk_headband",
+        "chest": "dawnlight_monk_gi",
+        "legs": "dawnlight_monk_hakama",
+        "feet": "dawnlight_monk_sandals"
+      }
+    },
+    {
+      "series": "zero_afterglow",
+      "pieces": {
+        "head": "zero_afterglow"
       }
     }
   ],
@@ -103,6 +2241,691 @@
     },
     {
       "id": "grassland_horn",
+      "slot": "charm"
+    },
+    {
+      "id": "bark_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "bark_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "glowcap_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "rootknot_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "wisp_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "shade_tail_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "bronze_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "bronze_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "clearwater_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "cogwheel_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "whisker_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "water_mirror_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "prayer_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "prayer_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "chime_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "mural_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "mane_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "broken_seal_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "brass_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "brass_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "jade_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "sentinel_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "lens_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "altar_knot_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "seventh_gate_key",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "frost_silver_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "frost_silver_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "ice_crystal_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "frozen_fur_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "snowlight_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "white_fang_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "bear_frost_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "mirror_ice_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "mirror_ice_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "ice_antler_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "icicle_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "passphrase_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "white_horn_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "blizzard_lamp_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "silent_ice_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "silent_ice_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "fish_scale_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "frost_crane_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "bell_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "frost_crown_plume",
+      "slot": "charm"
+    },
+    {
+      "id": "thousand_voice_stone",
+      "slot": "charm"
+    },
+    {
+      "id": "reed_whistle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "sunny_spot_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "moss_cloak_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "forest_light_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "cogwheel_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "clear_water_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "echo_note_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "bell_tone_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "knot_lattice_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "record_core_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "frost_weave_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "hearth_fire_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "mirror_shard_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "twilight_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "ripple_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "pearl_charm",
+      "slot": "charm",
+      "warning_ear": true
+    },
+    {
+      "id": "guard_ice_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "guard_ice_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "portrait_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "horseshoe_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "name_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "bearer_tassel",
+      "slot": "charm"
+    },
+    {
+      "id": "binder_bookmark",
+      "slot": "charm"
+    },
+    {
+      "id": "silver_crest_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "spear_tip_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "aurora_ice_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "aurora_ice_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "memory_vial_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "frost_bloom_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "white_doll_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "everlit_wick",
+      "slot": "charm"
+    },
+    {
+      "id": "glutton_stone",
+      "slot": "charm"
+    },
+    {
+      "id": "izelna_drop",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "memory_lamp_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "lullaby_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "scorch_steel_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "scorch_steel_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "magma_core_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "circuit_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "furnace_fire_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "gear_clasp",
+      "slot": "clasp",
+      "model": "geckolib"
+    },
+    {
+      "id": "foreman_pawl",
+      "slot": "charm"
+    },
+    {
+      "id": "flame_throat_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "drill_blade_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "switch_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "forged_iron_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "forged_iron_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "twin_hammer_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "coolant_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "bellows_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "mold_clasp",
+      "slot": "clasp",
+      "model": "geckolib"
+    },
+    {
+      "id": "cast_iron_clappers",
+      "slot": "charm"
+    },
+    {
+      "id": "searing_fang_collar",
+      "slot": "charm"
+    },
+    {
+      "id": "aizuchi_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "basin_water_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "porcelain_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "porcelain_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "lens_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "signal_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "index_card_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "record_clasp",
+      "slot": "clasp",
+      "model": "geckolib"
+    },
+    {
+      "id": "supervisor_pass",
+      "slot": "charm"
+    },
+    {
+      "id": "cage_number_tag",
+      "slot": "charm"
+    },
+    {
+      "id": "catalog_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "preservation_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "halo_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "halo_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "subject_tag_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "sync_thread_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "alarm_lamp_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "seal_dial_clasp",
+      "slot": "clasp",
+      "model": "geckolib"
+    },
+    {
+      "id": "same_date_tag",
+      "slot": "charm"
+    },
+    {
+      "id": "lacuna_core_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "unison_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "named_blank_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "stargazer_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "stargazer_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "prism_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "retied_thread_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "orrery_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "seven_star_clasp",
+      "slot": "clasp",
+      "model": "geckolib"
+    },
+    {
+      "id": "shear_knot_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "prime_lens_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "retie_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "lone_star_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "skyglow_battle_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "skyglow_wisdom_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "silver_feather_necklace",
+      "slot": "necklace",
+      "model": "geckolib"
+    },
+    {
+      "id": "pledge_bracelet",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "light_thread_charm",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "heaven_gate_clasp",
+      "slot": "clasp",
+      "model": "geckolib"
+    },
+    {
+      "id": "captain_vow_feather",
+      "slot": "charm"
+    },
+    {
+      "id": "anchor_chain_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "paired_wing_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "cotton_cloud_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "pressed_flower_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "forget_me_not_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "oath_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "hush_sachet",
+      "slot": "charm"
+    },
+    {
+      "id": "four_gate_seal",
+      "slot": "charm"
+    },
+    {
+      "id": "node_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "warden_lamp_charm",
+      "slot": "charm"
+    },
+    {
+      "id": "heaven_feather",
+      "slot": "clasp",
+      "model": "geckolib"
+    },
+    {
+      "id": "zero_shard",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "unbroken_spool",
+      "slot": "bracelet",
+      "model": "geckolib"
+    },
+    {
+      "id": "okaeri_bookmark",
+      "slot": "charm",
+      "model": "geckolib",
+      "kind": "home_bookmark"
+    },
+    {
+      "id": "lucky_knot",
+      "slot": "charm",
+      "model": "geckolib"
+    },
+    {
+      "id": "rainbow_banner",
+      "slot": "clasp",
+      "model": "geckolib"
+    },
+    {
+      "id": "lamp_share_ring",
+      "slot": "ring"
+    },
+    {
+      "id": "hand_lamp_charm",
       "slot": "charm"
     }
   ],
@@ -141,6 +2964,661 @@
     {
       "id": "light_shard",
       "rarity": "uncommon"
+    },
+    {
+      "id": "polishing_powder"
+    },
+    {
+      "id": "binding_thread",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "wavering_crystal",
+      "rarity": "rare"
+    },
+    {
+      "id": "clear_echo",
+      "rarity": "rare"
+    },
+    {
+      "id": "gnawed_cog"
+    },
+    {
+      "id": "murky_gel"
+    },
+    {
+      "id": "waterway_bronze",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "catfish_whisker",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "flow_crystal",
+      "rarity": "rare"
+    },
+    {
+      "id": "old_bark"
+    },
+    {
+      "id": "glowcap"
+    },
+    {
+      "id": "wisp_wick",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "shade_tail",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "statue_shard"
+    },
+    {
+      "id": "song_crystal"
+    },
+    {
+      "id": "beetle_shell",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "sacred_mane",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "prayer_stone",
+      "rarity": "rare"
+    },
+    {
+      "id": "knight_helm_relic",
+      "rarity": "rare"
+    },
+    {
+      "id": "harold_tag",
+      "rarity": "rare"
+    },
+    {
+      "id": "watcher_lens"
+    },
+    {
+      "id": "sentinel_plate"
+    },
+    {
+      "id": "drone_spring",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "jade_core_shard",
+      "rarity": "rare"
+    },
+    {
+      "id": "reinforcement_fitting",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "pedestal_cloth",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "crystal_filigree",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "frost_silver",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "ice_crystal",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "frozen_fur",
+      "rarity": "common"
+    },
+    {
+      "id": "frost_fang",
+      "rarity": "common"
+    },
+    {
+      "id": "ice_feather",
+      "rarity": "common"
+    },
+    {
+      "id": "mirror_ice",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "ice_antler",
+      "rarity": "common"
+    },
+    {
+      "id": "icicle_wing",
+      "rarity": "common"
+    },
+    {
+      "id": "blizzard_core",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "prism_shard",
+      "rarity": "rare"
+    },
+    {
+      "id": "silent_ice",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "fish_scale",
+      "rarity": "common"
+    },
+    {
+      "id": "voice_stone",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "crane_plume",
+      "rarity": "common"
+    },
+    {
+      "id": "mist_thread",
+      "rarity": "common"
+    },
+    {
+      "id": "lake_pearl",
+      "rarity": "rare"
+    },
+    {
+      "id": "lake_shrine_tablet",
+      "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_grassland",
+      "rarity": "epic"
+    },
+    {
+      "id": "wish_tag_forest",
+      "rarity": "epic"
+    },
+    {
+      "id": "wish_tag_waterway",
+      "rarity": "epic"
+    },
+    {
+      "id": "wish_tag_temple",
+      "rarity": "epic"
+    },
+    {
+      "id": "wish_tag_altar",
+      "rarity": "epic"
+    },
+    {
+      "id": "wish_tag_village",
+      "rarity": "epic"
+    },
+    {
+      "id": "wish_tag_iceforest",
+      "rarity": "epic"
+    },
+    {
+      "id": "wish_tag_lake",
+      "rarity": "epic"
+    },
+    {
+      "id": "castle_ice",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "guard_ice",
+      "rarity": "common"
+    },
+    {
+      "id": "ice_horseshoe",
+      "rarity": "common"
+    },
+    {
+      "id": "torn_page",
+      "rarity": "common"
+    },
+    {
+      "id": "hound_collar",
+      "rarity": "common"
+    },
+    {
+      "id": "lace_scrap",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "royal_seal",
+      "rarity": "rare"
+    },
+    {
+      "id": "name_plate_bertram",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "name_plate_rosalinde",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "name_plate_edmund",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "name_plate_sigrid",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "name_plate_halvard",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "name_plate_albrecht",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "name_plate_oswin",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "name_plate_elvira",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "name_plate_liselotte",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "name_plate_helga",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "name_plate_tobias",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "queen_letter_1",
+      "rarity": "rare"
+    },
+    {
+      "id": "queen_letter_2",
+      "rarity": "rare"
+    },
+    {
+      "id": "queen_letter_3",
+      "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_castle",
+      "rarity": "epic"
+    },
+    {
+      "id": "aurora_ice",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "attendant_cord",
+      "rarity": "common"
+    },
+    {
+      "id": "bud_petal",
+      "rarity": "common"
+    },
+    {
+      "id": "memory_shard",
+      "rarity": "common"
+    },
+    {
+      "id": "crown_shard",
+      "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_throne",
+      "rarity": "epic"
+    },
+    {
+      "id": "scorch_ore",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "drill_tip",
+      "rarity": "common"
+    },
+    {
+      "id": "lava_scale",
+      "rarity": "common"
+    },
+    {
+      "id": "ember_wing",
+      "rarity": "common"
+    },
+    {
+      "id": "faded_lamp",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "blast_stone",
+      "rarity": "common"
+    },
+    {
+      "id": "magma_core",
+      "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_mine",
+      "rarity": "epic"
+    },
+    {
+      "id": "forged_ingot",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "hammer_pin",
+      "rarity": "common"
+    },
+    {
+      "id": "molten_drop",
+      "rarity": "common"
+    },
+    {
+      "id": "mold_shard",
+      "rarity": "common"
+    },
+    {
+      "id": "spark_ember",
+      "rarity": "common"
+    },
+    {
+      "id": "hound_fang",
+      "rarity": "common"
+    },
+    {
+      "id": "coolant_gel",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "forge_heart_shard",
+      "rarity": "rare"
+    },
+    {
+      "id": "emil_hammer",
+      "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_forge",
+      "rarity": "epic"
+    },
+    {
+      "id": "research_paper",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "warden_plate",
+      "rarity": "common"
+    },
+    {
+      "id": "chimera_hide",
+      "rarity": "common"
+    },
+    {
+      "id": "ghost_ink",
+      "rarity": "common"
+    },
+    {
+      "id": "lens_shard",
+      "rarity": "common"
+    },
+    {
+      "id": "signal_crystal",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "archive_core_shard",
+      "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_archive",
+      "rarity": "epic"
+    },
+    {
+      "id": "subject_tag",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "bulkhead_plate",
+      "rarity": "common"
+    },
+    {
+      "id": "sync_thread",
+      "rarity": "common"
+    },
+    {
+      "id": "alarm_lens",
+      "rarity": "common"
+    },
+    {
+      "id": "lacuna_dust",
+      "rarity": "common"
+    },
+    {
+      "id": "sync_coil",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "chorus_core_shard",
+      "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_lab",
+      "rarity": "epic"
+    },
+    {
+      "id": "severed_thread",
+      "rarity": "common"
+    },
+    {
+      "id": "sentry_prism",
+      "rarity": "common"
+    },
+    {
+      "id": "observer_lens",
+      "rarity": "common"
+    },
+    {
+      "id": "circuit_stone",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "executor_shard",
+      "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_nexus",
+      "rarity": "epic"
+    },
+    {
+      "id": "silver_feather",
+      "rarity": "common"
+    },
+    {
+      "id": "cloud_pearl",
+      "rarity": "common"
+    },
+    {
+      "id": "gale_core",
+      "rarity": "common"
+    },
+    {
+      "id": "light_thread",
+      "rarity": "common"
+    },
+    {
+      "id": "skyglow_stone",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "twin_wing_plume",
+      "rarity": "rare"
+    },
+    {
+      "id": "guild_key",
+      "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_sky",
+      "rarity": "epic"
+    },
+    {
+      "id": "shear_shard",
+      "rarity": "common"
+    },
+    {
+      "id": "moth_scale",
+      "rarity": "common"
+    },
+    {
+      "id": "echo_thorn",
+      "rarity": "common"
+    },
+    {
+      "id": "white_petal",
+      "rarity": "common"
+    },
+    {
+      "id": "memory_dew",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "keeper_blossom",
+      "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_garden",
+      "rarity": "epic"
+    },
+    {
+      "id": "oath_steel_shard",
+      "rarity": "common"
+    },
+    {
+      "id": "oath_stone_chip",
+      "rarity": "common"
+    },
+    {
+      "id": "hush_incense",
+      "rarity": "common"
+    },
+    {
+      "id": "eater_membrane",
+      "rarity": "common"
+    },
+    {
+      "id": "temple_gold_leaf",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "broken_halo",
+      "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_sanctum",
+      "rarity": "epic"
+    },
+    {
+      "id": "ring_shard",
+      "rarity": "common"
+    },
+    {
+      "id": "sever_edge",
+      "rarity": "common"
+    },
+    {
+      "id": "null_facet",
+      "rarity": "common"
+    },
+    {
+      "id": "shell_plate",
+      "rarity": "common"
+    },
+    {
+      "id": "pulse_crystal",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "gate_fragment",
+      "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_core",
+      "rarity": "epic"
+    },
+    {
+      "id": "knight_relic_oswald",
+      "rarity": "rare"
+    },
+    {
+      "id": "knight_relic_ilse",
+      "rarity": "rare"
+    },
+    {
+      "id": "knight_relic_klaus",
+      "rarity": "rare"
+    },
+    {
+      "id": "knight_relic_dirk",
+      "rarity": "rare"
+    },
+    {
+      "id": "knight_relic_jonas",
+      "rarity": "rare"
+    },
+    {
+      "id": "knight_relic_bernd",
+      "rarity": "rare"
+    },
+    {
+      "id": "knight_relic_harold",
+      "rarity": "rare"
+    },
+    {
+      "id": "knight_relic_erik",
+      "rarity": "rare"
+    },
+    {
+      "id": "knight_relic_matthias",
+      "rarity": "rare"
+    },
+    {
+      "id": "knight_relic_cedric",
+      "rarity": "rare"
+    },
+    {
+      "id": "knight_relic_anselm",
+      "rarity": "rare"
+    },
+    {
+      "id": "unravelled_thread",
+      "rarity": "common"
+    },
+    {
+      "id": "zero_mask_shard",
+      "rarity": "common"
+    },
+    {
+      "id": "white_shell_shard",
+      "rarity": "common"
+    },
+    {
+      "id": "core_mote",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "projection_afterglow",
+      "rarity": "rare"
+    },
+    {
+      "id": "wish_tag_world",
+      "rarity": "epic"
     }
   ],
   "fruits": [
@@ -171,6 +3649,332 @@
     {
       "id": "crystal_fruit_violet",
       "stat": "mp"
+    }
+  ],
+  "consumables": [
+    {
+      "id": "healing_potion_small",
+      "stack": 16
+    },
+    {
+      "id": "mana_water_small",
+      "stack": 16
+    },
+    {
+      "id": "healing_potion_medium",
+      "stack": 16
+    },
+    {
+      "id": "mana_water_medium",
+      "stack": 16
+    },
+    {
+      "id": "herb_tea",
+      "stack": 16
+    },
+    {
+      "id": "candy_strength",
+      "stack": 32
+    },
+    {
+      "id": "candy_wisdom",
+      "stack": 32
+    },
+    {
+      "id": "candy_iron",
+      "stack": 32
+    },
+    {
+      "id": "candy_gale",
+      "stack": 32
+    },
+    {
+      "id": "candy_keen",
+      "stack": 32
+    },
+    {
+      "id": "candy_vigor",
+      "stack": 32
+    },
+    {
+      "id": "candy_mercy",
+      "stack": 32
+    }
+  ],
+  "tools": [
+    {
+      "id": "return_feather",
+      "kind": "return",
+      "stack": 16
+    },
+    {
+      "id": "repair_kit",
+      "kind": "repair",
+      "stack": 16
+    },
+    {
+      "id": "hand_lantern",
+      "kind": "lantern",
+      "stack": 1
+    },
+    {
+      "id": "lantern_vial",
+      "kind": "vial",
+      "stack": 16
+    },
+    {
+      "id": "antidote",
+      "kind": "antidote",
+      "stack": 16
+    },
+    {
+      "id": "knot_lantern",
+      "kind": "knot",
+      "stack": 4
+    },
+    {
+      "id": "warden_light",
+      "kind": "warden",
+      "stack": 1
+    },
+    {
+      "id": "heat_crystal",
+      "kind": "heat",
+      "stack": 1
+    },
+    {
+      "id": "memory_crystal",
+      "kind": "memory",
+      "stack": 1
+    },
+    {
+      "id": "knot_cord",
+      "kind": "knot_cord",
+      "stack": 16
+    },
+    {
+      "id": "warmth_lantern",
+      "kind": "warmth",
+      "stack": 1
+    },
+    {
+      "id": "futatsuna_blade",
+      "kind": "futatsuna_blade",
+      "stack": 1
+    },
+    {
+      "id": "emil_strike_hammer",
+      "kind": "emil_strike_hammer",
+      "stack": 1
+    },
+    {
+      "id": "festival_lantern",
+      "kind": "festival_lantern",
+      "stack": 1
+    },
+    {
+      "id": "pokka_rod",
+      "kind": "pokka_rod",
+      "stack": 1
+    },
+    {
+      "id": "true_eye_loupe",
+      "kind": "unique_tool",
+      "stack": 1
+    }
+  ],
+  "fish": [
+    {
+      "id": "fish_pebble_dace",
+      "rarity": 1
+    },
+    {
+      "id": "fish_moss_crucian",
+      "rarity": 1
+    },
+    {
+      "id": "fish_silver_stripe",
+      "rarity": 1
+    },
+    {
+      "id": "fish_lantern_medaka",
+      "rarity": 2
+    },
+    {
+      "id": "fish_crystal_trout",
+      "rarity": 2
+    },
+    {
+      "id": "fish_stone_loach",
+      "rarity": 2
+    },
+    {
+      "id": "fish_amber_carp",
+      "rarity": 3
+    },
+    {
+      "id": "fish_waterway_eel",
+      "rarity": 3
+    },
+    {
+      "id": "fish_spear_pike",
+      "rarity": 3
+    },
+    {
+      "id": "fish_memory_dawn",
+      "rarity": 4
+    },
+    {
+      "id": "fish_frost_smelt",
+      "rarity": 1
+    },
+    {
+      "id": "fish_ice_dace",
+      "rarity": 1
+    },
+    {
+      "id": "fish_snow_trout",
+      "rarity": 2
+    },
+    {
+      "id": "fish_glass_goby",
+      "rarity": 2
+    },
+    {
+      "id": "fish_frostsilver_char",
+      "rarity": 2
+    },
+    {
+      "id": "fish_icicle_cod",
+      "rarity": 3
+    },
+    {
+      "id": "fish_white_catfish",
+      "rarity": 3
+    },
+    {
+      "id": "fish_aurora_salmon",
+      "rarity": 3
+    },
+    {
+      "id": "fish_sleeping_sturgeon",
+      "rarity": 3
+    },
+    {
+      "id": "fish_memory_snow",
+      "rarity": 4
+    },
+    {
+      "id": "fish_spring_guppy",
+      "rarity": 1
+    },
+    {
+      "id": "fish_ember_crucian",
+      "rarity": 1
+    },
+    {
+      "id": "fish_steam_minnow",
+      "rarity": 1
+    },
+    {
+      "id": "fish_coral_koi",
+      "rarity": 2
+    },
+    {
+      "id": "fish_sun_perch",
+      "rarity": 2
+    },
+    {
+      "id": "fish_lamp_shrimp",
+      "rarity": 2
+    },
+    {
+      "id": "fish_golden_carp",
+      "rarity": 3
+    },
+    {
+      "id": "fish_rainbow_gourami",
+      "rarity": 3
+    },
+    {
+      "id": "fish_ember_ray",
+      "rarity": 3
+    },
+    {
+      "id": "fish_memory_steam",
+      "rarity": 4
+    },
+    {
+      "id": "fish_cloud_medaka",
+      "rarity": 1
+    },
+    {
+      "id": "fish_sky_dace",
+      "rarity": 1
+    },
+    {
+      "id": "fish_wind_trout",
+      "rarity": 2
+    },
+    {
+      "id": "fish_star_goby",
+      "rarity": 2
+    },
+    {
+      "id": "fish_link_jelly",
+      "rarity": 2
+    },
+    {
+      "id": "fish_moon_arowana",
+      "rarity": 3
+    },
+    {
+      "id": "fish_thunder_catfish",
+      "rarity": 3
+    },
+    {
+      "id": "fish_dawn_koi",
+      "rarity": 3
+    },
+    {
+      "id": "fish_memory_star",
+      "rarity": 4
+    },
+    {
+      "id": "fish_memory_lord",
+      "rarity": 5
+    }
+  ],
+  "dishes": [
+    {
+      "id": "dish_grilled_fish"
+    },
+    {
+      "id": "dish_fish_soup"
+    },
+    {
+      "id": "dish_herb_trout"
+    },
+    {
+      "id": "dish_simmered_fish"
+    },
+    {
+      "id": "dish_honey_glazed"
+    },
+    {
+      "id": "dish_lake_feast"
+    },
+    {
+      "id": "dish_festival_skewer"
+    },
+    {
+      "id": "dish_festival_herbfish"
+    },
+    {
+      "id": "dish_festival_stew"
+    },
+    {
+      "id": "dish_festival_glaze"
     }
   ]
 }

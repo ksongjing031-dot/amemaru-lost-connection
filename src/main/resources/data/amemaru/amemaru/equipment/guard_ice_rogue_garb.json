@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 2,
+  "series": "近衛氷シリーズ（ローグ）",
+  "rarity": "common",
+  "required_level": 36,
+  "jobs": [
+    "amemaru:rogue"
+  ],
+  "stats": {
+    "defense": 8,
+    "hp": 44,
+    "speed": 1,
+    "crit": 2
+  },
+  "durability": 410,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:hound_collar",
+      "count": 2
+    }
+  ],
+  "description": "胸に銀の飾り紐を横に並べた、青い騎兵の上着。左の肩に、白い毛皮のふちの上着をかける。"
+}

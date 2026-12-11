@@ -1,0 +1,15 @@
+{
+  "_comment": "19階の中枢の扉の前に残ったノア（Phase 0-A 16章の19日目「扉を開けたままにするため、ノアが一人で扉に残る」）。四門突破（物語フラグ ch4/core_gate）のあと、tower/core/CoreService が扉の前に置く（近くに人がいるときだけ）。街のノア（npcs/noa.json）は、このフラグが立つと街からいなくなる。見た目は街のノアと同じ。正体は明かさない【確定】",
+  "name": "ノア",
+  "title": "扉の前の少女",
+  "skin": "amemaru:textures/entity/npc/noa.png",
+  "slim": true,
+  "model": "amemaru:npc/noa",
+  "model_scale": 0.9,
+  "portrait_y": 0.86,
+  "expressions": [
+    "smile",
+    "sad"
+  ],
+  "talk_range": 5
+}

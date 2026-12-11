@@ -1,0 +1,95 @@
+{
+  "credit": "AMEMARU: 露花シリーズ（12月7日。tools/artgen/make_dewbloom_gear.py で生成）",
+  "parent": "builtin/entity",
+  "gui_light": "front",
+  "textures": {
+    "particle": "amemaru:item/dewbloom_sword_icon"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "translation": [
+        0.0,
+        4.05,
+        0.5
+      ],
+      "scale": [
+        1.0125,
+        1.0125,
+        1.0125
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        0.0,
+        4.05,
+        0.5
+      ],
+      "scale": [
+        1.0125,
+        1.0125,
+        1.0125
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -75,
+        10
+      ],
+      "translation": [
+        1.078,
+        1.958,
+        0.935
+      ],
+      "scale": [
+        0.7425,
+        0.7425,
+        0.7425
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        75,
+        -10
+      ],
+      "translation": [
+        1.078,
+        1.958,
+        0.935
+      ],
+      "scale": [
+        0.7425,
+        0.7425,
+        0.7425
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        13,
+        7
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
+  }
+}

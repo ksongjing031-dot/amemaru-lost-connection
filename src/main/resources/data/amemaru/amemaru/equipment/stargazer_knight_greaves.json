@@ -1,0 +1,23 @@
+{
+  "slot": "legs",
+  "generation": 3,
+  "series": "星見シリーズ（ナイト）",
+  "rarity": "common",
+  "required_level": 60,
+  "jobs": [
+    "amemaru:knight"
+  ],
+  "stats": {
+    "defense": 15,
+    "hp": 73
+  },
+  "durability": 860,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:sentry_prism",
+      "count": 1
+    }
+  ],
+  "description": "白い板の脚甲。膝に黒い回路石。"
+}

@@ -1,0 +1,37 @@
+{
+  "_comment": "結びの炉の間（本人だけ。一人一度）。二つの炉が並ぶ「結びの炉」。奥の炉のそばにエミルの残響がいる【補完】",
+  "title": "結びの炉の間",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 12,
+    "zone": "bond"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/forge_bond_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "結びの炉の間。部屋の奥で、二つの炉が肩を並べて燃えている。北の壁には、二つの錠のついた大扉。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……どこからか、小さな槌の音が聞こえる。カン、カン、と、同じ拍で。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/forge_bond_seen"
+      ]
+    }
+  ]
+}

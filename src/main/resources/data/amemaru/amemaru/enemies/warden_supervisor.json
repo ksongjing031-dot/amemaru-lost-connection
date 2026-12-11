@@ -1,0 +1,62 @@
+{
+  "_comment": "警備統括機（13階の名のある魔物。北西の警備詰所の司令室の守り手）。大きな警備機兵。summon（応援の警備機兵 warden_cast を count 体集める。cooldown 秒ごと）。数値は【補完】",
+  "name": "警備統括機",
+  "model": "amemaru:warden",
+  "floor": 13,
+  "level": 56,
+  "description": "警備詰所の司令室に立つ、ひときわ大きな警備機兵。肩の灯がともると、都市じゅうの機兵が駆けつけてくる。胸の札には「警備統括」とだけ刻まれている。",
+  "stats": {
+    "hp": 36000,
+    "attack": 352,
+    "defense": 48,
+    "move_speed": 0.22,
+    "follow_range": 28,
+    "aggro_range": 16
+  },
+  "exp": 820,
+  "skills": {
+    "baton": {
+      "power": 1.35,
+      "windup": 0.9,
+      "cooldown": 2.2,
+      "range": 3.2,
+      "angle": 110
+    },
+    "summon": {
+      "power": 0.0,
+      "windup": 1.5,
+      "cooldown": 18.0,
+      "range": 22.0,
+      "count": 2
+    }
+  },
+  "behavior": {
+    "front_taken": 0.4,
+    "front_angle": 80,
+    "back_taken": 1.5,
+    "back_angle": 80,
+    "bind_seconds": 2.0,
+    "scale": 1.4
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/warden",
+    "rare": [
+      {
+        "item": "amemaru:archive_core_shard",
+        "chance": 40.0
+      },
+      {
+        "item": "amemaru:warden_plate",
+        "chance": 60.0
+      },
+      {
+        "item": "amemaru:supervisor_pass",
+        "chance": 5.0
+      },
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 6.0
+      }
+    ]
+  }
+}

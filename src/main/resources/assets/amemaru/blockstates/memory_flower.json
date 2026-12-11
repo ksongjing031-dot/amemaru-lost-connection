@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "color=0,look=0": {
+      "model": "amemaru:block/memory_flower_ancient_0"
+    },
+    "color=1,look=0": {
+      "model": "amemaru:block/memory_flower_ancient_1"
+    },
+    "color=2,look=0": {
+      "model": "amemaru:block/memory_flower_ancient_2"
+    },
+    "color=3,look=0": {
+      "model": "amemaru:block/memory_flower_ancient_3"
+    },
+    "color=0,look=1": {
+      "model": "amemaru:block/memory_flower_bud"
+    },
+    "color=1,look=1": {
+      "model": "amemaru:block/memory_flower_bud"
+    },
+    "color=2,look=1": {
+      "model": "amemaru:block/memory_flower_bud"
+    },
+    "color=3,look=1": {
+      "model": "amemaru:block/memory_flower_bud"
+    },
+    "color=0,look=2": {
+      "model": "amemaru:block/memory_flower_player"
+    },
+    "color=1,look=2": {
+      "model": "amemaru:block/memory_flower_player"
+    },
+    "color=2,look=2": {
+      "model": "amemaru:block/memory_flower_player"
+    },
+    "color=3,look=2": {
+      "model": "amemaru:block/memory_flower_player"
+    },
+    "color=0,look=3": {
+      "model": "amemaru:block/memory_flower_white"
+    },
+    "color=1,look=3": {
+      "model": "amemaru:block/memory_flower_white"
+    },
+    "color=2,look=3": {
+      "model": "amemaru:block/memory_flower_white"
+    },
+    "color=3,look=3": {
+      "model": "amemaru:block/memory_flower_white"
+    },
+    "color=0,look=4": {
+      "model": "amemaru:block/memory_flower_empty"
+    },
+    "color=1,look=4": {
+      "model": "amemaru:block/memory_flower_empty"
+    },
+    "color=2,look=4": {
+      "model": "amemaru:block/memory_flower_empty"
+    },
+    "color=3,look=4": {
+      "model": "amemaru:block/memory_flower_empty"
+    }
+  }
+}

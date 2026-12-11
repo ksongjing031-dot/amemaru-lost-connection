@@ -3,6 +3,7 @@ package jp.amemaru.lostconnection.gametest;
 import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
 import jp.amemaru.lostconnection.AmemaruMod;
+import jp.amemaru.lostconnection.network.s2c.ReplayListS2C;
 import jp.amemaru.lostconnection.npc.NpcDefs;
 import jp.amemaru.lostconnection.player.PlayerData;
 import jp.amemaru.lostconnection.player.PlayerDataCapability;
@@ -21,6 +22,7 @@ import jp.amemaru.lostconnection.tower.FloorDef;
 import jp.amemaru.lostconnection.tower.FloorDefs;
 import jp.amemaru.lostconnection.tower.FloorSealBlock;
 import jp.amemaru.lostconnection.tower.TowerService;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -68,10 +70,71 @@ public final class StoryTowerGameTests {
         check(helper, GuideService.loader().errors().isEmpty(), "手引きの定義に問題があります：" + GuideService.loader().errors());
         check(helper, DaySchedule.loader().errors().isEmpty(), "進行日の定義に問題があります：" + DaySchedule.loader().errors());
         check(helper, FloorDefs.loader().errors().isEmpty(), "階の定義に問題があります：" + FloorDefs.loader().errors());
-        // 街の5人（リリア・ガルド・セレナ・ドラン・バルド）・会話11・ストーリーイベント4（目覚め・2度目の目覚め・1階に入る・初撃破）
-        check(helper, NpcDefs.all().size() == 5, "NPCの数が5ではありません：" + NpcDefs.all().keySet());
-        check(helper, DialogueDefs.all().size() == 11, "会話の数が11ではありません：" + DialogueDefs.all().keySet());
-        check(helper, StoryEventManager.all().size() == 4, "ストーリーイベントの数が4ではありません");
+        // 街の10人（リリア・ガルド・セレナ・ドラン・バルド、Phase 6 その3のノア・エルネスト、Phase 7 その2のポッカ爺・その3のジゼル・
+        // その4のペトラ）・会話43
+        // （Phase 5 の11と、その3の親密度・ノア・エルネストの29、ポッカ爺の1）・ストーリーイベント4（目覚め・2度目の目覚め・1階に入る・初撃破）
+        // 11月25日：6階の記憶の場面の役者6人（あの日の村人。街には立たない＝home がない）で16
+        // 11月27日：祈願（ガチャ）の巫女ユノで17
+        // 12月1日（12階）：結びの炉のそばのエミルの残響（街には立たない）で18
+        // 12月7日（19階）：中枢の扉の前のノアで19。12月7日（エンディング）：療養所のマルグリット（場面の役者だけ。街には立たない）で20
+        check(helper, NpcDefs.all().size() == 20, "NPCの数が20ではありません：" + NpcDefs.all().keySet());
+        // 11月24日：4階のガルドの「騎士団の遺品」・リリアの「ハロルドの認識票」、5階のガルドの「昇格式」で46
+        // 11月25日：6階の記憶をなくした街の人（バルド・ジゼル・ペトラ・ポッカ爺）と、セレナの「記憶の机」で51
+        // 11月25日：7日目、プレイヤーを忘れたリリア（思い出した段階ごとに4つ）で55、8日目のセレナの「湖底の祠の石板」で56
+        // 11月27日：祈願の巫女ユノの会話で57
+        // 11月28日：9日目、団員の名前を忘れたガルド（忘れた・もう一度・近衛長のあと）で60
+        // 11月30日：10日目、女王のあと（名前を思い出したガルド・リリア・NULL の名を言うセレナ・魚の名前が戻ったポッカ爺）で64
+        // 11月30日（9日目の夜の襲撃）：襲撃のあとのガルドで65
+        // 11月30日（11階）：11日目、坑道でエミルの刻印を見た人に動揺するドランで66
+        // 12月1日（12階）：12日目、エミルの金槌を見たドラン・「二人打ち」の地金を届けたあとのドラン・エミルの残響のつぶやきで69
+        // 12月1日（13階）：13日目、研究都市の3つの記録を読んで青ざめるエルネストで70
+        // 12月1日（14階）：14日目、「同期実験・最終日の記録」を読んだあと、大断絶の真相に青ざめるエルネストで71
+        // 12月1日（14日目の剣の仕上げ）：二人打ちを始めるドラン・武器職人を待つドラン・剣が打ち上がったあとのドランで74
+        // 12月1日（15階）：15日目、召喚記録を見届けたあとのエルネスト（わしの四十年は、この一頁のためにあった）で75
+        // 12月6日（16階）：16日目、ギルドの鍵を渡すガルド（渡す・写し・天門が開いたあと）・天門が開いたあとのノア・NULLの起動記録を
+        // 読んだあとのエルネストで80
+        // 12月6日（17階）：17日目、NULLの観察記録を読んだあとのエルネスト・思い出の花壇の場面を見たあとのノアで82
+        // 12月7日（17日目の街）：告白に誘うセレナ・鐘の支度を待つセレナ・鐘を鳴らす日を聞くリリア・鐘の舌を直すドランで86
+        // 12月7日（18階）：18日目、最終断絶の計画書を読んだあとのエルネスト・誓いの碑の前でNULLに呼ばれたあとのノアで88
+        // 12月7日（18日目の街）：18日目のドラン（それでも、あいつと打った日々はオレの宝だ）・2回目と3回目の襲撃のあとのガルドで91
+        // 12月7日（19日目の街）：四門の担当隊の編成・前夜祭の役割登録・19日目からのガルドのいつもの会話・前夜祭を仕切るリリア・
+        // 前夜祭のペトラで98・決戦前夜のNPCめぐり（リリア2・ドラン・セレナ・エルネスト・ノア2）で105・ガルドの依頼と決戦前夜（頼む・
+        // 終えた2・決戦前夜2）で110
+        // 12月7日（エンディング）：エピローグの台詞（リリア・ガルド・ドラン・セレナ・エルネスト・バルド・ポッカ・ジゼル・ペトラ・ユノ）で120
+        // 12月7日（その19の3の5）：古代記録を100%集めた人に、古代語の眼鏡「第一頁」を贈るエルネストで121
+        // 12月8日（20日目の街）：決戦の朝のNPCめぐり（リリア・ガルド・ドラン・セレナ・エルネスト・バルド・ペトラ・ポッカ・ジゼル・ユノ・
+        // 扉の前のノア）で132・最終決戦の間の持ち場（ガルド・リリア・ドラン・セレナ）で136・エンディングのあとの世界の祈願のユノで137
+        check(helper, DialogueDefs.all().size() == 137, "会話の数が137ではありません：" + DialogueDefs.all().size() + " " + DialogueDefs.all().keySet());
+        // Phase 8 その1：2階に入る・2階の初撃破・霧の奥の少女（ノアの初目撃）。その2：3階に入る・3階の初撃破・白い流れ。
+        // 11月24日：4階に入る・初撃破・騎士団の野営の跡・遺品・白い壁画、5階に入る・初撃破・奈落のふち・格子の空で19
+        // 11月25日：6階に入る・村の入口・凍った市場・オーロラの見晴らし・記憶の氷像4つ・初撃破で28
+        // 11月25日：7階に入る・鏡の木立・森林監視所の跡・合言葉の扉・初撃破で33
+        // 11月25日：8階に入る・沈んだ峡谷・入江・湖底の祠・氷上の釣り人・石板・最後の歌い手・音が戻る・初撃破で42
+        // 11月28日：9階に入る・城下町の跡・凍った兵士の隊列・大広間・王家の書庫・肖像の回廊・女王の書斎・近衛の回廊・女王の名・
+        // 女王の書簡3通・王家の系譜・初撃破で56
+        // 11月30日（9階の道中）：女王の抜け道の、近衛長の控えの間で57
+        // 11月30日（10階）：10階に入る・忘れられた街・王女の部屋・凍った庭園・侍従の回廊・記憶喰いの洞・三つの灯の広場・前庭・玉座の間・
+        // 届いた書簡・NULL の通信記録・初撃破で69
+        // 11月30日（9日目の夜の襲撃）：襲撃の始まり・守りきった・破られたで72
+        // 11月30日（11階）：11階に入る・坑夫の休み処・溶岩の川・結晶の回廊・採掘局の詰め所・掘削機の墓場・白い空洞・選鉱場・火喰いの巣・
+        // 掘削の大空洞・壁の刻印（エミル）・初撃破で84
+        // 12月1日（12階）：12階に入る・溶岩の運河・運搬帯の回廊・冷却塔・自動槌の列・鋳型の間・工房長の書斎・番犬の檻・白い工房・
+        // 火花の炉室・結びの炉の間・西の炉・東の炉・大金床の間・エミルの残響との出会い・あと、ひと打ち・二人打ち（ドランの再会）・初撃破で102
+        // 12月1日（13階）：13階に入る・研究院の大通り・講義棟・研究員の寮・中央広場・折れた空中回廊・記録保管庫・観測塔・警備詰所・
+        // 飼育区画・白く欠けた区画・管理棟・記録庫の前室・大記録庫・3つの記録の再構成（全域同期計画・管理者の誕生・観測環）・初撃破で120
+        // 12月1日（14階）：14階に入る・区画14か所・4つの封印盤・第一隔壁が開く・「同期実験・最終日の記録」・初撃破で142
+        // 12月1日（14日目の剣の仕上げ）：二人打ちで剣が打ち上がった場面で143
+        // 12月1日（15階）：15階に入る・区画10か所・3つの結び門が開く・初撃破・石板のくぼみ（エルネスト）・召喚記録で160
+        // 12月6日（16階）：16階に入る・区画15か所・天門の灯・天門（ノア）・NULLの声・NULLの起動記録・初撃破で181
+        // 12月6日（17階）：17階に入る・区画13か所・思い出の花壇（ノア）・大つぼみの門・庭師のメモ・NULLの観察記録・初撃破で200
+        // 12月7日（17日目の街）：セレナの告白・許しの鐘（鐘を鳴らす）・呼び戻しの鐘（託す）で203
+        // 12月7日（18階）：18階に入る・区画15か所・誓いの文・誓いの碑の前（ノア）・創設者たちの誓い・最終断絶の計画書・NULLの声・
+        // 初撃破で225
+        // 12月7日（18日目の街）：2回目の襲撃（灰霧の夜）と3回目の襲撃（白き前触れの夜）の始まり・守りきった・破られたで231
+        // 12月7日（19日目の街）：前夜祭のガルドの演説で246。12月7日（20階）：20階に入る・出陣式・コアの間・四つの環の始まり4つで253。
+        // 最終決戦の段階2「白の侵攻」で254。段階3〜5（問い・NULLとの対話・最終断絶・NULLの核・結び）で259
+        // エンディング（リンク・コアの再起動〈20階・ほかの所〉・コネリアの場面）で262
+        check(helper, StoryEventManager.all().size() == 262, "ストーリーイベントの数が262ではありません：" + StoryEventManager.all().size());
         for (DialogueDef dialogue : DialogueDefs.all().values()) {
             check(helper, NpcDefs.get(dialogue.npc()) != null, "会話 " + dialogue.id() + " のNPC " + dialogue.npc() + " の定義がありません");
         }
@@ -461,19 +524,87 @@ public final class StoryTowerGameTests {
     }
 
     /**
-     * 11月22日：街のNPCは凹凸のある立体のモデル。5人とも、モデル・動き（idle と walk）・絵（表情の差分も）がjarに入っていて、
+     * 12月6日のご要望「塔の所にいるNPCが話しかけづらい場所にいる」：門番バルドと祈願所の巫女ユノは、転移の円の台に上がる段の前
+     * （広間の真ん中の通り）に立つ（立つ所の版 2）。前から遊んでいるワールドで、前の版のまま前の所に立っているNPCは、
+     * 新しい所へ1度だけ置き直す。
+     */
+    @GameTest(template = EMPTY)
+    public static void movedTowerNpcsRelocateOnce(GameTestHelper helper) {
+        jp.amemaru.lostconnection.npc.NpcDef bard = NpcDefs.get(AmemaruMod.id("bard"));
+        jp.amemaru.lostconnection.npc.NpcDef yuno = NpcDefs.get(AmemaruMod.id("yuno"));
+        check(helper, bard != null && bard.home() != null && bard.home().version() >= 2 && yuno != null && yuno.home() != null
+                && yuno.home().version() >= 2, "バルドとユノの立つ所の版が2になっていません");
+        // 段の前の通り（x −5..5、z −162..−158 は柱も段もない広間の床）
+        for (jp.amemaru.lostconnection.npc.NpcDef def : List.of(bard, yuno)) {
+            net.minecraft.world.phys.Vec3 p = def.home().pos();
+            check(helper, Math.abs(p.x) <= 5.5 && p.z >= -162.0 && p.z <= -158.0 && Math.abs(p.y - 4.0) < 1.0E-6,
+                    def.name() + " の立つ所が、段の前の通りではありません：" + p);
+        }
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        BlockPos base = helper.absolutePos(new BlockPos(1, 1, 1));
+        net.minecraft.world.phys.Vec3 home = bard.home().pos();
+        // 街の真ん中を、バルドの新しい立つ所がテストの場所に来るように決める
+        BlockPos origin = BlockPos.containing(base.getX() - home.x, base.getY() - home.y, base.getZ() - home.z);
+        net.minecraft.world.phys.Vec3 expected = new net.minecraft.world.phys.Vec3(origin.getX() + home.x, origin.getY() + home.y,
+                origin.getZ() + home.z);
+        jp.amemaru.lostconnection.npc.NpcEntity old = jp.amemaru.lostconnection.core.registry.ModEntities.NPC.get().create(level);
+        check(helper, old != null, "NPCを作れません");
+        old.setNpcId(bard.id());
+        old.moveTo(base.getX() + 2.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
+        old.setHome(old.position(), 0.0F);
+        old.setHomeVersion(1);
+        level.addFreshEntity(old);
+        net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(base).inflate(12.0);
+        try {
+            int moved = jp.amemaru.lostconnection.guild.GuildEvents.relocateMoved(level, origin);
+            check(helper, moved >= 1 && old.isRemoved(), "前の版のバルドが置き直されません");
+            List<jp.amemaru.lostconnection.npc.NpcEntity> now = level.getEntitiesOfClass(jp.amemaru.lostconnection.npc.NpcEntity.class, area,
+                    npc -> bard.id().equals(npc.npcId()));
+            check(helper, now.size() == 1 && now.get(0).homeVersion() == bard.home().version()
+                    && now.get(0).position().distanceTo(expected) < 0.1, "バルドが新しい立つ所にいません：" + now.size());
+            int again = jp.amemaru.lostconnection.guild.GuildEvents.relocateMoved(level, origin);
+            check(helper, again == 0, "置き直したあとも、もう一度置き直しました");
+        } finally {
+            for (jp.amemaru.lostconnection.npc.NpcEntity npc : level.getEntitiesOfClass(jp.amemaru.lostconnection.npc.NpcEntity.class, area,
+                    npc -> bard.id().equals(npc.npcId()))) {
+                npc.discard();
+            }
+            old.discard();
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 11月22日：街のNPCは凹凸のある立体のモデル。モデルのあるNPCは、モデル・動き（idle と walk）・絵（表情の差分も）がjarに入っていて、
+     * （11月23日に決定：重要なNPCでも立体的なモデルでなくてよい。モデルのないNPCは、スキンと表情の絵があること）
      * モデルに頭とまぶたの骨がある（頭は見ている人を向き、まぶたでまばたきする）。
      */
     @GameTest(template = EMPTY)
     public static void npcModelsPresent(GameTestHelper helper) {
         for (jp.amemaru.lostconnection.npc.NpcDef def : NpcDefs.all().values()) {
-            check(helper, def.model() != null, def.name() + " に立体のモデル（model）がありません");
+            if (def.model() == null) {
+                // 11月23日に決定：重要なNPCでも、立体的なモデルでなくてよい（人の形のスキンと顔の絵。Phase 7 のポッカ爺など）
+                check(helper, read("/assets/" + def.skin().getNamespace() + "/" + def.skin().getPath()) != null, def.name() + " の絵がありません");
+                for (String expression : def.expressions()) {
+                    ResourceLocation tex = def.skinFor(expression);
+                    check(helper, read("/assets/" + tex.getNamespace() + "/" + tex.getPath()) != null,
+                            def.name() + " の表情「" + expression + "」の絵がありません");
+                }
+                continue;
+            }
             String ns = def.model().getNamespace();
             String path = def.model().getPath();
             String name = path.substring(path.lastIndexOf('/') + 1);
             String geo = read("/assets/" + ns + "/geo/entity/" + path + ".geo.json");
-            check(helper, geo != null && geo.contains("\"name\": \"head\"") && geo.contains("\"name\": \"eyelids\""),
-                    def.name() + " のモデルがないか、頭・まぶたの骨がありません");
+            if (name.startsWith("echo_")) {
+                // 12月1日：残響（12階のエミルの残響）は、人の方を向かず（頭の骨は head_e。head だと人の方を向く）、顔が白く抜けていて
+                // まばたきもしない（まぶたの骨はない）
+                check(helper, geo != null && geo.contains("\"name\": \"head_e\"") && !geo.contains("\"name\": \"head\""),
+                        def.name() + " のモデルがないか、人の方を向かない頭の骨（head_e）がありません");
+            } else {
+                check(helper, geo != null && geo.contains("\"name\": \"head\"") && geo.contains("\"name\": \"eyelids\""),
+                        def.name() + " のモデルがないか、頭・まぶたの骨がありません");
+            }
             String anim = read("/assets/" + ns + "/animations/entity/" + path + ".animation.json");
             check(helper, anim != null && anim.contains("animation.npc_" + name + ".idle") && anim.contains("animation.npc_" + name + ".walk"),
                     def.name() + " の動き（idle・walk）がありません");
@@ -554,9 +685,65 @@ public final class StoryTowerGameTests {
         helper.succeed();
     }
 
+    /**
+     * 記憶の再生の一覧（12月6日のご要望「過去に見たムービーなどを見ようとしても画面からはみ出ていて見れないものがある」）：組
+     * （はじまり → 1階 → … → 16階 → 街）に分かれて並び、組の中は本人が見た順。いちばん最後に見たものが focus（画面は、はじめに
+     * その組を開く）。送って受けても同じ（組と focus も届く）。画面の高さが出来事の数で伸びないことは、写真で確かめる。
+     */
+    @GameTest(template = EMPTY)
+    public static void replayListGroupsInSeenOrder(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "replay_list_p");
+        PlayerStory story = data(helper, player).getStory();
+        ResourceLocation f1Enter = AmemaruMod.id("floor1/enter");
+        ResourceLocation f1Boss = AmemaruMod.id("floor1/first_kill");
+        ResourceLocation f2Enter = AmemaruMod.id("floor2/enter");
+        ResourceLocation f16Enter = AmemaruMod.id("floor16/enter");
+        ResourceLocation raid = AmemaruMod.id("raid/raid1_start");
+        ResourceLocation twin = AmemaruMod.id("town/twin_forge_done");
+        // 見た順：2階に入る → 1階のボス → 1階に入る → 16階 → 街の襲撃 → 二人打ち → 目覚め（いちばん最後）
+        List<ResourceLocation> seen = List.of(f2Enter, f1Boss, f1Enter, f16Enter, raid, twin, OpeningService.OPENING);
+        for (ResourceLocation id : seen) {
+            check(helper, StoryEventManager.get(id) != null, "イベントがありません：" + id);
+            story.markSeen(id);
+        }
+        ReplayListS2C list = StoryEventManager.replayList(player);
+        List<ResourceLocation> ids = list.entries().stream().map(ReplayListS2C.Entry::event).toList();
+        for (ResourceLocation id : seen) {
+            check(helper, ids.contains(id), "見たイベントが一覧にありません：" + id);
+        }
+        check(helper, "ch1".equals(StoryEventManager.replayGroup(OpeningService.OPENING)) && "floor1".equals(StoryEventManager.replayGroup(f1Enter))
+                        && "floor16".equals(StoryEventManager.replayGroup(f16Enter)) && "town".equals(StoryEventManager.replayGroup(raid))
+                        && "town".equals(StoryEventManager.replayGroup(twin)) && "other".equals(StoryEventManager.replayGroup(AmemaruMod.id("misc"))),
+                "組の決め方が違います");
+        // 組の並び（はじまり → 階の順 → 街）。サーバーで起きただけの出来事も、組の中に入る
+        int last = -1;
+        for (ReplayListS2C.Entry entry : list.entries()) {
+            check(helper, entry.group().equals(StoryEventManager.replayGroup(entry.event())), "組が違います：" + entry);
+            int order = StoryEventManager.replayGroupOrder(entry.group());
+            check(helper, order >= last, "組の並びが違います：" + entry.event() + " が前の組より前にあります");
+            last = order;
+        }
+        check(helper, ids.indexOf(OpeningService.OPENING) < ids.indexOf(f1Boss) && ids.indexOf(f1Enter) < ids.indexOf(f2Enter)
+                && ids.indexOf(f2Enter) < ids.indexOf(f16Enter) && ids.indexOf(f16Enter) < ids.indexOf(raid), "組の並びが違います");
+        // 組の中は本人が見た順（1階：ボス → 入る。街：襲撃 → 二人打ち）
+        check(helper, ids.indexOf(f1Boss) < ids.indexOf(f1Enter), "1階の出来事が、見た順になっていません");
+        check(helper, ids.indexOf(raid) < ids.indexOf(twin), "街の出来事が、見た順になっていません");
+        // いちばん最後に見たもの（目覚め）が focus
+        check(helper, list.focus() >= 0 && OpeningService.OPENING.equals(list.entries().get(list.focus()).event()),
+                "いちばん最後に見たものが focus になっていません：" + list.focus());
+        // 送って受ける
+        net.minecraft.network.FriendlyByteBuf buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        list.encode(buf);
+        check(helper, ReplayListS2C.decode(buf).equals(list), "送って受けると、一覧が変わります");
+        helper.succeed();
+    }
+
     // ---------------------------------------------------------------- 11月22日：1階の課題・仕掛け石と門・古代の宝箱
 
-    /** 1階の仕掛け（西の丘の守り手・石柱の課題・光のかけら・東の遺跡の仕掛け石と門・古代の宝箱10）の定義がそろっている。 */
+    /**
+     * 1階の仕掛け（西の丘の守り手・石柱の課題・光のかけら・東の遺跡の仕掛け石と門・古代の宝箱14）の定義がそろっている。11月23日に、
+     * 地割れの谷と迷路の宝箱を足して12。11月30日（道中）に、石くれの切り通しのくぼみと古い祈り場の宝箱を足して14。
+     */
     @GameTest(template = EMPTY)
     public static void floor1Extras(GameTestHelper helper) {
         FloorDef def = FloorDefs.byNumber(1);
@@ -591,7 +778,7 @@ public final class StoryTowerGameTests {
         for (net.minecraft.core.BlockPos stone : group.stones()) {
             check(helper, def.contains(Vec3.atBottomCenterOf(def.world(stone))), "仕掛け石が階の外です：" + stone);
         }
-        check(helper, extras.chests().size() == 10, "古代の宝箱が10個ではありません：" + extras.chests().size());
+        check(helper, extras.chests().size() == 14, "古代の宝箱が14個ではありません：" + extras.chests().size());
         ResourceLocation loot = AmemaruMod.id("chests/floor1_ancient");
         check(helper, helper.getLevel().getServer().getLootData().getLootTable(loot) != net.minecraft.world.level.storage.loot.LootTable.EMPTY,
                 "宝箱の決まり（ルートテーブル）がありません");

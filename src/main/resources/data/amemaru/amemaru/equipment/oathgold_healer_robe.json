@@ -1,0 +1,25 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "誓金シリーズ（ヒーラー）",
+  "rarity": "common",
+  "required_level": 72,
+  "jobs": [
+    "amemaru:healer"
+  ],
+  "stats": {
+    "defense": 15,
+    "mp": 107,
+    "hp": 54,
+    "heal_power": 3
+  },
+  "durability": 670,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:hush_incense",
+      "count": 2
+    }
+  ],
+  "description": "白い祭服。肩から前へ金の縫い取りの帯を垂らし、腰に小さな香炉。"
+}

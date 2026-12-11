@@ -1,0 +1,24 @@
+{
+  "slot": "head",
+  "generation": 3,
+  "series": "灼鋼シリーズ（アーチャー）",
+  "rarity": "common",
+  "required_level": 44,
+  "jobs": [
+    "amemaru:archer"
+  ],
+  "stats": {
+    "defense": 3,
+    "hp": 27,
+    "crit": 3
+  },
+  "durability": 400,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:lava_scale",
+      "count": 1
+    }
+  ],
+  "description": "火喰いコウモリの翼の形の耳当てを下げた、煤色の頭巾。"
+}

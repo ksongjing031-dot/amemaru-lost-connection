@@ -67,6 +67,8 @@ public final class StoryHud {
             return;
         }
         renderAnnouncements(graphics, font, width);
+        renderBossCast(graphics, font, width, partialTick);
+        renderBossStatus(graphics, font, width);
         renderCountdowns(graphics, font, width);
         renderGuide(graphics, font, width, minecraft);
     }
@@ -131,47 +133,91 @@ public final class StoryHud {
         if (a <= 0.02F) {
             return;
         }
+        // 11月24日：長い文（4階の壁画の歴史・5階の守護者の記録核など）は、画面の幅に合わせて折り返す
+        // （前は1行のままで、画面の左右からはみ出して読めなかった）
+        float scale = 1.4F;
+        int lineH = 15;
+        List<String> lines = UiStyle.wrap(font, text.text(), Math.max(80, (int) ((width - 60) / scale)));
         int y = height / 2 + 24;
+        // 11月30日：4行ほどの長い文（1階の古い祈り場の覚え書きなど）は、下の知らせ（アクションバー。「コネクション +5」など）と
+        // HP・MP の帯にかからないよう、上へずらす（2行までは、ほぼ今までの所）
+        int bottom = y - 2 + (lines.size() - 1) * lineH + Math.round(font.lineHeight * scale);
+        int limit = height - 72;
+        if (bottom > limit) {
+            y = Math.max(30, y - (bottom - limit));
+        }
         if (!text.speaker().isEmpty()) {
             graphics.drawString(font, text.speaker(), (width - font.width(text.speaker())) / 2, y - 14, color(a * 0.8F, 0x9CFFB0), true);
         }
         // はじめの1.2秒は古代の文字。そのあと、大結晶の仲立ちで読める字に変わる
         float morph = Mth.clamp((text.age() - 0.9F) / 0.6F, 0.0F, 1.0F);
         if (morph < 1.0F) {
-            StringBuilder glyphs = new StringBuilder();
-            int n = Math.max(6, text.text().length() * 2);
-            long seed = text.start();
-            for (int i = 0; i < n; i++) {
-                glyphs.append(GLYPHS.charAt((int) Math.abs((seed * 31 + i * 7919L) % GLYPHS.length())));
+            for (int line = 0; line < lines.size(); line++) {
+                StringBuilder glyphs = new StringBuilder();
+                int n = Math.max(6, lines.get(line).length() * 2);
+                long seed = text.start() + line * 977L;
+                for (int i = 0; i < n; i++) {
+                    glyphs.append(GLYPHS.charAt((int) Math.abs((seed * 31 + i * 7919L) % GLYPHS.length())));
+                }
+                Component alt = Component.literal(glyphs.toString()).withStyle(ALT);
+                graphics.drawString(font, alt, (width - font.width(alt)) / 2, y + line * lineH, color(a * (1.0F - morph), 0x9CFFB0), true);
             }
-            Component alt = Component.literal(glyphs.toString()).withStyle(ALT);
-            graphics.drawString(font, alt, (width - font.width(alt)) / 2, y, color(a * (1.0F - morph), 0x9CFFB0), true);
         }
         if (morph > 0.0F) {
-            graphics.pose().pushPose();
-            graphics.pose().translate(width / 2.0F, y - 2, 0.0F);
-            graphics.pose().scale(1.4F, 1.4F, 1.0F);
-            graphics.drawString(font, text.text(), -font.width(text.text()) / 2, 0, color(a * morph, 0xE8FFF0), true);
-            graphics.pose().popPose();
+            for (int line = 0; line < lines.size(); line++) {
+                String one = lines.get(line);
+                graphics.pose().pushPose();
+                graphics.pose().translate(width / 2.0F, y - 2 + line * lineH, 0.0F);
+                graphics.pose().scale(scale, scale, 1.0F);
+                graphics.drawString(font, one, -font.width(one) / 2, 0, color(a * morph, 0xE8FFF0), true);
+                graphics.pose().popPose();
+            }
         }
     }
 
     private static void renderTip(GuiGraphics graphics, Font font, ClientStory.ShownText text, int width) {
+        // ボスのはじまりの名前が出ている間は出さない（名前が消えてから。BossFx が手がかりの時計を止めている）
+        if (BossFx.introActive()) {
+            return;
+        }
         float a = alpha(text, 0.3F, 0.6F);
         if (a <= 0.02F) {
             return;
         }
-        List<String> lines = UiStyle.wrap(font, text.text(), 230);
-        int w = 250;
+        // 11月24日のご指示「UIがごちゃついている」：戦いの場の真ん中をふさがないよう、左上（パーティの枠の下）に寄せた
+        int w = Math.min(200, Math.max(140, width / 2 - 20));
+        List<String> lines = UiStyle.wrap(font, text.text(), w - 16);
         int h = 16 + lines.size() * 10;
-        int x = (width - w) / 2;
-        int y = 56;
+        int x = 6;
+        int y = Math.max(6, PartyHud.bottom() + 4);
+        // 上の真ん中の札（ボスの帯・技の名前・ボスの様子・「〇〇まで」）は、小さな画面では左のはしまで広がるので、その下に出す
+        // （11月24日（2回目）：4階のボス戦で、手がかりがボスの様子の札と重なっていた）。下の端は前の絵のもの（この後で描く）
+        if (bossBarShown()) {
+            y = Math.max(y, Math.max(bossBottom, castBottom) + 4);
+        }
+        if (countdownBottom > 0) {
+            y = Math.max(y, countdownBottom + 4);
+        }
         graphics.fill(x, y, x + w, y + h, color(a * 0.75F, 0x0B1022));
         graphics.fill(x, y, x + w, y + 1, color(a, 0xFFF2A8));
         graphics.drawString(font, Component.translatable("hud.amemaru.story.tip"), x + 6, y + 4, color(a, 0xFFF2A8), false);
         for (int i = 0; i < lines.size(); i++) {
             graphics.drawString(font, lines.get(i), x + 10, y + 15 + i * 10, color(a, 0xFFFFFF), false);
         }
+    }
+
+    /**
+     * 知らせ（初撃破・物語など）が出ているか。11月24日：右上のクエストの一覧と重なって読めなかったので、出ている間は一覧をしまう
+     * （{@link GuildHud}）。
+     */
+    public static boolean announcementShown() {
+        long now = Util.getMillis();
+        for (ClientStory.ShownAnnouncement shown : ClientStory.announcements()) {
+            if (now - shown.start() < ClientStory.ANNOUNCE_MILLIS) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void renderAnnouncements(GuiGraphics graphics, Font font, int width) {
@@ -206,23 +252,229 @@ public final class StoryHud {
 
     private static void renderCountdowns(GuiGraphics graphics, Font font, int width) {
         WorldStateS2C world = ClientStory.world();
+        countdownBottom = 0;
+        // 11月24日のご指示「UIがごちゃついている」：戦っている間とボス戦の間は出さない
+        if (ClientPlayerState.get().inCombat(5000L) || bossBarShown()) {
+            return;
+        }
+        // 右上の手引き・クエストの一覧と重ならないよう、出ているときは、その左の幅の中のまん中に出す
+        int right = guideBottom > 0 || GuildHud.shownRecently() ? width - GuildHud.WIDTH - 12 : width;
         int y = 4;
+        // ボスのHPの帯が出ているときは、その下に出す（ボスの技の名前が出ていれば、さらにその下）
+        if (System.currentTimeMillis() - bossSeen < 250L) {
+            y = Math.max(y, bossBottom + 2);
+        }
+        if (castBottom > 0) {
+            y = Math.max(y, castBottom + 2);
+        }
         for (WorldStateS2C.Countdown countdown : world.countdowns()) {
             long left = ClientStory.remaining(countdown) / 1000L;
             String text = Component.translatable("hud.amemaru.story.countdown", countdown.text(),
                     String.format(java.util.Locale.ROOT, "%d:%02d", left / 60, left % 60)).getString();
+            text = UiStyle.clip(font, text, Math.max(40, right - 18));
             int w = font.width(text) + 12;
-            int x = (width - w) / 2;
+            int x = w <= right - 12 && (width - w) / 2 + w <= right ? (width - w) / 2 : Math.max(6, (right - w) / 2);
             graphics.fill(x, y, x + w, y + 12, 0xB00B1022);
             graphics.drawString(font, text, x + 6, y + 2, 0xFFFFE9A8, false);
+            countdownBottom = y + 12;
             y += 14;
         }
     }
 
+    /** ボスの技の名前の札の下の端（出していなければ 0）。 */
+    private static int castBottom;
+
+    /**
+     * ボスの技の名前（ボスのHPの帯の下。11月24日「ボスの攻撃がわかりづらい」）。いちばん近いボスが技を出し始めたら、
+     * 「▶ 枝の薙ぎ払い」のように出し、下の細い帯で、当たるまでの残りを見せる。赤はよける技、青はみんなで受ける一撃。
+     */
+    private static void renderBossCast(GuiGraphics graphics, Font font, int width, float partialTick) {
+        castBottom = 0;
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || minecraft.player == null) {
+            return;
+        }
+        // 11月25日（8階）：ボスの「静寂の帳」の間は、技の名前（予兆の表示）も出ない
+        if (LakeSoundFilter.deepSilence()) {
+            return;
+        }
+        jp.amemaru.lostconnection.enemy.boss.AmemaruBoss boss = null;
+        double best = 48.0 * 48.0;
+        for (net.minecraft.world.entity.Entity entity : minecraft.level.entitiesForRendering()) {
+            if (entity instanceof jp.amemaru.lostconnection.enemy.boss.AmemaruBoss candidate && candidate.isAlive()
+                    && !candidate.cast().isEmpty()) {
+                double d = candidate.distanceToSqr(minecraft.player);
+                if (d < best) {
+                    best = d;
+                    boss = candidate;
+                }
+            }
+        }
+        if (boss == null) {
+            return;
+        }
+        ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType());
+        String key = "cast." + id.getNamespace() + "." + id.getPath() + "." + boss.cast();
+        if (!net.minecraft.client.resources.language.I18n.exists(key)) {
+            return;
+        }
+        boolean share = "share".equals(boss.cast());
+        int accent = share ? 0x48C8FF : 0xFF6A5A;
+        String text = "\u25B6 " + net.minecraft.client.resources.language.I18n.get(key);
+        int w = font.width(text) + 16;
+        int x = (width - w) / 2;
+        int y = System.currentTimeMillis() - bossSeen < 250L ? bossBottom + 2 : 4;
+        graphics.fill(x, y, x + w, y + 15, 0xC80B1022);
+        graphics.fill(x, y, x + 2, y + 15, 0xFF000000 | accent);
+        graphics.drawString(font, text, x + 8, y + 3, 0xFF000000 | (share ? 0xC8F0FF : 0xFFDCD4), false);
+        float progress = castProgress(minecraft, boss, share, partialTick);
+        if (progress >= 0.0F) {
+            int bar = Math.round((w - 4) * (1.0F - progress));
+            graphics.fill(x + 2, y + 13, x + 2 + bar, y + 15, 0xFF000000 | accent);
+        }
+        castBottom = y + 15;
+    }
+
+    /**
+     * ボスの今の様子（技の名前の下。Phase 8 その2：3階のボスの「炉心は水の中」「炉心がむき出し！ あと 18 秒」）。
+     * 金色は攻めどき、灰色は守りの固いとき。{@code castBottom} を、この札の下の端にする（「〇〇まで」の札をその下に出す）。
+     */
+    private static void renderBossStatus(GuiGraphics graphics, Font font, int width) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || minecraft.player == null) {
+            return;
+        }
+        jp.amemaru.lostconnection.enemy.boss.AmemaruBoss boss = null;
+        double best = 48.0 * 48.0;
+        for (net.minecraft.world.entity.Entity entity : minecraft.level.entitiesForRendering()) {
+            if (entity instanceof jp.amemaru.lostconnection.enemy.boss.AmemaruBoss candidate && candidate.isAlive()
+                    && !candidate.status().isEmpty()) {
+                double d = candidate.distanceToSqr(minecraft.player);
+                if (d < best) {
+                    best = d;
+                    boss = candidate;
+                }
+            }
+        }
+        if (boss == null) {
+            return;
+        }
+        ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType());
+        boolean good = boss.status().startsWith("open");
+        int accent = good ? 0xF2C94C : 0x8FA3B8;
+        String text;
+        if (boss.status().startsWith("song:")) {
+            // 11月24日（4階のボス）：歌った音の並び（白 → 青 → 金 …）。歌っている間だけ出る
+            StringBuilder notes = new StringBuilder();
+            for (String note : boss.status().substring(5).split(",")) {
+                if (notes.length() > 0) {
+                    notes.append(" \u2192 ");
+                }
+                notes.append(net.minecraft.client.resources.language.I18n.get("status.amemaru.note." + note));
+            }
+            accent = 0xC8A8FF;
+            text = "\u266A " + net.minecraft.client.resources.language.I18n.get("status." + id.getNamespace() + "." + id.getPath() + ".song",
+                    notes.toString());
+        } else {
+            // 11月25日：「様子:数,数」で、秒のほかの数も文に入れる（%1$s が残りの秒、%2$s から先が数）
+            String status = boss.status();
+            Object[] args = {boss.statusSeconds()};
+            int colon = status.indexOf(':');
+            if (colon > 0) {
+                String[] extra = status.substring(colon + 1).split(",");
+                args = new Object[extra.length + 1];
+                args[0] = boss.statusSeconds();
+                System.arraycopy(extra, 0, args, 1, extra.length);
+                status = status.substring(0, colon);
+            }
+            String key = "status." + id.getNamespace() + "." + id.getPath() + "." + status;
+            if (!net.minecraft.client.resources.language.I18n.exists(key)) {
+                return;
+            }
+            text = (good ? "\u25C6 " : "\u25C7 ") + net.minecraft.client.resources.language.I18n.get(key, args);
+        }
+        // 長い文は、画面の幅に合わせて折り返す（小さな画面でも、右のはしの欄と重ならない）
+        List<String> lines = UiStyle.wrap(font, text, Math.max(120, Math.min(360, width - 40)));
+        int w = 0;
+        for (String line : lines) {
+            w = Math.max(w, font.width(line));
+        }
+        w += 16;
+        int h = 3 + lines.size() * 10;
+        int x = (width - w) / 2;
+        int y = castBottom > 0 ? castBottom + 2 : System.currentTimeMillis() - bossSeen < 250L ? bossBottom + 2 : 4;
+        graphics.fill(x, y, x + w, y + h, 0xC80B1022);
+        graphics.fill(x, y, x + 2, y + h, 0xFF000000 | accent);
+        for (int i = 0; i < lines.size(); i++) {
+            graphics.drawString(font, lines.get(i), x + 8, y + 3 + i * 10, 0xFF000000 | (good ? 0xFFF0C0 : 0xD8E2EC), false);
+        }
+        castBottom = y + h;
+    }
+
+    /** 技が当たるまでの進み（0〜1。分からなければ -1）。地面の印か、ボスの予兆から。 */
+    private static float castProgress(Minecraft minecraft, jp.amemaru.lostconnection.enemy.boss.AmemaruBoss boss, boolean share,
+                                      float partialTick) {
+        if (share) {
+            jp.amemaru.lostconnection.entity.GroundMarker nearest = null;
+            double best = 48.0 * 48.0;
+            for (net.minecraft.world.entity.Entity entity : minecraft.level.entitiesForRendering()) {
+                if (entity instanceof jp.amemaru.lostconnection.entity.GroundMarker marker
+                        && marker.kind() == jp.amemaru.lostconnection.entity.GroundMarker.KIND_SHARE) {
+                    double d = marker.distanceToSqr(boss);
+                    if (d < best) {
+                        best = d;
+                        nearest = marker;
+                    }
+                }
+            }
+            return nearest == null ? -1.0F : nearest.progress(partialTick);
+        }
+        if (boss.telegraph() != jp.amemaru.lostconnection.enemy.AmemaruMob.TELEGRAPH_NONE && boss.telegraphTicks() > 0) {
+            return Mth.clamp(boss.telegraphAge(partialTick) / boss.telegraphTicks(), 0.0F, 1.0F);
+        }
+        return -1.0F;
+    }
+
+    /** ボスのHPの帯の下の端と、最後に描いた時刻（{@link ClientForgeEvents#onBossBar}）。 */
+    private static int bossBottom;
+    private static long bossSeen;
+
+    /**
+     * ボスの帯が出ているか（いま出ているか、出たばかり）。ボスと戦っている間は、ギルドのクエストの一覧を出さない
+     * （画面の上がボスの帯・技の名前・状態・手がかりでいっぱいになり、小さな画面では重なるため。Phase 8 その2）。
+     */
+    public static boolean bossBarShown() {
+        return System.currentTimeMillis() - bossSeen < 1500L;
+    }
+
+    /** ボスのHPの帯を1本描いた（{@code bottom}：その帯の下の端）。同じ絵の中の帯は、いちばん下のものを覚える。 */
+    public static void noteBossBar(int bottom) {
+        long now = System.currentTimeMillis();
+        bossBottom = now - bossSeen > 50L ? bottom : Math.max(bossBottom, bottom);
+        bossSeen = now;
+    }
+
+    /** 上の真ん中の「〇〇まで」の札の下の端（出していなければ 0。釣り大会の札を、その下に出すため。Phase 7 その2） */
+    private static int countdownBottom;
+
+    public static int countdownBottom() {
+        return countdownBottom;
+    }
+
+    /** はじめの手引きの下の端（出していなければ 0。ギルドのクエストの一覧を、その下に出すため。Phase 6 その3） */
+    private static int guideBottom;
+
+    public static int guideBottom() {
+        return guideBottom;
+    }
+
     private static void renderGuide(GuiGraphics graphics, Font font, int width, Minecraft minecraft) {
+        guideBottom = 0;
         var story = ClientStory.story();
         if (story.guideIndex() < 0 || story.guideText().isEmpty()
-                || minecraft.screen instanceof jp.amemaru.lostconnection.client.screen.DialogueScreen) {
+                || minecraft.screen instanceof jp.amemaru.lostconnection.client.screen.DialogueScreen
+                // 11月25日：ボス戦の間はしまう（ボスのHPの帯の下の、技の名前と残りの帯に重なっていた）
+                || !BossFx.currentBoss().isEmpty()) {
             return;
         }
         int w = 150;
@@ -231,6 +483,7 @@ public final class StoryHud {
         int h = 16 + lines.size() * 10 + (target != null ? 12 : 0);
         int x = width - w - 6;
         int y = 6;
+        guideBottom = y + h;
         graphics.fill(x, y, x + w, y + h, 0xA00B1022);
         graphics.fill(x, y, x + 1, y + h, 0xFF8FD3FF);
         graphics.drawString(font, Component.translatable("hud.amemaru.story.guide", story.guideIndex() + 1, story.guideTotal()), x + 6, y + 4,

@@ -1,0 +1,37 @@
+{
+  "_comment": "忘却の環の足場（本人だけ。一人一度）【補完】",
+  "title": "忘却の環",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 20,
+    "zone": "ring_oblivion"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/nexus_ring_oblivion_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "白い霧のこもる、環の足場。床に、四つの色の印。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "……ここにいると、何かを忘れそうになる。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/nexus_ring_oblivion_seen"
+      ]
+    }
+  ]
+}

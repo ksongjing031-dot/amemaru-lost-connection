@@ -1,0 +1,48 @@
+{
+  "_comment": "20日目の朝のエルネスト（0-A に20日目の変化はない【補完】）。一人一度。記録帳の最後の頁を空けて待つ。石板の最後の一行は、まだ読めない（エンディングで読めるようになる。伏線1）。口ぐせ「実に、実に興味深い！」",
+  "npc": "amemaru:ernesto",
+  "priority": 51,
+  "conditions": {
+    "opening": 2,
+    "day_min": 20,
+    "flags_none": [
+      "amemaru:ch4/finale_started",
+      "amemaru:ch4/ending_done",
+      "amemaru:ch4/epilogue",
+      "amemaru:story/ernesto_day20_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "excited",
+      "text": "おお、{player}！ 今日という日を、わしは一字も書きもらさんぞ",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "記録帳の最後の頁は、空けてある。君たちが今日、なにを選ぶのかを書くためにのう",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "worried",
+      "text": "石板の最後の一行は……まだ読めん。三十年、あと一歩で止まったままじゃ",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "じゃが、今朝はなぜか、石板がほんのりあたたかい。……あくまで、わしの気のせいじゃがのう",
+      "next": "s5"
+    },
+    "s5": {
+      "expression": "excited",
+      "text": "実に、実に興味深い一日になるぞ。……必ず、続きを聞かせておくれ"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/ernesto_day20_seen"
+      ]
+    }
+  ]
+}

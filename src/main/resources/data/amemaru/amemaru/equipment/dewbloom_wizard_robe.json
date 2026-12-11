@@ -1,0 +1,24 @@
+{
+  "slot": "chest",
+  "generation": 4,
+  "series": "露花シリーズ（ウィザード）",
+  "rarity": "common",
+  "required_level": 68,
+  "jobs": [
+    "amemaru:wizard"
+  ],
+  "stats": {
+    "defense": 14,
+    "mp": 135,
+    "magic": 14
+  },
+  "durability": 650,
+  "binding": "none",
+  "repair": [
+    {
+      "item": "amemaru:moth_scale",
+      "count": 2
+    }
+  ],
+  "description": "藤色の衣。すそに葉の刺繍、胸に紅い薔薇の留め具。"
+}

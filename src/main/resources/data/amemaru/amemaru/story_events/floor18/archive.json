@@ -1,0 +1,37 @@
+{
+  "_comment": "封じられた書庫（本人だけ。一人一度）。最終断絶の計画書（古代記録）・欠片「知りながら」の祠・書庫の灯【補完】",
+  "title": "封じられた書庫",
+  "trigger": {
+    "type": "amemaru:floor_zone",
+    "floor": 18,
+    "zone": "archive"
+  },
+  "scope": "player",
+  "once": false,
+  "replayable": true,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/sanctum_archive_seen"
+    ]
+  },
+  "steps": [
+    {
+      "type": "amemaru:subtitle",
+      "text": "古い本棚の並ぶ、静かな書庫。奥の台は、鎖で封じられていた跡がある。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "台の上に、一冊の計画書。……管理者に宛てた、創設者たちの計画だ。",
+      "ticks": 120,
+      "wait": false
+    },
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/sanctum_archive_seen"
+      ]
+    }
+  ]
+}

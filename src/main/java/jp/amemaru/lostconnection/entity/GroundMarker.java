@@ -25,6 +25,35 @@ import javax.annotation.Nullable;
 public class GroundMarker extends Entity {
     private static final EntityDataAccessor<Float> DATA_RADIUS = SynchedEntityData.defineId(GroundMarker.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> DATA_TICKS = SynchedEntityData.defineId(GroundMarker.class, EntityDataSerializers.INT);
+    /** 印の種類（色）。11月24日 */
+    private static final EntityDataAccessor<Integer> DATA_KIND = SynchedEntityData.defineId(GroundMarker.class, EntityDataSerializers.INT);
+    /** 11月30日：帯の印（{@link #KIND_LANE}）の長さと向き。円の印では 0。 */
+    private static final EntityDataAccessor<Float> DATA_LENGTH = SynchedEntityData.defineId(GroundMarker.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DATA_YAW = SynchedEntityData.defineId(GroundMarker.class, EntityDataSerializers.FLOAT);
+    /** 赤：よける所。 */
+    public static final int KIND_DANGER = 0;
+    /** 青：みんなで集まって受ける所（ボスの「みんなで受ける一撃」）。 */
+    public static final int KIND_SHARE = 1;
+    /** 緑：芽吹く所（2階のボスの「芽吹きの種」。11月25日）。 */
+    public static final int KIND_SEED = 2;
+    /** 白：ほかの人から離れる所（5階のボスの「切断判定」。11月25日）。 */
+    public static final int KIND_SEVER = 3;
+    /** 金：逃げこむ所（安全な所。11月25日：4階のボスの「残響の色」の床のまわり）。 */
+    public static final int KIND_SAFE = 4;
+    /** 11月25日（8階）：氷の下から何かが来る所（無音の大魚・湖主の突き上げ。氷のひびの色）。 */
+    public static final int KIND_CRACK = 5;
+    /**
+     * 11月28日：部屋のほぼ全体が打たれる所（ボスの大技）。うすい赤で広く塗り、内へ寄ってくる輪で「どこにいても当たる」を見せる。
+     * 逃げこむ所は、上に重ねる金の印（{@link #KIND_SAFE}）。
+     */
+    public static final int KIND_FIELD = 6;
+    /**
+     * 11月30日：まっすぐな帯（1階のボスの「群れ走り」：広間を横切って群れが走る道）。置いた所から {@code yaw} の向きへ
+     * 長さ {@link #length()}、幅は半径の2倍（{@link #placeLane}）。
+     */
+    public static final int KIND_LANE = 7;
+    /** 音の色（白・青・金・紅）の、逃げこむ所（4階のボスの「残響の色」。KIND_NOTE + 音の番号）。 */
+    public static final int KIND_NOTE = 10;
     /** 打ったあと、明るく見せておく長さ（tick） */
     private static final int AFTER_TICKS = 4;
 
@@ -40,6 +69,12 @@ public class GroundMarker extends Entity {
     /** 印を置く（{@code ticks} のあと技が当たる。その少しあとで消える）。 */
     @Nullable
     public static GroundMarker place(ServerLevel level, Vec3 at, float radius, int ticks) {
+        return place(level, at, radius, ticks, KIND_DANGER);
+    }
+
+    /** 種類（{@link #KIND_DANGER}・{@link #KIND_SHARE}）を決めて印を置く。 */
+    @Nullable
+    public static GroundMarker place(ServerLevel level, Vec3 at, float radius, int ticks, int kind) {
         GroundMarker marker = ModEntities.GROUND_MARKER.get().create(level);
         if (marker == null) {
             return null;
@@ -47,8 +82,23 @@ public class GroundMarker extends Entity {
         marker.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
         marker.entityData.set(DATA_RADIUS, radius);
         marker.entityData.set(DATA_TICKS, Math.max(1, ticks));
+        marker.entityData.set(DATA_KIND, kind);
         marker.life = Math.max(1, ticks) + AFTER_TICKS;
         level.addFreshEntity(marker);
+        return marker;
+    }
+
+    /**
+     * 帯の印を置く（11月30日：1階のボスの群れ走り）。{@code start} から {@code yaw} の向き（ボスの向きと同じ決まり）へ長さ
+     * {@code length}、幅 {@code width}。{@code ticks} のあと技が当たる。
+     */
+    @Nullable
+    public static GroundMarker placeLane(ServerLevel level, Vec3 start, float yaw, float length, float width, int ticks) {
+        GroundMarker marker = place(level, start, width / 2.0F, ticks, KIND_LANE);
+        if (marker != null) {
+            marker.entityData.set(DATA_LENGTH, Math.max(0.5F, length));
+            marker.entityData.set(DATA_YAW, yaw);
+        }
         return marker;
     }
 
@@ -56,6 +106,23 @@ public class GroundMarker extends Entity {
     protected void defineSynchedData() {
         entityData.define(DATA_RADIUS, 1.0F);
         entityData.define(DATA_TICKS, 20);
+        entityData.define(DATA_KIND, KIND_DANGER);
+        entityData.define(DATA_LENGTH, 0.0F);
+        entityData.define(DATA_YAW, 0.0F);
+    }
+
+    /** 帯の印の長さ（円の印では 0）。 */
+    public float length() {
+        return entityData.get(DATA_LENGTH);
+    }
+
+    /** 帯の印の向き。 */
+    public float laneYaw() {
+        return entityData.get(DATA_YAW);
+    }
+
+    public int kind() {
+        return entityData.get(DATA_KIND);
     }
 
     public float radius() {
@@ -77,12 +144,17 @@ public class GroundMarker extends Entity {
         if (!level().isClientSide() && --life <= 0) {
             discard();
         }
+        // 11月25日（8階）：静寂の間も、湖主の髭弓を持つ人には、印の所から予兆の音が聞こえる
+        if (level().isClientSide() && tickCount == 1) {
+            net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
+                    () -> () -> jp.amemaru.lostconnection.client.LakeSoundFilter.onTelegraph(this));
+        }
     }
 
     /** 円は体より大きいので、画面の外かどうかは円の大きさで決める。 */
     @Override
     public AABB getBoundingBoxForCulling() {
-        double r = radius() + 0.5;
+        double r = radius() + 0.5 + length();
         return getBoundingBox().inflate(r, 0.5, r);
     }
 

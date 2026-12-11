@@ -32,7 +32,8 @@ import net.minecraftforge.network.simple.SimpleChannel;
  * {@link #PROTOCOL_VERSION} を上げる。クライアントが送るのは「何をしたいか」だけで、数値の計算はサーバーで行う。</p>
  */
 public final class ModNetwork {
-    public static final String PROTOCOL_VERSION = "6";
+    // 12月7日（その19の3の7）：世界の様子（イベント期間）と会話（テストモードの「公開前」）の形を変えたので 9
+    public static final String PROTOCOL_VERSION = "9";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             AmemaruMod.id("main"),
@@ -102,6 +103,11 @@ public final class ModNetwork {
                 .encoder(LearnSkillC2S::encode)
                 .decoder(LearnSkillC2S::decode)
                 .consumerMainThread(LearnSkillC2S::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.TakeTreeNodeC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.TakeTreeNodeC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.TakeTreeNodeC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.TakeTreeNodeC2S::handle)
                 .add();
         CHANNEL.messageBuilder(SetLoadoutC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(SetLoadoutC2S::encode)
@@ -242,6 +248,331 @@ public final class ModNetwork {
                 .encoder(jp.amemaru.lostconnection.network.c2s.RetireC2S::encode)
                 .decoder(jp.amemaru.lostconnection.network.c2s.RetireC2S::decode)
                 .consumerMainThread(jp.amemaru.lostconnection.network.c2s.RetireC2S::handle)
+                .add();
+        // Phase 6：経済（ノットの受け渡し）
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.TransferKnotsC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.TransferKnotsC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.TransferKnotsC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.TransferKnotsC2S::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.StorageContentsS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.StorageContentsS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.StorageContentsS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.StorageContentsS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.OpenShopS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.OpenShopS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.OpenShopS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.OpenShopS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.ShopActionC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.ShopActionC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.ShopActionC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.ShopActionC2S::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.ShopResultS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.ShopResultS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.ShopResultS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.ShopResultS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.OpenMarketS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.OpenMarketS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.OpenMarketS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.OpenMarketS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.MarketPageS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.MarketPageS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.MarketPageS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.MarketPageS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.MarketPriceS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.MarketPriceS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.MarketPriceS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.MarketPriceS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.MarketMineS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.MarketMineS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.MarketMineS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.MarketMineS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.MarketStallsS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.MarketStallsS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.MarketStallsS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.MarketStallsS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.MarketResultS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.MarketResultS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.MarketResultS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.MarketResultS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.MarketActionC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.MarketActionC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.MarketActionC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.MarketActionC2S::handle)
+                .add();
+        // Phase 6 その2：弓の通常の射撃
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.BasicShotC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.BasicShotC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.BasicShotC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.BasicShotC2S::handle)
+                .add();
+        // Phase 6 その3：ギルド（称号・古代記録・親密度・クエスト・縁帳・パーティ募集・冒険日誌・露店の寄付）
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.GuildS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.GuildS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.GuildS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.GuildS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.GuildActionC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.GuildActionC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.GuildActionC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.GuildActionC2S::handle)
+                .add();
+        // Phase 6 その4：厳選と、交流（依頼台・決闘）
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.AccessoryOperationC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.AccessoryOperationC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.AccessoryOperationC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.AccessoryOperationC2S::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.RefineQuoteS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.RefineQuoteS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.RefineQuoteS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.RefineQuoteS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.SocialS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.SocialS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.SocialS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.SocialS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.SocialActionC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.SocialActionC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.SocialActionC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.SocialActionC2S::handle)
+                .add();
+        // Phase 7 その1：コネクション量と輝き段階・結び札
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.ConnectionS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.ConnectionS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.ConnectionS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.ConnectionS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.ConnectionActionC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.ConnectionActionC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.ConnectionActionC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.ConnectionActionC2S::handle)
+                .add();
+        // Phase 7 その2：釣り
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.FishingS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.FishingS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.FishingS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.FishingS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.FishingC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.FishingC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.FishingC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.FishingC2S::handle)
+                .add();
+        // Phase 7 その3：カジノ
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.TowerS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.TowerS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.TowerS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.TowerS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.CasinoS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.CasinoS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.CasinoS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.CasinoS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.CasinoC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.CasinoC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.CasinoC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.CasinoC2S::handle)
+                .add();
+        // Phase 7 その4：寄付と共同事業
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.ProjectS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.ProjectS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.ProjectS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.ProjectS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.ProjectC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.ProjectC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.ProjectC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.ProjectC2S::handle)
+                .add();
+        // 11月27日：ボスの技が当たった瞬間の演出
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.BossImpactS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.BossImpactS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.BossImpactS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.BossImpactS2C::handle)
+                .add();
+        // 11月27日：塔を進む・戻るときの魔法陣
+        // 11月27日：祈願（ガチャ）
+        // 11月27日：地下遊技場（パチンコとスロット）
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.ParlorS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.ParlorS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.ParlorS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.ParlorS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.ParlorC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.ParlorC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.ParlorC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.ParlorC2S::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.GachaS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.GachaS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.GachaS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.GachaS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.GachaC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.GachaC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.GachaC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.GachaC2S::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.AwakenFxS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.AwakenFxS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.AwakenFxS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.AwakenFxS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.TravelFxS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.TravelFxS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.TravelFxS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.TravelFxS2C::handle)
+                .add();
+        // 11月28日：ユニーク武器の固有スキルの一覧と、装備の特殊効果が働いた演出
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.SyncUniqueSkillsS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.SyncUniqueSkillsS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.SyncUniqueSkillsS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.SyncUniqueSkillsS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.GearFxS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.GearFxS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.GearFxS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.GearFxS2C::handle)
+                .add();
+        // 11月30日：街の襲撃のようす
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.RaidS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.RaidS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.RaidS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.RaidS2C::handle)
+                .add();
+        // 11月30日（11階）：熱の帯と、線路の分かれ道
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.HeatS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.HeatS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.HeatS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.HeatS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.TracksS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.TracksS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.TracksS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.TracksS2C::handle)
+                .add();
+        // 12月1日（12階）：双つの炉の拍
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.ForgeS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.ForgeS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.ForgeS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.ForgeS2C::handle)
+                .add();
+        // 12月1日（13階）：記録の再構成（記録ごとの欠片の数）
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.ArchiveS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.ArchiveS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.ArchiveS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.ArchiveS2C::handle)
+                .add();
+        // 12月1日（14階）：4つの封印（封印盤ごとの構えの残り）
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.LabS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.LabS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.LabS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.LabS2C::handle)
+                .add();
+        // 12月1日（15階）：断ち切られている人（パーティの欄から消す）と、結び門のようす
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.CutS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.CutS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.CutS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.CutS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.NexusS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.NexusS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.NexusS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.NexusS2C::handle)
+                .add();
+        // 12月5日：取引所の絞りこみ・品物との交換
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.MarketQueryC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.MarketQueryC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.MarketQueryC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.MarketQueryC2S::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.MarketBarterC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.MarketBarterC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.MarketBarterC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.MarketBarterC2S::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.MarketValueS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.MarketValueS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.MarketValueS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.MarketValueS2C::handle)
+                .add();
+        // 12月6日（16階）：光の橋・風の流れ・白い空・天門のようす
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.SkyS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.SkyS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.SkyS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.SkyS2C::handle)
+                .add();
+        // 12月6日（夕方）：最大HPが変わっただけで体力が下がるとき、ダメージの揺れを出さずに合わせる
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.QuietHealthS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.QuietHealthS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.QuietHealthS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.QuietHealthS2C::handle)
+                .add();
+        // 12月6日（17階）：つぼみの門と記憶の花・白い花の野のようす
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.GardenS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.GardenS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.GardenS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.GardenS2C::handle)
+                .add();
+        // 12月7日（18階）：誓いの碑の欠片・逆さの回廊・静寂の区画・ボスの問いのようす
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.SanctumS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.SanctumS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.SanctumS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.SanctumS2C::handle)
+                .add();
+        // 12月7日（19階）：循環路・中枢の扉・ボスの四門のようす
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.CoreS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.CoreS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.CoreS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.CoreS2C::handle)
+                .add();
+        // 12月7日（19日目の街）：前夜祭「結びの夜」
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.FestivalS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.FestivalS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.FestivalS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.FestivalS2C::handle)
+                .add();
+        // 12月7日（20階）：最終決戦の段階・共有HP・四つの環
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.FinaleS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.FinaleS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.FinaleS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.FinaleS2C::handle)
+                .add();
+        // 12月7日（その19の2の2）：最終決戦の問いかけの答えと、「結び」キー
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.FinaleActionC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.FinaleActionC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.FinaleActionC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.FinaleActionC2S::handle)
+                .add();
+        // 12月7日（その19の3の7）：管理者の確かめ用の表示（debug hitbox）
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.DebugS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.DebugS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.DebugS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.DebugS2C::handle)
+                .add();
+        // 12月7日（その19の3の5）：声援のエモート（23章のユニーク「虹橋の旗」の声援）
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.EmoteC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.EmoteC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.EmoteC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.EmoteC2S::handle)
+                .add();
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.EmoteS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.network.s2c.EmoteS2C::encode)
+                .decoder(jp.amemaru.lostconnection.network.s2c.EmoteS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.EmoteS2C::handle)
                 .add();
     }
 

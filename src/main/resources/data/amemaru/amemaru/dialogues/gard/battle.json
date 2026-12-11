@@ -1,0 +1,70 @@
+{
+  "_comment": "最終決戦の間のガルド（大結晶の西の持ち場で、防衛隊を率いる。Phase 0-A 8章・17章「役割は途中で入れ替えられる」）。何度でも。防衛隊に加わる・本隊に戻る・防衛の戦い方。{battle_role} は今の役割。台詞は【補完】",
+  "npc": "amemaru:gard",
+  "priority": 51,
+  "conditions": {
+    "opening": 2,
+    "flags_all": [
+      "amemaru:ch4/finale_started"
+    ],
+    "flags_none": [
+      "amemaru:ch4/finale_musubi",
+      "amemaru:ch4/ending_done",
+      "amemaru:ch4/epilogue"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "stern",
+      "text": "{player}。……持ち場はどうした（今：{battle_role}）",
+      "choices": [
+        {
+          "text": "防衛隊に加わる",
+          "next": "d1",
+          "actions": [
+            {
+              "type": "amemaru:battle_roster",
+              "role": "defense"
+            }
+          ]
+        },
+        {
+          "text": "防衛の戦い方を聞く",
+          "next": "t1"
+        },
+        {
+          "text": "本隊に戻る",
+          "next": "m1",
+          "actions": [
+            {
+              "type": "amemaru:battle_roster",
+              "role": "main"
+            }
+          ]
+        },
+        {
+          "text": "なんでもない",
+          "next": "bye"
+        }
+      ]
+    },
+    "d1": {
+      "text": "いい顔だ。北の門で止めろ。柱が折れたら、しゃがんで光を注げ"
+    },
+    "t1": {
+      "text": "白の軍勢は、大結晶を狙ってくる。柱を守り、灯を消させるな",
+      "next": "t2"
+    },
+    "t2": {
+      "text": "白い大旗が上がったら、旗手を落とせ。……軍勢が崩れる"
+    },
+    "m1": {
+      "expression": "stern",
+      "text": "前を頼む。……生きて戻れ。それが命令だ"
+    },
+    "bye": {
+      "text": "……行け"
+    }
+  }
+}

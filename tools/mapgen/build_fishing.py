@@ -1629,6 +1629,67 @@ def lakeside():
             st = stairs("spruce", ("west" if i == 0 else "east")) if end else slab("spruce", "bottom")
             lput(x, z, -2, st)
     lput(-109, 78, -1, trapdoor("spruce", "north", "bottom", False))
+    lake_fence()
+
+
+# 12月6日（夕方）のご要望「解放してから使える釣りの場所に壁がないので追加してください」：湖畔の釣り場は城壁の外なので、
+# 水門をくぐった先から、城壁の外の草地（街を建てるときに作る道の高さの地面）へ歩いて出られ、街の外の野原まで行けた。
+# 塔前広場と塔の入口（11月22日。build_city.py の tower_walls）と同じ塀で囲む。立てる所は、水門の構造物の箱の縁
+# （北 z 48・西 x −131・南 z 95・東 x −84）のうち城壁の外（半径116から外）の所で、北と東の端は城壁の外の面につなぐ。
+# 寄付で湖畔の釣り場が開くとき（この重ねる形）に建つ（前から建てた街でも、開くときに建つように）。高さは跳び越えられない
+# +8（下の段は城壁の下の段と同じ白い古代の石、上の2段は灰色の石、いちばん上は石レンガの塀）。8ごとと角と両端に付け柱と、
+# その上にランタン【補完】
+LAKE_FENCE_TOP = 8
+
+
+def lake_fence_cells():
+    """塀を立てる (x, z) の並び（重なりなし）"""
+    cells = set()
+    for x in range(GX0, GX0 + GW):
+        for z in (GZ0, GZ0 + GD - 1):
+            if outside(x, z):
+                cells.add((x, z))
+    for z in range(GZ0, GZ0 + GD):
+        for x in (GX0, GX0 + GW - 1):
+            if outside(x, z):
+                cells.add((x, z))
+    return sorted(cells)
+
+
+def lake_fence():
+    cells = lake_fence_cells()
+    cellset = set(cells)
+    for (x, z) in cells:
+        side = x in (GX0, GX0 + GW - 1)
+        along = z if side else x
+        n_links = sum((x + dx, z + dz) in cellset for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        pilaster = along % 8 == 0 or n_links < 2 or (side and z in (GZ0, GZ0 + GD - 1))
+        # 地面の高さ（水門の構造物の地面。x −84 の列も水門の構造物の箱の中なので、lake_top の釣り堀の読み替えは使わない）
+        t = next((y for y in range(2, -YOFF - 1, -1) if gname(x, z, y) not in ("air", "water", "lily_pad", "sugar_cane",
+                                                                                 "seagrass", "spruce_leaves", "spruce_log")), 0)
+        for y in range(min(t, 0) - 2, 1):
+            lput(x, z, y, block("polished_diorite") if y == 0 else block("stone"))
+        for y in range(1, LAKE_FENCE_TOP):
+            k = hsh(x, y + 40, z)
+            if pilaster:
+                st = block("polished_andesite") if y % 2 else block("stone_bricks")
+            elif y <= 5:
+                st = block("polished_diorite") if k < 0.72 else block("diorite")
+            else:
+                st = block("stone_bricks") if k < 0.82 else (block("cracked_stone_bricks") if k < 0.92 else
+                                                             (block("mossy_stone_bricks") if k < 0.97 else block("andesite")))
+            lput(x, z, y, st)
+        # いちばん上の塀（となりの塀と、城壁の石につなぐ。付け柱の上はランタン）
+        props = {}
+        for d, (dx, dz) in (("north", (0, -1)), ("south", (0, 1)), ("west", (-1, 0)), ("east", (1, 0))):
+            nx, nz = x + dx, z + dz
+            joined = (nx, nz) in cellset or (GX0 <= nx < GX0 + GW and GZ0 <= nz < GZ0 + GD and is_wall(nx, nz))
+            props[d] = "low" if joined else "none"
+        straight = (props["north"] != "none" and props["south"] != "none" and props["east"] == "none" and props["west"] == "none") \
+            or (props["east"] != "none" and props["west"] != "none" and props["north"] == "none" and props["south"] == "none")
+        lput(x, z, LAKE_FENCE_TOP, block("stone_brick_wall", up=(pilaster or not straight), waterlogged=False, **props))
+        if pilaster:
+            lput(x, z, LAKE_FENCE_TOP + 1, lantern(False))
 
 
 def item_stack_name(item):

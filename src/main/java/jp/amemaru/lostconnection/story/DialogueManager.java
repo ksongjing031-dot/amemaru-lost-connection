@@ -37,11 +37,19 @@ import java.util.UUID;
  */
 @Mod.EventBusSubscriber(modid = AmemaruMod.MOD_ID)
 public final class DialogueManager {
-    /** 会話の続き。{@code npcEntity} はNPCのエンティティ（オープニングの役者のように、いなければ null）。 */
+    /**
+     * 会話の続き。{@code npcEntity} はNPCのエンティティ（オープニングの役者のように、いなければ null）。
+     * {@code preview}：12月7日（その19の3の7）。テストモードの管理者が、まだ公開していない会話を見ている（{@code replay} と同じく見るだけ。
+     * 選択肢も公開の時期を見ない）。
+     */
     private record Session(int id, ResourceLocation dialogue, ResourceLocation npc, @Nullable UUID npcEntity, String node,
-                           boolean replay) {
+                           boolean replay, boolean preview) {
         Session at(String next) {
-            return new Session(id, dialogue, npc, npcEntity, next, replay);
+            return new Session(id, dialogue, npc, npcEntity, next, replay, preview);
+        }
+
+        boolean allows(Conditions conditions, ServerPlayer player) {
+            return preview ? conditions.testPreview(player, npc) : conditions.test(player, npc);
         }
     }
 
@@ -67,7 +75,18 @@ public final class DialogueManager {
         if (player.distanceToSqr(npc) > (range + 1.5) * (range + 1.5)) {
             return;
         }
+        // 12月7日：19日目のノアの決戦前夜の言葉（羽根を受け取る人の印を、会話を選ぶ前に付け外しする）
+        if (jp.amemaru.lostconnection.town.NoaFeatherService.NOA.equals(npcId)) {
+            jp.amemaru.lostconnection.town.NoaFeatherService.refreshCandidate(player);
+        }
+        // 12月7日：19日目のガルド（ガルドの依頼を最初に終えた人に、旧団長の剣と盾を託す印）
+        if (jp.amemaru.lostconnection.town.KnightOathService.GARD.equals(npcId)) {
+            jp.amemaru.lostconnection.town.KnightOathService.refreshCandidate(player);
+        }
         DialogueDef dialogue = DialogueDefs.choose(player, npcId);
+        // 12月7日（その19の3の7）：テストモードの管理者には、まだ公開していない会話も選ばれる（見るだけで流す。ほかの人には送らない）
+        boolean preview = dialogue != null && jp.amemaru.lostconnection.admin.TestMode.active(player)
+                && dialogue.conditions().unreleased(player, npcId);
         if (dialogue == null) {
             // 会話がまだないNPC：名前だけの短いあいさつ
             player.displayClientMessage(Component.translatable("message.amemaru.npc.no_dialogue",
@@ -75,7 +94,15 @@ public final class DialogueManager {
             return;
         }
         npc.startTalking(player);
-        start(player, dialogue, npc.getUUID(), false);
+        start(player, dialogue, npc.getUUID(), preview, preview);
+        if (preview) {
+            player.displayClientMessage(Component.translatable("message.amemaru.testmode.preview", dialogue.id().toString()), true);
+            AmemaruMod.LOGGER.info("[amemaru] Test mode: {} previews {}", player.getGameProfile().getName(), dialogue.id());
+            return;
+        }
+        // 親密度：会った・今日はじめて話した（Phase 6 その3）。クエストの「話す」の目標も進める
+        jp.amemaru.lostconnection.guild.BondService.onTalk(player, npcId);
+        jp.amemaru.lostconnection.guild.QuestService.onTalk(player, npcId);
     }
 
     /** NPCのエンティティなしで会話を始める（オープニングの役者・大結晶の記憶の再生）。 */
@@ -85,12 +112,15 @@ public final class DialogueManager {
             AmemaruMod.LOGGER.warn("[amemaru] No dialogue {} for {}", dialogueId, npc);
             return false;
         }
-        start(player, dialogue, null, replay);
+        // テストモードの管理者に、まだ公開していない会話が選ばれたときは、見るだけで流す
+        boolean preview = dialogueId == null && jp.amemaru.lostconnection.admin.TestMode.active(player)
+                && dialogue.conditions().unreleased(player, npc);
+        start(player, dialogue, null, replay, preview);
         return true;
     }
 
-    private static void start(ServerPlayer player, DialogueDef dialogue, @Nullable UUID npcEntity, boolean replay) {
-        Session session = new Session(nextId++, dialogue.id(), dialogue.npc(), npcEntity, dialogue.start(), replay);
+    private static void start(ServerPlayer player, DialogueDef dialogue, @Nullable UUID npcEntity, boolean replay, boolean preview) {
+        Session session = new Session(nextId++, dialogue.id(), dialogue.npc(), npcEntity, dialogue.start(), replay || preview, preview);
         SESSIONS.put(player.getUUID(), session);
         sendFrom(player, session, dialogue);
     }
@@ -118,7 +148,7 @@ public final class DialogueManager {
             if (node.hasChoices()) {
                 for (int i = 0; i < node.choices().size(); i++) {
                     DialogueDef.Choice choice = node.choices().get(i);
-                    if (choice.conditions().test(player)) {
+                    if (session.allows(choice.conditions(), player)) {
                         choices.add(new DialogueS2C.ChoiceView(i, fill(player, choice.text())));
                     }
                 }
@@ -139,7 +169,7 @@ public final class DialogueManager {
         boolean read = data != null && data.getStory().read(dialogue.id());
         NpcDef def = NpcDefs.get(dialogue.npc());
         ModNetwork.sendTo(player, new DialogueS2C(session.id(), dialogue.npc(), def == null ? "" : def.name(),
-                def == null ? "" : def.title(), List.copyOf(pages), List.copyOf(choices), ends, read, session.replay()));
+                def == null ? "" : def.title(), List.copyOf(pages), List.copyOf(choices), ends, read, session.replay(), session.preview()));
     }
 
     private static DialogueS2C.Page page(ServerPlayer player, DialogueDef dialogue, DialogueDef.Node node) {
@@ -161,7 +191,10 @@ public final class DialogueManager {
 
     /** {@code {player}} を名前に置き換える。 */
     public static String fill(ServerPlayer player, String text) {
-        return text.replace("{player}", player.getGameProfile().getName());
+        // 12月1日：{futatsuna_smith}・{futatsuna_owner}（結び打ちの剣を打った武器職人・持ち主の名前）
+        // 12月7日：{battle_role}・{battle_gate}（決戦の役割・四門の担当。ガルドの会話）
+        return jp.amemaru.lostconnection.town.FestivalService.fill(player, jp.amemaru.lostconnection.town.TwinForgeService.fill(player.server,
+                text.replace("{player}", player.getGameProfile().getName())));
     }
 
     /** 選択肢を選んだ・最後まで読んだ（{@code choice} が −1）・閉じた（−2）とき（{@code DialogueChoiceC2S}）。 */
@@ -204,7 +237,7 @@ public final class DialogueManager {
             }
         }
         DialogueDef.Choice picked = node.choices().get(choice);
-        if (!picked.conditions().test(player)) {
+        if (!session.allows(picked.conditions(), player)) {
             return;
         }
         boolean close = false;

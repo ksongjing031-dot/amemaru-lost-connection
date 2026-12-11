@@ -1,0 +1,198 @@
+{
+  "_comment": "16階のボス、天門の双翼アルエとルエ（Phase 0-A 9章の16階「2体1組で、10秒以内に両方を倒さないと互いを蘇らせる」。enemy/boss/HeavenWing.java。12月6日の基準 docs/boss_standard.md）。アルエ（この定義）が部屋のボスで、戦いが始まるとルエ（heaven_wing_rue）を呼ぶ。pact（対の契り：片方のHPがなくなると墜ち、もう片方が呼び戻しの歌〈崩せる構え。break × 最大HPを削るか、よろめかせると extend 秒のびる。一度まで〉。seconds 秒〈ひとりなら solo 倍〉のうちに2体とも倒すと勝ち。間に合わないと revive_hp〈ひとりなら × solo_hp〉で蘇り、まわりにpower の蘇りの光輪〈固有のギミックをしくじったときの一撃なので、大技より強い〉）。槍：thrust（通常）・sweep（強）・lance（特殊。円）。弓：arrow（通常。線）・rain（範囲。みなの足もとの円。重なると stack 倍ずつ重ねて受ける）・gale（特殊。広い帯。吹き飛ぶ。しゃがむと crouch 倍）・feather（縛る。縫い止め seconds 秒。清め・仲間がそばでしゃがむ・時間でほどける）。guard（条件：2体のHPの割合の差が gap を超えると、元気な方が弱った方をかばう。seconds 秒、受けるダメージ × taken）。第2段階：skywind（天風。戦場の全員を押す。しゃがむと crouch 倍）・swap（入れ替わり）・pincer（判断：双翼の挟撃。まん中の金の円 center で受け止めると、受けた人は × hold、2体はぶつかって stun 秒止まり × taken 受ける。だれもいないと帯の上の人みなに power）。第3段階：dance（双翼の円舞。回る2本の帯）。数値は【補完】 11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を追加して他のプレイヤーが一方的に攻撃できる状態を減らす」【補完】：volley（一斉の印：参加者全員の足もとに円。waves 回、gap 秒ずつ遅れて追いかける）と nova（大技：kinds 1=ボスのまわり range・2=ボスのそばの金の円 safe_radius の外ぜんぶ・4=部屋の金の円 safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。",
+  "name": "天門の双翼アルエ",
+  "floor": 16,
+  "level": 71,
+  "description": "天門を守る一対の翼の騎士の、白の翼。白金の鎧と、光の槍。もう片方の翼――灰の翼ルエとは、千年前に、ひとつの誓いで結ばれている。――片翼では、門は守れない。",
+  "stats": {
+    "hp": 130000,
+    "attack": 384,
+    "defense": 38,
+    "move_speed": 0.14,
+    "follow_range": 64,
+    "aggro_range": 48
+  },
+  "exp": 5600,
+  "skills": {
+    "pact": {
+      "power": 2.6,
+      "windup": 0.0,
+      "cooldown": 0.0,
+      "range": 9.0,
+      "seconds": 10.0,
+      "solo": 2.0,
+      "revive_hp": 0.4,
+      "solo_hp": 0.6,
+      "break": 0.06,
+      "extend": 5.0
+    },
+    "thrust": {
+      "power": 1.1,
+      "windup": 0.7,
+      "anim_windup": 0.6,
+      "cooldown": 3.0,
+      "range": 5.0,
+      "angle": 50
+    },
+    "sweep": {
+      "power": 1.5,
+      "windup": 1.4,
+      "anim_windup": 1.2,
+      "cooldown": 10.0,
+      "range": 6.0,
+      "angle": 170,
+      "first": 5.0
+    },
+    "lance": {
+      "power": 1.7,
+      "windup": 1.6,
+      "anim_windup": 1.4,
+      "cooldown": 16.0,
+      "range": 22.0,
+      "radius": 4.5,
+      "first": 10.0
+    },
+    "arrow": {
+      "power": 1.0,
+      "windup": 0.9,
+      "anim_windup": 0.8,
+      "cooldown": 3.2,
+      "range": 28.0,
+      "width": 1.6
+    },
+    "rain": {
+      "power": 1.2,
+      "windup": 1.6,
+      "anim_windup": 1.4,
+      "cooldown": 14.0,
+      "range": 30.0,
+      "radius": 3.0,
+      "stack": 0.6,
+      "first": 8.0
+    },
+    "gale": {
+      "power": 0.9,
+      "windup": 1.4,
+      "anim_windup": 1.2,
+      "cooldown": 18.0,
+      "range": 30.0,
+      "width": 6.0,
+      "push": 1.4,
+      "crouch": 0.3,
+      "first": 12.0
+    },
+    "feather": {
+      "power": 0.6,
+      "windup": 1.0,
+      "cooldown": 20.0,
+      "range": 24.0,
+      "radius": 1.8,
+      "seconds": 6.0,
+      "solo": 0.5,
+      "first": 14.0
+    },
+    "guard": {
+      "power": 0.0,
+      "windup": 0.0,
+      "cooldown": 25.0,
+      "range": 0.0,
+      "gap": 0.25,
+      "seconds": 8.0,
+      "taken": 0.5
+    },
+    "pincer": {
+      "power": 1.6,
+      "windup": 2.5,
+      "cooldown": 34.0,
+      "range": 15.0,
+      "width": 3.0,
+      "center": 2.5,
+      "hold": 0.6,
+      "stun": 6.0,
+      "taken": 1.5,
+      "first": 12.0
+    },
+    "swap": {
+      "power": 0.0,
+      "windup": 0.0,
+      "cooldown": 40.0,
+      "range": 0.0,
+      "first": 6.0
+    },
+    "skywind": {
+      "power": 0.0,
+      "windup": 2.0,
+      "cooldown": 14.0,
+      "range": 0.0,
+      "push": 1.1,
+      "crouch": 0.2,
+      "first": 3.0
+    },
+    "dance": {
+      "power": 0.6,
+      "windup": 1.2,
+      "cooldown": 22.0,
+      "range": 14.0,
+      "width": 2.4,
+      "seconds": 4.0,
+      "turn": 6.0,
+      "first": 4.0
+    },
+    "volley": {
+      "power": 1.3,
+      "windup": 1.5,
+      "cooldown": 24.0,
+      "range": 2.8,
+      "waves": 3,
+      "gap": 0.9,
+      "first": 22.0,
+      "lift": 0.35
+    },
+    "nova": {
+      "power": 2.3,
+      "windup": 3.4,
+      "cooldown": 50.0,
+      "range": 16.0,
+      "kinds": 5,
+      "safe_radius": 6.0,
+      "safe_count": 3,
+      "first": 44.0,
+      "lift": 0.6
+    }
+  },
+  "behavior": {
+    "hp_bars": 3
+  },
+  "drops": {
+    "loot_table": "amemaru:entities/heaven_wing",
+    "pity": true,
+    "rare": [
+      {
+        "item": "amemaru:twin_wing_mantle",
+        "chance": 3,
+        "rarity": "epic"
+      },
+      {
+        "item": "amemaru:twin_wing_plume",
+        "chance": 100,
+        "count": 2,
+        "pity": false
+      },
+      {
+        "item": "amemaru:crystal_fruit_azure",
+        "chance": 20,
+        "pity": false
+      },
+      {
+        "item": "amemaru:crystal_fruit_white",
+        "chance": 20,
+        "pity": false
+      },
+      {
+        "item": "amemaru:crystal_fruit_gold",
+        "chance": 15,
+        "pity": false
+      }
+    ]
+  }
+}
