@@ -103,6 +103,12 @@ public final class PerfStress {
         return run != null;
     }
 
+    /** 動いている負荷のテストが出した敵の UUID（動いていなければ空）。 */
+    public static List<UUID> runMobs() {
+        Run current = run;
+        return current == null ? List.of() : List.copyOf(current.mobs);
+    }
+
     /** 動いている負荷のテストの敵の数（いま生きているもの）。 */
     public static int alive() {
         Run current = run;
