@@ -27,6 +27,12 @@ public class GroundMarkerRenderer extends EntityRenderer<GroundMarker> {
         // 11月28日：大技の広い赤（下）と、逃げこむ金の円（上）が重なってちらつかないように、金を少し上に描く
         double lift = marker.kind() == GroundMarker.KIND_SAFE ? 0.11 : marker.kind() == GroundMarker.KIND_FIELD ? 0.05 : 0.07;
         poseStack.translate(0.0, lift + TelegraphDraw.waterLift(marker), 0.0);
+        // 12月9日：白い床の上の印（20階の白い虚空）は、暗い影の上に濃く描く
+        TelegraphDraw.inked(marker.ink(), () -> drawMarker(marker, poseStack, buffer, progress, age));
+        poseStack.popPose();
+    }
+
+    private static void drawMarker(GroundMarker marker, PoseStack poseStack, MultiBufferSource buffer, float progress, float age) {
         if (marker.kind() == GroundMarker.KIND_LANE) {
             // 11月30日：まっすぐな帯（1階のボスの群れ走り）。置いた所から向きへ、明るい線が奥へ進む
             poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-marker.laneYaw()));
@@ -58,7 +64,6 @@ public class GroundMarkerRenderer extends EntityRenderer<GroundMarker> {
         } else {
             TelegraphDraw.circle(TelegraphDraw.consumer(buffer), poseStack, marker.radius(), progress, TelegraphDraw.alpha(progress, age));
         }
-        poseStack.popPose();
     }
 
     /** 印の種類の色。 */

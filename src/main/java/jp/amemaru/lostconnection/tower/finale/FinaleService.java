@@ -1689,6 +1689,22 @@ public final class FinaleService {
      * 管理者・CIの写真：NULL（コアの間の体）に、すぐ技を出させる（{@link NullBody#SKILLS}。段階2で、コアの間に人がいるとき）。
      * 零化の波だけは、コアの間に人がいなくても（ひとりで教会の祈りを確かめるとき）、波が大結晶へ届いたことにする。
      */
+    /**
+     * 管理者：共有HPの残りを、その割合にする（12月9日：NULL の後半〈50%から〉・終盤〈30%から〉の技を確かめる。NULL を削った量を
+     * 変えて合わせる。今の段階の下限〈段階2は20%〉より下にはしない。四つの環で削った量より上にはできない）。NULL がいる段階だけ。
+     */
+    public static boolean setPool(MinecraftServer server, double ratio) {
+        FinaleData data = FinaleData.get(server);
+        if (data.poolTotal <= 0.0 || !bodyPresent(server)) {
+            return false;
+        }
+        double want = Math.max(bodyFloor(server), Math.min(1.0, ratio));
+        double rings = data.dealtTotal() - data.bodyDealt;
+        data.bodyDealt = Math.max(0.0, data.poolTotal * (1.0 - want) - rings);
+        data.setDirty();
+        return true;
+    }
+
     public static boolean forceBodySkill(MinecraftServer server, String skill) {
         ServerLevel tower = FloorDefs.towerLevel(server);
         NullBody b = tower == null ? null : body(tower);

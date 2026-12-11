@@ -141,6 +141,10 @@ public final class FinaleCommands {
                                 SharedSuggestionProvider.suggest(jp.amemaru.lostconnection.enemy.finale.NullBody.SKILLS, builder))
                         .executes(ctx -> result(ctx.getSource(), FinaleService.forceBodySkill(ctx.getSource().getServer(),
                                 StringArgumentType.getString(ctx, "skill")), "null " + StringArgumentType.getString(ctx, "skill")))))
+                // 12月9日：共有HPの残りを決める（NULL の後半・終盤の技を確かめる。段階の下限より下にはしない）
+                .then(Commands.literal("pool").then(Commands.argument("percent", IntegerArgumentType.integer(1, 100))
+                        .executes(ctx -> result(ctx.getSource(), FinaleService.setPool(ctx.getSource().getServer(),
+                                IntegerArgumentType.getInteger(ctx, "percent") / 100.0), "pool " + IntegerArgumentType.getInteger(ctx, "percent")))))
                 .then(Commands.literal("crystal").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
                         .executes(ctx -> result(ctx.getSource(), jp.amemaru.lostconnection.raid.TownRaidEvent.setCrystal(
                                 ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "percent") / 100.0),

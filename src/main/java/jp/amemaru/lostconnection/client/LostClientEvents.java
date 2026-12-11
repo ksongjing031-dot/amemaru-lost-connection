@@ -155,7 +155,9 @@ public final class LostClientEvents {
     /** 写し身の名前の色（淡い氷の色）。 */
     public static final int COPY_COLOR = 0x9FD8FF;
 
-    /** 画面の縁の白いノイズ（ちらちらする細かい点と、縁のうすい白）。 */
+    /**
+     * 画面の縁の白いノイズ（ちらちらする細かい点と、縁のうすい白）。12月9日：ボスのHPの帯の場所はよけて描く（{@link BossHpBar#fillAround}）。
+     */
     public static final IGuiOverlay OVERLAY = (gui, graphics, partialTick, width, height) -> {
         if (!anyLost() || Minecraft.getInstance().options.hideGui) {
             return;
@@ -171,15 +173,15 @@ public final class LostClientEvents {
     private static void drawWhiteout(GuiGraphics graphics, int width, int height) {
         double pulse = 0.5 + 0.5 * Math.sin(net.minecraft.Util.getMillis() / 700.0);
         int base = (int) (150 + 30 * pulse);
-        graphics.fill(0, 0, width, height, base << 24 | 0xF6F8FC);
+        BossHpBar.fillAround(graphics, 0, 0, width, height, base << 24 | 0xF6F8FC);
         int band = Math.max(20, Math.min(width, height) / 4);
         for (int k = 0; k < band; k += 2) {
             int alpha = (int) (90.0 * (1.0 - k / (double) band));
             int color = alpha << 24 | 0xFFFFFF;
-            graphics.fill(k, k, width - k, k + 2, color);
-            graphics.fill(k, height - k - 2, width - k, height - k, color);
-            graphics.fill(k, k, k + 2, height - k, color);
-            graphics.fill(width - k - 2, k, width - k, height - k, color);
+            BossHpBar.fillAround(graphics, k, k, width - k, k + 2, color);
+            BossHpBar.fillAround(graphics, k, height - k - 2, width - k, height - k, color);
+            BossHpBar.fillAround(graphics, k, k, k + 2, height - k, color);
+            BossHpBar.fillAround(graphics, width - k - 2, k, width - k, height - k, color);
         }
     }
 
@@ -190,10 +192,10 @@ public final class LostClientEvents {
         for (int k = 0; k < band; k++) {
             int alpha = (int) (60.0 * (1.0 - k / (double) band));
             int color = alpha << 24 | 0xF4F8FF;
-            graphics.fill(k, k, width - k, k + 1, color);
-            graphics.fill(k, height - k - 1, width - k, height - k, color);
-            graphics.fill(k, k, k + 1, height - k, color);
-            graphics.fill(width - k - 1, k, width - k, height - k, color);
+            BossHpBar.fillAround(graphics, k, k, width - k, k + 1, color);
+            BossHpBar.fillAround(graphics, k, height - k - 1, width - k, height - k, color);
+            BossHpBar.fillAround(graphics, k, k, k + 1, height - k, color);
+            BossHpBar.fillAround(graphics, width - k - 1, k, width - k, height - k, color);
         }
         int specks = (width + height) / 2;
         for (int i = 0; i < specks; i++) {
@@ -221,6 +223,10 @@ public final class LostClientEvents {
             }
             int size = 1 + NOISE.nextInt(2);
             int alpha = 90 + NOISE.nextInt(120);
+            // 12月9日：ボスのHPの帯の上には、ノイズを出さない（帯が読めなくなっていた）
+            if (BossHpBar.insideBar(x, y)) {
+                continue;
+            }
             graphics.fill(x, y, x + size, y + size, alpha << 24 | 0xFFFFFF);
         }
     }

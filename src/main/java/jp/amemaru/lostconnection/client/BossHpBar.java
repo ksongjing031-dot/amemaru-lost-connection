@@ -97,7 +97,75 @@ public final class BossHpBar {
     private static final Map<String, ResourceLocation> FRAMES = new HashMap<>();
     private static final ResourceLocation DEFAULT_FRAME = AmemaruMod.id("textures/gui/boss_bar/default.png");
 
+    /**
+     * 12月9日のご要望「ロスト状態の画面のエフェクトや低HPなどのエフェクトでボスのHPが隠れてしまう」：いま描いているボスのHPの帯
+     * （名前と「×3」を含む）の場所 {x0, y0, x1, y1}。画面の縁の演出（ロスト状態の白いノイズと白いかすみ・低HPの赤いふち・白い光）は、
+     * ここを避けて描く（{@link #fillAround}）。帯は毎フレーム描き直すので、少しのあいだ描かれなければ、ないことにする。
+     */
+    private static final int[] KEEP = new int[4];
+    private static long keepAt = -10_000L;
+    /** 画面の縁の演出を、最後に描いた時（帯のうしろに暗い板を敷く）。 */
+    private static long effectAt = -10_000L;
+
     private BossHpBar() {
+    }
+
+    /** ボスのHPの帯の場所（{x0, y0, x1, y1}。いま帯がなければ null）。 */
+    @javax.annotation.Nullable
+    public static int[] keepOut() {
+        return net.minecraft.Util.getMillis() - keepAt > 250L ? null : KEEP.clone();
+    }
+
+    /** その点が、ボスのHPの帯の場所の中か。 */
+    public static boolean insideBar(int x, int y) {
+        int[] k = keepOut();
+        return k != null && x >= k[0] && x < k[2] && y >= k[1] && y < k[3];
+    }
+
+    /**
+     * 画面の縁の演出の四角を、ボスのHPの帯の場所をよけて塗る（帯の場所にかかる四角は、帯のまわりの4つに分けて塗る）。
+     * 12月9日：ロスト状態の白いノイズ・白いかすみ・低HPの赤いふち・白い光・倒れたときの暗い赤で使う。
+     */
+    public static void fillAround(GuiGraphics graphics, int x0, int y0, int x1, int y1, int color) {
+        effectAt = net.minecraft.Util.getMillis();
+        int[] k = keepOut();
+        if (k == null || x1 <= k[0] || x0 >= k[2] || y1 <= k[1] || y0 >= k[3]) {
+            graphics.fill(x0, y0, x1, y1, color);
+            return;
+        }
+        if (y0 < k[1]) {
+            graphics.fill(x0, y0, x1, k[1], color);
+        }
+        if (y1 > k[3]) {
+            graphics.fill(x0, k[3], x1, y1, color);
+        }
+        int my0 = Math.max(y0, k[1]);
+        int my1 = Math.min(y1, k[3]);
+        if (my1 > my0) {
+            if (x0 < k[0]) {
+                graphics.fill(x0, my0, k[0], my1, color);
+            }
+            if (x1 > k[2]) {
+                graphics.fill(k[2], my0, x1, my1, color);
+            }
+        }
+    }
+
+    /** 描いた帯の場所を足す（同じフレームの帯どうしは、まとめて一つの場所にする）。 */
+    private static void noteKeep(int x0, int y0, int x1, int y1) {
+        long now = net.minecraft.Util.getMillis();
+        if (now - keepAt > 30L) {
+            KEEP[0] = x0;
+            KEEP[1] = y0;
+            KEEP[2] = x1;
+            KEEP[3] = y1;
+        } else {
+            KEEP[0] = Math.min(KEEP[0], x0);
+            KEEP[1] = Math.min(KEEP[1], y0);
+            KEEP[2] = Math.max(KEEP[2], x1);
+            KEEP[3] = Math.max(KEEP[3], y1);
+        }
+        keepAt = now;
     }
 
     /** このModのボスのバーか（名前に、ボスの種類と帯の本数が入っている）。 */
@@ -161,6 +229,12 @@ public final class BossHpBar {
         float within = p <= 0.0F ? 0.0F : Math.min(1.0F, p * bars - index);
         int[] colors = colors(info.key(), bars);
 
+        // 12月9日：画面の縁の演出（ロスト状態の白いノイズ・低HPの赤いふち）が出ている間は、帯と名前のうしろに暗い板を敷く
+        // （白い名前や白い帯〈NULL など〉が、白いノイズや赤いふちに埋もれないように）。演出は帯の場所をよけて描く
+        noteKeep(x + 4, top - 7, x + TEX_W - 4, top + TEX_H + 1);
+        if (net.minecraft.Util.getMillis() - effectAt < 300L) {
+            graphics.fill(x + 6, top - 7, x + TEX_W - 6, top + TEX_H - 1, 0xA0080A10);
+        }
         // 枠（ボスごとの絵。ない時は default）
         graphics.blit(frame(minecraft, info.key()), x, top, 0, 0, TEX_W, TEX_H, TEX_W, TEX_H);
 

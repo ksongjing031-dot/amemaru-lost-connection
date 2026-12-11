@@ -551,7 +551,7 @@ public final class BossFx {
             edges(graphics, width, height, Math.min(1.0F, edge), 0xD01818);
         }
         if (flash > 0.01F) {
-            graphics.fill(0, 0, width, height, argb(flash * 0.55F, 0xFFFFFF));
+            BossHpBar.fillAround(graphics, 0, 0, width, height, argb(flash * 0.55F, 0xFFFFFF));
         }
         if (introAge >= 0) {
             intro(graphics, mc.font, width, height, (long) ((introAge + partialTick) * 50.0F));
@@ -572,10 +572,11 @@ public final class BossFx {
             if (o * 2 + thick * 2 >= Math.min(width, height)) {
                 break;
             }
-            graphics.fill(o, o, width - o, o + thick, color);
-            graphics.fill(o, height - o - thick, width - o, height - o, color);
-            graphics.fill(o, o + thick, o + thick, height - o - thick, color);
-            graphics.fill(width - o - thick, o + thick, width - o, height - o - thick, color);
+            // 12月9日：ボスのHPの帯の場所はよけて描く（低HPの赤いふちで、帯が読めなくなっていた）
+            BossHpBar.fillAround(graphics, o, o, width - o, o + thick, color);
+            BossHpBar.fillAround(graphics, o, height - o - thick, width - o, height - o, color);
+            BossHpBar.fillAround(graphics, o, o + thick, o + thick, height - o - thick, color);
+            BossHpBar.fillAround(graphics, width - o - thick, o + thick, width - o, height - o - thick, color);
         }
     }
 
