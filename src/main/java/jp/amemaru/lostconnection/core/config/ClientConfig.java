@@ -27,6 +27,8 @@ public final class ClientConfig {
     public static final ForgeConfigSpec.IntValue SKILL_KEYS_VERSION;
     public static final ForgeConfigSpec.BooleanValue CURIOS_KEY_RELEASED;
     public static final ForgeConfigSpec.BooleanValue GEAR_SPARKLES;
+    /** 12月9日：持っている武器の小さな演出（{@code WeaponAura}）。 */
+    public static final ForgeConfigSpec.BooleanValue WEAPON_AURA;
     public static final ForgeConfigSpec.BooleanValue BOSS_MUSIC;
     public static final ForgeConfigSpec.DoubleValue BOSS_MUSIC_VOLUME;
     public static final ForgeConfigSpec.BooleanValue BOSS_EFFECTS;
@@ -68,6 +70,9 @@ public final class ClientConfig {
         GEAR_SPARKLES = b
                 .comment("エピック以上の装備と、+7以上に強化した装備を持っている人の手元に、光の粒を出すか")
                 .define("gearSparkles", true);
+        WEAPON_AURA = b
+                .comment("11階からの武器とユニーク武器を持っている人の手元に、武器ごとの小さな演出（火花・花びら・羽根・紋字など）を出すか")
+                .define("weaponAura", true);
         b.pop();
 
         // 11月25日：ボス戦の曲と演出

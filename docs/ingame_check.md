@@ -1997,6 +1997,7 @@ GitHub の「クライアントで起動を確かめる」は、クライアン�
 3. **後半のボス**：`/amemaru admin solo ready 16`（11〜19階のどれでも）で門の前へ行き、ボスが前より大きいこと（16階は約1.36倍。18階で約1.48倍）。部屋の中を動けて、壁や柱にかかっても倒れないこと
 4. **ボス戦のかんたんモード**：`/amemaru admin boss easy on` → `/amemaru admin solo ready 5` → `/amemaru admin boss respawn 5` → 部屋に入って戦う。チャットに「ボス戦のかんたんモード（確かめ用）…」が出て、ボスのHPが5%・攻撃が弱く、全員が集まるのを待たずに倒れること。倒したあとのドロップ・知らせ・出口の円がふだんどおりであること。`/amemaru admin boss easy off` で切れること
 5. **最終決戦の「次にすること」**：`/amemaru admin finale status` の最後に、灰色で「次：大結晶の前で /amemaru admin finale start …」が出ること。20階を建てていないワールドで `/amemaru admin finale start` をすると「20階がまだ建っていません…」で始まらないこと。クリエイティブのままだと、黄色で「本隊がいません…」が出ること
+6. **武器の動きと演出**：`/give @s amemaru:lightvein_sword`（ほかに `forged_iron_sword`・`dewbloom_daggers`・`skyglow_staff`・`porcelain_staff`・`rainbow_ring_oath_sword` など）を持つと、心臓のように脈打つ動きがなく、刃のまわりに小さな粒（光脈なら手もとから刃先へ流れる光）がときどき出ること。振ると刃先から少しはじけること。一人称でも三人称（F5）でも、粒が戦いの邪魔にならない大きさであること。設定 `weaponAura` を false にすると出ないこと。前の確かめの「粒は出ない」は、この演出に置きかわった
 
 ## 階ごとの武器と防具を確かめる（11月30日「章ごとの装備ではなく階層ごとに」）
 
