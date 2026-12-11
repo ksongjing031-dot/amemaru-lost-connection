@@ -3,6 +3,7 @@
   - アクセサリー、防具をしっかりと積んだ時に敵の攻撃がほとんど効かない。NULLやボスには防御貫通の攻撃などをつけて
     しっかりとHPが削れるようにする
   - NULLは今までとは違うハラハラするような戦いにする
+  - （夜）一度倒した後もう一度NULLが出てきたときに4つ目の途中から攻撃が通らなくなってしまいました（段階4の様子の文）
 
   python3 tools/datagen/build_null_1210.py
 
@@ -31,7 +32,9 @@ def entries():
         ("cast.amemaru.null_body.zero_grid",
          OrderedDict([("cast.amemaru.null_body.zero_hour", f2.LANG_CAST["cast.amemaru.null_body.zero_hour"])])),
         ("status.amemaru.null_body.barrier",
-         OrderedDict([("status.amemaru.null_body.zero_hour", f2.LANG_STATUS["status.amemaru.null_body.zero_hour"])])),
+         OrderedDict((k, f2.LANG_STATUS[k]) for k in ("status.amemaru.null_body.zero_hour", "status.amemaru.null_body.sever",
+                                                      "status.amemaru.null_body.sever_floor"))),
+        ("hud.amemaru.finale.barrier", OrderedDict([("hud.amemaru.finale.sever", f2.LANG_HUD["hud.amemaru.finale.sever"])])),
         ("effect.amemaru.pair_bond", OrderedDict([("effect.amemaru.zero_rot", "零化")])),
     ]
 

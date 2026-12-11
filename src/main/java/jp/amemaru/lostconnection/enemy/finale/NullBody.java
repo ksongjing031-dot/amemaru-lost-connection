@@ -469,6 +469,9 @@ public class NullBody extends AmemaruBoss {
         } else if (barrierLeft > 0 && barrierLeft % 20 == 0) {
             setStatus("barrier", barrierLeft / 20);
         }
+        if (tickCount % 10 == 5) {
+            severStatus(level);
+        }
         if (!fighting()) {
             return;
         }
@@ -1459,6 +1462,29 @@ public class NullBody extends AmemaruBoss {
             return false;
         }
         return Math.hypot(i * cell, j * cell) <= reach;
+    }
+
+    // ---------------------------------------------------------------- 12月10日：段階4の様子【補完】
+
+    /**
+     * 段階4「最終断絶」の間の、HPの帯の下の様子（12月10日：「一度倒した後もう一度NULLが出てきたときに、4つ目の途中から攻撃が通らなく
+     * なってしまいました」。段階4では、NULL は共有HPの5%より下には削れず、先へ進むのは結び直しの数だった。それが画面のどこにも
+     * 出ていなかった）。零の刻・零化の障壁の様子が出ていないときに、結び直しの数と、すること（下限まで削ったら、そうと分かる文）を出す。
+     */
+    private void severStatus(ServerLevel level) {
+        String now = status();
+        if (!now.isEmpty() && !now.startsWith("sever")) {
+            return;
+        }
+        if (testing() || quiet() || !FinaleService.severance(level.getServer())) {
+            if (now.startsWith("sever")) {
+                setStatus("", 0);
+            }
+            return;
+        }
+        jp.amemaru.lostconnection.tower.finale.FinaleData data = FinaleService.data(level.getServer());
+        boolean floor = getEnemyHp() <= getEnemyMaxHp() * FinaleService.bodyFloor(level.getServer()) + 0.5;
+        setStatus((floor ? "sever_floor:" : "sever:") + data.severRebinds() + "," + Math.max(1, data.severThreshold()), 0);
     }
 
     // ---------------------------------------------------------------- 12月10日：零化と零の刻【補完】

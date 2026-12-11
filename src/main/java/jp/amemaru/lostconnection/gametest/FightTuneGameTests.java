@@ -263,6 +263,40 @@ public final class FightTuneGameTests {
         helper.succeed();
     }
 
+    /**
+     * 12月10日（夜）：段階4「最終断絶」の間、NULL のHPの帯の下に、結び直しの数とすることが出る。共有HPを5%（段階4の下限）まで削ると、
+     * 「NULL は、もう削れない」の文にかわる（前は、下限で攻撃が通らなくなっても、画面のどこにも出ていなかった）。
+     */
+    @GameTest(template = EMPTY, batch = "fight_tune_sever", timeoutTicks = 200)
+    public static void fightSeverStatus(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        net.minecraft.server.MinecraftServer server = level.getServer();
+        JsonObject lang = readJson("/assets/" + AmemaruMod.MOD_ID + "/lang/ja_jp.json");
+        for (String key : List.of("status.amemaru.null_body.sever", "status.amemaru.null_body.sever_floor", "hud.amemaru.finale.sever")) {
+            check(lang.has(key), "ことばがありません：" + key);
+        }
+        FinaleService.stop(server);
+        FinaleService.testInvasion(server, 10000.0, 0.6);
+        check(FinaleService.beginQuestion(server) && jp.amemaru.lostconnection.tower.finale.FinaleSeverance.begin(server),
+                "段階4「最終断絶」を始められません");
+        NullBody body = spawnNull(level, helper.absolutePos(new BlockPos(1, 2, 1)));
+        helper.runAfterDelay(15, () -> {
+            String status = body.status();
+            check(status.startsWith("sever:") && status.endsWith("," + FinaleService.data(server).severThreshold()),
+                    "段階4なのに、NULL の様子に結び直しの数が出ません：" + status);
+            check(FinaleService.setPool(server, jp.amemaru.lostconnection.tower.finale.FinaleSeverance.FLOOR), "共有HPを下限にできません");
+        });
+        helper.runAfterDelay(35, () -> {
+            try {
+                check(body.status().startsWith("sever_floor:"), "下限まで削っても、「もう削れない」の文になりません：" + body.status());
+            } finally {
+                body.discard();
+                FinaleService.stop(server);
+            }
+            helper.succeed();
+        });
+    }
+
     // ---------------------------------------------------------------- 道具
 
     private static boolean canceled(ServerPlayer victim, net.minecraft.world.damagesource.DamageSource source) {

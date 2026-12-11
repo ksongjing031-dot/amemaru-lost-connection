@@ -46,7 +46,7 @@ from make_gear_ancient_armor import ArmorPainter, ARMOR_BONES, H, B, RA, LA, RL,
 from ryumon_common import RyumonPaint  # noqa: E402
 import floor_gear_art as fga  # noqa: E402
 from make_scorch_steel_gear import (GRIMOIRE_C, Weapon, anim, export_geo_weapon, grimoire_display, hold_views, hood,  # noqa: E402
-                                    java_display, spin, weapons_hold_sheet)
+                                    java_display, spin, spire, weapons_hold_sheet)
 from make_forged_iron_gear import glow_pick, plane_uv  # noqa: E402
 from make_dewbloom_gear import sway  # noqa: E402
 
@@ -348,7 +348,7 @@ DISC_R = 2.35
 
 
 def build_greatsword():
-    """十二灯大剣：白殻を重ねた幅の広い刃（鱗の板・両の縁は刻みのある暁の金・角を落とした切っ先と金の頂）。刃の根もとに虚空の藍の
+    """十二灯大剣：白殻を重ねた幅の広い刃（鱗の板・両の縁は刻みのある暁の金・先へすぼまる長い切っ先と金の頂）。刃の根もとに虚空の藍の
     円盤（前と裏。暁の金の細いふち）があり、十二の灯（光粒）が輪にならぶ。灯は時計まわりに、ひとつずつ灯っていき、十二がそろうと、
     まん中の光粒が大きく灯って、またしずかになる（十二の環の灯台）。鍔は暁の金の弧と白殻の台。振るうと、十二の灯がいっせいに灯る。"""
     w = Weapon(PREFIX + "_greatsword", 64, 64)
@@ -372,9 +372,9 @@ def build_greatsword():
     w.box("root", "slab", (5, 9, 7.5), (6, 19, 1), "dl_shell", tags={"base": 4.6, "scales": True})
     for side, x in (("l", 4), ("r", 11)):
         w.box("root", f"rail_{side}", (x, 9, 7.25), (1, 19, 1), "dl_gold", inflate=0.3, tags={"base": 4.2, "notch": True})
-    for k, (x0, wd, inf) in enumerate(((5.5, 5, 0.0), (6.5, 3, -0.03))):
-        w.box("root", f"point_{k}", (x0, 28 + k, 7.5), (wd, 1, 1), "dl_shell", inflate=inf, tags={"base": 5.0 + 0.3 * k})
-    w.box("root", "apex", (7.5, 30, 7.5), (1, 1, 1), "dl_gold", inflate=-0.1, tags={"base": 5.2})
+    # 切っ先（12月10日のご指示「先の三角部分が短くて不格好」）：白殻の段が先へすぼまり、暁の金の縁が両の縁から先へ寄る、長い切っ先。
+    # 先に金の頂
+    spire(w, 28.0, "dl_shell", "dl_gold", "dl_gold", base=4.8, glow_gem=False)
     # 藍の円盤（前と裏）：八角の二枚と、暁の金の細いふち
     for face, z in (("f", 6.9), ("b", 9.1)):
         w.centered("root", f"disc_{face}", (cx, cy, z), (5, 5, 1), "dl_void", inflate=0.15, tags={"base": 2.8})
