@@ -290,6 +290,29 @@ class Weapon:
         self.box(bone, name, frm, size, mat, inflate=inflate, rot=rot, glow=glow, tags=tags)
 
 
+# 剣先の段（左のはし・幅・高さ）。幅の広い刃（5〜11）から、先の1ピクセルまで、2ピクセルずつすぼまる（12月10日）
+SPIRE_STEPS = ((5.0, 6, 2), (5.5, 5, 2), (6.0, 4, 2), (6.5, 3, 2), (7.0, 2, 1), (7.5, 1, 1))
+
+
+def spire(w, y0, fill, edge, gem, base=5.0, glow_gem=True):
+    """幅の広い刃の上に、尖った剣先をのばす（12月10日のご指示「２つの剣の先が短くて不格好（先の三角部分が）」）。白金（fill）の
+    段が先へすぼまり、両の縁（edge）が刃の両はしの柱から、先へ寄るようにかたむく。先に石（gem）。高さは 10 ピクセル。"""
+    y = y0
+    for k, (x0, wd, h) in enumerate(SPIRE_STEPS):
+        w.box("root", f"spire_{k}", (x0, y, 7.5), (wd, h, 1), fill, inflate=-0.02 * k, tags={"base": base + 0.1 * k})
+        y += h
+    top = y
+    # 縁：刃の両はしの柱の上（x 4.5・11.5）から、先（x 8）へ
+    dx, dy = 3.5, top + 1.0 - y0
+    angle = math.degrees(math.atan2(dx, dy))
+    length = int(round(math.hypot(dx, dy)))
+    for side in (-1, 1):
+        w.centered("root", "spire_edge_" + ("l" if side < 0 else "r"), (8 + side * dx / 2.0, y0 + dy / 2.0, 7.75), (1, length, 1),
+                   edge, inflate=0.18, rot_deg=side * angle, axis="z", tags={"base": 4.2})
+    w.centered("root", "spire_gem", (8, top + 0.4, 8), (1, 1, 1), gem, inflate=0.05, glow=glow_gem, tags={"base": 3.2})
+    return top
+
+
 def anim(name, idle_len, idle_bones, use_len, use_bones):
     return {
         "animation.%s.idle" % name: {"loop": True, "animation_length": idle_len, "bones": idle_bones},

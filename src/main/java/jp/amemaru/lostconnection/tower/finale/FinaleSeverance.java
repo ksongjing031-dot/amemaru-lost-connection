@@ -88,7 +88,9 @@ public final class FinaleSeverance {
         if (stage == FinaleService.Stage.INVASION && FinaleService.defenseRunning()) {
             jp.amemaru.lostconnection.raid.TownRaidEvent.finishNow(server, true);
         }
-        data.setStage(FinaleService.Stage.SEVERANCE, now, now + SEVERANCE_SECONDS * 20L);
+        // 12月10日（「ムービー中に攻撃される」）：最終断絶の場面の間は、NULL は場面を見ている人を打たず、最初の脈動も待つ。その分だけ段階を長くする
+        long scene = FinaleQuestion.sceneTicks(SEVERANCE_EVENT, 0);
+        data.setStage(FinaleService.Stage.SEVERANCE, now, now + SEVERANCE_SECONDS * 20L + scene);
         int online = 0;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (!p.isSpectator()) {
@@ -98,7 +100,7 @@ public final class FinaleSeverance {
         data.severThreshold = threshold(online);
         data.severRebinds = 0;
         data.severPulses = 0;
-        data.nextPulse = now + FIRST_PULSE_SECONDS * 20L;
+        data.nextPulse = now + scene + FIRST_PULSE_SECONDS * 20L;
         data.setDirty();
         StoryState.get(server).add(SEVERANCE_DONE);
         ServerLevel tower = FloorDefs.towerLevel(server);

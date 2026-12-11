@@ -60,6 +60,12 @@ public class NullProjection extends GateKeeper {
         return id == null ? "sever_projection" : id.getPath();
     }
 
+    /** 12月9日：20階の白い床の上で戦う（予兆を、暗い影の上に濃い赤で描く）。 */
+    @Override
+    public boolean whiteGround() {
+        return true;
+    }
+
     @Override
     protected double defaultScale(EnemyDef def) {
         // NULL は人の1.5倍ほど（0-A 5章）。環の足場（半径30）に合わせて、門の番人より少し大きく

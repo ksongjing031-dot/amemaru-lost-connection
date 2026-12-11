@@ -55,6 +55,7 @@ public final class StoryHud {
             return;
         }
         boolean hud = !ScenePlayer.hideHud();
+        subtitleBottom = 0;
         for (ClientStory.ShownText text : ClientStory.texts()) {
             switch (text.kind()) {
                 case TITLE -> renderTitle(graphics, font, text, width, height);
@@ -66,7 +67,7 @@ public final class StoryHud {
         if (!hud) {
             return;
         }
-        renderAnnouncements(graphics, font, width);
+        renderAnnouncements(graphics, font, width, height);
         renderBossCast(graphics, font, width, partialTick);
         renderBossStatus(graphics, font, width);
         renderCountdowns(graphics, font, width);
@@ -90,21 +91,34 @@ public final class StoryHud {
             return;
         }
         int y = height / 2 - 40;
+        // 12月10日：戦闘中の大きな字は、画面が狭いほど小さく、少し上に（真ん中の戦いの場をふさがないように）
+        float big = 2.2F;
+        if (CombatHud.compactText()) {
+            big *= CombatHud.panelScale(height);
+            y = Math.round(height * 0.28F);
+        }
         if (!text.speaker().isEmpty()) {
             graphics.drawString(font, text.speaker(), (width - font.width(text.speaker())) / 2, y - 16, color(a, 0xBFEFFF), true);
         }
         graphics.pose().pushPose();
         graphics.pose().translate(width / 2.0F, y, 0.0F);
-        graphics.pose().scale(2.2F, 2.2F, 1.0F);
+        graphics.pose().scale(big, big, 1.0F);
         graphics.drawString(font, text.text(), -font.width(text.text()) / 2, 0, color(a, 0xFFFFFF), true);
         graphics.pose().popPose();
-        int lineW = Math.round((font.width(text.text()) * 2.2F + 40) * Math.min(1.0F, text.age() / 0.8F));
-        graphics.fill(width / 2 - lineW / 2, y + 24, width / 2 + lineW / 2, y + 25, color(a * 0.7F, 0x8FD3FF));
+        int lineW = Math.round((font.width(text.text()) * big + 40) * Math.min(1.0F, text.age() / 0.8F));
+        int under = Math.round(font.lineHeight * big) + 4;
+        graphics.fill(width / 2 - lineW / 2, y + under, width / 2 + lineW / 2, y + under + 1, color(a * 0.7F, 0x8FD3FF));
     }
 
     private static void renderSubtitle(GuiGraphics graphics, Font font, ClientStory.ShownText text, int width, int height) {
         float a = alpha(text, 0.3F, 0.5F);
         if (a <= 0.02F) {
+            return;
+        }
+        // 12月10日（ご指示「戦闘中のUIが邪魔くさい」【補完】）：戦闘中の声（NULL の台詞など）は、画面の下の真ん中（足もとの予兆の上）を
+        // ふさがないよう、上の札（ボスの帯・技の名前・様子）の下に、小さな一行の札で出す
+        if (CombatHud.compactText()) {
+            renderSubtitleStrip(graphics, font, text, width, height, a);
             return;
         }
         boolean core = "？？？".equals(text.speaker());
@@ -127,6 +141,34 @@ public final class StoryHud {
             graphics.drawString(font, line, (width - font.width(line)) / 2, y + 2 + i * 11, color(a, rgb), true);
         }
     }
+
+    /** 戦闘中の声の札（上の真ん中。ボスの帯・技の名前・様子の下）。 */
+    private static void renderSubtitleStrip(GuiGraphics graphics, Font font, ClientStory.ShownText text, int width, int height, float a) {
+        float scale = CombatHud.panelScale(height) * 0.9F;
+        int vw = CombatHud.virtual(width, scale);
+        String line = text.speaker().isEmpty() ? text.text() : text.speaker() + "「" + text.text() + "」";
+        List<String> lines = UiStyle.wrap(font, line, Math.min(vw - 40, 300));
+        int w = 0;
+        for (String one : lines) {
+            w = Math.max(w, font.width(one));
+        }
+        int top = Math.max(4, Math.max(bossBarShown() ? bossBottom : 0, castBottom) + 3);
+        int x = (vw - w) / 2;
+        int y = Math.round(top / scale);
+        CombatHud.begin(graphics, scale);
+        try {
+            graphics.fill(x - 6, y - 2, x + w + 6, y + lines.size() * 10 + 1, color(a * 0.6F, 0x000000));
+            for (int i = 0; i < lines.size(); i++) {
+                graphics.drawString(font, lines.get(i), (vw - font.width(lines.get(i))) / 2, y + i * 10, color(a, 0xE8ECF8), true);
+            }
+        } finally {
+            CombatHud.end(graphics);
+        }
+        subtitleBottom = Math.round((y + lines.size() * 10 + 1) * scale);
+    }
+
+    /** 戦闘中の声の札の下の端（出していなければ 0。上の知らせは、その下に出す）。 */
+    private static int subtitleBottom;
 
     private static void renderAncient(GuiGraphics graphics, Font font, ClientStory.ShownText text, int width, int height) {
         float a = alpha(text, 0.4F, 0.8F);
@@ -220,14 +262,34 @@ public final class StoryHud {
         return false;
     }
 
-    private static void renderAnnouncements(GuiGraphics graphics, Font font, int width) {
+    private static void renderAnnouncements(GuiGraphics graphics, Font font, int width, int height) {
+        // 12月10日（ご指示「戦闘中のUIが邪魔くさい」【補完】）：戦闘中は、上の札（ボスの帯・技の名前・様子・声）の下に、小さく
+        // （同じ知らせは、チャットにも残る）
+        boolean compact = CombatHud.compactText();
+        float scale = compact ? CombatHud.panelScale(height) * 0.85F : 1.0F;
+        int vw = CombatHud.virtual(width, scale);
+        int top = compact ? Math.max(28, Math.max(Math.max(bossBarShown() ? bossBottom : 0, castBottom), subtitleBottom) + 4) : 28;
+        CombatHud.begin(graphics, scale);
+        try {
+            drawAnnouncements(graphics, font, vw, Math.round(top / scale), compact);
+        } finally {
+            CombatHud.end(graphics);
+        }
+    }
+
+    private static void drawAnnouncements(GuiGraphics graphics, Font font, int width, int top, boolean compact) {
         List<ClientStory.ShownAnnouncement> list = ClientStory.announcements();
-        int y = 28;
+        int y = top;
+        int shownCount = 0;
         for (ClientStory.ShownAnnouncement shown : list) {
             long age = Util.getMillis() - shown.start();
             float a = Mth.clamp(Math.min(age / 300.0F, (ClientStory.ANNOUNCE_MILLIS - age) / 800.0F), 0.0F, 1.0F);
             if (a <= 0.02F) {
                 continue;
+            }
+            // 戦闘中は、新しい2つまで
+            if (compact && ++shownCount > 2) {
+                break;
             }
             AnnouncementS2C.Kind kind = shown.kind();
             Component label = Component.translatable(kind.labelKey());
@@ -258,7 +320,8 @@ public final class StoryHud {
             return;
         }
         // 右上の手引き・クエストの一覧と重ならないよう、出ているときは、その左の幅の中のまん中に出す
-        int right = guideBottom > 0 || GuildHud.shownRecently() ? width - GuildHud.WIDTH - 12 : width;
+        float side = CombatHud.panelScale(Minecraft.getInstance().getWindow().getGuiScaledHeight());
+        int right = guideBottom > 0 || GuildHud.shownRecently() ? width - Math.round((GuildHud.WIDTH + 12) * side) : width;
         int y = 4;
         // ボスのHPの帯が出ているときは、その下に出す（ボスの技の名前が出ていれば、さらにその下）
         if (System.currentTimeMillis() - bossSeen < 250L) {
@@ -474,16 +537,30 @@ public final class StoryHud {
         if (story.guideIndex() < 0 || story.guideText().isEmpty()
                 || minecraft.screen instanceof jp.amemaru.lostconnection.client.screen.DialogueScreen
                 // 11月25日：ボス戦の間はしまう（ボスのHPの帯の下の、技の名前と残りの帯に重なっていた）
-                || !BossFx.currentBoss().isEmpty()) {
+                || !BossFx.currentBoss().isEmpty()
+                // 12月10日（ご指示「戦闘中のUIが邪魔くさい」）：戦闘中と、最終決戦の間もしまう（右の決戦の札に重なっていた）
+                || CombatHud.engaged() || ClientFinale.running()) {
             return;
         }
+        // 12月10日：画面が狭いほど小さく描く
+        float scale = CombatHud.panelScale(minecraft.getWindow().getGuiScaledHeight());
+        CombatHud.begin(graphics, scale);
+        try {
+            drawGuide(graphics, font, CombatHud.virtual(width, scale), minecraft, story, scale);
+        } finally {
+            CombatHud.end(graphics);
+        }
+    }
+
+    private static void drawGuide(GuiGraphics graphics, Font font, int width, Minecraft minecraft,
+                                  jp.amemaru.lostconnection.network.s2c.SyncStoryS2C story, float scale) {
         int w = 150;
         List<String> lines = UiStyle.wrap(font, story.guideText(), w - 12);
         Vec3 target = ClientStory.guideTarget();
         int h = 16 + lines.size() * 10 + (target != null ? 12 : 0);
         int x = width - w - 6;
         int y = 6;
-        guideBottom = y + h;
+        guideBottom = Math.round((y + h) * scale);
         graphics.fill(x, y, x + w, y + h, 0xA00B1022);
         graphics.fill(x, y, x + 1, y + h, 0xFF8FD3FF);
         graphics.drawString(font, Component.translatable("hud.amemaru.story.guide", story.guideIndex() + 1, story.guideTotal()), x + 6, y + 4,

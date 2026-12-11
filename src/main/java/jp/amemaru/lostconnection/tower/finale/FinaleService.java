@@ -364,7 +364,9 @@ public final class FinaleService {
         double sum = 0.0;
         for (FloorFeatures.Ring ring : f.rings()) {
             int people = teamSizeFor(data, ring.id());
-            double q = baseHp(ring) * f.scaling().hpMultiplier(f.hpPerExtraPlayer(), Math.max(1, people));
+            // 12月9日：ボス戦のかんたんモード（確かめ用）なら、投影体の受けもち（と NULL の共有HP）も 5%
+            double q = baseHp(ring) * f.scaling().hpMultiplier(f.hpPerExtraPlayer(), Math.max(1, people))
+                    * jp.amemaru.lostconnection.tower.BossEasy.hp();
             data.quota.put(ring.id(), q);
             data.dealt.put(ring.id(), 0.0);
             sum += q;
@@ -502,7 +504,8 @@ public final class FinaleService {
     private static void beginInvasion(MinecraftServer server, ServerLevel tower, FinaleData data, FloorFeatures.Finale f) {
         long now = server.overworld().getGameTime();
         if (data.stage() != Stage.INVASION) {
-            data.setStage(Stage.INVASION, now, now + f.invasionSeconds() * 20L);
+            // 12月10日（「ムービー中に攻撃される」）：降臨の場面の間は、NULL は場面を見ている人を打たないので、その分だけ段階を長くする
+            data.setStage(Stage.INVASION, now, now + f.invasionSeconds() * 20L + FinaleQuestion.sceneTicks(INVASION_EVENT, 0));
         }
         StoryState.get(server).add(INVASION_DONE);
         // コネリアの防衛が、四つの環のあいだに破られていたら、やり直さない（大結晶は砕けたまま）
@@ -642,7 +645,8 @@ public final class FinaleService {
             nb.setEnemyHp(nb.getEnemyMaxHp() * data.poolRatio());
         }
         int people = Math.max(1, hallPlayers(tower).size());
-        nb.setFightScaling(f.scaling().attackMultiplier(people), f.scaling().pace(people), 0);
+        nb.setFightScaling(f.scaling().attackMultiplier(people) * jp.amemaru.lostconnection.tower.BossEasy.attack(),
+                f.scaling().pace(people), 0);
         nb.armCooldowns();
         Stage stage = data.stage();
         if (stage != Stage.INVASION && stage != Stage.SEVERANCE) {
@@ -1204,7 +1208,8 @@ public final class FinaleService {
         p.setHpMultiplier(quota / Math.max(1.0, base));
         p.setEnemyHp(Math.max(1.0, quota - data.dealt(ring.id())));
         int people = Math.max(1, teamSizeFor(data, ring.id()));
-        p.setFightScaling(f.scaling().attackMultiplier(people), f.scaling().pace(people), 0);
+        p.setFightScaling(f.scaling().attackMultiplier(people) * jp.amemaru.lostconnection.tower.BossEasy.attack(),
+                f.scaling().pace(people), 0);
         p.armCooldowns();
         PROJECTIONS.put(ring.id(), p.getUUID());
         tower.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 2.0, at.z, 120, 1.6, 2.4, 1.6, 0.06);
@@ -1685,6 +1690,22 @@ public final class FinaleService {
      * 管理者・CIの写真：NULL（コアの間の体）に、すぐ技を出させる（{@link NullBody#SKILLS}。段階2で、コアの間に人がいるとき）。
      * 零化の波だけは、コアの間に人がいなくても（ひとりで教会の祈りを確かめるとき）、波が大結晶へ届いたことにする。
      */
+    /**
+     * 管理者：共有HPの残りを、その割合にする（12月9日：NULL の後半〈50%から〉・終盤〈30%から〉の技を確かめる。NULL を削った量を
+     * 変えて合わせる。今の段階の下限〈段階2は20%〉より下にはしない。四つの環で削った量より上にはできない）。NULL がいる段階だけ。
+     */
+    public static boolean setPool(MinecraftServer server, double ratio) {
+        FinaleData data = FinaleData.get(server);
+        if (data.poolTotal <= 0.0 || !bodyPresent(server)) {
+            return false;
+        }
+        double want = Math.max(bodyFloor(server), Math.min(1.0, ratio));
+        double rings = data.dealtTotal() - data.bodyDealt;
+        data.bodyDealt = Math.max(0.0, data.poolTotal * (1.0 - want) - rings);
+        data.setDirty();
+        return true;
+    }
+
     public static boolean forceBodySkill(MinecraftServer server, String skill) {
         ServerLevel tower = FloorDefs.towerLevel(server);
         NullBody b = tower == null ? null : body(tower);

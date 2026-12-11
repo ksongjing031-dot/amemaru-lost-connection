@@ -101,8 +101,14 @@ public class AmemaruMobRenderer<T extends AmemaruMob> extends GeoEntityRenderer<
         int alpha = TelegraphDraw.alpha(progress, age);
         VertexConsumer consumer = TelegraphDraw.consumer(buffer);
         poseStack.pushPose();
-        // 浅い水の中では、水面に描く（Phase 8 その2）
-        poseStack.translate(0.0, 0.06 + TelegraphDraw.waterLift(entity), 0.0);
+        // 浅い水の中では、水面に描く（Phase 8 その2）。12月9日：浮かぶ敵（20階の NULL は∅の紋の3マス上）は、下の床に描く
+        poseStack.translate(0.0, 0.06 + TelegraphDraw.waterLift(entity) - TelegraphDraw.groundDrop(entity), 0.0);
+        // 12月9日：白い床（20階の白い虚空）の上で戦う敵は、暗い影の上に濃い赤で描く
+        TelegraphDraw.inked(entity.whiteGround(), () -> drawShape(entity, kind, consumer, poseStack, progress, alpha));
+        poseStack.popPose();
+    }
+
+    private static void drawShape(AmemaruMob entity, int kind, VertexConsumer consumer, PoseStack poseStack, float progress, int alpha) {
         if (kind == AmemaruMob.TELEGRAPH_LINE) {
             // 体の向きではなく、予兆を出したときの向き（固定）で地面に帯を描く。幅は arg（0 なら 1.5）
             poseStack.mulPose(Axis.YP.rotationDegrees(-entity.telegraphYaw()));
@@ -115,8 +121,14 @@ public class AmemaruMobRenderer<T extends AmemaruMob> extends GeoEntityRenderer<
             poseStack.mulPose(Axis.YP.rotationDegrees(-entity.telegraphYaw()));
             float angle = entity.telegraphArg() > 0.0F ? entity.telegraphArg() : 120.0F;
             TelegraphDraw.cone(consumer, poseStack, angle, entity.telegraphSize() + 0.4F, progress, alpha);
+        } else if (kind == AmemaruMob.TELEGRAPH_DONUT) {
+            // 12月9日：輪（内の半径は arg）。内側の円は打たれない
+            TelegraphDraw.donut(consumer, poseStack, Math.max(0.5F, entity.telegraphArg()), entity.telegraphSize() + 0.5F, progress, alpha);
+        } else if (kind == AmemaruMob.TELEGRAPH_GRID) {
+            // 12月9日：市松の升目（升の一辺は arg の大きさ。arg が負なら、もう一方の色の升）。世界の向きにそろえる（回さない）
+            float arg = entity.telegraphArg();
+            TelegraphDraw.grid(consumer, poseStack, entity.telegraphSize(), Math.abs(arg), arg < 0.0F ? 1 : 0, progress, alpha);
         }
-        poseStack.popPose();
     }
 
     private void renderAlert(T entity, PoseStack poseStack, MultiBufferSource buffer, float progress) {

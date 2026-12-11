@@ -42,7 +42,7 @@ from make_gear_ancient_armor import ARMOR_BONES, ArmorPainter, H, B, RA, LA, RL,
 from ryumon_common import RyumonPaint  # noqa: E402
 import floor_gear_art as fga  # noqa: E402
 from make_scorch_steel_gear import (GRIMOIRE_C, Weapon, anim, export_geo_weapon, grimoire_display, hold_views, hood,  # noqa: E402
-                                    java_display, spin, weapons_hold_sheet)
+                                    java_display, spin, spire, weapons_hold_sheet)
 from make_forged_iron_gear import glow_pick, plane_uv, repeat  # noqa: E402
 from make_halo_gear import seg_ring  # noqa: E402
 
@@ -369,13 +369,12 @@ def build_greatsword():
     w.box("root", "door_r", (8, 9, 7.5), (3, 20, 1), "sk_plat", inflate=-0.02, tags={"base": 4.5, "panel": True})
     for side, x in (("l", 4), ("r", 11)):
         w.box("root", f"pillar_{side}", (x, 9, 7.25), (1, 20, 1), "sk_gold", inflate=0.3, tags={"base": 4.0, "lines": True})
-        w.box("root", f"pillar_cap_{side}", (x, 29.3, 7.25), (1, 1, 1), "sk_gold", inflate=0.35, tags={"base": 4.8})
+        w.box("root", f"pillar_cap_{side}", (x, 28.6, 7.25), (1, 1, 1), "sk_gold", inflate=0.35, tags={"base": 4.8})
     w.box("root", "seam", (7.5, 9, 6.9), (1, 20, 1), "sk_gold", inflate=-0.3, tags={"base": 4.6})
     w.box("root", "seam_back", (7.5, 9, 8.1), (1, 20, 1), "sk_gold", inflate=-0.3, tags={"base": 4.6})
-    for k, (x0, wd, inf) in enumerate(((5.5, 5, 0.0), (6, 4, -0.03), (7, 2, -0.06))):
-        w.box("root", f"arch_{k}", (x0, 29 + k, 7.5), (wd, 1, 1), "sk_plat", inflate=inf, tags={"base": 5.0 + 0.2 * k,
-                                                                                               "trim_top": "sk_gold"})
-    w.box("root", "arch_gem", (7.5, 31.8, 7.5), (1, 1, 1), "sk_sun", inflate=-0.1, glow=True, tags={"base": 3.2})
+    # 剣先（12月10日のご指示「先の三角部分が短くて不格好」）：扉の上に、尖った門のアーチを長くのばす（白金の段が先へすぼまり、
+    # 金の縁が両の柱から先へ寄る）。先に日の金の石
+    spire(w, 29.0, "sk_plat", "sk_gold", "sk_sun", base=5.0)
     # 光る金の古代文字（扉の前と裏に、短い線と点）
     for k, y in enumerate(LETTER_ROWS):
         for side, x in (("l", 6.0), ("r", 10.0)):

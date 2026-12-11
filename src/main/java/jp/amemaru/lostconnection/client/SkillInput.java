@@ -87,8 +87,9 @@ public final class SkillInput {
             minecraft.setScreen(new SkillTreeScreen());
             return;
         }
-        if (ClientDown.localDown()) {
-            // ダウンの間はスキルを使えない（Phase 4。サーバーでも断る）。押したキーは捨てる
+        if (ClientDown.localDown() || ScenePlayer.isActive() || ClientStory.openingPending()) {
+            // ダウンの間はスキルを使えない（Phase 4。サーバーでも断る）。押したキーは捨てる。
+            // 12月10日：演出（ムービー）の間も使わない（見ている人は打たれないので、打つこともしない）
             if (chargingSlot >= 0) {
                 clearCharge();
             }

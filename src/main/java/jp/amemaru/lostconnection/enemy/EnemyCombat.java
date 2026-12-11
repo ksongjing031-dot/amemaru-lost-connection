@@ -20,6 +20,11 @@ public final class EnemyCombat {
     private static double pendingPower = -1.0;
     /** 11月28日：いまの攻撃が、守りのいくらを通り抜けるか（0〜1。9階の書架霊の魔法の頁）。 */
     private static double pendingPierce = 0.0;
+    /**
+     * 12月10日：いまの攻撃が、受ける人の最大HPのいくらは必ず削るか（0〜。ボスと NULL の技。防具と装飾品で減る分を使いきっても、
+     * これより少なくはならない。構え・障壁などの技の守りは、このあとに効く）。
+     */
+    private static double pendingFloor = 0.0;
 
     private EnemyCombat() {
     }
@@ -41,19 +46,45 @@ public final class EnemyCombat {
      * @param pierce 受ける人の守り（防御）の、いくらを無いものとして計算するか（0〜1）
      */
     public static boolean strike(AmemaruMob mob, ServerPlayer player, double coefficient, @Nullable Entity direct, double pierce) {
+        return hit(mob, player, coefficient, direct, pierce, -1.0);
+    }
+
+    /**
+     * 12月10日：受ける人の最大HPの {@code fraction} を打つ（NULL の「零の刻」）。防御・防具・装飾品では減らない。構え・障壁・決戦の
+     * 加護などの守りは効く。
+     */
+    public static boolean strikeShare(AmemaruMob mob, ServerPlayer player, double fraction) {
+        return hit(mob, player, 0.0, null, 1.0, Math.max(0.0, fraction));
+    }
+
+    /**
+     * 12月10日（ご指示「アクセサリー、防具をしっかりと積んだ時に敵の攻撃がほとんど効かない。NULLやボスには防御貫通の攻撃などをつけて
+     * しっかりとHPが削れるようにする」）【補完】：敵ごとの貫通（{@link AmemaruMob#strikePierce}）は、技の貫通と重ねる
+     * （1 −（1 − 技）×（1 − 敵））。最大HPの下限（{@link AmemaruMob#strikeFloor}）は、技の倍率 1 あたりの割合。
+     */
+    private static boolean hit(AmemaruMob mob, ServerPlayer player, double coefficient, @Nullable Entity direct, double pierce, double share) {
         if (!player.isAlive() || player.isCreative() || player.isSpectator() || mob.isDeadOrDying()) {
+            return false;
+        }
+        // 12月10日：演出（ムービー）を見ている人には当たらない
+        if (jp.amemaru.lostconnection.story.SceneGuard.watching(player)) {
             return false;
         }
         double variance = ServerConfig.DAMAGE_VARIANCE.get() / 100.0;
         double spread = 1.0 + (mob.getRandom().nextDouble() * 2.0 - 1.0) * variance;
-        double raw = Math.max(0.0, mob.attackPower() * coefficient * spread);
+        double more = Math.max(0.0, mob.strikeMultiplier(player));
+        double raw = share >= 0.0 ? 0.0 : Math.max(0.0, mob.attackPower() * coefficient * spread * more);
+        double floor = share >= 0.0 ? share : Math.max(0.0, mob.strikeFloor(player) * coefficient * spread * more);
+        double through = 1.0 - (1.0 - clamp01(pierce)) * (1.0 - clamp01(mob.strikePierce()));
         DamageSource source = direct == null ? mob.damageSources().mobAttack(mob) : mob.damageSources().mobProjectile(direct, mob);
         UUID previousPlayer = pendingPlayer;
         double previousPower = pendingPower;
         double previousPierce = pendingPierce;
+        double previousFloor = pendingFloor;
         pendingPlayer = player.getUUID();
         pendingPower = raw;
-        pendingPierce = Math.max(0.0, Math.min(1.0, pierce));
+        pendingPierce = through;
+        pendingFloor = floor;
         try {
             player.invulnerableTime = 0;
             boolean hit = player.hurt(source, 1.0F);
@@ -64,7 +95,7 @@ public final class EnemyCombat {
                 mob.onStruck(player, coefficient);
                 // 11月30日（魔法の詠唱の設計 B-4）：ボスの強い一撃（強攻撃・吹き飛ばし・打ち上げ）は、途切れる詠唱を途切れさせる
                 if (mob instanceof jp.amemaru.lostconnection.enemy.boss.AmemaruBoss
-                        && coefficient + 1.0E-6 >= jp.amemaru.lostconnection.job.SkillService.STRONG_HIT_POWER) {
+                        && (share >= 0.0 || coefficient + 1.0E-6 >= jp.amemaru.lostconnection.job.SkillService.STRONG_HIT_POWER)) {
                     jp.amemaru.lostconnection.job.SkillService.onStrongHit(player);
                 }
             }
@@ -73,13 +104,31 @@ public final class EnemyCombat {
             pendingPlayer = previousPlayer;
             pendingPower = previousPower;
             pendingPierce = previousPierce;
+            pendingFloor = previousFloor;
             player.invulnerableTime = 0;
         }
+    }
+
+    /** 自動テスト：この人が受ける、次の攻撃のようすを決める（{@code CombatService} の計算を、打たずに確かめる）。 */
+    public static void pendForTest(ServerPlayer player, double power, double pierce, double floor) {
+        pendingPlayer = player.getUUID();
+        pendingPower = power;
+        pendingPierce = clamp01(pierce);
+        pendingFloor = Math.max(0.0, floor);
+    }
+
+    private static double clamp01(double value) {
+        return Math.max(0.0, Math.min(1.0, value));
     }
 
     /** いまの攻撃が守りのいくらを通り抜けるか（このModの敵の技でなければ 0）。{@link #takePending} より先に読む。 */
     public static double pendingPierce(ServerPlayer player) {
         return pendingPlayer != null && pendingPlayer.equals(player.getUUID()) && pendingPower >= 0 ? pendingPierce : 0.0;
+    }
+
+    /** 12月10日：いまの攻撃が、受ける人の最大HPのいくらは必ず削るか（このModの敵の技でなければ 0）。{@link #takePending} より先に読む。 */
+    public static double pendingFloor(ServerPlayer player) {
+        return pendingPlayer != null && pendingPlayer.equals(player.getUUID()) && pendingPower >= 0 ? pendingFloor : 0.0;
     }
 
     /** いまの攻撃の元のダメージ（このModの敵の技でなければ -1）。{@code CombatService} が読む。 */

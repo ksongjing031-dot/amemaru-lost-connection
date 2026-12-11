@@ -288,7 +288,8 @@ public final class CombatTextRenderer {
         float t = elapsed / (float) BANNER_MS;
         float appear = Mth.clamp(t / 0.12F, 0.0F, 1.0F);
         float fade = Mth.clamp((1.0F - t) / 0.3F, 0.0F, 1.0F);
-        float scale = current.scale() * (1.0F + (1.0F - appear) * 0.6F);
+        // 12月10日（ご指示「戦闘中のUIが邪魔くさい」）：真ん中の大きな字（連携！など）は、画面が狭いほど小さく
+        float scale = current.scale() * CombatHud.panelScale(screenHeight) * (1.0F + (1.0F - appear) * 0.6F);
         int alpha = (int) (255 * Math.min(appear, fade));
         if (alpha < 8) {
             return;

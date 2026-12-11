@@ -96,9 +96,18 @@ public final class ClientFinale {
     /** 決戦の加護が決まった時刻（ミリ秒。光が流れこむ演出）。 */
     private static long blessingAt;
 
-    /** 段階4「最終断絶」の間か（HUD・名前・パーティ表示が消える。0-A 17章）。 */
+    /** 段階4「最終断絶」の間か（0-A 17章）。 */
     public static boolean severed() {
         return "severance".equals(stage());
+    }
+
+    /**
+     * HUD・名前・パーティ表示が消えているか（0-A 17章「HUD・名前・パーティ表示がすべて消える」）。12月10日のご指示「第四形態ぐらいで
+     * UIが何も見えなくなる」へのご回答「切られている間だけ消す」で、段階4の間ずっとではなく、最終断絶の波で自分のつながりが切れている
+     * 間だけ消え、結び直すと戻る。
+     */
+    public static boolean blackout() {
+        return severed() && ClientNexus.selfCut();
     }
 
     /** 自分の答え（-1 ならまだ）。 */
@@ -303,10 +312,21 @@ public final class ClientFinale {
         }
         // 12月7日（その19の2の2）：結びの合図（3・2・1・結べ）は、画面の真ん中に大きく（札がなくても）
         renderCount(graphics, minecraft.font, width, height);
-        if (!running() || severed() || minecraft.screen != null && !CiScreenshots.isHoldScreen(minecraft.screen)) {
+        if (!running() || blackout() || minecraft.screen != null && !CiScreenshots.isHoldScreen(minecraft.screen)) {
             return;
         }
-        Font font = minecraft.font;
+        // 12月10日（ご指示「戦闘中のUIが邪魔くさい」【補完】）：札は、画面が狭いほど小さく描き、戦闘中は要る行だけにする
+        float scale = CombatHud.panelScale(height);
+        CombatHud.begin(graphics, scale);
+        try {
+            drawPanel(graphics, minecraft.font, CombatHud.virtual(width, scale), CombatHud.virtual(height, scale), CombatHud.engaged());
+        } finally {
+            CombatHud.end(graphics);
+        }
+    }
+
+    /** 決戦の札（{@code width}・{@code height} は、縮めて描くときの画面の広さ。{@code compact} は戦闘中）。 */
+    private static void drawPanel(GuiGraphics graphics, Font font, int width, int height, boolean compact) {
         String stage = stage();
         int x0 = width - W - 6;
         int y0 = Math.max(40, height / 2 - 96);
@@ -325,9 +345,13 @@ public final class ClientFinale {
         }
         ListTag rings = state.getList("rings", Tag.TAG_COMPOUND);
         boolean ringStage = "rings".equals(stage);
+        if (ringStage && compact) {
+            // 戦闘中は、自分の環（なければ、いま戦っている環）の行だけ
+            rings = focusRings(rings);
+        }
         int left = secondsLeft();
         // 12月7日（その19の2）：下の行（コネリアの大結晶と祈り・決戦のコネクション量と補給・NULL の障壁・控え）
-        List<Component> notes = notes(stage);
+        List<Component> notes = notes(stage, compact);
         // 行の高さ：題・段階・（残りの時間）・共有HPの字・帯。四つの環の間は、その下に環ごとの行。そのあとに下の行
         int ly = 27 + (left > 0 ? 11 : 0);
         int h = (ringStage ? ly + 25 + rings.size() * 12 : ly + 22) + notes.size() * 10 + (notes.isEmpty() ? 0 : 2);
@@ -373,19 +397,49 @@ public final class ClientFinale {
         }
     }
 
-    /** 下の行（コネリアの大結晶と祈り・決戦のコネクション量と補給・NULL の障壁・控え）。 */
-    private static List<Component> notes(String stage) {
+    /** 12月10日：戦闘中の環の行（自分の環。なければ、いま戦っている環。どれもなければ、すべて）。 */
+    private static ListTag focusRings(ListTag rings) {
+        String mine = state.getString("mine");
+        ListTag out = new ListTag();
+        for (int i = 0; i < rings.size(); i++) {
+            CompoundTag r = rings.getCompound(i);
+            if (!mine.isEmpty() && r.getString("id").equals(mine)) {
+                out.add(withIndex(r, i));
+            }
+        }
+        if (out.isEmpty()) {
+            for (int i = 0; i < rings.size(); i++) {
+                if (rings.getCompound(i).getByte("state") == 1) {
+                    out.add(withIndex(rings.getCompound(i), i));
+                }
+            }
+        }
+        return out.isEmpty() ? rings : out;
+    }
+
+    /** 環の行に、もとの並びの番号（色を決める）を書き添えたもの。 */
+    private static CompoundTag withIndex(CompoundTag ring, int index) {
+        CompoundTag copy = ring.copy();
+        copy.putInt("idx", index);
+        return copy;
+    }
+
+    /**
+     * 下の行（コネリアの大結晶と祈り・決戦のコネクション量と補給・NULL の障壁・控え）。12月10日：戦闘中（{@code compact}）は、
+     * コネリアの大結晶と祈り・コネクション量と補給の行を出さない（大結晶が砕けたときは出す）。
+     */
+    private static List<Component> notes(String stage, boolean compact) {
         List<Component> out = new ArrayList<>();
         if (state.getBoolean("reserve")) {
             out.add(Component.translatable("hud.amemaru.finale.reserve"));
         }
         if (state.getBoolean("crystalBroken")) {
             out.add(Component.translatable("hud.amemaru.finale.crystal_broken"));
-        } else if (state.getBoolean("defense")) {
+        } else if (state.getBoolean("defense") && !compact) {
             out.add(Component.translatable("hud.amemaru.finale.crystal", Math.round(state.getFloat("crystal") * 100.0F),
                     state.getInt("praying"), state.getInt("prayerFull")));
         }
-        if (!"rings".equals(stage) || state.getFloat("erosion") > 0.0F || state.getInt("supply") > 0) {
+        if (!compact && (!"rings".equals(stage) || state.getFloat("erosion") > 0.0F || state.getInt("supply") > 0)) {
             out.add(Component.translatable("hud.amemaru.finale.erosion", Math.round(state.getFloat("erosion") * 100.0F),
                     state.getInt("supply")));
         }
@@ -403,6 +457,10 @@ public final class ClientFinale {
                     out.add(Component.translatable("hud.amemaru.finale.answered", Component.translatable("finale.amemaru.answer." + answer())));
                 }
             }
+        }
+        // 12月10日：段階4「最終断絶」の結び直しの数（届けば、NULL の核が現れる。NULL は共有HPの5%より下には削れない）
+        if ("severance".equals(stage)) {
+            out.add(Component.translatable("hud.amemaru.finale.sever", state.getInt("sever"), Math.max(1, state.getInt("severNeed"))));
         }
         if (state.getFloat("blessing") >= 0.0F && state.contains("blessing")) {
             out.add(Component.translatable("hud.amemaru.finale.blessing", Math.round(state.getFloat("blessing") * 100.0F), state.getInt("guard")));
@@ -442,7 +500,8 @@ public final class ClientFinale {
             CompoundTag r = rings.getCompound(i);
             String id = r.getString("id");
             int st = r.getByte("state");
-            int color = i < RING_COLORS.length ? RING_COLORS[i] : 0xFFFFFF;
+            int at = r.contains("idx") ? r.getInt("idx") : i;
+            int color = at < RING_COLORS.length ? RING_COLORS[at] : 0xFFFFFF;
             boolean me = id.equals(mine);
             if (me) {
                 graphics.drawString(font, "▶", x0 + 2, y, 0xFFFFD27A, false);

@@ -305,11 +305,12 @@ public class AncientGuardian extends AmemaruBoss {
         return vulnerable > 0 ? barrierSkill().param("broken", 1.5) : 1.0;
     }
 
-    /** HPが尽きても、戦いの間は倒れない（全員が集まるのを待つ）。 */
+    /** HPが尽きても、戦いの間は倒れない（全員が集まるのを待つ）。12月9日：ボス戦のかんたんモードの間は倒れる（{@code BossEasy}）。 */
     @Override
     public void setHealth(float health) {
         BossRoom room = room();
-        if (health <= 0.0F && !allowDeath && isAlive() && room != null && room.fighting() && level() instanceof ServerLevel level) {
+        if (health <= 0.0F && !allowDeath && !jp.amemaru.lostconnection.tower.BossEasy.on() && isAlive() && room != null && room.fighting()
+                && level() instanceof ServerLevel level) {
             super.setHealth(Math.max(0.5F, Math.min(getMaxHealth(), 0.5F)));
             setEnemyHp(1.0);
             if (action != Action.GATHER && action != Action.KNEEL) {

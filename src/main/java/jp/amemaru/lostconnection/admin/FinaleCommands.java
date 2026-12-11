@@ -58,10 +58,8 @@ public final class FinaleCommands {
                         .executes(ctx -> prepare(ctx.getSource(), FinaleService.DEFAULT_ASSEMBLY_MINUTES))
                         .then(Commands.argument("minutes", IntegerArgumentType.integer(0, 240))
                                 .executes(ctx -> prepare(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "minutes")))))
-                .then(Commands.literal("start").executes(ctx -> result(ctx.getSource(), FinaleService.start(ctx.getSource().getServer()),
-                        "start")))
-                .then(Commands.literal("rings").executes(ctx -> result(ctx.getSource(),
-                        FinaleService.beginRings(ctx.getSource().getServer()), "rings")))
+                .then(Commands.literal("start").executes(ctx -> begin(ctx.getSource(), false)))
+                .then(Commands.literal("rings").executes(ctx -> begin(ctx.getSource(), true)))
                 .then(Commands.literal("next").executes(ctx -> result(ctx.getSource(), FinaleService.nextStep(ctx.getSource().getServer()),
                         "next")))
                 .then(Commands.literal("stage").then(Commands.literal("next").executes(ctx -> result(ctx.getSource(),
@@ -143,6 +141,10 @@ public final class FinaleCommands {
                                 SharedSuggestionProvider.suggest(jp.amemaru.lostconnection.enemy.finale.NullBody.SKILLS, builder))
                         .executes(ctx -> result(ctx.getSource(), FinaleService.forceBodySkill(ctx.getSource().getServer(),
                                 StringArgumentType.getString(ctx, "skill")), "null " + StringArgumentType.getString(ctx, "skill")))))
+                // 12月9日：共有HPの残りを決める（NULL の後半・終盤の技を確かめる。段階の下限より下にはしない）
+                .then(Commands.literal("pool").then(Commands.argument("percent", IntegerArgumentType.integer(1, 100))
+                        .executes(ctx -> result(ctx.getSource(), FinaleService.setPool(ctx.getSource().getServer(),
+                                IntegerArgumentType.getInteger(ctx, "percent") / 100.0), "pool " + IntegerArgumentType.getInteger(ctx, "percent")))))
                 .then(Commands.literal("crystal").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
                         .executes(ctx -> result(ctx.getSource(), jp.amemaru.lostconnection.raid.TownRaidEvent.setCrystal(
                                 ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "percent") / 100.0),
@@ -224,10 +226,12 @@ public final class FinaleCommands {
             AdminCommands.log(source, "finale " + what);
             source.sendSuccess(() -> Component.translatable("commands.amemaru.finale.done", what,
                     Component.translatable("finale.amemaru.stage." + FinaleService.stage(source.getServer()).id())), true);
+            hint(source);
             return 1;
         }
         source.sendFailure(Component.translatable("commands.amemaru.finale.failed", what,
                 Component.translatable("finale.amemaru.stage." + FinaleService.stage(source.getServer()).id())));
+        hint(source);
         return 0;
     }
 
@@ -273,6 +277,35 @@ public final class FinaleCommands {
         for (Component line : FinaleService.describe(source.getServer())) {
             source.sendSuccess(() -> line, false);
         }
+        hint(source);
         return 1;
+    }
+
+    /**
+     * 12月9日のご要望「ラスボスを確認したかったが確認できなかった（何をすればよいか分からなかった）」【補完】：出陣式（{@code start}）
+     * と四つの環（{@code rings}）を始める前に、20階が建っているかを見る（建っていなければ始めない）。本隊（環で戦う人）がいなければ
+     * 知らせる（クリエイティブ・スペクテイターの人と、防衛隊・支援隊の人は環へ行かない。街の防衛だけを見るときは、そのままでよい）。
+     */
+    private static int begin(CommandSourceStack source, boolean rings) {
+        MinecraftServer server = source.getServer();
+        if (!jp.amemaru.lostconnection.tower.TowerData.get(server).isBuilt(20)) {
+            source.sendFailure(Component.translatable("commands.amemaru.finale.not_built"));
+            return 0;
+        }
+        if (FinaleService.stage(server) == FinaleService.Stage.IDLE && FinaleService.mainPlayers(server).isEmpty()) {
+            source.sendSuccess(() -> Component.translatable("commands.amemaru.finale.no_main").withStyle(net.minecraft.ChatFormatting.YELLOW),
+                    false);
+        }
+        return rings ? result(source, FinaleService.beginRings(server), "rings") : result(source, FinaleService.start(server), "start");
+    }
+
+    /**
+     * 12月9日【補完】：いまの段階で、次にすること（確かめる人のための一行。決戦のコマンドの返事と {@code finale status} の最後に出す）。
+     * 頭の {@code /amemaru admin} まで書く。
+     */
+    private static void hint(CommandSourceStack source) {
+        FinaleService.Stage stage = FinaleService.stage(source.getServer());
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.finale.next." + stage.id()).withStyle(net.minecraft.ChatFormatting.GRAY),
+                false);
     }
 }

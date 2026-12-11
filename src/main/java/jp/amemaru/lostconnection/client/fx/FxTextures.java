@@ -46,6 +46,22 @@ public final class FxTextures {
     public static final ResourceLocation CRACK = tex("crack");
     /** 盾の紋（64x64）。受け流し・盾結び。 */
     public static final ResourceLocation SHIELD = tex("shield");
+    /** 12月9日：3本の爪あと（64x64。左下から右上へ）。爪・連撃の傷（{@code FxShapes.ClawMarks}）。 */
+    public static final ResourceLocation CLAW = tex("claw");
+    /** 12月9日：三日月の刃（128x64。上のふちが明るい）。飛ぶ斬撃（{@code FxShapes.Crescent}）。 */
+    public static final ResourceLocation CRESCENT = tex("crescent");
+    /** 12月9日：放射の光の筋（64x64）。打撃の衝撃（{@code FxShapes.ImpactStar}）。 */
+    public static final ResourceLocation BURST = tex("burst");
+    /** 12月9日：3本の腕の渦（128x128）。渦・竜巻の足もと（{@code FxShapes.Vortex}）。 */
+    public static final ResourceLocation SWIRL = tex("swirl");
+    /** 12月9日：紋字の帯（128x32。横にくり返す）。立ちのぼる紋字の輪（{@code FxShapes.RuneRing}）。 */
+    public static final ResourceLocation RUNE_RING = tex("rune_ring");
+    /** 12月9日：∅の紋（64x64）。20階の NULL の印（{@code NullFx}）。 */
+    public static final ResourceLocation ZERO_SIGN = tex("zero_sign");
+    /** 12月9日：墨のしぶき（64x64）。NULL の技が打った所の床（白い床の上で見える、ふつうの半透明で描く）。 */
+    public static final ResourceLocation INK = tex("ink");
+    /** 12月9日：ほどけた糸の帯（64x16。横にくり返す）。NULL の切れた糸（{@code NullFx}）。 */
+    public static final ResourceLocation THREAD = tex("thread");
     /** ロックオンの照準（四隅の鉤と、真ん中の小さな菱形。11月24日）。 */
     public static final ResourceLocation LOCK = tex("lock");
     /** ロックした敵の頭の上の、下向きの矢印。 */

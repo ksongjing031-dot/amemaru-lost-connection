@@ -1352,7 +1352,22 @@ public final class StoryCommands {
                 // 11月28日：参加者全員を狙う技を、ボスが自分で出す（auto）・管理者のコマンドで出させるときだけ（manual）。CIの写真に
                 .then(Commands.literal("party")
                         .then(Commands.literal("auto").executes(ctx -> bossParty(ctx.getSource(), true)))
-                        .then(Commands.literal("manual").executes(ctx -> bossParty(ctx.getSource(), false))));
+                        .then(Commands.literal("manual").executes(ctx -> bossParty(ctx.getSource(), false))))
+                // 12月9日：ボス戦のかんたんモード（確かめ用。ひとりでボスを倒して、倒したあとを確かめる。保存しない）
+                .then(Commands.literal("easy")
+                        .executes(ctx -> bossEasy(ctx.getSource(), null))
+                        .then(Commands.literal("on").executes(ctx -> bossEasy(ctx.getSource(), true)))
+                        .then(Commands.literal("off").executes(ctx -> bossEasy(ctx.getSource(), false))));
+    }
+
+    private static int bossEasy(CommandSourceStack source, @javax.annotation.Nullable Boolean value) {
+        if (value != null) {
+            jp.amemaru.lostconnection.tower.BossEasy.set(value);
+            AdminCommands.log(source, "boss easy " + (value ? "on" : "off"));
+        }
+        boolean on = jp.amemaru.lostconnection.tower.BossEasy.on();
+        source.sendSuccess(() -> Component.translatable(on ? "commands.amemaru.boss.easy_on" : "commands.amemaru.boss.easy_off"), value != null);
+        return on ? 1 : 0;
     }
 
     private static int bossParty(CommandSourceStack source, boolean auto) {

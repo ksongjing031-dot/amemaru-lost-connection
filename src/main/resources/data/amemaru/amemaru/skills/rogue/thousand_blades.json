@@ -35,7 +35,7 @@
     {
       "type": "damage",
       "stat": "attack",
-      "coefficient": 0.6,
+      "coefficient": 0.78,
       "hits": 10,
       "hit_interval": 2,
       "bonus_linked": 2.0
