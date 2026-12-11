@@ -14,6 +14,7 @@ import jp.amemaru.lostconnection.tower.FloorDef;
 import jp.amemaru.lostconnection.tower.FloorDefs;
 import jp.amemaru.lostconnection.tower.FloorFeatures;
 import jp.amemaru.lostconnection.tower.SoloTest;
+import jp.amemaru.lostconnection.core.perf.Perf;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -253,6 +254,18 @@ public final class SanctumService {
 
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
+        long perfStart = Perf.begin(PERF_TICK);
+        try {
+            onServerTickTimed(event);
+        } finally {
+            Perf.end(PERF_TICK, perfStart);
+        }
+    }
+
+    /** 12月12日（Phase 9 その1）：この毎tickの処理にかかる時間を測る（/amemaru admin perf）。 */
+    private static final Perf.Key PERF_TICK = Perf.key(SanctumService.class);
+
+    private static void onServerTickTimed(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }

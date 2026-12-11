@@ -6,6 +6,7 @@ import jp.amemaru.lostconnection.core.config.ServerConfig;
 import jp.amemaru.lostconnection.network.ModNetwork;
 import jp.amemaru.lostconnection.network.s2c.ConnectionS2C;
 import jp.amemaru.lostconnection.progression.ProgressionData;
+import jp.amemaru.lostconnection.core.perf.Perf;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -326,6 +327,18 @@ public final class MessageBoardService {
 
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
+        long perfStart = Perf.begin(PERF_TICK);
+        try {
+            onServerTickTimed(event);
+        } finally {
+            Perf.end(PERF_TICK, perfStart);
+        }
+    }
+
+    /** 12月12日（Phase 9 その1）：この毎tickの処理にかかる時間を測る（/amemaru admin perf）。 */
+    private static final Perf.Key PERF_TICK = Perf.key(MessageBoardService.class);
+
+    private static void onServerTickTimed(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }

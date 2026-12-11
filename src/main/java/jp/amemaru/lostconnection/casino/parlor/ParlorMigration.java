@@ -4,6 +4,7 @@ import jp.amemaru.lostconnection.AmemaruMod;
 import jp.amemaru.lostconnection.admin.CityCommands;
 import jp.amemaru.lostconnection.story.StoryState;
 import jp.amemaru.lostconnection.town.TownData;
+import jp.amemaru.lostconnection.core.perf.Perf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
@@ -32,6 +33,18 @@ public final class ParlorMigration {
 
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
+        long perfStart = Perf.begin(PERF_TICK);
+        try {
+            onServerTickTimed(event);
+        } finally {
+            Perf.end(PERF_TICK, perfStart);
+        }
+    }
+
+    /** 12月12日（Phase 9 その1）：この毎tickの処理にかかる時間を測る（/amemaru admin perf）。 */
+    private static final Perf.Key PERF_TICK = Perf.key(ParlorMigration.class);
+
+    private static void onServerTickTimed(TickEvent.ServerTickEvent event) {
         if (!pending || event.phase != TickEvent.Phase.END || event.getServer() == null) {
             return;
         }

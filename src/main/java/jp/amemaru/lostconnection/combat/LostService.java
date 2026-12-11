@@ -5,6 +5,7 @@ import jp.amemaru.lostconnection.core.registry.ModEffects;
 import jp.amemaru.lostconnection.player.PlayerData;
 import jp.amemaru.lostconnection.player.PlayerDataCapability;
 import jp.amemaru.lostconnection.player.StatType;
+import jp.amemaru.lostconnection.core.perf.Perf;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -238,6 +239,22 @@ public final class LostService {
 
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.side != net.minecraftforge.fml.LogicalSide.SERVER) {
+            onPlayerTickTimed(event);
+            return;
+        }
+        long perfStart = Perf.begin(PERF_PLAYER);
+        try {
+            onPlayerTickTimed(event);
+        } finally {
+            Perf.end(PERF_PLAYER, perfStart);
+        }
+    }
+
+    /** 12月12日（Phase 9 その1）：このプレイヤーごとの処理にかかる時間を測る（/amemaru admin perf）。 */
+    private static final Perf.Key PERF_PLAYER = Perf.playerKey(LostService.class);
+
+    private static void onPlayerTickTimed(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) {
             return;
         }

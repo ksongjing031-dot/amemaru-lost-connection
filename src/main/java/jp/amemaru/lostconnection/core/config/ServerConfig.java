@@ -157,6 +157,10 @@ public final class ServerConfig {
     public static final ForgeConfigSpec.IntValue EVENT_DAYS;
     public static final ForgeConfigSpec.DoubleValue BACKUP_HOURS;
     public static final ForgeConfigSpec.IntValue BACKUP_KEEP;
+    // ---- 12月12日（Phase 9 その1）：負荷（Phase 0-B 11章）
+    public static final ForgeConfigSpec.IntValue MAX_TOWER_ENEMIES;
+    public static final ForgeConfigSpec.DoubleValue PERF_WARN_MS;
+    public static final ForgeConfigSpec.IntValue PERF_AUTO_LOG_SECONDS;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -595,6 +599,18 @@ public final class ServerConfig {
         BACKUP_KEEP = b
                 .comment("バックアップを残す数（古いものから消す。20）")
                 .defineInRange("backupKeep", 20, 1, 500);
+        b.pop();
+
+        b.comment("負荷（12月12日。Phase 9 その1。Phase 0-B 11章「負荷対策」）。いまの負荷は /amemaru admin perf").push("performance");
+        MAX_TOWER_ENEMIES = b
+                .comment("塔の中の、このModの敵（ボスを除く）の数の上限。これより多い間は、階の湧く所から新しく湧かない（0 で上限なし。300）")
+                .defineInRange("maxTowerEnemies", 300, 0, 5000);
+        PERF_WARN_MS = b
+                .comment("サーバーが重いときの知らせ：直近5秒の1tickの平均がこれ（ミリ秒）を超えたら、オンラインの管理者に知らせる（5分に1回まで。0 で知らせない。50）")
+                .defineInRange("perfWarnMs", 50.0, 0.0, 10000.0);
+        PERF_AUTO_LOG_SECONDS = b
+                .comment("負荷の自動の記録：この秒ごとに、ワールドの generated/amemaru/perf/auto-<日付>.csv に1行書く（0 で書かない。60）")
+                .defineInRange("perfAutoLogSeconds", 60, 0, 3600);
         b.pop();
 
         SPEC = b.build();

@@ -66,6 +66,10 @@ public final class EnemyCombat {
         if (!player.isAlive() || player.isCreative() || player.isSpectator() || mob.isDeadOrDying()) {
             return false;
         }
+        // 12月12日（Phase 9 その1）：負荷のテスト（perf stress）の敵の攻撃は、ダメージにしない
+        if (jp.amemaru.lostconnection.admin.perf.PerfStress.isStress(mob)) {
+            return false;
+        }
         // 12月10日：演出（ムービー）を見ている人には当たらない
         if (jp.amemaru.lostconnection.story.SceneGuard.watching(player)) {
             return false;
