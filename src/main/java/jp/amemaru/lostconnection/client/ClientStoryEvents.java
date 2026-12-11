@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.MovementInputUpdateEvent;
 import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
@@ -116,6 +117,15 @@ public final class ClientStoryEvents {
         input.right = false;
         input.jumping = false;
         input.shiftKeyDown = false;
+    }
+
+    /** 12月10日：演出（ムービー）の間は、攻撃・使う・選んで取る、をしない（見ている人は打たれないので、打つこともしない）。 */
+    @SubscribeEvent
+    public static void onInteractionKey(InputEvent.InteractionKeyMappingTriggered event) {
+        if (ScenePlayer.isActive() || ClientStory.openingPending()) {
+            event.setSwingHand(false);
+            event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent

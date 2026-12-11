@@ -43,14 +43,26 @@ public final class GuildHud {
         }
         List<CompoundTag> quests = ClientGuild.trackedQuests();
         // ボス戦の間と、知らせ（初撃破・物語など）が出ている間は出さない（重なって読めないため）
+        // 12月10日（ご指示「戦闘中のUIが邪魔くさい」）：最終決戦の間も出さない（右の決戦の札に重なる）
         if (quests.isEmpty() || StoryHud.bossBarShown() || StoryHud.announcementShown()
-                || ClientPlayerState.get().inCombat(COMBAT_HIDE_MILLIS)) {
+                || ClientPlayerState.get().inCombat(COMBAT_HIDE_MILLIS) || CombatHud.engaged() || ClientFinale.running()) {
             return;
         }
         Font font = minecraft.font;
         lastShown = net.minecraft.Util.getMillis();
+        // 12月10日：画面が狭いほど小さく描く（はじめの手引きと同じ倍率）
+        float scale = CombatHud.panelScale(height);
+        CombatHud.begin(graphics, scale);
+        try {
+            drawQuests(graphics, font, quests, CombatHud.virtual(width, scale), Math.round((StoryHud.guideBottom() + 4) / scale));
+        } finally {
+            CombatHud.end(graphics);
+        }
+    }
+
+    private static void drawQuests(GuiGraphics graphics, Font font, List<CompoundTag> quests, int width, int top) {
         int x = width - WIDTH - 6;
-        int y = Math.max(6, StoryHud.guideBottom() + 4);
+        int y = Math.max(6, top);
         int shown = 0;
         for (CompoundTag quest : quests) {
             if (shown++ >= MAX_QUESTS) {

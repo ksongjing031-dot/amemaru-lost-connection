@@ -90,6 +90,11 @@ public final class UseSkillC2S {
         if (targetPoint != null && (!Double.isFinite(targetPoint.x) || !Double.isFinite(targetPoint.y) || !Double.isFinite(targetPoint.z))) {
             return;
         }
+        // 12月10日：演出（ムービー）を見ている間は、技を使わない（見ている人は打たれないので、打つこともしない）
+        if (jp.amemaru.lostconnection.story.SceneGuard.watching(player)) {
+            ModNetwork.sendTo(player, new SkillResultS2C(sequence, false, SkillService.Failure.NOT_READY.ordinal()));
+            return;
+        }
         PlayerDataCapability.get(player).ifPresent(data -> {
             if (faceEntity >= 0) {
                 LockOnFacing.face(player, faceEntity);

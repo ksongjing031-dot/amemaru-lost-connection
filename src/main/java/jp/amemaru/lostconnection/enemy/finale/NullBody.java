@@ -85,14 +85,26 @@ import java.util.UUID;
  *   <li>予兆と演出は、浮かんでいる下の床（∅の紋）に出す。白い床でも見えるように、予兆は暗い影の上に濃い赤
  *       （{@link #whiteGround}）、演出は墨の黒と、切れた糸の紅と、光輪の金（クライアントの {@code NullFx}）</li>
  * </ul>
+ *
+ * <p>12月10日のご指示「アクセサリー、防具をしっかりと積んだ時に敵の攻撃がほとんど効かない。NULLやボスには防御貫通の攻撃などをつけて
+ * しっかりとHPが削れるようにする」「NULLは今までとは違うハラハラするような戦いにする」【補完】：</p>
+ * <ul>
+ *   <li>守りを通る技：受ける人の防御の半分（{@code behavior.pierce}）を通り抜け、技の倍率 1 あたり最大HPの 7%（{@code hp_floor}）は
+ *       必ず削る（{@link AmemaruBoss#strikeFloor}。防具と装飾品で減る分を使いきっても。構え・障壁などの技の守りは効く）</li>
+ *   <li>零化（{@link ZeroRot}）：技に当たるたびに重なり、重なるほど NULL から受けるダメージが増え、受ける回復が減る</li>
+ *   <li>零の刻（{@code zero_hour}。後半から）：時を数える間に、金の結び目がひとつずつほどけていく。数え終えたときに結び目の外にいる人は、
+ *       最大HPの6割を打たれる（{@link #startZeroHour}）。その間も、ほかの技で打ってくる</li>
+ * </ul>
  */
 public class NullBody extends AmemaruBoss {
     public static final List<String> SKILLS = List.of("finger", "line", "rings", "all_sever", "zero_wave", "barrier",
-            "thread_rain", "unravel", "sever_cross", "line_chain", "lone_mark", "zero_grid");
+            "thread_rain", "unravel", "sever_cross", "line_chain", "lone_mark", "zero_grid", "zero_hour");
     /** 12月9日：段ごとに選ぶ技（大きな技と白い指のほか）。前半から・後半から・終盤から【補完】。 */
     private static final List<String> PATTERNS_EARLY = List.of("line", "rings", "thread_rain", "unravel");
     private static final List<String> PATTERNS_LATE = List.of("sever_cross", "line_chain");
     private static final List<String> PATTERNS_END = List.of("lone_mark", "zero_grid");
+    /** 12月10日：零の刻の間にも使う技（結び目へ走る人を、横から打つ。集まるのを邪魔する技・散らす技は使わない）【補完】。 */
+    private static final List<String> PATTERNS_HOUR = List.of("line", "thread_rain", "line_chain");
     /** 白い床の上の、墨の粒（予兆と打った所。白い灰は白い床で見えない）。 */
     private static final DustParticleOptions INK_DUST = new DustParticleOptions(new Vector3f(0.10F, 0.08F, 0.12F), 1.6F);
     /** 切れた糸の紅の粒。 */
@@ -155,6 +167,22 @@ public class NullBody extends AmemaruBoss {
     /** 足もとの床の高さ（浮かんでいる下。予兆と演出を床に出す）と、調べた tick。 */
     private double floorY = Double.NaN;
     private int floorAt = -1000;
+    // ---- 12月10日：零の刻【補完】
+    /** 零の刻の結び目（結んだ所と、ほどける時。{@link #hourClock} で数える。最後まで残る結び目は {@link Integer#MAX_VALUE}）。 */
+    public record Knot(Vec3 at, int untie) {
+    }
+
+    private final List<Knot> knots = new ArrayList<>();
+    private final List<GroundMarker> knotMarkers = new ArrayList<>();
+    /** 零の刻の長さ（tick。0 なら零の刻ではない）と、始めてからの tick。 */
+    private int hourLength;
+    private int hourClock;
+    /** 零の刻のはじめの間を、もう決めたか（後半になってから）。 */
+    private boolean hourArmed;
+    /** 「零化」の知らせを、もう見せた人。 */
+    private final Set<UUID> toldRot = new HashSet<>();
+    /** コアの間の人がみな演出を見ていて、待っていた（見終えたら、技のはじめの間から）。 */
+    private boolean waitedScene;
 
     public NullBody(EntityType<? extends NullBody> type, Level level) {
         super(type, level, BossEvent.BossBarColor.WHITE);
@@ -192,7 +220,7 @@ public class NullBody extends AmemaruBoss {
     protected String[] actionNames() {
         return new String[]{"skill_finger", "skill_line", "skill_rings", "skill_all_sever", "skill_zero_wave", "skill_barrier", "skill_offer",
                 "skill_finger_back", "skill_thread_rain", "skill_unravel", "skill_sever_cross", "skill_line_chain", "skill_lone_mark",
-                "skill_zero_grid"};
+                "skill_zero_grid", "skill_zero_hour"};
     }
 
     /** 12月9日：コアの間の白い床の上で戦う（予兆を、暗い影の上に濃い赤で描く）。 */
@@ -236,6 +264,7 @@ public class NullBody extends AmemaruBoss {
             action = Action.NONE;
             marks.clear();
             resetMoves();
+            endHour();
             setStatus("", 0);
         }
     }
@@ -307,6 +336,14 @@ public class NullBody extends AmemaruBoss {
 
     /** 戦っている人（コアの間の上の本隊。自動テストでは決めた人）。 */
     public List<ServerPlayer> targets(ServerLevel level) {
+        List<ServerPlayer> list = everyone(level);
+        // 12月10日：演出（ムービー）を見ている人は、技の相手にしない（全員が見ていれば、NULL は待つ）
+        list.removeIf(jp.amemaru.lostconnection.story.SceneGuard::watching);
+        return list;
+    }
+
+    /** コアの間の本隊（演出を見ている人も入れる。HPの帯を見せる相手）。 */
+    private List<ServerPlayer> everyone(ServerLevel level) {
         if (testTargets != null) {
             List<ServerPlayer> list = new ArrayList<>();
             for (ServerPlayer p : testTargets) {
@@ -424,7 +461,7 @@ public class NullBody extends AmemaruBoss {
         }
         if (tickCount % 10 == 0) {
             syncPool(level);
-            setParticipants(fighting() || quiet() ? targets(level) : List.of());
+            setParticipants(fighting() || quiet() ? everyone(level) : List.of());
         }
         if (barrierLeft > 0 && --barrierLeft == 0) {
             setFlag(FLAG_BARRIER, false);
@@ -437,7 +474,17 @@ public class NullBody extends AmemaruBoss {
         }
         List<ServerPlayer> players = targets(level);
         if (players.isEmpty()) {
+            // 12月10日：コアの間の人がみな演出（降臨・最終断絶の場面）を見ている間は待ち、見終えたら、はじめの間から始め直す
+            // （場面の間に技の間が過ぎて、見終えたとたんに大きな技が重なって来ないように）
+            if (!everyone(level).isEmpty()) {
+                waitedScene = true;
+            }
             return;
+        }
+        if (waitedScene) {
+            waitedScene = false;
+            armCooldowns();
+            setBusy(30);
         }
         if (!testing() && tickCount % 20 == 0) {
             say(level, "start");
@@ -453,6 +500,10 @@ public class NullBody extends AmemaruBoss {
             if (from > 0 && !testing()) {
                 onTierUp(level, tier);
             }
+        }
+        // 12月10日：零の刻は、ほかの技と並んで数える
+        if (hourLength > 0) {
+            tickHour(level);
         }
         ServerPlayer top = nearest(players);
         if (top != null && action == Action.NONE) {
@@ -488,19 +539,31 @@ public class NullBody extends AmemaruBoss {
         if (isBusy()) {
             return;
         }
-        // 段階4「最終断絶」では、全断絶は最終断絶の波がする（FinaleSeverance）
-        if (!FinaleService.severance(level.getServer()) && ready("all_sever") && startAllSever(level)) {
-            return;
+        // 12月10日：後半になったら、零の刻のはじめの間を決める
+        if (!hourArmed && tier() >= 2) {
+            hourArmed = true;
+            startCooldown("zero_hour", ticks(zeroHour().param("first", 8.0)));
         }
-        if (ready("zero_wave") && startZeroWave(level)) {
-            return;
-        }
-        if (ready("barrier") && !barrier() && startBarrier(level)) {
-            return;
+        boolean hour = hourLength > 0;
+        if (!hour) {
+            // 段階4「最終断絶」では、全断絶は最終断絶の波がする（FinaleSeverance）
+            if (!FinaleService.severance(level.getServer()) && ready("all_sever") && startAllSever(level)) {
+                return;
+            }
+            if (ready("zero_wave") && startZeroWave(level)) {
+                return;
+            }
+            if (ready("barrier") && !barrier() && startBarrier(level)) {
+                return;
+            }
+            // 12月10日：零の刻（後半から）
+            if (tier() >= 2 && ready("zero_hour") && !barrier() && startZeroHour(level, players)) {
+                return;
+            }
         }
         // 12月9日：段ごとの技を、いちばん長く使っていないものから（技と技の間をあけて）
         if (tickCount >= patternFree) {
-            String pick = pickPattern();
+            String pick = pickPattern(hour);
             if (pick != null && startPattern(level, pick, players)) {
                 return;
             }
@@ -531,6 +594,7 @@ public class NullBody extends AmemaruBoss {
             case "all_sever" -> startAllSever(level);
             case "zero_wave" -> startZeroWave(level);
             case "barrier" -> startBarrier(level);
+            case "zero_hour" -> startZeroHour(level, players);
             default -> startPattern(level, name, players);
         };
     }
@@ -582,11 +646,11 @@ public class NullBody extends AmemaruBoss {
 
     /** 使える技のうち、いちばん長く使っていない技（まだ使っていない技は、並びの順に先）。なければ null。 */
     @Nullable
-    private String pickPattern() {
+    private String pickPattern(boolean hour) {
         String best = null;
         int bestAt = Integer.MAX_VALUE;
         for (String name : patternsFor(tier())) {
-            if (!ready(name)) {
+            if (!ready(name) || hour && !PATTERNS_HOUR.contains(name)) {
                 continue;
             }
             int at = lastUsed.getOrDefault(name, Integer.MIN_VALUE);
@@ -644,6 +708,11 @@ public class NullBody extends AmemaruBoss {
         // 12月9日：増やした技（後半・終盤の技は、段が上がってから使えるので、はじめの間はない）
         startCooldown("thread_rain", ticks(threadRain().param("first", 8.0)));
         startCooldown("unravel", ticks(unravel().param("first", 12.0)));
+        // 12月10日：零の刻（後半から。後半になっていれば、少し待つ。前半なら、後半になったときに決める）
+        hourArmed = tier() >= 2;
+        if (hourArmed) {
+            startCooldown("zero_hour", ticks(zeroHour().param("first", 8.0)));
+        }
     }
 
     // ---------------------------------------------------------------- 技
@@ -1390,6 +1459,215 @@ public class NullBody extends AmemaruBoss {
             return false;
         }
         return Math.hypot(i * cell, j * cell) <= reach;
+    }
+
+    // ---------------------------------------------------------------- 12月10日：零化と零の刻【補完】
+
+    /** 「零化」が重なっているほど、NULL の技は重く当たる（{@link ZeroRot}）。 */
+    @Override
+    public double strikeMultiplier(ServerPlayer player) {
+        return ZeroRot.takenMultiplier(player);
+    }
+
+    /** NULL の技に当たるたびに、「零化」がひとつ重なる（零の刻の一撃は、{@link #landHour} が重ねる）。 */
+    @Override
+    public void onStruck(ServerPlayer player, double coefficient) {
+        super.onStruck(player, coefficient);
+        if (coefficient <= 0.0) {
+            return;
+        }
+        int now = ZeroRot.add(player, 1);
+        if (now == 1 && toldRot.add(player.getUUID())) {
+            player.displayClientMessage(Component.translatable("boss.amemaru.null_body.zero_rot", ZeroRot.SECONDS)
+                    .withStyle(ChatFormatting.GRAY), true);
+        }
+    }
+
+    private EnemyDef.Skill zeroHour() {
+        return skill("zero_hour", 0.0, 9.0, 42.0, 3.5);
+    }
+
+    /** 零の刻の途中か。 */
+    public boolean hourActive() {
+        return hourLength > 0;
+    }
+
+    /** 零の刻の結び目（自動テスト用）。 */
+    public List<Knot> knots() {
+        return List.copyOf(knots);
+    }
+
+    /** 零の刻の、始めてからの tick と長さ（自動テスト用）。 */
+    public int hourClock() {
+        return hourClock;
+    }
+
+    public int hourLength() {
+        return hourLength;
+    }
+
+    /**
+     * 零の刻（12月10日のご指示「NULLは今までとは違うハラハラするような戦いにする」【補完】。後半から）：NULL が時を数えはじめ
+     * （{@code windup} 秒）、コアの間に金の結び目（半径 {@code range}）が、人数＋1（3〜{@code max}）結ばれる。結び目は、紅に瞬いて
+     * ひとつずつほどけ（最後に残るのは、4人に1つ。少なくとも1つ）、数え終えたときに結び目の外にいる人は、最大HPの {@code hit} を
+     * 打たれ（防御・防具・装飾品では減らない。構え・障壁・決戦の加護は効く）、零化が {@code stacks} 重なる。結び目の中で受けきった人は、
+     * 零化がほどける。その間も NULL は、断ちの白線・糸の雨・追う白線・白い指で打ってくる。
+     */
+    private boolean startZeroHour(ServerLevel level, List<ServerPlayer> players) {
+        if (players.isEmpty()) {
+            return false;
+        }
+        EnemyDef.Skill s = zeroHour();
+        endHour();
+        hourLength = Math.max(100, s.windupTicks());
+        hourClock = 0;
+        int count = Math.max(3, Math.min((int) Math.round(s.param("max", 7.0)), players.size() + 1));
+        int keep = Math.max(1, Math.min(count - 1, players.size() / 4));
+        List<Vec3> spots = knotSpots(count, s.range());
+        Collections.shuffle(spots, new java.util.Random(level.getGameTime() * 17L + getId()));
+        int unties = Math.max(0, spots.size() - keep);
+        for (int i = 0; i < spots.size(); i++) {
+            int untie = Integer.MAX_VALUE;
+            if (i < unties) {
+                double t = unties == 1 ? 0.6 : 0.3 + 0.55 * i / (unties - 1);
+                untie = Math.max(30, (int) Math.round(hourLength * t));
+            }
+            Vec3 at = spots.get(i);
+            knots.add(new Knot(at, untie));
+            int life = Math.min(untie, hourLength);
+            knotMarkers.add(GroundMarker.place(level, at, (float) s.range(), life, GroundMarker.KIND_SAFE, true));
+            fx("zero_hour_knot", TELEGRAPH_NONE, at, 0.0F, (float) s.range(), life);
+        }
+        setStatus("zero_hour", hourLength / 20);
+        playAction("skill_zero_hour");
+        say(level, "zero_hour");
+        announce("boss.amemaru.null_body.zero_hour", ChatFormatting.GOLD);
+        fx("zero_hour_cast", TELEGRAPH_NONE, floorPos(), getYRot(), (float) hallReach(), hourLength);
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 2.5F, 0.5F);
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 2.0F, 0.6F);
+        return true;
+    }
+
+    /**
+     * 結び目を結ぶ所（NULL の足もとのまわりの輪の上に、なるべく等しく散らす。真ん中から 7 ブロックより外、コアの間のふちより内）。
+     */
+    private List<Vec3> knotSpots(int count, double radius) {
+        Vec3 center = floorPos();
+        double inner = 7.0 + radius;
+        double outer = Math.max(inner + 1.0, hallReach() - radius - 3.0);
+        double start = random.nextDouble() * Math.PI * 2.0;
+        List<Vec3> out = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            double a = start + Math.PI * 2.0 * i / count + (random.nextDouble() - 0.5) * (Math.PI / count);
+            double r = inner + random.nextDouble() * (outer - inner);
+            out.add(new Vec3(center.x + Math.cos(a) * r, center.y, center.z + Math.sin(a) * r));
+        }
+        return out;
+    }
+
+    private void tickHour(ServerLevel level) {
+        EnemyDef.Skill s = zeroHour();
+        hourClock++;
+        for (Knot k : knots) {
+            if (k.untie() == Integer.MAX_VALUE) {
+                continue;
+            }
+            if (k.untie() - 20 == hourClock) {
+                // ほどける1秒前：紅に瞬く
+                fx("zero_hour_warn", TELEGRAPH_NONE, k.at(), 0.0F, (float) s.range(), 20.0F);
+                level.playSound(null, k.at().x, k.at().y, k.at().z, SoundEvents.TRIPWIRE_CLICK_OFF, SoundSource.HOSTILE, 1.6F, 0.6F);
+            } else if (k.untie() == hourClock) {
+                fx("zero_hour_untie", TELEGRAPH_NONE, k.at(), 0.0F, (float) s.range(), 0.0F);
+                level.sendParticles(CUT_DUST, k.at().x, k.at().y + 0.6, k.at().z, 18, s.range() * 0.4, 0.4, s.range() * 0.4, 0.0);
+                level.playSound(null, k.at().x, k.at().y, k.at().z, SoundEvents.CHAIN_BREAK, SoundSource.HOSTILE, 1.6F, 0.7F);
+            }
+        }
+        int left = hourLength - hourClock;
+        if (left > 0 && left % 20 == 0) {
+            setStatus("zero_hour", left / 20);
+            if (left <= 60) {
+                // 残り3・2・1秒：鐘が高くなる
+                level.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 2.5F, 0.6F + (60 - left) / 120.0F);
+            }
+        }
+        if (left <= 0) {
+            landHour(level, targets(level), s);
+            endHour();
+            startCooldown("zero_hour", cooldown(s));
+        }
+    }
+
+    /**
+     * 零の刻を打つ：まだほどけていない結び目の外の人は、最大HPの {@code hit} を受け、零化が {@code stacks} 重なる。中の人は、
+     * 零化がほどける。打った人の数。
+     */
+    public int landHour(ServerLevel level, List<? extends ServerPlayer> among, EnemyDef.Skill s) {
+        double reach = s.range() + 0.3;
+        int hit = 0;
+        for (ServerPlayer p : among) {
+            if (!p.isAlive() || p.isSpectator()) {
+                continue;
+            }
+            if (inKnot(p.position(), reach)) {
+                ZeroRot.clear(p);
+                p.displayClientMessage(Component.translatable("boss.amemaru.null_body.zero_hour_safe").withStyle(ChatFormatting.GOLD), true);
+                level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.4F, 1.3F);
+                continue;
+            }
+            if (EnemyCombat.strikeShare(this, p, s.param("hit", 0.6))) {
+                ZeroRot.add(p, (int) Math.round(s.param("stacks", 3.0)));
+                p.displayClientMessage(Component.translatable("boss.amemaru.null_body.zero_hour_hit").withStyle(ChatFormatting.RED), true);
+                hit++;
+            }
+        }
+        for (Knot k : knots) {
+            if (k.untie() > hourClock) {
+                fx("zero_hour_hold", TELEGRAPH_NONE, k.at(), 0.0F, (float) s.range(), 0.0F);
+            }
+        }
+        fx("zero_hour", TELEGRAPH_NONE, floorPos(), 0.0F, (float) hallReach(), 0.0F);
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 3.0F, 0.6F);
+        return hit;
+    }
+
+    /** その所が、まだほどけていない結び目の中か（{@code reach} は結び目の半径に、少し足したもの）。 */
+    public boolean inKnot(Vec3 at, double reach) {
+        for (Knot k : knots) {
+            if (k.untie() > hourClock && Math.hypot(at.x - k.at().x, at.z - k.at().z) <= reach && Math.abs(at.y - k.at().y) < 3.0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 零の刻を終える（結び目の印も消す）。 */
+    private void endHour() {
+        hourLength = 0;
+        hourClock = 0;
+        knots.clear();
+        for (GroundMarker marker : knotMarkers) {
+            if (marker != null && marker.isAlive()) {
+                marker.discard();
+            }
+        }
+        knotMarkers.clear();
+        if ("zero_hour".equals(status())) {
+            setStatus("", 0);
+        }
+    }
+
+    /** 自動テスト：零の刻を、数え終えたところまで進める（結び目がほどける時も、順に過ぎる）。 */
+    public void finishHourForTest(ServerLevel level) {
+        while (hourLength > 0) {
+            tickHour(level);
+        }
+    }
+
+    /** 自動テスト：零の刻を、始めてから {@code clock} tick のところまで進める（数え終える前で止める）。 */
+    public void advanceHourForTest(ServerLevel level, int clock) {
+        while (hourLength > 0 && hourClock < Math.min(clock, hourLength - 1)) {
+            tickHour(level);
+        }
     }
 
     // ---------------------------------------------------------------- 道具

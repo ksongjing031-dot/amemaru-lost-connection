@@ -630,7 +630,8 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         });
         for (Map.Entry<UUID, Double> entry : threat.entrySet()) {
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(entry.getKey());
-            if (player == null || player.distanceToSqr(this) > range * range) {
+            // 12月10日：演出（ムービー）を見ている人は狙わない（見終えたら、また狙う）
+            if (player == null || player.distanceToSqr(this) > range * range || jp.amemaru.lostconnection.story.SceneGuard.watching(player)) {
                 continue;
             }
             double value = entry.getValue();
@@ -669,7 +670,7 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         ServerPlayer best = null;
         double bestDistance = Double.MAX_VALUE;
         for (ServerPlayer player : level.players()) {
-            if (!player.isAlive() || player.isSpectator() || player.isCreative()) {
+            if (!player.isAlive() || player.isSpectator() || player.isCreative() || jp.amemaru.lostconnection.story.SceneGuard.watching(player)) {
                 continue;
             }
             double distance = player.distanceToSqr(this);
@@ -980,6 +981,24 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
 
     /** 技が人に当たった（{@link EnemyCombat#strike}）。敵ごとの追加の効き目（凍えなど）。11月25日。 */
     public void onStruck(ServerPlayer player, double coefficient) {
+    }
+
+    /**
+     * 12月10日：この敵の技が、受ける人の守り（防御）のいくらを通り抜けるか（0〜1。ふつうの敵は 0。ボスと NULL は
+     * {@link jp.amemaru.lostconnection.enemy.boss.AmemaruBoss}）。
+     */
+    public double strikePierce() {
+        return 0.0;
+    }
+
+    /** 12月10日：この敵の技が、技の倍率 1 あたり、受ける人の最大HPのいくらは必ず削るか（ふつうの敵は 0）。 */
+    public double strikeFloor(ServerPlayer player) {
+        return 0.0;
+    }
+
+    /** 12月10日：この人へ当てる技の強さの倍率（ふつうは 1。NULL の「零化」の重なり）。 */
+    public double strikeMultiplier(ServerPlayer player) {
+        return 1.0;
     }
 
     /** 戦った（打たれた・打った）。押し出されても、戦っている間は戻らない。 */

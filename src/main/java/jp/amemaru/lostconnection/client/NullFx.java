@@ -81,6 +81,20 @@ public final class NullFx {
                     0.02F, 0.0F));
             case "zero_grid" -> grid(level, at, size, m.arg());
             case "tier" -> tier(level, m.entityId(), at, Math.round(size));
+            // 12月10日：零の刻【補完】
+            case "zero_hour_cast" -> hourCast(m.entityId(), at, size, Math.max(20, (int) m.arg()));
+            case "zero_hour_knot" -> FxWorld.add(new Knot(at, size, Math.max(10, (int) m.arg())));
+            case "zero_hour_warn" -> {
+                FxWorld.add(new Decal(at, FxTextures.RING, size * 1.35F, size, 6, 20, CUT, 0.9F, 0.0F, 0.0F));
+                FxWorld.add(new Decal(at, FxTextures.RING, size * 1.15F, size * 0.9F, 4, 12, CUT, 0.7F, 0.0F, 0.0F));
+                sparks(level, at.add(0.0, 0.8, 0.0), 6, CUT);
+            }
+            case "zero_hour_untie" -> untie(level, at, size);
+            case "zero_hour_hold" -> {
+                FxWorld.add(new Wall(at, size, size * 1.8F, 3.2F, 22, GOLD, 0.75F));
+                FxWorld.add(new Decal(at, FxTextures.RING, size, size * 2.2F, 10, 26, GOLD, 0.9F, 0.0F, 0.0F));
+            }
+            case "zero_hour" -> hourStrike(level, at, size);
             default -> {
             }
         }
@@ -182,6 +196,35 @@ public final class NullFx {
         FxWorld.add(new Decal(at, FxTextures.ZERO_SIGN, 2.0F, 5.0F, 10, 60, GOLD, 0.75F, 0.01F, 0.0F));
         FxWorld.add(new Wall(at, 4.5F, 5.0F, 2.6F, 30, INK_SOFT, 0.5F));
         FxWorld.add(new Sign(entityId, 2.4F, 40, GOLD));
+    }
+
+    /** 12月10日：零の刻の始まり：NULL の下に、逆に回る∅の紋と金の輪（数え終えるまで）。頭の前に金の∅。 */
+    private static void hourCast(int entityId, Vec3 at, float reach, int ticks) {
+        FxWorld.add(new Decal(at, FxTextures.ZERO_SIGN, 3.0F, Math.min(reach * 0.3F, 11.0F), 20, ticks, INK, 0.55F, -0.015F, 0.0F));
+        FxWorld.add(new Decal(at, FxTextures.RING, 2.0F, Math.min(reach * 0.35F, 13.0F), 20, ticks, GOLD, 0.55F, 0.01F, 0.0F));
+        FxWorld.add(new Sign(entityId, 2.6F, 50, GOLD));
+        FxWorld.shake(at, 8, 0.35F);
+    }
+
+    /** 12月10日：結び目がほどけた：紅の糸が弾けて切れ、墨が散る。 */
+    private static void untie(ClientLevel level, Vec3 at, float radius) {
+        RandomSource random = level.random;
+        for (int i = 0; i < 2; i++) {
+            FxWorld.add(new Arc(at.add(0.0, 0.9 + i * 0.5, 0.0), random.nextFloat() * 360.0F, 50.0F, radius * 0.9F, 0.4F, -80.0F, 80.0F, 12, 3, CUT));
+        }
+        FxWorld.add(new Wall(at, radius, radius * 1.5F, 1.6F, 12, CUT, 0.55F));
+        FxWorld.add(new Decal(at, FxTextures.INK, radius * 0.5F, radius * 1.1F, 4, 26, INK, 0.6F, 0.0F, random.nextFloat() * 6.28F));
+        smoke(level, at.add(0.0, 0.5, 0.0), 8, INK, radius * 0.5F);
+        sparks(level, at.add(0.0, 1.0, 0.0), 8, CUT);
+    }
+
+    /** 12月10日：零の刻を数え終えた：墨の波と紅の波が、コアの間いっぱいに広がる。 */
+    private static void hourStrike(ClientLevel level, Vec3 at, float reach) {
+        FxWorld.add(new Wall(at, 2.0F, reach, 4.2F, 30, INK, 0.8F));
+        FxWorld.later(5, () -> FxWorld.add(new Wall(at, 1.0F, reach * 0.95F, 2.4F, 26, CUT, 0.55F)));
+        FxWorld.add(new Decal(at, FxTextures.ZERO_SIGN, 10.0F, 18.0F, 8, 36, INK, 0.8F, 0.0F, 0.0F));
+        FxWorld.shake(at, 18, 1.2F);
+        smoke(level, at.add(0.0, 0.6, 0.0), 24, INK, 7.0F);
     }
 
     /** 糸の雨の始まり：NULL の手から、空へ何本も糸が放られる。 */
@@ -761,6 +804,33 @@ public final class NullFx {
     }
 
     /** 浮かぶ∅（NULL の胸の前。段が上がった・零化の障壁・糸の雨）。NULL について動く。 */
+    /**
+     * 12月10日：零の刻の金の結び目（{@code life} tick、同じ大きさで立ち、ゆっくり脈打つ）。白い床の上でも、遠くから見えるように、
+     * 金の低い壁と、床の金の輪。
+     */
+    static final class Knot extends FxWorld.Visual {
+        private final Vec3 center;
+        private final float radius;
+
+        Knot(Vec3 center, float radius, int life) {
+            super(life);
+            this.center = center.add(0.0, 0.05, 0.0);
+            this.radius = radius;
+        }
+
+        @Override
+        public void render(FxDraw draw, ClientLevel level) {
+            float partial = draw.partialTick();
+            float t = age + partial;
+            float pulse = 0.75F + 0.25F * Mth.sin(t * 0.35F);
+            float a = fade(partial, 4, 6);
+            int segments = Mth.clamp((int) (radius * 6.0F), 24, 64);
+            draw.ringWall(draw.translucent(FxTextures.WALL), center, radius, 2.4F, segments, t * 0.01F, Math.max(1.0F, radius), GOLD,
+                    0.6F * a * pulse, 0.0F);
+            draw.ground(draw.translucent(FxTextures.RING), center.add(0.0, 0.02, 0.0), radius * 1.03F, t * 0.02F, GOLD, 0.85F * a);
+        }
+    }
+
     static final class Sign extends FxWorld.Visual {
         private final int source;
         private final float size;
