@@ -52,6 +52,14 @@ public final class FloorBuild {
     }
 
     private static final List<Job> JOBS = new ArrayList<>();
+    /** 12月12日（Phase 9 その4）：{@code map build floor all} の、これから建てる階（1つずつ順に）。 */
+    private static final java.util.ArrayDeque<Integer> QUEUE = new java.util.ArrayDeque<>();
+    @javax.annotation.Nullable
+    private static CommandSourceStack queueSource;
+    private static int queueTotal;
+    private static int queueBuilds;
+    /** 最後の階を取り出した（その階を建て終えたら、まとめを出す）。 */
+    private static boolean queueFinishing;
 
     private FloorBuild() {
     }
@@ -76,6 +84,87 @@ public final class FloorBuild {
             JOBS.add(new Job(level, def, source, new int[1]));
         }
         return 1;
+    }
+
+    /**
+     * 12月12日（Phase 9 その4）：定義のあるすべての階を、1つずつ順に建てる（{@code missing} なら、まだ建てていない階だけ）。前の階を
+     * 建て終えてから次の階の区画を読み込むので、一度にたくさんの区画を読み込まない。建て終えるたびに知らせ、最後にまとめる。
+     */
+    public static int buildAll(CommandSourceStack source, boolean missingOnly) {
+        if (!QUEUE.isEmpty() || queueFinishing) {
+            source.sendFailure(Component.translatable("commands.amemaru.map.all_running", QUEUE.size()));
+            return 0;
+        }
+        if (FloorDefs.towerLevel(source.getServer()) == null) {
+            source.sendFailure(Component.translatable("commands.amemaru.map.no_tower"));
+            return 0;
+        }
+        TowerData tower = TowerData.get(source.getServer());
+        for (FloorDef def : FloorDefs.all()) {
+            if (!missingOnly || !tower.isBuilt(def.number())) {
+                QUEUE.add(def.number());
+            }
+        }
+        if (QUEUE.isEmpty()) {
+            source.sendSuccess(() -> Component.translatable("commands.amemaru.map.all_none"), false);
+            return 0;
+        }
+        queueSource = source;
+        queueTotal = QUEUE.size();
+        queueBuilds = builds;
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.map.all_start", queueTotal, QUEUE.toString()), true);
+        return queueTotal;
+    }
+
+    /** {@code map build floor all} を止める（建てている途中の階は、そのまま建て終える）。 */
+    public static int stopAll(CommandSourceStack source) {
+        if (QUEUE.isEmpty()) {
+            source.sendFailure(Component.translatable("commands.amemaru.map.all_not_running"));
+            return 0;
+        }
+        int left = QUEUE.size();
+        QUEUE.clear();
+        queueSource = null;
+        queueFinishing = false;
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.map.all_stopped", left), true);
+        return left;
+    }
+
+    /** {@code map build floor all} で、これから建てる階の数。 */
+    public static int queued() {
+        return QUEUE.size();
+    }
+
+    /** 順番待ちの次の階を建てる（前の階の読み込み待ちがなければ）。 */
+    private static void nextInQueue() {
+        CommandSourceStack source = queueSource;
+        if (QUEUE.isEmpty() || source == null || !JOBS.isEmpty()) {
+            return;
+        }
+        int floor = QUEUE.poll();
+        int done = queueTotal - QUEUE.size();
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.map.all_next", floor, done, queueTotal), false);
+        try {
+            build(source, floor);
+        } catch (RuntimeException e) {
+            AmemaruMod.LOGGER.error("[amemaru] floor build failed", e);
+            source.sendFailure(Component.translatable("commands.amemaru.city.failed", String.valueOf(e.getMessage())));
+        }
+        if (QUEUE.isEmpty()) {
+            queueFinishing = true;
+        }
+    }
+
+    /** 最後の階を建て終えたら、まとめを出す。 */
+    private static void finishQueue() {
+        CommandSourceStack source = queueSource;
+        if (!queueFinishing || !JOBS.isEmpty() || source == null) {
+            return;
+        }
+        queueFinishing = false;
+        queueSource = null;
+        int built = builds - queueBuilds;
+        source.sendSuccess(() -> Component.translatable("commands.amemaru.map.all_done", built, queueTotal), true);
     }
 
     /** その階を、読み込みを待って建てる順番待ちがあるか（自動テストが、待ちきれずに落ちた順番を出し直すのに使う）。 */
@@ -120,7 +209,15 @@ public final class FloorBuild {
     private static final Perf.Key PERF_TICK = Perf.key(FloorBuild.class);
 
     private static void onServerTickTimed(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || JOBS.isEmpty()) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        // 12月12日（Phase 9 その4）：map build floor all の次の階（前の階を建て終えてから。20tickに1階まで）
+        if (JOBS.isEmpty() && !QUEUE.isEmpty() && event.getServer().getTickCount() % 20 == 0) {
+            nextInQueue();
+        }
+        finishQueue();
+        if (JOBS.isEmpty()) {
             return;
         }
         List<Job> ready = new ArrayList<>();
@@ -149,6 +246,9 @@ public final class FloorBuild {
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
         JOBS.clear();
+        QUEUE.clear();
+        queueSource = null;
+        queueFinishing = false;
     }
 
     private static void place(ServerLevel level, FloorDef def, CommandSourceStack source) {

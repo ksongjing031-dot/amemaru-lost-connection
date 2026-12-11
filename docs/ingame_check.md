@@ -2041,6 +2041,15 @@ GitHub の「クライアントで起動を確かめる」は、クライアン�
 4. **敵の動き**：塔の雑魚（ツノモフ・狼など）が歩く・追ってくる・ノックバックで飛ぶ動きが、前と同じように滑らかなこと（カクカクしないこと）。ボスの突進や跳躍も前と同じこと
 5. **遠くの敵**：広い階で、130ブロックほど離れた敵が見えなくなり、近づくとまた見えること（前は160ブロック）
 
+## Phase 9 その4 を確かめる（管理者機能の仕上げ。12月12日）
+
+くわしくは [`docs/phase9_admin.md`](phase9_admin.md)、運営の手引きは [`docs/admin_guide.md`](admin_guide.md) です。
+
+1. **一覧**：`/amemaru admin help`。進行・決戦・催し…の分類ごとに、コマンドの名前が並ぶこと。名前に重ねると1行の説明、押すと `/amemaru admin help <名前>` が入ること
+2. **使い方**：`/amemaru admin help finale`。決戦の説明と、`/amemaru admin finale prepare [<minutes>]` などの使い方の行が出ること。`/amemaru admin help nosuch` で「ありません」と出ること
+3. **全部の階を建てる**：新しいワールドで `/amemaru admin map build floor all`。「1階を建てます（1／20）」…と順に建ち、最後に「建て終えました」。`/amemaru admin floor list` で、どの階も「建てた」になること（時間がかかるので、止めるときは `map build floor all stop`）
+4. **相場**：`/amemaru admin market price amemaru:ancient_stone`。基準・倍率・いまの相場・フリマの値段の幅が出ること。`/amemaru admin market price amemaru:ancient_stone 2` で相場が2倍になり、フリマで出せる値段も上がること。`… 1` で戻ること。`/amemaru admin log` に記録が残ること
+
 ## 階ごとの武器と防具を確かめる（11月30日「章ごとの装備ではなく階層ごとに」）
 
 1〜10階のどの階にも、その階の武器と防具をそろえます（[`docs/phase8.md`](phase8.md) の「階ごとの武器と防具」）。できたシリーズから確かめてください。

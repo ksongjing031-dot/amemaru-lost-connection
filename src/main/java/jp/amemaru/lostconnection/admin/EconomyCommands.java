@@ -133,7 +133,55 @@ public final class EconomyCommands {
                         .then(Commands.literal("off").executes(context -> marketExpand(context.getSource(), false))))
                 .then(Commands.literal("factors")
                         .executes(context -> marketFactors(context.getSource(), false))
-                        .then(Commands.literal("reset").executes(context -> marketFactors(context.getSource(), true))));
+                        .then(Commands.literal("reset").executes(context -> marketFactors(context.getSource(), true))))
+                // 12月12日（Phase 9 その4）：品ごとの相場の確認と変更（Phase 0-B 10章「相場の確認と変更」）
+                .then(Commands.literal("price")
+                        .then(Commands.argument("item", net.minecraft.commands.arguments.ResourceLocationArgument.id())
+                                .suggests((context, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggestResource(
+                                        net.minecraft.core.registries.BuiltInRegistries.ITEM.keySet(), builder))
+                                .executes(context -> marketPrice(context.getSource(),
+                                        net.minecraft.commands.arguments.ResourceLocationArgument.getId(context, "item"), null))
+                                .then(Commands.argument("factor", com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg(
+                                                MARKET_FACTOR_MIN, MARKET_FACTOR_MAX))
+                                        .executes(context -> marketPrice(context.getSource(),
+                                                net.minecraft.commands.arguments.ResourceLocationArgument.getId(context, "item"),
+                                                com.mojang.brigadier.arguments.DoubleArgumentType.getDouble(context, "factor"))))));
+    }
+
+    /** 12月12日（Phase 9 その4）：管理者が決められる相場の倍率の幅【補完】。 */
+    public static final double MARKET_FACTOR_MIN = 0.25;
+    public static final double MARKET_FACTOR_MAX = 4.0;
+
+    /**
+     * 品の相場（基準価格・倍率・いまの相場・フリマに出せる値段の幅）を見る。{@code factor} があれば、その品の倍率を決める（1 で戻す）。
+     * アクセサリーの品質（★）ごとの相場は {@code market factors} で見る（ここで決めるのは★のない品の倍率）。
+     */
+    public static int marketPrice(CommandSourceStack source, net.minecraft.resources.ResourceLocation id, @javax.annotation.Nullable Double factor) {
+        net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(id).orElse(null);
+        if (item == null) {
+            source.sendFailure(Component.translatable("commands.amemaru.market.price_no_item", id.toString()));
+            return 0;
+        }
+        net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(item);
+        long base = jp.amemaru.lostconnection.economy.MarketPrices.base(stack);
+        if (base <= 0) {
+            source.sendFailure(Component.translatable("commands.amemaru.market.price_none", stack.getHoverName()));
+            return 0;
+        }
+        jp.amemaru.lostconnection.economy.MarketData data = jp.amemaru.lostconnection.economy.MarketData.get(source.getServer());
+        String key = jp.amemaru.lostconnection.economy.MarketService.priceKey(stack);
+        if (factor != null) {
+            double before = data.factor(key);
+            data.setFactor(key, factor);
+            AdminCommands.log(source, String.format(Locale.ROOT, "market price %s x%.3f -> x%.3f", key, before, factor));
+        }
+        long reference = jp.amemaru.lostconnection.economy.MarketService.reference(source.getServer(), stack);
+        long[] range = jp.amemaru.lostconnection.economy.MarketService.range(reference);
+        double now = data.factor(key);
+        source.sendSuccess(() -> Component.translatable(factor != null ? "commands.amemaru.market.price_set" : "commands.amemaru.market.price",
+                stack.getHoverName(), KnotTransfer.format(base), String.format(Locale.ROOT, "%.0f", now * 100.0), KnotTransfer.format(reference),
+                KnotTransfer.format(range[0]), KnotTransfer.format(range[1])), factor != null);
+        return 1;
     }
 
     private static int marketSummary(CommandSourceStack source) {

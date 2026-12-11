@@ -144,6 +144,8 @@ public final class AdminCommands {
                         .then(ProgressCommands.logCommand())
                         // 12月12日（Phase 9 その1）：負荷を測る（Phase 0-B 11章）
                         .then(jp.amemaru.lostconnection.admin.perf.PerfCommands.perfCommand())
+                        // 12月12日（Phase 9 その4）：管理者のコマンドの一覧
+                        .then(AdminHelp.helpCommand())
                         .then(debugCommand())));
     }
 
