@@ -306,6 +306,8 @@ public final class SkillFx {
         switch (fx) {
             // ------------------------------------------------ ナイト
             case "knight_call" -> {
+                // 12月9日：呼び声は、何重にも広がる誓いの波紋（形のちがう演出）
+                jp.amemaru.lostconnection.client.fx.FxShapes.ripple(from, radius * 0.8F, 3, 3, GOLD, WHITE, 0.4F);
                 FxWorld.add(new FxWorld.Shockwave(from, 0.5F, radius, 14, GOLD, 1.4F, 0.9F));
                 FxWorld.add(new FxWorld.Shockwave(from, 0.3F, radius * 0.6F, 10, WHITE, 0.6F, 0.6F));
                 FxWorld.add(new FxWorld.Sigil(Anchor.at(from), 2.2F, FxTextures.SIGIL_OATH, GOLD, 18, 0.08F, 4, 0.8F));
@@ -376,6 +378,8 @@ public final class SkillFx {
             case "knight_charge_slash" -> {
                 Vec3 dir = to.subtract(from);
                 float yaw = yawOf(dir);
+                // 12月9日：突き抜けた先へ、三日月の刃が飛ぶ
+                FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.Crescent(to.add(0.0, 1.0, 0.0), yaw, 4.0F, 2.6F, -25.0F, STEEL, 7));
                 FxWorld.add(new FxWorld.Beam(Anchor.at(from.add(0.0, 0.9, 0.0)), Anchor.at(to.add(0.0, 0.9, 0.0)), 1.1F, FxTextures.BEAM,
                         STEEL, 8, 0.5F, 0.0F));
                 FxWorld.add(new FxWorld.Slash(Anchor.at(to.add(0.0, 1.0, 0.0)), yaw, -35.0F, 2.0F, 0.9F, -80.0F, 80.0F, 9, 3, STEEL));
@@ -387,6 +391,9 @@ public final class SkillFx {
                 boolean empowered = power > 1.01F;
                 int color = empowered ? GOLD : STEEL;
                 float yaw = caster != null ? caster.getYRot() : 0.0F;
+                // 12月9日：旋風断は、体のまわりに立つ刃の渦
+                FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.Vortex(Anchor.entity(id, Vec3.ZERO), radius * 0.75F, 1.8F, color, 12, 3,
+                        0.6F));
                 FxWorld.add(new FxWorld.Slash(Anchor.entity(id, new Vec3(0.0, 0.95, 0.0)), yaw, 0.0F, radius * 0.9F, 1.1F, 0.0F, 360.0F,
                         11, 5, color));
                 FxWorld.add(new FxWorld.Slash(Anchor.entity(id, new Vec3(0.0, 0.75, 0.0)), yaw + 30.0F, 8.0F, radius * 0.65F, 0.6F, 0.0F,
@@ -600,6 +607,11 @@ public final class SkillFx {
                 }
             }
             case "wizard_star_burst" -> {
+                // 12月9日：星爆は、印の敵の所で放射の星の光が弾ける（下の線の先）
+                for (int target : targets) {
+                    FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.ImpactStar(Anchor.center(target, Vec3.ZERO), 2.6F, GOLD, 10,
+                            random.nextFloat() * 3.0F));
+                }
                 FxWorld.add(new FxWorld.Flare(Anchor.center(id, new Vec3(0.0, 1.2, 0.0)), 1.8F, GOLD, 10, FxTextures.STAR, 0.3F, 2));
                 FxWorld.add(new FxWorld.Sigil(Anchor.entity(id, Vec3.ZERO), 1.6F, FxTextures.SIGIL_STAR, GOLD, 16, 0.08F, 4, 0.8F));
                 for (int target : targets) {
@@ -663,6 +675,9 @@ public final class SkillFx {
             case "wizard_blink" -> {
                 Vec3 a = from.add(0.0, 1.0, 0.0);
                 Vec3 b = to.add(0.0, 1.0, 0.0);
+                // 12月9日：消えた所と現れた所に、紋字の輪
+                FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.RuneRing(Anchor.at(from), 0.9F, 0.5F, VIOLET, 14, 2, 0.06F));
+                FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.RuneRing(Anchor.at(to), 0.9F, 0.5F, MANA, 14, 2, 0.06F));
                 FxWorld.add(new FxWorld.Flare(Anchor.at(a), 2.2F, VIOLET, 7, FxTextures.STAR, 0.4F, 1));
                 FxWorld.add(new FxWorld.Flare(Anchor.at(b), 1.8F, MANA, 7, FxTextures.GLOW, 0.0F, 2));
                 FxWorld.add(new FxWorld.Beam(Anchor.at(a), Anchor.at(b), 0.7F, FxTextures.BEAM, VIOLET, 7, 0.5F, 0.0F));
@@ -672,6 +687,8 @@ public final class SkillFx {
             case "wizard_icicle" -> {
                 double distance = from.distanceTo(to);
                 int travel = Math.max(2, (int) Math.ceil(distance / 3.5));
+                // 12月9日：当たった所で、氷が割れて飛ぶ
+                FxWorld.later(travel, () -> jp.amemaru.lostconnection.client.fx.FxShapes.shatter(level, to, 10, ICE, WHITE, 0.26F));
                 FxWorld.add(new FxWorld.Spear(from, to, travel, ICE));
                 Fx.line(level, ModParticles.SNOW.get(), from, to, (int) (distance * 1.5), ICE, 0.12F, 20, 0.04);
                 FxWorld.later(travel, () -> Fx.burst(level, ModParticles.SHARD.get(), to, 10, ICE, 0.22F, 20, 0.3));
@@ -689,6 +706,10 @@ public final class SkillFx {
                 }
             }
             case "wizard_frost_wave" -> {
+                // 12月9日：凍てつく波動は、まわりで氷が割れ、雪が渦を巻く
+                jp.amemaru.lostconnection.client.fx.FxShapes.shatter(level, from.add(0.0, 0.8, 0.0), 14, ICE, WHITE, 0.32F);
+                jp.amemaru.lostconnection.client.fx.FxShapes.swirlParticles(level, ModParticles.SNOW.get(), from, radius * 0.8F, 1.6F, 16, WHITE, ICE,
+                        0.14F, 30);
                 FxWorld.add(new FxWorld.Shockwave(from, 0.5F, radius, 12, ICE, 1.4F, 1.0F));
                 FxWorld.add(new FxWorld.Shockwave(from, 0.3F, radius * 0.7F, 10, WHITE, 0.6F, 0.8F));
                 FxWorld.add(new FxWorld.Spikes(from, radius * 0.78F, 14, 1.6F, ICE, 18, random.nextLong()));
@@ -802,6 +823,9 @@ public final class SkillFx {
                 FxWorld.add(new FxWorld.Sigil(Anchor.at(at), radius, FxTextures.SIGIL_OATH, EMBER, 14, 0.1F, 2, 0.8F).noInner());
                 Fx.fountain(level, ModParticles.SPARK.get(), at, 30, 0xFFC080, 0.1F, 14, 0.6, 0.5);
                 debris(level, at, 36);
+                // 12月9日：着地の一撃は、放射の光と、はねる石
+                FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.ImpactStar(Anchor.at(at.add(0.0, 0.6, 0.0)), 3.6F, EMBER, 10, 0.0F));
+                jp.amemaru.lostconnection.client.fx.FxShapes.debris(level, at, radius * 0.6F, 14, 0x8A7A68, 0xA89A86);
                 FxWorld.shake(at, 8, 1.0F);
             }
             case "wizard_thunderbolt" -> {

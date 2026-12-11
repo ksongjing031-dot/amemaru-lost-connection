@@ -152,6 +152,8 @@ final class JobFx {
             case "healer_bell_heal" -> {
                 beams(id, targets, LIFE, 0.07F, 10);
                 chime(caster != null ? caster.position() : from, BELL, 1.4F, 2);
+                // 12月9日：癒しの鈴は、鈴の音の波紋が何重にも
+                jp.amemaru.lostconnection.client.fx.FxShapes.ripple(caster != null ? caster.position() : from, 1.8F, 3, 3, BELL, LIFE, 0.25F);
                 for (int target : targets) {
                     bloom(level, target, LIFE, 1.0F);
                 }
@@ -159,6 +161,8 @@ final class JobFx {
             case "healer_bond_mend" -> {
                 beams(id, targets, SAGE, 0.07F, 10);
                 for (int target : targets) {
+                    // 12月9日：結び手当ては、からみ合う2本の糸
+                    FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.Helix(Anchor.center(id, Vec3.ZERO), Anchor.center(target, Vec3.ZERO), 0.25F, SAGE, WHITE, 14, 0.4F));
                     bloom(level, target, SAGE, 1.0F);
                     cleanseSparkle(level, target);
                 }
@@ -178,6 +182,7 @@ final class JobFx {
                 for (int target : targets) {
                     FxWorld.add(new FxWorld.Beam(Anchor.center(id, Vec3.ZERO), Anchor.center(target, Vec3.ZERO), 0.05F, FxTextures.BEAM, GOLD,
                             40, 1.2F, 0.08F).extend(8));
+                    FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.Helix(Anchor.center(id, Vec3.ZERO), Anchor.center(target, Vec3.ZERO), 0.18F, GOLD, LIFE, 40, 0.2F));
                     bloom(level, target, GOLD, 0.8F);
                 }
             }
@@ -205,6 +210,7 @@ final class JobFx {
                 FxWorld.removeIf(v -> v.owner == id && v.tag == SkillFx.TAG_MARKER);
                 for (int target : targets) {
                     FxWorld.add(new FxWorld.Pillar(Anchor.entity(target, Vec3.ZERO), 0.9F, 9.0F, HOLY, 26));
+                    FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.RuneRing(Anchor.entity(target, Vec3.ZERO), 1.2F, 0.6F, LIFE, 26, 3, 0.06F));
                     bloom(level, target, LIFE, 1.6F);
                     Entity ally = level.getEntity(target);
                     if (ally != null) {
@@ -218,6 +224,8 @@ final class JobFx {
                 float r = Math.max(2.0F, radius);
                 FxWorld.add(new FxWorld.Sigil(Anchor.at(from), r, FxTextures.SIGIL_STAR, color, 22, 0.03F, 5, 0.75F).noInner());
                 FxWorld.add(new FxWorld.Shockwave(from, 0.4F, r, 14, color, 0.8F, 0.8F));
+                // 12月9日：祈りの輪は、紋字の輪が立ちのぼる
+                FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.RuneRing(Anchor.at(from), Math.min(3.0F, r * 0.6F), 0.5F, color, 22, 2, 0.05F));
                 if (!fx.equals("healer_prayer_circle")) {
                     chime(from, color, r, 3);
                 }
@@ -263,6 +271,7 @@ final class JobFx {
                     Entity enemy = level.getEntity(target);
                     if (enemy != null) {
                         chime(enemy.position(), BELL, 1.6F, 2);
+                        jp.amemaru.lostconnection.client.fx.FxShapes.ripple(enemy.position(), 1.8F, 2, 3, BELL, WHITE, 0.4F);
                     }
                     strike(level, target, BELL, 1.0F, false);
                 }
@@ -294,6 +303,14 @@ final class JobFx {
                 int color = fx.equals("archer_marking_arrow") ? MARK : fx.equals("archer_piercing_shot") ? STAR : ARROW;
                 float size = fx.equals("archer_piercing_shot") ? 1.6F : 1.0F;
                 bowFlash(level, caster, from, to, color, size);
+                if (fx.equals("archer_piercing_shot")) {
+                    // 12月9日：射抜きは、矢の道にらせんの光
+                    FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.Helix(Anchor.at(from.add(0.0, 1.3, 0.0)), Anchor.at(to.add(0.0, 1.0, 0.0)), 0.3F, STAR, WHITE, 10, 0.6F));
+                } else if (fx.equals("archer_marking_arrow")) {
+                    for (int target : targets) {
+                        FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.RuneRing(Anchor.entity(target, Vec3.ZERO), 0.8F, 0.35F, MARK, 18, 2, 0.04F));
+                    }
+                }
                 if (fx.equals("archer_back_leap") && caster != null) {
                     Fx.burst(level, ModParticles.SMOKE.get(), caster.position().add(0.0, 0.2, 0.0), 8, 0xB8B0A0, 0.4F, 18, 0.12);
                     SkillFx.debris(level, caster.position(), 10);
@@ -390,9 +407,14 @@ final class JobFx {
                 }
             }
             // ------------------------------------------------ ローグ
-            case "rogue_flurry" -> slashesOn(level, targets, BLADE, 4, 2, 1.0F);
+            case "rogue_flurry" -> {
+                slashesOn(level, targets, BLADE, 4, 2, 1.0F);
+                // 12月9日：乱れ刃は、相手に刻まれる爪あと（形のちがう演出）
+                claws(level, from, targets, BLADE, 2);
+            }
             case "rogue_venom_blade" -> {
                 slashesOn(level, targets, VENOM, 2, 2, 1.0F);
+                claws(level, from, targets, VENOM, 1);
                 poisonDrip(level, targets);
             }
             case "rogue_corroding_edge" -> {
@@ -406,6 +428,9 @@ final class JobFx {
                     FxWorld.add(new FxWorld.Beam(Anchor.center(id, Vec3.ZERO), Anchor.center(target, Vec3.ZERO), 0.25F, FxTextures.BEAM, BLADE,
                             5, 0.5F, 0.0F).extend(2));
                     strike(level, target, BLADE, 1.0F + 0.3F * Math.max(0.0F, power - 1.0F), true);
+                    // 12月9日：急所突きは、急所で放射の光が弾ける
+                    FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.ImpactStar(Anchor.center(target, Vec3.ZERO), 2.4F + 0.4F * Math.max(0.0F, power - 1.0F), BLADE,
+                            9, random.nextFloat() * 3.0F));
                 }
             }
             case "rogue_shadow_burial" -> {
@@ -415,6 +440,8 @@ final class JobFx {
                     if (enemy != null) {
                         Fx.burst(level, ModParticles.SMOKE.get(), enemy.position().add(0.0, 0.5, 0.0), 16, DUSK, 0.6F, 30, 0.15);
                         FxWorld.add(new FxWorld.Shockwave(enemy.position(), 0.3F, 2.6F, 12, SHADOW, 0.6F, 0.8F));
+                        // 12月9日：影葬は、足もとから影の手がからみつく
+                        FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.Tendrils(enemy.position(), 1.4F, 2.0F, 6, 0x1A1424, 22, target * 31L));
                         FxWorld.shake(enemy.position(), 4, 0.4F);
                     }
                 }
@@ -430,6 +457,8 @@ final class JobFx {
                     FxWorld.add(new FxWorld.Flare(Anchor.at(c), 2.4F, VENOM, 8, FxTextures.GLOW, 0.0F, 1));
                     Fx.burst(level, ModParticles.BUBBLE.get(), c, 24, VENOM, 0.18F, 24, 0.35);
                     Fx.burst(level, ModParticles.SMOKE.get(), c, 12, 0x6A9A40, 0.5F, 26, 0.15);
+                    // 12月9日：毒爆は、放射に弾ける毒の光
+                    FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.ImpactStar(Anchor.at(c), 3.0F, VENOM, 10, 0.0F));
                 }
             }
             case "rogue_shadow_strike", "monk_shrink_step" -> {
@@ -443,6 +472,10 @@ final class JobFx {
                     } else {
                         cross(level, target, BLADE);
                     }
+                }
+                if (!monk) {
+                    // 12月9日：影討ちは、回りこんだ所に影の手が残る
+                    FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.Tendrils(to, 0.9F, 1.4F, 4, 0x1A1424, 16, id * 7L));
                 }
             }
             case "rogue_shadow_run" -> {
@@ -497,6 +530,8 @@ final class JobFx {
                 FxWorld.add(new FxWorld.Sigil(Anchor.at(from), r, FxTextures.SIGIL_STAR, VENOM, life, 0.01F, 8, 0.7F));
                 FxWorld.add(new FxWorld.Shockwave(from, 0.4F, r, 16, VENOM, 1.0F, 0.9F));
                 Fx.ring(level, ModParticles.PETAL.get(), from.add(0.0, 0.3, 0.0), r * 0.5, 24, VENOM, 0.24F, 40, 0.1, 0.06);
+                // 12月9日：毒華は、毒の花びらがらせんに舞う
+                jp.amemaru.lostconnection.client.fx.FxShapes.swirlParticles(level, ModParticles.PETAL.get(), from, r * 0.6F, 1.8F, 16, VENOM, 0xB070E0, 0.2F, 30);
                 poisonCloud(level, from, r, life);
             }
             case "rogue_poison_mist" -> poisonCloud(level, to, Math.max(1.5F, radius), Math.max(20, ticks));
@@ -504,6 +539,8 @@ final class JobFx {
                 for (int target : targets) {
                     FxWorld.add(new FxWorld.Beam(Anchor.center(id, Vec3.ZERO), Anchor.center(target, Vec3.ZERO), 0.05F, FxTextures.BEAM, BLADE,
                             16, 1.5F, 0.0F).extend(4));
+                    // 12月9日：絡め糸は、からみ合う2本の糸
+                    FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.Helix(Anchor.center(id, Vec3.ZERO), Anchor.center(target, Vec3.ZERO), 0.22F, BLADE, WHITE, 16, 0.35F));
                     Entity enemy = level.getEntity(target);
                     if (enemy != null) {
                         Fx.ring(level, ModParticles.RUNE.get(), enemy.position().add(0.0, 0.1, 0.0), enemy.getBbWidth() * 0.6 + 0.3, 6, BLADE,
@@ -523,10 +560,17 @@ final class JobFx {
                 Fx.ring(level, ModParticles.SMOKE.get(), from.add(0.0, 0.3, 0.0), 0.9, 12, DUSK, 0.45F, 26, 0.06, 0.02);
             }
             // ------------------------------------------------ モンク
-            case "monk_jab_combo" -> strikesOn(level, targets, FIST, 0.8F, false);
+            case "monk_jab_combo" -> {
+                strikesOn(level, targets, FIST, 0.8F, false);
+                // 12月9日：連打は、拳が当たるたびに放射の光（形のちがう演出）
+                impacts(level, targets, FIST, 1.4F);
+            }
             case "monk_palm_strike" -> {
                 strikesOn(level, targets, FIST, 1.0F, true);
                 pushWave(level, from, targets, FIST);
+                // 12月9日：掌打は、空気の波紋と放射の光
+                jp.amemaru.lostconnection.client.fx.FxShapes.ripple(from, 2.2F, 2, 3, FIST, KI, 0.3F);
+                impacts(level, targets, FIST, 2.0F);
             }
             case "monk_hakkei" -> {
                 for (int target : targets) {
@@ -537,6 +581,8 @@ final class JobFx {
                                 0.8F));
                         Fx.burst(level, ModParticles.GLOW.get(), enemy.position().add(0.0, enemy.getBbHeight() * 0.5, 0.0), 12, KI, 0.35F, 14,
                                 0.3);
+                        // 12月9日：発勁は、体の奥で大きな放射の光が弾ける
+                        FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.ImpactStar(Anchor.center(target, Vec3.ZERO), 3.4F, KI, 11, random.nextFloat() * 3.0F));
                     }
                 }
             }
@@ -585,6 +631,7 @@ final class JobFx {
                         FIST, 8, 0.5F, 0.0F));
                 Fx.line(level, ModParticles.GLOW.get(), from.add(0.0, 0.2, 0.0), to.add(0.0, 0.2, 0.0), 10, FIST, 0.35F, 12, 0.04);
                 strikesOn(level, targets, FIST_HOT, 1.4F, true);
+                impacts(level, targets, FIST_HOT, 2.6F);
             }
             case "monk_mountain_breaker" -> {
                 FxWorld.add(new FxWorld.Emitter(Anchor.center(id, Vec3.ZERO), Math.max(4, ticks), at ->
@@ -596,6 +643,9 @@ final class JobFx {
                 float yaw = caster != null ? caster.getYRot() : 0.0F;
                 float r = Math.max(2.0F, radius);
                 FxWorld.add(new FxWorld.Slash(Anchor.entity(id, new Vec3(0.0, 0.5, 0.0)), yaw, 0.0F, r * 0.85F, 0.6F, 0.0F, 360.0F, 9, 4, FIST));
+                // 12月9日：旋脚は、前と後ろへ三日月の蹴り風が飛ぶ
+                FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.Crescent(from.add(0.0, 0.6, 0.0), yaw, r, r * 0.9F, 0.0F, FIST, 6));
+                FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.Crescent(from.add(0.0, 0.6, 0.0), yaw + 180.0F, r, r * 0.9F, 0.0F, FIST, 6));
                 Fx.ring(level, ModParticles.SMOKE.get(), from.add(0.0, 0.1, 0.0), r * 0.5, 14, 0xC8B8A0, 0.4F, 18, 0.15, 0.01);
                 strikesOn(level, targets, FIST, 0.8F, false);
                 FxWorld.shake(from, 3, 0.3F);
@@ -603,6 +653,8 @@ final class JobFx {
             case "monk_rising_dragon" -> {
                 float r = Math.max(2.0F, radius);
                 FxWorld.add(new FxWorld.Pillar(Anchor.at(from), r * 0.45F, 6.0F, FIST, 16));
+                // 12月9日：昇龍脚は、立ちのぼる竜の渦
+                FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.Vortex(Anchor.at(from), r * 0.5F, 6.0F, FIST_HOT, 18, 2, 0.55F));
                 FxWorld.add(new FxWorld.Emitter(Anchor.at(from), 14, at -> {
                     for (int i = 0; i < 3; i++) {
                         double angle = (level.getGameTime() * 0.6 + i * 2.1) % (Math.PI * 2.0);
@@ -616,6 +668,8 @@ final class JobFx {
                 float r = Math.max(2.0F, radius);
                 FxWorld.add(new FxWorld.Sigil(Anchor.at(from), r, FxTextures.SIGIL_ARCANE, KI, 18, -0.12F, 3, 0.75F));
                 FxWorld.add(new FxWorld.Shockwave(from, r, 0.3F, 12, KI, 0.8F, 0.8F));
+                // 12月9日：気の渦は、気が渦を巻いて集まる
+                FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.Vortex(Anchor.at(from), r * 0.7F, 2.4F, KI, 18, 3, -0.45F));
                 Fx.converge(level, ModParticles.GLOW.get(), from.add(0.0, 0.8, 0.0), r, 30, KI, 0.3F, 12);
                 strikesOn(level, targets, KI, 0.9F, false);
             }
@@ -654,6 +708,10 @@ final class JobFx {
                             .add((random.nextDouble() - 0.5) * 1.2, 0.7 + random.nextDouble() * 0.8, (random.nextDouble() - 0.5) * 1.2);
                     Fx.add(level, Fx.glow(random.nextBoolean() ? FIST : FIST_HOT, 0.5F, 4), front, Vec3.ZERO);
                     Fx.burst(level, ModParticles.SPARK.get(), front, 2, FIST_HOT, 0.06F, 6, 0.3);
+                    if (random.nextInt(3) == 0) {
+                        // 12月9日：百裂拳は、ときどき拳の放射の光
+                        FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.ImpactStar(Anchor.at(front), 1.0F, FIST_HOT, 5, random.nextFloat() * 3.0F));
+                    }
                 }));
             }
             // ------------------------------------------------ ナイト（足した段）
@@ -915,6 +973,32 @@ final class JobFx {
     // ================================================================ 形の部品
 
     /** 使った人から相手たちへ、細い光の糸。 */
+    /** 12月9日：相手に刻まれる爪あと（打った人から相手への向きに向かい合う。{@code count} 枚を少しずつ傾けて）。 */
+    private static void claws(ClientLevel level, Vec3 from, int[] targets, int color, int count) {
+        for (int target : targets) {
+            Entity enemy = level.getEntity(target);
+            if (enemy == null) {
+                continue;
+            }
+            Vec3 d = enemy.position().subtract(from);
+            float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+            for (int i = 0; i < count; i++) {
+                int delay = i * 2;
+                float roll = -25.0F + i * 50.0F;
+                FxWorld.later(Math.max(1, delay), () -> FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.ClawMarks(
+                        Anchor.center(target, Vec3.ZERO), yaw, Math.max(1.2F, enemy.getBbHeight() * 0.8F), color, 12, roll)));
+            }
+        }
+    }
+
+    /** 12月9日：打撃の放射の光（拳・掌）。 */
+    private static void impacts(ClientLevel level, int[] targets, int color, float size) {
+        for (int target : targets) {
+            FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxShapes.ImpactStar(Anchor.center(target, Vec3.ZERO), size, color, 8,
+                    level.random.nextFloat() * 3.0F));
+        }
+    }
+
     private static void beams(int casterId, int[] targets, int color, float width, int life) {
         for (int target : targets) {
             if (target == casterId) {
