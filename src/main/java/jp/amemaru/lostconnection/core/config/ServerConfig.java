@@ -58,6 +58,8 @@ public final class ServerConfig {
 
     // ---- 難易度・ドロップ・装備（Phase 3。Phase 0-B 7章）
     public static final ForgeConfigSpec.DoubleValue ENEMY_HP_MULTIPLIER;
+    /** 12月9日のご要望「雑魚モンスターが硬すぎるのでもう少し弱く」：雑魚だけのHPの倍率（{@code AmemaruMob#isFieldEnemy}）。 */
+    public static final ForgeConfigSpec.DoubleValue FIELD_ENEMY_HP_MULTIPLIER;
     public static final ForgeConfigSpec.DoubleValue ENEMY_ATTACK_MULTIPLIER;
     public static final ForgeConfigSpec.DoubleValue DROP_RATE_MULTIPLIER;
     public static final ForgeConfigSpec.DoubleValue RARE_DROP_MULTIPLIER;
@@ -267,6 +269,9 @@ public final class ServerConfig {
         ENEMY_HP_MULTIPLIER = b
                 .comment("このModの敵のHPにかける倍率")
                 .defineInRange("enemyHpMultiplier", 1.0, 0.01, 1000.0);
+        FIELD_ENEMY_HP_MULTIPLIER = b
+                .comment("雑魚（ボス・名のある魔物・レイドのボス・ボスの体の一部でない敵）のHPに、さらにかける倍率（12月9日：雑魚が硬すぎる、のご要望で0.7）")
+                .defineInRange("fieldEnemyHpMultiplier", 0.7, 0.01, 1000.0);
         ENEMY_ATTACK_MULTIPLIER = b
                 .comment("このModの敵の攻撃にかける倍率")
                 .defineInRange("enemyAttackMultiplier", 1.0, 0.0, 1000.0);

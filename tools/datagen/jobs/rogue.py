@@ -3,6 +3,27 @@ from common import *
 
 J = "rogue"
 
+# 12月9日のご要望「ローグとモンクの基礎攻撃とスキルの攻撃が弱いので火力を上げる」【提案】：この職業のスキルのダメージの倍率を
+# SKILL_DAMAGE 倍にして書き出す（ツールチップの%も同じ数になる）。通常の攻撃は JOB の basic_attack
+SKILL_DAMAGE = 1.3
+_dmg = dmg
+
+
+def dmg(stat, coef, *args, **kwargs):
+    return _dmg(stat, scaled(coef, SKILL_DAMAGE), *args, **kwargs)
+
+
+_poison = poison
+_detonate_poison = detonate_poison
+
+
+def poison(coef, *args, **kwargs):
+    return _poison(scaled(coef, SKILL_DAMAGE), *args, **kwargs)
+
+
+def detonate_poison(base, per_stack, *args, **kwargs):
+    return _detonate_poison(scaled(base, SKILL_DAMAGE), scaled(per_stack, SKILL_DAMAGE), *args, **kwargs)
+
 JOB = {
     "kind": "combat",
     "order": 50,
@@ -14,6 +35,8 @@ JOB = {
     "weapons": "amemaru:weapons/rogue",
     "weapon_text": "二刀の短剣",
     "tags": ["melee", "rogue"],
+    # 12月9日のご要望「ローグとモンクの基礎攻撃とスキルの攻撃が弱いので火力を上げる」【提案】：通常の攻撃1発を135%に
+    "basic_attack": 135,
     # 11月25日「近接職がボス戦ですぐに倒れる」：HP -10%→0%・防御 -15%→-5%【補完】
     "stats": {"percent": {"attack": 20, "speed": 15, "hp": 0, "defense": -5, "magic": -20}, "flat": {"crit": 5}},
     # 11月23日：近接職は、覚えられるレベルが高いスキルほど消費MPを増やす（1レベルにつき +5%。Lv10 で ×1.45、Lv30 で ×2.45）

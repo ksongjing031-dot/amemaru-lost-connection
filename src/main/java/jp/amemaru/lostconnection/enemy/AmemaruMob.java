@@ -252,13 +252,26 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
             return;
         }
         double ratio = getEnemyMaxHp() > 0 ? getEnemyHp() / getEnemyMaxHp() : 1.0;
-        double max = def.hp() * ServerConfig.ENEMY_HP_MULTIPLIER.get() * hpMultiplier;
+        double max = def.hp() * ServerConfig.ENEMY_HP_MULTIPLIER.get() * fieldHpScale(def) * hpMultiplier;
         entityData.set(DATA_MAX_HP, (float) max);
         entityData.set(DATA_HP, (float) Math.max(1.0, max * Math.max(0.0, Math.min(1.0, ratio))));
         getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(def.moveSpeed());
         getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(def.followRange());
         entityData.set(DATA_VARIANT, variant == null ? "" : variant.toString());
         entityData.set(DATA_SCALE, (float) Math.max(MIN_SCALE, Math.min(MAX_SCALE, def.behavior().getOrDefault("scale", defaultScale(def)))));
+    }
+
+    /**
+     * 雑魚か（12月9日のご要望「雑魚モンスターが硬すぎるのでもう少し弱く」）。ボス（{@code AmemaruBoss}）・名のある魔物（階の守り手。
+     * {@link #setGuardian}）・レイドのボス（定義の {@code raid}）・ボスの体の一部（図鑑に載らない定義）でない敵。
+     */
+    public boolean isFieldEnemy(EnemyDef def) {
+        return !(this instanceof jp.amemaru.lostconnection.enemy.boss.AmemaruBoss) && guardianId == null && !def.raid() && def.bestiary();
+    }
+
+    /** 雑魚だけにかけるHPの倍率（config の {@code fieldEnemyHpMultiplier}。雑魚でなければ1）。 */
+    public double fieldHpScale(EnemyDef def) {
+        return isFieldEnemy(def) ? ServerConfig.FIELD_ENEMY_HP_MULTIPLIER.get() : 1.0;
     }
 
     /** 大きさ（見た目と当たり）の下限と上限（倍。12月6日に名前をつけた。数は今までどおり）。 */
@@ -294,6 +307,8 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
     public void setGuardian(int floor, String id) {
         guardianFloor = floor;
         guardianId = id;
+        // 12月9日：名のある魔物は雑魚のHPの倍率をかけないので、定義を当て直す
+        appliedGeneration = -1;
     }
 
     public int guardianFloor() {
@@ -319,7 +334,8 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
 
     /** HPの倍率（ボスの人数補正）を変える。HPの割合は保つ。 */
     public void setHpMultiplier(double multiplier) {
-        hpMultiplier = Math.max(0.1, multiplier);
+        // 12月9日：ボス戦のかんたんモード（HP 5%）のため、下限を0.1から0.01に
+        hpMultiplier = Math.max(0.01, multiplier);
         appliedGeneration = -1;
         if (level() instanceof ServerLevel) {
             applyDefinition();

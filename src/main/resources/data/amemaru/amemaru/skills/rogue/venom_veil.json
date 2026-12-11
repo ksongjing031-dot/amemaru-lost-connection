@@ -41,8 +41,8 @@
         {
           "type": "poison",
           "stat": "attack",
-          "coefficient": 0.25,
-          "coefficient_per_rank": 0.025,
+          "coefficient": 0.325,
+          "coefficient_per_rank": 0.0325,
           "duration": 6,
           "stacks": 1,
           "max": 3

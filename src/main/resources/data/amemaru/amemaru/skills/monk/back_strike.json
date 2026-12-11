@@ -36,8 +36,8 @@
     {
       "type": "damage",
       "stat": "attack",
-      "coefficient": 2.55,
-      "coefficient_per_rank": 0.175
+      "coefficient": 3.315,
+      "coefficient_per_rank": 0.2275
     },
     {
       "type": "status",

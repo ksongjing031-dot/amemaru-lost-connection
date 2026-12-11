@@ -28,14 +28,14 @@
     {
       "type": "damage",
       "stat": "attack",
-      "coefficient": 0.8,
-      "coefficient_per_rank": 0.075
+      "coefficient": 1.04,
+      "coefficient_per_rank": 0.0975
     },
     {
       "type": "poison",
       "stat": "attack",
-      "coefficient": 0.25,
-      "coefficient_per_rank": 0.025,
+      "coefficient": 0.325,
+      "coefficient_per_rank": 0.0325,
       "duration": 6,
       "stacks": 1,
       "max": 3

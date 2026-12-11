@@ -33,8 +33,8 @@
     {
       "type": "damage",
       "stat": "attack",
-      "coefficient": 1.2,
-      "coefficient_per_rank": 0.1
+      "coefficient": 1.56,
+      "coefficient_per_rank": 0.13
     },
     {
       "type": "root",

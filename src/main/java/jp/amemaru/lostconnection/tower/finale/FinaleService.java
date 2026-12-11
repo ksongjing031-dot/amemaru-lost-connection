@@ -364,7 +364,9 @@ public final class FinaleService {
         double sum = 0.0;
         for (FloorFeatures.Ring ring : f.rings()) {
             int people = teamSizeFor(data, ring.id());
-            double q = baseHp(ring) * f.scaling().hpMultiplier(f.hpPerExtraPlayer(), Math.max(1, people));
+            // 12月9日：ボス戦のかんたんモード（確かめ用）なら、投影体の受けもち（と NULL の共有HP）も 5%
+            double q = baseHp(ring) * f.scaling().hpMultiplier(f.hpPerExtraPlayer(), Math.max(1, people))
+                    * jp.amemaru.lostconnection.tower.BossEasy.hp();
             data.quota.put(ring.id(), q);
             data.dealt.put(ring.id(), 0.0);
             sum += q;
@@ -642,7 +644,8 @@ public final class FinaleService {
             nb.setEnemyHp(nb.getEnemyMaxHp() * data.poolRatio());
         }
         int people = Math.max(1, hallPlayers(tower).size());
-        nb.setFightScaling(f.scaling().attackMultiplier(people), f.scaling().pace(people), 0);
+        nb.setFightScaling(f.scaling().attackMultiplier(people) * jp.amemaru.lostconnection.tower.BossEasy.attack(),
+                f.scaling().pace(people), 0);
         nb.armCooldowns();
         Stage stage = data.stage();
         if (stage != Stage.INVASION && stage != Stage.SEVERANCE) {
@@ -1204,7 +1207,8 @@ public final class FinaleService {
         p.setHpMultiplier(quota / Math.max(1.0, base));
         p.setEnemyHp(Math.max(1.0, quota - data.dealt(ring.id())));
         int people = Math.max(1, teamSizeFor(data, ring.id()));
-        p.setFightScaling(f.scaling().attackMultiplier(people), f.scaling().pace(people), 0);
+        p.setFightScaling(f.scaling().attackMultiplier(people) * jp.amemaru.lostconnection.tower.BossEasy.attack(),
+                f.scaling().pace(people), 0);
         p.armCooldowns();
         PROJECTIONS.put(ring.id(), p.getUUID());
         tower.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 2.0, at.z, 120, 1.6, 2.4, 1.6, 0.06);
