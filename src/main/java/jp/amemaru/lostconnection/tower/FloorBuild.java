@@ -244,10 +244,24 @@ public final class FloorBuild {
     }
 
     private static void hold(ServerLevel level, FloorDef def) {
-        ChunkPos middle = new ChunkPos(new BlockPos(def.origin().getX() + def.sizeX() / 2, def.origin().getY(),
-                def.origin().getZ() + def.sizeZ() / 2));
-        int radius = Math.max(def.sizeX(), def.sizeZ()) / 32 + 3;
-        level.getChunkSource().addRegionTicket(TICKET, middle, radius, middle);
+        level.getChunkSource().addRegionTicket(TICKET, middle(def), radius(def), middle(def));
+    }
+
+    /**
+     * 12月13日（Phase 9 その2の後半）：建て終えた・止めた階の読み込みの札を、すぐ外す。前は札が切れるまで（30秒）残り、
+     * {@code map build floor all} で何階分もの区画が同時に読み込まれていた（負荷の記録で 19,749 チャンク・メモリ 3GB）。
+     * 人がいる階は、その人の読み込みで残る。
+     */
+    private static void release(ServerLevel level, FloorDef def) {
+        level.getChunkSource().removeRegionTicket(TICKET, middle(def), radius(def), middle(def));
+    }
+
+    private static ChunkPos middle(FloorDef def) {
+        return new ChunkPos(new BlockPos(def.origin().getX() + def.sizeX() / 2, def.origin().getY(), def.origin().getZ() + def.sizeZ() / 2));
+    }
+
+    private static int radius(FloorDef def) {
+        return Math.max(def.sizeX(), def.sizeZ()) / 32 + 3;
     }
 
     private static boolean loaded(ServerLevel level, FloorDef def) {
@@ -295,6 +309,7 @@ public final class FloorBuild {
                 }
             } catch (RuntimeException e) {
                 BUILDING.remove(0);
+                release(b.level, b.def);
                 AmemaruMod.LOGGER.error("[amemaru] floor build failed", e);
                 b.source.sendFailure(Component.translatable("commands.amemaru.city.failed", String.valueOf(e.getMessage())));
             }
@@ -310,6 +325,7 @@ public final class FloorBuild {
                 ready.add(job);
             } else if (++job.waited()[0] > MAX_WAIT_TICKS) {
                 it.remove();
+                release(job.level(), job.def());
                 job.source().sendFailure(Component.translatable("commands.amemaru.city.load_timeout"));
             } else if (job.waited()[0] % 200 == 0) {
                 hold(job.level(), job.def());
@@ -319,6 +335,7 @@ public final class FloorBuild {
             try {
                 place(job.level(), job.def(), job.source());
             } catch (RuntimeException e) {
+                release(job.level(), job.def());
                 AmemaruMod.LOGGER.error("[amemaru] floor build failed", e);
                 job.source().sendFailure(Component.translatable("commands.amemaru.city.failed", String.valueOf(e.getMessage())));
             }
@@ -459,6 +476,7 @@ public final class FloorBuild {
         FloorDef def = b.def;
         CommandSourceStack source = b.source;
         TowerData.get(level.getServer()).markBuilt(def.number());
+        release(level, def);
         // Phase 8 その2：建て直すと水は満ちた形に戻るので、次に人が来たとき開いた水門の状態に合わせ直す
         jp.amemaru.lostconnection.tower.waterway.FloodgateService.forgetSync(level.getServer(), def.number());
         builds++;
