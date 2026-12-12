@@ -94,6 +94,17 @@ Phase9に進みましょう」で始めました。
 
 くわしくは [`docs/phase9_light.md`](phase9_light.md)。
 
+## その3「通しのバランス」の中身
+
+くわしくは [`docs/phase9_balance.md`](phase9_balance.md)（12月13日）。`tools/balance/estimate.py`（Phase 8 で1〜8階を合わせた計算）を
+20階まで広げた `tools/balance/through.py` で、1〜19階のボスまでと20階の決戦を同じ物差しで並べた。
+
+- 1〜9階のボスは想定時間のまん中の 80〜123%、10〜19階は 48〜67%（短い）。雑魚と名のある魔物は、おおむね目標の中
+- 1階の大地の咆哮・3階の大放水（しくじりの一撃）が、おすすめのレベルのウィザードの満タンのHPを越えていたので直した（3.6→3.2・3.0→2.4）
+- 経験値が多く、どの階も1周でおすすめの上限を越え、章の上限に早く届く
+- CI で `python3 -I tools/balance/through.py --check`（強い技・しくじりの一撃で満タンから倒れない・想定の人数で怒るまでに倒せる）
+- 決めていただくこと：10〜19階のボスのHP・決戦の受けもち・経験値の入り方（[`docs/phase9_balance.md`](phase9_balance.md) の4）
+
 ## その4「管理者機能の仕上げ」の中身
 
 くわしくは [`docs/phase9_admin.md`](phase9_admin.md)。運営の手引きは [`docs/admin_guide.md`](admin_guide.md)。
