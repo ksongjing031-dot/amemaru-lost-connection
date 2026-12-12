@@ -758,7 +758,7 @@ public final class SkillFx {
                     Vec3 spot = at.add(Math.cos(angle) * r, 0.5, Math.sin(angle) * r);
                     FxWorld.add(new FxWorld.Flare(Anchor.at(spot), 2.6F, FIRE, 8, FxTextures.GLOW, 0.0F, 2));
                     if (i % 2 == 0 && farFromCamera(spot, 4.0)) {
-                        level.addParticle(ParticleTypes.EXPLOSION, spot.x, spot.y, spot.z, 0.0, 0.0, 0.0);
+                        jp.amemaru.lostconnection.client.fx.FxBudget.add(level, ParticleTypes.EXPLOSION, spot.x, spot.y, spot.z, 0.0, 0.0, 0.0);
                     }
                 }
                 Fx.fountain(level, ModParticles.SPARK.get(), at, 40, FIRE, 0.1F, 18, 0.6, 0.35);
@@ -776,7 +776,7 @@ public final class SkillFx {
                 Fx.burst(level, ModParticles.STAR.get(), at.add(0.0, 1.0, 0.0), 60, GOLD_LIGHT, 0.45F, 30, 0.6);
                 Fx.fountain(level, ModParticles.SPARK.get(), at, 60, GOLD, 0.12F, 20, 0.9, 0.5);
                 if (farFromCamera(at, 7.0)) {
-                    level.addParticle(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y + 0.5, at.z, 0.0, 0.0, 0.0);
+                    jp.amemaru.lostconnection.client.fx.FxBudget.add(level, ParticleTypes.EXPLOSION_EMITTER, at.x, at.y + 0.5, at.z, 0.0, 0.0, 0.0);
                 } else {
                     Fx.burst(level, ModParticles.GLOW.get(), at.add(0.0, 0.8, 0.0), 24, GOLD, 0.8F, 18, 0.35);
                 }
@@ -899,7 +899,7 @@ public final class SkillFx {
         for (int i = 0; i < count; i++) {
             double angle = random.nextDouble() * Math.PI * 2.0;
             double speed = 0.15 + random.nextDouble() * 0.25;
-            level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), at.x, at.y + 0.1, at.z, Math.cos(angle) * speed,
+            jp.amemaru.lostconnection.client.fx.FxBudget.add(level, new BlockParticleOption(ParticleTypes.BLOCK, state), at.x, at.y + 0.1, at.z, Math.cos(angle) * speed,
                     0.25 + random.nextDouble() * 0.35, Math.sin(angle) * speed);
         }
     }

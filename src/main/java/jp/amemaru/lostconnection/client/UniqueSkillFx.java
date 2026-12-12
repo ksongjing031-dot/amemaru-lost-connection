@@ -178,7 +178,7 @@ public final class UniqueSkillFx {
                 for (int i = 0; i < 14; i++) {
                     double a = random.nextDouble() * Math.PI * 2.0;
                     double r = random.nextDouble() * Math.max(1.0, radius * 0.8);
-                    level.addParticle(ParticleTypes.NOTE, from.x + Math.cos(a) * r, from.y + 1.6 + random.nextDouble(), from.z + Math.sin(a) * r,
+                    jp.amemaru.lostconnection.client.fx.FxBudget.add(level, ParticleTypes.NOTE, from.x + Math.cos(a) * r, from.y + 1.6 + random.nextDouble(), from.z + Math.sin(a) * r,
                             random.nextInt(24) / 24.0, 0.0, 0.0);
                 }
                 Fx.fountain(level, ModParticles.FEATHER.get(), from, 16, 0xEEE2FF, 0.25F, 40, 0.25, 0.6);

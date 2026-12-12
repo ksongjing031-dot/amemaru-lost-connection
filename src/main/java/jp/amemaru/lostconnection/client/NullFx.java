@@ -357,7 +357,7 @@ public final class NullFx {
     private static void smoke(ClientLevel level, Vec3 at, int count, int rgb, float spread) {
         RandomSource random = level.random;
         for (int i = 0; i < count; i++) {
-            level.addParticle(FxParticleOptions.of(ModParticles.SMOKE.get(), rgb, 0.35F + random.nextFloat() * 0.3F, 18 + random.nextInt(12)),
+            jp.amemaru.lostconnection.client.fx.FxBudget.add(level, FxParticleOptions.of(ModParticles.SMOKE.get(), rgb, 0.35F + random.nextFloat() * 0.3F, 18 + random.nextInt(12)),
                     at.x + (random.nextDouble() - 0.5) * spread * 2.0, at.y + random.nextDouble() * 0.6, at.z + (random.nextDouble() - 0.5) * spread * 2.0,
                     (random.nextDouble() - 0.5) * 0.04, 0.02 + random.nextDouble() * 0.03, (random.nextDouble() - 0.5) * 0.04);
         }
@@ -368,7 +368,7 @@ public final class NullFx {
         RandomSource random = level.random;
         for (int i = 0; i < count; i++) {
             Vec3 v = new Vec3(random.nextDouble() - 0.5, random.nextDouble() * 0.6, random.nextDouble() - 0.5).normalize().scale(0.12);
-            level.addParticle(FxParticleOptions.of(ModParticles.SMOKE.get(), rgb, 0.16F + random.nextFloat() * 0.1F, 10 + random.nextInt(6)),
+            jp.amemaru.lostconnection.client.fx.FxBudget.add(level, FxParticleOptions.of(ModParticles.SMOKE.get(), rgb, 0.16F + random.nextFloat() * 0.1F, 10 + random.nextInt(6)),
                     at.x, at.y, at.z, v.x, v.y, v.z);
         }
     }

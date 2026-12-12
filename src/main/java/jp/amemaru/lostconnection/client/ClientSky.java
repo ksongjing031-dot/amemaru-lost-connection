@@ -250,7 +250,7 @@ public final class ClientSky {
                     double y = Mth.lerp(random.nextDouble(), box.minY, Math.min(box.maxY, box.minY + 6.0));
                     double z = Mth.lerp(random.nextDouble(), box.minZ, box.maxZ);
                     double speed = warning ? 0.05 : 0.35;
-                    mc.level.addParticle(warning ? ParticleTypes.WHITE_ASH : ParticleTypes.CLOUD, x, y, z, dir.x * speed, dir.y * speed,
+                    jp.amemaru.lostconnection.client.fx.FxBudget.add(mc.level, warning ? ParticleTypes.WHITE_ASH : ParticleTypes.CLOUD, x, y, z, dir.x * speed, dir.y * speed,
                             dir.z * speed);
                 }
                 budget -= n;

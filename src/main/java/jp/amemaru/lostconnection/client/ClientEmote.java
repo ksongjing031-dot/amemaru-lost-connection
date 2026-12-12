@@ -59,7 +59,7 @@ public final class ClientEmote {
         double y = player.getY() + player.getBbHeight() + 0.2;
         double z = player.getZ();
         for (int i = 0; i < 6; i++) {
-            level.addParticle(ParticleTypes.NOTE, x + (level.random.nextDouble() - 0.5) * 0.8, y + level.random.nextDouble() * 0.4,
+            jp.amemaru.lostconnection.client.fx.FxBudget.add(level, ParticleTypes.NOTE, x + (level.random.nextDouble() - 0.5) * 0.8, y + level.random.nextDouble() * 0.4,
                     z + (level.random.nextDouble() - 0.5) * 0.8, level.random.nextInt(24) / 24.0, 0.0, 0.0);
         }
         if (message.banner()) {
@@ -70,7 +70,7 @@ public final class ClientEmote {
                         (rgb & 0xFF) / 255.0F), 1.1F);
                 double a = 2.0 * Math.PI * i / 42.0;
                 double r = 0.6 + (i % 3) * 0.35;
-                level.addParticle(dust, x + Math.cos(a) * r, player.getY() + 1.2 + (i % 7) * 0.12, z + Math.sin(a) * r,
+                jp.amemaru.lostconnection.client.fx.FxBudget.add(level, dust, x + Math.cos(a) * r, player.getY() + 1.2 + (i % 7) * 0.12, z + Math.sin(a) * r,
                         Math.cos(a) * 0.08, 0.05, Math.sin(a) * 0.08);
             }
         }

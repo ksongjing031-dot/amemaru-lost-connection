@@ -279,7 +279,7 @@ public final class ClientFinale {
         jp.amemaru.lostconnection.client.fx.FxWorld.add(new jp.amemaru.lostconnection.client.fx.FxWorld.Beam(
                 jp.amemaru.lostconnection.client.fx.FxWorld.Anchor.at(from), jp.amemaru.lostconnection.client.fx.FxWorld.Anchor.at(end), width,
                 FxTextures.BEAM, color, life, 0.05F, 0.4F).extend(extend));
-        level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, from.x, from.y, from.z, 0.0, 0.08, 0.0);
+        jp.amemaru.lostconnection.client.fx.FxBudget.add(level, net.minecraft.core.particles.ParticleTypes.END_ROD, from.x, from.y, from.z, 0.0, 0.08, 0.0);
     }
 
     /** 段階4「最終断絶」：近くの、切られていない仲間との「つながり」だけが、細い光の糸で見える。 */

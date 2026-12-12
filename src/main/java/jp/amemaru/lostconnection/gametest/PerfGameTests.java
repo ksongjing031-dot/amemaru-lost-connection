@@ -6,7 +6,10 @@ import jp.amemaru.lostconnection.AmemaruMod;
 import jp.amemaru.lostconnection.admin.perf.PerfCommands;
 import jp.amemaru.lostconnection.admin.perf.PerfService;
 import jp.amemaru.lostconnection.admin.perf.PerfStress;
+import jp.amemaru.lostconnection.core.config.ClientConfig;
+import jp.amemaru.lostconnection.core.perf.EffectBudget;
 import jp.amemaru.lostconnection.core.perf.NetStats;
+import jp.amemaru.lostconnection.core.registry.ModEntities;
 import jp.amemaru.lostconnection.core.perf.Perf;
 import jp.amemaru.lostconnection.enemy.AmemaruMob;
 import jp.amemaru.lostconnection.network.s2c.DebugS2C;
@@ -65,6 +68,11 @@ public final class PerfGameTests {
     static final double MAX_PER_ENEMY_MS = 0.5;
     /** 毎tickの処理（60あまり）の合計の上限（ミリ秒。docs/phase9.md の目安は 5）。 */
     static final double MAX_SERVER_MS = 10.0;
+    /**
+     * 12月12日（Phase 9 その2）：敵1体あたりの速さの通信の上限（1秒あたり）。囲いに200体を詰めると、押し合い（{@code push}）の
+     * たびに送るので0にはならない（CI で約0.86件。速さを送っていた前は約3.3件）。
+     */
+    static final double MAX_MOTION_PER_ENEMY = 1.5;
     /** 囲いの大きさ。 */
     private static final int BOX = 33;
 
@@ -133,6 +141,22 @@ public final class PerfGameTests {
                             s.enemyPerMobMs()) + "ms（上限 " + MAX_PER_ENEMY_MS + "ms）");
                     check(s.serverMs() <= MAX_SERVER_MS, "毎tickの処理の合計が長すぎます：" + String.format(Locale.ROOT, "%.3f", s.serverMs())
                             + "ms（上限 " + MAX_SERVER_MS + "ms）");
+                    // 12月12日（Phase 9 その2）：ふつうの敵は速さを送らない（ノックバック・押し合いなどのときだけ）。人がつながっているとき
+                    // （クライアントのテスト）だけ、速さの通信が敵1体あたり1秒に1.5件以下かを見る（前は3件ほど）
+                    Perf.Window window = Perf.window(10);
+                    if (window.vanillaCount() > 0L) {
+                        long motion = 0L;
+                        for (NetStats.Row row : window.vanilla()) {
+                            if ("ClientboundSetEntityMotionPacket".equals(row.name())) {
+                                motion = row.count();
+                            }
+                        }
+                        double perMob = window.perSecond(motion) / Math.max(1, alive);
+                        AmemaruMod.LOGGER.info(String.format(Locale.ROOT, "[amemaru][perf-test] entity motion packets: %.1f/s (%.3f per enemy)",
+                                window.perSecond(motion), perMob));
+                        check(perMob <= MAX_MOTION_PER_ENEMY, "敵の速さの通信が多すぎます：敵1体あたり1秒に " + String.format(Locale.ROOT, "%.2f",
+                                perMob) + "件（上限 " + MAX_MOTION_PER_ENEMY + "）");
+                    }
                 })
                 .thenSucceed();
     }
@@ -272,6 +296,63 @@ public final class PerfGameTests {
             }
             check(!PerfStress.stop(server, true), "動いていない負荷のテストを止められました");
         }).thenSucceed();
+    }
+
+    /**
+     * 12月12日（Phase 9 その2）：演出の量。ふつうは1tickに800まで（801個目は落とす）・新しい tick で数え直す。少ないは4割を残す
+     * （乱数が0.4より小さいときだけ出す）。それぞれの上限の数。設定を読めないとき（サーバー）は「ふつう」。
+     */
+    @GameTest(template = EMPTY)
+    public static void perfEffectBudget(GameTestHelper helper) {
+        ClientConfig.EffectsAmount normal = ClientConfig.EffectsAmount.NORMAL;
+        ClientConfig.EffectsAmount low = ClientConfig.EffectsAmount.LOW;
+        ClientConfig.EffectsAmount high = ClientConfig.EffectsAmount.HIGH;
+        check(normal.scale() == 1.0 && normal.budget() == 800 && normal.visuals() == 384, "ふつうの数が違います");
+        check(low.scale() == 0.4 && low.budget() == 300 && low.visuals() == 192, "少ないの数が違います");
+        check(high.scale() == 1.0 && high.budget() == 1600 && high.visuals() == 512, "多いの数が違います");
+        check(normal.next() == low && low.next() == high && high.next() == normal, "演出の量の順が違います");
+        check(ClientConfig.effectsAmount() == normal, "演出の量の初期値が「ふつう」ではありません：" + ClientConfig.effectsAmount());
+        EffectBudget.resetForTest();
+        int allowed = 0;
+        for (int i = 0; i < 1000; i++) {
+            if (EffectBudget.allow(1L, normal, 0.99)) {
+                allowed++;
+            }
+        }
+        check(allowed == 800, "ふつうで1tickに出せる粒が800ではありません：" + allowed);
+        check(EffectBudget.dropped() == 200L, "上限で落とした数が違います：" + EffectBudget.dropped());
+        check(EffectBudget.allow(2L, normal, 0.99), "新しい tick で数え直しません");
+        check(EffectBudget.allow(3L, low, 0.39), "少ないで、残す粒が出ません");
+        check(!EffectBudget.allow(3L, low, 0.41), "少ないで、減らす粒が出ました");
+        check(EffectBudget.thinned() == 1L, "割合で減らした数が違います：" + EffectBudget.thinned());
+        int lowAllowed = 0;
+        for (int i = 0; i < 1000; i++) {
+            if (EffectBudget.allow(4L, low, 0.0)) {
+                lowAllowed++;
+            }
+        }
+        check(lowAllowed == 300, "少ないで1tickに出せる粒が300ではありません：" + lowAllowed);
+        EffectBudget.resetForTest();
+        helper.succeed();
+    }
+
+    /**
+     * 12月12日（Phase 9 その2）：ふつうの敵は速さを送らず（ノックバックなどのときだけ）、追う範囲は8チャンク（128ブロック）。
+     * ボスはこれまでどおり速さを送る。
+     */
+    @GameTest(template = EMPTY)
+    public static void perfMobTracking(GameTestHelper helper) {
+        EntityType<?> plain = ModEntities.TSUNOMOFU.get();
+        check(!plain.trackDeltas(), "ふつうの敵が、まだ速さを送ります");
+        check(plain.clientTrackingRange() == 8, "ふつうの敵の追う範囲が8チャンクではありません：" + plain.clientTrackingRange());
+        check(ModEntities.OLD_WARD.get().trackDeltas(), "ボスが速さを送りません");
+        int mobs = 0;
+        for (EntityType<?> type : PerfStress.enemyTypes()) {
+            check(!type.trackDeltas(), "湧く所の敵が、まだ速さを送ります：" + type.getDescriptionId());
+            mobs++;
+        }
+        check(mobs >= 10, "湧く所の敵の種類が少なすぎます：" + mobs);
+        helper.succeed();
     }
 
     // ---------------------------------------------------------------- 共通

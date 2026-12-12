@@ -41,7 +41,7 @@ public final class Fx {
 
     /** 1つ出す。 */
     public static void add(ClientLevel level, FxParticleOptions options, Vec3 at, Vec3 velocity) {
-        level.addParticle(options, at.x, at.y, at.z, velocity.x, velocity.y, velocity.z);
+        FxBudget.add(level, options, at.x, at.y, at.z, velocity.x, velocity.y, velocity.z);
     }
 
     /** まわりへ散らす（大きさと時間は少しずつばらつく）。 */
@@ -52,7 +52,7 @@ public final class Fx {
             double s = speed * (0.4 + random.nextDouble() * 0.8);
             FxParticleOptions options = FxParticleOptions.of(type, rgb, size * (0.7F + random.nextFloat() * 0.6F),
                     Math.max(1, (int) (life * (0.7F + random.nextFloat() * 0.6F))));
-            level.addParticle(options, at.x, at.y, at.z, dir.x * s, dir.y * s, dir.z * s);
+            FxBudget.add(level, options, at.x, at.y, at.z, dir.x * s, dir.y * s, dir.z * s);
         }
     }
 
@@ -66,7 +66,7 @@ public final class Fx {
             double s = speed * (0.6 + random.nextDouble() * 0.6);
             FxParticleOptions options = FxParticleOptions.of(type, rgb, size * (0.7F + random.nextFloat() * 0.6F),
                     Math.max(1, (int) (life * (0.7F + random.nextFloat() * 0.6F))));
-            level.addParticle(options, at.x, at.y, at.z, Math.cos(angle) * horizontal, s, Math.sin(angle) * horizontal);
+            FxBudget.add(level, options, at.x, at.y, at.z, Math.cos(angle) * horizontal, s, Math.sin(angle) * horizontal);
         }
     }
 
@@ -77,7 +77,7 @@ public final class Fx {
             double angle = i / (double) count * Math.PI * 2.0;
             double cos = Math.cos(angle);
             double sin = Math.sin(angle);
-            level.addParticle(FxParticleOptions.of(type, rgb, size, life), center.x + cos * radius, center.y, center.z + sin * radius,
+            FxBudget.add(level, FxParticleOptions.of(type, rgb, size, life), center.x + cos * radius, center.y, center.z + sin * radius,
                     cos * outward, up, sin * outward);
         }
     }
@@ -88,7 +88,7 @@ public final class Fx {
         RandomSource random = level.random;
         for (int i = 0; i <= count; i++) {
             Vec3 at = from.lerp(to, i / (double) Math.max(1, count));
-            level.addParticle(FxParticleOptions.of(type, rgb, size, life), at.x, at.y, at.z, (random.nextDouble() - 0.5) * jitter,
+            FxBudget.add(level, FxParticleOptions.of(type, rgb, size, life), at.x, at.y, at.z, (random.nextDouble() - 0.5) * jitter,
                     (random.nextDouble() - 0.5) * jitter, (random.nextDouble() - 0.5) * jitter);
         }
     }
@@ -100,7 +100,7 @@ public final class Fx {
         for (int i = 0; i < count; i++) {
             double angle = random.nextDouble() * Math.PI * 2.0;
             double r = Math.sqrt(random.nextDouble()) * radius;
-            level.addParticle(FxParticleOptions.of(type, rgb, size, life), center.x + Math.cos(angle) * r,
+            FxBudget.add(level, FxParticleOptions.of(type, rgb, size, life), center.x + Math.cos(angle) * r,
                     center.y + random.nextDouble() * height, center.z + Math.sin(angle) * r, velocity.x, velocity.y, velocity.z);
         }
     }
@@ -113,7 +113,7 @@ public final class Fx {
             Vec3 dir = randomDirection(random);
             Vec3 from = center.add(dir.scale(radius));
             double speed = radius / Math.max(1, life) * 1.35;
-            level.addParticle(FxParticleOptions.of(type, rgb, size, life), from.x, from.y, from.z, -dir.x * speed, -dir.y * speed,
+            FxBudget.add(level, FxParticleOptions.of(type, rgb, size, life), from.x, from.y, from.z, -dir.x * speed, -dir.y * speed,
                     -dir.z * speed);
         }
     }

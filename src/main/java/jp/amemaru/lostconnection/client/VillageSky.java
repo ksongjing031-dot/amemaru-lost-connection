@@ -169,7 +169,7 @@ public final class VillageSky {
         if (ClientTowerEnv.townLost() && minecraft.level.dimension() == net.minecraft.world.level.Level.OVERWORLD) {
             var random = minecraft.level.random;
             for (int i = 0; i < 2; i++) {
-                minecraft.level.addParticle(ParticleTypes.WHITE_ASH, minecraft.player.getX() + (random.nextDouble() - 0.5) * 28.0,
+                jp.amemaru.lostconnection.client.fx.FxBudget.add(minecraft.level, ParticleTypes.WHITE_ASH, minecraft.player.getX() + (random.nextDouble() - 0.5) * 28.0,
                         minecraft.player.getY() + 3.0 + random.nextDouble() * 10.0, minecraft.player.getZ() + (random.nextDouble() - 0.5) * 28.0,
                         0.0, -0.02, 0.0);
             }
@@ -182,7 +182,7 @@ public final class VillageSky {
                 double x = minecraft.player.getX() + (random.nextDouble() - 0.5) * 24.0;
                 double y = minecraft.player.getY() - 2.0 + random.nextDouble() * 8.0;
                 double z = minecraft.player.getZ() + (random.nextDouble() - 0.5) * 24.0;
-                minecraft.level.addParticle(random.nextInt(4) == 0 ? ParticleTypes.LAVA : ParticleTypes.SMALL_FLAME, x, y, z,
+                jp.amemaru.lostconnection.client.fx.FxBudget.add(minecraft.level, random.nextInt(4) == 0 ? ParticleTypes.LAVA : ParticleTypes.SMALL_FLAME, x, y, z,
                         (random.nextDouble() - 0.5) * 0.01, 0.02 + random.nextDouble() * 0.04, (random.nextDouble() - 0.5) * 0.01);
             }
             return;
@@ -197,7 +197,7 @@ public final class VillageSky {
                 double x = minecraft.player.getX() + (random.nextDouble() - 0.5) * 28.0;
                 double y = minecraft.player.getY() - 2.0 + random.nextDouble() * 8.0;
                 double z = minecraft.player.getZ() + (random.nextDouble() - 0.5) * 28.0;
-                minecraft.level.addParticle(random.nextFloat() < 0.35F ? ParticleTypes.END_ROD : ParticleTypes.WAX_OFF, x, y, z,
+                jp.amemaru.lostconnection.client.fx.FxBudget.add(minecraft.level, random.nextFloat() < 0.35F ? ParticleTypes.END_ROD : ParticleTypes.WAX_OFF, x, y, z,
                         0.0, 0.012, 0.0);
             }
             return;
@@ -209,7 +209,7 @@ public final class VillageSky {
                 double x = minecraft.player.getX() + (random.nextDouble() - 0.5) * 30.0;
                 double y = minecraft.player.getY() - 1.0 + random.nextDouble() * 9.0;
                 double z = minecraft.player.getZ() + (random.nextDouble() - 0.5) * 30.0;
-                minecraft.level.addParticle(random.nextFloat() < 0.3F ? ParticleTypes.END_ROD : ParticleTypes.GLOW, x, y, z,
+                jp.amemaru.lostconnection.client.fx.FxBudget.add(minecraft.level, random.nextFloat() < 0.3F ? ParticleTypes.END_ROD : ParticleTypes.GLOW, x, y, z,
                         0.02, 0.003, 0.008);
             }
             return;
@@ -222,7 +222,7 @@ public final class VillageSky {
                 double x = minecraft.player.getX() + (random.nextDouble() - 0.5) * 30.0;
                 double y = minecraft.player.getY() + 3.0 + random.nextDouble() * 10.0;
                 double z = minecraft.player.getZ() + (random.nextDouble() - 0.5) * 30.0;
-                minecraft.level.addParticle(random.nextFloat() < white ? ParticleTypes.WHITE_ASH : ParticleTypes.CHERRY_LEAVES, x, y, z,
+                jp.amemaru.lostconnection.client.fx.FxBudget.add(minecraft.level, random.nextFloat() < white ? ParticleTypes.WHITE_ASH : ParticleTypes.CHERRY_LEAVES, x, y, z,
                         0.01, -0.02, 0.005);
             }
             return;
@@ -237,7 +237,7 @@ public final class VillageSky {
             double x = minecraft.player.getX() + (random.nextDouble() - 0.5) * 32.0;
             double y = minecraft.player.getY() + 4.0 + random.nextDouble() * 12.0;
             double z = minecraft.player.getZ() + (random.nextDouble() - 0.5) * 32.0;
-            minecraft.level.addParticle(ParticleTypes.SNOWFLAKE, x, y, z, 0.02 + blizzard * 0.25, -0.05 - random.nextDouble() * 0.05,
+            jp.amemaru.lostconnection.client.fx.FxBudget.add(minecraft.level, ParticleTypes.SNOWFLAKE, x, y, z, 0.02 + blizzard * 0.25, -0.05 - random.nextDouble() * 0.05,
                     blizzard * 0.12);
         }
     }
