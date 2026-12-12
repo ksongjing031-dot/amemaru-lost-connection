@@ -113,6 +113,11 @@ public final class FloorBuild {
     private static int queueBuilds;
     /** 最後の階を取り出した（その階を建て終えたら、まとめを出す）。 */
     private static boolean queueFinishing;
+    /** 12月13日：{@code map build floor all} で前に建てた階（次の階へ移るとき、読み込みの札を外す）。 */
+    @javax.annotation.Nullable
+    private static FloorDef queueHeld;
+    @javax.annotation.Nullable
+    private static ServerLevel queueHeldLevel;
 
     private FloorBuild() {
     }
@@ -179,6 +184,9 @@ public final class FloorBuild {
         QUEUE.clear();
         queueSource = null;
         queueFinishing = false;
+        // 止めたときは、建てている途中の階の札を外さない（そのまま建て終え、30秒で切れる）
+        queueHeld = null;
+        queueHeldLevel = null;
         source.sendSuccess(() -> Component.translatable("commands.amemaru.map.all_stopped", left), true);
         return left;
     }
@@ -197,6 +205,10 @@ public final class FloorBuild {
         int floor = QUEUE.poll();
         int done = queueTotal - QUEUE.size();
         source.sendSuccess(() -> Component.translatable("commands.amemaru.map.all_next", floor, done, queueTotal), false);
+        // 12月13日：前に建てた階の読み込みの札を外してから、次の階を読み込む（一度に読み込むのは、いま建てる階だけ）
+        releaseQueueHeld();
+        queueHeld = FloorDefs.byNumber(floor);
+        queueHeldLevel = FloorDefs.towerLevel(source.getServer());
         try {
             build(source, floor);
         } catch (RuntimeException e) {
@@ -216,8 +228,20 @@ public final class FloorBuild {
         }
         queueFinishing = false;
         queueSource = null;
+        releaseQueueHeld();
         int built = builds - queueBuilds;
         source.sendSuccess(() -> Component.translatable("commands.amemaru.map.all_done", built, queueTotal), true);
+    }
+
+    /** {@code map build floor all} で前に建てた階の読み込みの札を外す（建て直しの順番待ち・建てている途中なら外さない）。 */
+    private static void releaseQueueHeld() {
+        FloorDef def = queueHeld;
+        ServerLevel level = queueHeldLevel;
+        queueHeld = null;
+        queueHeldLevel = null;
+        if (def != null && level != null && !pending(def.number())) {
+            release(level, def);
+        }
     }
 
     /**
@@ -248,9 +272,10 @@ public final class FloorBuild {
     }
 
     /**
-     * 12月13日（Phase 9 その2の後半）：建て終えた・止めた階の読み込みの札を、すぐ外す。前は札が切れるまで（30秒）残り、
-     * {@code map build floor all} で何階分もの区画が同時に読み込まれていた（負荷の記録で 19,749 チャンク・メモリ 3GB）。
-     * 人がいる階は、その人の読み込みで残る。
+     * 12月13日（Phase 9 その2の後半）：階の読み込みの札を、すぐ外す。{@code map build floor all} で次の階へ移るときと、
+     * 最後の階を建て終えたときだけ使う（前は札が切れるまで30秒残り、何階分もの区画が同時に読み込まれていた。負荷の記録で
+     * 19,749 チャンク・メモリ 3GB）。1つの階だけを建てたとき・読み込みを待ちきれなかったときは、前と同じく30秒で切れる
+     * （自動テストや、建てたすぐあとの仕掛けの合わせ直しが、その間の読み込みを使う）。人がいる階は、その人の読み込みで残る。
      */
     private static void release(ServerLevel level, FloorDef def) {
         level.getChunkSource().removeRegionTicket(TICKET, middle(def), radius(def), middle(def));
@@ -309,7 +334,6 @@ public final class FloorBuild {
                 }
             } catch (RuntimeException e) {
                 BUILDING.remove(0);
-                release(b.level, b.def);
                 AmemaruMod.LOGGER.error("[amemaru] floor build failed", e);
                 b.source.sendFailure(Component.translatable("commands.amemaru.city.failed", String.valueOf(e.getMessage())));
             }
@@ -325,7 +349,6 @@ public final class FloorBuild {
                 ready.add(job);
             } else if (++job.waited()[0] > MAX_WAIT_TICKS) {
                 it.remove();
-                release(job.level(), job.def());
                 job.source().sendFailure(Component.translatable("commands.amemaru.city.load_timeout"));
             } else if (job.waited()[0] % 200 == 0) {
                 hold(job.level(), job.def());
@@ -335,7 +358,6 @@ public final class FloorBuild {
             try {
                 place(job.level(), job.def(), job.source());
             } catch (RuntimeException e) {
-                release(job.level(), job.def());
                 AmemaruMod.LOGGER.error("[amemaru] floor build failed", e);
                 job.source().sendFailure(Component.translatable("commands.amemaru.city.failed", String.valueOf(e.getMessage())));
             }
@@ -350,6 +372,8 @@ public final class FloorBuild {
         QUEUE.clear();
         queueSource = null;
         queueFinishing = false;
+        queueHeld = null;
+        queueHeldLevel = null;
     }
 
     /**
@@ -476,7 +500,6 @@ public final class FloorBuild {
         FloorDef def = b.def;
         CommandSourceStack source = b.source;
         TowerData.get(level.getServer()).markBuilt(def.number());
-        release(level, def);
         // Phase 8 その2：建て直すと水は満ちた形に戻るので、次に人が来たとき開いた水門の状態に合わせ直す
         jp.amemaru.lostconnection.tower.waterway.FloodgateService.forgetSync(level.getServer(), def.number());
         builds++;
