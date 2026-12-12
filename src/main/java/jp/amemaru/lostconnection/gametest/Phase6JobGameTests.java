@@ -6,6 +6,7 @@ import jp.amemaru.lostconnection.combat.AfflictionService;
 import jp.amemaru.lostconnection.combat.BasicShotService;
 import jp.amemaru.lostconnection.core.registry.ModEffects;
 import jp.amemaru.lostconnection.entity.LampBolt;
+import jp.amemaru.lostconnection.job.ComboService;
 import jp.amemaru.lostconnection.job.GaugeService;
 import jp.amemaru.lostconnection.job.HealService;
 import jp.amemaru.lostconnection.job.JobService;
@@ -50,7 +51,7 @@ import java.util.UUID;
 
 /**
  * Phase 6 その2（職業とスキル）の自動テスト：ヒーラーの回復・ほどき・呼び戻し、毒・標・縫い止め・戒め・煙、潜伏、
- * モンクの連撃（起・継・極）、ローグの気配、アーチャーの集中と弓の通常の射撃。
+ * モンクの連撃（12月12日から拳のマーク）、ローグの気配、アーチャーの集中と弓の通常の射撃。
  *
  * <p>数値は同梱の {@code skills/**}・{@code jobs/**} と config の初期値が前提。偽のプレイヤーのダメージは「持ち主なし」になり、
  * 訓練人形は傷つかないため、体力を増やしたハスクで確かめる。</p>
@@ -220,39 +221,105 @@ public final class Phase6JobGameTests {
                 .mapToDouble(e -> e.value("coefficient", 1)).max().orElse(0.0);
     }
 
-    /** 連撃：【起】で1、違う【継】で2、同じ【継】を続けると切れて0。【極】で使い切って0に戻る。気もたまる。 */
+    /** 拳のマーク（12月12日）：つなぎやすい8つの技だけ。クールダウンが短く、詠唱・溜めがない。 */
+    private static final java.util.Set<String> FIST_SKILLS = java.util.Set.of("jab_combo", "spin_kick", "collapsing_fist", "hakkei",
+            "palm_strike", "kaisei_fist", "air_palm", "ki_bullet");
+
+    /**
+     * 連撃（12月12日のご指示で「拳のマーク」に作り直し）：拳の技を前と違う技で3つつなぐと、3つ目（締め）のダメージが上がり、
+     * 連撃は0に戻る。同じ技を続けると数え直し（連撃1）。拳のマークのない技は、連撃を進めも切りもしない。連撃が進むと気もたまる。
+     */
     @GameTest(template = EMPTY)
     public static void monkComboChains(GameTestHelper helper) {
         FakePlayer player = fake(helper, "monk");
         PlayerData data = setup(player, "monk", "apprentice_gauntlets");
         JobDef monk = job("monk");
-        check(helper, monk.combo() != null && monk.combo().max() == 5, "モンクの連撃の決まり（最大5）がありません");
+        check(helper, monk.combo() != null && monk.combo().finishAt() == 3, "モンクの連撃の決まり（3つ目で締め）がありません");
+        int marked = 0;
+        for (SkillDef s : SkillRegistry.get().skills()) {
+            if (!s.job().equals(monk.id())) {
+                continue;
+            }
+            String name = s.id().getPath().substring(s.id().getPath().indexOf('/') + 1);
+            boolean fist = s.combo() == SkillDef.ComboRole.FIST;
+            check(helper, fist == FIST_SKILLS.contains(name), s.id() + " の拳のマークが、決めた8つの技と合いません");
+            if (fist) {
+                marked++;
+                check(helper, s.isActive() && !s.isUltimate() && !s.isCharged() && s.cast(1) <= 0.0 && s.cooldown(1) <= 8.0,
+                        s.id() + " は、つなぎやすい技（クールダウン8秒まで・詠唱と溜めなし）ではありません");
+            }
+        }
+        check(helper, marked == FIST_SKILLS.size(), "拳のマークの技が " + marked + " つしかありません");
         SkillDef jab = skill("monk/jab_combo");
         SkillDef spin = skill("monk/spin_kick");
         SkillDef hakkei = skill("monk/hakkei");
-        check(helper, jab.combo() == SkillDef.ComboRole.OPENER && spin.combo() == SkillDef.ComboRole.LINK
-                && hakkei.combo() == SkillDef.ComboRole.FINISHER, "連打・旋脚・発勁が、起・継・極になっていません");
-        for (SkillDef skill : List.of(jab, spin, hakkei)) {
+        SkillDef kien = skill("monk/kien");
+        check(helper, kien.combo() == SkillDef.ComboRole.NONE, "気炎に拳のマークがついています");
+        for (SkillDef skill : List.of(jab, spin, hakkei, kien)) {
             SkillTreeService.forceRank(player, data, skill, 1);
         }
         Zombie target = toughZombieInFront(helper, player, 1.6);
         try {
             data.markCombat(helper.getLevel().getGameTime());
             use(helper, player, data, jab, target);
-            check(helper, data.getCombo() == 1, "【起】で連撃が1になっていません：" + data.getCombo());
+            check(helper, data.getCombo() == 1, "拳の技で連撃が1になっていません：" + data.getCombo());
             check(helper, data.getGauge() > 0, "連撃で気がたまっていません");
             use(helper, player, data, spin, target);
-            check(helper, data.getCombo() == 2, "違う【継】で連撃が2になっていません：" + data.getCombo());
+            check(helper, data.getCombo() == 2, "違う拳の技で連撃が2になっていません：" + data.getCombo());
+            use(helper, player, data, kien, target);
+            check(helper, data.getCombo() == 2, "拳のマークのない技（気炎）で、連撃が変わりました：" + data.getCombo());
             use(helper, player, data, spin, target);
-            check(helper, data.getCombo() == 0, "同じ【継】を続けたのに、連撃が切れていません：" + data.getCombo());
+            check(helper, data.getCombo() == 1, "同じ拳の技を続けたのに、連撃1から数え直していません：" + data.getCombo());
             use(helper, player, data, jab, target);
-            use(helper, player, data, spin, target);
-            check(helper, data.getCombo() == 2, "やり直した連撃が2になっていません：" + data.getCombo());
-            use(helper, player, data, hakkei, target);
-            check(helper, data.getCombo() == 0, "【極】で連撃が0に戻っていません：" + data.getCombo());
+            check(helper, data.getCombo() == 2, "数え直した連撃が2になっていません：" + data.getCombo());
+            check(helper, jab.id().equals(data.getComboSkill()), "最後に使った拳の技（HUD に送る）が連打になっていません");
+            // 3つ目（締め）：ダメージの倍率が上がり、連撃は0に戻る
+            long now = helper.getLevel().getGameTime();
+            double expected = 1.0 + ComboService.finishBonus(data, monk.combo()) / 100.0;
+            check(helper, ComboService.finishBonus(data, monk.combo()) >= monk.combo().finish(), "締めの上乗せが、職業の finish より小さいです");
+            ComboService.Step step = ComboService.onSkillUse(player, data, hakkei, now);
+            check(helper, step.finish(), "3つ目の拳の技が締めになっていません");
+            check(helper, Math.abs(step.multiplier() - expected) < 1.0E-6, "締めの倍率が " + expected + " ではありません：" + step.multiplier());
+            check(helper, data.getCombo() == 0 && data.getComboSkill() == null, "締めのあと、連撃が0に戻っていません：" + data.getCombo());
+            // 1つ目・2つ目は上がらない
+            ComboService.Step first = ComboService.onSkillUse(player, data, jab, now + 1);
+            ComboService.Step second = ComboService.onSkillUse(player, data, spin, now + 2);
+            check(helper, !first.finish() && !second.finish() && first.multiplier() == 1.0 && second.multiplier() == 1.0,
+                    "締めでない拳の技のダメージが変わりました");
+            // 時間があくと消える（4秒）
+            ComboService.Step late = ComboService.onSkillUse(player, data, hakkei, now + 2 + monk.combo().windowTicks() + 1);
+            check(helper, !late.finish() && data.getCombo() == 1, "時間があいたのに、連撃が残っています：" + data.getCombo());
+            // 拳のマークのない技は、締めにも数えにも入らない
+            ComboService.Step none = ComboService.onSkillUse(player, data, kien, now + 2 + monk.combo().windowTicks() + 2);
+            check(helper, none.multiplier() == 1.0 && !none.finish() && data.getCombo() == 1, "拳のマークのない技で、連撃が変わりました");
         } finally {
             target.discard();
         }
+        helper.succeed();
+    }
+
+    /** 天地流転（12月12日）：反撃で連撃が締めの手前まで進み、その間は締めても連撃が消えない（違う拳の技を使うたびに締め）。 */
+    @GameTest(template = EMPTY)
+    public static void monkEndlessFlowKeepsFinishing(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "monk_flow");
+        PlayerData data = setup(player, "monk", "apprentice_gauntlets");
+        JobDef monk = job("monk");
+        SkillDef jab = skill("monk/jab_combo");
+        SkillDef palm = skill("monk/palm_strike");
+        long now = helper.getLevel().getGameTime();
+        ComboService.addStep(player, data, now);
+        ComboService.addStep(player, data, now + 1);
+        ComboService.addStep(player, data, now + 2);
+        check(helper, data.getCombo() == monk.combo().finishAt() - 1, "反撃の連撃が、締めの手前で止まっていません：" + data.getCombo());
+        data.getBuffs().endlessFlowUntil = now + 200;
+        ComboService.Step a = ComboService.onSkillUse(player, data, jab, now + 3);
+        ComboService.Step b = ComboService.onSkillUse(player, data, palm, now + 4);
+        check(helper, a.finish() && b.finish(), "天地流転の間、違う拳の技を続けても締めになりません");
+        check(helper, data.getCombo() == monk.combo().finishAt() - 1, "天地流転の間に、締めで連撃が消えました：" + data.getCombo());
+        ComboService.Step same = ComboService.onSkillUse(player, data, palm, now + 5);
+        check(helper, !same.finish() && data.getCombo() == 1, "天地流転の間でも、同じ技を続けたら数え直しのはずです");
+        data.getBuffs().endlessFlowUntil = 0;
+        data.setCombo(0, 0L);
         helper.succeed();
     }
 

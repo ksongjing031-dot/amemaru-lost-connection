@@ -5,7 +5,7 @@
   "column": 0,
   "type": "active",
   "name": "掌打",
-  "description": "やわらかな掌で、敵の芯を押し出す。少し吹き飛ばして、よろめかせる。【起】",
+  "description": "やわらかな掌で、敵の芯を押し出す。少し吹き飛ばして、よろめかせる。",
   "max_rank": 5,
   "rank_costs": [
     1,
@@ -44,7 +44,7 @@
   "tags": [
     "fist"
   ],
-  "combo": "opener",
+  "combo": "fist",
   "animation": "monk_palm_light",
   "sound": "amemaru:skill.monk.palm_strike"
 }

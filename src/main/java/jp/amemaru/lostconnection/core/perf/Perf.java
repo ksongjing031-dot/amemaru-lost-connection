@@ -340,6 +340,11 @@ public final class Perf {
     }
 
     /** これまでに測った tick の数。 */
+    /** 前の tick 全体にかかった時間（ナノ秒。まだ測っていなければ 0。12月12日：階を少しずつ建てる時間の目安に）。 */
+    public static long lastTickNanos() {
+        return tickCount <= 0 ? 0L : TICK_NANOS[(int) ((tickCount - 1) % TICK_RING)];
+    }
+
     public static long ticks() {
         return tickCount;
     }

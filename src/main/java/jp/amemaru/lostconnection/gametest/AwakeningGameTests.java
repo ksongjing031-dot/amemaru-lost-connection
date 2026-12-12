@@ -78,7 +78,7 @@ public final class AwakeningGameTests {
         helper.succeed();
     }
 
-    /** モンク：練気はLv10からレベルとともに伸び、気の器（Lv20）で気と連撃の最大が増える。 */
+    /** モンク：練気はLv10からレベルとともに伸び、気の器（Lv20）で気の最大と締めのダメージ、崩天（Lv32）でさらに締めが増える。 */
     @GameTest(template = EMPTY)
     public static void monkGrowsLate(GameTestHelper helper) {
         FakePlayer player = fake(helper, "monk");
@@ -86,12 +86,18 @@ public final class AwakeningGameTests {
         check(helper, Math.abs(AwakeningService.value(data, "damage")) < EPSILON, "Lv10のモンクで、もう練気が伸びています");
         check(helper, GaugeService.max(data) == 100, "Lv10の気の最大が100ではありません：" + GaugeService.max(data));
         JobDef.ComboDef combo = job("monk").combo();
-        check(helper, combo != null && ComboService.max(data, combo) == 5, "Lv10の連撃の最大が5ではありません");
+        // 12月12日：連撃の最大（5・7）はなくし、締めのダメージ（+60%）に気の器・崩天の分を足す形にした
+        check(helper, combo != null && Math.abs(ComboService.finishBonus(data, combo) - combo.finish()) < EPSILON,
+                "Lv10の締めの上乗せが、職業の finish と違います：" + (combo == null ? "なし" : ComboService.finishBonus(data, combo)));
         LevelService.setLevel(player, data, 20);
         check(helper, Math.abs(AwakeningService.value(data, "damage") - 7.5) < EPSILON,
                 "Lv20の練気が+7.5%ではありません：" + AwakeningService.value(data, "damage"));
         check(helper, GaugeService.max(data) == 150, "気の器で、気の最大が150になっていません：" + GaugeService.max(data));
-        check(helper, ComboService.max(data, combo) == 7, "気の器で、連撃の最大が7になっていません：" + ComboService.max(data, combo));
+        double vessel = AwakeningService.value(data, "combo_finish");
+        check(helper, vessel > 0 && Math.abs(ComboService.finishBonus(data, combo) - combo.finish() - vessel) < EPSILON,
+                "気の器で、締めのダメージが上がっていません：" + ComboService.finishBonus(data, combo));
+        LevelService.setLevel(player, data, 32);
+        check(helper, AwakeningService.value(data, "combo_finish") > vessel, "崩天で、締めのダメージがさらに上がっていません");
         LevelService.setLevel(player, data, 80);
         check(helper, Math.abs(AwakeningService.value(data, "damage") - 30.0) < EPSILON,
                 "練気が+30%で止まっていません：" + AwakeningService.value(data, "damage"));
@@ -124,12 +130,13 @@ public final class AwakeningGameTests {
         SkillService.armEcho(early, data, hakkei, 1, true, 0.0);
         check(helper, early.awakenEcho == 0.0, "Lv31（崩天の前）で余震がつきました");
         LevelService.setLevel(monk, data, 32);
+        // 12月12日：余震は「連撃の締め」（3つ目の拳の技）ごと。前の「連撃が最大のまま【極】・100%」から、締めごと・50%に
         SkillContext full = new SkillContext(monk, data.getStats(), hakkei, 0, 1);
         SkillService.armEcho(full, data, hakkei, 1, true, 0.0);
-        check(helper, Math.abs(full.awakenEcho - 100.0) < EPSILON, "連撃が最大の【極】に、余震（100%）がつきません：" + full.awakenEcho);
+        check(helper, Math.abs(full.awakenEcho - 50.0) < EPSILON, "連撃の締めに、余震（50%）がつきません：" + full.awakenEcho);
         SkillContext partial = new SkillContext(monk, data.getStats(), hakkei, 0, 1);
         SkillService.armEcho(partial, data, hakkei, 1, false, 0.0);
-        check(helper, partial.awakenEcho == 0.0, "連撃が最大でない【極】に、余震がつきました");
+        check(helper, partial.awakenEcho == 0.0, "締めでない拳の技に、余震がつきました");
 
         FakePlayer wizard = fake(helper, "echo_wizard");
         PlayerData wizardData = setup(wizard, "wizard", 30);

@@ -26,12 +26,15 @@ public final class SkillDef {
     public record Requirement(ResourceLocation skill, int rank) {
     }
 
-    /** モンクの連撃での役（Phase 6 その2【提案】）：【起】始める・【継】つなぐ・【極】締めくくる。 */
+    /**
+     * モンクの連撃での役。12月12日のご指示「スキルツリーのスキルに何個か拳のマークをつける。拳マークがコンボの対象で、マークの付いた
+     * スキルを三回まわすと、最後に打ったスキルのダメージが上昇する」で、拳のマーク（{@code "combo": "fist"}）だけにした
+     * （前の【起】【継】【極】の型はなくした。{@code ComboService}）。
+     */
     public enum ComboRole {
         NONE("none", ""),
-        OPENER("opener", "起"),
-        LINK("link", "継"),
-        FINISHER("finisher", "極");
+        /** 拳のマーク：連撃の対象の技。 */
+        FIST("fist", "拳のマーク");
 
         private final String id;
         private final String label;
@@ -56,7 +59,7 @@ public final class SkillDef {
                     return role;
                 }
             }
-            throw new DefinitionException("「combo」は opener・link・finisher のどれかにしてください（今は " + id + "）");
+            throw new DefinitionException("「combo」は fist（拳のマーク）か none にしてください（今は " + id + "）");
         }
 
         public static ComboRole byIndex(int index) {

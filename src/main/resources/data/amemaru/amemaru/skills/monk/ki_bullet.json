@@ -5,7 +5,7 @@
   "column": 0,
   "type": "active",
   "name": "気弾",
-  "description": "練った気を掌から撃ち出す。離れた敵にも連撃をつなげられる。【継】",
+  "description": "練った気を掌から撃ち出す。離れた敵にも連撃をつなげられる。",
   "max_rank": 5,
   "rank_costs": [
     1,
@@ -47,7 +47,7 @@
   "tags": [
     "ki"
   ],
-  "combo": "link",
+  "combo": "fist",
   "animation": "monk_push",
   "sound": "amemaru:skill.monk.ki_bullet"
 }

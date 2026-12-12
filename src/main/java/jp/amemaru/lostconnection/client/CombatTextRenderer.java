@@ -8,6 +8,7 @@ import jp.amemaru.lostconnection.core.config.ClientConfig;
 import jp.amemaru.lostconnection.entity.TrainingDummy;
 import jp.amemaru.lostconnection.network.s2c.CombatTextS2C;
 import jp.amemaru.lostconnection.network.s2c.StatusFxS2C;
+import jp.amemaru.lostconnection.network.s2c.SyncDefinitionsS2C;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -126,13 +127,17 @@ public final class CombatTextRenderer {
                 return;
             }
             case CHAIN -> {
-                // 連撃（モンク）：本人の画面に大きく
+                // 連撃（モンク）：本人の画面に大きく。12月12日：締め（3つ目の拳の技）は「締め！」と金色で
                 int count = (int) Math.round(message.amount());
-                String word = Component.translatable("combat.amemaru.chain", count).getString();
+                SyncDefinitionsS2C.JobInfo job = ClientDefinitions.get().job(ClientPlayerState.get().jobIndex());
+                int finishAt = job != null && job.hasCombo() ? job.comboFinishAt() : 3;
+                boolean finish = count >= finishAt;
+                String word = finish ? Component.translatable("combat.amemaru.chain_finish").getString()
+                        : Component.translatable("combat.amemaru.chain", count).getString();
                 if (entity == minecraft.player) {
-                    banner = new Banner(word, count >= 5 ? 0xFFE066 : 0xFFB46E, count >= 5 ? 2.8F : 1.8F, now);
+                    banner = new Banner(word, finish ? 0xFFE066 : 0xFFB46E, finish ? 2.8F : 1.8F, now);
                 }
-                addWord(entity, word, 0xFFB46E, 0x4A1600, 1.2F + 0.08F * count, now);
+                addWord(entity, word, finish ? 0xFFE066 : 0xFFB46E, 0x4A1600, finish ? 1.6F : 1.2F + 0.08F * count, now);
                 return;
             }
             case REVIVE -> {

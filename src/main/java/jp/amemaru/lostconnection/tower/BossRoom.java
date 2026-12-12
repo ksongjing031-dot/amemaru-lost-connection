@@ -276,6 +276,8 @@ public final class BossRoom {
         // 11月23日：攻撃と技の間も人数で変え、長引くと怒る。11月24日：HPは hp_min_players 人より少なくても、その人数ぶん
         FloorDef.Scaling scaling = def.scaling();
         double multiplier = scaling.hpMultiplier(def.hpPerExtraPlayer(), inside.size());
+        // 12月12日のご要望「もう少しだけボスの体力を上げてください」：設定の bossHpMultiplier（はじめは1.15）
+        multiplier *= jp.amemaru.lostconnection.core.config.ServerConfig.BOSS_HP_MULTIPLIER.get();
         // 12月9日：ボス戦のかんたんモード（確かめ用。HP 5%・攻撃 20%・怒らない）
         multiplier *= BossEasy.hp();
         boss.setHpMultiplier(multiplier);

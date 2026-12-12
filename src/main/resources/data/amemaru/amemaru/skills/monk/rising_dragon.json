@@ -5,7 +5,7 @@
   "column": 0,
   "type": "active",
   "name": "昇龍脚",
-  "description": "地を蹴って跳び上がりながら、まわりの敵を蹴り上げる。【継】",
+  "description": "地を蹴って跳び上がりながら、まわりの敵を蹴り上げる。",
   "max_rank": 5,
   "rank_costs": [
     1,
@@ -44,7 +44,6 @@
   "tags": [
     "kick"
   ],
-  "combo": "link",
   "animation": "monk_rising",
   "sound": "amemaru:skill.monk.rising_dragon"
 }

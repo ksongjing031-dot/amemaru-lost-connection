@@ -5,7 +5,7 @@
   "column": 1,
   "type": "active",
   "name": "百裂拳",
-  "description": "前の敵に、数えきれないほどの拳を浴びせる（1.5秒）。【起】",
+  "description": "前の敵に、数えきれないほどの拳を浴びせる（1.5秒）。",
   "max_rank": 5,
   "rank_costs": [
     1,
@@ -50,7 +50,6 @@
   "tags": [
     "fist"
   ],
-  "combo": "opener",
   "animation": "monk_rush",
   "sound": "amemaru:skill.monk.hundred_fists"
 }
