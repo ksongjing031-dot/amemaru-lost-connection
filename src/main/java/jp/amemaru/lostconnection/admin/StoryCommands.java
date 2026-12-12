@@ -115,6 +115,10 @@ public final class StoryCommands {
         return Commands.literal("map")
                 .then(Commands.literal("build")
                         .then(Commands.literal("floor")
+                                // 12月12日（Phase 9 その4）：すべての階を、1つずつ順に建てる（公開の前の準備）
+                                .then(Commands.literal("all").executes(ctx -> FloorBuild.buildAll(ctx.getSource(), false))
+                                        .then(Commands.literal("missing").executes(ctx -> FloorBuild.buildAll(ctx.getSource(), true)))
+                                        .then(Commands.literal("stop").executes(ctx -> FloorBuild.stopAll(ctx.getSource()))))
                                 .then(Commands.argument("floor", IntegerArgumentType.integer(1, 99)).suggests(FLOORS)
                                         .executes(ctx -> FloorBuild.build(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "floor"))))));
     }
