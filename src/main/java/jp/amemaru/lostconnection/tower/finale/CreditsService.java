@@ -21,6 +21,7 @@ import jp.amemaru.lostconnection.npc.NpcDefs;
 import jp.amemaru.lostconnection.player.PlayerData;
 import jp.amemaru.lostconnection.player.PlayerDataCapability;
 import jp.amemaru.lostconnection.town.TownData;
+import jp.amemaru.lostconnection.core.perf.Perf;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -212,6 +213,18 @@ public final class CreditsService {
 
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
+        long perfStart = Perf.begin(PERF_TICK);
+        try {
+            onServerTickTimed(event);
+        } finally {
+            Perf.end(PERF_TICK, perfStart);
+        }
+    }
+
+    /** 12月12日（Phase 9 その1）：この毎tickの処理にかかる時間を測る（/amemaru admin perf）。 */
+    private static final Perf.Key PERF_TICK = Perf.key(CreditsService.class);
+
+    private static void onServerTickTimed(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.getServer().overworld().getGameTime() % SNAPSHOT_TICKS != 37) {
             return;
         }

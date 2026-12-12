@@ -62,6 +62,10 @@ public final class DropService {
         if (!(mob.level() instanceof ServerLevel level)) {
             return;
         }
+        // 12月12日（Phase 9 その1）：負荷のテスト（perf stress）の敵は、ドロップ・経験値・クエストの数にならない
+        if (jp.amemaru.lostconnection.admin.perf.PerfStress.isStress(mob)) {
+            return;
+        }
         EnemyDef def = mob.def();
         List<ServerPlayer> receivers = receivers(mob, source, level);
         if (def == null || receivers.isEmpty()) {

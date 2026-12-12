@@ -1,6 +1,7 @@
 package jp.amemaru.lostconnection.item;
 
 import jp.amemaru.lostconnection.AmemaruMod;
+import jp.amemaru.lostconnection.core.perf.Perf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -121,6 +122,18 @@ public final class LightService {
 
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
+        long perfStart = Perf.begin(PERF_TICK);
+        try {
+            onServerTickTimed(event);
+        } finally {
+            Perf.end(PERF_TICK, perfStart);
+        }
+    }
+
+    /** 12月12日（Phase 9 その1）：この毎tickの処理にかかる時間を測る（/amemaru admin perf）。 */
+    private static final Perf.Key PERF_TICK = Perf.key(LightService.class);
+
+    private static void onServerTickTimed(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }

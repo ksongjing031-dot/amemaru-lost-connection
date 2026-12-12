@@ -6,6 +6,7 @@ import jp.amemaru.lostconnection.equipment.GearEffects;
 import jp.amemaru.lostconnection.equipment.SpecialEffect;
 import jp.amemaru.lostconnection.player.PlayerData;
 import jp.amemaru.lostconnection.player.PlayerDataCapability;
+import jp.amemaru.lostconnection.core.perf.Perf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -95,6 +96,22 @@ public final class PlayerColdService {
 
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.side != net.minecraftforge.fml.LogicalSide.SERVER) {
+            onPlayerTickTimed(event);
+            return;
+        }
+        long perfStart = Perf.begin(PERF_PLAYER);
+        try {
+            onPlayerTickTimed(event);
+        } finally {
+            Perf.end(PERF_PLAYER, perfStart);
+        }
+    }
+
+    /** 12月12日（Phase 9 その1）：このプレイヤーごとの処理にかかる時間を測る（/amemaru admin perf）。 */
+    private static final Perf.Key PERF_PLAYER = Perf.playerKey(PlayerColdService.class);
+
+    private static void onPlayerTickTimed(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) {
             return;
         }

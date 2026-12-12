@@ -75,6 +75,16 @@ public final class FloorSpawner {
             }
             int group = zone.groupMin() + (zone.groupMax() > zone.groupMin() ? random.nextInt(zone.groupMax() - zone.groupMin() + 1) : 0);
             group = Math.min(group, zone.max() - list.size());
+            // 12月12日（Phase 9 その1）：塔の敵の総数の上限（設定 maxTowerEnemies）。届いている間は湧かせず、次の見回りでまた見る
+            int allowed = TowerEnemyCap.allowance(TowerEnemyCap.count(level), TowerEnemyCap.cap(), group);
+            if (allowed < group) {
+                TowerEnemyCap.noteBlocked();
+                if (allowed <= 0) {
+                    continue;
+                }
+                group = allowed;
+            }
+            int spawned = 0;
             Vec3 groupCenter = null;
             for (int i = 0; i < group; i++) {
                 Vec3 at = findSpot(level, zone, groupCenter, onFloor, random);
@@ -87,8 +97,10 @@ public final class FloorSpawner {
                 AmemaruMob mob = spawn(level, zone, at, random);
                 if (mob != null) {
                     list.add(mob.getUUID());
+                    spawned++;
                 }
             }
+            TowerEnemyCap.noteSpawned(level, spawned);
             nextSpawn.put(zone.id(), now + zone.respawnSeconds() * 20L);
         }
     }

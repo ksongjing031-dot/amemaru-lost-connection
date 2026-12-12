@@ -142,6 +142,8 @@ public final class AdminCommands {
                         .then(ProgressCommands.resetCommand())
                         .then(ProgressCommands.testmodeCommand())
                         .then(ProgressCommands.logCommand())
+                        // 12月12日（Phase 9 その1）：負荷を測る（Phase 0-B 11章）
+                        .then(jp.amemaru.lostconnection.admin.perf.PerfCommands.perfCommand())
                         .then(debugCommand())));
     }
 

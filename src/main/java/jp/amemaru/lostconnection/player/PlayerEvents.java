@@ -3,6 +3,7 @@ package jp.amemaru.lostconnection.player;
 import jp.amemaru.lostconnection.AmemaruMod;
 import jp.amemaru.lostconnection.job.PassiveService;
 import jp.amemaru.lostconnection.job.SkillService;
+import jp.amemaru.lostconnection.core.perf.Perf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -96,6 +97,22 @@ public final class PlayerEvents {
 
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.side != net.minecraftforge.fml.LogicalSide.SERVER) {
+            onPlayerTickTimed(event);
+            return;
+        }
+        long perfStart = Perf.begin(PERF_PLAYER);
+        try {
+            onPlayerTickTimed(event);
+        } finally {
+            Perf.end(PERF_PLAYER, perfStart);
+        }
+    }
+
+    /** 12月12日（Phase 9 その1）：このプレイヤーごとの処理にかかる時間を測る（/amemaru admin perf）。 */
+    private static final Perf.Key PERF_PLAYER = Perf.playerKey(PlayerEvents.class);
+
+    private static void onPlayerTickTimed(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.side != LogicalSide.SERVER) {
             return;
         }

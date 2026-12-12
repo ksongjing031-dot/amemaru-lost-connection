@@ -891,6 +891,17 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
 
     @Override
     public void tick() {
+        // 12月12日（Phase 9 その1）：敵の tick（AI・移動など）の時間を、種類ごとに測る（Phase 0-B 11章。/amemaru admin perf top）
+        if (level().isClientSide()) {
+            tickTimed();
+            return;
+        }
+        long perfStart = System.nanoTime();
+        tickTimed();
+        jp.amemaru.lostconnection.core.perf.Perf.enemy(getType(), System.nanoTime() - perfStart);
+    }
+
+    private void tickTimed() {
         super.tick();
         if (level() instanceof ServerLevel level && isAlive()) {
             tickFakeMark();
