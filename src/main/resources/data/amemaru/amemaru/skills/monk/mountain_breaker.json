@@ -5,7 +5,7 @@
   "column": 0,
   "type": "active",
   "name": "破山撃",
-  "description": "高く跳び、落ちる勢いのまま地面に拳を叩きつける。まわりの敵の守りを砕く。【極】",
+  "description": "高く跳び、落ちる勢いのまま地面に拳を叩きつける。まわりの敵の守りを砕く。",
   "max_rank": 5,
   "rank_costs": [
     1,
@@ -47,7 +47,6 @@
   "tags": [
     "fist"
   ],
-  "combo": "finisher",
   "animation": "monk_slam",
   "sound": "amemaru:skill.monk.mountain_breaker",
   "impact_sound": "amemaru:skill.monk.mountain_breaker_impact"

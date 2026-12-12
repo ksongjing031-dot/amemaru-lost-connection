@@ -5,7 +5,7 @@
   "column": 3,
   "type": "active",
   "name": "空掌",
-  "description": "離れた敵へ、掌から気の塊を撃ち出す。当たった敵を大きく押し返す。【起】",
+  "description": "離れた敵へ、掌から気の塊を撃ち出す。当たった敵を大きく押し返す。",
   "max_rank": 5,
   "rank_costs": [
     1,
@@ -47,7 +47,7 @@
   "tags": [
     "fist"
   ],
-  "combo": "opener",
+  "combo": "fist",
   "animation": "monk_push",
   "sound": "amemaru:skill.monk.air_palm"
 }

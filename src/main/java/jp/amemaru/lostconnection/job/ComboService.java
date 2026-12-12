@@ -19,15 +19,20 @@ import java.util.UUID;
 /**
  * 連撃（Phase 6 その2。11月22日のご指示「モンクなどにコンボを用意し、複数のスキルを回すと火力が上がる」【提案】）。
  *
- * <p>モンク（職業の定義に {@code combo} がある職業）：</p>
+ * <p>12月12日のご指示「モンクのコンボの仕様変更：スキルツリーのスキルに何個か拳のマークをつける。拳マークがコンボの対象で、マークの
+ * 付いたスキルを三回まわすと、最後に打ったスキルのダメージが上昇する。拳のマークをつけるスキルは、コンボとして繋ぎやすいものを
+ * 選別する」で、次のように作り直した（前の【起】【継】【極】の型・連撃の最大5〜7・1つごとの +6% はなくした）：</p>
  * <ul>
- *   <li>【起】のスキルで連撃が始まる（連撃1）。始まった後は、【起】【継】のスキルを「前と違うスキル」で {@code window} 秒以内に
- *       使うと、連撃が1つ増える（{@code max} まで）。増えるたびに気が {@code ki_per_step} たまる。</li>
- *   <li>同じスキルを続けると、【起】なら連撃1から数え直し、【継】なら連撃は消える。時間があいても消える。</li>
- *   <li>連撃1つにつき、モンクのスキルのダメージ +{@code per_step}%（連撃の心得で増える）。</li>
- *   <li>【極】のスキルは、連撃を残らず使って締めくくる：さらに連撃1つにつき +{@code finisher_per_step}%。
- *       気の巡りで、連撃1つにつき最大HPの一部が戻る。極めの一撃で【極】が強まり、連撃が最大なら必ず会心。</li>
- *   <li>天地流転の間は、【極】を使っても連撃が消えない。受け流し・回避の後3秒（流れを読む）は、同じスキルでも連撃がつながる。</li>
+ *   <li>拳のマーク（{@link SkillDef.ComboRole#FIST}）の技を使うと、連撃が進む。前と違う拳の技を {@code window} 秒以内に続けると
+ *       1つずつ進み、{@code finish_at} 個目（3つ目）が「締め」：その技のダメージ +（{@code finish} ＋ 連撃の心得 ＋ 覚醒の
+ *       {@code combo_finish}）%。締めたら連撃は0に戻る。</li>
+ *   <li>同じ拳の技を続けると、その技から数え直し（連撃1）。時間があくと消える。拳のマークのない技は、連撃を進めも切りもしない
+ *       【補完】。</li>
+ *   <li>連撃が進むたびに気が {@code ki_per_step} たまる（気の器で、MPも少し戻る）。</li>
+ *   <li>極めの一撃：締めのダメージがさらに上がり、必ず会心。気の巡り：締めると最大HPの一部が戻る。崩天：締めの余震
+ *       （覚醒の「もう一度」の {@code combo_finish}）。</li>
+ *   <li>天地流転の間は、締めても連撃が消えない（前と違う拳の技を使うたびに締め）。反撃のたびに連撃が1つ進む（締めの手前まで）。
+ *       受け流し・回避の後3秒（流れを読む）は、同じ拳の技でも連撃がつながる。</li>
  * </ul>
  * <p>ナイトの「連ね斬り」：剛剣の違うスキルを3秒以内に当て続けると、1つごとに +value%（3つまで）。</p>
  */
@@ -58,17 +63,22 @@ public final class ComboService {
     private ComboService() {
     }
 
-    /** 連撃の結果：ダメージの倍率と、必ず会心にするか。{@code fullFinish}：連撃が最大のまま【極】で締めた（覚醒の「崩天」。11月27日）。 */
-    public record Step(double multiplier, boolean forceCrit, boolean fullFinish) {
+    /** 連撃の結果：ダメージの倍率と、必ず会心にするか。{@code finish}：連撃の締め（覚醒の「崩天」の余震。12月12日）。 */
+    public record Step(double multiplier, boolean forceCrit, boolean finish) {
         static final Step NONE = new Step(1.0, false, false);
     }
 
-    /** 連撃の最大（覚醒で増える。11月27日）。 */
-    public static int max(PlayerData data, JobDef.ComboDef combo) {
-        return combo.max() + AwakeningService.comboMaxBonus(data);
+    /** 締めのダメージの上乗せ（%）：職業の {@code finish} ＋ 連撃の心得 ＋ 覚醒（気の器・崩天）。 */
+    public static double finishBonus(PlayerData data, JobDef.ComboDef combo) {
+        return combo.finish() + PassiveService.value(data, PassiveDef.Type.CHAIN_MASTERY) + AwakeningService.value(data, "combo_finish");
     }
 
-    /** 連撃が1つ増えたとき：覚醒の「気の器」で、MPが少し戻る。 */
+    /** 今の連撃の数（時間が切れていれば 0）。 */
+    private static int live(PlayerData data, long now) {
+        return data.getCombo() > 0 && now <= data.getComboUntil() ? data.getCombo() : 0;
+    }
+
+    /** 連撃が1つ進んだとき：覚醒の「気の器」で、MPが少し戻る。 */
     private static void onStepUp(ServerPlayer player, PlayerData data) {
         double percent = AwakeningService.value(data, "combo_mp");
         if (percent > 0 && data.isStatsReady()) {
@@ -77,97 +87,82 @@ public final class ComboService {
     }
 
     /**
-     * スキルを使うとき（{@code SkillService}）。連撃を進め、このスキルのダメージの倍率を返す。
+     * スキルを使うとき（{@code SkillService}）。拳のマークの技なら連撃を進め、このスキルのダメージの倍率を返す（締めなら上がる）。
      */
     public static Step onSkillUse(ServerPlayer player, PlayerData data, SkillDef skill, long now) {
         JobDef job = SkillRegistry.get().job(data.getCombatJob());
         JobDef.ComboDef combo = job == null ? null : job.combo();
-        if (combo == null || !skill.isActive()) {
+        if (combo == null || !skill.isActive() || skill.combo() != SkillDef.ComboRole.FIST) {
             return Step.NONE;
         }
         Chain chain = CHAINS.computeIfAbsent(player.getUUID(), id -> new Chain());
-        int count = data.getCombo() > 0 && now <= data.getComboUntil() ? data.getCombo() : 0;
+        int count = live(data, now);
         if (count == 0) {
             chain.lastSkill = null;
         }
         boolean readFlow = readingFlow(player.getUUID(), now);
-        boolean different = chain.lastSkill == null || !chain.lastSkill.equals(skill.id()) || readFlow;
         if (readFlow) {
             READ_FLOW.remove(player.getUUID());
         }
-        double perStep = combo.perStep() + PassiveService.value(data, PassiveDef.Type.CHAIN_MASTERY);
-        long until = now + combo.windowTicks();
-        int max = max(data, combo);
+        boolean different = chain.lastSkill == null || !chain.lastSkill.equals(skill.id()) || readFlow;
+        int finishAt = combo.finishAt();
+        int next = count == 0 || !different ? 1 : Math.min(finishAt, count + 1);
+        chain.lastSkill = skill.id();
+        chain.lastTick = now;
+        data.setComboSkill(skill.id());
+        if (next > count || (next == 1 && count != 1)) {
+            GaugeService.add(data, combo.gaugePerStep());
+            onStepUp(player, data);
+        }
         double multiplier = 1.0;
+        if (readFlow) {
+            multiplier *= 1.0 + PassiveService.value(data, PassiveDef.Type.READ_FLOW) / 100.0;
+        }
+        long until = now + combo.windowTicks();
+        if (next < finishAt) {
+            data.setCombo(next, until);
+            announce(player, next);
+            return new Step(multiplier, false, false);
+        }
+        // 締め：この技のダメージを上げて、連撃を0に戻す（天地流転の間は、締めの手前のまま残す）
+        multiplier *= 1.0 + finishBonus(data, combo) / 100.0;
         boolean forceCrit = false;
-        boolean fullFinish = false;
-        switch (skill.combo()) {
-            case OPENER, LINK -> {
-                int next;
-                if (count == 0) {
-                    next = skill.combo() == SkillDef.ComboRole.OPENER ? 1 : 0;
-                } else if (different) {
-                    next = Math.min(max, count + 1);
-                } else {
-                    next = skill.combo() == SkillDef.ComboRole.OPENER ? 1 : 0;
-                }
-                if (next > count || (next == 1 && count != 1)) {
-                    GaugeService.add(data, combo.gaugePerStep());
-                    announce(player, next);
-                    onStepUp(player, data);
-                }
-                data.setCombo(next, until);
-                multiplier = 1.0 + perStep * next / 100.0;
-                if (readFlow) {
-                    multiplier *= 1.0 + PassiveService.value(data, PassiveDef.Type.READ_FLOW) / 100.0;
-                }
-            }
-            case FINISHER -> {
-                multiplier = 1.0 + perStep * count / 100.0;
-                if (count > 0) {
-                    double finisherStep = combo.finisherPerStep() + AwakeningService.value(data, "combo_finisher_per_step");
-                    multiplier *= 1.0 + finisherStep * count / 100.0;
-                    fullFinish = count >= max;
-                    double finishing = PassiveService.value(data, PassiveDef.Type.FINISHING_BLOW);
-                    if (finishing > 0) {
-                        multiplier *= 1.0 + finishing / 100.0;
-                        forceCrit = count >= max;
-                    }
-                    double flowing = PassiveService.value(data, PassiveDef.Type.FLOWING_KI);
-                    if (flowing > 0 && data.isStatsReady()) {
-                        HealService.healSelfPercent(player, data, flowing * count);
-                    }
-                    player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.get("combat.chain_finish"),
-                            SoundSource.PLAYERS, 1.0F, 0.8F + 0.08F * count);
-                    CombatTextS2C.send(player, count, CombatTextS2C.Kind.CHAIN, new int[]{player.getId()});
-                }
-                if (data.getBuffs().endlessFlow(now)) {
-                    data.setCombo(count, until);
-                } else {
-                    data.setCombo(0, 0L);
-                }
-                if (readFlow) {
-                    multiplier *= 1.0 + PassiveService.value(data, PassiveDef.Type.READ_FLOW) / 100.0;
-                }
-            }
-            default -> multiplier = 1.0 + perStep * count / 100.0;
+        double finishing = PassiveService.value(data, PassiveDef.Type.FINISHING_BLOW);
+        if (finishing > 0) {
+            multiplier *= 1.0 + finishing / 100.0;
+            forceCrit = true;
         }
-        if (skill.combo() != SkillDef.ComboRole.NONE) {
-            chain.lastSkill = skill.id();
-            chain.lastTick = now;
+        double flowing = PassiveService.value(data, PassiveDef.Type.FLOWING_KI);
+        if (flowing > 0 && data.isStatsReady()) {
+            HealService.healSelfPercent(player, data, flowing);
         }
-        return new Step(multiplier, forceCrit, fullFinish);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.get("combat.chain_finish"),
+                SoundSource.PLAYERS, 1.0F, 1.0F);
+        CombatTextS2C.send(player, finishAt, CombatTextS2C.Kind.CHAIN, new int[]{player.getId()});
+        if (data.getBuffs().endlessFlow(now)) {
+            data.setCombo(finishAt - 1, until);
+        } else {
+            data.setCombo(0, 0L);
+        }
+        return new Step(multiplier, forceCrit, true);
     }
 
-    /** 天地流転の反撃：連撃を1つ足す。 */
+    /** 天地流転の反撃：連撃を1つ進める（締めの手前まで。締めは拳の技で。12月12日）。 */
     public static void addStep(ServerPlayer player, PlayerData data, long now) {
         JobDef job = SkillRegistry.get().job(data.getCombatJob());
         JobDef.ComboDef combo = job == null ? null : job.combo();
         if (combo == null) {
             return;
         }
-        int count = data.getCombo() > 0 && now <= data.getComboUntil() ? data.getCombo() : 0;
-        int next = Math.min(max(data, combo), count + 1);
+        int count = live(data, now);
+        if (count == 0) {
+            Chain chain = CHAINS.get(player.getUUID());
+            if (chain != null) {
+                chain.lastSkill = null;
+            }
+            data.setComboSkill(null);
+        }
+        int next = Math.max(count, Math.min(combo.finishAt() - 1, count + 1));
         if (next > count) {
             GaugeService.add(data, combo.gaugePerStep());
             announce(player, next);
@@ -188,6 +183,7 @@ public final class ComboService {
         return until != null && now <= until;
     }
 
+    /** 連撃が進んだ知らせ（2つ目から。締めは onSkillUse で別に知らせる）。 */
     private static void announce(ServerPlayer player, int count) {
         if (count <= 1) {
             return;

@@ -106,19 +106,14 @@ public final class SkillDescriber {
         return "足が" + (level * 30) + "%遅くなる";
     }
 
-    /** モンクの連撃の役（【起】【継】【極】）。 */
+    /** モンクの連撃の、拳のマーク（12月12日。前は【起】【継】【極】）。 */
     private static void describeCombo(SkillDef skill, @Nullable JobDef job, List<String> lines) {
         JobDef.ComboDef combo = job == null ? null : job.combo();
-        if (combo == null) {
+        if (combo == null || skill.combo() != SkillDef.ComboRole.FIST) {
             return;
         }
-        switch (skill.combo()) {
-            case OPENER -> lines.add("【起】連撃を始める。始まった後は、前と違う技なら連撃が1つ増える（" + num(combo.window()) + "秒以内）");
-            case LINK -> lines.add("【継】連撃が続いていれば、前と違う技で連撃が1つ増える（" + num(combo.window()) + "秒以内）");
-            case FINISHER -> lines.add("【極】連撃を残らず使い、連撃1つにつき威力+" + num(combo.finisherPerStep()) + "%");
-            default -> {
-            }
-        }
+        lines.add("拳のマーク：前と違う拳の技を" + combo.finishAt() + "つつなぐ（" + num(combo.window()) + "秒以内）と、" + combo.finishAt()
+                + "つ目（締め）のダメージ+" + num(combo.finish()) + "%（連撃の心得・覚醒でさらに上がる）");
     }
 
     private static void describeCharge(SkillDef skill, List<String> lines) {
@@ -333,7 +328,7 @@ public final class SkillDescriber {
             case TELEPORT_TO -> lines.add(prefix + "その味方のそばへ移る");
             case THROW -> lines.add(prefix + "自分の後ろへ投げ飛ばす（ボスは投げられない）");
             case LAUNCH -> lines.add(prefix + "打ち上げる");
-            case COMBO_STEP -> lines.add(prefix + "連撃が1つ増える");
+            case COMBO_STEP -> lines.add(prefix + "連撃が1つ進む（締めの手前まで）");
         }
     }
 
@@ -377,7 +372,7 @@ public final class SkillDescriber {
             case QUICK_CHANT -> lines.add(prefix + num(duration) + "秒、詠唱が" + num(value) + "%短くなる");
             case BOW_DANCE -> lines.add(prefix + num(duration) + "秒、足・矢のダメージ+" + num(value) + "%、クールダウンが" + num(value) + "%早く戻る");
             case EVADE -> lines.add(prefix + num(duration) + "秒、敵の攻撃をすり抜ける");
-            case ENDLESS_FLOW -> lines.add(prefix + num(duration) + "秒、【極】の技を使っても連撃が消えない");
+            case ENDLESS_FLOW -> lines.add(prefix + num(duration) + "秒、締めても連撃が消えない（前と違う拳の技を使うたびに締め）");
             case PARRY -> {
                 boolean all = effect.value("all_directions", rank) > 0.5;
                 int counters = (int) Math.round(effect.value("counters", rank));
@@ -439,16 +434,16 @@ public final class SkillDescriber {
             case DEEP_TOXIN -> lines.add("毒の重なる上限+" + value);
             case EXPLOIT -> lines.add("毒にかかった敵への会心+" + value);
             case CONTAGION -> lines.add("毒にかかった敵が倒れると、まわり" + radius + "ブロックの敵に毒を" + value + "つ重ねる");
-            case CHAIN_MASTERY -> lines.add("連撃1つごとのダメージ+" + value + "%（足す分）");
+            case CHAIN_MASTERY -> lines.add("連撃の締めのダメージ+" + value + "%（足す分）");
             case IRON_BODY -> lines.add("防御+" + value + "%");
             case BATTLE_AURA -> lines.add(gaugeName + "が50以上ある間、攻撃+" + value + "%");
-            case FLOWING_KI -> lines.add("【極】の技で連撃を使うと、連撃1つにつき最大HPの" + value + "%が戻る");
-            case FINISHING_BLOW -> lines.add("【極】の技のダメージ+" + value + "%。連撃が最大のときは必ず会心");
+            case FLOWING_KI -> lines.add("連撃を締めると、最大HPの" + value + "%が戻る");
+            case FINISHING_BLOW -> lines.add("連撃の締めのダメージ+" + value + "%。締めは必ず会心");
             case ALLY_FIST -> lines.add("まわり" + radius + "ブロックに近接で戦う仲間がいると、素早さ+" + value + "%");
             case COUNTER_MASTERY -> lines.add("受け流しからの反撃のダメージ+" + value + "%。反撃すると" + gaugeName + "が10たまる");
             case SOFT_WAY -> lines.add("回避+" + value + "%。かわすと" + gaugeName + "が8たまる");
             case CALM_BREATH -> lines.add("戦いの間、" + gaugeName + "が50以上あると、毎秒最大HPの" + value + "%が戻る");
-            case READ_FLOW -> lines.add("受け流し・回避の後3秒は、次のスキルが同じ技でも連撃をつなぎ、ダメージ+" + value + "%");
+            case READ_FLOW -> lines.add("受け流し・回避の後3秒は、次の拳の技が同じ技でも連撃をつなぎ、ダメージ+" + value + "%");
             case STEADFAST_SHIELD -> lines.add("城壁の構え・受け流し・誓いの円陣の間、受けるダメージがさらに-" + value + "%");
             case GUARDIAN_HEART -> lines.add("まわり" + radius + "ブロックの仲間のHPが3割を切ると、" + gaugeName + "が20たまり、5秒受けるダメージ-"
                     + value + "%（20秒に1回）");

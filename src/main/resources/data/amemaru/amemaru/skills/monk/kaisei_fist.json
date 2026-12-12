@@ -5,7 +5,7 @@
   "column": 3,
   "type": "active",
   "name": "回生拳",
-  "description": "気を巡らせた拳で打ち、打った手応えをそのまま命に変える。与えたダメージの一部だけHPが戻る。【継】",
+  "description": "気を巡らせた拳で打ち、打った手応えをそのまま命に変える。与えたダメージの一部だけHPが戻る。",
   "max_rank": 5,
   "rank_costs": [
     1,
@@ -42,7 +42,7 @@
   "tags": [
     "fist"
   ],
-  "combo": "link",
+  "combo": "fist",
   "animation": "monk_palm",
   "sound": "amemaru:skill.monk.kaisei_fist"
 }

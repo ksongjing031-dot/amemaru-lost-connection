@@ -5,7 +5,7 @@
   "column": 0,
   "type": "active",
   "name": "連打",
-  "description": "左右の拳で三段の連撃を打ちこむ。【起】連撃の始まりにも、つなぎにもなる。",
+  "description": "左右の拳で三段の連撃を打ちこむ。すぐ次の技へつなげられる。",
   "max_rank": 5,
   "rank_costs": [
     1,
@@ -37,7 +37,7 @@
   "tags": [
     "fist"
   ],
-  "combo": "opener",
+  "combo": "fist",
   "animation": "monk_jab",
   "sound": "amemaru:skill.monk.jab_combo"
 }

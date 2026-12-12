@@ -60,6 +60,8 @@ public final class ServerConfig {
     public static final ForgeConfigSpec.DoubleValue ENEMY_HP_MULTIPLIER;
     /** 12月9日のご要望「雑魚モンスターが硬すぎるのでもう少し弱く」：雑魚だけのHPの倍率（{@code AmemaruMob#isFieldEnemy}）。 */
     public static final ForgeConfigSpec.DoubleValue FIELD_ENEMY_HP_MULTIPLIER;
+    /** ボスのHPに、さらにかける倍率（12月12日）。 */
+    public static final ForgeConfigSpec.DoubleValue BOSS_HP_MULTIPLIER;
     public static final ForgeConfigSpec.DoubleValue ENEMY_ATTACK_MULTIPLIER;
     public static final ForgeConfigSpec.DoubleValue DROP_RATE_MULTIPLIER;
     public static final ForgeConfigSpec.DoubleValue RARE_DROP_MULTIPLIER;
@@ -276,6 +278,10 @@ public final class ServerConfig {
         FIELD_ENEMY_HP_MULTIPLIER = b
                 .comment("雑魚（ボス・名のある魔物・レイドのボス・ボスの体の一部でない敵）のHPに、さらにかける倍率（12月9日：雑魚が硬すぎる、のご要望で0.7）")
                 .defineInRange("fieldEnemyHpMultiplier", 0.7, 0.01, 1000.0);
+        BOSS_HP_MULTIPLIER = b
+                .comment("ボス（各階のボスの部屋のボス・19階の四門の番人・20階の投影体の受けもちと NULL の共有HP）のHPに、さらにかける倍率"
+                        + "（12月12日：もう少しだけボスの体力を上げる、のご要望で1.15）")
+                .defineInRange("bossHpMultiplier", 1.15, 0.01, 1000.0);
         ENEMY_ATTACK_MULTIPLIER = b
                 .comment("このModの敵の攻撃にかける倍率")
                 .defineInRange("enemyAttackMultiplier", 1.0, 0.0, 1000.0);

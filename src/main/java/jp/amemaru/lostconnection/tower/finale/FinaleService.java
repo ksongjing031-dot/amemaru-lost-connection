@@ -366,8 +366,9 @@ public final class FinaleService {
         for (FloorFeatures.Ring ring : f.rings()) {
             int people = teamSizeFor(data, ring.id());
             // 12月9日：ボス戦のかんたんモード（確かめ用）なら、投影体の受けもち（と NULL の共有HP）も 5%
+            // 12月12日：ボスのHPの倍率（設定の bossHpMultiplier）も、受けもち（と NULL の共有HP）にかける
             double q = baseHp(ring) * f.scaling().hpMultiplier(f.hpPerExtraPlayer(), Math.max(1, people))
-                    * jp.amemaru.lostconnection.tower.BossEasy.hp();
+                    * jp.amemaru.lostconnection.tower.BossEasy.hp() * jp.amemaru.lostconnection.core.config.ServerConfig.BOSS_HP_MULTIPLIER.get();
             data.quota.put(ring.id(), q);
             data.dealt.put(ring.id(), 0.0);
             sum += q;

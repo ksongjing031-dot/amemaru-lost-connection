@@ -61,10 +61,13 @@ public final class ClientLab {
         int locked = (int) Math.max(0L, state.getInt("locked") - since);
         int hold = Math.max(1, state.getInt("hold"));
         Font font = minecraft.font;
-        int x0 = width - W - 6;
-        int y0 = 44;
+        // 12月12日（ご指示「GUIテキストの重なりが気になる」）：右の列で、はじめの手引きの下に、同じ倍率で縮めて置く（{@link RightColumn}）
+        float panelScale = CombatHud.panelScale(height);
+        CombatHud.begin(graphics, panelScale);
+        int x0 = CombatHud.virtual(width, panelScale) - W - 6;
+        int y0 = RightColumn.panelTop(panelScale);
         int rows = consoles.size();
-        UiStyle.panel(graphics, x0, y0, x0 + W, y0 + 28 + rows * 14);
+        UiStyle.panel(graphics, x0, y0, x0 + W, RightColumn.floorPanel(y0 + 28 + rows * 14, W, panelScale));
         Component head = Component.translatable(open ? "hud.amemaru.lab.head_open" : "hud.amemaru.lab.head");
         graphics.drawString(font, head, x0 + 6, y0 + 4, open ? UiStyle.TEXT_GOOD : UiStyle.TEXT_GOLD, false);
         for (int i = 0; i < rows; i++) {
@@ -91,5 +94,6 @@ public final class ClientLab {
                 : Component.translatable("hud.amemaru.lab.hold", hold);
         graphics.drawString(font, foot, x0 + 6, y0 + 18 + rows * 14, open ? UiStyle.TEXT_GOOD : locked > 0 ? 0xFFFF6A5A : UiStyle.TEXT_DIM,
                 false);
+        CombatHud.end(graphics);
     }
 }

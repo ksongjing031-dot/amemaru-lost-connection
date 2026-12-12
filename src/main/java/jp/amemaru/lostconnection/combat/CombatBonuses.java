@@ -92,7 +92,8 @@ public final class CombatBonuses {
         multiplier *= 1.0 + jp.amemaru.lostconnection.job.AwakeningService.value(data, "damage") / 100.0;
         if (skill != null) {
             multiplier *= 1.0 + jp.amemaru.lostconnection.job.AwakeningService.value(data, "skill_damage") / 100.0;
-            if (skill.combo() == SkillDef.ComboRole.FINISHER || skill.link() == jp.amemaru.lostconnection.job.def.LinkType.FINISHER) {
+            // 12月12日：モンクの【極】の型はなくした（連撃の締めは ComboService で上げる）。連携の「追撃」の技だけ
+            if (skill.link() == jp.amemaru.lostconnection.job.def.LinkType.FINISHER) {
                 multiplier *= 1.0 + jp.amemaru.lostconnection.job.AwakeningService.value(data, "finisher_damage") / 100.0;
             }
         }

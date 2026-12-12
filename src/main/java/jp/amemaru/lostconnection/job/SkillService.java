@@ -566,12 +566,12 @@ public final class SkillService {
             ctx.fullCharge = ctx.chargeRatio >= 0.999;
             ctx.multiplier *= skill.chargeMultiplier(ctx.chargeRatio);
         }
-        // 連撃（モンク）：違うスキルを回すほど強くなる（Phase 6 その2）
+        // 連撃（モンク）：拳のマークの技を3つつなぐと、3つ目（締め）が強くなる（Phase 6 その2。12月12日に作り直し）
         ComboService.Step step = ComboService.onSkillUse(player, data, skill, now);
         ctx.multiplier *= step.multiplier();
         ctx.forceCrit = step.forceCrit();
         // 覚醒の「もう一度」（11月27日）：条件に合うスキルは、当たった後にもう一度（ゲージを使う技は、使った量が分かってから決める）
-        armEcho(ctx, data, skill, rank, step.fullFinish(), gaugeSpent);
+        armEcho(ctx, data, skill, rank, step.finish(), gaugeSpent);
         // 11月30日（型）：大詠唱（長い詠唱のダメージ・隙詠み）・連唱・極（もう一度響く）
         FormService.prepare(ctx, data, skill, rank, now);
         BuffState stateNow = data.getBuffs();
@@ -631,13 +631,14 @@ public final class SkillService {
      * 覚醒の「もう一度」を、このスキルにつけるか決める（11月27日）。{@code gauge_burst}（ゲージを残らず使う技）は、使った量が
      * 分かる {@code SkillExecutor} の準備のところで決める。
      */
-    public static void armEcho(SkillContext ctx, PlayerData data, SkillDef skill, int rank, boolean fullFinish, double gaugeSpent) {
+    public static void armEcho(SkillContext ctx, PlayerData data, SkillDef skill, int rank, boolean comboFinish, double gaugeSpent) {
         if (!skill.dealsDamage()) {
             return;
         }
         java.util.List<String> conditions = new java.util.ArrayList<>();
-        if (fullFinish) {
-            conditions.add("combo_full");
+        // 12月12日：連撃の締め（前は「連撃が最大のまま【極】」の combo_full）
+        if (comboFinish) {
+            conditions.add("combo_finish");
         }
         if (skill.cast(rank) > 0 || skill.isCharged()) {
             conditions.add("cast");

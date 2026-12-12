@@ -5,7 +5,7 @@
   "column": 0,
   "type": "active",
   "name": "気の渦",
-  "description": "気の渦を起こし、まわりの敵を自分のそばへ引き寄せて打つ。引き寄せられた敵は足が鈍る。【継】",
+  "description": "気の渦を起こし、まわりの敵を自分のそばへ引き寄せて打つ。引き寄せられた敵は足が鈍る。",
   "max_rank": 5,
   "rank_costs": [
     1,
@@ -52,7 +52,6 @@
   "tags": [
     "ki"
   ],
-  "combo": "link",
   "animation": "monk_vortex",
   "sound": "amemaru:skill.monk.ki_vortex"
 }

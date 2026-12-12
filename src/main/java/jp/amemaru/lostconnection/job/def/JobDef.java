@@ -72,11 +72,11 @@ public final class JobDef {
     }
 
     /**
-     * 連撃（モンク。Phase 6 その2【提案】）。違うスキルを {@code window} 秒以内に続けると連撃が1つずつ増え（{@code max} まで）、
-     * 1つにつきダメージ +{@code perStep}%。【極】の技は連撃を使い、1つにつき さらに +{@code finisherPerStep}%。
-     * 連撃が増えるたびに、専用ゲージが {@code gaugePerStep} たまる。
+     * 連撃（モンク。Phase 6 その2【提案】。12月12日のご指示で「拳のマーク」の形に作り直した）。拳のマークの技を、前と違う技で
+     * {@code window} 秒以内に続けると連撃が1つずつ進み、{@code finishAt} 個目（3）が「締め」：その技のダメージ +{@code finish}%。
+     * 締めたら連撃は0に戻る。連撃が進むたびに、専用ゲージが {@code gaugePerStep} たまる。
      */
-    public record ComboDef(double window, int max, double perStep, double finisherPerStep, double gaugePerStep) {
+    public record ComboDef(double window, int finishAt, double finish, double gaugePerStep) {
         public int windowTicks() {
             return (int) Math.round(window * 20.0);
         }
@@ -118,16 +118,17 @@ public final class JobDef {
      * <p>{@code values} に書ける数（どれも足し算。%は与える・受ける量に掛ける）：</p>
      * <ul>
      *   <li>{@code damage}：与えるダメージ +%（通常の攻撃も）・{@code skill_damage}：スキルのダメージ +%・
-     *       {@code finisher_damage}：締めの技（【極】と、連携の「追撃」）のダメージ +%</li>
+     *       {@code finisher_damage}：締めの技（連携の「追撃」）のダメージ +%</li>
      *   <li>{@code crit}：会心の確率 +・{@code crit_damage}：会心ダメージ +%・{@code taken}：受けるダメージ −%</li>
      *   <li>{@code cooldown}：スキルのクールダウン −%・{@code heal}：回復の量 +%</li>
-     *   <li>{@code gauge_max}：専用ゲージの最大 +・{@code combo_max}：連撃の最大 +・{@code combo_finisher_per_step}：【極】の、
-     *       連撃1つごとの上乗せ +%・{@code combo_mp}：連撃が1つ増えるたびに、最大MPの何%が戻るか</li>
+     *   <li>{@code gauge_max}：専用ゲージの最大 +・{@code combo_finish}：連撃の締めのダメージ +%（12月12日。前の連撃の最大 +・
+     *       【極】の1つごとの上乗せ の代わり）・{@code combo_mp}：連撃が1つ進むたびに、最大MPの何%が戻るか</li>
      *   <li>{@code ally_power}：回復した仲間の与えるダメージ +%（{@code ally_power_seconds} 秒）</li>
      * </ul>
      * <p>{@code scaling}：レベルで伸びる与えるダメージ（{@code from} を超えた1レベルにつき {@code per_level}%、{@code cap}% まで）。
      * {@code echo}：条件を満たしたスキルのダメージが、少し遅れてもう一度（与えたダメージの {@code percent}%）。条件は
-     * {@code combo_full}（連撃が最大のまま【極】）・{@code gauge_burst}（ゲージを {@code min_gauge} 以上使った技）・
+     * {@code combo_finish}（連撃の締め。12月12日。前は連撃が最大のまま【極】の {@code combo_full}）・
+     * {@code gauge_burst}（ゲージを {@code min_gauge} 以上使った技）・
      * {@code cast}（詠唱か溜めのある技）・{@code charge_full}（最大まで溜めた技）・{@code gauge_cost}（ゲージを使う技）。</p>
      */
     public record Awakening(String id, int level, String name, String description, Map<String, Double> values,
@@ -147,12 +148,12 @@ public final class JobDef {
 
     /** 覚醒の「もう一度」。 */
     public record Echo(Set<String> when, double percent, double minGauge, int delayTicks) {
-        public static final Set<String> CONDITIONS = Set.of("combo_full", "gauge_burst", "cast", "long_cast", "charge_full", "gauge_cost");
+        public static final Set<String> CONDITIONS = Set.of("combo_finish", "gauge_burst", "cast", "long_cast", "charge_full", "gauge_cost");
     }
 
     /** 覚醒の {@code values} に書ける名前。 */
     public static final Set<String> AWAKENING_KEYS = Set.of("damage", "skill_damage", "finisher_damage", "crit", "crit_damage", "taken",
-            "cooldown", "heal", "gauge_max", "combo_max", "combo_finisher_per_step", "combo_mp", "ally_power", "ally_power_seconds");
+            "cooldown", "heal", "gauge_max", "combo_finish", "combo_mp", "ally_power", "ally_power_seconds");
 
     private final ResourceLocation id;
     private final Kind kind;
@@ -315,10 +316,9 @@ public final class JobDef {
         JsonObject comboJson = Json.optionalObject(json, "combo");
         if (comboJson != null) {
             def.combo = new ComboDef(
-                    Json.optionalDouble(comboJson, "window", 3.0, 0.5, 30.0),
-                    Json.optionalInt(comboJson, "max", 5, 1, 20),
-                    Json.optionalDouble(comboJson, "per_step", 6.0, 0.0, 100.0),
-                    Json.optionalDouble(comboJson, "finisher_per_step", 15.0, 0.0, 200.0),
+                    Json.optionalDouble(comboJson, "window", 4.0, 0.5, 30.0),
+                    Json.optionalInt(comboJson, "finish_at", 3, 2, 10),
+                    Json.optionalDouble(comboJson, "finish", 60.0, 0.0, 1000.0),
                     Json.optionalDouble(comboJson, "ki_per_step", 5.0, 0.0, 1000.0));
         }
         JsonObject lockJson = Json.optionalObject(json, "attack_lock");

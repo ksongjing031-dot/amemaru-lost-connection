@@ -890,7 +890,7 @@ public final class CiScreenshots {
             {"p6_tree", null, "10", "rogue/thousand_blades"},
             {"snap", null, "10", "phase6_rogue_tree"},
             {"screen", null, "5", "hold"},
-            // モンク：連打→掌打で、連撃2（HUD の「連撃 2」と、残り時間の帯）
+            // モンク：連打→掌打で、連撃2（HUD の「連撃」と拳の印2つ・次で締めの光る印・残り時間の帯、枠の拳の札。12月12日）
             {"cmd", null, "5", "amemaru admin job set @a amemaru:monk"},
             {"cmd", null, "5", "item replace entity @a weapon.mainhand with amemaru:apprentice_gauntlets"},
             {"cmd", null, "5", "amemaru admin skill gauge @a 40"},
@@ -899,6 +899,9 @@ public final class CiScreenshots {
             {"snap", null, "4", "phase6_monk_combo"},
             {"p6_tree", null, "10", "monk/hundred_bond"},
             {"snap", null, "10", "phase6_monk_tree"},
+            // 12月12日：拳のマークの技（節の右上の札と、説明の「拳のマーク」の行）
+            {"p6_tree", null, "10", "monk/hakkei"},
+            {"snap", null, "10", "monk_fist_tree"},
             {"screen", null, "5", "hold"},
             // 古代石シリーズ（軽装）を着て、正面から
             {"cmd", null, "5", "item replace entity @a armor.head with amemaru:ancient_stone_circlet"},

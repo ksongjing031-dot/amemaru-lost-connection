@@ -159,7 +159,36 @@ public final class SkillHud {
             graphics.drawString(font, mark, x + (SkillHudArt.HEX_W - font.width(mark)) / 2, y + 8, 0xFF8892A6, false);
             blend();
         }
+        drawFistBadge(graphics, state, skill, skillIndex, x, y, now);
         drawKey(graphics, font, slot, x, y, altMode);
+    }
+
+    /**
+     * 12月12日：拳のマークの技（モンクの連撃の技）の枠の左上に、拳の印。連撃があと1つで締めのときは光って脈を打ち（どの拳の技でも
+     * 締めになる）、最後に使った拳の技は暗くする（同じ技を続けると数え直しになるため）。
+     */
+    private static void drawFistBadge(GuiGraphics graphics, ClientPlayerState state, SyncDefinitionsS2C.SkillInfo skill, int skillIndex,
+                                      int x, int y, long now) {
+        if (skill.combo() != jp.amemaru.lostconnection.job.def.SkillDef.ComboRole.FIST.ordinal()) {
+            return;
+        }
+        SyncDefinitionsS2C.JobInfo job = ClientDefinitions.get().job(state.jobIndex());
+        if (job == null || !job.hasCombo()) {
+            return;
+        }
+        int combo = state.combo();
+        int u = SkillHudArt.U_FIST_SMALL;
+        float alpha = 1.0F;
+        if (combo > 0 && state.comboLast() == skillIndex) {
+            u = SkillHudArt.U_FIST_SMALL_DIM;
+        } else if (combo >= job.comboFinishAt() - 1) {
+            u = SkillHudArt.U_FIST_SMALL_LIT;
+            alpha = 0.7F + 0.3F * Mth.sin(now / 1000.0F * Mth.TWO_PI * 2.0F);
+        }
+        blend();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
+        graphics.blit(TEXTURE, x - 2, y - 1, u, SkillHudArt.V_FIST, SkillHudArt.FIST_SMALL, SkillHudArt.FIST_SMALL, TEX, TEX);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     /** 固有スキルが使えるようになった時（光らせるため）。 */
@@ -298,22 +327,33 @@ public final class SkillHud {
         }
     }
 
-    /** 連撃（モンク）：「連撃 3」と、消えるまでの細い帯。 */
+    /**
+     * 連撃（モンク）：「連撃」と、拳の印を締めの数（3つ）だけ並べ、進んだ分を明るくする（12月12日。前は「連撃 3」）。あと1つで締め
+     * のときは、次の印が光って脈を打つ。印の上の細い帯は、連撃が消えるまでの残り。
+     */
     private static void drawCombo(GuiGraphics graphics, Font font, ClientPlayerState state, SyncDefinitionsS2C.JobInfo job, int x, int y) {
         int combo = state.combo();
         if (combo <= 0) {
             return;
         }
-        boolean max = combo >= job.comboMaxAt(state.level());  // 覚醒で増える（11月27日）
-        String text = net.minecraft.network.chat.Component.translatable("hud.amemaru.combo", combo).getString();
-        float pulse = max ? 0.7F + 0.3F * Mth.sin(Util.getMillis() / 80.0F) : 1.0F;
-        int r = (int) (255 * pulse);
-        int color = max ? (0xFF000000 | (r << 16) | ((int) (230 * pulse) << 8) | 0x60) : 0xFFFFB46E;
-        graphics.drawString(font, text, x, y, color, true);
-        int width = font.width(text);
-        float left = Mth.clamp(state.comboRemaining() / 60.0F, 0.0F, 1.0F);
-        graphics.fill(x, y + 10, x + width, y + 11, 0xFF2C3A58);
-        graphics.fill(x, y + 10, x + Math.round(width * left), y + 11, 0xFFFFB46E);
+        int finishAt = Math.max(2, job.comboFinishAt());
+        boolean ready = combo >= finishAt - 1;
+        float pulse = 0.7F + 0.3F * Mth.sin(Util.getMillis() / 80.0F);
+        String text = net.minecraft.network.chat.Component.translatable("hud.amemaru.combo").getString();
+        graphics.drawString(font, text, x, y, 0xFFFFB46E, true);
+        int px = x + font.width(text) + 2;
+        int step = SkillHudArt.FIST_SMALL - 1;
+        blend();
+        for (int i = 0; i < finishAt; i++) {
+            int u = i < combo ? SkillHudArt.U_FIST_SMALL : ready && i == combo ? SkillHudArt.U_FIST_SMALL_LIT : SkillHudArt.U_FIST_SMALL_DIM;
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, ready && i == combo ? pulse : 1.0F);
+            graphics.blit(TEXTURE, px + i * step, y - 3, u, SkillHudArt.V_FIST, SkillHudArt.FIST_SMALL, SkillHudArt.FIST_SMALL, TEX, TEX);
+        }
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        int width = finishAt * step + 1;
+        float left = Mth.clamp(state.comboRemaining() / (float) Math.max(1, job.comboWindowTicks()), 0.0F, 1.0F);
+        graphics.fill(px, y - 5, px + width, y - 4, 0xFF2C3A58);
+        graphics.fill(px, y - 5, px + Math.round(width * left), y - 4, 0xFFFFB46E);
     }
 
     /** 詠唱のバー（画面の中央の少し下）。 */

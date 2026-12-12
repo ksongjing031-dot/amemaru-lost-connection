@@ -3,7 +3,7 @@
   "order": 60,
   "name": "モンク",
   "role": "格闘・連撃",
-  "description": "拳ひとつで道を開く格闘家。一撃一撃が重い（拳のダメージ+60%）。技と技をつないで「連撃」を重ね、締めの一撃で一気に打ち抜く。続けて当てるほど「気」が満ちる。",
+  "description": "拳ひとつで道を開く格闘家。一撃一撃が重い（拳のダメージ+60%）。拳のマークの技を3つつなぐと、3つ目の「締め」の一撃が大きく伸びる。続けて当てるほど「気」が満ちる。",
   "color": "#FF9A5C",
   "icon": "amemaru:textures/gui/job/monk.png",
   "weapons": "amemaru:weapons/monk",
@@ -39,10 +39,9 @@
     "decay": 15
   },
   "combo": {
-    "window": 3.0,
-    "max": 5,
-    "per_step": 6,
-    "finisher_per_step": 15,
+    "window": 4.0,
+    "finish_at": 3,
+    "finish": 60,
     "ki_per_step": 5
   },
   "awakenings": [
@@ -61,10 +60,10 @@
       "id": "ki_vessel",
       "level": 20,
       "name": "気の器",
-      "description": "体が気の器として目覚める。気の最大+50・連撃の最大+2（7まで）。連撃が1つ増えるたびに、最大MPの1.5%が戻る。",
+      "description": "体が気の器として目覚める。気の最大+50・連撃の締めのダメージ+20%。連撃が1つ進むたびに、最大MPの1.5%が戻る。",
       "values": {
         "gauge_max": 50,
-        "combo_max": 2,
+        "combo_finish": 20,
         "combo_mp": 1.5
       }
     },
@@ -72,15 +71,15 @@
       "id": "houten",
       "level": 32,
       "name": "崩天",
-      "description": "重ねた連撃のすべてを、一撃に。【極】の、連撃1つごとの上乗せ+10%。連撃が最大のまま【極】で締めると、少し遅れて同じだけの余震がもう一度入る。",
+      "description": "重ねた連撃のすべてを、一撃に。連撃の締めのダメージ+30%。締めると、少し遅れて、締めの一撃の50%の余震がもう一度入る。",
       "values": {
-        "combo_finisher_per_step": 10
+        "combo_finish": 30
       },
       "echo": {
         "when": [
-          "combo_full"
+          "combo_finish"
         ],
-        "percent": 100,
+        "percent": 50,
         "delay": 8
       }
     }
@@ -89,13 +88,13 @@
     {
       "id": "hard",
       "name": "剛",
-      "description": "拳と脚で打ち砕く流派。連打で連撃を始め、蹴りと崩拳でつなぎ、発勁と破山撃で締めくくる。",
+      "description": "拳と脚で打ち砕く流派。連打・旋脚・崩拳・発勁（拳のマーク）を回して連撃を締め、破山撃と轟拳の重い一撃で打ち砕く。",
       "color": "#FF8A5C"
     },
     {
       "id": "soft",
       "name": "柔",
-      "description": "受けて流し、返す流派。流水の構えで攻撃を打ち返し、縮地と投げで間合いを操り、気を仲間に分ける。",
+      "description": "受けて流し、返す流派。掌打・回生拳・空掌・気弾（拳のマーク）で連撃をつなぎ、流水の構えで攻撃を打ち返し、縮地と投げで間合いを操り、気を仲間に分ける。",
       "color": "#7FD6FF"
     }
   ],

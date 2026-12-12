@@ -173,7 +173,8 @@ for job in NEW_JOBS.values():
 SCHOOL_NAMES.update({"guardian": "守護", "greatsword": "剛剣", "starlight": "星灯", "frost": "氷結"})
 JOB_NAMES = {key: job["name"] for key, job in NEW_JOBS.items()}
 JOB_NAMES.update({"knight": "ナイト", "wizard": "ウィザード"})
-COMBO_LABEL = {"opener": "起", "link": "継", "finisher": "極"}
+# 12月12日：モンクの連撃は「拳のマーク」の技だけ（前の起・継・極はなくした）
+COMBO_LABEL = {"fist": "拳"}
 LINK_LABEL = {"starter": "起点", "finisher": "追撃", "support": "支援"}
 
 

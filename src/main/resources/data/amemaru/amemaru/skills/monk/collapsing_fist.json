@@ -5,7 +5,7 @@
   "column": 1,
   "type": "active",
   "name": "崩拳",
-  "description": "半歩で間合いを詰め、まっすぐな拳で敵の体勢を崩す。【継】",
+  "description": "半歩で間合いを詰め、まっすぐな拳で敵の体勢を崩す。",
   "max_rank": 5,
   "rank_costs": [
     1,
@@ -47,7 +47,7 @@
   "tags": [
     "fist"
   ],
-  "combo": "link",
+  "combo": "fist",
   "animation": "monk_dash_punch",
   "sound": "amemaru:skill.monk.collapsing_fist"
 }

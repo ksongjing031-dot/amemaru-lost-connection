@@ -5,7 +5,7 @@
   "column": 3,
   "type": "active",
   "name": "背当て",
-  "description": "踏み込みざまに背中ごとぶつかり、敵を大きく吹き飛ばしてよろめかせる。【極】",
+  "description": "踏み込みざまに背中ごとぶつかり、敵を大きく吹き飛ばしてよろめかせる。",
   "max_rank": 5,
   "rank_costs": [
     1,
@@ -52,7 +52,6 @@
   "tags": [
     "fist"
   ],
-  "combo": "finisher",
   "animation": "monk_dash_punch",
   "sound": "amemaru:skill.monk.back_strike"
 }

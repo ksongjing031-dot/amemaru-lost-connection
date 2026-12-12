@@ -5,7 +5,7 @@
   "column": 1,
   "type": "active",
   "name": "転身投げ",
-  "description": "敵の勢いを受け止め、体を回して背中の後ろへ投げ飛ばす（ボスは投げられない）。【継】",
+  "description": "敵の勢いを受け止め、体を回して背中の後ろへ投げ飛ばす（ボスは投げられない）。",
   "max_rank": 5,
   "rank_costs": [
     1,
@@ -49,7 +49,6 @@
   "tags": [
     "fist"
   ],
-  "combo": "link",
   "animation": "monk_throw",
   "sound": "amemaru:skill.monk.turning_throw"
 }

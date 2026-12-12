@@ -32,8 +32,8 @@ public final class SyncDefinitionsS2C {
     public record SchoolInfo(String id, String name, String description, int color) {
     }
 
-    /** 覚醒の、画面に要る分（11月27日）。 */
-    public record AwakeningInfo(int level, String name, String description, int comboMax) {
+    /** 覚醒の、画面に要る分（11月27日）。{@code comboFinish}：連撃の締めのダメージ +%（12月12日。前は連撃の最大 +）。 */
+    public record AwakeningInfo(int level, String name, String description, int comboFinish) {
     }
 
     /** 職業の、画面に要る分。 */
@@ -41,22 +41,11 @@ public final class SyncDefinitionsS2C {
                           ResourceLocation icon, String weaponText, boolean hasGauge, String gaugeName, String gaugeDescription,
                           int gaugeMax, int gaugeColor, List<SchoolInfo> schools, boolean hasUpper, String upperName,
                           String upperDescription, int upperMinLevel, int upperMinDay, int[] startingSkills,
-                          List<ResourceLocation> kitItems, double[] statPercent, String gaugeType, int comboMax,
-                          List<AwakeningInfo> awakenings) {
-        /** 連撃（モンク）がある職業か。 */
+                          List<ResourceLocation> kitItems, double[] statPercent, String gaugeType, int comboFinishAt,
+                          int comboWindowTicks, List<AwakeningInfo> awakenings) {
+        /** 連撃（モンク）がある職業か。{@code comboFinishAt}：何個目の拳の技が締めか（12月12日。前は連撃の最大）。 */
         public boolean hasCombo() {
-            return comboMax > 0;
-        }
-
-        /** そのレベルの連撃の最大（覚醒で増える）。 */
-        public int comboMaxAt(int level) {
-            int max = comboMax;
-            for (AwakeningInfo awakening : awakenings) {
-                if (level >= awakening.level()) {
-                    max += awakening.comboMax();
-                }
-            }
-            return max;
+            return comboFinishAt > 0;
         }
     }
 
@@ -68,7 +57,7 @@ public final class SyncDefinitionsS2C {
                             float[] radius, String animation, String castAnimation, String fx, List<List<String>> details,
                             float chargeTime, String chargeAnimation, float[] angle, int[] count, int[] countCharged, int combo,
                             List<String> tags) {
-        /** 連撃の役の名前（起・継・極。なければ空）。 */
+        /** 連撃の役の名前（拳のマーク。なければ空。12月12日。前は起・継・極）。 */
         public String comboLabel() {
             return SkillDef.ComboRole.byIndex(combo).label();
         }
@@ -138,7 +127,8 @@ public final class SyncDefinitionsS2C {
                     gauge == null ? 0 : gauge.max(), gauge == null ? 0 : gauge.color(), schools,
                     upper != null, upper == null ? "" : upper.name(), upper == null ? "" : upper.description(),
                     upper == null ? 0 : upper.minLevel(), upper == null ? 0 : upper.minDay(), starting, kit, percent,
-                    gauge == null ? "" : gauge.type(), job.combo() == null ? 0 : job.combo().max(), awakeningInfos(job)));
+                    gauge == null ? "" : gauge.type(), job.combo() == null ? 0 : job.combo().finishAt(),
+                    job.combo() == null ? 0 : job.combo().windowTicks(), awakeningInfos(job)));
         }
         List<SkillInfo> skills = new ArrayList<>();
         for (int i = 0; i < snapshot.skills().size(); i++) {
@@ -271,13 +261,14 @@ public final class SyncDefinitionsS2C {
                 buf.writeDouble(value);
             }
             buf.writeUtf(job.gaugeType());
-            buf.writeVarInt(job.comboMax());
+            buf.writeVarInt(job.comboFinishAt());
+            buf.writeVarInt(job.comboWindowTicks());
             buf.writeVarInt(job.awakenings().size());
             for (AwakeningInfo awakening : job.awakenings()) {
                 buf.writeVarInt(awakening.level());
                 buf.writeUtf(awakening.name());
                 buf.writeUtf(awakening.description());
-                buf.writeVarInt(awakening.comboMax());
+                buf.writeVarInt(awakening.comboFinish());
             }
         }
         buf.writeVarInt(skills.size());
@@ -465,7 +456,8 @@ public final class SyncDefinitionsS2C {
                 percent[k] = buf.readDouble();
             }
             String gaugeType = buf.readUtf();
-            int comboMax = buf.readVarInt();
+            int comboFinishAt = buf.readVarInt();
+            int comboWindowTicks = buf.readVarInt();
             int awakeningCount = check(buf.readVarInt(), 8);
             List<AwakeningInfo> awakenings = new ArrayList<>(awakeningCount);
             for (int a = 0; a < awakeningCount; a++) {
@@ -473,7 +465,7 @@ public final class SyncDefinitionsS2C {
             }
             jobs.add(new JobInfo(index, id, name, role, description, color, icon, weaponText, hasGauge, gaugeName,
                     gaugeDescription, gaugeMax, gaugeColor, schools, hasUpper, upperName, upperDescription, upperMinLevel,
-                    upperMinDay, starting, kit, percent, gaugeType, comboMax, List.copyOf(awakenings)));
+                    upperMinDay, starting, kit, percent, gaugeType, comboFinishAt, comboWindowTicks, List.copyOf(awakenings)));
         }
         int skillCount = check(buf.readVarInt(), MAX_ENTRIES);
         List<SkillInfo> skills = new ArrayList<>(skillCount);
@@ -542,7 +534,7 @@ public final class SyncDefinitionsS2C {
         List<AwakeningInfo> out = new ArrayList<>();
         for (JobDef.Awakening awakening : job.awakenings()) {
             out.add(new AwakeningInfo(awakening.level(), awakening.name(), awakening.description(),
-                    (int) Math.round(awakening.value("combo_max"))));
+                    (int) Math.round(awakening.value("combo_finish"))));
         }
         return List.copyOf(out);
     }

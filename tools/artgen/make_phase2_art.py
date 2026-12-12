@@ -3,7 +3,7 @@
 使い方: python3 tools/artgen/make_phase2_art.py <assets/amemaru のフォルダ>
 
 作るもの（すべて「結晶と糸」のデザイン。濃い藍色・水色の結晶・金の糸）:
-  textures/gui/skill_hud.png         スキル枠・ゲージ・詠唱のバー・スキルツリーの節（256x256。SkillHudArt.java と位置を合わせる）
+  textures/gui/skill_hud.png         スキル枠・ゲージ・詠唱のバー・スキルツリーの節・拳のマーク（256x256。SkillHudArt.java と位置を合わせる）
   textures/gui/skill/<職業>/<名前>.png  スキルのアイコン（32x32）
   textures/gui/job/<職業>.png         職業の紋章（64x64）
   textures/item/*.png                見習い装備などのアイテム（16x16）
@@ -226,6 +226,70 @@ def draw_pip(atlas, ox, oy, fill, edge):
         px[ox + x, oy + y] = edge if is_edge else fill
 
 
+# ---------------------------------------------------------------- 拳のマーク（12月12日。モンクの連撃の技）
+FIST_PAL = {"o": hexc("2B1408"), "h": hexc("FFEBD2"), "f": hexc("FFC891"), "s": hexc("DE8E50"), "c": hexc("A3552A"),
+            "w": hexc("F2EEE4"), "v": hexc("B9B1A0")}
+# 拳（正面から。上が指の節・まん中に親指・下に手首の布）。行ごとに (左の x, 並び)。16×16（スキルツリーの節）
+FIST_BIG = {
+    2: (4, "oooooooo"),
+    3: (3, "ohshshshso"),
+    4: (3, "ofsfsfsfso"),
+    5: (3, "occcccccco"),
+    6: (3, "ohhhhhofso"),
+    7: (3, "offffsofso"),
+    8: (3, "oooooofffo"),
+    9: (4, "offfffso"),
+    10: (5, "owwwwo"),
+    11: (5, "owvwvo"),
+    12: (5, "owwwwo"),
+    13: (6, "oooo"),
+}
+# 12×12（HUD のスキル枠と、連撃の印）
+FIST_SMALL = {
+    2: (3, "oooooo"),
+    3: (2, "ohshshso"),
+    4: (2, "occcccco"),
+    5: (2, "ohhhhoso"),
+    6: (2, "ooooofso"),
+    7: (3, "offfso"),
+    8: (4, "owwo"),
+    9: (4, "oooo"),
+}
+FIST_STYLES = {
+    # 名前: (ふちの色, 中の色, 拳を明るく)
+    "normal": (hexc("FF9A5C"), hexc("1E120A", 235), False),
+    "lit": (hexc("FFE7A0"), hexc("5A2A0E", 245), True),
+    "dim": (hexc("6A4A38"), hexc("120C08", 220), False),
+}
+
+
+def draw_fist_badge(atlas, ox, oy, style, size=16):
+    """丸い札の中に拳（size は 16 か 12）。SkillHudArt の U_FIST* と位置を合わせる。"""
+    rim, fill, lit = FIST_STYLES[style]
+    px = atlas.load()
+    center = (size - 1) / 2.0
+    inner, outer = (6.6, 7.7) if size == 16 else (4.9, 5.9)
+    for y in range(size):
+        for x in range(size):
+            d = ((x - center) ** 2 + (y - center) ** 2) ** 0.5
+            px[ox + x, oy + y] = fill if d <= inner else rim if d <= outer else CLEAR
+    for y, (x0, row) in (FIST_BIG if size == 16 else FIST_SMALL).items():
+        for i, ch in enumerate(row):
+            c = FIST_PAL[ch]
+            if lit and ch in "fhs":
+                c = tuple(min(255, int(v * 1.08 + 12)) for v in c[:3]) + (255,)
+            px[ox + x0 + i, oy + y] = c
+
+
+def draw_fist_marks(atlas):
+    """y=144 の段：16×16 ふつう（x 0）・光る（x 16）、12×12 ふつう（x 32）・光る（x 44）・暗い（x 56）。"""
+    draw_fist_badge(atlas, 0, 144, "normal", 16)
+    draw_fist_badge(atlas, 16, 144, "lit", 16)
+    draw_fist_badge(atlas, 32, 144, "normal", 12)
+    draw_fist_badge(atlas, 44, 144, "lit", 12)
+    draw_fist_badge(atlas, 56, 144, "dim", 12)
+
+
 def make_skill_hud():
     atlas = Image.new("RGBA", (256, 256), CLEAR)
     # スキル枠
@@ -254,6 +318,8 @@ def make_skill_hud():
     draw_pip(atlas, 5, 136, RIM, RIM_LIGHT)
     draw_pip(atlas, 10, 136, hexc("2A2216"), GOLD_DARK)
     draw_pip(atlas, 15, 136, GOLD, GOLD_LIGHT)
+    # 拳のマーク（12月12日。tools/artgen/make_fist_mark.py は、ここだけを今の絵に描き足す）
+    draw_fist_marks(atlas)
     return save(atlas, "textures/gui/skill_hud.png")
 
 

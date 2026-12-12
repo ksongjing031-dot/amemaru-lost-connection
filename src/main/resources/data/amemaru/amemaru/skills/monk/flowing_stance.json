@@ -5,7 +5,7 @@
   "column": 0,
   "type": "active",
   "name": "流水の構え",
-  "description": "水のように構え、しばらくの間、どの向きからの攻撃も受け流して打ち返す。打ち返すたびに気がたまる。【継】",
+  "description": "水のように構え、しばらくの間、どの向きからの攻撃も受け流して打ち返す。打ち返すたびに気がたまる。",
   "max_rank": 5,
   "rank_costs": [
     1,
@@ -50,7 +50,6 @@
       ]
     }
   ],
-  "combo": "link",
   "animation": "monk_stance",
   "sound": "amemaru:skill.monk.flowing_stance"
 }

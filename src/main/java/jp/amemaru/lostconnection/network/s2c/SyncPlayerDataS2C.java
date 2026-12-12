@@ -60,9 +60,10 @@ public final class SyncPlayerDataS2C {
     // ゲージ
     private float gauge;
     private int gaugeMax;
-    /** モンクの連撃の数と、消えるまでの tick（Phase 6 その2）。 */
+    /** モンクの連撃の数と、消えるまでの tick（Phase 6 その2）。最後に使った拳の技（12月12日。なければ -1）。 */
     private int combo;
     private int comboRemaining;
+    private int comboLast = -1;
     // クールダウン
     private int[] cooldownSkills = new int[0];
     private int[] cooldownRemaining = new int[0];
@@ -144,6 +145,7 @@ public final class SyncPlayerDataS2C {
         message.gaugeMax = GaugeService.max(data);
         message.combo = data.getCombo();
         message.comboRemaining = data.getCombo() > 0 ? (int) Math.max(0L, data.getComboUntil() - now) : 0;
+        message.comboLast = data.getComboSkill() == null ? -1 : snapshot.skillIndex(data.getComboSkill());
 
         Map<ResourceLocation, SkillCooldown> cooldowns = data.getCooldowns();
         int[] cdSkills = new int[cooldowns.size()];
@@ -230,6 +232,7 @@ public final class SyncPlayerDataS2C {
             buf.writeVarInt(gaugeMax);
             buf.writeVarInt(combo);
             buf.writeVarInt(comboRemaining);
+            buf.writeVarInt(comboLast + 1);
         }
         if ((sections & PlayerData.SYNC_COOLDOWNS) != 0) {
             buf.writeVarInt(cooldownSkills.length);
@@ -319,6 +322,7 @@ public final class SyncPlayerDataS2C {
             message.gaugeMax = buf.readVarInt();
             message.combo = Math.min(99, buf.readVarInt());
             message.comboRemaining = buf.readVarInt();
+            message.comboLast = buf.readVarInt() - 1;
         }
         if ((sections & PlayerData.SYNC_COOLDOWNS) != 0) {
             int count = checkLength(buf.readVarInt(), MAX_SKILLS);
@@ -446,6 +450,10 @@ public final class SyncPlayerDataS2C {
 
     public int combo() {
         return combo;
+    }
+
+    public int comboLast() {
+        return comboLast;
     }
 
     public int comboRemaining() {

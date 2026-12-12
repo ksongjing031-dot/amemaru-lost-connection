@@ -5,7 +5,7 @@
   "column": 2,
   "type": "passive",
   "name": "連撃の心得",
-  "description": "技と技の継ぎ目に、無駄がない。連撃1つごとのダメージの上がり方が大きくなる。",
+  "description": "技と技の継ぎ目に、無駄がない。連撃の締めのダメージが、さらに上がる。",
   "max_rank": 5,
   "rank_costs": [
     1,
@@ -23,7 +23,7 @@
   ],
   "passive": {
     "type": "chain_mastery",
-    "value": 2,
-    "value_per_rank": 0.5
+    "value": 8,
+    "value_per_rank": 2.0
   }
 }

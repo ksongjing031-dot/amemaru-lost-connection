@@ -79,11 +79,6 @@ public final class AwakeningService {
         return (int) Math.round(value(data, "gauge_max"));
     }
 
-    /** 連撃の最大に足す数。 */
-    public static int comboMaxBonus(PlayerData data) {
-        return (int) Math.round(value(data, "combo_max"));
-    }
-
     /** 条件に合う「もう一度」のうち、いちばん強いもの（なければ null）。 */
     @Nullable
     public static JobDef.Echo echo(PlayerData data, String condition) {

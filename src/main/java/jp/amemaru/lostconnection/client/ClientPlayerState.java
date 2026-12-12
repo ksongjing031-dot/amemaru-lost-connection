@@ -45,6 +45,8 @@ public final class ClientPlayerState {
     /** モンクの連撃の数と、消える時刻（Phase 6 その2）。 */
     private int combo;
     private long comboUntil;
+    /** 連撃で最後に使った拳の技の番号（12月12日。なければ -1）。 */
+    private int comboLast = -1;
     /** スキルの番号 → {使えるようになるゲーム内の時刻, クールダウンの長さ}。 */
     private final Map<Integer, long[]> cooldowns = new HashMap<>();
     private int castSkill = -1;
@@ -121,6 +123,7 @@ public final class ClientPlayerState {
             gaugeMax = message.gaugeMax();
             combo = message.combo();
             comboUntil = message.combo() > 0 ? now + message.comboRemaining() : 0L;
+            comboLast = message.comboLast();
         }
         if ((sections & PlayerData.SYNC_COOLDOWNS) != 0) {
             cooldowns.clear();
@@ -323,6 +326,11 @@ public final class ClientPlayerState {
     }
 
     /** 連撃が消えるまでの tick。 */
+    /** 連撃で最後に使った拳の技の番号（連撃が切れていれば -1。12月12日）。 */
+    public int comboLast() {
+        return combo() > 0 ? comboLast : -1;
+    }
+
     public int comboRemaining() {
         return combo() > 0 ? (int) Math.max(0L, comboUntil - gameTime()) : 0;
     }

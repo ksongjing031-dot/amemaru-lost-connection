@@ -118,7 +118,8 @@ public final class TuningGameTests {
                     "かんたんモードの倍率が違います");
             room.startFightForTest(level, guardian, List.of(player));
             FloorDef.Scaling scaling = f5.bossRoom().scaling();
-            double hp = def.hp() * ServerConfig.ENEMY_HP_MULTIPLIER.get() * scaling.hpMultiplier(f5.bossRoom().hpPerExtraPlayer(), 1) * 0.05;
+            double hp = def.hp() * ServerConfig.ENEMY_HP_MULTIPLIER.get() * scaling.hpMultiplier(f5.bossRoom().hpPerExtraPlayer(), 1)
+                    * ServerConfig.BOSS_HP_MULTIPLIER.get() * 0.05;
             check(helper, room.fighting(), "戦いが始まっていません");
             check(helper, Math.abs(guardian.getEnemyMaxHp() - hp) < 1.0 && Math.abs(guardian.getEnemyHp() - hp) < 1.0,
                     "かんたんモードのボスのHPが5%になっていません：" + guardian.getEnemyMaxHp() + "（見込み " + hp + "）");
@@ -134,6 +135,44 @@ public final class TuningGameTests {
             guardian.discard();
         }
         check(helper, Math.abs(BossEasy.hp() - 1.0) < 1.0E-9 && Math.abs(BossEasy.attack() - 1.0) < 1.0E-9, "切ったのに倍率が残っています");
+        helper.succeed();
+    }
+
+    /**
+     * 12月12日のご要望「もう少しだけボスの体力を上げてください」：ボスの部屋で戦いが始まると、ボスのHPは 定義のHP × 敵のHPの倍率 ×
+     * 人数の倍率 × ボスのHPの倍率（{@code bossHpMultiplier}。はじめは1.15）。部屋の外で出しただけのボスには、かけない。
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 60, batch = "boss_easy")
+    public static void bossHpIsRaised(GameTestHelper helper) {
+        check(helper, Math.abs(ServerConfig.BOSS_HP_MULTIPLIER.get() - 1.15) < 1.0E-9,
+                "ボスのHPの倍率のはじめの値が1.15ではありません：" + ServerConfig.BOSS_HP_MULTIPLIER.get());
+        ServerLevel level = helper.getLevel();
+        FloorDef f5 = FloorDefs.byNumber(5);
+        check(helper, f5 != null && f5.bossRoom() != null, "5階のボスの部屋がありません");
+        FakePlayer player = fake(helper, "boss_hp_up");
+        AncientGuardian guardian = ModEntities.ANCIENT_GUARDIAN.get().create(level);
+        check(helper, guardian != null, "古代守護者を作れません");
+        Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
+        guardian.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
+        guardian.setNoAi(true);
+        BossRoom room = new BossRoom(f5, f5.bossRoom());
+        guardian.setRoom(room);
+        level.addFreshEntity(guardian);
+        EnemyDef def = EnemyDefs.forType(ModEntities.ANCIENT_GUARDIAN.get());
+        check(helper, def != null, "古代守護者の定義がありません");
+        BossEasy.set(false);
+        try {
+            room.startFightForTest(level, guardian, List.of(player));
+            FloorDef.Scaling scaling = f5.bossRoom().scaling();
+            double hp = def.hp() * ServerConfig.ENEMY_HP_MULTIPLIER.get() * scaling.hpMultiplier(f5.bossRoom().hpPerExtraPlayer(), 1)
+                    * ServerConfig.BOSS_HP_MULTIPLIER.get();
+            check(helper, room.fighting(), "戦いが始まっていません");
+            check(helper, Math.abs(guardian.getEnemyMaxHp() - hp) < 1.0 && Math.abs(guardian.getEnemyHp() - hp) < 1.0,
+                    "ボスのHPが、ボスのHPの倍率のぶん上がっていません：" + guardian.getEnemyMaxHp() + "（見込み " + hp + "）");
+        } finally {
+            guardian.setRoom(null);
+            guardian.discard();
+        }
         helper.succeed();
     }
 

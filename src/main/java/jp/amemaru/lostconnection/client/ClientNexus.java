@@ -87,14 +87,17 @@ public final class ClientNexus {
             return;
         }
         Font font = minecraft.font;
-        int x0 = width - W - 6;
-        int y0 = 44;
+        // 12月12日（ご指示「GUIテキストの重なりが気になる」）：右の列で、はじめの手引きの下に、同じ倍率で縮めて置く（{@link RightColumn}）
+        float panelScale = CombatHud.panelScale(height);
+        CombatHud.begin(graphics, panelScale);
+        int x0 = CombatHud.virtual(width, panelScale) - W - 6;
+        int y0 = RightColumn.panelTop(panelScale);
         int rows = gates.size();
         boolean all = true;
         for (int i = 0; i < rows; i++) {
             all &= gates.getCompound(i).getBoolean("open");
         }
-        UiStyle.panel(graphics, x0, y0, x0 + W, y0 + 28 + rows * 14);
+        UiStyle.panel(graphics, x0, y0, x0 + W, RightColumn.floorPanel(y0 + 28 + rows * 14, W, panelScale));
         Component head = Component.translatable(all ? "hud.amemaru.nexus.head_open" : "hud.amemaru.nexus.head");
         graphics.drawString(font, head, x0 + 6, y0 + 4, all ? UiStyle.TEXT_GOOD : UiStyle.TEXT_GOLD, false);
         for (int i = 0; i < rows; i++) {
@@ -117,5 +120,6 @@ public final class ClientNexus {
                 : selfCut() ? Component.translatable("hud.amemaru.nexus.cut") : Component.translatable("hud.amemaru.nexus.hint");
         graphics.drawString(font, foot, x0 + 6, y0 + 18 + rows * 14, all ? UiStyle.TEXT_GOOD : selfCut() ? 0xFFFF9A8A : UiStyle.TEXT_DIM,
                 false);
+        CombatHud.end(graphics);
     }
 }

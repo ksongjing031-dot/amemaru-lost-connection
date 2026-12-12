@@ -102,6 +102,8 @@ public final class PlayerData {
     /** モンクの連撃（保存しない）。 */
     private int combo;
     private long comboUntil;
+    @javax.annotation.Nullable
+    private net.minecraft.resources.ResourceLocation comboSkill;
     private final Map<ResourceLocation, SkillCooldown> cooldowns = new HashMap<>();
     @Nullable
     private CastState casting;
@@ -541,6 +543,22 @@ public final class PlayerData {
         }
         combo = next;
         comboUntil = next > 0 ? until : 0L;
+        if (next == 0) {
+            comboSkill = null;
+        }
+    }
+
+    /** 連撃で、最後に使った拳の技（12月12日。HUD で「同じ技を続けると数え直し」を見せるため。保存しない）。 */
+    @javax.annotation.Nullable
+    public net.minecraft.resources.ResourceLocation getComboSkill() {
+        return combo > 0 ? comboSkill : null;
+    }
+
+    public void setComboSkill(@javax.annotation.Nullable net.minecraft.resources.ResourceLocation skill) {
+        if (!java.util.Objects.equals(skill, comboSkill)) {
+            dirty |= SYNC_GAUGE;
+        }
+        comboSkill = skill;
     }
 
     public void setGauge(double value) {

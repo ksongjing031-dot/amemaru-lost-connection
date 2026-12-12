@@ -6,7 +6,7 @@
   "type": "active",
   "ultimate": true,
   "name": "百烈・結",
-  "description": "拳聖の奥義。百の拳で敵を打ちすえ、最後に結びの一撃を放つ。打ち終えると、まわりの仲間全員の次のスキルが強くなる。【極】",
+  "description": "拳聖の奥義。百の拳で敵を打ちすえ、最後に結びの一撃を放つ。打ち終えると、まわりの仲間全員の次のスキルが強くなる。",
   "max_rank": 1,
   "rank_costs": [
     5
@@ -53,7 +53,6 @@
   "tags": [
     "fist"
   ],
-  "combo": "finisher",
   "animation": "monk_hundred",
   "sound": "amemaru:skill.monk.hundred_bond"
 }

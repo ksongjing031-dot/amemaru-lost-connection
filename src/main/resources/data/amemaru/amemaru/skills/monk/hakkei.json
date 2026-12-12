@@ -5,7 +5,7 @@
   "column": 0,
   "type": "active",
   "name": "発勁",
-  "description": "足から背、背から掌へと力を通し、防御ごと打ち抜く。敵の防御を無視する。気が30以上あれば、30使って1.5倍。【極】",
+  "description": "足から背、背から掌へと力を通し、防御ごと打ち抜く。敵の防御を無視する。気が30以上あれば、30使って1.5倍。",
   "max_rank": 5,
   "rank_costs": [
     1,
@@ -47,7 +47,7 @@
   "tags": [
     "fist"
   ],
-  "combo": "finisher",
+  "combo": "fist",
   "animation": "monk_palm",
   "sound": "amemaru:skill.monk.hakkei"
 }
