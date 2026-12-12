@@ -4,6 +4,8 @@
 
 （--no-awaken：覚醒を入れない。11月27日より前と比べるとき）
 
+12月12日：モンクの連撃を「拳のマーク」の技を3つつなぐ形にした（締めの技だけ +%。下の simulate）。
+
 11月27日のご指示「モンクが弱すぎる、火力が低すぎる（序盤は弱めでいいが後半で爆発的な攻撃力を）」「どの役職もどこかのタイミングで
 強くなるタイミングを（パワースパイク）」を確かめるための、ひとつの的（ボスくらいの防御）を120秒たたいたときの1秒あたりの
 ダメージ（DPS）の目安。データパックの JSON（成長・職業・スキル・武器・覚醒）から計算する【補完】。
@@ -165,11 +167,11 @@ def simulate(job, level, defense):
     per_level = jd.get("skill_mp_per_level", 0.0)
     gauge = jd.get("gauge") or {}
     gauge_max = gauge.get("max", 0) + awake_value(jd, level, "gauge_max")
+    # 12月12日：モンクの連撃は「拳のマーク」の技を、前と違う技で finish_at 個つなぐと、最後の技（締め）が +finish%
     combo = jd.get("combo")
-    combo_max = (combo or {}).get("max", 0) + int(awake_value(jd, level, "combo_max"))
-    combo_step = (combo or {}).get("per_step", 0)
-    finisher_step = (combo or {}).get("finisher_per_step", 0) + awake_value(jd, level, "combo_finisher_per_step")
-    echo = awake_echo(jd, level, "combo_full")
+    finish_at = (combo or {}).get("finish_at", 3)
+    finish = (combo or {}).get("finish", 0) + awake_value(jd, level, "combo_finish")
+    echo = awake_echo(jd, level, "combo_finish")
     combo_mp = awake_value(jd, level, "combo_mp")
     mp = st["mp"]
     ready = {s["id"]: 0.0 for s in sk}
@@ -191,24 +193,15 @@ def simulate(job, level, defense):
                 if ready[s["id"]] > t or mp < cost or s.get("cost", {}).get("gauge", 0) > g:
                     continue
                 dmg = skill_damage(s, st, defense, job)
-                role = s.get("combo")
-                if combo:
+                if combo and s.get("combo") == "fist":
                     live = chain if t <= chain_until else 0
-                    if role == "finisher":
-                        # 崩天（余震）があれば、連撃が最大になるまで待つ
-                        need = combo_max if echo else min(combo_max, 3 + level // 10)
-                        if live < need:
-                            continue
-                        dmg *= (1 + combo_step * live / 100.0) * (1 + finisher_step * live / 100.0) * finisher_up
-                        if live >= combo_max and echo:
-                            dmg *= 1 + echo / 100.0
-                    elif role in ("opener", "link"):
-                        if role == "link" and live == 0:
-                            continue
-                        if last == s["id"]:
-                            continue
-                        dmg *= 1 + combo_step * min(combo_max, live + 1) / 100.0
-                        dmg *= 3.0  # 連撃をつなぐ価値（締めの技を強くする）を、選ぶときだけ重く見る
+                    step = 1 if live == 0 or last == s["id"] else min(finish_at, live + 1)
+                    if step >= finish_at:
+                        dmg *= (1 + finish / 100.0) * (1 + echo / 100.0)
+                    elif last == s["id"]:
+                        continue
+                    else:
+                        dmg *= 1.5  # 連撃を進める価値（締めを近づける）を、選ぶときだけ重く見る
                 for e in s["effects"]:
                     if e["type"] == "gauge_burst":
                         if g < gauge_max * 0.8:
@@ -224,21 +217,20 @@ def simulate(job, level, defense):
                 mp -= cost
                 ready[s["id"]] = t + max(1.0, (s.get("cooldown", 0) + s.get("cooldown_per_rank", 0) * (s["rank"] - 1)) * cd_mult)
                 hit = skill_damage(s, st, defense, job) * crit_avg * damage_up * skill_up
-                role = s.get("combo")
-                if combo:
+                if s.get("link") == "finisher":
+                    hit *= finisher_up
+                if combo and s.get("combo") == "fist":
                     live = chain if t <= chain_until else 0
-                    if role == "finisher":
-                        hit *= (1 + combo_step * live / 100.0) * (1 + finisher_step * live / 100.0) * finisher_up
-                        if live >= combo_max and echo:
-                            hit *= 1 + echo / 100.0
-                        chain, last = 0, s["id"]
-                    elif role in ("opener", "link"):
-                        chain = min(combo_max, (chain if t <= chain_until else 0) + 1) if last != s["id"] else 1
-                        chain_until = t + combo["window"]
-                        hit *= 1 + combo_step * chain / 100.0
-                        last = s["id"]
+                    step = 1 if live == 0 or last == s["id"] else min(finish_at, live + 1)
+                    if step > live or (step == 1 and live != 1):
                         g = min(gauge_max, g + combo.get("ki_per_step", 0))
                         mp = min(st["mp"], mp + st["mp"] * combo_mp / 100.0)
+                    last = s["id"]
+                    if step >= finish_at:
+                        hit *= (1 + finish / 100.0) * (1 + echo / 100.0)
+                        chain, chain_until = 0, 0.0
+                    else:
+                        chain, chain_until = step, t + combo["window"]
                 extra = 0.0
                 if s.get("cast") or s.get("charge"):
                     extra = max(extra, awake_echo(jd, level, "cast"))

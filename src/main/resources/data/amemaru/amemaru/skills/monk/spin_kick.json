@@ -5,7 +5,7 @@
   "column": 0,
   "type": "active",
   "name": "旋脚",
-  "description": "体ごと回って、まわりの敵を蹴り払う。【継】",
+  "description": "体ごと回って、まわりの敵を蹴り払う。",
   "max_rank": 5,
   "rank_costs": [
     1,
@@ -45,7 +45,7 @@
   "tags": [
     "kick"
   ],
-  "combo": "link",
+  "combo": "fist",
   "animation": "monk_kick",
   "sound": "amemaru:skill.monk.spin_kick"
 }

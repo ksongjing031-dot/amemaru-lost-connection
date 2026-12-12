@@ -17,6 +17,9 @@ import java.util.List;
  * 受けているクエストの一覧（画面の右上。はじめの手引きが出ていれば、その下。Phase 6 その3）。
  * 掲示板で「追う」にしたクエストだけ出す。目標を果たしたものは緑、報告できるものには印を付ける。
  *
+ * <p>12月12日（ご指示「GUIテキストの重なりが気になる」）：手引き → 階の欄 → この一覧の順に、右の列に重ならずに並べる
+ * （{@link RightColumn}）。</p>
+ *
  * <p>11月24日のご指示「全体的にUIがごちゃついている」：出すのは2つまで・1つの目標は3行まで（まだの目標を先に。残りは1行に
  * まとめる）にし、戦っている間（HPが減った・スキルを使ってから5秒・狙いを固定している間）はしまう。</p>
  */
@@ -54,13 +57,17 @@ public final class GuildHud {
         float scale = CombatHud.panelScale(height);
         CombatHud.begin(graphics, scale);
         try {
-            drawQuests(graphics, font, quests, CombatHud.virtual(width, scale), Math.round((StoryHud.guideBottom() + 4) / scale));
+            // 12月12日（ご指示「GUIテキストの重なりが気になる」）：手引きの下に階の欄（天門の灯など）が出ていれば、さらにその下に並べる。
+            // 下の HUD（ホットバー・HP・スキルの欄）にかかるクエストは出さない（RightColumn）
+            int reserved = Math.max(64, Math.max(AmemaruHud.reservedHeight(), SkillHud.reservedHeight()) + 8);
+            drawQuests(graphics, font, quests, CombatHud.virtual(width, scale), Math.round(RightColumn.questTop() / scale),
+                    CombatHud.virtual(height - reserved, scale));
         } finally {
             CombatHud.end(graphics);
         }
     }
 
-    private static void drawQuests(GuiGraphics graphics, Font font, List<CompoundTag> quests, int width, int top) {
+    private static void drawQuests(GuiGraphics graphics, Font font, List<CompoundTag> quests, int width, int top, int bottom) {
         int x = width - WIDTH - 6;
         int y = Math.max(6, top);
         int shown = 0;
@@ -90,6 +97,9 @@ public final class GuildHud {
             boolean summary = moreLeft + moreDone > 0;
             boolean done = quest.getBoolean("done");
             int h = 15 + (objectives.size() + (summary ? 1 : 0)) * 10 + (done ? 10 : 0);
+            if (y + h > bottom) {
+                break;
+            }
             graphics.fill(x, y, x + WIDTH, y + h, 0x900B1022);
             graphics.fill(x, y, x + 1, y + h, done ? 0xFF9CFFB0 : 0xFFE8C15A);
             graphics.drawString(font, UiStyle.clip(font, quest.getString("name"), WIDTH - 10), x + 6, y + 4,

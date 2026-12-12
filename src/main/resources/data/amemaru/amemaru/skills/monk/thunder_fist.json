@@ -5,7 +5,7 @@
   "column": 0,
   "type": "active",
   "name": "轟拳",
-  "description": "拳に気を溜めに溜め、ありったけを一撃に込める。溜めるほど強く、気を残らず使う（気1につき威力+0.8%）。【極】",
+  "description": "拳に気を溜めに溜め、ありったけを一撃に込める。溜めるほど強く、気を残らず使う（気1につき威力+0.8%）。",
   "max_rank": 5,
   "rank_costs": [
     1,
@@ -50,7 +50,6 @@
   "tags": [
     "fist"
   ],
-  "combo": "finisher",
   "animation": "monk_heavy",
   "charge_animation": "monk_charge",
   "sound": "amemaru:skill.monk.thunder_fist"

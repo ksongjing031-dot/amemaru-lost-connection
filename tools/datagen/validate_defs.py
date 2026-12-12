@@ -305,8 +305,9 @@ class Validator:
         self.check_int(where, data, "min_level", False, 1, 200)
         for req in data.get("requires", []):
             self.check_int(where + "requires", req, "rank", False, 1, 5)
-        if data.get("combo", "none") not in ("none", "opener", "link", "finisher"):
-            self.problems.append(f"{where}「combo」は opener・link・finisher のどれか")
+        # 12月12日：モンクの連撃を「拳のマーク」に作り直した（前の opener・link・finisher はなくした）
+        if data.get("combo", "none") not in ("none", "fist"):
+            self.problems.append(f"{where}「combo」は fist（拳のマーク）か none")
         if kind == "active":
             cost = data.get("cost") or {}
             self.check_ranked(where + "cost", cost, "mp", False, 0, 10000, max_rank, (0, 10000))
@@ -416,8 +417,8 @@ class Validator:
     # ------------------------------------------------------------------ 全体
 
     AWAKENING_KEYS = {"damage", "skill_damage", "finisher_damage", "crit", "crit_damage", "taken", "cooldown", "heal", "gauge_max",
-                      "combo_max", "combo_finisher_per_step", "combo_mp", "ally_power", "ally_power_seconds"}
-    ECHO_CONDITIONS = {"combo_full", "gauge_burst", "cast", "long_cast", "charge_full", "gauge_cost"}
+                      "combo_finish", "combo_mp", "ally_power", "ally_power_seconds"}
+    ECHO_CONDITIONS = {"combo_finish", "gauge_burst", "cast", "long_cast", "charge_full", "gauge_cost"}
 
     def check_awakenings(self, job_id: str, data: dict) -> None:
         """覚醒（11月27日。JobDef.parseAwakenings と同じ決まり）。"""
@@ -440,8 +441,8 @@ class Validator:
                 when = echo.get("when", [])
                 if not when or any(w not in self.ECHO_CONDITIONS for w in when):
                     self.problems.append(f"{where}：echo.when は {sorted(self.ECHO_CONDITIONS)} から1つ以上")
-            if "combo_max" in entry.get("values", {}) and "combo" not in data:
-                self.problems.append(f"{where}：連撃のない職業に combo_max があります")
+            if any(k in entry.get("values", {}) for k in ("combo_finish", "combo_mp")) and "combo" not in data:
+                self.problems.append(f"{where}：連撃のない職業に combo_finish・combo_mp があります")
             if "gauge_max" in entry.get("values", {}) and "gauge" not in data:
                 self.problems.append(f"{where}：専用ゲージのない職業に gauge_max があります")
 

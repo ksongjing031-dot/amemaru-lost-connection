@@ -104,15 +104,15 @@ public final class PassiveDef {
         /** 毒の連鎖：毒の敵が倒れると、まわり（radius）の敵に毒を value 重ねる。 */
         CONTAGION("contagion", true),
         // ---------------------------------------------------------------- モンク
-        /** 連撃の心得：連撃1つごとのダメージ +value%（足す分）。 */
+        /** 連撃の心得：連撃の締めのダメージ +value%（足す分。12月12日。前は連撃1つごと）。 */
         CHAIN_MASTERY("chain_mastery", false),
         /** 鋼の肉体：防御 +value%。 */
         IRON_BODY("iron_body", false),
         /** 闘気：気が50以上の間、攻撃 +value%。 */
         BATTLE_AURA("battle_aura", false),
-        /** 気の巡り：【極】で連撃を使うと、連撃1つにつき最大HPの value% が戻る。 */
+        /** 気の巡り：連撃を締めると、最大HPの value% が戻る（12月12日。前は【極】で連撃1つにつき）。 */
         FLOWING_KI("flowing_ki", false),
-        /** 極めの一撃：【極】のダメージ +value%、連撃5なら会心。 */
+        /** 極めの一撃：連撃の締めのダメージ +value%、締めは必ず会心（12月12日。前は【極】・連撃5なら会心）。 */
         FINISHING_BLOW("finishing_blow", false),
         /** 仲間の拳：まわり（radius）に近接の仲間がいると、素早さ +value%。 */
         ALLY_FIST("ally_fist", true),
@@ -122,7 +122,7 @@ public final class PassiveDef {
         SOFT_WAY("soft_way", false),
         /** 静の呼吸：戦いの間、気が50以上なら毎秒、最大HPの value% が戻る。 */
         CALM_BREATH("calm_breath", false),
-        /** 流れを読む：受け流し・回避の後3秒、次のスキルは同じ技でも連撃をつなぎ、+value%。 */
+        /** 流れを読む：受け流し・回避の後3秒、次の拳の技は同じ技でも連撃をつなぎ、+value%。 */
         READ_FLOW("read_flow", false),
         // ---------------------------------------------------------------- ナイト・ウィザード（足した段）
         /** 揺るがぬ盾：城壁の構え・受け流し・誓いの円陣の間、受けるダメージがさらに -value%。 */

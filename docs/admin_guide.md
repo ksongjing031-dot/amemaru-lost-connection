@@ -23,6 +23,7 @@
 2. **塔の階**：`/amemaru admin map build floor all`。1〜20階を1つずつ順に建てます（区画を読み込みながらなので、数分かかります。
    20階はいちばん大きい）。終わると「建て終えました」。`/amemaru admin floor list` で、どの階も「建てた」になっているかを確かめます。
    途中で止めたいときは `map build floor all stop`、建てていない階だけは `map build floor all missing`。
+   （12月12日から、1つの階も何tickかに分けて少しずつ建てるので、建てている間もサーバーは止まりません。建てている途中の階へは行けません。）
 3. **設定**：ワールドのフォルダの `serverconfig/amemaru-server.toml` を見直します（下の表）。変えたらサーバーを立ち上げ直します。
 4. **NGワード**：`[market]` の `ngWords` に、伏せたい言葉を入れます（初めは空）。寄せ書き・決戦の答えのひとこと・露店の店名・
    パーティの募集で、＊に伏せます。
@@ -41,6 +42,7 @@
 | `[performance]` | `perfWarnMs` | 50 | 直近5秒の1tickの平均がこれを超えたら、オンラインの管理者に知らせる |
 | `[performance]` | `perfAutoLogSeconds` | 60 | この秒ごとに `generated/amemaru/perf/auto-<日付>.csv` に負荷を1行書く |
 | `[difficulty]` | `enemyHpMultiplier`・`fieldEnemyHpMultiplier`・`enemyAttackMultiplier` | 1.0・0.7・1.0 | 敵のHP（雑魚はさらに0.7倍）と攻撃の倍率。全体が強すぎる・弱すぎるときに |
+| `[difficulty]` | `bossHpMultiplier` | 1.15 | ボスのHPに、さらにかける倍率（12月12日。各階のボス・19階の四門の番人・20階の投影体と NULL の共有HP。次のボス戦から） |
 | `[market]` | `ngWords`・`priceMinPercent`・`priceMaxPercent` | 空・50・200 | NGワードと、フリマの値段の幅（相場の%） |
 
 ## 2. 20日間の流れ

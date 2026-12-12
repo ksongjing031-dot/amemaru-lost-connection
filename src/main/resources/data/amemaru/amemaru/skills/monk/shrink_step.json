@@ -5,7 +5,7 @@
   "column": 1,
   "type": "active",
   "name": "縮地",
-  "description": "地を縮めるような一歩で、敵の背後へ回り込み、打ちこむ。【起】",
+  "description": "地を縮めるような一歩で、敵の背後へ回り込み、打ちこむ。",
   "max_rank": 5,
   "rank_costs": [
     1,
@@ -41,7 +41,6 @@
     "fist",
     "move"
   ],
-  "combo": "opener",
   "animation": "monk_step",
   "sound": "amemaru:skill.monk.shrink_step"
 }

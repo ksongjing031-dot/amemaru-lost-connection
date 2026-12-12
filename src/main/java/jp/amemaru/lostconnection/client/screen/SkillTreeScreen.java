@@ -1361,6 +1361,10 @@ public class SkillTreeScreen extends Screen {
         }
         graphics.blit(skill.icon(), x + inset, y + inset, size - inset * 2, size - inset * 2, 0, 0, 32, 32, 32, 32);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        // 12月12日：拳のマーク（モンクの連撃の技。右上の丸い札）。まだ取れない技にも出す（どれが連撃の技か先に分かるように）
+        if (size >= 18 && skill.combo() == jp.amemaru.lostconnection.job.def.SkillDef.ComboRole.FIST.ordinal()) {
+            drawFistMark(graphics, x, y, size);
+        }
         if (size >= 18) {
             renderPips(graphics, skill, rank, x, y, size);
             int slot = state.slotOf(skill.index());
@@ -1377,6 +1381,19 @@ public class SkillTreeScreen extends Screen {
                 pose.popPose();
             }
         }
+    }
+
+    /** 拳のマーク（12月12日）：節の右上に、大きい節は 16×16、小さい節は 12×12 の札。 */
+    private static void drawFistMark(GuiGraphics graphics, int x, int y, int size) {
+        boolean big = size >= 30;
+        int b = big ? SkillHudArt.FIST : SkillHudArt.FIST_SMALL;
+        int u = big ? SkillHudArt.U_FIST : SkillHudArt.U_FIST_SMALL;
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        graphics.pose().pushPose();
+        graphics.pose().translate(0.0F, 0.0F, 50.0F);
+        graphics.blit(SkillHudArt.TEXTURE, x + size - b + 3, y - 3, u, SkillHudArt.V_FIST, b, b, 256, 256);
+        graphics.pose().popPose();
     }
 
     /** まだ分からない奥義の「？」（節の大きさに合わせて大きくする）。 */
@@ -1480,6 +1497,11 @@ public class SkillTreeScreen extends Screen {
             if (skill != null) {
                 // アイコンのふち（2ピクセル）を除いた中だけを、六角の中に描く
                 graphics.blit(skill.icon(), x + 4, y + 5, 16, 16, 2, 2, 28, 28, 32, 32);
+                if (skill.combo() == jp.amemaru.lostconnection.job.def.SkillDef.ComboRole.FIST.ordinal()) {
+                    // 12月12日：拳のマーク（HUD と同じく枠の左上）
+                    graphics.blit(SkillHudArt.TEXTURE, x - 2, y - 1, SkillHudArt.U_FIST_SMALL, SkillHudArt.V_FIST, SkillHudArt.FIST_SMALL,
+                            SkillHudArt.FIST_SMALL, 256, 256);
+                }
             }
             // キーの名前は、HUDと同じく枠の右下に小さく
             SkillHud.drawKey(graphics, font, slot, x, y, false);
@@ -1613,6 +1635,11 @@ public class SkillTreeScreen extends Screen {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         graphics.blit(skill.icon(), x, top, 24, 24, 0, 0, 32, 32, 32, 32);
+        if (skill.combo() == jp.amemaru.lostconnection.job.def.SkillDef.ComboRole.FIST.ordinal()) {
+            // 12月12日：拳のマーク（アイコンの右下）
+            graphics.blit(SkillHudArt.TEXTURE, x + 15, top + 15, SkillHudArt.U_FIST_SMALL, SkillHudArt.V_FIST, SkillHudArt.FIST_SMALL,
+                    SkillHudArt.FIST_SMALL, 256, 256);
+        }
         Component rankText = Component.translatable("screen.amemaru.skill_tree.rank", rank, skill.maxRank());
         int rankX = right - font.width(rankText);
         graphics.drawString(font, UiStyle.clip(font, skill.name(), rankX - 4 - (x + 28)), x + 28, top + 1, UiStyle.TEXT, true);

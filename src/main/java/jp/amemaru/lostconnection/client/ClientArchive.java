@@ -54,10 +54,13 @@ public final class ClientArchive {
             return;
         }
         Font font = minecraft.font;
-        int x0 = width - W - 6;
-        int y0 = 44;
+        // 12月12日（ご指示「GUIテキストの重なりが気になる」）：右の列で、はじめの手引きの下に、同じ倍率で縮めて置く（{@link RightColumn}）
+        float panelScale = CombatHud.panelScale(height);
+        CombatHud.begin(graphics, panelScale);
+        int x0 = CombatHud.virtual(width, panelScale) - W - 6;
+        int y0 = RightColumn.panelTop(panelScale);
         int rows = records.size();
-        UiStyle.panel(graphics, x0, y0, x0 + W, y0 + 16 + rows * 20);
+        UiStyle.panel(graphics, x0, y0, x0 + W, RightColumn.floorPanel(y0 + 16 + rows * 20, W, panelScale));
         Component head = Component.translatable(state.getBoolean("open") ? "hud.amemaru.archive.head_open" : "hud.amemaru.archive.head");
         graphics.drawString(font, head, x0 + 6, y0 + 4, UiStyle.TEXT_GOLD, false);
         for (int i = 0; i < rows; i++) {
@@ -82,5 +85,6 @@ public final class ClientArchive {
             int tc = rebuilt ? UiStyle.TEXT_GOOD : have >= all ? UiStyle.TEXT_GOLD : UiStyle.TEXT_DIM;
             graphics.drawString(font, tail, x0 + W - 6 - font.width(tail), y + 8, tc, false);
         }
+        CombatHud.end(graphics);
     }
 }

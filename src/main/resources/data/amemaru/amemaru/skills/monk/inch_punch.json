@@ -5,7 +5,7 @@
   "column": 0,
   "type": "active",
   "name": "寸勁",
-  "description": "拳を敵に当てたまま、一寸の間合いから気を打ちこむ。打った後、しばらく自分を気の膜が包む。【極】",
+  "description": "拳を敵に当てたまま、一寸の間合いから気を打ちこむ。打った後、しばらく自分を気の膜が包む。",
   "max_rank": 5,
   "rank_costs": [
     1,
@@ -49,7 +49,6 @@
   "tags": [
     "fist"
   ],
-  "combo": "finisher",
   "animation": "monk_inch",
   "sound": "amemaru:skill.monk.inch_punch"
 }

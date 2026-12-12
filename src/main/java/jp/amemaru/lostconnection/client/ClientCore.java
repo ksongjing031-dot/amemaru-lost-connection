@@ -108,11 +108,14 @@ public final class ClientCore {
             int need = state.getInt("need");
             String thread = state.getString("thread");
             int dark = state.getInt("darkness");
-            int x0 = width - W - 6;
-            int y0 = 44;
+            // 12月12日（ご指示「GUIテキストの重なりが気になる」）：右の列で、はじめの手引きの下に、同じ倍率で縮めて置く（{@link RightColumn}）
+            float panelScale = CombatHud.panelScale(height);
+            CombatHud.begin(graphics, panelScale);
+            int x0 = CombatHud.virtual(width, panelScale) - W - 6;
+            int y0 = RightColumn.panelTop(panelScale);
             int rows = circuits.size();
             int h = 18 + rows * 11 + (thread.isEmpty() ? 0 : 12) + (dark > 0 ? 12 : 0) + 4;
-            UiStyle.panel(graphics, x0, y0, x0 + W, y0 + h);
+            UiStyle.panel(graphics, x0, y0, x0 + W, RightColumn.floorPanel(y0 + h, W, panelScale));
             Component head = Component.translatable(lit >= need ? "hud.amemaru.core.head_done" : "hud.amemaru.core.head", lit, circuits.size(),
                     need);
             graphics.drawString(font, head, x0 + 6, y0 + 4, lit >= need ? UiStyle.TEXT_GOOD : CYAN, false);
@@ -136,6 +139,7 @@ public final class ClientCore {
             if (dark > 0) {
                 graphics.drawString(font, Component.translatable("hud.amemaru.core.darkness", dark), x0 + 6, y + 2, 0xFF8890A8, false);
             }
+            CombatHud.end(graphics);
         }
         CompoundTag gates = state.getCompound("gates");
         if (!gates.isEmpty()) {

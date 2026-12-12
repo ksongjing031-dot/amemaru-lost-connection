@@ -321,7 +321,9 @@ public final class StoryHud {
         }
         // 右上の手引き・クエストの一覧と重ならないよう、出ているときは、その左の幅の中のまん中に出す
         float side = CombatHud.panelScale(Minecraft.getInstance().getWindow().getGuiScaledHeight());
-        int right = guideBottom > 0 || GuildHud.shownRecently() ? width - Math.round((GuildHud.WIDTH + 12) * side) : width;
+        // 12月12日：階の欄（幅が一覧より広いものがある）が出ていれば、その幅もよける（RightColumn）
+        int right = guideBottom > 0 || GuildHud.shownRecently() || RightColumn.floorShownRecently()
+                ? width - Math.round((RightColumn.width(GuildHud.WIDTH) + 12) * side) : width;
         int y = 4;
         // ボスのHPの帯が出ているときは、その下に出す（ボスの技の名前が出ていれば、さらにその下）
         if (System.currentTimeMillis() - bossSeen < 250L) {

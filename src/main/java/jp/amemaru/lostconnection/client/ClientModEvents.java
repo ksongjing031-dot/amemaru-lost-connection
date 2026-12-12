@@ -129,15 +129,13 @@ public final class ClientModEvents {
         event.registerAboveAll("special_moment", SpecialMomentFx.OVERLAY);
         // Phase 5：暗転・章題・字幕・古代文字・知らせ・カウントダウン・はじめの手引き
         event.registerAboveAll("story", StoryHud.OVERLAY);
-        // Phase 6 その3：受けているクエスト（右上。はじめの手引きの下。手引きの高さを使うので、そのあとに描く）
-        event.registerAboveAll("guild_quests", GuildHud.OVERLAY);
         // Phase 6 その4：決闘の残り時間と二人のHP
         event.registerAboveAll("duel", DuelHud.OVERLAY);
         // Phase 7 その2：釣りの糸の張り（画面の真ん中の下）と、釣り大会（上の真ん中）
         event.registerAboveAll("fishing", ClientFishing.OVERLAY);
         // 11月30日：街の襲撃（上の真ん中）
         event.registerAboveAll("raid", ClientRaid.OVERLAY);
-        // 11月30日（11階）：熱の帯（HUDのすぐ上の右。HUDの高さを使うので、HUDのあとに描く）と、線路のようす（右の真ん中）
+        // 11月30日（11階）：熱の帯（HUDのすぐ上の右。HUDの高さを使うので、HUDのあとに描く）と、線路のようす（右の列。12月12日から手引きの下）
         event.registerAbove(jp.amemaru.lostconnection.AmemaruMod.id("status"), "mine_heat", ClientMine.HEAT);
         event.registerAboveAll("mine_tracks", ClientMine.TRACKS);
         // 12月1日（12階）：双つの炉の拍（画面の真ん中の下）
@@ -153,6 +151,10 @@ public final class ClientModEvents {
         // 12月7日（18階）：誓いの碑の欠片と、ボスの問い
         event.registerAboveAll("sanctum_oath", ClientSanctum.HUD);
         event.registerAboveAll("core_circuits", ClientCore.HUD);
+        // Phase 6 その3：受けているクエスト（右上。はじめの手引きの下。手引きの高さを使うので、そのあとに描く）
+        // 12月12日（ご指示「GUIテキストの重なりが気になる」）：階の欄（線路・記録・封印・結び目・天門の灯・花・誓い・循環路）の
+        // 下に並べるので、階の欄のあとに描く（RightColumn）
+        event.registerAboveAll("guild_quests", GuildHud.OVERLAY);
         // 12月7日（19日目の街）：前夜祭「結びの夜」の札（左上）・記念撮影の残りの秒と白い光
         event.registerAboveAll("festival", ClientFestival.HUD);
         // 12月7日（20階）：最終決戦の札（右。段階・残りの時間・共有HP・四つの環）

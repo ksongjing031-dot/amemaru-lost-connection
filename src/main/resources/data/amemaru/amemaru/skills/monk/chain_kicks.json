@@ -5,7 +5,7 @@
   "column": 3,
   "type": "active",
   "name": "連環脚",
-  "description": "回りながら三度蹴り、まわりの敵をまとめて打つ。【継】",
+  "description": "回りながら三度蹴り、まわりの敵をまとめて打つ。",
   "max_rank": 5,
   "rank_costs": [
     1,
@@ -46,7 +46,6 @@
   "tags": [
     "kick"
   ],
-  "combo": "link",
   "animation": "monk_kick",
   "sound": "amemaru:skill.monk.chain_kicks"
 }

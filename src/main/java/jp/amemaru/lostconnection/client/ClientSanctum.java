@@ -145,10 +145,13 @@ public final class ClientSanctum {
             boolean done = state.getBoolean("complete");
             boolean rev = state.getBoolean("reversed");
             boolean hush = completeSilence();
-            int x0 = width - W - 6;
-            int y0 = 44;
+            // 12月12日（ご指示「GUIテキストの重なりが気になる」）：右の列で、はじめの手引きの下に、同じ倍率で縮めて置く（{@link RightColumn}）
+            float panelScale = CombatHud.panelScale(height);
+            CombatHud.begin(graphics, panelScale);
+            int x0 = CombatHud.virtual(width, panelScale) - W - 6;
+            int y0 = RightColumn.panelTop(panelScale);
             int h = 18 + phrases.size() * 12 + (rev ? 12 : 0) + (hush ? 12 : 0) + 4;
-            UiStyle.panel(graphics, x0, y0, x0 + W, y0 + h);
+            UiStyle.panel(graphics, x0, y0, x0 + W, RightColumn.floorPanel(y0 + h, W, panelScale));
             Component head = Component.translatable(done ? "hud.amemaru.sanctum.head_done" : "hud.amemaru.sanctum.head", in, phrases.size());
             graphics.drawString(font, head, x0 + 6, y0 + 4, done ? UiStyle.TEXT_GOOD : UiStyle.TEXT_GOLD, false);
             int y = y0 + 16;
@@ -169,6 +172,7 @@ public final class ClientSanctum {
             if (hush) {
                 graphics.drawString(font, Component.translatable("hud.amemaru.sanctum.silence"), x0 + 6, y + 2, UiStyle.TEXT_DIM, false);
             }
+            CombatHud.end(graphics);
         }
         CompoundTag q = state.getCompound("question");
         if (!q.isEmpty()) {

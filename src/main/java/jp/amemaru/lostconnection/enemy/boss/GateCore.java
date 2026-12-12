@@ -276,7 +276,9 @@ public class GateCore extends AmemaruBoss {
         int enrage = 0;
         if (room != null) {
             FloorDef.Scaling scaling = room.def().scaling();
-            hp = scaling.hpMultiplier(room.def().hpPerExtraPlayer(), per);
+            // 12月12日：ボスのHPの倍率（設定の bossHpMultiplier。部屋のボスと同じ）
+            hp = scaling.hpMultiplier(room.def().hpPerExtraPlayer(), per)
+                    * jp.amemaru.lostconnection.core.config.ServerConfig.BOSS_HP_MULTIPLIER.get();
             attack = scaling.attackMultiplier(per);
             pace = scaling.pace(per);
             enrage = scaling.enrageSeconds();

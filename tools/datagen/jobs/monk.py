@@ -1,13 +1,27 @@
 """モンク（格闘・連撃／拳装備／専用ゲージ「気」：続けて当てるとたまる／流派：剛・柔）。
 
-11月22日のご指示「モンクなどにはコンボを用意し、複数のスキルを回すと火力が上がる」を「連撃」として作る【提案】：
-- 【起】のスキルで連撃が始まる（連撃1）。始まった後は、【起】【継】のスキルを「前と違うスキル」で3秒以内に続けると、連撃が1つずつ増える（最大5）。
-- 連撃1つにつき、モンクのスキルのダメージ+6%。同じスキルを続けたり、3秒あいたりすると、連撃は消える。
-- 【極】のスキルは、連撃を残らず使って締めくくる：連撃1つにつき、さらにダメージ+15%。
+11月22日のご指示「モンクなどにはコンボを用意し、複数のスキルを回すと火力が上がる」を「連撃」として作った【提案】。
+12月12日のご指示「モンクのコンボの仕様変更：スキルツリーのスキルに何個か拳のマークをつける。拳マークがコンボの対象で、マークの
+付いたスキルを三回まわすと、最後に打ったスキルのダメージが上昇する。拳のマークをつけるスキルは、コンボとして繋ぎやすいものを
+選別する」で、次のように作り直した（前の【起】【継】【極】の型と、連撃の最大5・7はなくした）：
+- 拳のマーク（"combo": "fist"）の技：クールダウンが短く（8秒まで）、詠唱・溜め・連打の時間がなく、すぐ次へつなげる8つ【補完】。
+  剛：連打（3秒）・旋脚（6秒）・崩拳（6秒）・発勁（8秒）。柔：掌打（4秒）・回生拳（6秒）・空掌（6秒）・気弾（6秒）。
+  どちらの流派も、Lv1で1つ・Lv5で2つ・Lv10で3つ以上そろう（2つでも「連打→旋脚→連打」と回せる）。
+- 拳の技を、前と違う技で続けると連撃が1つ進む（window 秒以内。前は3秒→4秒【補完】）。3つ目（finish_at）が「締め」で、
+  その技のダメージ +finish%。締めたら連撃は0に戻る。同じ技を続けると、その技から数え直し（連撃1）。時間があくと消える。
+- 拳のマークのない技は、連撃を進めも切りもしない（気炎や気功・大技をはさんでも、つながったまま）【補完】。
+- 連撃が進むたびに気 +ki_per_step（前と同じ）。
 """
 from common import *
 
 J = "monk"
+
+# 12月12日（拳の連撃）：締めのダメージ +%・気の器（Lv20）と崩天（Lv32）で足す %・崩天の余震の %【補完】。
+# 前の連撃（起・継・極・最大5/7）と同じくらいの火力の伸びになるよう、tools/balance/job_power.py で合わせた
+FINISH = 60
+VESSEL = 20
+HOUTEN = 30
+ECHO = 50
 
 # 12月9日のご要望「ローグとモンクの基礎攻撃とスキルの攻撃が弱いので火力を上げる」【提案】：この職業のスキルのダメージの倍率を
 # SKILL_DAMAGE 倍にして書き出す（ツールチップの%も同じ数になる）。通常の攻撃は JOB の basic_attack
@@ -23,7 +37,7 @@ JOB = {
     "order": 60,
     "name": "モンク",
     "role": "格闘・連撃",
-    "description": "拳ひとつで道を開く格闘家。一撃一撃が重い（拳のダメージ+60%）。技と技をつないで「連撃」を重ね、締めの一撃で一気に打ち抜く。続けて当てるほど「気」が満ちる。",
+    "description": "拳ひとつで道を開く格闘家。一撃一撃が重い（拳のダメージ+60%）。拳のマークの技を3つつなぐと、3つ目の「締め」の一撃が大きく伸びる。続けて当てるほど「気」が満ちる。",
     "color": "#FF9A5C",
     "icon": "amemaru:textures/gui/job/monk.png",
     "weapons": "amemaru:weapons/monk",
@@ -49,11 +63,11 @@ JOB = {
         "decay_delay": 3.0,
         "decay": 15,
     },
+    # 12月12日：拳の連撃（上の説明）。finish は締めのダメージ +%【補完】
     "combo": {
-        "window": 3.0,
-        "max": 5,
-        "per_step": 6,
-        "finisher_per_step": 15,
+        "window": 4.0,
+        "finish_at": 3,
+        "finish": FINISH,
         "ki_per_step": 5,
     },
     # 11月27日のご指示「モンクが弱すぎる、火力が低すぎる（序盤は弱めでいいが後半で爆発的な攻撃力を）」「どの役職もどこかのタイミングで
@@ -62,20 +76,22 @@ JOB = {
         {"id": "rentai", "level": 10, "name": "練気",
          "description": "拳を重ねるほど、気が練られていく。Lv10を超えた1レベルにつき、与えるダメージ+0.75%（Lv50で+30%まで）。",
          "scaling": {"from": 10, "per_level": 0.75, "cap": 30}},
+        # 12月12日（拳の連撃に作り直し）：連撃の最大+2 → 締めのダメージ+%、【極】の1つごとの上乗せ → 締めのダメージ+%、
+        # 余震は「連撃が最大のまま【極】」→「締め」ごとに（そのぶん%を下げた）【補完】
         {"id": "ki_vessel", "level": 20, "name": "気の器",
-         "description": "体が気の器として目覚める。気の最大+50・連撃の最大+2（7まで）。連撃が1つ増えるたびに、最大MPの1.5%が戻る。",
-         "values": {"gauge_max": 50, "combo_max": 2, "combo_mp": 1.5}},
+         "description": "体が気の器として目覚める。気の最大+50・連撃の締めのダメージ+%d%%。連撃が1つ進むたびに、最大MPの1.5%%が戻る。" % VESSEL,
+         "values": {"gauge_max": 50, "combo_finish": VESSEL, "combo_mp": 1.5}},
         {"id": "houten", "level": 32, "name": "崩天",
-         "description": "重ねた連撃のすべてを、一撃に。【極】の、連撃1つごとの上乗せ+10%。連撃が最大のまま【極】で締めると、少し遅れて同じだけの余震がもう一度入る。",
-         "values": {"combo_finisher_per_step": 10},
-         "echo": {"when": ["combo_full"], "percent": 100, "delay": 8}},
+         "description": "重ねた連撃のすべてを、一撃に。連撃の締めのダメージ+%d%%。締めると、少し遅れて、締めの一撃の%d%%の余震がもう一度入る。" % (HOUTEN, ECHO),
+         "values": {"combo_finish": HOUTEN},
+         "echo": {"when": ["combo_finish"], "percent": ECHO, "delay": 8}},
     ],
     "schools": [
         {"id": "hard", "name": "剛",
-         "description": "拳と脚で打ち砕く流派。連打で連撃を始め、蹴りと崩拳でつなぎ、発勁と破山撃で締めくくる。",
+         "description": "拳と脚で打ち砕く流派。連打・旋脚・崩拳・発勁（拳のマーク）を回して連撃を締め、破山撃と轟拳の重い一撃で打ち砕く。",
          "color": "#FF8A5C"},
         {"id": "soft", "name": "柔",
-         "description": "受けて流し、返す流派。流水の構えで攻撃を打ち返し、縮地と投げで間合いを操り、気を仲間に分ける。",
+         "description": "受けて流し、返す流派。掌打・回生拳・空掌・気弾（拳のマーク）で連撃をつなぎ、流水の構えで攻撃を打ち返し、縮地と投げで間合いを操り、気を仲間に分ける。",
          "color": "#7FD6FF"},
     ],
     "starting_skills": ["monk/jab_combo", "monk/palm_strike"],
@@ -92,72 +108,74 @@ MELEE = d_target(4.5)
 
 # ================================================================ 剛
 active(J, "jab_combo", "hard", 0, 0, "連打",
-       "左右の拳で三段の連撃を打ちこむ。【起】連撃の始まりにも、つなぎにもなる。",
+       "左右の拳で三段の連撃を打ちこむ。すぐ次の技へつなげられる。",
        mp=6, cd=3, link="starter", delivery=MELEE, effects=[dmg("attack", (0.7, 0.14), hits=3, interval=4)],
-       tags=["fist"], combo="opener", anim="monk_jab")
+       tags=["fist"], combo="fist", anim="monk_jab")
 active(J, "spin_kick", "hard", 1, 0, "旋脚",
-       "体ごと回って、まわりの敵を蹴り払う。【継】",
+       "体ごと回って、まわりの敵を蹴り払う。",
        mp=10, cd=6, delivery=d_around((3.5, 0.5)), effects=[dmg("attack", (1.4, 0.25)), kb(0.5)], tags=["kick"],
-       combo="link", anim="monk_kick", requires="monk/jab_combo")
+       combo="fist", anim="monk_kick", requires="monk/jab_combo")
+# 12月12日：連撃1つごとの+2〜4% → 締めのダメージ+8〜16%【補完】
 passive(J, "combo_mastery", "hard", 1, "連撃の心得",
-        "技と技の継ぎ目に、無駄がない。連撃1つごとのダメージの上がり方が大きくなる。", "chain_mastery", (2, 1),
+        "技と技の継ぎ目に、無駄がない。連撃の締めのダメージが、さらに上がる。", "chain_mastery", (8, 4),
         requires="monk/jab_combo")
 active(J, "hakkei", "hard", 2, 0, "発勁",
-       "足から背、背から掌へと力を通し、防御ごと打ち抜く。敵の防御を無視する。気が30以上あれば、30使って1.5倍。【極】",
+       "足から背、背から掌へと力を通し、防御ごと打ち抜く。敵の防御を無視する。気が30以上あれば、30使って1.5倍。",
        mp=12, cd=8, link="finisher", delivery=MELEE,
-       effects=[gauge_empower(30, 1.5), dmg("attack", (2.05, 0.35), pierce=100)], tags=["fist"], combo="finisher",
+       effects=[gauge_empower(30, 1.5), dmg("attack", (2.05, 0.35), pierce=100)], tags=["fist"], combo="fist",
        anim="monk_palm", requires="monk/spin_kick")
 active(J, "collapsing_fist", "hard", 2, 1, "崩拳",
-       "半歩で間合いを詰め、まっすぐな拳で敵の体勢を崩す。【継】",
+       "半歩で間合いを詰め、まっすぐな拳で敵の体勢を崩す。",
        mp=10, cd=6, delivery=d_dash((4, 0.5), 1.4), effects=[dmg("attack", (1.6, 0.3)), stagger(0.8)], tags=["fist"],
-       combo="link", anim="monk_dash_punch", requires="monk/spin_kick")
+       combo="fist", anim="monk_dash_punch", requires="monk/spin_kick")
 passive(J, "iron_body", "hard", 2, "鋼の肉体", "鍛えぬいた体は、刃も通しにくい。防御が上がる。", "iron_body", (6, 3),
         requires="monk/combo_mastery")
 active(J, "rising_dragon", "hard", 3, 0, "昇龍脚",
-       "地を蹴って跳び上がりながら、まわりの敵を蹴り上げる。【継】",
-       mp=14, cd=9, delivery=d_around(3), effects=[dmg("attack", (1.75, 0.3)), launch(0.9)], tags=["kick"], combo="link",
+       "地を蹴って跳び上がりながら、まわりの敵を蹴り上げる。",
+       mp=14, cd=9, delivery=d_around(3), effects=[dmg("attack", (1.75, 0.3)), launch(0.9)], tags=["kick"],
        anim="monk_rising", requires="monk/hakkei")
 active(J, "hundred_fists", "hard", 3, 1, "百裂拳",
-       "前の敵に、数えきれないほどの拳を浴びせる（1.5秒）。【起】",
+       "前の敵に、数えきれないほどの拳を浴びせる（1.5秒）。",
        mp=16, cd=12, delivery=d_self(),
        effects=[zone(3.5, 1.5, 0.15, [dmg("attack", (0.35, 0.06))], follow=True, mode="cone", angle=60)], tags=["fist"],
-       combo="opener", anim="monk_rush", requires="monk/collapsing_fist")
+       anim="monk_rush", requires="monk/collapsing_fist")
 passive(J, "battle_aura", "hard", 3, "闘気", "気が満ちると、拳にも力がみなぎる。気が50以上ある間、攻撃が上がる。", "battle_aura",
         (5, 3), requires="monk/iron_body")
 active(J, "mountain_breaker", "hard", 4, 0, "破山撃",
-       "高く跳び、落ちる勢いのまま地面に拳を叩きつける。まわりの敵の守りを砕く。【極】",
+       "高く跳び、落ちる勢いのまま地面に拳を叩きつける。まわりの敵の守りを砕く。",
        mp=20, cd=14, link="finisher", delivery=d_leap(8, 4), effects=[dmg("attack", (2.55, 0.4)), armor_break(5)],
-       tags=["fist"], combo="finisher", anim="monk_slam", impact_sound="amemaru:skill.monk.mountain_breaker_impact",
+       tags=["fist"], anim="monk_slam", impact_sound="amemaru:skill.monk.mountain_breaker_impact",
        requires="monk/rising_dragon")
+# 12月12日：【極】で連撃1つにつき最大HPの2〜4% → 締めると最大HPの6〜12%（前の連撃3つ分）【補完】
 passive(J, "flowing_ki", "hard", 4, "気の巡り",
-        "連撃を締めくくると、巡った気が体を癒す。【極】の技で連撃を使うと、連撃1つにつき最大HPの一部が戻る。", "flowing_ki",
-        (2, 1), requires="monk/battle_aura")
+        "連撃を締めくくると、巡った気が体を癒す。連撃を締めると、最大HPの一部が戻る。", "flowing_ki",
+        (6, 3), requires="monk/battle_aura")
 active(J, "thunder_fist", "hard", 5, 0, "轟拳",
-       "拳に気を溜めに溜め、ありったけを一撃に込める。溜めるほど強く、気を残らず使う（気1につき威力+0.8%）。【極】",
+       "拳に気を溜めに溜め、ありったけを一撃に込める。溜めるほど強く、気を残らず使う（気1につき威力+0.8%）。",
        mp=24, cd=16, link="finisher", charge=(1.2, 1.0, 2.0), delivery=MELEE,
-       effects=[gauge_burst(0.008), dmg("attack", (2.9, 0.3))], tags=["fist"], combo="finisher", anim="monk_heavy",
+       effects=[gauge_burst(0.008), dmg("attack", (2.9, 0.3))], tags=["fist"], anim="monk_heavy",
        charge_anim="monk_charge", requires="monk/mountain_breaker")
 passive(J, "finishing_blow", "hard", 5, "極めの一撃",
-        "締めの一撃に、すべてを込める。【極】の技のダメージが上がり、連撃5で放つと必ず会心になる。", "finishing_blow", (8, 4),
+        "締めの一撃に、すべてを込める。連撃の締めのダメージが上がり、必ず会心になる。", "finishing_blow", (8, 4),
         requires="monk/flowing_ki")
 ultimate(J, "hundred_bond", "hard", "百烈・結",
-         "拳聖の奥義。百の拳で敵を打ちすえ、最後に結びの一撃を放つ。打ち終えると、まわりの仲間全員の次のスキルが強くなる。【極】",
+         "拳聖の奥義。百の拳で敵を打ちすえ、最後に結びの一撃を放つ。打ち終えると、まわりの仲間全員の次のスキルが強くなる。",
          mp=50, cd=90, link="finisher", delivery=MELEE,
          effects=[dmg("attack", 0.5, hits=20, interval=2), dict(dmg("attack", 2.3), delay=42),
                   dict(buff("empower_next", 6, 30), area=10)],
-         requires="monk/hakkei", tags=["fist"], combo="finisher", anim="monk_hundred")
+         requires="monk/hakkei", tags=["fist"], anim="monk_hundred")
 
 # ================================================================ 柔
 active(J, "palm_strike", "soft", 0, 0, "掌打",
-       "やわらかな掌で、敵の芯を押し出す。少し吹き飛ばして、よろめかせる。【起】",
+       "やわらかな掌で、敵の芯を押し出す。少し吹き飛ばして、よろめかせる。",
        mp=6, cd=4, link="starter", delivery=MELEE, effects=[dmg("attack", (1.25, 0.25)), kb(0.8), stagger(0.5)],
-       tags=["fist"], combo="opener", anim="monk_palm_light")
+       tags=["fist"], combo="fist", anim="monk_palm_light")
 active(J, "flowing_stance", "soft", 1, 0, "流水の構え",
-       "水のように構え、しばらくの間、どの向きからの攻撃も受け流して打ち返す。打ち返すたびに気がたまる。【継】",
+       "水のように構え、しばらくの間、どの向きからの攻撃も受け流して打ち返す。打ち返すたびに気がたまる。",
        mp=10, cd=14, delivery=d_self(),
        effects=[buff("parry", (3, 0.5), counters=99, all_directions=1,
                      on_success=[dmg("attack", (1.15, 0.25)), gauge(10)])],
-       combo="link", anim="monk_stance", requires="monk/palm_strike")
+       anim="monk_stance", requires="monk/palm_strike")
 passive(J, "allied_fists", "soft", 1, "仲間の拳",
         "肩を並べて戦う仲間がいると、体が軽くなる。まわりに近接で戦う仲間がいると、素早さが上がる。", "ally_fist", (5, 3), radius=8,
         requires="monk/palm_strike")
@@ -167,40 +185,40 @@ active(J, "ki_share", "soft", 2, 0, "気功・分け与え",
        effects=[heal((1.5, 0.3), stat="attack"), buff("crit_up", 8, 10)], anim="monk_ki_give",
        requires="monk/flowing_stance")
 active(J, "shrink_step", "soft", 2, 1, "縮地",
-       "地を縮めるような一歩で、敵の背後へ回り込み、打ちこむ。【起】",
-       mp=10, cd=9, delivery=d_behind(10), effects=[dmg("attack", (1.15, 0.2))], tags=["fist", "move"], combo="opener",
+       "地を縮めるような一歩で、敵の背後へ回り込み、打ちこむ。",
+       mp=10, cd=9, delivery=d_behind(10), effects=[dmg("attack", (1.15, 0.2))], tags=["fist", "move"],
        anim="monk_step", requires="monk/flowing_stance")
 passive(J, "receiving_art", "soft", 2, "受けの心得",
         "受けることは、打つことの始まり。受け流しからの反撃のダメージが上がり、反撃すると気がたまる。", "counter_mastery",
         (15, 8), requires="monk/allied_fists")
 active(J, "ki_bullet", "soft", 3, 0, "気弾",
-       "練った気を掌から撃ち出す。離れた敵にも連撃をつなげられる。【継】",
+       "練った気を掌から撃ち出す。離れた敵にも連撃をつなげられる。",
        mp=12, cd=6, delivery=d_projectile(20, speed=1.6, kind="ki", radius=0.5),
-       effects=[dmg("attack", (1.6, 0.3)), gauge(4)], tags=["ki"], combo="link", anim="monk_push",
+       effects=[dmg("attack", (1.6, 0.3)), gauge(4)], tags=["ki"], combo="fist", anim="monk_push",
        requires="monk/ki_share")
 active(J, "turning_throw", "soft", 3, 1, "転身投げ",
-       "敵の勢いを受け止め、体を回して背中の後ろへ投げ飛ばす（ボスは投げられない）。【継】",
+       "敵の勢いを受け止め、体を回して背中の後ろへ投げ飛ばす（ボスは投げられない）。",
        mp=12, cd=10, delivery=MELEE, effects=[dmg("attack", (1.5, 0.25)), throw(1.0), stagger(1.2)], tags=["fist"],
-       combo="link", anim="monk_throw", requires="monk/shrink_step")
+       anim="monk_throw", requires="monk/shrink_step")
 passive(J, "soft_way", "soft", 3, "柔の理", "力に力で逆らわない。回避が上がり、かわすたびに気がたまる。", "soft_way", (5, 2.5),
         requires="monk/receiving_art")
 active(J, "ki_vortex", "soft", 4, 0, "気の渦",
-       "気の渦を起こし、まわりの敵を自分のそばへ引き寄せて打つ。引き寄せられた敵は足が鈍る。【継】",
+       "気の渦を起こし、まわりの敵を自分のそばへ引き寄せて打つ。引き寄せられた敵は足が鈍る。",
        mp=16, cd=14, delivery=d_around((6, 0.5)), effects=[pull(1.0, 1.5), dmg("attack", (1.15, 0.2)), slow(2, 2)],
-       tags=["ki"], combo="link", anim="monk_vortex", requires="monk/ki_bullet")
+       tags=["ki"], anim="monk_vortex", requires="monk/ki_bullet")
 passive(J, "calm_breath", "soft", 4, "静の呼吸",
         "呼吸を整え、気で体を満たす。戦いの間、気が50以上あると、毎秒HPが少しずつ戻る。", "calm_breath", (0.5, 0.25),
         requires="monk/soft_way")
 active(J, "inch_punch", "soft", 5, 0, "寸勁",
-       "拳を敵に当てたまま、一寸の間合いから気を打ちこむ。打った後、しばらく自分を気の膜が包む。【極】",
+       "拳を敵に当てたまま、一寸の間合いから気を打ちこむ。打った後、しばらく自分を気の膜が包む。",
        mp=18, cd=12, link="finisher", delivery=d_target(3.5),
        effects=[dmg("attack", (2.3, 0.35)), dict(barrier((1.0, 0.2), 6, stat="attack"), self=True)], tags=["fist"],
-       combo="finisher", anim="monk_inch", requires="monk/ki_vortex")
+       anim="monk_inch", requires="monk/ki_vortex")
 passive(J, "reading_flow", "soft", 5, "流れを読む",
-        "相手の流れを読みきる。受け流しやかわした後3秒は、次のスキルが同じ技でも連撃をつなぎ、ダメージも上がる。", "read_flow",
+        "相手の流れを読みきる。受け流しやかわした後3秒は、次の拳の技が同じ技でも連撃をつなぎ、ダメージも上がる。", "read_flow",
         (10, 5), requires="monk/calm_breath")
 ultimate(J, "heaven_earth", "soft", "天地流転",
-         "拳聖の奥義。天と地の流れに身をゆだね、8秒の間、どの向きからの攻撃も受け流して打ち返す。打ち返すたびに連撃がつながり、その間は【極】の技を使っても連撃が消えない。",
+         "拳聖の奥義。天と地の流れに身をゆだね、8秒の間、どの向きからの攻撃も受け流して打ち返す。打ち返すたびに連撃が1つ進み、その間は締めても連撃が消えない（前と違う拳の技を使うたびに、締めになる）。",
          mp=45, cd=100, delivery=d_self(),
          effects=[buff("parry", 8, counters=99, all_directions=1,
                        on_success=[dmg("attack", 1.4), gauge(10), {"type": "combo_step"}]),
@@ -210,25 +228,25 @@ ultimate(J, "heaven_earth", "soft", "天地流転",
 # ================================================================ 11月24日に足したスキル（スキルツリーの作り直し）
 # ご指示「モンクだと回復できるパンチや、パッシブとは別で一定時間火力上げる自身のバフ」
 active(J, "kaisei_fist", "soft", 1, 3, "回生拳",
-       "気を巡らせた拳で打ち、打った手応えをそのまま命に変える。与えたダメージの一部だけHPが戻る。【継】",
-       mp=10, cd=6, delivery=MELEE, effects=[dmg("attack", (1.5, 0.25), lifesteal=(30, 5))], tags=["fist"], combo="link",
-       anim="monk_palm", requires="monk/palm_strike")
+       "気を巡らせた拳で打ち、打った手応えをそのまま命に変える。与えたダメージの一部だけHPが戻る。",
+       mp=10, cd=6, delivery=MELEE, effects=[dmg("attack", (1.5, 0.25), lifesteal=(30, 5))], tags=["fist"],
+       combo="fist", anim="monk_palm", requires="monk/palm_strike")
 active(J, "kien", "hard", 2, 3, "気炎",
        "腹の底の気を燃やし、しばらく自分の与えるダメージを上げる。使うと気が20たまる。",
        mp=16, cd=40, cdpr=-2, delivery=d_self(), effects=[buff("power_up", (10, 1), (15, 4)), gauge(20)], anim="monk_stance",
        requires="monk/spin_kick")
 active(J, "air_palm", "soft", 2, 3, "空掌",
-       "離れた敵へ、掌から気の塊を撃ち出す。当たった敵を大きく押し返す。【起】",
+       "離れた敵へ、掌から気の塊を撃ち出す。当たった敵を大きく押し返す。",
        mp=10, cd=6, delivery=d_projectile(14, speed=1.6, kind="ki"), effects=[dmg("attack", (1.25, 0.2)), kb(1.0)], tags=["fist"],
-       combo="opener", anim="monk_push", requires="monk/flowing_stance")
+       combo="fist", anim="monk_push", requires="monk/flowing_stance")
 active(J, "chain_kicks", "hard", 3, 3, "連環脚",
-       "回りながら三度蹴り、まわりの敵をまとめて打つ。【継】",
+       "回りながら三度蹴り、まわりの敵をまとめて打つ。",
        mp=16, cd=10, delivery=d_around(3.5), effects=[dmg("attack", (0.75, 0.12), hits=3, interval=4), kb(0.3)], tags=["kick"],
-       combo="link", anim="monk_kick", requires="monk/hakkei")
+       anim="monk_kick", requires="monk/hakkei")
 active(J, "back_strike", "hard", 4, 3, "背当て",
-       "踏み込みざまに背中ごとぶつかり、敵を大きく吹き飛ばしてよろめかせる。【極】",
+       "踏み込みざまに背中ごとぶつかり、敵を大きく吹き飛ばしてよろめかせる。",
        mp=22, cd=14, cdpr=-0.5, link="finisher", delivery=d_dash(4, 1.6), effects=[dmg("attack", (2.55, 0.35)), stagger(1.0), kb(1.4)],
-       tags=["fist"], combo="finisher", anim="monk_dash_punch", requires="monk/rising_dragon")
+       tags=["fist"], anim="monk_dash_punch", requires="monk/rising_dragon")
 
 # ================================================================ 11月25日に足したパッシブ（近接職の守り）
 # ご指示「近接職がボス戦でのダメージ受けすぎてすぐに倒れてしまう。回復系のスキルや防御力を上げるなどで対策をする」【補完】

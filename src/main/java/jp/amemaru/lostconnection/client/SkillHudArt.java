@@ -70,6 +70,18 @@ public final class SkillHudArt {
     public static final int U_PIP_UPPER = 10;
     public static final int U_PIP_UPPER_FILLED = 15;
 
+    // ---- 拳のマーク（12月12日。モンクの連撃の技。丸い札に拳）
+    public static final int V_FIST = 144;
+    /** 16×16（スキルツリーの節）：ふつう・光る（次で締め）。 */
+    public static final int FIST = 16;
+    public static final int U_FIST = 0;
+    public static final int U_FIST_LIT = 16;
+    /** 12×12（HUD のスキル枠・連撃の印）：ふつう・光る・暗い（まだの連撃）。 */
+    public static final int FIST_SMALL = 12;
+    public static final int U_FIST_SMALL = 32;
+    public static final int U_FIST_SMALL_LIT = 44;
+    public static final int U_FIST_SMALL_DIM = 56;
+
     private SkillHudArt() {
     }
 }

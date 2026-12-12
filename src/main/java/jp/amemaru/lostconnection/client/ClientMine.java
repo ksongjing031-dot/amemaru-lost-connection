@@ -130,9 +130,13 @@ public final class ClientMine {
         boolean hasDest = tracks.contains("dest");
         int rows = js.size() + (hasCart ? 1 : 0) + (hasDest ? 1 : 0) + (tracks.contains("open") ? 1 : 0);
         int h = 16 + rows * 10 + 2;
-        int x0 = width - PANEL_W - 6;
-        int y0 = Mth.clamp(height / 2 - h / 2 - 10, Math.max(6, StoryHud.guideBottom() + 4), Math.max(6, height - h - 70));
-        UiStyle.panel(graphics, x0, y0, x0 + PANEL_W, y0 + h);
+        // 12月12日（ご指示「GUIテキストの重なりが気になる」）：右の列で、はじめの手引きの下に、同じ倍率で縮めて置く（RightColumn。
+        // 前は右の真ん中で、クエストの一覧と重なることがあった）
+        float panelScale = CombatHud.panelScale(height);
+        CombatHud.begin(graphics, panelScale);
+        int x0 = CombatHud.virtual(width, panelScale) - PANEL_W - 6;
+        int y0 = RightColumn.panelTop(panelScale);
+        UiStyle.panel(graphics, x0, y0, x0 + PANEL_W, RightColumn.floorPanel(y0 + h, PANEL_W, panelScale));
         graphics.drawString(font, Component.translatable("hud.amemaru.tracks.head", tracks.getString("name")), x0 + 6, y0 + 4,
                 UiStyle.TEXT_GOLD, false);
         int y = y0 + 16;
@@ -163,5 +167,6 @@ public final class ClientMine {
             graphics.drawString(font, Component.translatable(open ? "hud.amemaru.tracks.open" : "hud.amemaru.tracks.closed"), x0 + 6, y,
                     open ? 0xFF8CF0A0 : UiStyle.TEXT_DIM, false);
         }
+        CombatHud.end(graphics);
     }
 }

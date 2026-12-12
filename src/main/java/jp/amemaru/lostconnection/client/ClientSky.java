@@ -308,9 +308,12 @@ public final class ClientSky {
         int lit = state.getInt("lit");
         boolean all = lit >= lamps.size();
         int rows = lamps.size() + timed.size();
-        int x0 = width - W - 6;
-        int y0 = 44;
-        UiStyle.panel(graphics, x0, y0, x0 + W, y0 + 28 + rows * 12);
+        // 12月12日（ご指示「GUIテキストの重なりが気になる」）：右の列で、はじめの手引きの下に、同じ倍率で縮めて置く（{@link RightColumn}）
+        float panelScale = CombatHud.panelScale(height);
+        CombatHud.begin(graphics, panelScale);
+        int x0 = CombatHud.virtual(width, panelScale) - W - 6;
+        int y0 = RightColumn.panelTop(panelScale);
+        UiStyle.panel(graphics, x0, y0, x0 + W, RightColumn.floorPanel(y0 + 28 + rows * 12, W, panelScale));
         Component head = Component.translatable(all ? "hud.amemaru.sky.head_lit" : "hud.amemaru.sky.head", lit, lamps.size());
         graphics.drawString(font, head, x0 + 6, y0 + 4, all ? UiStyle.TEXT_GOOD : UiStyle.TEXT_GOLD, false);
         int y = y0 + 16;
@@ -332,5 +335,6 @@ public final class ClientSky {
                 : all ? Component.translatable("hud.amemaru.sky.gate_ready") : Component.translatable("hud.amemaru.sky.hint");
         graphics.drawString(font, font.plainSubstrByWidth(foot.getString(), W - 12), x0 + 6, y + 2,
                 gate || all ? UiStyle.TEXT_GOOD : UiStyle.TEXT_DIM, false);
+        CombatHud.end(graphics);
     }
 }
