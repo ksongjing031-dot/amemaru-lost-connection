@@ -1,0 +1,61 @@
+{
+  "job": "rogue",
+  "school": "shadow",
+  "row": 12,
+  "column": 1,
+  "type": "active",
+  "name": "無影乱舞",
+  "description": "影さえ置き去りにして舞う。しばらく足が速くなり、与えるダメージが大きく上がり、スキルを当てるたびに影がもう一度斬る。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 82,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "rogue/shadow_execution",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 46
+  },
+  "cooldown": 60,
+  "delivery": {
+    "type": "self"
+  },
+  "effects": [
+    {
+      "type": "buff",
+      "buff": "power_up",
+      "duration": 10,
+      "duration_per_rank": 0.5,
+      "value": 25,
+      "value_per_rank": 2.0
+    },
+    {
+      "type": "buff",
+      "buff": "haste",
+      "duration": 10,
+      "duration_per_rank": 0.5,
+      "value": 25,
+      "value_per_rank": 1.5
+    },
+    {
+      "type": "buff",
+      "buff": "shadow_clone",
+      "duration": 10,
+      "duration_per_rank": 0.5,
+      "value": 40,
+      "value_per_rank": 5.0
+    }
+  ],
+  "animation": "rogue_clone",
+  "sound": "amemaru:skill.rogue.shadow_double",
+  "fx": "rogue_shadow_double"
+}

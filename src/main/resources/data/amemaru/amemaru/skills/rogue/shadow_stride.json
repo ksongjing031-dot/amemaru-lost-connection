@@ -1,0 +1,29 @@
+{
+  "job": "rogue",
+  "school": "shadow",
+  "row": 6,
+  "column": 1,
+  "type": "passive",
+  "name": "影の足取り",
+  "description": "影のように軽く走る。素早さが上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 35,
+  "requires": [
+    {
+      "skill": "rogue/dark_edge",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "swiftness",
+    "value": 6,
+    "value_per_rank": 1.5
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "job": "monk",
+  "school": "soft",
+  "row": 9,
+  "column": 3,
+  "type": "active",
+  "name": "気の盾",
+  "description": "気を練って、体のまわりに盾を張る（8秒）。気が25たまる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 50,
+  "requires": [
+    {
+      "skill": "monk/flowing_palm",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 24
+  },
+  "cooldown": 24,
+  "delivery": {
+    "type": "self"
+  },
+  "effects": [
+    {
+      "type": "barrier",
+      "stat": "attack",
+      "coefficient": 2.2,
+      "coefficient_per_rank": 0.175,
+      "duration": 8
+    },
+    {
+      "type": "gauge",
+      "amount": 25
+    }
+  ],
+  "animation": "monk_stance",
+  "sound": "amemaru:skill.monk.flowing_stance",
+  "fx": "monk_flowing_stance"
+}

@@ -1,0 +1,54 @@
+{
+  "job": "rogue",
+  "school": "venom",
+  "row": 13,
+  "column": 1,
+  "type": "active",
+  "name": "死毒の一刺し",
+  "description": "毒の極みの一刺し。狙った敵の毒をすべて弾けさせ、毒の数だけ大きなダメージを与える。気配が残っていれば、それも込める。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 90,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "rogue/corrosion_storm",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 50
+  },
+  "cooldown": 26,
+  "link": "finisher",
+  "delivery": {
+    "type": "target",
+    "range": 8
+  },
+  "effects": [
+    {
+      "type": "gauge_burst",
+      "per_gauge": 0.3
+    },
+    {
+      "type": "detonate_poison",
+      "stat": "attack",
+      "base": 1.8,
+      "per_stack": 1.5,
+      "per_stack_per_rank": 0.1125
+    }
+  ],
+  "tags": [
+    "poison"
+  ],
+  "animation": "rogue_snap",
+  "sound": "amemaru:skill.rogue.toxic_burst",
+  "impact_sound": "amemaru:skill.rogue.toxic_burst_impact",
+  "fx": "rogue_toxic_burst"
+}

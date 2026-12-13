@@ -7,7 +7,14 @@
 # スキルツリーの段と、覚えられるレベル（11月22日のご指示「スキルとパッシブを増やす」で、Lv20・Lv25 の段を足した）
 # 11月24日：レベルの上限を Lv100（1章は Lv30）に上げた。段のレベルは1章のうちにすべての段に届くように、ほぼそのまま
 # （Lv21・Lv26）にし、奥義は上位職（Lv60）から。段階は5まで（5段目は上位職から）、使うポイントは 1・1・2・2・3
-ROW_LEVEL = {0: 1, 1: 5, 2: 10, 3: 15, 4: 21, 5: 26}
+ROW_LEVEL = {0: 1, 1: 5, 2: 10, 3: 15, 4: 21, 5: 26,
+             # 12月13日（ご指示「せっかくレベルが100まで上がるのに60ぐらいまでしかスキルがない」）：アクティブの段を Lv100 の手前まで
+             6: 32, 7: 38, 8: 44, 9: 50, 10: 66, 11: 74, 12: 82, 13: 90}
+# 12月13日：パッシブ（パッシブツリー）の段。0〜5段は前と同じ
+PASSIVE_ROW_LEVEL = {0: 1, 1: 5, 2: 10, 3: 15, 4: 21, 5: 26, 6: 35, 7: 45, 8: 55, 9: 70, 10: 80, 11: 95}
+# 12月13日：この段から上は、上位職になってから覚えられる（奥義と同じ。アクティブ Lv66 から・パッシブ Lv70 から）
+UPPER_ROW_ACTIVE = 10
+UPPER_ROW_PASSIVE = 9
 ULTIMATE_LEVEL = 60
 MAX_RANK = 5
 RANK_COSTS = [1, 1, 2, 2, 3]
@@ -207,6 +214,16 @@ def stealth(duration):
     return merge({"type": "stealth"}, ranked("duration", duration))
 
 
+def invisibility(duration, value):
+    """12月13日（ローグの「透明化」）：姿を消す（敵に見失われる）。次の一撃のダメージ +value%・必ず会心。攻撃すると姿を現す。"""
+    return merge({"type": "invisibility"}, ranked("duration", duration), ranked("value", value))
+
+
+def loot_mark(value, duration):
+    """12月13日（ローグの「掠め取り」）：獲物の印。印のある敵が倒れると、落とし物が value% 増える（100% で、もう1回分）。"""
+    return merge({"type": "loot_mark"}, ranked("value", value), ranked("duration", duration))
+
+
 def teleport_to():
     return {"type": "teleport_to"}
 
@@ -348,6 +365,8 @@ def active(job, sid, school, row, col, name, desc, *, mp, cd, delivery, effects,
         "rank_costs": list(RANK_COSTS),
         "min_level": ROW_LEVEL[row],
     }
+    if row >= UPPER_ROW_ACTIVE:
+        skill["upper_rank"] = 1
     if requires:
         skill["requires"] = [{"skill": r, "rank": 1} for r in ([requires] if isinstance(requires, str) else requires)]
     cost = ranked("mp", (mp, mppr) if mppr else mp)
@@ -392,6 +411,14 @@ def active(job, sid, school, row, col, name, desc, *, mp, cd, delivery, effects,
     return skill
 
 
+def use_fx(mapping):
+    """12月13日：足したスキルの演出に、今ある演出（同じ届き方・同じ向きのもの）を使う（{"healer/xxx": "healer_yyy"}）。
+    ウィザードの Lv32〜90 の魔法は、それぞれの演出がある（client/WizardFx.java）。"""
+    by_id = {s["id"]: s for s in SKILLS}
+    for sid, fx in mapping.items():
+        by_id[sid]["fx"] = fx
+
+
 def passive(job, sid, school, row, name, desc, ptype, value, requires=None, radius=None, col=2):
     skill = {
         "id": f"{job}/{sid}",
@@ -404,8 +431,10 @@ def passive(job, sid, school, row, name, desc, ptype, value, requires=None, radi
         "description": desc,
         "max_rank": MAX_RANK,
         "rank_costs": list(RANK_COSTS),
-        "min_level": ROW_LEVEL[row],
+        "min_level": PASSIVE_ROW_LEVEL[row],
     }
+    if row >= UPPER_ROW_PASSIVE:
+        skill["upper_rank"] = 1
     if requires:
         skill["requires"] = [{"skill": r, "rank": 1} for r in ([requires] if isinstance(requires, str) else requires)]
     p = merge({"type": ptype}, ranked("value", value))

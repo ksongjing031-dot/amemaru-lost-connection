@@ -191,8 +191,12 @@ final class JobCommands {
         String upper = job != null && job.upper() != null && data.isPromoted() ? job.upper().name() : "―";
         source.sendSuccess(() -> Component.translatable("commands.amemaru.job.info.header", player.getDisplayName(),
                 job == null ? "―" : job.name(), upper, data.getJobChanges()).withStyle(ChatFormatting.GOLD), false);
+        // 12月13日：スキルポイントとパッシブポイント
         source.sendSuccess(() -> Component.translatable("commands.amemaru.job.info.points",
-                SkillTreeService.availablePoints(data, jp.amemaru.lostconnection.player.GrowthRules.current()),
+                SkillTreeService.availablePoints(data, jp.amemaru.lostconnection.player.GrowthRules.current(),
+                        jp.amemaru.lostconnection.job.def.SkillTreeDef.Tree.SKILL),
+                SkillTreeService.availablePoints(data, jp.amemaru.lostconnection.player.GrowthRules.current(),
+                        jp.amemaru.lostconnection.job.def.SkillTreeDef.Tree.PASSIVE),
                 SkillTreeService.spentPoints(data), (long) Math.floor(data.getGauge()), GaugeService.max(data)), false);
         StringBuilder skills = new StringBuilder();
         for (Map.Entry<ResourceLocation, Integer> entry : data.getLearnedSkills().entrySet()) {

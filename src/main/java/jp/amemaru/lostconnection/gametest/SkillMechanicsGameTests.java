@@ -81,6 +81,9 @@ public final class SkillMechanicsGameTests {
      * 各職業：アクティブ21（流派ごとに8と、11月24日に足した5つ）・パッシブ10（流派ごとに5）・奥義2（流派ごとに1）。段は0〜5、
      * 列はアクティブ0・1・3（3は11月24日に足したスキルの列）・パッシブ2で、前提は同じ流派。説明文が作れる
      * （Phase 6 その2 で、戦闘職が6つ・木が6段になった。11月24日から、スキルツリーの形は skill_trees の定義）。
+     *
+     * <p>12月13日（ご判断「1職業あたり約14」）：Lv32〜90 のアクティブ8つ・Lv35〜95 のパッシブ6つを足した（アクティブ29・
+     * パッシブ16〜17。ローグはさらに透明化・掠め取り・毒の極み・盗賊の勘で31・19）。段は0〜13。</p>
      */
     @GameTest(template = EMPTY)
     public static void expandedSkillTrees(GameTestHelper helper) {
@@ -92,9 +95,10 @@ public final class SkillMechanicsGameTests {
             long actives = skills.stream().filter(skill -> skill.isActive() && !skill.isUltimate()).count();
             long passives = skills.stream().filter(skill -> skill.kind() == SkillKind.PASSIVE).count();
             long ultimates = skills.stream().filter(SkillDef::isUltimate).count();
-            check(helper, actives == 21, name + " のアクティブスキルが21個ではありません：" + actives);
-            // 11月25日：ナイト・ローグ・モンクは、近接職の守りのパッシブを1つ足して11
-            long expectedPassives = List.of("knight", "rogue", "monk").contains(name) ? 11 : 10;
+            long expectedActives = name.equals("rogue") ? 31 : 29;
+            check(helper, actives == expectedActives, name + " のアクティブスキルが" + expectedActives + "個ではありません：" + actives);
+            // 11月25日：ナイト・ローグ・モンクは、近接職の守りのパッシブを1つ足して11。12月13日：どの職業も +6（ローグはさらに +2）
+            long expectedPassives = name.equals("rogue") ? 19 : List.of("knight", "monk").contains(name) ? 17 : 16;
             check(helper, passives == expectedPassives, name + " のパッシブスキルが" + expectedPassives + "個ではありません：" + passives);
             check(helper, ultimates == 2, name + " の奥義が2つではありません：" + ultimates);
             long ultimateSchools = skills.stream().filter(SkillDef::isUltimate).map(SkillDef::school).distinct().count();
@@ -109,7 +113,7 @@ public final class SkillMechanicsGameTests {
                 }
                 int[] count = perSchool.computeIfAbsent(skill.school(), key -> new int[2]);
                 count[skill.isActive() ? 0 : 1]++;
-                check(helper, skill.row() >= 0 && skill.row() <= 5, skill.id() + " の段（row）が0〜5ではありません");
+                check(helper, skill.row() >= 0 && skill.row() <= 13, skill.id() + " の段（row）が0〜13ではありません");
                 // 11月25日：近接職の守りのパッシブ（不屈の再起・影吸い・金剛身）は、パッシブの列の外（1か3）にも置く
                 check(helper, skill.isActive() ? skill.column() <= 1 || skill.column() == 3 : skill.column() >= 1,
                         skill.id() + " の列（column）が、アクティブは0・1・3、パッシブは1〜3になっていません");
@@ -124,9 +128,9 @@ public final class SkillMechanicsGameTests {
             }
             check(helper, perSchool.size() == 2, name + " の流派が2つではありません：" + perSchool.keySet());
             for (Map.Entry<String, int[]> entry : perSchool.entrySet()) {
-                // 11月25日：近接職の守りのパッシブを足した流派は6
-                check(helper, entry.getValue()[0] >= 8 && entry.getValue()[1] >= 5 && entry.getValue()[1] <= 6,
-                        name + " の流派「" + entry.getKey() + "」が、アクティブ8以上・パッシブ5〜6になっていません：" + entry.getValue()[0] + "・"
+                // 11月25日：近接職の守りのパッシブを足した流派は6。12月13日：アクティブ +4・パッシブ +3（ローグは2つずつ多い流派がある）
+                check(helper, entry.getValue()[0] >= 12 && entry.getValue()[1] >= 8 && entry.getValue()[1] <= 10,
+                        name + " の流派「" + entry.getKey() + "」が、アクティブ12以上・パッシブ8〜10になっていません：" + entry.getValue()[0] + "・"
                                 + entry.getValue()[1]);
             }
         }

@@ -221,6 +221,12 @@ public final class SkillRegistry {
                 } else if (node.start() != job.startingSkills().contains(skill.id())) {
                     problems.add(where + "節「" + node.id() + "」の start と、職業の最初から使えるスキルが合いません");
                     ok = false;
+                } else if (tree.hasPassiveTree()
+                        && node.tree() != (skill.isActive() ? SkillTreeDef.Tree.SKILL : SkillTreeDef.Tree.PASSIVE)) {
+                    // 12月13日：アクティブ（奥義も）はスキルツリー、パッシブはパッシブツリー（使うポイントが違うため）
+                    problems.add(where + "節「" + node.id() + "」のスキル「" + node.skill() + "」は、"
+                            + (skill.isActive() ? "スキルツリー" : "パッシブツリー") + "に置いてください");
+                    ok = false;
                 }
             }
             for (SkillDef skill : skills) {

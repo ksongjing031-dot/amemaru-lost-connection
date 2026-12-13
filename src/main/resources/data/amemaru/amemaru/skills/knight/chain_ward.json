@@ -1,0 +1,58 @@
+{
+  "job": "knight",
+  "school": "guardian",
+  "row": 8,
+  "column": 1,
+  "type": "active",
+  "name": "鎖縛りの陣",
+  "description": "鎖を地に打ちこみ、まわりの敵を引き寄せて狙いを自分に向けさせる。鎖に縛られた敵は、しばらく攻撃が弱まる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 44,
+  "requires": [
+    {
+      "skill": "knight/oath_aegis",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 26
+  },
+  "cooldown": 18,
+  "delivery": {
+    "type": "around",
+    "radius": 7,
+    "radius_per_rank": 0.25
+  },
+  "effects": [
+    {
+      "type": "pull",
+      "strength": 1.2,
+      "stop": 2.0
+    },
+    {
+      "type": "taunt",
+      "duration": 5
+    },
+    {
+      "type": "damage",
+      "stat": "attack",
+      "coefficient": 1.2,
+      "coefficient_per_rank": 0.1
+    },
+    {
+      "type": "weaken",
+      "value": 15,
+      "duration": 6
+    }
+  ],
+  "animation": "knight_binding_chain",
+  "sound": "amemaru:skill.knight.binding_chain",
+  "fx": "knight_binding_chain"
+}

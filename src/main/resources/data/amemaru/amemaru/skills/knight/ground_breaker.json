@@ -1,0 +1,56 @@
+{
+  "job": "knight",
+  "school": "greatsword",
+  "row": 11,
+  "column": 3,
+  "type": "active",
+  "name": "大地割り",
+  "description": "高く跳び上がり、大剣ごと大地へ叩きつける。まわりの敵を打ち上げ、よろめかせる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 74,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "knight/dragon_thrust",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 38
+  },
+  "cooldown": 22,
+  "delivery": {
+    "type": "leap",
+    "range": 14,
+    "radius": 5,
+    "radius_per_rank": 0.25
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "stat": "attack",
+      "coefficient": 3.6,
+      "coefficient_per_rank": 0.25
+    },
+    {
+      "type": "launch",
+      "strength": 0.7
+    },
+    {
+      "type": "status",
+      "effect": "amemaru:stagger",
+      "duration": 1.5
+    }
+  ],
+  "animation": "knight_leap_slash",
+  "sound": "amemaru:skill.knight.leap_slash",
+  "impact_sound": "amemaru:skill.knight.leap_impact",
+  "fx": "knight_leap_slash"
+}

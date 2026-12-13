@@ -1,0 +1,29 @@
+{
+  "job": "rogue",
+  "school": "venom",
+  "row": 7,
+  "column": 3,
+  "type": "passive",
+  "name": "毒の調合師",
+  "description": "毒と刃の合わせ方を知り尽くしている。会心ダメージが上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 45,
+  "requires": [
+    {
+      "skill": "rogue/contagion",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "lethality",
+    "value": 10,
+    "value_per_rank": 2.0
+  }
+}

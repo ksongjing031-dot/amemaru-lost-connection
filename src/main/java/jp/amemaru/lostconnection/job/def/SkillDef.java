@@ -176,7 +176,8 @@ public final class SkillDef {
         b.id = id;
         b.job = Json.id(json, "job");
         b.school = Json.string(json, "school");
-        b.row = Json.intInRange(json, "row", 0, 5);
+        // 12月13日：Lv100までのスキル（アクティブは13段まで、パッシブは11段まで）
+        b.row = Json.intInRange(json, "row", 0, 13);
         b.column = Json.optionalInt(json, "column", 0, 0, 3);
         b.kind = SkillKind.byId(Json.optionalString(json, "type", "active"));
         b.ultimate = Json.optionalBoolean(json, "ultimate", false);

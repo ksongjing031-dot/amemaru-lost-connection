@@ -1,0 +1,48 @@
+{
+  "job": "monk",
+  "school": "hard",
+  "row": 6,
+  "column": 3,
+  "type": "active",
+  "name": "剛拳・烈破",
+  "description": "腰を落として放つ重い正拳。守りを砕く。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 32,
+  "requires": [
+    {
+      "skill": "monk/thunder_fist",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 22
+  },
+  "cooldown": 10,
+  "delivery": {
+    "type": "target",
+    "range": 4.5
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "stat": "attack",
+      "coefficient": 3.12,
+      "coefficient_per_rank": 0.2275
+    },
+    {
+      "type": "status",
+      "effect": "amemaru:armor_break",
+      "duration": 5
+    }
+  ],
+  "animation": "monk_heavy",
+  "sound": "amemaru:skill.monk.hakkei",
+  "fx": "monk_hakkei"
+}

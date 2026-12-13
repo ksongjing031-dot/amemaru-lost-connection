@@ -5,19 +5,26 @@
 
 書き出すもの：
 - data/amemaru/amemaru/skill_trees/<職業>.json（節・つながり・位置。サーバーとクライアントが読む）
-- --render を付けると、ツリーの見本の絵（<職業>.png）も描く
+- --render を付けると、ツリーの見本の絵（<職業>_skill.png・<職業>_passive.png）も描く
 
-形（【補完】）：
-- まん中に職業の核（最初から取れている）。左上と右上へ、2つの流派の枝がのびる。流派の最初のスキル（無料）が核のとなり
-- スキル（data/amemaru/amemaru/skills の row・column）を、段（row）ごとに外の輪へ置く。前提のスキル（requires）とつなぐ
-- スキルとスキルの間に、ステータスの小さな節（体力・攻撃・防御・魔力・MP・会心・素早さ）を数珠のように置く。1つ1ポイント
-- 流派の2段目と4段目の外側に、大きな節（%で上がる・名前つき）。1段目・3段目・5段目では、2つの流派を橋の節でつなぐ
-  （橋のまん中も大きな節）。流派をまたぐビルドは、橋を渡って作る
-- 奥義は流派の先端（上位職になってから）
-- 11月30日（改善計画 B-3「スキルツリーの成長設計」）：核の下（ツリーの南）に「型（かた）」の段。核から数珠の道をのばした門から、
-  3つの型（Lv30・3ポイント。1つだけ）→ 型の技（Lv36・Lv42・2ポイント。段ごとに2つから1つ）→ 型の極み（Lv48・4ポイント）。
-  型の節（kind が form）は数値ではなく技の動きを変える（中身は FORMS。効き目は Java の FormService）。まずウィザードから
-節を取るには、となりの節が取れていること（核から道がつながっていること）。ポイントはレベルが上がるごとに2（5の倍数のレベルではさらに1）。
+12月13日（ご指示「もっとスキルツリーを複雑かつ種類を増やす」「スキルツリーとパッシブツリーを分ける」・ご判断「別々のポイント」
+「1職業あたり約14」）：1つの職業に、2つのツリーを書く。節の「tree」が skill か passive。ポイントもツリーごとに別。
+
+スキルツリー（tree が skill。スキルポイントで取る）【補完】：
+- まん中に職業の核（core）。左上と右上へ、2つの流派の枝がのびる。流派の最初のスキル（無料）が核のとなり
+- アクティブスキルを、段（row 0〜13）ごとに外の輪へ、列（column 3・0・1）ごとの筋に置く。同じ筋の続きの段と、1・3・5段目の
+  となりの筋どうしをつなぐ。6段目から先（Lv32〜90）のスキルは、前提のスキル（requires）ともつなぐ（筋の間をジグザグに渡れる）
+- 奥義は、流派のまん中の筋（column 0）の先（5段目のスキルとつなぐ。上位職になってから・Lv60）
+- 11月30日（改善計画 B-3）：核の下に「型（かた）」の段（ウィザード）。核から型（Lv30・3ポイント。1つだけ）→ 型の技
+  （Lv36・Lv42・2ポイント。段ごとに2つから1つ）→ 型の極み（Lv48・4ポイント）。中身は FORMS、効き目は Java の FormService
+
+パッシブツリー（tree が passive。パッシブポイントで取る）【補完】：
+- まん中にパッシブの核（pcore）。左上と右上の流派の枝に、パッシブスキルを段（row 1〜11）・列（column 3・2・1）の筋に置く
+- 筋の空いた段には、ステータスの小さな節（体力・攻撃・防御・魔力・MP・会心・素早さ）。段と段の間にも数珠のように置く。1つ1ポイント
+- 筋の先（11段目）と、まん中の筋の7段目あたりに、大きな節（%で上がる・名前つき）。3・6・9段目では、となりの筋どうしをつなぐ
+- 4・7・10段目では、2つの流派の内側の筋を、まん中の大きな節を通る橋でつなぐ。流派をまたぐビルドは、橋を渡って作る
+- 核の下（南）に、どの職業にもある「共通の枝」（体力・MP・素早さ・ロスト耐性の大きな節）
+節を取るには、となりの節が取れていること（核から道がつながっていること）。
 """
 import glob
 import json
@@ -31,76 +38,133 @@ DATA = os.path.join(ROOT, "src/main/resources/data/amemaru/amemaru")
 OUT = os.path.join(DATA, "skill_trees")
 
 JOBS = ["knight", "wizard", "healer", "archer", "rogue", "monk"]
-# 段の輪の半径（ツリーの単位。画面の倍率1で1ピクセル）と、奥義・先の大きな節の半径
-ROW_RADIUS = [95, 175, 255, 335, 415, 495]
-ULTIMATE_RADIUS = 590
 # 流派の向き（数学の角度。0が右・90が上）。左の流派・右の流派
 SCHOOL_ANGLE = [138.0, 42.0]
-# 流派の中の列（外側から：足したスキル・主なアクティブ・2つ目のアクティブ・パッシブ）と、列の間の角度
-LANES = [3, 0, 1, 2]
-LANE_STEP = 17.0
-# 横につなぐ段（流派の中の列どうし）と、2つの流派を橋でつなぐ段
-RUNG_ROWS = [1, 3, 5]
-BRIDGE_ROWS = [2, 4]
-# 数珠の節の間（これより長いつながりには、節をはさむ）
+# 数珠の節の間（これより長いつながりには、節をはさむ）。流派の間の橋は、間を広くとる
 BEAD_STEP = 52.0
-# ステータスの節の値（内側・中ほど・外側。tools/balance/estimate.py の NODE と同じ）
-STAT_VALUES = {"hp": (20, 24, 28), "mp": (10, 12, 14), "attack": (2, 2, 3), "magic": (2, 2, 3), "defense": (2, 2, 3),
-               "speed": (1, 1, 2), "crit": (0.8, 1.0, 1.2)}
-# 列ごとの数珠の並び（順にくり返す）。3・0・1・2 は列、rung は横のつなぎ、bridge は流派の間の橋、core は核のまわり
+BRIDGE_BEAD_STEP = 85.0
+
+# ---------------------------------------------------------------- スキルツリー（12月13日：アクティブ・奥義・型だけ）
+# 段の輪の半径（ツリーの単位。画面の倍率1で1ピクセル）：0段目 95、1段ごとに +72（5段目で 455）
+SKILL_ROW_BASE = 95.0
+SKILL_ROW_STEP = 72.0
+# 奥義の置き場所（まん中の筋の先。5段目のスキルの外）
+ULTIMATE_RADIUS = 530.0
+# 流派の中の筋（外側から：足したスキル・主なアクティブ・2つ目のアクティブ）と、筋の間の角度
+SKILL_LANES = [3, 0, 1]
+SKILL_LANE_OFFSET = {3: 1.0, 0: 0.0, 1: -1.0}
+SKILL_LANE_STEP = 15.0
+# 横につなぐ段（流派の中の筋どうし）
+RUNG_ROWS = [1, 3, 5]
+# 12月13日に足した Lv32〜90 のスキル（6段目から先）：奥義の外の「上の段」。筋は少し内へ寄せ（column 3・1 を ±0.65）、
+# 輪は 6段目 605 から1段ごとに +62。前提のスキル（requires）ともつなぐので、2つの筋の間をジグザグに渡れる
+LATE_ROW = 6
+LATE_ROW_BASE = 605.0
+LATE_ROW_STEP = 62.0
+LATE_LANE_OFFSET = {3: 0.65, 0: 0.0, 1: -0.65}
+
+# ---------------------------------------------------------------- パッシブツリー（12月13日）
+PASSIVE_ROW_BASE = 70.0
+PASSIVE_ROW_STEP = 90.0
+PASSIVE_LAST_ROW = 11
+# 流派の中の筋（外側から column 3・2・1）と、筋の間の角度
+PASSIVE_LANES = [3, 2, 1]
+PASSIVE_LANE_OFFSET = {3: 1.0, 2: 0.0, 1: -1.0}
+PASSIVE_LANE_STEP = 14.0
+# 外側・内側の筋が始まる段（その筋のパッシブがもっと前にあれば、そこから）
+SIDE_LANE_START = 2
+# となりの筋どうしをつなぐ段・2つの流派を橋でつなぐ段
+PASSIVE_RUNG_ROWS = [3, 6, 9]
+PASSIVE_BRIDGE_ROWS = [4, 7, 10]
+# まん中の筋の大きな節（空いていれば、この段。埋まっていれば次の段）
+MID_NOTABLE_ROW = 7
+# 共通の枝（核の下）：幹の段・2つに分かれる筋の角度・大きな節の段
+COMMON_TRUNK_ROWS = [1, 2, 3]
+COMMON_ANGLE = 270.0
+COMMON_SPLIT = 15.0
+COMMON_ROWS = [4, 5, 6, 7, 8]
+COMMON_NOTABLE_ROWS = [5, 8]
+
+# ステータスの節の値（段の帯ごと。tools/balance/estimate.py の NODE と同じ）：1〜2段目・3〜4・5〜6・7〜8・9段目から
+STAT_VALUES = {"hp": (20, 24, 28, 32, 36), "mp": (10, 12, 14, 16, 18), "attack": (2, 2, 3, 3, 4), "magic": (2, 2, 3, 3, 4),
+               "defense": (2, 2, 3, 3, 4), "speed": (1, 1, 2, 2, 2), "crit": (0.8, 1.0, 1.2, 1.4, 1.6)}
+# 筋ごとの数珠の並び（順にくり返す）。3・2・1 は筋、rung は横のつなぎ、bridge は流派の間の橋、core は核のまわり、common は共通の枝
 BEADS = {
-    "knight": {"guardian": {3: ["hp", "defense"], 0: ["defense", "hp"], 1: ["hp", "attack"], 2: ["defense", "mp"], "rung": ["hp"]},
-               "greatsword": {3: ["attack", "crit"], 0: ["attack", "hp"], 1: ["crit", "attack"], 2: ["hp", "defense"], "rung": ["attack"]},
+    "knight": {"guardian": {3: ["hp", "defense"], 2: ["defense", "hp"], 1: ["hp", "attack"], "rung": ["hp"]},
+               "greatsword": {3: ["attack", "crit"], 2: ["attack", "hp"], 1: ["crit", "attack"], "rung": ["attack"]},
                "bridge": ["hp", "defense", "attack"], "core": ["hp"]},
-    "wizard": {"starlight": {3: ["magic", "crit"], 0: ["magic", "mp"], 1: ["crit", "magic"], 2: ["mp", "hp"], "rung": ["magic"]},
-               "frost": {3: ["magic", "defense"], 0: ["magic", "mp"], 1: ["mp", "magic"], 2: ["hp", "defense"], "rung": ["mp"]},
+    "wizard": {"starlight": {3: ["magic", "crit"], 2: ["magic", "mp"], 1: ["crit", "magic"], "rung": ["magic"]},
+               "frost": {3: ["magic", "defense"], 2: ["magic", "mp"], 1: ["mp", "magic"], "rung": ["mp"]},
                "bridge": ["mp", "hp", "magic"], "core": ["mp"]},
-    "healer": {"healing": {3: ["magic", "mp"], 0: ["magic", "mp"], 1: ["mp", "hp"], 2: ["hp", "defense"], "rung": ["mp"]},
-               "blessing": {3: ["magic", "crit"], 0: ["defense", "magic"], 1: ["magic", "hp"], 2: ["defense", "mp"], "rung": ["hp"]},
+    "healer": {"healing": {3: ["magic", "mp"], 2: ["magic", "mp"], 1: ["mp", "hp"], "rung": ["mp"]},
+               "blessing": {3: ["magic", "crit"], 2: ["defense", "magic"], 1: ["magic", "hp"], "rung": ["hp"]},
                "bridge": ["mp", "hp", "magic"], "core": ["mp"]},
-    "archer": {"sniping": {3: ["attack", "crit"], 0: ["attack", "crit"], 1: ["crit", "attack"], 2: ["hp", "mp"], "rung": ["attack"]},
-               "rapid": {3: ["speed", "attack"], 0: ["attack", "speed"], 1: ["attack", "crit"], 2: ["hp", "defense"], "rung": ["speed"]},
+    "archer": {"sniping": {3: ["attack", "crit"], 2: ["attack", "crit"], 1: ["crit", "attack"], "rung": ["attack"]},
+               "rapid": {3: ["speed", "attack"], 2: ["attack", "speed"], 1: ["attack", "crit"], "rung": ["speed"]},
                "bridge": ["attack", "hp", "crit"], "core": ["attack"]},
-    "rogue": {"shadow": {3: ["speed", "attack"], 0: ["attack", "crit"], 1: ["crit", "speed"], 2: ["hp", "defense"], "rung": ["crit"]},
-              "venom": {3: ["attack", "mp"], 0: ["attack", "hp"], 1: ["attack", "crit"], 2: ["hp", "mp"], "rung": ["attack"]},
+    "rogue": {"shadow": {3: ["speed", "attack"], 2: ["attack", "crit"], 1: ["crit", "speed"], "rung": ["crit"]},
+              "venom": {3: ["attack", "mp"], 2: ["attack", "hp"], 1: ["attack", "crit"], "rung": ["attack"]},
               "bridge": ["speed", "attack", "hp"], "core": ["attack"]},
-    "monk": {"hard": {3: ["attack", "crit"], 0: ["attack", "hp"], 1: ["crit", "attack"], 2: ["hp", "defense"], "rung": ["attack"]},
-             "soft": {3: ["speed", "attack"], 0: ["hp", "attack"], 1: ["defense", "speed"], 2: ["hp", "mp"], "rung": ["hp"]},
+    "monk": {"hard": {3: ["attack", "crit"], 2: ["attack", "hp"], 1: ["crit", "attack"], "rung": ["attack"]},
+             "soft": {3: ["speed", "attack"], 2: ["hp", "attack"], 1: ["defense", "speed"], "rung": ["hp"]},
              "bridge": ["hp", "attack", "speed"], "core": ["hp"]},
 }
-# 大きな節（名前と、上がるもの）。flat は数、percent は%。流派の先（5段目の外側の列・2つ目の列）と、橋のまん中（2段目・4段目）
+COMMON_BEADS = {"trunk": ["hp", "defense"], "left": ["hp", "defense", "hp"], "right": ["mp", "speed", "mp"]}
+# 大きな節（名前と、上がるもの）。flat は数、percent は%。流派ごとに4つ（外側の筋の先・内側の筋の先・まん中の筋の先・まん中の筋の
+# 7段目あたり。パッシブスキルがある所は飛ばす）。橋は3つ（4段目・7段目・10段目のまん中）。初めの2つ（と橋の2つ）は11月24日から
 NOTABLES = {
     "knight": {
-        "guardian": [("城塞の心得", {}, {"defense": 8, "hp": 4}), ("揺るがぬ礎", {"hp": 60}, {"defense": 6})],
-        "greatsword": [("剛力", {}, {"attack": 6}), ("断ち切る型", {"crit": 3, "crit_damage": 10}, {})],
-        "bridge": [("騎士の均衡", {}, {"hp": 4, "attack": 3}), ("誓いの重み", {"defense": 6}, {"hp": 5})],
+        "guardian": [("城塞の心得", {}, {"defense": 8, "hp": 4}), ("揺るがぬ礎", {"hp": 60}, {"defense": 6}),
+                     ("不落の誓い", {}, {"hp": 6, "defense": 6}), ("守り手の矜持", {"hp": 80}, {"hp": 4})],
+        "greatsword": [("剛力", {}, {"attack": 6}), ("断ち切る型", {"crit": 3, "crit_damage": 10}, {}),
+                       ("豪剣の冴え", {"crit_damage": 15}, {"attack": 3}), ("一刀の覚悟", {}, {"attack": 8})],
+        "bridge": [("騎士の均衡", {}, {"hp": 4, "attack": 3}), ("誓いの重み", {"defense": 6}, {"hp": 5}),
+                   ("騎士の誉れ", {}, {"hp": 5, "attack": 4, "defense": 4})],
     },
     "wizard": {
-        "starlight": [("星読み", {}, {"magic": 6}), ("流星の眼", {"crit": 3, "crit_damage": 10}, {})],
-        "frost": [("凍てる泉", {}, {"mp": 10, "magic": 3}), ("霜の衣", {"defense": 6}, {"hp": 6})],
-        "bridge": [("魔力の巡り", {}, {"mp": 8, "magic": 2}), ("深い詠唱", {"cooldown_reduction": 4}, {"magic": 3})],
+        "starlight": [("星読み", {}, {"magic": 6}), ("流星の眼", {"crit": 3, "crit_damage": 10}, {}),
+                      ("星々の加護", {"cooldown_reduction": 4}, {"magic": 4}), ("天球の調べ", {}, {"magic": 8})],
+        "frost": [("凍てる泉", {}, {"mp": 10, "magic": 3}), ("霜の衣", {"defense": 6}, {"hp": 6}),
+                  ("氷の理", {"crit_damage": 12}, {"magic": 4}), ("永き冬", {}, {"mp": 8, "magic": 5})],
+        "bridge": [("魔力の巡り", {}, {"mp": 8, "magic": 2}), ("深い詠唱", {"cooldown_reduction": 4}, {"magic": 3}),
+                   ("賢者の巡り", {"cooldown_reduction": 3}, {"magic": 4, "mp": 6})],
     },
     "healer": {
-        "healing": [("慈しみの手", {"heal_power": 8}, {}), ("満ちる祈り", {}, {"mp": 10, "magic": 3})],
-        "blessing": [("加護の衣", {}, {"defense": 8}), ("澄んだ鈴", {"cooldown_reduction": 4}, {"magic": 3})],
-        "bridge": [("祈りの均衡", {}, {"hp": 4, "mp": 5}), ("癒し手の芯", {"heal_power": 5}, {"hp": 3})],
+        "healing": [("慈しみの手", {"heal_power": 8}, {}), ("満ちる祈り", {}, {"mp": 10, "magic": 3}),
+                    ("癒しの源", {"heal_power": 10}, {"magic": 3}), ("命の芽吹き", {}, {"hp": 8, "mp": 4})],
+        "blessing": [("加護の衣", {}, {"defense": 8}), ("澄んだ鈴", {"cooldown_reduction": 4}, {"magic": 3}),
+                     ("鈴の調べ", {"cooldown_reduction": 4}, {"magic": 4}), ("天の盾", {}, {"defense": 8, "hp": 4})],
+        "bridge": [("祈りの均衡", {}, {"hp": 4, "mp": 5}), ("癒し手の芯", {"heal_power": 5}, {"hp": 3}),
+                   ("聖者の祈り", {"heal_power": 6}, {"hp": 4, "magic": 4})],
     },
     "archer": {
-        "sniping": [("鷹の構え", {"crit": 3}, {"attack": 3}), ("一矢の重み", {"crit_damage": 15}, {})],
-        "rapid": [("疾風の指", {"speed": 4}, {"attack": 3}), ("矢継ぎ", {"cooldown_reduction": 4}, {"attack": 3})],
-        "bridge": [("射手の均衡", {}, {"attack": 4, "hp": 3}), ("張りつめた弦", {"crit": 2}, {"attack": 4})],
+        "sniping": [("鷹の構え", {"crit": 3}, {"attack": 3}), ("一矢の重み", {"crit_damage": 15}, {}),
+                    ("見切りの目", {"crit": 3, "crit_damage": 10}, {}), ("必中の構え", {}, {"attack": 8})],
+        "rapid": [("疾風の指", {"speed": 4}, {"attack": 3}), ("矢継ぎ", {"cooldown_reduction": 4}, {"attack": 3}),
+                  ("連なる風", {"speed": 4}, {"attack": 4}), ("百矢の構え", {"cooldown_reduction": 4}, {"attack": 5})],
+        "bridge": [("射手の均衡", {}, {"attack": 4, "hp": 3}), ("張りつめた弦", {"crit": 2}, {"attack": 4}),
+                   ("名射手の心", {"crit": 2}, {"attack": 5, "hp": 3})],
     },
     "rogue": {
-        "shadow": [("闇の足", {"speed": 4, "crit": 2}, {}), ("急所の心得", {"crit_damage": 15}, {})],
-        "venom": [("毒の手練", {}, {"attack": 6}), ("しぶとさ", {"hp": 60}, {"defense": 5})],
-        "bridge": [("影と毒", {}, {"attack": 4, "hp": 3}), ("忍ぶ刃", {"crit": 3, "speed": 2}, {})],
+        "shadow": [("闇の足", {"speed": 4, "crit": 2}, {}), ("急所の心得", {"crit_damage": 15}, {}),
+                   ("影の刃", {"crit": 3}, {"attack": 5}), ("暗殺者の業", {"crit_damage": 18}, {"attack": 3})],
+        "venom": [("毒の手練", {}, {"attack": 6}), ("しぶとさ", {"hp": 60}, {"defense": 5}),
+                  ("猛毒の血", {}, {"attack": 7, "hp": 3}), ("毒蛇の構え", {"crit": 2, "speed": 3}, {"attack": 4})],
+        "bridge": [("影と毒", {}, {"attack": 4, "hp": 3}), ("忍ぶ刃", {"crit": 3, "speed": 2}, {}),
+                   ("影と毒の極意", {"crit": 2}, {"attack": 5, "hp": 3})],
     },
     "monk": {
-        "hard": [("剛の拳", {}, {"attack": 6}), ("鉄の芯", {"crit": 2}, {"hp": 6})],
-        "soft": [("柔の体", {}, {"hp": 6, "defense": 4}), ("流れる気", {"speed": 3, "cooldown_reduction": 3}, {})],
-        "bridge": [("剛柔一体", {}, {"attack": 3, "hp": 4}), ("練気", {"defense": 5}, {"attack": 3, "mp": 5})],
+        "hard": [("剛の拳", {}, {"attack": 6}), ("鉄の芯", {"crit": 2}, {"hp": 6}),
+                 ("砕く拳", {"crit_damage": 15}, {"attack": 4}), ("金剛の体", {}, {"hp": 6, "defense": 6})],
+        "soft": [("柔の体", {}, {"hp": 6, "defense": 4}), ("流れる気", {"speed": 3, "cooldown_reduction": 3}, {}),
+                 ("巡る気", {"cooldown_reduction": 4}, {"hp": 4}), ("水の如し", {"speed": 4}, {"defense": 5, "hp": 3})],
+        "bridge": [("剛柔一体", {}, {"attack": 3, "hp": 4}), ("練気", {"defense": 5}, {"attack": 3, "mp": 5}),
+                   ("剛柔の極", {}, {"attack": 5, "hp": 4, "defense": 3})],
     },
 }
+# 共通の枝の大きな節（どの職業も同じ。左の筋の5段目・8段目、右の筋の5段目・8段目）【補完】
+COMMON_NOTABLES = [("鍛えた体", {}, {"hp": 6}), ("旅人の知恵", {"lost_resist": 5}, {"hp": 3}),
+                   ("澄んだ心", {"cooldown_reduction": 2}, {"mp": 10}), ("確かな足どり", {"speed": 3}, {"defense": 3})]
 
 
 # ---------------------------------------------------------------- 11月30日：型（改善計画 B-3。名前と中身は【提案】、レベル・費用・数値は【補完】）
@@ -180,25 +244,22 @@ FORMS = {
 
 
 def form_node(node_id, form, tier, name, effect, params, desc, group, x, y):
-    return {"id": node_id, "kind": "form", "name": name, "form": form, "tier": tier, "level": FORM_LEVELS[tier],
+    return {"id": node_id, "kind": "form", "tree": "skill", "name": name, "form": form, "tier": tier, "level": FORM_LEVELS[tier],
             "cost": FORM_COSTS[tier], "group": group, "effect": effect, "params": params, "description": desc(params), "x": x, "y": y}
 
 
 def add_forms(tree, job):
-    """核の下に、型の段を置く（門 → 型 → 型の技2段 → 型の極み）。"""
+    """核の下に、型の段を置く（型 → 型の技2段 → 型の極み）。12月13日：スキルツリーに入れ、核から型へ直接つなぐ（門の小さな節はなくした）。"""
     forms = FORMS.get(job)
     if not forms:
         return
-    gate = tree.add({"id": "g:form:gate", "kind": "stat", "x": 0.0, "y": FORM_GATE,
-                     "stats": {FORM_GATE_STAT[job]: STAT_VALUES[FORM_GATE_STAT[job]][1]}})
-    tree.chain("core", gate["id"], BEADS[job]["core"], 1, min_beads=1)
     for k, f in enumerate(forms):
         a = FORM_ANGLES[k]
         name = f["form"]
         effect_root, params_root, desc_root = f["root"]
         x, y = polar(FORM_RADIUS[0], a)
         root = tree.add(form_node("f:" + name, name, 0, f["name"], effect_root, params_root, desc_root, "form", x, y))
-        tree.link(gate["id"], root["id"])
+        tree.link("core", root["id"])
         prev = [root["id"]]
         for tier, key in ((1, "tier1"), (2, "tier2")):
             ids = []
@@ -232,7 +293,13 @@ def polar(radius, degrees):
     return radius * math.cos(a), -radius * math.sin(a)
 
 
+def is_active(skill):
+    return skill.get("type", "active") == "active"
+
+
 class Tree:
+    """節とつながり（2つのツリーを1つの入れ物に入れる。節の tree でどちらかがわかる）。"""
+
     def __init__(self, job):
         self.job = job
         self.nodes = []
@@ -250,52 +317,221 @@ class Tree:
         return node
 
     def link(self, a, b):
+        if self.ids[a].get("tree") != self.ids[b].get("tree"):
+            raise ValueError("ちがうツリーの節をつなごうとした：%s・%s" % (a, b))
         self.links.add(tuple(sorted((a, b))))
 
-    def bead_stat(self, group):
-        seq = group if isinstance(group, list) else BEADS[self.job][group]
+    def bead_stat(self, seq):
         key = id(seq)
         i = self.bead_index.get(key, 0)
         self.bead_index[key] = i + 1
         return seq[i % len(seq)]
 
-    def chain(self, a, b, group, band, min_beads=0):
-        """a と b を、ステータスの節の数珠でつなぐ。"""
+    def stat_node(self, node_id, x, y, seq, band):
+        stat = self.bead_stat(seq)
+        return self.add({"id": node_id, "kind": "stat", "tree": "passive", "x": x, "y": y, "stats": {stat: STAT_VALUES[stat][band]}})
+
+    def chain(self, a, b, seq, band, min_beads=0, step=BEAD_STEP):
+        """a と b を、ステータスの節の数珠でつなぐ（パッシブツリー）。"""
         na, nb = self.ids[a], self.ids[b]
         dist = math.hypot(nb["x"] - na["x"], nb["y"] - na["y"])
-        count = max(min_beads, int(round(dist / BEAD_STEP)) - 1)
+        count = max(min_beads, int(round(dist / step)) - 1)
         prev = a
         for k in range(1, count + 1):
             t = k / (count + 1)
-            stat = self.bead_stat(group)
-            value = STAT_VALUES[stat][band]
-            node = self.add({"id": "b%d" % (len(self.nodes)), "kind": "stat", "x": na["x"] + (nb["x"] - na["x"]) * t,
-                             "y": na["y"] + (nb["y"] - na["y"]) * t, "stats": {stat: value}})
+            node = self.stat_node("b%d" % len(self.nodes), na["x"] + (nb["x"] - na["x"]) * t, na["y"] + (nb["y"] - na["y"]) * t,
+                                  seq, band)
             self.link(prev, node["id"])
             prev = node["id"]
         self.link(prev, b)
 
+    def of(self, which):
+        return [n for n in self.nodes if n.get("tree") == which]
+
 
 def band_of(row):
-    return 0 if row <= 1 else 1 if row <= 3 else 2
+    """パッシブツリーの段の帯（ステータスの節の値。1〜2段目が0、9段目からが4）。"""
+    return max(0, min(4, (row - 1) // 2))
 
 
-def lane_angle(si, lane):
-    """その流派のその列の角度（外側の列ほど、まん中の線から離れる）。"""
+def lane_angle(si, offset, step):
+    """その流派の筋の角度（外側の筋ほど、まん中の線から離れる）。"""
     center = SCHOOL_ANGLE[si]
     outward = -1.0 if center < 90 else 1.0
-    offset = {3: 1.5, 0: 0.5, 1: -0.5, 2: -1.5}[lane]
-    return center + outward * offset * LANE_STEP
+    return center + outward * offset * step
 
 
-def notable(tree, job, group, k, node_id, x, y):
-    name, flat, percent = NOTABLES[job][group][k]
-    node = {"id": node_id, "kind": "notable", "name": name, "x": x, "y": y}
+def skill_position(si, row, col):
+    """スキルツリーの節の位置（5段目までは3つの筋、6段目から先は奥義の外の「上の段」）。"""
+    if row < LATE_ROW:
+        return polar(SKILL_ROW_BASE + SKILL_ROW_STEP * row, lane_angle(si, SKILL_LANE_OFFSET[col], SKILL_LANE_STEP))
+    return polar(LATE_ROW_BASE + LATE_ROW_STEP * (row - LATE_ROW), lane_angle(si, LATE_LANE_OFFSET[col], SKILL_LANE_STEP))
+
+
+def passive_radius(row):
+    return PASSIVE_ROW_BASE + PASSIVE_ROW_STEP * row
+
+
+def notable_node(tree, spec, node_id, x, y):
+    name, flat, percent = spec
+    node = {"id": node_id, "kind": "notable", "tree": "passive", "name": name, "x": x, "y": y}
     if flat:
         node["stats"] = flat
     if percent:
         node["percent"] = percent
     return tree.add(node)
+
+
+def skill_node(tree, s, x, y, starting, which):
+    return tree.add({"id": "s:" + s["id"], "kind": "skill", "tree": which, "skill": "amemaru:" + s["id"], "x": x, "y": y,
+                     "start": s["id"] in starting})
+
+
+# ================================================================ スキルツリー
+def build_skill_tree(tree, job, schools, skills, starting):
+    tree.add({"id": "core", "kind": "core", "tree": "skill", "x": 0.0, "y": 0.0})
+    by_id = {s["id"]: s for s in skills}
+    for si, school in enumerate(schools):
+        group = [s for s in skills if s["school"] == school and is_active(s)]
+        cells = {(s["row"], s.get("column", 0)): s for s in group if not s.get("ultimate")}
+        lanes = {lane: sorted(r for (r, c) in cells if c == lane) for lane in SKILL_LANES}
+        for (row, col), s in sorted(cells.items()):
+            if col not in SKILL_LANE_OFFSET:
+                raise SystemExit("%s：アクティブの列 %d はスキルツリーの筋にありません（3・0・1 のどれか）" % (s["id"], col))
+            x, y = skill_position(si, row, col)
+            skill_node(tree, s, x, y, starting, "skill")
+
+        def at(row, lane):
+            s = cells.get((row, lane))
+            return None if s is None else "s:" + s["id"]
+
+        # 筋のつながり（下の段から上の段へ）
+        for lane, rows in lanes.items():
+            for r1, r2 in zip(rows, rows[1:]):
+                tree.link(at(r1, lane), at(r2, lane))
+        # 核と最初のスキル
+        tree.link("core", at(0, 0))
+        # 横のつなぎ：決まった段と、筋の始まりの段（筋が核へつながるように）
+        starts = {lane: rows[0] for lane, rows in lanes.items() if rows}
+        for row in range(0, LATE_ROW):
+            present = [lane for lane in SKILL_LANES if (row, lane) in cells]
+            for a, b in zip(present, present[1:]):
+                if row in RUNG_ROWS or starts.get(a) == row or starts.get(b) == row:
+                    tree.link(at(row, a), at(row, b))
+        # 筋の始まりの段に、となりの筋がなければ、まん中の筋の同じ段（なければ下の段）へつなぐ
+        for lane, row in starts.items():
+            if lane == 0 or any(tree_has_link(tree, at(row, lane), at(row, other)) for other in SKILL_LANES if (row, other) in cells
+                                and other != lane):
+                continue
+            below = max(r for r in lanes[0] if r <= row) if any(r <= row for r in lanes[0]) else lanes[0][0]
+            tree.link(at(row, lane), at(below, 0))
+        # 6段目から先：前提のスキルともつなぐ（同じツリーのものだけ）
+        for (row, col), s in cells.items():
+            if row < LATE_ROW:
+                continue
+            for req in s.get("requires", []):
+                other = by_id.get(req["skill"])
+                if other is not None and is_active(other) and not other.get("ultimate"):
+                    tree.link("s:" + s["id"], "s:" + other["id"])
+        # 奥義：まん中の筋の先（5段目のスキルとつなぐ）
+        for s in group:
+            if s.get("ultimate"):
+                x, y = polar(ULTIMATE_RADIUS, lane_angle(si, 0.0, SKILL_LANE_STEP))
+                skill_node(tree, s, x, y, starting, "skill")
+                tree.link(at(max(lanes[0]), 0), "s:" + s["id"])
+    # 11月30日：型の段（核の下）
+    add_forms(tree, job)
+
+
+def tree_has_link(tree, a, b):
+    return tuple(sorted((a, b))) in tree.links
+
+
+# ================================================================ パッシブツリー
+def build_passive_tree(tree, job, schools, skills):
+    tree.add({"id": "pcore", "kind": "core", "tree": "passive", "x": 0.0, "y": 0.0})
+    beads = BEADS[job]
+    grid = {}
+    for si, school in enumerate(schools):
+        cells = {(s["row"], s.get("column", 0)): s for s in skills if s["school"] == school and not is_active(s)}
+        for (row, col), s in cells.items():
+            if col not in PASSIVE_LANE_OFFSET or not 1 <= row <= PASSIVE_LAST_ROW:
+                raise SystemExit("%s：パッシブの場所（%d段目・列 %d）がパッシブツリーにありません（1〜11段目・列 3・2・1）" % (
+                    s["id"], row, col))
+        specs = NOTABLES[job][school]
+        lane_rows = {}
+        for lane in PASSIVE_LANES:
+            first = min([r for (r, c) in cells if c == lane] + [1 if lane == 2 else SIDE_LANE_START])
+            lane_rows[lane] = list(range(first, PASSIVE_LAST_ROW + 1))
+        # まん中の筋の大きな節の段（空いている段）
+        mid_row = next(r for r in range(MID_NOTABLE_ROW, PASSIVE_LAST_ROW) if (r, 2) not in cells)
+        for lane in PASSIVE_LANES:
+            angle = lane_angle(si, PASSIVE_LANE_OFFSET[lane], PASSIVE_LANE_STEP)
+            for row in lane_rows[lane]:
+                x, y = polar(passive_radius(row), angle)
+                s = cells.get((row, lane))
+                if s is not None:
+                    node = skill_node(tree, s, x, y, set(), "passive")
+                elif row == PASSIVE_LAST_ROW:
+                    node = notable_node(tree, specs[{3: 0, 1: 1, 2: 2}[lane]], "n:%s:%d" % (school, lane), x, y)
+                elif lane == 2 and row == mid_row:
+                    node = notable_node(tree, specs[3], "n:%s:mid" % school, x, y)
+                else:
+                    node = tree.stat_node("g:%s:%d:%d" % (school, row, lane), x, y, beads[school][lane], band_of(row))
+                grid[(si, row, lane)] = node["id"]
+        # 筋のつながり（となりの段どうしを、じかに）
+        for lane in PASSIVE_LANES:
+            rows = lane_rows[lane]
+            for r1, r2 in zip(rows, rows[1:]):
+                tree.link(grid[(si, r1, lane)], grid[(si, r2, lane)])
+        # 核と、まん中の筋の始まり
+        tree.chain("pcore", grid[(si, 1, 2)], beads["core"], 0, min_beads=1)
+        # 横のつなぎ：決まった段と、外側・内側の筋の始まりの段
+        for row in range(1, PASSIVE_LAST_ROW + 1):
+            for a, b in ((3, 2), (2, 1)):
+                if (si, row, a) not in grid or (si, row, b) not in grid:
+                    continue
+                side = a if a != 2 else b
+                if row in PASSIVE_RUNG_ROWS or row == lane_rows[side][0]:
+                    tree.chain(grid[(si, row, a)], grid[(si, row, b)], beads[school]["rung"], band_of(row))
+    # 橋：2つの流派の内側の筋を、まん中の大きな節でつなぐ
+    for k, row in enumerate(PASSIVE_BRIDGE_ROWS):
+        x, y = polar(passive_radius(row), 90.0)
+        node = notable_node(tree, NOTABLES[job]["bridge"][k], "n:bridge:%d" % row, x, y)
+        for si in range(2):
+            tree.chain(grid[(si, row, 1)], node["id"], beads["bridge"], band_of(row), min_beads=1, step=BRIDGE_BEAD_STEP)
+    # 共通の枝（核の下。どの職業にもある）
+    prev = "pcore"
+    for row in COMMON_TRUNK_ROWS:
+        x, y = polar(passive_radius(row), COMMON_ANGLE)
+        node = tree.stat_node("c:trunk:%d" % row, x, y, COMMON_BEADS["trunk"], band_of(row))
+        if prev == "pcore":
+            # 核のとなりは、どの枝も職業の核の数珠（ナイトなら体力）
+            tree.chain(prev, node["id"], beads["core"], band_of(row), min_beads=1)
+        else:
+            tree.link(prev, node["id"])
+        prev = node["id"]
+    trunk_end = prev
+    ends = []
+    for side, (name, sign) in enumerate((("left", -1.0), ("right", 1.0))):
+        angle = COMMON_ANGLE + sign * COMMON_SPLIT
+        prev = trunk_end
+        k = 0
+        for row in COMMON_ROWS:
+            x, y = polar(passive_radius(row), angle)
+            if row in COMMON_NOTABLE_ROWS:
+                node = notable_node(tree, COMMON_NOTABLES[side * 2 + k], "c:%s:n%d" % (name, row), x, y)
+                k += 1
+            else:
+                node = tree.stat_node("c:%s:%d" % (name, row), x, y, COMMON_BEADS[name], band_of(row))
+            if prev == trunk_end:
+                tree.chain(prev, node["id"], COMMON_BEADS[name], band_of(row), min_beads=1)
+            else:
+                tree.link(prev, node["id"])
+            prev = node["id"]
+        ends.append(prev)
+    # 分かれた2つの筋を、6段目で横につなぐ
+    tree.chain("c:left:6", "c:right:6", COMMON_BEADS["trunk"], band_of(6))
 
 
 def build(job):
@@ -305,103 +541,49 @@ def build(job):
     starting = set(jd["starting_skills"])
     skills = load_skills(job)
     tree = Tree(job)
-    tree.add({"id": "core", "kind": "core", "x": 0.0, "y": 0.0})
-    grid = {}
-    for si, school in enumerate(schools):
-        group = [s for s in skills if s["school"] == school]
-        cells = {}
-        for s in group:
-            if not s.get("ultimate"):
-                cells[(s["row"], s.get("column", 0))] = s
-        # 列ごとに、最初と最後のスキルの段（その間の空きは、ステータスの節で埋める）
-        for lane in LANES:
-            rows = [r for (r, c) in cells if c == lane]
-            if not rows:
-                continue
-            last = max(rows)
-            if lane in (3, 1):
-                last = 5  # 外側の列・2つ目の列の先には、大きな節を置く
-            for row in range(min(rows), last + 1):
-                x, y = polar(ROW_RADIUS[row], lane_angle(si, lane))
-                s = cells.get((row, lane))
-                if s is not None:
-                    node = tree.add({"id": "s:" + s["id"], "kind": "skill", "skill": "amemaru:" + s["id"], "x": x, "y": y,
-                                     "start": s["id"] in starting})
-                elif row == 5:
-                    node = notable(tree, job, school, 0 if lane == 3 else 1, "n:%s:%d" % (school, lane), x, y)
-                else:
-                    stat = tree.bead_stat(BEADS[job][school][lane])
-                    node = tree.add({"id": "g:%s:%d:%d" % (school, row, lane), "kind": "stat", "x": x, "y": y,
-                                     "stats": {stat: STAT_VALUES[stat][band_of(row)]}})
-                grid[(si, row, lane)] = node["id"]
-        # 列のつながり（下の段から上の段へ）
-        for lane in LANES:
-            rows = sorted(r for (s_i, r, l) in grid if s_i == si and l == lane)
-            for a, b in zip(rows, rows[1:]):
-                tree.chain(grid[(si, a, lane)], grid[(si, b, lane)], BEADS[job][school][lane], band_of(b), min_beads=1)
-        # 核と最初のスキル
-        tree.chain("core", grid[(si, 0, 0)], BEADS[job]["core"], 0, min_beads=1)
-        # 横のつなぎ：決まった段と、列の始まりの段（列が核へつながるように）
-        starts = {}
-        for lane in LANES:
-            rows = [r for (s_i, r, l) in grid if s_i == si and l == lane]
-            if rows:
-                starts[lane] = min(rows)
-        for row in range(6):
-            present = [lane for lane in LANES if (si, row, lane) in grid]
-            for a, b in zip(present, present[1:]):
-                if row in RUNG_ROWS or starts.get(a) == row or starts.get(b) == row:
-                    tree.chain(grid[(si, row, a)], grid[(si, row, b)], BEADS[job][school]["rung"], band_of(row))
-        # 奥義：主な列の先
-        for s in group:
-            if s.get("ultimate"):
-                x, y = polar(ULTIMATE_RADIUS, lane_angle(si, 0))
-                tree.add({"id": "s:" + s["id"], "kind": "skill", "skill": "amemaru:" + s["id"], "x": x, "y": y, "start": False})
-                tree.chain(grid[(si, 5, 0)], "s:" + s["id"], BEADS[job][school][0], 2, min_beads=1)
-    # 橋：2段目・4段目で、2つの流派のパッシブの列を、まん中の大きな節でつなぐ
-    for k, row in enumerate(BRIDGE_ROWS):
-        x, y = polar(ROW_RADIUS[row], 90.0)
-        node = notable(tree, job, "bridge", k, "n:bridge:%d" % row, x, y)
-        for si in range(2):
-            tree.chain(grid[(si, row, 2)], node["id"], BEADS[job]["bridge"], band_of(row), min_beads=1)
-    # 11月30日：型の段（核の下）
-    add_forms(tree, job)
+    build_skill_tree(tree, job, schools, skills, starting)
+    build_passive_tree(tree, job, schools, skills)
     check(tree, skills)
-    return {"_comment": "スキルツリー（tools/datagen/build_skill_trees.py が書き出す。手で直さない）。節（core：職業の核・skill：スキル・"
-                        "stat：ステータスの小さな節・notable：大きな節・form：型の節）と、つながり（links）。x・y はツリーの単位（右・下が正）",
+    return {"_comment": "スキルツリー（tools/datagen/build_skill_trees.py が書き出す。手で直さない）。節（core：核・skill：スキル・"
+                        "stat：ステータスの小さな節・notable：大きな節・form：型の節）と、つながり（links）。tree は skill（スキルツリー。"
+                        "スキルポイント）か passive（パッシブツリー。パッシブポイント）。x・y はツリーの単位（右・下が正。ツリーごとに別の画面）",
             "job": "amemaru:" + job, "nodes": tree.nodes, "links": sorted([list(l) for l in tree.links])}, tree
 
 
 def check(tree, skills):
     errors = []
     for s in skills:
-        if "s:" + s["id"] not in tree.ids:
+        node = tree.ids.get("s:" + s["id"])
+        if node is None:
             errors.append("スキルの節がない：" + s["id"])
-    # 近すぎる節
-    nodes = tree.nodes
-    for i in range(len(nodes)):
-        for j in range(i + 1, len(nodes)):
-            a, b = nodes[i], nodes[j]
-            d = math.hypot(a["x"] - b["x"], a["y"] - b["y"])
-            limit = 34 if a["kind"] != "stat" and b["kind"] != "stat" else 22
-            if d < limit:
-                errors.append("節が近すぎる（%.0f）：%s と %s" % (d, a["id"], b["id"]))
-    # 核からすべての節へ行けるか
-    adj = {}
-    for a, b in tree.links:
-        adj.setdefault(a, []).append(b)
-        adj.setdefault(b, []).append(a)
-    seen = {"core"}
-    stack = ["core"]
-    while stack:
-        n = stack.pop()
-        for m in adj.get(n, []):
-            if m not in seen:
-                seen.add(m)
-                stack.append(m)
-    for n in nodes:
-        if n["id"] not in seen:
-            errors.append("核から行けない節：" + n["id"])
+        elif node["tree"] != ("skill" if is_active(s) else "passive"):
+            errors.append("スキルの節のツリーがちがう：" + s["id"])
+    for which, core in (("skill", "core"), ("passive", "pcore")):
+        nodes = tree.of(which)
+        # 近すぎる節（同じツリーの中だけ）
+        for i in range(len(nodes)):
+            for j in range(i + 1, len(nodes)):
+                a, b = nodes[i], nodes[j]
+                d = math.hypot(a["x"] - b["x"], a["y"] - b["y"])
+                limit = 34 if a["kind"] != "stat" and b["kind"] != "stat" else 22
+                if d < limit:
+                    errors.append("節が近すぎる（%.0f）：%s と %s" % (d, a["id"], b["id"]))
+        # 核からすべての節へ行けるか
+        adj = {}
+        for a, b in tree.links:
+            adj.setdefault(a, []).append(b)
+            adj.setdefault(b, []).append(a)
+        seen = {core}
+        stack = [core]
+        while stack:
+            n = stack.pop()
+            for m in adj.get(n, []):
+                if m not in seen:
+                    seen.add(m)
+                    stack.append(m)
+        for n in nodes:
+            if n["id"] not in seen:
+                errors.append("核から行けない節（%s）：%s" % (which, n["id"]))
     if errors:
         if os.environ.get("TREE_LENIENT"):
             print("\n".join(errors[:5]), "…（%d）" % len(errors))
@@ -410,49 +592,70 @@ def check(tree, skills):
 
 
 def cost_summary(data):
-    stats = sum(1 for n in data["nodes"] if n["kind"] in ("stat", "notable"))
-    skills = []
-    for n in data["nodes"]:
-        if n["kind"] == "skill":
+    """ツリーごとの、すべて取るのに要るポイント（スキルは最大の段階まで。奥義は2つから1つ）。"""
+    out = {}
+    for which in ("skill", "passive"):
+        stats = sum(1 for n in data["nodes"] if n.get("tree") == which and n["kind"] in ("stat", "notable"))
+        skill_cost = 0
+        count = 0
+        ult = []
+        for n in data["nodes"]:
+            if n.get("tree") != which or n["kind"] != "skill":
+                continue
             with open(os.path.join(DATA, "skills", n["skill"].split(":")[1] + ".json"), encoding="utf-8") as f:
                 d = json.load(f)
-            skills.append(sum(d["rank_costs"]))
-    return stats, len(skills), sum(skills)
+            cost = sum(d.get("rank_costs", [1]))
+            if d.get("ultimate"):
+                ult.append(cost)
+                continue
+            if n.get("start"):
+                cost -= d.get("rank_costs", [1])[0]
+            skill_cost += cost
+            count += 1
+        skill_cost += max(ult) if ult else 0
+        out[which] = (stats, count + (1 if ult else 0), skill_cost)
+    return out
 
 
 def render(job, data, out_dir):
     from PIL import Image, ImageDraw
-    pad = 60
-    xs = [n["x"] for n in data["nodes"]]
-    ys = [n["y"] for n in data["nodes"]]
-    x0, y0 = min(xs) - pad, min(ys) - pad
-    w, h = int(max(xs) - x0 + pad), int(max(ys) - y0 + pad)
-    img = Image.new("RGB", (w, h), (14, 18, 30))
-    d = ImageDraw.Draw(img)
-    pos = {n["id"]: (n["x"] - x0, n["y"] - y0) for n in data["nodes"]}
-    for a, b in data["links"]:
-        d.line([pos[a], pos[b]], fill=(70, 90, 130), width=2)
-    colors = {"hp": (230, 90, 90), "mp": (90, 150, 240), "attack": (240, 150, 70), "magic": (190, 120, 250),
-              "defense": (200, 200, 120), "speed": (120, 230, 160), "crit": (250, 220, 90)}
-    for n in data["nodes"]:
-        x, y = pos[n["id"]]
-        if n["kind"] == "core":
-            d.ellipse([x - 22, y - 22, x + 22, y + 22], fill=(240, 210, 120), outline=(255, 255, 255), width=2)
-        elif n["kind"] == "skill":
-            r = 16
-            fill = (60, 70, 100) if not n.get("start") else (110, 90, 40)
-            d.rectangle([x - r, y - r, x + r, y + r], fill=fill, outline=(230, 190, 90), width=2)
-        elif n["kind"] == "notable":
-            d.ellipse([x - 13, y - 13, x + 13, y + 13], fill=(90, 60, 110), outline=(240, 200, 255), width=2)
-        elif n["kind"] == "form":
-            r = 15 if n["tier"] in (0, 3) else 12
-            d.polygon([(x, y - r), (x + r, y), (x, y + r), (x - r, y)], fill=(40, 70, 90), outline=(140, 230, 255))
-        else:
-            stat = next(iter(n["stats"]))
-            d.ellipse([x - 7, y - 7, x + 7, y + 7], fill=colors.get(stat, (200, 200, 200)), outline=(20, 20, 20))
-    path = os.path.join(out_dir, job + ".png")
-    img.save(path)
-    return path
+    paths = []
+    for which in ("skill", "passive"):
+        nodes = [n for n in data["nodes"] if n.get("tree") == which]
+        ids = {n["id"] for n in nodes}
+        pad = 60
+        xs = [n["x"] for n in nodes]
+        ys = [n["y"] for n in nodes]
+        x0, y0 = min(xs) - pad, min(ys) - pad
+        w, h = int(max(xs) - x0 + pad), int(max(ys) - y0 + pad)
+        img = Image.new("RGB", (w, h), (14, 18, 30))
+        d = ImageDraw.Draw(img)
+        pos = {n["id"]: (n["x"] - x0, n["y"] - y0) for n in nodes}
+        for a, b in data["links"]:
+            if a in ids:
+                d.line([pos[a], pos[b]], fill=(70, 90, 130), width=2)
+        colors = {"hp": (230, 90, 90), "mp": (90, 150, 240), "attack": (240, 150, 70), "magic": (190, 120, 250),
+                  "defense": (200, 200, 120), "speed": (120, 230, 160), "crit": (250, 220, 90)}
+        for n in nodes:
+            x, y = pos[n["id"]]
+            if n["kind"] == "core":
+                d.ellipse([x - 22, y - 22, x + 22, y + 22], fill=(240, 210, 120), outline=(255, 255, 255), width=2)
+            elif n["kind"] == "skill":
+                r = 16
+                fill = (60, 70, 100) if not n.get("start") else (110, 90, 40)
+                d.rectangle([x - r, y - r, x + r, y + r], fill=fill, outline=(230, 190, 90) if which == "skill" else (150, 230, 190), width=2)
+            elif n["kind"] == "notable":
+                d.ellipse([x - 13, y - 13, x + 13, y + 13], fill=(90, 60, 110), outline=(240, 200, 255), width=2)
+            elif n["kind"] == "form":
+                r = 15 if n["tier"] in (0, 3) else 12
+                d.polygon([(x, y - r), (x + r, y), (x, y + r), (x - r, y)], fill=(40, 70, 90), outline=(140, 230, 255))
+            else:
+                stat = next(iter(n["stats"]))
+                d.ellipse([x - 7, y - 7, x + 7, y + 7], fill=colors.get(stat, (200, 200, 200)), outline=(20, 20, 20))
+        path = os.path.join(out_dir, "%s_%s.png" % (job, which))
+        img.save(path)
+        paths.append(path)
+    return paths
 
 
 def main():
@@ -466,15 +669,19 @@ def main():
         with open(os.path.join(OUT, job + ".json"), "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
             f.write("\n")
-        stats, n_skills, skill_cost = cost_summary(data)
+        summary = cost_summary(data)
         forms = [n for n in data["nodes"] if n["kind"] == "form"]
         form_text = ""
         if forms:
             # 型は1つだけ・型の技は段ごとに1つなので、取れるのは1つの型の分（型＋技2つ＋極み）
             one = FORM_COSTS[0] + FORM_COSTS[1] + FORM_COSTS[2] + FORM_COSTS[3]
             form_text = "・型の節 %d（1つの型を極めて %d ポイント）" % (len(forms), one)
-        print("%s：節 %d（ステータス %d・スキル %d）・つながり %d・すべて取るのに %d ポイント（ステータス %d・スキル %d）%s" % (
-            job, len(data["nodes"]), stats, n_skills, len(data["links"]), stats + skill_cost, stats, skill_cost, form_text))
+        s_stats, s_skills, s_cost = summary["skill"]
+        p_stats, p_skills, p_cost = summary["passive"]
+        print("%s：スキルツリー 節 %d（スキル %d）・すべて取るのに %d ポイント%s／パッシブツリー 節 %d（パッシブ %d・ステータス %d）・"
+              "すべて取るのに %d ポイント・つながり %d" % (
+                  job, len(tree.of("skill")), s_skills, s_cost, form_text, len(tree.of("passive")), p_skills, p_stats,
+                  p_stats + p_cost, len(data["links"])))
         if render_dir:
             render(job, data, render_dir)
 

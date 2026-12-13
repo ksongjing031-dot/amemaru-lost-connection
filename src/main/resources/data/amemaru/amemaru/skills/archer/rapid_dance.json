@@ -1,0 +1,52 @@
+{
+  "job": "archer",
+  "school": "rapid",
+  "row": 7,
+  "column": 1,
+  "type": "active",
+  "name": "連射の舞",
+  "description": "風に乗って舞うように構える。しばらく足が速くなり、与えるダメージが上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 38,
+  "requires": [
+    {
+      "skill": "archer/arrow_storm",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 24
+  },
+  "cooldown": 30,
+  "delivery": {
+    "type": "self"
+  },
+  "effects": [
+    {
+      "type": "buff",
+      "buff": "haste",
+      "duration": 8,
+      "duration_per_rank": 0.5,
+      "value": 20,
+      "value_per_rank": 1.5
+    },
+    {
+      "type": "buff",
+      "buff": "power_up",
+      "duration": 8,
+      "duration_per_rank": 0.5,
+      "value": 12,
+      "value_per_rank": 1.0
+    }
+  ],
+  "animation": "archer_dance",
+  "sound": "amemaru:skill.archer.wind_cloak",
+  "fx": "archer_hawks_gaze"
+}

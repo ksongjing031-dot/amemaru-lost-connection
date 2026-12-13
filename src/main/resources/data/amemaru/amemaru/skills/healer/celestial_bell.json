@@ -1,0 +1,58 @@
+{
+  "job": "healer",
+  "school": "blessing",
+  "row": 13,
+  "column": 1,
+  "type": "active",
+  "name": "天上の鐘",
+  "description": "天上の大鐘を鳴らし続ける（4秒）。鐘の音は、まわりの敵を打ち、仲間を癒す。歩くと鐘もついてくる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 90,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "healer/judgment_light",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 56
+  },
+  "cooldown": 40,
+  "delivery": {
+    "type": "self"
+  },
+  "effects": [
+    {
+      "type": "zone",
+      "radius": 8,
+      "duration": 4,
+      "interval": 1.0,
+      "follow": true,
+      "effects": [
+        {
+          "type": "damage",
+          "stat": "magic",
+          "coefficient": 1.0,
+          "coefficient_per_rank": 0.07
+        },
+        {
+          "type": "heal",
+          "stat": "magic",
+          "coefficient": 0.6,
+          "coefficient_per_rank": 0.04
+        }
+      ]
+    }
+  ],
+  "animation": "healer_great_call",
+  "sound": "amemaru:skill.healer.great_call",
+  "fx": "healer_bond_sanctuary"
+}

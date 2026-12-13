@@ -1,0 +1,50 @@
+{
+  "job": "knight",
+  "school": "greatsword",
+  "row": 7,
+  "column": 1,
+  "type": "active",
+  "name": "旋断",
+  "description": "大剣ごと身をひねり、まわりの敵を二度斬り払う。少し押し返す。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 38,
+  "requires": [
+    {
+      "skill": "knight/earth_splitter",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 24
+  },
+  "cooldown": 11,
+  "delivery": {
+    "type": "around",
+    "radius": 4.5,
+    "radius_per_rank": 0.25
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "stat": "attack",
+      "coefficient": 1.5,
+      "coefficient_per_rank": 0.125,
+      "hits": 2,
+      "hit_interval": 6
+    },
+    {
+      "type": "knockback",
+      "strength": 0.4
+    }
+  ],
+  "animation": "knight_whirlwind",
+  "sound": "amemaru:skill.knight.whirlwind",
+  "fx": "knight_whirlwind"
+}

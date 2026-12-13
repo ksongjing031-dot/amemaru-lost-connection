@@ -1,0 +1,31 @@
+{
+  "job": "knight",
+  "school": "guardian",
+  "row": 10,
+  "column": 2,
+  "type": "passive",
+  "name": "守護神の陣",
+  "description": "そばにいるだけで、仲間は守られる。まわりの仲間（自分も）の受けるダメージが減る。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 80,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "knight/guardian_vow",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "bell_guard",
+    "value": 5,
+    "value_per_rank": 1.0,
+    "radius": 10
+  }
+}

@@ -283,7 +283,7 @@ class Validator:
         for key in ("job", "school", "name", "description"):
             if not isinstance(data.get(key), str) or not data.get(key):
                 self.problems.append(f"{where}「{key}」がありません")
-        self.check_int(where, data, "row", True, 0, 5)
+        self.check_int(where, data, "row", True, 0, 13)
         self.check_int(where, data, "column", False, 0, 3)
         kind = data.get("type", "active")
         if kind not in ("active", "passive"):
@@ -520,6 +520,16 @@ class Validator:
                 self.problems.append(f"skills/{skill_id}：スキルツリーの同じ場所に「{places[place]}」があります")
             else:
                 places[place] = skill_id
+        # 12月13日：同じ種類のパッシブは、1つの職業に1つだけ（PassiveService.find は強い方しか使わないため、2つ目が無駄になる）
+        passive_types = {}
+        for skill_id, data in sorted(skills.items()):
+            if data.get("type") == "passive" and isinstance(data.get("passive"), dict):
+                key = (data["job"], data["passive"].get("type"))
+                if key in passive_types:
+                    self.problems.append(f"skills/{skill_id}：パッシブの種類「{key[1]}」は、同じ職業の「{passive_types[key]}」と重なります"
+                                         f"（強い方しか効きません。種類を変えてください）")
+                else:
+                    passive_types[key] = skill_id
         for job_id, data in jobs.items():
             for start in data.get("starting_skills", []):
                 start_id = start if ":" in start else "amemaru:" + start

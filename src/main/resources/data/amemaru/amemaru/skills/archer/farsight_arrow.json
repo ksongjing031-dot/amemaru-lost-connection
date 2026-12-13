@@ -1,0 +1,56 @@
+{
+  "job": "archer",
+  "school": "sniping",
+  "row": 12,
+  "column": 1,
+  "type": "active",
+  "name": "千里眼の矢",
+  "description": "千里の先まで見通して、急所に矢を届かせる。大きなダメージを与え、よろめかせる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 82,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "archer/star_piercer",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 46
+  },
+  "cooldown": 26,
+  "delivery": {
+    "type": "projectile",
+    "kind": "arrow",
+    "range": 40,
+    "speed": 3.0,
+    "radius": 0.25
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "stat": "attack",
+      "coefficient": 5.0,
+      "coefficient_per_rank": 0.325,
+      "pierce": 30
+    },
+    {
+      "type": "status",
+      "effect": "amemaru:stagger",
+      "duration": 1.5
+    }
+  ],
+  "tags": [
+    "arrow"
+  ],
+  "animation": "archer_star_release",
+  "sound": "amemaru:skill.archer.shooting_star",
+  "fx": "archer_pinning_arrow"
+}

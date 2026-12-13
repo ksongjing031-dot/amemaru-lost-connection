@@ -31,8 +31,8 @@
     {
       "type": "damage",
       "stat": "magic",
-      "coefficient": 0.6,
-      "coefficient_per_rank": 0.05
+      "coefficient": 0.78,
+      "coefficient_per_rank": 0.065
     },
     {
       "type": "chill",

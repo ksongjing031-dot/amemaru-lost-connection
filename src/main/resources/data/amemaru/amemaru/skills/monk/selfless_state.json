@@ -1,0 +1,61 @@
+{
+  "job": "monk",
+  "school": "soft",
+  "row": 13,
+  "column": 1,
+  "type": "active",
+  "name": "無我の境地",
+  "description": "我を忘れ、ただ流れに身をまかせる。しばらく与えるダメージ・素早さが大きく上がり、受けるダメージが減る。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 90,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "monk/sky_kick",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 44
+  },
+  "cooldown": 60,
+  "delivery": {
+    "type": "self"
+  },
+  "effects": [
+    {
+      "type": "buff",
+      "buff": "power_up",
+      "duration": 10,
+      "duration_per_rank": 0.5,
+      "value": 25,
+      "value_per_rank": 2.0
+    },
+    {
+      "type": "buff",
+      "buff": "haste",
+      "duration": 10,
+      "duration_per_rank": 0.5,
+      "value": 20,
+      "value_per_rank": 1.5
+    },
+    {
+      "type": "buff",
+      "buff": "protect",
+      "duration": 10,
+      "duration_per_rank": 0.5,
+      "value": 15,
+      "value_per_rank": 1.5
+    }
+  ],
+  "animation": "monk_heaven",
+  "sound": "amemaru:skill.monk.heaven_earth",
+  "fx": "monk_heaven_earth"
+}

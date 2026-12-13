@@ -1,144 +1,606 @@
 {
-  "_comment": "スキルツリー（tools/datagen/build_skill_trees.py が書き出す。手で直さない）。節（core：職業の核・skill：スキル・stat：ステータスの小さな節・notable：大きな節・form：型の節）と、つながり（links）。x・y はツリーの単位（右・下が正）",
+  "_comment": "スキルツリー（tools/datagen/build_skill_trees.py が書き出す。手で直さない）。節（core：核・skill：スキル・stat：ステータスの小さな節・notable：大きな節・form：型の節）と、つながり（links）。tree は skill（スキルツリー。スキルポイント）か passive（パッシブツリー。パッシブポイント）。x・y はツリーの単位（右・下が正。ツリーごとに別の画面）",
   "job": "amemaru:knight",
   "nodes": [
     {
       "id": "core",
       "kind": "core",
+      "tree": "skill",
       "x": 0.0,
       "y": 0.0
     },
     {
+      "id": "s:knight/call",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/call",
+      "x": -70.6,
+      "y": -63.6,
+      "start": true
+    },
+    {
+      "id": "s:knight/shield_bond",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/shield_bond",
+      "x": -124.1,
+      "y": -111.7,
+      "start": false
+    },
+    {
+      "id": "s:knight/binding_chain",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/binding_chain",
+      "x": -91.0,
+      "y": -140.1,
+      "start": false
+    },
+    {
       "id": "s:knight/war_cry",
       "kind": "skill",
+      "tree": "skill",
       "skill": "amemaru:knight/war_cry",
-      "x": -167.8,
-      "y": -49.7,
+      "x": -148.8,
+      "y": -75.8,
+      "start": false
+    },
+    {
+      "id": "s:knight/rampart",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/rampart",
+      "x": -177.6,
+      "y": -159.9,
+      "start": false
+    },
+    {
+      "id": "s:knight/parry",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/parry",
+      "x": -130.2,
+      "y": -200.4,
       "start": false
     },
     {
       "id": "s:knight/shield_rush",
       "kind": "skill",
+      "tree": "skill",
       "skill": "amemaru:knight/shield_rush",
-      "x": -244.5,
-      "y": -72.4,
+      "x": -213.0,
+      "y": -108.5,
       "start": false
+    },
+    {
+      "id": "s:knight/oath_circle",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/oath_circle",
+      "x": -231.1,
+      "y": -208.1,
+      "start": false
+    },
+    {
+      "id": "s:knight/iron_pledge",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/iron_pledge",
+      "x": -284.6,
+      "y": -256.3,
+      "start": false
+    },
+    {
+      "id": "s:knight/iron_resolve",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/iron_resolve",
+      "x": -341.3,
+      "y": -173.9,
+      "start": false
+    },
+    {
+      "id": "s:knight/shield_bash",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/shield_bash",
+      "x": -338.1,
+      "y": -304.5,
+      "start": false
+    },
+    {
+      "id": "s:knight/oath_aegis",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/oath_aegis",
+      "x": -511.7,
+      "y": -322.8,
+      "start": false
+    },
+    {
+      "id": "s:knight/chain_ward",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/chain_ward",
+      "x": -451.3,
+      "y": -572.5,
+      "start": false
+    },
+    {
+      "id": "s:knight/fortress_roar",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/fortress_roar",
+      "x": -721.4,
+      "y": -455.2,
+      "start": false
+    },
+    {
+      "id": "s:knight/holy_judgment",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/holy_judgment",
+      "x": -604.9,
+      "y": -767.3,
+      "start": false
+    },
+    {
+      "id": "s:knight/unfallen_castle",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/unfallen_castle",
+      "x": -393.9,
+      "y": -354.6,
+      "start": false
+    },
+    {
+      "id": "s:knight/charge_slash",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/charge_slash",
+      "x": 70.6,
+      "y": -63.6,
+      "start": true
+    },
+    {
+      "id": "s:knight/whirlwind",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/whirlwind",
+      "x": 124.1,
+      "y": -111.7,
+      "start": false
+    },
+    {
+      "id": "s:knight/sword_pressure",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/sword_pressure",
+      "x": 148.8,
+      "y": -75.8,
+      "start": false
+    },
+    {
+      "id": "s:knight/unyielding_vow",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/unyielding_vow",
+      "x": 177.6,
+      "y": -159.9,
+      "start": false
+    },
+    {
+      "id": "s:knight/heavy_slash",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/heavy_slash",
+      "x": 130.2,
+      "y": -200.4,
+      "start": false
+    },
+    {
+      "id": "s:knight/oath_release",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/oath_release",
+      "x": 231.1,
+      "y": -208.1,
+      "start": false
+    },
+    {
+      "id": "s:knight/leap_slash",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/leap_slash",
+      "x": 169.4,
+      "y": -260.8,
+      "start": false
+    },
+    {
+      "id": "s:knight/crushing_blow",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/crushing_blow",
+      "x": 277.1,
+      "y": -141.2,
+      "start": false
+    },
+    {
+      "id": "s:knight/great_wheel",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/great_wheel",
+      "x": 284.6,
+      "y": -256.3,
+      "start": false
+    },
+    {
+      "id": "s:knight/earth_splitter",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/earth_splitter",
+      "x": 338.1,
+      "y": -304.5,
+      "start": false
+    },
+    {
+      "id": "s:knight/spiral_cleave",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/spiral_cleave",
+      "x": 412.9,
+      "y": -523.8,
+      "start": false
+    },
+    {
+      "id": "s:knight/dragon_thrust",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/dragon_thrust",
+      "x": 669.0,
+      "y": -422.1,
+      "start": false
+    },
+    {
+      "id": "s:knight/ground_breaker",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/ground_breaker",
+      "x": 773.8,
+      "y": -488.3,
+      "start": false
+    },
+    {
+      "id": "s:knight/heaven_earth_split",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/heaven_earth_split",
+      "x": 643.2,
+      "y": -815.9,
+      "start": false
+    },
+    {
+      "id": "s:knight/heaven_cleave",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:knight/heaven_cleave",
+      "x": 393.9,
+      "y": -354.6,
+      "start": false
+    },
+    {
+      "id": "pcore",
+      "kind": "core",
+      "tree": "passive",
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "id": "g:guardian:2:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -220.7,
+      "y": -117.4,
+      "stats": {
+        "hp": 20
+      }
     },
     {
       "id": "g:guardian:3:3",
       "kind": "stat",
-      "x": -321.2,
-      "y": -95.1,
+      "tree": "passive",
+      "x": -300.2,
+      "y": -159.6,
+      "stats": {
+        "defense": 2
+      }
+    },
+    {
+      "id": "g:guardian:4:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -379.7,
+      "y": -201.9,
       "stats": {
         "hp": 24
       }
     },
     {
-      "id": "s:knight/iron_resolve",
+      "id": "g:guardian:5:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -459.1,
+      "y": -244.1,
+      "stats": {
+        "defense": 3
+      }
+    },
+    {
+      "id": "g:guardian:6:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -538.6,
+      "y": -286.4,
+      "stats": {
+        "hp": 28
+      }
+    },
+    {
+      "id": "g:guardian:7:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -618.1,
+      "y": -328.6,
+      "stats": {
+        "defense": 3
+      }
+    },
+    {
+      "id": "s:knight/guardian_vow",
       "kind": "skill",
-      "skill": "amemaru:knight/iron_resolve",
-      "x": -397.9,
-      "y": -117.9,
+      "tree": "passive",
+      "skill": "amemaru:knight/guardian_vow",
+      "x": -697.5,
+      "y": -370.9,
       "start": false
+    },
+    {
+      "id": "g:guardian:9:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -777.0,
+      "y": -413.1,
+      "stats": {
+        "hp": 36
+      }
+    },
+    {
+      "id": "g:guardian:10:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -856.5,
+      "y": -455.4,
+      "stats": {
+        "defense": 4
+      }
     },
     {
       "id": "n:guardian:3",
       "kind": "notable",
+      "tree": "passive",
       "name": "城塞の心得",
-      "x": -474.6,
-      "y": -140.6,
+      "x": -935.9,
+      "y": -497.6,
       "percent": {
         "defense": 8,
         "hp": 4
       }
     },
     {
-      "id": "s:knight/call",
+      "id": "s:knight/guardian_pride",
       "kind": "skill",
-      "skill": "amemaru:knight/call",
-      "x": -79.2,
-      "y": -52.4,
-      "start": true
-    },
-    {
-      "id": "s:knight/shield_bond",
-      "kind": "skill",
-      "skill": "amemaru:knight/shield_bond",
-      "x": -145.9,
-      "y": -96.6,
+      "tree": "passive",
+      "skill": "amemaru:knight/guardian_pride",
+      "x": -118.9,
+      "y": -107.1,
       "start": false
     },
     {
-      "id": "s:knight/rampart",
+      "id": "s:knight/iron_wall",
       "kind": "skill",
-      "skill": "amemaru:knight/rampart",
-      "x": -212.6,
-      "y": -140.7,
+      "tree": "passive",
+      "skill": "amemaru:knight/iron_wall",
+      "x": -185.8,
+      "y": -167.3,
       "start": false
     },
     {
-      "id": "s:knight/oath_circle",
+      "id": "s:knight/taunt_mastery",
       "kind": "skill",
-      "skill": "amemaru:knight/oath_circle",
-      "x": -279.4,
-      "y": -184.9,
+      "tree": "passive",
+      "skill": "amemaru:knight/taunt_mastery",
+      "x": -252.7,
+      "y": -227.5,
       "start": false
     },
     {
-      "id": "s:knight/iron_pledge",
+      "id": "s:knight/steadfast_shield",
       "kind": "skill",
-      "skill": "amemaru:knight/iron_pledge",
-      "x": -346.1,
-      "y": -229.1,
+      "tree": "passive",
+      "skill": "amemaru:knight/steadfast_shield",
+      "x": -319.6,
+      "y": -287.7,
       "start": false
     },
     {
-      "id": "s:knight/shield_bash",
+      "id": "s:knight/guardians_heart",
       "kind": "skill",
-      "skill": "amemaru:knight/shield_bash",
-      "x": -412.8,
-      "y": -273.2,
+      "tree": "passive",
+      "skill": "amemaru:knight/guardians_heart",
+      "x": -386.4,
+      "y": -347.9,
       "start": false
     },
     {
-      "id": "s:knight/binding_chain",
+      "id": "g:guardian:6:2",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -453.3,
+      "y": -408.2,
+      "stats": {
+        "defense": 3
+      }
+    },
+    {
+      "id": "n:guardian:mid",
+      "kind": "notable",
+      "tree": "passive",
+      "name": "守り手の矜持",
+      "x": -520.2,
+      "y": -468.4,
+      "stats": {
+        "hp": 80
+      },
+      "percent": {
+        "hp": 4
+      }
+    },
+    {
+      "id": "g:guardian:8:2",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -587.1,
+      "y": -528.6,
+      "stats": {
+        "hp": 32
+      }
+    },
+    {
+      "id": "g:guardian:9:2",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -654.0,
+      "y": -588.8,
+      "stats": {
+        "defense": 4
+      }
+    },
+    {
+      "id": "s:knight/aegis_field",
       "kind": "skill",
-      "skill": "amemaru:knight/binding_chain",
-      "x": -111.3,
-      "y": -135.0,
+      "tree": "passive",
+      "skill": "amemaru:knight/aegis_field",
+      "x": -720.9,
+      "y": -649.1,
       "start": false
     },
     {
-      "id": "s:knight/parry",
-      "kind": "skill",
-      "skill": "amemaru:knight/parry",
-      "x": -162.2,
-      "y": -196.8,
-      "start": false
+      "id": "n:guardian:2",
+      "kind": "notable",
+      "tree": "passive",
+      "name": "不落の誓い",
+      "x": -787.7,
+      "y": -709.3,
+      "percent": {
+        "hp": 6,
+        "defense": 6
+      }
+    },
+    {
+      "id": "g:guardian:2:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -139.8,
+      "y": -207.3,
+      "stats": {
+        "hp": 20
+      }
     },
     {
       "id": "g:guardian:3:1",
       "kind": "stat",
-      "x": -213.1,
-      "y": -258.5,
+      "tree": "passive",
+      "x": -190.1,
+      "y": -281.9,
       "stats": {
-        "hp": 24
+        "attack": 2
       }
     },
     {
       "id": "s:knight/last_stand",
       "kind": "skill",
+      "tree": "passive",
       "skill": "amemaru:knight/last_stand",
-      "x": -264.0,
-      "y": -320.2,
+      "x": -240.5,
+      "y": -356.5,
       "start": false
+    },
+    {
+      "id": "g:guardian:5:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -290.8,
+      "y": -431.1,
+      "stats": {
+        "hp": 28
+      }
+    },
+    {
+      "id": "s:knight/fortress_body",
+      "kind": "skill",
+      "tree": "passive",
+      "skill": "amemaru:knight/fortress_body",
+      "x": -341.1,
+      "y": -505.7,
+      "start": false
+    },
+    {
+      "id": "g:guardian:7:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -391.4,
+      "y": -580.3,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "g:guardian:8:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -441.8,
+      "y": -654.9,
+      "stats": {
+        "hp": 32
+      }
+    },
+    {
+      "id": "g:guardian:9:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -492.1,
+      "y": -729.6,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "g:guardian:10:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -542.4,
+      "y": -804.2,
+      "stats": {
+        "hp": 36
+      }
     },
     {
       "id": "n:guardian:1",
       "kind": "notable",
+      "tree": "passive",
       "name": "揺るがぬ礎",
-      "x": -314.9,
-      "y": -382.0,
+      "x": -592.7,
+      "y": -878.8,
       "stats": {
         "hp": 60
       },
@@ -147,768 +609,650 @@
       }
     },
     {
-      "id": "s:knight/guardian_pride",
-      "kind": "skill",
-      "skill": "amemaru:knight/guardian_pride",
-      "x": -67.0,
-      "y": -161.7,
-      "start": false
-    },
-    {
-      "id": "s:knight/iron_wall",
-      "kind": "skill",
-      "skill": "amemaru:knight/iron_wall",
-      "x": -97.6,
-      "y": -235.6,
-      "start": false
-    },
-    {
-      "id": "s:knight/taunt_mastery",
-      "kind": "skill",
-      "skill": "amemaru:knight/taunt_mastery",
-      "x": -128.2,
-      "y": -309.5,
-      "start": false
-    },
-    {
-      "id": "s:knight/steadfast_shield",
-      "kind": "skill",
-      "skill": "amemaru:knight/steadfast_shield",
-      "x": -158.8,
-      "y": -383.4,
-      "start": false
-    },
-    {
-      "id": "s:knight/guardians_heart",
-      "kind": "skill",
-      "skill": "amemaru:knight/guardians_heart",
-      "x": -189.4,
-      "y": -457.3,
-      "start": false
-    },
-    {
-      "id": "b22",
+      "id": "b64",
       "kind": "stat",
-      "x": -206.2,
-      "y": -61.1,
-      "stats": {
-        "defense": 2
-      }
-    },
-    {
-      "id": "b23",
-      "kind": "stat",
-      "x": -282.9,
-      "y": -83.8,
-      "stats": {
-        "hp": 24
-      }
-    },
-    {
-      "id": "b24",
-      "kind": "stat",
-      "x": -359.5,
-      "y": -106.5,
-      "stats": {
-        "defense": 3
-      }
-    },
-    {
-      "id": "b25",
-      "kind": "stat",
-      "x": -436.2,
-      "y": -129.2,
-      "stats": {
-        "hp": 28
-      }
-    },
-    {
-      "id": "b26",
-      "kind": "stat",
-      "x": -112.6,
-      "y": -74.5,
-      "stats": {
-        "defense": 2
-      }
-    },
-    {
-      "id": "b27",
-      "kind": "stat",
-      "x": -179.2,
-      "y": -118.6,
-      "stats": {
-        "hp": 24
-      }
-    },
-    {
-      "id": "b28",
-      "kind": "stat",
-      "x": -246.0,
-      "y": -162.8,
-      "stats": {
-        "defense": 2
-      }
-    },
-    {
-      "id": "b29",
-      "kind": "stat",
-      "x": -312.8,
-      "y": -207.0,
-      "stats": {
-        "hp": 28
-      }
-    },
-    {
-      "id": "b30",
-      "kind": "stat",
-      "x": -379.5,
-      "y": -251.1,
-      "stats": {
-        "defense": 3
-      }
-    },
-    {
-      "id": "b31",
-      "kind": "stat",
-      "x": -136.8,
-      "y": -165.9,
-      "stats": {
-        "attack": 2
-      }
-    },
-    {
-      "id": "b32",
-      "kind": "stat",
-      "x": -187.6,
-      "y": -227.7,
-      "stats": {
-        "hp": 24
-      }
-    },
-    {
-      "id": "b33",
-      "kind": "stat",
-      "x": -238.6,
-      "y": -289.4,
-      "stats": {
-        "attack": 3
-      }
-    },
-    {
-      "id": "b34",
-      "kind": "stat",
-      "x": -289.4,
-      "y": -351.1,
-      "stats": {
-        "hp": 28
-      }
-    },
-    {
-      "id": "b35",
-      "kind": "stat",
-      "x": -82.3,
-      "y": -198.6,
-      "stats": {
-        "defense": 2
-      }
-    },
-    {
-      "id": "b36",
-      "kind": "stat",
-      "x": -112.9,
-      "y": -272.6,
-      "stats": {
-        "mp": 12
-      }
-    },
-    {
-      "id": "b37",
-      "kind": "stat",
-      "x": -143.5,
-      "y": -346.4,
-      "stats": {
-        "defense": 3
-      }
-    },
-    {
-      "id": "b38",
-      "kind": "stat",
-      "x": -174.1,
-      "y": -420.4,
-      "stats": {
-        "mp": 14
-      }
-    },
-    {
-      "id": "b39",
-      "kind": "stat",
+      "tree": "passive",
       "x": -39.6,
-      "y": -26.2,
+      "y": -35.7,
       "stats": {
         "hp": 20
       }
     },
     {
-      "id": "b40",
+      "id": "b65",
       "kind": "stat",
-      "x": -300.3,
-      "y": -140.0,
+      "tree": "passive",
+      "x": -79.3,
+      "y": -71.4,
+      "stats": {
+        "hp": 20
+      }
+    },
+    {
+      "id": "b66",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -276.4,
+      "y": -193.6,
       "stats": {
         "hp": 24
       }
     },
     {
-      "id": "b41",
+      "id": "b67",
       "kind": "stat",
-      "x": -246.2,
-      "y": -221.7,
+      "tree": "passive",
+      "x": -221.4,
+      "y": -254.7,
       "stats": {
         "hp": 24
       }
     },
     {
-      "id": "b42",
+      "id": "b68",
       "kind": "stat",
-      "x": -170.6,
-      "y": -284.0,
-      "stats": {
-        "hp": 24
-      }
-    },
-    {
-      "id": "b43",
-      "kind": "stat",
-      "x": -454.0,
-      "y": -184.8,
+      "tree": "passive",
+      "x": -510.2,
+      "y": -327.0,
       "stats": {
         "hp": 28
       }
     },
     {
-      "id": "b44",
+      "id": "b69",
       "kind": "stat",
-      "x": -433.4,
-      "y": -229.0,
+      "tree": "passive",
+      "x": -481.7,
+      "y": -367.6,
       "stats": {
         "hp": 28
       }
     },
     {
-      "id": "b45",
+      "id": "b70",
       "kind": "stat",
-      "x": -380.2,
-      "y": -309.5,
+      "tree": "passive",
+      "x": -415.9,
+      "y": -440.7,
       "stats": {
         "hp": 28
       }
     },
     {
-      "id": "b46",
+      "id": "b71",
       "kind": "stat",
-      "x": -347.5,
-      "y": -345.7,
+      "tree": "passive",
+      "x": -378.5,
+      "y": -473.2,
       "stats": {
         "hp": 28
       }
     },
     {
-      "id": "b47",
+      "id": "b72",
       "kind": "stat",
-      "x": -273.1,
-      "y": -407.1,
+      "tree": "passive",
+      "x": -746.2,
+      "y": -457.0,
       "stats": {
-        "hp": 28
+        "hp": 36
       }
     },
     {
-      "id": "b48",
+      "id": "b73",
       "kind": "stat",
-      "x": -231.2,
-      "y": -432.2,
+      "tree": "passive",
+      "x": -715.5,
+      "y": -500.9,
       "stats": {
-        "hp": 28
+        "hp": 36
       }
     },
     {
-      "id": "s:knight/unfallen_castle",
-      "kind": "skill",
-      "skill": "amemaru:knight/unfallen_castle",
-      "x": -492.0,
-      "y": -325.6,
-      "start": false
-    },
-    {
-      "id": "b50",
+      "id": "b74",
       "kind": "stat",
-      "x": -452.4,
-      "y": -299.4,
+      "tree": "passive",
+      "x": -684.8,
+      "y": -544.9,
       "stats": {
-        "hp": 28
+        "hp": 36
       }
     },
     {
-      "id": "s:knight/sword_pressure",
-      "kind": "skill",
-      "skill": "amemaru:knight/sword_pressure",
-      "x": 167.8,
-      "y": -49.7,
-      "start": false
+      "id": "b75",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -613.5,
+      "y": -624.0,
+      "stats": {
+        "hp": 36
+      }
+    },
+    {
+      "id": "b76",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -573.0,
+      "y": -659.2,
+      "stats": {
+        "hp": 36
+      }
+    },
+    {
+      "id": "b77",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -532.6,
+      "y": -694.4,
+      "stats": {
+        "hp": 36
+      }
     },
     {
       "id": "g:greatsword:2:3",
       "kind": "stat",
-      "x": 244.5,
-      "y": -72.4,
+      "tree": "passive",
+      "x": 220.7,
+      "y": -117.4,
       "stats": {
         "attack": 2
       }
     },
     {
-      "id": "s:knight/crushing_blow",
-      "kind": "skill",
-      "skill": "amemaru:knight/crushing_blow",
-      "x": 321.2,
-      "y": -95.1,
-      "start": false
+      "id": "g:greatsword:3:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 300.2,
+      "y": -159.6,
+      "stats": {
+        "crit": 1.0
+      }
     },
     {
       "id": "g:greatsword:4:3",
       "kind": "stat",
-      "x": 397.9,
-      "y": -117.9,
+      "tree": "passive",
+      "x": 379.7,
+      "y": -201.9,
+      "stats": {
+        "attack": 2
+      }
+    },
+    {
+      "id": "g:greatsword:5:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 459.1,
+      "y": -244.1,
       "stats": {
         "crit": 1.2
+      }
+    },
+    {
+      "id": "g:greatsword:6:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 538.6,
+      "y": -286.4,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "s:knight/brute_force",
+      "kind": "skill",
+      "tree": "passive",
+      "skill": "amemaru:knight/brute_force",
+      "x": 618.1,
+      "y": -328.6,
+      "start": false
+    },
+    {
+      "id": "g:greatsword:8:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 697.5,
+      "y": -370.9,
+      "stats": {
+        "crit": 1.4
+      }
+    },
+    {
+      "id": "g:greatsword:9:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 777.0,
+      "y": -413.1,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "g:greatsword:10:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 856.5,
+      "y": -455.4,
+      "stats": {
+        "crit": 1.6
       }
     },
     {
       "id": "n:greatsword:3",
       "kind": "notable",
+      "tree": "passive",
       "name": "剛力",
-      "x": 474.6,
-      "y": -140.6,
+      "x": 935.9,
+      "y": -497.6,
       "percent": {
         "attack": 6
       }
     },
     {
-      "id": "s:knight/charge_slash",
+      "id": "s:knight/oath_cycle",
       "kind": "skill",
-      "skill": "amemaru:knight/charge_slash",
-      "x": 79.2,
-      "y": -52.4,
-      "start": true
-    },
-    {
-      "id": "s:knight/whirlwind",
-      "kind": "skill",
-      "skill": "amemaru:knight/whirlwind",
-      "x": 145.9,
-      "y": -96.6,
+      "tree": "passive",
+      "skill": "amemaru:knight/oath_cycle",
+      "x": 118.9,
+      "y": -107.1,
       "start": false
     },
     {
-      "id": "s:knight/unyielding_vow",
+      "id": "s:knight/breaker",
       "kind": "skill",
-      "skill": "amemaru:knight/unyielding_vow",
-      "x": 212.6,
-      "y": -140.7,
+      "tree": "passive",
+      "skill": "amemaru:knight/breaker",
+      "x": 185.8,
+      "y": -167.3,
       "start": false
     },
     {
-      "id": "s:knight/oath_release",
+      "id": "s:knight/fighting_spirit",
       "kind": "skill",
-      "skill": "amemaru:knight/oath_release",
-      "x": 279.4,
-      "y": -184.9,
+      "tree": "passive",
+      "skill": "amemaru:knight/fighting_spirit",
+      "x": 252.7,
+      "y": -227.5,
       "start": false
     },
     {
-      "id": "s:knight/great_wheel",
+      "id": "s:knight/greatsword_mastery",
       "kind": "skill",
-      "skill": "amemaru:knight/great_wheel",
-      "x": 346.1,
-      "y": -229.1,
+      "tree": "passive",
+      "skill": "amemaru:knight/greatsword_mastery",
+      "x": 319.6,
+      "y": -287.7,
       "start": false
     },
     {
-      "id": "s:knight/earth_splitter",
+      "id": "s:knight/blade_chain",
       "kind": "skill",
-      "skill": "amemaru:knight/earth_splitter",
-      "x": 412.8,
-      "y": -273.2,
+      "tree": "passive",
+      "skill": "amemaru:knight/blade_chain",
+      "x": 386.4,
+      "y": -347.9,
       "start": false
     },
     {
-      "id": "s:knight/heavy_slash",
+      "id": "g:greatsword:6:2",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 453.3,
+      "y": -408.2,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "n:greatsword:mid",
+      "kind": "notable",
+      "tree": "passive",
+      "name": "一刀の覚悟",
+      "x": 520.2,
+      "y": -468.4,
+      "percent": {
+        "attack": 8
+      }
+    },
+    {
+      "id": "g:greatsword:8:2",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 587.1,
+      "y": -528.6,
+      "stats": {
+        "hp": 32
+      }
+    },
+    {
+      "id": "g:greatsword:9:2",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 654.0,
+      "y": -588.8,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "g:greatsword:10:2",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 720.9,
+      "y": -649.1,
+      "stats": {
+        "hp": 36
+      }
+    },
+    {
+      "id": "s:knight/giant_slayer",
       "kind": "skill",
-      "skill": "amemaru:knight/heavy_slash",
-      "x": 162.2,
-      "y": -196.8,
+      "tree": "passive",
+      "skill": "amemaru:knight/giant_slayer",
+      "x": 787.7,
+      "y": -709.3,
       "start": false
     },
     {
-      "id": "s:knight/leap_slash",
-      "kind": "skill",
-      "skill": "amemaru:knight/leap_slash",
-      "x": 213.1,
-      "y": -258.5,
-      "start": false
+      "id": "g:greatsword:2:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 139.8,
+      "y": -207.3,
+      "stats": {
+        "crit": 0.8
+      }
+    },
+    {
+      "id": "g:greatsword:3:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 190.1,
+      "y": -281.9,
+      "stats": {
+        "attack": 2
+      }
     },
     {
       "id": "g:greatsword:4:1",
       "kind": "stat",
-      "x": 264.0,
-      "y": -320.2,
+      "tree": "passive",
+      "x": 240.5,
+      "y": -356.5,
+      "stats": {
+        "crit": 1.0
+      }
+    },
+    {
+      "id": "g:greatsword:5:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 290.8,
+      "y": -431.1,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "g:greatsword:6:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 341.1,
+      "y": -505.7,
       "stats": {
         "crit": 1.2
       }
     },
     {
+      "id": "g:greatsword:7:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 391.4,
+      "y": -580.3,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "g:greatsword:8:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 441.8,
+      "y": -654.9,
+      "stats": {
+        "crit": 1.4
+      }
+    },
+    {
+      "id": "s:knight/greatsword_essence",
+      "kind": "skill",
+      "tree": "passive",
+      "skill": "amemaru:knight/greatsword_essence",
+      "x": 492.1,
+      "y": -729.6,
+      "start": false
+    },
+    {
+      "id": "g:greatsword:10:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 542.4,
+      "y": -804.2,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
       "id": "n:greatsword:1",
       "kind": "notable",
+      "tree": "passive",
       "name": "断ち切る型",
-      "x": 314.9,
-      "y": -382.0,
+      "x": 592.7,
+      "y": -878.8,
       "stats": {
         "crit": 3,
         "crit_damage": 10
       }
     },
     {
-      "id": "s:knight/oath_cycle",
-      "kind": "skill",
-      "skill": "amemaru:knight/oath_cycle",
-      "x": 67.0,
-      "y": -161.7,
-      "start": false
-    },
-    {
-      "id": "s:knight/breaker",
-      "kind": "skill",
-      "skill": "amemaru:knight/breaker",
-      "x": 97.6,
-      "y": -235.6,
-      "start": false
-    },
-    {
-      "id": "s:knight/fighting_spirit",
-      "kind": "skill",
-      "skill": "amemaru:knight/fighting_spirit",
-      "x": 128.2,
-      "y": -309.5,
-      "start": false
-    },
-    {
-      "id": "s:knight/greatsword_mastery",
-      "kind": "skill",
-      "skill": "amemaru:knight/greatsword_mastery",
-      "x": 158.8,
-      "y": -383.4,
-      "start": false
-    },
-    {
-      "id": "s:knight/blade_chain",
-      "kind": "skill",
-      "skill": "amemaru:knight/blade_chain",
-      "x": 189.4,
-      "y": -457.3,
-      "start": false
-    },
-    {
-      "id": "b71",
+      "id": "b109",
       "kind": "stat",
-      "x": 206.2,
-      "y": -61.1,
-      "stats": {
-        "attack": 2
-      }
-    },
-    {
-      "id": "b72",
-      "kind": "stat",
-      "x": 282.9,
-      "y": -83.8,
-      "stats": {
-        "crit": 1.0
-      }
-    },
-    {
-      "id": "b73",
-      "kind": "stat",
-      "x": 359.5,
-      "y": -106.5,
-      "stats": {
-        "attack": 3
-      }
-    },
-    {
-      "id": "b74",
-      "kind": "stat",
-      "x": 436.2,
-      "y": -129.2,
-      "stats": {
-        "crit": 1.2
-      }
-    },
-    {
-      "id": "b75",
-      "kind": "stat",
-      "x": 112.6,
-      "y": -74.5,
-      "stats": {
-        "attack": 2
-      }
-    },
-    {
-      "id": "b76",
-      "kind": "stat",
-      "x": 179.2,
-      "y": -118.6,
-      "stats": {
-        "hp": 24
-      }
-    },
-    {
-      "id": "b77",
-      "kind": "stat",
-      "x": 246.0,
-      "y": -162.8,
-      "stats": {
-        "attack": 2
-      }
-    },
-    {
-      "id": "b78",
-      "kind": "stat",
-      "x": 312.8,
-      "y": -207.0,
-      "stats": {
-        "hp": 28
-      }
-    },
-    {
-      "id": "b79",
-      "kind": "stat",
-      "x": 379.5,
-      "y": -251.1,
-      "stats": {
-        "attack": 3
-      }
-    },
-    {
-      "id": "b80",
-      "kind": "stat",
-      "x": 187.6,
-      "y": -227.7,
-      "stats": {
-        "attack": 2
-      }
-    },
-    {
-      "id": "b81",
-      "kind": "stat",
-      "x": 238.6,
-      "y": -289.4,
-      "stats": {
-        "crit": 1.2
-      }
-    },
-    {
-      "id": "b82",
-      "kind": "stat",
-      "x": 289.4,
-      "y": -351.1,
-      "stats": {
-        "attack": 3
-      }
-    },
-    {
-      "id": "b83",
-      "kind": "stat",
-      "x": 82.3,
-      "y": -198.6,
-      "stats": {
-        "hp": 24
-      }
-    },
-    {
-      "id": "b84",
-      "kind": "stat",
-      "x": 112.9,
-      "y": -272.6,
-      "stats": {
-        "defense": 2
-      }
-    },
-    {
-      "id": "b85",
-      "kind": "stat",
-      "x": 143.5,
-      "y": -346.4,
-      "stats": {
-        "hp": 28
-      }
-    },
-    {
-      "id": "b86",
-      "kind": "stat",
-      "x": 174.1,
-      "y": -420.4,
-      "stats": {
-        "defense": 3
-      }
-    },
-    {
-      "id": "b87",
-      "kind": "stat",
+      "tree": "passive",
       "x": 39.6,
-      "y": -26.2,
+      "y": -35.7,
       "stats": {
         "hp": 20
       }
     },
     {
-      "id": "b88",
+      "id": "b110",
       "kind": "stat",
-      "x": 106.5,
-      "y": -129.1,
+      "tree": "passive",
+      "x": 79.3,
+      "y": -71.4,
+      "stats": {
+        "hp": 20
+      }
+    },
+    {
+      "id": "b111",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 276.4,
+      "y": -193.6,
       "stats": {
         "attack": 2
       }
     },
     {
-      "id": "b89",
+      "id": "b112",
       "kind": "stat",
-      "x": 300.3,
-      "y": -140.0,
+      "tree": "passive",
+      "x": 221.4,
+      "y": -254.7,
       "stats": {
         "attack": 2
       }
     },
     {
-      "id": "b90",
+      "id": "b113",
       "kind": "stat",
-      "x": 246.2,
-      "y": -221.7,
-      "stats": {
-        "attack": 2
-      }
-    },
-    {
-      "id": "b91",
-      "kind": "stat",
-      "x": 170.6,
-      "y": -284.0,
-      "stats": {
-        "attack": 2
-      }
-    },
-    {
-      "id": "b92",
-      "kind": "stat",
-      "x": 454.0,
-      "y": -184.8,
+      "tree": "passive",
+      "x": 510.2,
+      "y": -327.0,
       "stats": {
         "attack": 3
       }
     },
     {
-      "id": "b93",
+      "id": "b114",
       "kind": "stat",
-      "x": 433.4,
-      "y": -229.0,
+      "tree": "passive",
+      "x": 481.7,
+      "y": -367.6,
       "stats": {
         "attack": 3
       }
     },
     {
-      "id": "b94",
+      "id": "b115",
       "kind": "stat",
-      "x": 380.2,
-      "y": -309.5,
+      "tree": "passive",
+      "x": 415.9,
+      "y": -440.7,
       "stats": {
         "attack": 3
       }
     },
     {
-      "id": "b95",
+      "id": "b116",
       "kind": "stat",
-      "x": 347.5,
-      "y": -345.7,
+      "tree": "passive",
+      "x": 378.5,
+      "y": -473.2,
       "stats": {
         "attack": 3
       }
     },
     {
-      "id": "b96",
+      "id": "b117",
       "kind": "stat",
-      "x": 273.1,
-      "y": -407.1,
+      "tree": "passive",
+      "x": 746.2,
+      "y": -457.0,
       "stats": {
-        "attack": 3
+        "attack": 4
       }
     },
     {
-      "id": "b97",
+      "id": "b118",
       "kind": "stat",
-      "x": 231.2,
-      "y": -432.2,
+      "tree": "passive",
+      "x": 715.5,
+      "y": -500.9,
       "stats": {
-        "attack": 3
+        "attack": 4
       }
     },
     {
-      "id": "s:knight/heaven_cleave",
-      "kind": "skill",
-      "skill": "amemaru:knight/heaven_cleave",
-      "x": 492.0,
-      "y": -325.6,
-      "start": false
-    },
-    {
-      "id": "b99",
+      "id": "b119",
       "kind": "stat",
-      "x": 452.4,
-      "y": -299.4,
+      "tree": "passive",
+      "x": 684.8,
+      "y": -544.9,
       "stats": {
-        "hp": 28
+        "attack": 4
       }
     },
     {
-      "id": "n:bridge:2",
+      "id": "b120",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 613.5,
+      "y": -624.0,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "b121",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 573.0,
+      "y": -659.2,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "b122",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 532.6,
+      "y": -694.4,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "n:bridge:4",
       "kind": "notable",
+      "tree": "passive",
       "name": "騎士の均衡",
       "x": 0.0,
-      "y": -255.0,
+      "y": -430.0,
       "percent": {
         "hp": 4,
         "attack": 3
       }
     },
     {
-      "id": "b101",
+      "id": "b124",
       "kind": "stat",
-      "x": -48.8,
-      "y": -245.3,
+      "tree": "passive",
+      "x": -160.3,
+      "y": -381.0,
       "stats": {
         "hp": 24
       }
     },
     {
-      "id": "b102",
+      "id": "b125",
       "kind": "stat",
-      "x": 48.8,
-      "y": -245.3,
+      "tree": "passive",
+      "x": -80.2,
+      "y": -405.5,
       "stats": {
         "defense": 2
       }
     },
     {
-      "id": "n:bridge:4",
+      "id": "b126",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 160.3,
+      "y": -381.0,
+      "stats": {
+        "attack": 2
+      }
+    },
+    {
+      "id": "b127",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 80.2,
+      "y": -405.5,
+      "stats": {
+        "hp": 24
+      }
+    },
+    {
+      "id": "n:bridge:7",
       "kind": "notable",
+      "tree": "passive",
       "name": "誓いの重み",
       "x": 0.0,
-      "y": -415.0,
+      "y": -700.0,
       "stats": {
         "defense": 6
       },
@@ -917,529 +1261,1259 @@
       }
     },
     {
-      "id": "b104",
+      "id": "b129",
       "kind": "stat",
-      "x": -105.9,
-      "y": -393.9,
-      "stats": {
-        "attack": 3
-      }
-    },
-    {
-      "id": "b105",
-      "kind": "stat",
-      "x": -52.9,
-      "y": -404.5,
-      "stats": {
-        "hp": 28
-      }
-    },
-    {
-      "id": "b106",
-      "kind": "stat",
-      "x": 105.9,
-      "y": -393.9,
+      "tree": "passive",
+      "x": -313.1,
+      "y": -604.2,
       "stats": {
         "defense": 3
       }
     },
     {
-      "id": "b107",
+      "id": "b130",
       "kind": "stat",
-      "x": 52.9,
-      "y": -404.5,
+      "tree": "passive",
+      "x": -234.8,
+      "y": -628.2,
       "stats": {
         "attack": 3
+      }
+    },
+    {
+      "id": "b131",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -156.6,
+      "y": -652.1,
+      "stats": {
+        "hp": 32
+      }
+    },
+    {
+      "id": "b132",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -78.3,
+      "y": -676.1,
+      "stats": {
+        "defense": 3
+      }
+    },
+    {
+      "id": "b133",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 313.1,
+      "y": -604.2,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "b134",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 234.8,
+      "y": -628.2,
+      "stats": {
+        "hp": 32
+      }
+    },
+    {
+      "id": "b135",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 156.6,
+      "y": -652.1,
+      "stats": {
+        "defense": 3
+      }
+    },
+    {
+      "id": "b136",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 78.3,
+      "y": -676.1,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "n:bridge:10",
+      "kind": "notable",
+      "tree": "passive",
+      "name": "騎士の誉れ",
+      "x": 0.0,
+      "y": -970.0,
+      "percent": {
+        "hp": 5,
+        "attack": 4,
+        "defense": 4
+      }
+    },
+    {
+      "id": "b138",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -464.9,
+      "y": -827.9,
+      "stats": {
+        "hp": 36
+      }
+    },
+    {
+      "id": "b139",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -387.4,
+      "y": -851.6,
+      "stats": {
+        "defense": 4
+      }
+    },
+    {
+      "id": "b140",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -309.9,
+      "y": -875.3,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "b141",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -232.5,
+      "y": -898.9,
+      "stats": {
+        "hp": 36
+      }
+    },
+    {
+      "id": "b142",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -155.0,
+      "y": -922.6,
+      "stats": {
+        "defense": 4
+      }
+    },
+    {
+      "id": "b143",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -77.5,
+      "y": -946.3,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "b144",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 464.9,
+      "y": -827.9,
+      "stats": {
+        "hp": 36
+      }
+    },
+    {
+      "id": "b145",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 387.4,
+      "y": -851.6,
+      "stats": {
+        "defense": 4
+      }
+    },
+    {
+      "id": "b146",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 309.9,
+      "y": -875.3,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "b147",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 232.5,
+      "y": -898.9,
+      "stats": {
+        "hp": 36
+      }
+    },
+    {
+      "id": "b148",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 155.0,
+      "y": -922.6,
+      "stats": {
+        "defense": 4
+      }
+    },
+    {
+      "id": "b149",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 77.5,
+      "y": -946.3,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "c:trunk:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -0.0,
+      "y": 160.0,
+      "stats": {
+        "hp": 20
+      }
+    },
+    {
+      "id": "b151",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 0.0,
+      "y": 53.3,
+      "stats": {
+        "hp": 20
+      }
+    },
+    {
+      "id": "b152",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 0.0,
+      "y": 106.7,
+      "stats": {
+        "hp": 20
+      }
+    },
+    {
+      "id": "c:trunk:2",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -0.0,
+      "y": 250.0,
+      "stats": {
+        "defense": 2
+      }
+    },
+    {
+      "id": "c:trunk:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -0.0,
+      "y": 340.0,
+      "stats": {
+        "hp": 24
+      }
+    },
+    {
+      "id": "c:left:4",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -111.3,
+      "y": 415.3,
+      "stats": {
+        "hp": 24
+      }
+    },
+    {
+      "id": "b156",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -37.1,
+      "y": 365.1,
+      "stats": {
+        "defense": 2
+      }
+    },
+    {
+      "id": "b157",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -74.2,
+      "y": 390.2,
+      "stats": {
+        "hp": 24
+      }
+    },
+    {
+      "id": "c:left:n5",
+      "kind": "notable",
+      "tree": "passive",
+      "name": "鍛えた体",
+      "x": -134.6,
+      "y": 502.3,
+      "percent": {
+        "hp": 6
+      }
+    },
+    {
+      "id": "c:left:6",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -157.9,
+      "y": 589.2,
+      "stats": {
+        "hp": 28
+      }
+    },
+    {
+      "id": "c:left:7",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -181.2,
+      "y": 676.1,
+      "stats": {
+        "defense": 3
+      }
+    },
+    {
+      "id": "c:left:n8",
+      "kind": "notable",
+      "tree": "passive",
+      "name": "旅人の知恵",
+      "x": -204.5,
+      "y": 763.1,
+      "stats": {
+        "lost_resist": 5
+      },
+      "percent": {
+        "hp": 3
+      }
+    },
+    {
+      "id": "c:right:4",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 111.3,
+      "y": 415.3,
+      "stats": {
+        "mp": 12
+      }
+    },
+    {
+      "id": "b163",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 37.1,
+      "y": 365.1,
+      "stats": {
+        "speed": 1
+      }
+    },
+    {
+      "id": "b164",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 74.2,
+      "y": 390.2,
+      "stats": {
+        "mp": 12
+      }
+    },
+    {
+      "id": "c:right:n5",
+      "kind": "notable",
+      "tree": "passive",
+      "name": "澄んだ心",
+      "x": 134.6,
+      "y": 502.3,
+      "stats": {
+        "cooldown_reduction": 2
+      },
+      "percent": {
+        "mp": 10
+      }
+    },
+    {
+      "id": "c:right:6",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 157.9,
+      "y": 589.2,
+      "stats": {
+        "mp": 14
+      }
+    },
+    {
+      "id": "c:right:7",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 181.2,
+      "y": 676.1,
+      "stats": {
+        "speed": 2
+      }
+    },
+    {
+      "id": "c:right:n8",
+      "kind": "notable",
+      "tree": "passive",
+      "name": "確かな足どり",
+      "x": 204.5,
+      "y": 763.1,
+      "stats": {
+        "speed": 3
+      },
+      "percent": {
+        "defense": 3
+      }
+    },
+    {
+      "id": "b169",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -105.3,
+      "y": 589.2,
+      "stats": {
+        "defense": 3
+      }
+    },
+    {
+      "id": "b170",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -52.6,
+      "y": 589.2,
+      "stats": {
+        "hp": 28
+      }
+    },
+    {
+      "id": "b171",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 0.0,
+      "y": 589.2,
+      "stats": {
+        "defense": 3
+      }
+    },
+    {
+      "id": "b172",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 52.6,
+      "y": 589.2,
+      "stats": {
+        "hp": 28
+      }
+    },
+    {
+      "id": "b173",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 105.3,
+      "y": 589.2,
+      "stats": {
+        "defense": 3
       }
     }
   ],
   "links": [
     [
-      "b101",
-      "n:bridge:2"
+      "b109",
+      "b110"
     ],
     [
-      "b101",
-      "s:knight/iron_wall"
+      "b109",
+      "pcore"
     ],
     [
-      "b102",
-      "n:bridge:2"
-    ],
-    [
-      "b102",
-      "s:knight/breaker"
-    ],
-    [
-      "b104",
-      "b105"
-    ],
-    [
-      "b104",
-      "s:knight/steadfast_shield"
-    ],
-    [
-      "b105",
-      "n:bridge:4"
-    ],
-    [
-      "b106",
-      "b107"
-    ],
-    [
-      "b106",
-      "s:knight/greatsword_mastery"
-    ],
-    [
-      "b107",
-      "n:bridge:4"
-    ],
-    [
-      "b22",
-      "s:knight/shield_rush"
-    ],
-    [
-      "b22",
-      "s:knight/war_cry"
-    ],
-    [
-      "b23",
-      "g:guardian:3:3"
-    ],
-    [
-      "b23",
-      "s:knight/shield_rush"
-    ],
-    [
-      "b24",
-      "g:guardian:3:3"
-    ],
-    [
-      "b24",
-      "s:knight/iron_resolve"
-    ],
-    [
-      "b25",
-      "n:guardian:3"
-    ],
-    [
-      "b25",
-      "s:knight/iron_resolve"
-    ],
-    [
-      "b26",
-      "s:knight/call"
-    ],
-    [
-      "b26",
-      "s:knight/shield_bond"
-    ],
-    [
-      "b27",
-      "s:knight/rampart"
-    ],
-    [
-      "b27",
-      "s:knight/shield_bond"
-    ],
-    [
-      "b28",
-      "s:knight/oath_circle"
-    ],
-    [
-      "b28",
-      "s:knight/rampart"
-    ],
-    [
-      "b29",
-      "s:knight/iron_pledge"
-    ],
-    [
-      "b29",
-      "s:knight/oath_circle"
-    ],
-    [
-      "b30",
-      "s:knight/iron_pledge"
-    ],
-    [
-      "b30",
-      "s:knight/shield_bash"
-    ],
-    [
-      "b31",
-      "s:knight/binding_chain"
-    ],
-    [
-      "b31",
-      "s:knight/parry"
-    ],
-    [
-      "b32",
-      "g:guardian:3:1"
-    ],
-    [
-      "b32",
-      "s:knight/parry"
-    ],
-    [
-      "b33",
-      "g:guardian:3:1"
-    ],
-    [
-      "b33",
-      "s:knight/last_stand"
-    ],
-    [
-      "b34",
-      "n:guardian:1"
-    ],
-    [
-      "b34",
-      "s:knight/last_stand"
-    ],
-    [
-      "b35",
-      "s:knight/guardian_pride"
-    ],
-    [
-      "b35",
-      "s:knight/iron_wall"
-    ],
-    [
-      "b36",
-      "s:knight/iron_wall"
-    ],
-    [
-      "b36",
-      "s:knight/taunt_mastery"
-    ],
-    [
-      "b37",
-      "s:knight/steadfast_shield"
-    ],
-    [
-      "b37",
-      "s:knight/taunt_mastery"
-    ],
-    [
-      "b38",
-      "s:knight/guardians_heart"
-    ],
-    [
-      "b38",
-      "s:knight/steadfast_shield"
-    ],
-    [
-      "b39",
-      "core"
-    ],
-    [
-      "b39",
-      "s:knight/call"
-    ],
-    [
-      "b40",
-      "g:guardian:3:3"
-    ],
-    [
-      "b40",
-      "s:knight/oath_circle"
-    ],
-    [
-      "b41",
-      "g:guardian:3:1"
-    ],
-    [
-      "b41",
-      "s:knight/oath_circle"
-    ],
-    [
-      "b42",
-      "g:guardian:3:1"
-    ],
-    [
-      "b42",
-      "s:knight/taunt_mastery"
-    ],
-    [
-      "b43",
-      "b44"
-    ],
-    [
-      "b43",
-      "n:guardian:3"
-    ],
-    [
-      "b44",
-      "s:knight/shield_bash"
-    ],
-    [
-      "b45",
-      "b46"
-    ],
-    [
-      "b45",
-      "s:knight/shield_bash"
-    ],
-    [
-      "b46",
-      "n:guardian:1"
-    ],
-    [
-      "b47",
-      "b48"
-    ],
-    [
-      "b47",
-      "n:guardian:1"
-    ],
-    [
-      "b48",
-      "s:knight/guardians_heart"
-    ],
-    [
-      "b50",
-      "s:knight/shield_bash"
-    ],
-    [
-      "b50",
-      "s:knight/unfallen_castle"
-    ],
-    [
-      "b71",
-      "g:greatsword:2:3"
-    ],
-    [
-      "b71",
-      "s:knight/sword_pressure"
-    ],
-    [
-      "b72",
-      "g:greatsword:2:3"
-    ],
-    [
-      "b72",
-      "s:knight/crushing_blow"
-    ],
-    [
-      "b73",
-      "g:greatsword:4:3"
-    ],
-    [
-      "b73",
-      "s:knight/crushing_blow"
-    ],
-    [
-      "b74",
-      "g:greatsword:4:3"
-    ],
-    [
-      "b74",
-      "n:greatsword:3"
-    ],
-    [
-      "b75",
-      "s:knight/charge_slash"
-    ],
-    [
-      "b75",
-      "s:knight/whirlwind"
-    ],
-    [
-      "b76",
-      "s:knight/unyielding_vow"
-    ],
-    [
-      "b76",
-      "s:knight/whirlwind"
-    ],
-    [
-      "b77",
-      "s:knight/oath_release"
-    ],
-    [
-      "b77",
-      "s:knight/unyielding_vow"
-    ],
-    [
-      "b78",
-      "s:knight/great_wheel"
-    ],
-    [
-      "b78",
-      "s:knight/oath_release"
-    ],
-    [
-      "b79",
-      "s:knight/earth_splitter"
-    ],
-    [
-      "b79",
-      "s:knight/great_wheel"
-    ],
-    [
-      "b80",
-      "s:knight/heavy_slash"
-    ],
-    [
-      "b80",
-      "s:knight/leap_slash"
-    ],
-    [
-      "b81",
-      "g:greatsword:4:1"
-    ],
-    [
-      "b81",
-      "s:knight/leap_slash"
-    ],
-    [
-      "b82",
-      "g:greatsword:4:1"
-    ],
-    [
-      "b82",
-      "n:greatsword:1"
-    ],
-    [
-      "b83",
-      "s:knight/breaker"
-    ],
-    [
-      "b83",
+      "b110",
       "s:knight/oath_cycle"
     ],
     [
-      "b84",
-      "s:knight/breaker"
+      "b111",
+      "g:greatsword:3:3"
     ],
     [
-      "b84",
+      "b111",
       "s:knight/fighting_spirit"
     ],
     [
-      "b85",
+      "b112",
+      "g:greatsword:3:1"
+    ],
+    [
+      "b112",
       "s:knight/fighting_spirit"
     ],
     [
-      "b85",
-      "s:knight/greatsword_mastery"
+      "b113",
+      "b114"
     ],
     [
-      "b86",
-      "s:knight/blade_chain"
+      "b113",
+      "g:greatsword:6:3"
     ],
     [
-      "b86",
-      "s:knight/greatsword_mastery"
+      "b114",
+      "g:greatsword:6:2"
     ],
     [
-      "b87",
-      "core"
+      "b115",
+      "b116"
     ],
     [
-      "b87",
+      "b115",
+      "g:greatsword:6:2"
+    ],
+    [
+      "b116",
+      "g:greatsword:6:1"
+    ],
+    [
+      "b117",
+      "b118"
+    ],
+    [
+      "b117",
+      "g:greatsword:9:3"
+    ],
+    [
+      "b118",
+      "b119"
+    ],
+    [
+      "b119",
+      "g:greatsword:9:2"
+    ],
+    [
+      "b120",
+      "b121"
+    ],
+    [
+      "b120",
+      "g:greatsword:9:2"
+    ],
+    [
+      "b121",
+      "b122"
+    ],
+    [
+      "b122",
+      "s:knight/greatsword_essence"
+    ],
+    [
+      "b124",
+      "b125"
+    ],
+    [
+      "b124",
+      "s:knight/last_stand"
+    ],
+    [
+      "b125",
+      "n:bridge:4"
+    ],
+    [
+      "b126",
+      "b127"
+    ],
+    [
+      "b126",
+      "g:greatsword:4:1"
+    ],
+    [
+      "b127",
+      "n:bridge:4"
+    ],
+    [
+      "b129",
+      "b130"
+    ],
+    [
+      "b129",
+      "g:guardian:7:1"
+    ],
+    [
+      "b130",
+      "b131"
+    ],
+    [
+      "b131",
+      "b132"
+    ],
+    [
+      "b132",
+      "n:bridge:7"
+    ],
+    [
+      "b133",
+      "b134"
+    ],
+    [
+      "b133",
+      "g:greatsword:7:1"
+    ],
+    [
+      "b134",
+      "b135"
+    ],
+    [
+      "b135",
+      "b136"
+    ],
+    [
+      "b136",
+      "n:bridge:7"
+    ],
+    [
+      "b138",
+      "b139"
+    ],
+    [
+      "b138",
+      "g:guardian:10:1"
+    ],
+    [
+      "b139",
+      "b140"
+    ],
+    [
+      "b140",
+      "b141"
+    ],
+    [
+      "b141",
+      "b142"
+    ],
+    [
+      "b142",
+      "b143"
+    ],
+    [
+      "b143",
+      "n:bridge:10"
+    ],
+    [
+      "b144",
+      "b145"
+    ],
+    [
+      "b144",
+      "g:greatsword:10:1"
+    ],
+    [
+      "b145",
+      "b146"
+    ],
+    [
+      "b146",
+      "b147"
+    ],
+    [
+      "b147",
+      "b148"
+    ],
+    [
+      "b148",
+      "b149"
+    ],
+    [
+      "b149",
+      "n:bridge:10"
+    ],
+    [
+      "b151",
+      "b152"
+    ],
+    [
+      "b151",
+      "pcore"
+    ],
+    [
+      "b152",
+      "c:trunk:1"
+    ],
+    [
+      "b156",
+      "b157"
+    ],
+    [
+      "b156",
+      "c:trunk:3"
+    ],
+    [
+      "b157",
+      "c:left:4"
+    ],
+    [
+      "b163",
+      "b164"
+    ],
+    [
+      "b163",
+      "c:trunk:3"
+    ],
+    [
+      "b164",
+      "c:right:4"
+    ],
+    [
+      "b169",
+      "b170"
+    ],
+    [
+      "b169",
+      "c:left:6"
+    ],
+    [
+      "b170",
+      "b171"
+    ],
+    [
+      "b171",
+      "b172"
+    ],
+    [
+      "b172",
+      "b173"
+    ],
+    [
+      "b173",
+      "c:right:6"
+    ],
+    [
+      "b64",
+      "b65"
+    ],
+    [
+      "b64",
+      "pcore"
+    ],
+    [
+      "b65",
+      "s:knight/guardian_pride"
+    ],
+    [
+      "b66",
+      "g:guardian:3:3"
+    ],
+    [
+      "b66",
+      "s:knight/taunt_mastery"
+    ],
+    [
+      "b67",
+      "g:guardian:3:1"
+    ],
+    [
+      "b67",
+      "s:knight/taunt_mastery"
+    ],
+    [
+      "b68",
+      "b69"
+    ],
+    [
+      "b68",
+      "g:guardian:6:3"
+    ],
+    [
+      "b69",
+      "g:guardian:6:2"
+    ],
+    [
+      "b70",
+      "b71"
+    ],
+    [
+      "b70",
+      "g:guardian:6:2"
+    ],
+    [
+      "b71",
+      "s:knight/fortress_body"
+    ],
+    [
+      "b72",
+      "b73"
+    ],
+    [
+      "b72",
+      "g:guardian:9:3"
+    ],
+    [
+      "b73",
+      "b74"
+    ],
+    [
+      "b74",
+      "g:guardian:9:2"
+    ],
+    [
+      "b75",
+      "b76"
+    ],
+    [
+      "b75",
+      "g:guardian:9:2"
+    ],
+    [
+      "b76",
+      "b77"
+    ],
+    [
+      "b77",
+      "g:guardian:9:1"
+    ],
+    [
+      "c:left:4",
+      "c:left:n5"
+    ],
+    [
+      "c:left:6",
+      "c:left:7"
+    ],
+    [
+      "c:left:6",
+      "c:left:n5"
+    ],
+    [
+      "c:left:7",
+      "c:left:n8"
+    ],
+    [
+      "c:right:4",
+      "c:right:n5"
+    ],
+    [
+      "c:right:6",
+      "c:right:7"
+    ],
+    [
+      "c:right:6",
+      "c:right:n5"
+    ],
+    [
+      "c:right:7",
+      "c:right:n8"
+    ],
+    [
+      "c:trunk:1",
+      "c:trunk:2"
+    ],
+    [
+      "c:trunk:2",
+      "c:trunk:3"
+    ],
+    [
+      "core",
+      "s:knight/call"
+    ],
+    [
+      "core",
       "s:knight/charge_slash"
     ],
     [
-      "b88",
-      "s:knight/oath_cycle"
+      "g:greatsword:10:1",
+      "n:greatsword:1"
     ],
     [
-      "b88",
-      "s:knight/whirlwind"
+      "g:greatsword:10:1",
+      "s:knight/greatsword_essence"
     ],
     [
-      "b89",
-      "s:knight/crushing_blow"
+      "g:greatsword:10:2",
+      "g:greatsword:9:2"
     ],
     [
-      "b89",
-      "s:knight/oath_release"
+      "g:greatsword:10:2",
+      "s:knight/giant_slayer"
     ],
     [
-      "b90",
-      "s:knight/leap_slash"
+      "g:greatsword:10:3",
+      "g:greatsword:9:3"
     ],
     [
-      "b90",
-      "s:knight/oath_release"
-    ],
-    [
-      "b91",
-      "s:knight/fighting_spirit"
-    ],
-    [
-      "b91",
-      "s:knight/leap_slash"
-    ],
-    [
-      "b92",
-      "b93"
-    ],
-    [
-      "b92",
+      "g:greatsword:10:3",
       "n:greatsword:3"
     ],
     [
-      "b93",
-      "s:knight/earth_splitter"
+      "g:greatsword:2:1",
+      "g:greatsword:3:1"
     ],
     [
-      "b94",
-      "b95"
+      "g:greatsword:2:1",
+      "s:knight/breaker"
     ],
     [
-      "b94",
-      "s:knight/earth_splitter"
+      "g:greatsword:2:3",
+      "g:greatsword:3:3"
     ],
     [
-      "b95",
-      "n:greatsword:1"
+      "g:greatsword:2:3",
+      "s:knight/breaker"
     ],
     [
-      "b96",
-      "b97"
+      "g:greatsword:3:1",
+      "g:greatsword:4:1"
     ],
     [
-      "b96",
-      "n:greatsword:1"
+      "g:greatsword:3:3",
+      "g:greatsword:4:3"
     ],
     [
-      "b97",
+      "g:greatsword:4:1",
+      "g:greatsword:5:1"
+    ],
+    [
+      "g:greatsword:4:3",
+      "g:greatsword:5:3"
+    ],
+    [
+      "g:greatsword:5:1",
+      "g:greatsword:6:1"
+    ],
+    [
+      "g:greatsword:5:3",
+      "g:greatsword:6:3"
+    ],
+    [
+      "g:greatsword:6:1",
+      "g:greatsword:7:1"
+    ],
+    [
+      "g:greatsword:6:2",
+      "n:greatsword:mid"
+    ],
+    [
+      "g:greatsword:6:2",
       "s:knight/blade_chain"
     ],
     [
-      "b99",
-      "s:knight/earth_splitter"
+      "g:greatsword:6:3",
+      "s:knight/brute_force"
     ],
     [
-      "b99",
-      "s:knight/heaven_cleave"
+      "g:greatsword:7:1",
+      "g:greatsword:8:1"
+    ],
+    [
+      "g:greatsword:8:1",
+      "s:knight/greatsword_essence"
+    ],
+    [
+      "g:greatsword:8:2",
+      "g:greatsword:9:2"
+    ],
+    [
+      "g:greatsword:8:2",
+      "n:greatsword:mid"
+    ],
+    [
+      "g:greatsword:8:3",
+      "g:greatsword:9:3"
+    ],
+    [
+      "g:greatsword:8:3",
+      "s:knight/brute_force"
+    ],
+    [
+      "g:guardian:10:1",
+      "g:guardian:9:1"
+    ],
+    [
+      "g:guardian:10:1",
+      "n:guardian:1"
+    ],
+    [
+      "g:guardian:10:3",
+      "g:guardian:9:3"
+    ],
+    [
+      "g:guardian:10:3",
+      "n:guardian:3"
+    ],
+    [
+      "g:guardian:2:1",
+      "g:guardian:3:1"
+    ],
+    [
+      "g:guardian:2:1",
+      "s:knight/iron_wall"
+    ],
+    [
+      "g:guardian:2:3",
+      "g:guardian:3:3"
+    ],
+    [
+      "g:guardian:2:3",
+      "s:knight/iron_wall"
+    ],
+    [
+      "g:guardian:3:1",
+      "s:knight/last_stand"
+    ],
+    [
+      "g:guardian:3:3",
+      "g:guardian:4:3"
+    ],
+    [
+      "g:guardian:4:3",
+      "g:guardian:5:3"
+    ],
+    [
+      "g:guardian:5:1",
+      "s:knight/fortress_body"
+    ],
+    [
+      "g:guardian:5:1",
+      "s:knight/last_stand"
+    ],
+    [
+      "g:guardian:5:3",
+      "g:guardian:6:3"
+    ],
+    [
+      "g:guardian:6:2",
+      "n:guardian:mid"
+    ],
+    [
+      "g:guardian:6:2",
+      "s:knight/guardians_heart"
+    ],
+    [
+      "g:guardian:6:3",
+      "g:guardian:7:3"
+    ],
+    [
+      "g:guardian:7:1",
+      "g:guardian:8:1"
+    ],
+    [
+      "g:guardian:7:1",
+      "s:knight/fortress_body"
+    ],
+    [
+      "g:guardian:7:3",
+      "s:knight/guardian_vow"
+    ],
+    [
+      "g:guardian:8:1",
+      "g:guardian:9:1"
+    ],
+    [
+      "g:guardian:8:2",
+      "g:guardian:9:2"
+    ],
+    [
+      "g:guardian:8:2",
+      "n:guardian:mid"
+    ],
+    [
+      "g:guardian:9:2",
+      "s:knight/aegis_field"
+    ],
+    [
+      "g:guardian:9:3",
+      "s:knight/guardian_vow"
+    ],
+    [
+      "n:guardian:2",
+      "s:knight/aegis_field"
     ],
     [
       "s:knight/binding_chain",
-      "s:knight/guardian_pride"
+      "s:knight/parry"
     ],
     [
       "s:knight/binding_chain",
       "s:knight/shield_bond"
+    ],
+    [
+      "s:knight/blade_chain",
+      "s:knight/greatsword_mastery"
     ],
     [
       "s:knight/breaker",
-      "s:knight/heavy_slash"
+      "s:knight/fighting_spirit"
+    ],
+    [
+      "s:knight/breaker",
+      "s:knight/oath_cycle"
+    ],
+    [
+      "s:knight/call",
+      "s:knight/shield_bond"
+    ],
+    [
+      "s:knight/chain_ward",
+      "s:knight/fortress_roar"
+    ],
+    [
+      "s:knight/chain_ward",
+      "s:knight/holy_judgment"
+    ],
+    [
+      "s:knight/chain_ward",
+      "s:knight/oath_aegis"
+    ],
+    [
+      "s:knight/chain_ward",
+      "s:knight/parry"
+    ],
+    [
+      "s:knight/charge_slash",
+      "s:knight/whirlwind"
+    ],
+    [
+      "s:knight/crushing_blow",
+      "s:knight/dragon_thrust"
+    ],
+    [
+      "s:knight/crushing_blow",
+      "s:knight/oath_release"
+    ],
+    [
+      "s:knight/crushing_blow",
+      "s:knight/sword_pressure"
+    ],
+    [
+      "s:knight/dragon_thrust",
+      "s:knight/ground_breaker"
+    ],
+    [
+      "s:knight/dragon_thrust",
+      "s:knight/spiral_cleave"
+    ],
+    [
+      "s:knight/earth_splitter",
+      "s:knight/great_wheel"
+    ],
+    [
+      "s:knight/earth_splitter",
+      "s:knight/heaven_cleave"
+    ],
+    [
+      "s:knight/earth_splitter",
+      "s:knight/spiral_cleave"
+    ],
+    [
+      "s:knight/fighting_spirit",
+      "s:knight/greatsword_mastery"
+    ],
+    [
+      "s:knight/fortress_roar",
+      "s:knight/holy_judgment"
+    ],
+    [
+      "s:knight/fortress_roar",
+      "s:knight/oath_aegis"
+    ],
+    [
+      "s:knight/great_wheel",
+      "s:knight/oath_release"
+    ],
+    [
+      "s:knight/ground_breaker",
+      "s:knight/heaven_earth_split"
+    ],
+    [
+      "s:knight/guardian_pride",
+      "s:knight/iron_wall"
+    ],
+    [
+      "s:knight/guardians_heart",
+      "s:knight/steadfast_shield"
+    ],
+    [
+      "s:knight/heaven_earth_split",
+      "s:knight/spiral_cleave"
+    ],
+    [
+      "s:knight/heavy_slash",
+      "s:knight/leap_slash"
     ],
     [
       "s:knight/heavy_slash",
       "s:knight/unyielding_vow"
     ],
     [
+      "s:knight/iron_pledge",
+      "s:knight/oath_circle"
+    ],
+    [
+      "s:knight/iron_pledge",
+      "s:knight/shield_bash"
+    ],
+    [
+      "s:knight/iron_resolve",
+      "s:knight/oath_aegis"
+    ],
+    [
+      "s:knight/iron_resolve",
+      "s:knight/shield_rush"
+    ],
+    [
+      "s:knight/iron_wall",
+      "s:knight/taunt_mastery"
+    ],
+    [
+      "s:knight/leap_slash",
+      "s:knight/oath_release"
+    ],
+    [
+      "s:knight/leap_slash",
+      "s:knight/spiral_cleave"
+    ],
+    [
+      "s:knight/oath_aegis",
+      "s:knight/shield_bash"
+    ],
+    [
+      "s:knight/oath_circle",
+      "s:knight/rampart"
+    ],
+    [
+      "s:knight/oath_release",
+      "s:knight/unyielding_vow"
+    ],
+    [
+      "s:knight/rampart",
+      "s:knight/shield_bond"
+    ],
+    [
+      "s:knight/shield_bash",
+      "s:knight/unfallen_castle"
+    ],
+    [
       "s:knight/shield_bond",
       "s:knight/war_cry"
     ],
     [
+      "s:knight/shield_rush",
+      "s:knight/war_cry"
+    ],
+    [
+      "s:knight/steadfast_shield",
+      "s:knight/taunt_mastery"
+    ],
+    [
       "s:knight/sword_pressure",
+      "s:knight/whirlwind"
+    ],
+    [
+      "s:knight/unyielding_vow",
       "s:knight/whirlwind"
     ]
   ]

@@ -1,0 +1,29 @@
+{
+  "job": "rogue",
+  "school": "shadow",
+  "row": 5,
+  "column": 3,
+  "type": "passive",
+  "name": "盗賊の勘",
+  "description": "どこに値打ちものがあるか、勘でわかる。自分が受け取る、倒した敵の落とし物が増える。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 26,
+  "requires": [
+    {
+      "skill": "rogue/shadow_footwork",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "thief_luck",
+    "value": 8,
+    "value_per_rank": 2.0
+  }
+}

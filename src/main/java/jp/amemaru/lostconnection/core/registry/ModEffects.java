@@ -301,6 +301,12 @@ public final class ModEffects {
     /** 潜伏：敵に見失われている。 */
     public static final RegistryObject<MobEffect> HIDDEN = EFFECTS.register("hidden", () ->
             new AmemaruEffect(MobEffectCategory.BENEFICIAL, 0x50506A, false));
+    /** 12月13日（ローグの透明化）：姿が消えている。次の一撃が強く、必ず会心になる。 */
+    public static final RegistryObject<MobEffect> INVISIBLE = EFFECTS.register("invisible", () ->
+            new AmemaruEffect(MobEffectCategory.BENEFICIAL, 0xB8B0E8, false));
+    /** 12月13日（ローグの掠め取り）：獲物の印。この間に倒れると、落とし物が増える。 */
+    public static final RegistryObject<MobEffect> LOOT_MARK = EFFECTS.register("loot_mark", () ->
+            new AmemaruEffect(MobEffectCategory.HARMFUL, 0xFFD25A, false));
 
     // ---------------------------------------------------------------- 11月29日：キャンディー
 

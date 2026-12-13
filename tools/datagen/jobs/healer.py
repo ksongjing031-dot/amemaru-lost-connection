@@ -184,3 +184,63 @@ active(J, "judgment_bell", "blessing", 4, 3, "裁きの鐘",
        "狙った所に大きな鐘の音を落とす。まわりの敵にダメージを与え、少しよろめかせ、目をくらませる。",
        mp=28, cd=16, cdpr=-0.5, delivery=d_point(16, (5, 0.5)), effects=[dmg("magic", (1.8, 0.25)), stagger(0.6), blind(20, 3)],
        anim="healer_raise", requires="healer/admonishing_bell")
+
+
+# ================================================================ 12月13日：Lv100までのスキル（ご判断「1職業あたり約14」）【補完】
+# ---- 癒し（Lv32・Lv44・Lv66・Lv82）
+active(J, "healing_spring", "healing", 6, 3, "癒しの泉",
+       "狙った所に、癒しの泉の陣を湧かせる（8秒）。中にいる仲間を癒し続ける。",
+       mp=30, cd=24, link="support", delivery=d_point(16, (4, 0.5)), effects=[zone((4, 0.5), 8, 1.0, [heal((0.35, 0.05))])],
+       anim="healer_ring", sound="amemaru:skill.healer.healing_rain", requires="healer/resonant_healing")
+active(J, "life_flame", "healing", 8, 1, "命の灯火",
+       "仲間ひとりの胸に命の灯をともす。大きく癒し、しばらく受けるダメージを減らす（狙う仲間がいなければ自分）。",
+       mp=32, cd=18, link="support", delivery=d_target(20, allies=True, fallback_self=True, smart=True),
+       effects=[heal((2.4, 0.35)), buff("protect", 6, (15, 3))], anim="healer_raise", sound="amemaru:skill.healer.swelling_bell",
+       requires="healer/healing_spring")
+active(J, "grand_chorus", "healing", 10, 3, "癒しの大合唱",
+       "鈴の大合唱を響かせる。まわりの仲間すべてを大きく癒し、悪い状態を2つ払い、しばらく癒し続ける。",
+       mp=50, cd=40, cast=1.5, support_cast=0.75, link="support", delivery=d_around(14, allies=True),
+       effects=[heal((2.0, 0.3)), cleanse(2), regen((0.3, 0.05), 6)], anim="healer_resonance",
+       sound="amemaru:skill.healer.resonant_healing", requires="healer/life_flame")
+active(J, "heaven_veil", "healing", 12, 1, "天の帳",
+       "天から光の帳を下ろし、まわりの仲間すべてを厚い守りの膜で包む（10秒）。",
+       mp=52, cd=45, link="support", delivery=d_around(14, allies=True), effects=[barrier((3.0, 0.4), 10)], anim="healer_sanctuary",
+       sound="amemaru:skill.healer.blessed_shield", requires="healer/grand_chorus")
+# ---- 加護（Lv38・Lv50・Lv74・Lv90）
+active(J, "holy_bell_strike", "blessing", 7, 1, "聖鐘の連打",
+       "鈴杖を鐘のように振り、三度打つ。打たれた敵は、しばらく攻撃が弱まる。",
+       mp=22, cd=9, delivery=d_target(4.5), effects=[dmg("magic", (1.0, 0.15), hits=3, interval=5), weaken(10, 6)],
+       anim="healer_slam", sound="amemaru:skill.healer.bell_strike", requires="healer/heavens_bell")
+active(J, "halo_grace", "blessing", 9, 3, "光輪の加護",
+       "仲間の頭上に光の輪を浮かべる。まわりの仲間（自分も）の与えるダメージと素早さが、しばらく上がる。",
+       mp=30, cd=36, link="support", delivery=d_around(12, allies=True),
+       effects=[buff("power_up", (10, 1), (12, 3)), buff("haste", (10, 1), (10, 2))], anim="healer_lantern",
+       sound="amemaru:skill.healer.blessing_light", requires="healer/holy_bell_strike")
+active(J, "judgment_light", "blessing", 11, 3, "審判の光",
+       "狙った所に審判の光の柱を落とす。少し遅れて落ちる光が、まわりの敵を打ち、目をくらませてよろめかせる。",
+       mp=44, cd=24, cast=1.2, support_cast=0.75, delivery=d_point(20, (5, 0.5), delay=0.6),
+       effects=[dmg("magic", (3.4, 0.5)), blind(30, 4), stagger(1.5)], anim="healer_release",
+       sound="amemaru:skill.healer.heavens_bell_impact", requires="healer/halo_grace")
+active(J, "celestial_bell", "blessing", 13, 1, "天上の鐘",
+       "天上の大鐘を鳴らし続ける（4秒）。鐘の音は、まわりの敵を打ち、仲間を癒す。歩くと鐘もついてくる。",
+       mp=56, cd=40, delivery=d_self(), effects=[zone(8, 4, 1.0, [dmg("magic", (1.0, 0.14)), heal((0.6, 0.08))], follow=True)],
+       anim="healer_great_call", sound="amemaru:skill.healer.great_call", requires="healer/judgment_light")
+# ---- パッシブ（癒し Lv35・Lv55・Lv80／加護 Lv45・Lv70・Lv95）
+passive(J, "deep_mercy", "healing", 6, "深い慈しみ", "癒しの手は、さらに深く届く。回復量が上がる。", "mending", (6, 3), col=1,
+        requires="healer/full_heart")
+passive(J, "full_spring", "healing", 8, "満ちる泉", "祈りの泉は、枯れることがない。MPの自然回復が増える。", "mana_spring", (15, 5),
+        col=3, requires="healer/deep_mercy")
+passive(J, "life_keeper", "healing", 10, "命の守り手", "仲間の命を守るため、自分も倒れない。最大HPが上がる。", "vitality", (8, 3),
+        requires="healer/full_spring")
+passive(J, "light_grace", "blessing", 7, "光の加護", "鈴に宿る光が、術を強める。魔力が上がる。", "arcana", (5, 2.5), col=3,
+        requires="healer/bell_echo")
+passive(J, "blessing_peak", "blessing", 9, "加護の極み", "加護の術を極めた。加護の流派のスキルのダメージが上がる。", "school_mastery",
+        (8, 3), col=1, requires="healer/light_grace")
+passive(J, "miracle", "blessing", 11, "奇跡", "祈りは、奇跡を呼ぶ。奥義のダメージが上がる。", "ultimate_power", (15, 5),
+        requires="healer/blessing_peak")
+
+# 12月13日：足したスキルの演出（今ある演出を使う）
+use_fx({"healer/healing_spring": "healer_healing_rain", "healer/life_flame": "healer_bell_heal",
+        "healer/grand_chorus": "healer_resonant_healing", "healer/heaven_veil": "healer_prayer_circle",
+        "healer/holy_bell_strike": "healer_admonishing_bell", "healer/halo_grace": "healer_blessing_light",
+        "healer/judgment_light": "healer_heavens_bell", "healer/celestial_bell": "healer_bond_sanctuary"})

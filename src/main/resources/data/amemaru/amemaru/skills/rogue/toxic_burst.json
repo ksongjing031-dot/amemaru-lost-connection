@@ -38,9 +38,9 @@
     {
       "type": "detonate_poison",
       "stat": "attack",
-      "base": 0.78,
-      "per_stack": 0.78,
-      "per_stack_per_rank": 0.065,
+      "base": 0.9,
+      "per_stack": 0.9,
+      "per_stack_per_rank": 0.075,
       "radius": 4
     }
   ],

@@ -279,6 +279,8 @@ public final class StatusService {
         add(entries, target, StatusFxS2C.Kind.ROOTED, ModEffects.ROOTED.get());
         add(entries, target, StatusFxS2C.Kind.ADMONISHED, ModEffects.ADMONISHED.get());
         add(entries, target, StatusFxS2C.Kind.BLINDED, ModEffects.BLINDED.get());
+        // 12月13日：獲物の印（ローグの掠め取り）
+        add(entries, target, StatusFxS2C.Kind.LOOT_MARK, ModEffects.LOOT_MARK.get());
         if (target instanceof ServerPlayer player) {
             PlayerData data = PlayerDataCapability.get(player).orElse(null);
             if (data != null) {

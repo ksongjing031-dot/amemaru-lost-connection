@@ -1,0 +1,56 @@
+{
+  "job": "archer",
+  "school": "rapid",
+  "row": 11,
+  "column": 3,
+  "type": "active",
+  "name": "嵐の矢束",
+  "description": "矢を束ねて、扇のように9本放つ。当たった敵を押し返す。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 74,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "archer/hundred_rain",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 40
+  },
+  "cooldown": 16,
+  "delivery": {
+    "type": "projectile",
+    "kind": "arrow",
+    "range": 24,
+    "speed": 2.2,
+    "radius": 0.25,
+    "count": 9,
+    "spread": 50
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "stat": "attack",
+      "coefficient": 1.0,
+      "coefficient_per_rank": 0.075
+    },
+    {
+      "type": "knockback",
+      "strength": 0.3
+    }
+  ],
+  "tags": [
+    "arrow"
+  ],
+  "animation": "archer_fan",
+  "sound": "amemaru:skill.archer.arrow_fan",
+  "fx": "archer_spread_arrows"
+}

@@ -7124,6 +7124,32 @@ public final class CiScreenshots {
                         next(13, 3);
                     }
                     case 7 -> {
+                        // 12月13日：パッシブツリー（スキルツリーと分けた。パッシブ・ステータスの節・橋・共通の枝）の全体
+                        if (tree != null) {
+                            tree.showTree(true);
+                            tree.showWholeTree();
+                        }
+                        next(13, 6);
+                    }
+                    case 8 -> {
+                        clean(minecraft);
+                        pendingShot = "passive_tree_all";
+                        next(13, 3);
+                    }
+                    case 9 -> {
+                        // 12月13日：スキルツリーにもどし、Lv32 から先のスキル（奥義の外の上の段）の全体
+                        if (tree != null) {
+                            tree.showTree(false);
+                            tree.showWholeTree();
+                        }
+                        next(13, 6);
+                    }
+                    case 10 -> {
+                        clean(minecraft);
+                        pendingShot = "skill_tree_late_all";
+                        next(13, 3);
+                    }
+                    case 11 -> {
                         if (tree != null) {
                             tree.showStats();
                         }

@@ -111,7 +111,8 @@ public final class PlayerDataGameTests {
 
     /**
      * レベル10のステータスが、同梱の成長の定義どおりになる（11月24日：レベルで上がるのは HP18・MP4・攻撃0.9・魔力0.9・防御0.45。
-     * ステータスポイントはなくなり、ツリーのポイントは1レベルごとに2・5の倍数のレベルでさらに1）。
+     * ステータスポイントはなくなり、ツリーのポイントは1レベルごとに2・5の倍数のレベルでさらに1。12月13日からは、スキルポイントと
+     * パッシブポイントに分かれた）。
      */
     @GameTest(template = EMPTY)
     public static void statsAtLevelTen(GameTestHelper helper) {
@@ -128,8 +129,12 @@ public final class PlayerDataGameTests {
         expectStat(helper, data, StatType.CRIT_DAMAGE, 50);
         int statPoints = LevelService.availableStatPoints(data, GrowthRules.current());
         int skillPoints = LevelService.availableSkillPoints(data, GrowthRules.current());
+        int passivePoints = LevelService.availablePassivePoints(data, GrowthRules.current());
         helper.assertTrue(statPoints == 0, "ステータスポイントが0ではありません：" + statPoints);
-        helper.assertTrue(skillPoints == 20, "ツリーのポイントが20ではありません：" + skillPoints);
+        // 12月13日：スキルポイントは1レベルごとに1・5の倍数のレベルでさらに1（Lv10で11）。パッシブポイントは1レベルごとに1・
+        // 2の倍数のレベルでさらに1（Lv10で14）
+        helper.assertTrue(skillPoints == 11, "スキルポイントが11ではありません：" + skillPoints);
+        helper.assertTrue(passivePoints == 14, "パッシブポイントが14ではありません：" + passivePoints);
         helper.succeed();
     }
 
@@ -145,7 +150,8 @@ public final class PlayerDataGameTests {
         LevelService.recompute(player, data);
         SkillTreeDef tree = TreeTestUtil.tree(AmemaruMod.id("knight"));
         List<String> hpNodes = new ArrayList<>();
-        for (String id : tree.neighbors(tree.core().id())) {
+        // 12月13日：ステータスの節はパッシブツリー
+        for (String id : tree.neighbors(tree.core(SkillTreeDef.Tree.PASSIVE).id())) {
             SkillTreeDef.Node node = tree.node(id);
             if (node != null && node.isStatNode() && node.flat().containsKey(StatType.HP)) {
                 hpNodes.add(id);

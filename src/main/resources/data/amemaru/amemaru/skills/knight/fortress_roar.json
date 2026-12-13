@@ -1,0 +1,53 @@
+{
+  "job": "knight",
+  "school": "guardian",
+  "row": 10,
+  "column": 3,
+  "type": "active",
+  "name": "城塞の咆哮",
+  "description": "城壁のように揺るがぬ声を上げる。まわりの仲間（自分も）の受けるダメージが大きく減り、悪い状態を1つ払う。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 66,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "knight/chain_ward",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 34
+  },
+  "cooldown": 45,
+  "link": "support",
+  "delivery": {
+    "type": "around",
+    "radius": 10,
+    "affects": "allies",
+    "include_self": true
+  },
+  "effects": [
+    {
+      "type": "buff",
+      "buff": "protect",
+      "duration": 8,
+      "duration_per_rank": 0.5,
+      "value": 25,
+      "value_per_rank": 2.0
+    },
+    {
+      "type": "cleanse",
+      "count": 1
+    }
+  ],
+  "animation": "knight_call",
+  "sound": "amemaru:skill.knight.unfallen_castle",
+  "fx": "knight_call"
+}

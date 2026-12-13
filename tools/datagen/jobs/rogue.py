@@ -5,7 +5,8 @@ J = "rogue"
 
 # 12月9日のご要望「ローグとモンクの基礎攻撃とスキルの攻撃が弱いので火力を上げる」【提案】：この職業のスキルのダメージの倍率を
 # SKILL_DAMAGE 倍にして書き出す（ツールチップの%も同じ数になる）。通常の攻撃は JOB の basic_attack
-SKILL_DAMAGE = 1.3
+# 12月13日のご意見「ローグ弱すぎ問題（スキルが弱い）」【補完】：1.3 → 1.5
+SKILL_DAMAGE = 1.5
 _dmg = dmg
 
 
@@ -36,9 +37,10 @@ JOB = {
     "weapon_text": "二刀の短剣",
     "tags": ["melee", "rogue"],
     # 12月9日のご要望「ローグとモンクの基礎攻撃とスキルの攻撃が弱いので火力を上げる」【提案】：通常の攻撃1発を135%に
-    "basic_attack": 135,
+    # 12月13日のご意見「ローグ弱すぎ問題（素の攻撃を少し上げる）」【補完】：135% → 150%・攻撃 +20% → +25%
+    "basic_attack": 150,
     # 11月25日「近接職がボス戦ですぐに倒れる」：HP -10%→0%・防御 -15%→-5%【補完】
-    "stats": {"percent": {"attack": 20, "speed": 15, "hp": 0, "defense": -5, "magic": -20}, "flat": {"crit": 5}},
+    "stats": {"percent": {"attack": 25, "speed": 15, "hp": 0, "defense": -5, "magic": -20}, "flat": {"crit": 5}},
     # 11月23日：近接職は、覚えられるレベルが高いスキルほど消費MPを増やす（1レベルにつき +5%。Lv10 で ×1.45、Lv30 で ×2.45）
     "skill_mp_per_level": 0.05,
     "gauge": {
@@ -132,9 +134,10 @@ ultimate(J, "thousand_blades", "shadow", "千の刃",
          requires="rogue/vital_strike", tags=["blade"], anim="rogue_thousand")
 
 # ================================================================ 毒
-POISON = poison((0.25, 0.05), 6, 1, 3)
+# 12月13日のご意見「毒を5回連続で付与して攻撃すると大ダメージ」：毒は5つまで重なる（前は3つ）。5つ重ねた敵を打つと「毒の極み」
+POISON = poison((0.25, 0.05), 6, 1, 5)
 active(J, "venom_blade", "venom", 0, 0, "毒刃",
-       "毒を塗った刃で斬りつける。斬られた敵は、しばらく毒で傷つき続ける（3つまで重なる）。",
+       "毒を塗った刃で斬りつける。斬られた敵は、しばらく毒で傷つき続ける（5つまで重なる）。",
        mp=8, cd=5, link="starter", delivery=MELEE, effects=[dmg("attack", (0.8, 0.15)), POISON], tags=["blade", "poison"],
        anim="rogue_slash")
 active(J, "smoke_bomb", "venom", 1, 0, "煙玉",
@@ -176,7 +179,7 @@ passive(J, "exploit", "venom", 4, "弱り目", "弱った獲物ほど、急所�
 active(J, "corroding_edge", "venom", 5, 0, "腐蝕の刃",
        "金物も溶かす毒の刃で斬りつける。敵の守りを砕き、毒を2つ重ねる。",
        mp=20, cd=12, link="finisher", delivery=MELEE,
-       effects=[dmg("attack", (1.6, 0.25)), armor_break(6), poison((0.25, 0.05), 6, 2, 3)], tags=["blade", "poison"],
+       effects=[dmg("attack", (1.6, 0.25)), armor_break(6), poison((0.25, 0.05), 6, 2, 5)], tags=["blade", "poison"],
        anim="rogue_cross", requires="rogue/envenom")
 passive(J, "contagion", "venom", 5, "毒の連鎖",
         "毒は倒れた体から、まわりへ移っていく。毒にかかった敵が倒れると、まわりの敵に毒が移る。", "contagion", (2, 1), radius=4,
@@ -213,3 +216,81 @@ active(J, "hamstring", "venom", 3, 3, "足払い刃",
 # ご指示「近接職がボス戦でのダメージ受けすぎてすぐに倒れてしまう。回復系のスキルや防御力を上げるなどで対策をする」【補完】
 passive(J, "shadow_drain", "shadow", 1, "影吸い",
         "刃が吸った力は、影を通って自分の命になる。与えたダメージの一部だけHPが戻る。", "life_drain", (6, 2), col=1)
+
+
+# ================================================================ 12月13日：ローグの作り直し・Lv100までのスキル
+# ご意見「ローグ弱すぎ問題」「スキルの改善案（毒を5回連続で付与して攻撃すると大ダメージ・敵を倒した際のドロップを増やすスキル・透明化）」
+# 「せっかくレベルが100まで上がるのに60ぐらいまでしかスキルがない」・ご判断「1職業あたり約14」【補完】
+passive(J, "venom_climax", "venom", 1, "毒の極み",
+        "重ねた毒は、やがて体の中で牙をむく。毒が5つ重なった敵に攻撃を当てると、毒をすべて弾けさせて大きなダメージを与える。",
+        "venom_climax", (10, 5), col=3, requires="rogue/toxin_mastery")
+active(J, "vanish", "shadow", 4, 3, "透明化",
+       "影に溶けて、姿を消す。消えている間は敵に見失われ、次の一撃は大きく、必ず会心になる。攻撃すると姿を現す。",
+       mp=20, cd=(32, -2), delivery=d_self(), effects=[invisibility((6, 1), (60, 10))], tags=["move"], anim="rogue_coat",
+       sound="amemaru:skill.rogue.smoke_bomb", requires="rogue/shadow_dance")
+active(J, "plunder", "shadow", 5, 1, "掠め取り",
+       "すれ違いざまに斬りつけ、獲物の印を刻む。印のある敵が倒れると、落とし物が増える（パーティの仲間の分も。ボスは半分）。",
+       mp=16, cd=(20, -1), delivery=MELEE, effects=[dmg("attack", (1.4, 0.2)), loot_mark((50, 20), 20)], tags=["blade"],
+       anim="rogue_slash", sound="amemaru:skill.rogue.twin_fangs", requires="rogue/shadow_burial")
+passive(J, "thief_luck", "shadow", 5, "盗賊の勘",
+        "どこに値打ちものがあるか、勘でわかる。自分が受け取る、倒した敵の落とし物が増える。", "thief_luck", (8, 4), col=3,
+        requires="rogue/shadow_footwork")
+
+# ---- 影（Lv32・Lv44・Lv66・Lv82）
+active(J, "shadow_walk", "shadow", 6, 3, "影渡り",
+       "狙った敵の影へ渡って背後に回り、左右の刃で二度斬る。背後からなら深く入る。",
+       mp=18, cd=9, delivery=d_behind(14), effects=[dmg("attack", (1.3, 0.2), hits=2, interval=3, backstab=1.5)],
+       tags=["blade", "move"], anim="rogue_behind", sound="amemaru:skill.rogue.shadow_strike", requires="rogue/shadow_double")
+active(J, "thousand_shadows", "shadow", 8, 1, "千影",
+       "影の刃をいくつも呼び出し、まわりの敵を何度も斬り刻む。",
+       mp=28, cd=14, delivery=d_around((5, 0.5)), effects=[dmg("attack", (0.7, 0.1), hits=5, interval=3)], tags=["blade"],
+       anim="rogue_spin", sound="amemaru:skill.rogue.phantom_blades", requires="rogue/shadow_walk")
+active(J, "shadow_execution", "shadow", 10, 3, "影の処刑",
+       "気配を残らず使い、影の中から急所を断つ。使った気配1つにつき威力が45%上がり、守りの4割をつらぬく。背後からなら、さらに1.5倍"
+       "（気配が1以上ないと使えない）。",
+       mp=36, cd=18, gauge_cost=1, link="finisher", delivery=d_target(6),
+       effects=[gauge_burst(0.45), dmg("attack", (3.0, 0.4), backstab=1.5, pierce=40)], tags=["blade"], anim="rogue_thrust",
+       sound="amemaru:skill.rogue.vital_strike", requires="rogue/thousand_shadows")
+active(J, "shadowless_dance", "shadow", 12, 1, "無影乱舞",
+       "影さえ置き去りにして舞う。しばらく足が速くなり、与えるダメージが大きく上がり、スキルを当てるたびに影がもう一度斬る。",
+       mp=46, cd=60, delivery=d_self(),
+       effects=[buff("power_up", (10, 1), (25, 4)), buff("haste", (10, 1), (25, 3)), buff("shadow_clone", (10, 1), (40, 10))],
+       anim="rogue_clone", sound="amemaru:skill.rogue.shadow_double", requires="rogue/shadow_execution")
+# ---- 毒（Lv38・Lv50・Lv74・Lv90）
+active(J, "venom_fangs", "venom", 7, 1, "毒牙連撃",
+       "毒の牙のような三連撃。毒を2つ重ねる（5つまで）。",
+       mp=18, cd=7, delivery=MELEE, effects=[dmg("attack", (0.6, 0.1), hits=3, interval=3), poison((0.25, 0.05), 6, 2, 5)],
+       tags=["blade", "poison"], anim="rogue_flurry", sound="amemaru:skill.rogue.flurry", requires="rogue/corroding_edge")
+active(J, "toxic_fog", "venom", 9, 3, "猛毒の霧",
+       "狙った所に濃い毒の霧を広げる。霧の中の敵には、毎秒毒が2つずつ重なっていく。",
+       mp=30, cd=16, delivery=d_point(16, (4.5, 0.5)), effects=[zone((4.5, 0.5), 6, 1.0, [poison((0.3, 0.05), 6, 2, 5)])],
+       tags=["poison"], anim="rogue_throw_wide", sound="amemaru:skill.rogue.poison_mist", requires="rogue/venom_fangs")
+active(J, "corrosion_storm", "venom", 11, 3, "腐蝕の嵐",
+       "腐蝕の毒をまわりにまき散らす。まわりの敵に毒を3つ重ね、守りを砕く。",
+       mp=40, cd=22, delivery=d_around((6, 0.5)),
+       effects=[dmg("attack", (1.6, 0.2)), poison((0.35, 0.05), 8, 3, 5), armor_break(6)], tags=["poison"], anim="rogue_bloom",
+       sound="amemaru:skill.rogue.poison_bloom", requires="rogue/toxic_fog")
+active(J, "death_sting", "venom", 13, 1, "死毒の一刺し",
+       "毒の極みの一刺し。狙った敵の毒をすべて弾けさせ、毒の数だけ大きなダメージを与える。気配が残っていれば、それも込める。",
+       mp=50, cd=26, link="finisher", delivery=d_target(8),
+       effects=[gauge_burst(0.3), detonate_poison(1.2, (1.0, 0.15))], tags=["poison"], anim="rogue_snap",
+       sound="amemaru:skill.rogue.toxic_burst", impact_sound="amemaru:skill.rogue.toxic_burst_impact", requires="rogue/corrosion_storm")
+# ---- パッシブ（影 Lv35・Lv55・Lv80／毒 Lv45・Lv70・Lv95）
+passive(J, "shadow_stride", "shadow", 6, "影の足取り", "影のように軽く走る。素早さが上がる。", "swiftness", (6, 3), col=1,
+        requires="rogue/dark_edge")
+passive(J, "assassin_eye", "shadow", 8, "暗殺者の眼", "急所が、光って見える。会心が上がる。", "keen", (4, 1.5), col=3,
+        requires="rogue/shadow_stride")
+passive(J, "shadow_peak", "shadow", 10, "影の極み", "影の技を極めた。影の流派のスキルのダメージが上がる。", "school_mastery", (8, 3),
+        requires="rogue/assassin_eye")
+passive(J, "toxicologist", "venom", 7, "毒の調合師", "毒と刃の合わせ方を知り尽くしている。会心ダメージが上がる。", "lethality",
+        (10, 4), col=3, requires="rogue/contagion")
+passive(J, "venom_body", "venom", 9, "毒に慣れた体", "毒にさらされ続けた体は、しぶとい。最大HPが上がる。", "vitality", (8, 3), col=1,
+        requires="rogue/toxicologist")
+passive(J, "shadow_king", "venom", 11, "影の王", "どんな大物も、影の王の獲物にすぎない。ボスに与えるダメージが上がる。", "boss_slayer",
+        (8, 3), requires="rogue/venom_body")
+
+# 12月13日：足したスキルの演出（今ある演出を使う。透明化は専用の演出：client/JobFx.java の rogue_vanish）
+use_fx({"rogue/plunder": "rogue_vital_strike", "rogue/shadow_walk": "rogue_shadow_strike",
+        "rogue/thousand_shadows": "rogue_phantom_blades", "rogue/shadow_execution": "rogue_shadow_burial",
+        "rogue/shadowless_dance": "rogue_shadow_double", "rogue/venom_fangs": "rogue_venom_blade", "rogue/toxic_fog": "rogue_poison_mist",
+        "rogue/corrosion_storm": "rogue_phantom_blades", "rogue/death_sting": "rogue_toxic_burst"})

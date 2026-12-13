@@ -1,0 +1,30 @@
+{
+  "job": "healer",
+  "school": "healing",
+  "row": 10,
+  "column": 2,
+  "type": "passive",
+  "name": "命の守り手",
+  "description": "仲間の命を守るため、自分も倒れない。最大HPが上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 80,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "healer/full_spring",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "vitality",
+    "value": 8,
+    "value_per_rank": 1.5
+  }
+}

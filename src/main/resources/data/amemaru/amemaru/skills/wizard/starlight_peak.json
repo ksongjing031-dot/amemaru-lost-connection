@@ -1,0 +1,30 @@
+{
+  "job": "wizard",
+  "school": "starlight",
+  "row": 10,
+  "column": 2,
+  "type": "passive",
+  "name": "星灯の極み",
+  "description": "星灯の術を極めた。星灯の流派のスキルのダメージが上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 80,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "wizard/meteor_crit",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "school_mastery",
+    "value": 8,
+    "value_per_rank": 1.5
+  }
+}

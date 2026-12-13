@@ -74,6 +74,8 @@ public final class DropService {
         // Phase 4：近くのパーティのメンバーも受け取り、パーティの人数のボーナスをかける
         receivers = PartyExp.withPartyMembers(receivers, mob, level);
         Map<UUID, Integer> shares = PartyExp.shares(def.exp(), receivers);
+        // 12月13日（ローグの掠め取り）：獲物の印がついたまま倒れたら、受け取る人みんなの落とし物が増える
+        double lootMark = jp.amemaru.lostconnection.combat.AfflictionService.consumeLootMark(mob);
         for (ServerPlayer player : receivers) {
             PlayerData data = PlayerDataCapability.get(player).orElse(null);
             if (data == null) {
@@ -94,9 +96,12 @@ public final class DropService {
                         Math.round(share * meet)).withStyle(net.minecraft.ChatFormatting.GOLD), true);
                 continue;
             }
-            dropNormal(mob, def, source, level, player, data, meet);
+            // 12月13日：獲物の印（掠め取り）と、自分の盗賊の勘（ローグのパッシブ）
+            double loot = 1.0 + (lootMark + jp.amemaru.lostconnection.job.PassiveService.value(data,
+                    jp.amemaru.lostconnection.job.def.PassiveDef.Type.THIEF_LUCK)) / 100.0;
+            dropNormal(mob, def, source, level, player, data, meet * loot);
             // 12月7日（その19の3の5）：幸運の結び目の「幸運の連鎖」（パーティのレアドロップ +2%）
-            dropRare(mob, def, level, player, data, meet * jp.amemaru.lostconnection.equipment.GearEffects.partyRareLuck(player));
+            dropRare(mob, def, level, player, data, meet * loot * jp.amemaru.lostconnection.equipment.GearEffects.partyRareLuck(player));
             // 階の中だけのドロップ（1階の光のかけら。11月22日）
             jp.amemaru.lostconnection.tower.TowerService.extraDrops(mob, level, player, data);
             // 12月7日：ガルドの依頼「団員の名前」を受けている人に、1〜5階の結晶騎士団の遺品（その人だけが拾える）

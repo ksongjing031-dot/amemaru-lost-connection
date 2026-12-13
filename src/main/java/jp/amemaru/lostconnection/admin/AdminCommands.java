@@ -257,9 +257,12 @@ public final class AdminCommands {
         source.sendSuccess(() -> Component.translatable("commands.amemaru.level.info.header",
                 player.getDisplayName(), data.getLevel(), data.getExp(), growth.expToNext(data.getLevel()))
                 .withStyle(ChatFormatting.GOLD), false);
-        // 11月24日：ポイントはスキルツリーの1つ（残り・使った分・取ったステータスの節の数）
+        // 11月24日：ポイントはスキルツリーの1つ（残り・使った分・取ったステータスの節の数）。12月13日：スキルとパッシブの2つ
         source.sendSuccess(() -> Component.translatable("commands.amemaru.level.info.points",
-                LevelService.availableSkillPoints(data, growth), jp.amemaru.lostconnection.job.SkillTreeService.spentPoints(data),
+                LevelService.availableSkillPoints(data, growth),
+                jp.amemaru.lostconnection.job.SkillTreeService.spentPoints(data, jp.amemaru.lostconnection.job.def.SkillTreeDef.Tree.SKILL),
+                LevelService.availablePassivePoints(data, growth),
+                jp.amemaru.lostconnection.job.SkillTreeService.spentPoints(data, jp.amemaru.lostconnection.job.def.SkillTreeDef.Tree.PASSIVE),
                 data.getTreeNodes().size()), false);
         source.sendSuccess(() -> Component.translatable("commands.amemaru.level.info.vitals",
                 (long) Math.ceil(data.getHp()), (long) data.getStats().maxHp(),

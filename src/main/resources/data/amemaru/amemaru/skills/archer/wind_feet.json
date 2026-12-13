@@ -1,0 +1,29 @@
+{
+  "job": "archer",
+  "school": "rapid",
+  "row": 7,
+  "column": 3,
+  "type": "passive",
+  "name": "風の足",
+  "description": "風のように走る。素早さが上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 45,
+  "requires": [
+    {
+      "skill": "archer/quiver_master",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "swiftness",
+    "value": 6,
+    "value_per_rank": 1.5
+  }
+}

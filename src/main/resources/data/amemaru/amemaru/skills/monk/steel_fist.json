@@ -1,0 +1,29 @@
+{
+  "job": "monk",
+  "school": "hard",
+  "row": 6,
+  "column": 1,
+  "type": "passive",
+  "name": "鋼の拳",
+  "description": "鍛えた拳は、鋼より固い。攻撃が上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 35,
+  "requires": [
+    {
+      "skill": "monk/finishing_blow",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "might",
+    "value": 5,
+    "value_per_rank": 1.25
+  }
+}

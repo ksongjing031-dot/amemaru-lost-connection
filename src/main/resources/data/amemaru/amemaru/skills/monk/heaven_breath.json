@@ -1,0 +1,30 @@
+{
+  "job": "monk",
+  "school": "soft",
+  "row": 9,
+  "column": 1,
+  "type": "passive",
+  "name": "天地の呼吸",
+  "description": "天と地の気を、ひと息で巡らせる。最大HPが上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 70,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "monk/supple_body",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "vitality",
+    "value": 8,
+    "value_per_rank": 1.5
+  }
+}

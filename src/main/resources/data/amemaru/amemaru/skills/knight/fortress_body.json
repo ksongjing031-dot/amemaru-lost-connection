@@ -1,0 +1,29 @@
+{
+  "job": "knight",
+  "school": "guardian",
+  "row": 6,
+  "column": 1,
+  "type": "passive",
+  "name": "城壁の体",
+  "description": "鍛えぬいた体は、城壁のように固い。防御が上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 35,
+  "requires": [
+    {
+      "skill": "knight/guardians_heart",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "toughness",
+    "value": 6,
+    "value_per_rank": 1.5
+  }
+}

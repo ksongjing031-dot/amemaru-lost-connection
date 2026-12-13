@@ -1,0 +1,58 @@
+{
+  "job": "rogue",
+  "school": "venom",
+  "row": 7,
+  "column": 1,
+  "type": "active",
+  "name": "毒牙連撃",
+  "description": "毒の牙のような三連撃。毒を2つ重ねる（5つまで）。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 38,
+  "requires": [
+    {
+      "skill": "rogue/corroding_edge",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 18
+  },
+  "cooldown": 7,
+  "delivery": {
+    "type": "target",
+    "range": 4.5
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "stat": "attack",
+      "coefficient": 0.9,
+      "coefficient_per_rank": 0.075,
+      "hits": 3,
+      "hit_interval": 3
+    },
+    {
+      "type": "poison",
+      "stat": "attack",
+      "coefficient": 0.375,
+      "coefficient_per_rank": 0.0375,
+      "duration": 6,
+      "stacks": 2,
+      "max": 5
+    }
+  ],
+  "tags": [
+    "blade",
+    "poison"
+  ],
+  "animation": "rogue_flurry",
+  "sound": "amemaru:skill.rogue.flurry",
+  "fx": "rogue_venom_blade"
+}

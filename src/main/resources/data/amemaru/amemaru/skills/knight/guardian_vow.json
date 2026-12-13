@@ -1,0 +1,29 @@
+{
+  "job": "knight",
+  "school": "guardian",
+  "row": 8,
+  "column": 3,
+  "type": "passive",
+  "name": "守護の誓い",
+  "description": "仲間の前に立つと誓った体は、倒れない。最大HPが上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 55,
+  "requires": [
+    {
+      "skill": "knight/fortress_body",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "vitality",
+    "value": 6,
+    "value_per_rank": 1.5
+  }
+}

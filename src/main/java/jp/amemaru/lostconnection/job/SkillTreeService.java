@@ -25,6 +25,10 @@ import java.util.Map;
  *
  * <p>スキルポイントの残りは保存せず、「レベルまでにもらえる合計 − 習得に使った合計」で毎回求める（定義の数値を変えても
  * ずれないようにするため）。職業を選んだときに無料で覚える1段目は、使った合計に含めない。</p>
+ *
+ * <p>12月13日（ご指示「スキルツリーとパッシブツリーを分ける」・ご判断「別々のポイント」）：ポイントは2つ。スキルポイントは
+ * スキルツリー（アクティブスキル・奥義・型）に、パッシブポイントはパッシブツリー（パッシブスキル・ステータスの節・大きな節）に使う。
+ * どちらに使うかは、節の入るツリー（{@link SkillTreeDef.Tree}）で決まる（スキルの節は、アクティブならスキルツリー）。</p>
  */
 public final class SkillTreeService {
     /** 習得できない理由。 */
@@ -44,6 +48,8 @@ public final class SkillTreeService {
         /** 11月24日：その節はもう取ってある。 */
         TAKEN("message.amemaru.skill.learn.taken"),
         POINTS("message.amemaru.skill.learn.points"),
+        /** 12月13日：パッシブポイントが足りない（パッシブツリーの節・パッシブスキル）。 */
+        PASSIVE_POINTS("message.amemaru.skill.learn.passive_points"),
         /** 11月30日：型の節は、そのレベルから取れる。 */
         FORM_LEVEL("message.amemaru.skill.learn.form_level"),
         /** 11月30日：同じ組の型の節（型は3つから1つ・型の技は段ごとに2つから1つ）を、もう取っている。 */
@@ -65,19 +71,47 @@ public final class SkillTreeService {
 
     // ---------------------------------------------------------------- ポイント
 
-    /** 習得に使ったポイントの合計（無料で覚えた1段目は含めない。11月24日からは、スキルツリーのステータスの節も含める）。 */
+    /** スキルの使うポイントのツリー（12月13日：アクティブはスキルツリー、パッシブはパッシブツリー）。 */
+    public static SkillTreeDef.Tree treeOf(SkillDef skill) {
+        return skill.isActive() ? SkillTreeDef.Tree.SKILL : SkillTreeDef.Tree.PASSIVE;
+    }
+
+    /** 節の使うポイントのツリー（12月13日。スキルの節はスキルの種類で、ほかは節の入るツリー）。 */
+    public static SkillTreeDef.Tree treeOf(SkillTreeDef.Node node) {
+        if (node.kind() == SkillTreeDef.Kind.SKILL && node.skill() != null) {
+            SkillDef skill = SkillRegistry.get().skill(node.skill());
+            if (skill != null) {
+                return treeOf(skill);
+            }
+        }
+        return node.tree();
+    }
+
+    /** 習得に使ったポイントの合計（2つのツリーを合わせて。無料で覚えた1段目は含めない）。 */
     public static int spentPoints(PlayerData data) {
+        return spentPoints(data, SkillTreeDef.Tree.SKILL) + spentPoints(data, SkillTreeDef.Tree.PASSIVE);
+    }
+
+    /**
+     * そのツリーに使ったポイントの合計（無料で覚えた1段目は含めない。12月13日：スキルツリーはアクティブスキルの段階と型の節、
+     * パッシブツリーはパッシブスキルの段階とステータスの節・大きな節）。
+     */
+    public static int spentPoints(PlayerData data, SkillTreeDef.Tree which) {
         SkillRegistry.Snapshot snapshot = SkillRegistry.get();
         JobDef job = snapshot.job(data.getCombatJob());
         int spent = 0;
         SkillTreeDef tree = snapshot.tree(data.getCombatJob());
         for (String id : data.getTreeNodes()) {
             SkillTreeDef.Node node = tree == null ? null : tree.node(id);
-            spent += node == null ? SkillTreeDef.STAT_NODE_COST : node.cost();
+            // なくなった節（定義が変わった）は、パッシブツリーの小さな節として数える
+            SkillTreeDef.Tree in = node == null ? SkillTreeDef.Tree.PASSIVE : node.tree();
+            if (in == which) {
+                spent += node == null ? SkillTreeDef.STAT_NODE_COST : node.cost();
+            }
         }
         for (Map.Entry<ResourceLocation, Integer> entry : data.getLearnedSkills().entrySet()) {
             SkillDef skill = snapshot.skill(entry.getKey());
-            if (skill == null) {
+            if (skill == null || treeOf(skill) != which) {
                 continue;
             }
             spent += skill.totalCost(entry.getValue());
@@ -88,9 +122,10 @@ public final class SkillTreeService {
         return Math.max(0, spent);
     }
 
-    /** まだ使っていないスキルポイント（負になることがある：レベルを下げたときなど）。 */
-    public static int availablePoints(PlayerData data, GrowthDef growth) {
-        return growth.totalSkillPoints(data.getLevel()) - spentPoints(data);
+    /** そのツリーのまだ使っていないポイント（負になることがある：レベルを下げたときなど）。 */
+    public static int availablePoints(PlayerData data, GrowthDef growth, SkillTreeDef.Tree which) {
+        int total = which == SkillTreeDef.Tree.SKILL ? growth.totalSkillPoints(data.getLevel()) : growth.totalPassivePoints(data.getLevel());
+        return total - spentPoints(data, which);
     }
 
     // ---------------------------------------------------------------- 習得
@@ -131,8 +166,8 @@ public final class SkillTreeService {
         if ((skill.isUltimate() || next >= skill.upperRank()) && !data.isPromoted()) {
             return Blocker.UPPER;
         }
-        if (availablePoints(data, GrowthRules.current()) < skill.rankCost(next)) {
-            return Blocker.POINTS;
+        if (availablePoints(data, GrowthRules.current(), treeOf(skill)) < skill.rankCost(next)) {
+            return treeOf(skill) == SkillTreeDef.Tree.SKILL ? Blocker.POINTS : Blocker.PASSIVE_POINTS;
         }
         return Blocker.NONE;
     }
@@ -189,8 +224,8 @@ public final class SkillTreeService {
         if (!connected(data, tree, id)) {
             return Blocker.NOT_CONNECTED;
         }
-        if (availablePoints(data, GrowthRules.current()) < node.cost()) {
-            return Blocker.POINTS;
+        if (availablePoints(data, GrowthRules.current(), node.tree()) < node.cost()) {
+            return node.tree() == SkillTreeDef.Tree.SKILL ? Blocker.POINTS : Blocker.PASSIVE_POINTS;
         }
         return Blocker.NONE;
     }
@@ -209,7 +244,7 @@ public final class SkillTreeService {
     /** 節を取れない理由の言葉（数や名前の入るもの）。 */
     public static Component nodeBlockerMessage(Blocker blocker, SkillTreeDef tree, SkillTreeDef.Node node, PlayerData data) {
         return switch (blocker) {
-            case POINTS -> Component.translatable(blocker.key(), node.cost());
+            case POINTS, PASSIVE_POINTS -> Component.translatable(blocker.key(), node.cost());
             case FORM_LEVEL -> Component.translatable(blocker.key(), node.level());
             case FORM_CHOSEN -> {
                 SkillTreeDef.Node chosen = chosenInGroup(data, tree, node);
@@ -307,12 +342,15 @@ public final class SkillTreeService {
             dropRemovedNodes(player, data);
             return false;
         }
+        int from = data.getTreeVersion();
         boolean hadPoints = data.totalAllocated() > 0 || spentPoints(data) > 0;
         data.clearAllocated();
         resetSkills(player, data);
         data.setTreeVersion(PlayerData.TREE_VERSION);
         if (hadPoints && data.hasCombatJob()) {
-            player.sendSystemMessage(Component.translatable("message.amemaru.skill.tree_migrated").withStyle(ChatFormatting.GOLD));
+            // 12月13日：スキルツリーとパッシブツリーを分けたとき（版1 → 2）は、その知らせ
+            player.sendSystemMessage(Component.translatable(from >= 1 ? "message.amemaru.skill.tree_split" : "message.amemaru.skill.tree_migrated")
+                    .withStyle(ChatFormatting.GOLD));
         }
         AmemaruMod.LOGGER.info("[amemaru] {} moved to the new skill tree (points returned: {})", player.getGameProfile().getName(), hadPoints);
         return true;
@@ -415,7 +453,7 @@ public final class SkillTreeService {
     public static Component blockerMessage(Blocker blocker, SkillDef skill, PlayerData data) {
         return switch (blocker) {
             case LEVEL -> Component.translatable(blocker.key(), skill.minLevel());
-            case POINTS -> Component.translatable(blocker.key(), skill.rankCost(data.getSkillRank(skill.id()) + 1));
+            case POINTS, PASSIVE_POINTS -> Component.translatable(blocker.key(), skill.rankCost(data.getSkillRank(skill.id()) + 1));
             case REQUIREMENT -> Component.translatable(blocker.key(), requirementText(skill));
             case NOT_CONNECTED, TAKEN -> Component.translatable(blocker.key());
             case ULTIMATE_CHOSEN -> {
@@ -500,7 +538,8 @@ public final class SkillTreeService {
      * @return やり直したか
      */
     public static boolean validatePoints(ServerPlayer player, PlayerData data) {
-        if (availablePoints(data, GrowthRules.current()) >= 0) {
+        GrowthDef growth = GrowthRules.current();
+        if (availablePoints(data, growth, SkillTreeDef.Tree.SKILL) >= 0 && availablePoints(data, growth, SkillTreeDef.Tree.PASSIVE) >= 0) {
             return false;
         }
         resetSkills(player, data);

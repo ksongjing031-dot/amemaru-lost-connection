@@ -325,6 +325,12 @@ public final class SkillDescriber {
             case BLIND -> lines.add(prefix + "敵の攻撃が" + num(effect.value("value", rank)) + "%の確率で外れる（"
                     + num(effect.value("duration", rank)) + "秒）");
             case STEALTH -> lines.add(prefix + num(effect.value("duration", rank)) + "秒、自分が敵に見失われる");
+            case INVISIBILITY -> {
+                lines.add(prefix + num(effect.value("duration", rank)) + "秒、姿を消す（敵に見失われる。攻撃すると姿が戻る）");
+                lines.add("姿を消している間の一撃は、ダメージ+" + num(effect.value("value", rank)) + "%・必ず会心");
+            }
+            case LOOT_MARK -> lines.add(prefix + num(effect.value("duration", rank)) + "秒、獲物の印をつける（この間に倒すと、みんなの落とし物+"
+                    + num(effect.value("value", rank)) + "%。ボスは半分）");
             case TELEPORT_TO -> lines.add(prefix + "その味方のそばへ移る");
             case THROW -> lines.add(prefix + "自分の後ろへ投げ飛ばす（ボスは投げられない）");
             case LAUNCH -> lines.add(prefix + "打ち上げる");
@@ -459,6 +465,24 @@ public final class SkillDescriber {
             }
             case LIFE_DRAIN -> lines.add("与えたダメージの" + value + "%だけHPが戻る（1回で最大HPの3%まで）");
             case ADAMANT_BODY -> lines.add("受けるダメージ-" + value + "%。" + gaugeName + "が50以上の間は、さらに-" + value + "%");
+            // 12月13日（Lv100までのパッシブ）
+            case VITALITY -> lines.add("最大HP+" + value + "%");
+            case MIGHT -> lines.add("攻撃+" + value + "%");
+            case ARCANA -> lines.add("魔力+" + value + "%");
+            case KEEN -> lines.add("会心+" + value);
+            case LETHALITY -> lines.add("会心ダメージ+" + value + "%");
+            case TOUGHNESS -> lines.add("防御+" + value + "%");
+            case SWIFTNESS -> lines.add("素早さ+" + value + "%");
+            case FOCUS_FLOW -> lines.add("クールダウン短縮+" + value);
+            case MENDING -> lines.add("回復量+" + value);
+            case BOSS_SLAYER -> lines.add("ボスに与えるダメージ+" + value + "%");
+            case SCHOOL_MASTERY -> lines.add("この流派のスキルのダメージ+" + value + "%（ほかの極意とも重なる）");
+            case ULTIMATE_POWER -> lines.add("奥義のダメージ+" + value + "%");
+            case VENOM_CLIMAX -> {
+                lines.add("毒が5つ以上重なった敵に攻撃を当てると、毒をすべて弾けさせる");
+                lines.add("攻撃の" + Ranked.trim(200.0 + passive.value(rank) * 10.0) + "%のダメージ（毒が5つより多ければ、そのぶん強い）");
+            }
+            case THIEF_LUCK -> lines.add("自分が受け取る落とし物（ふつう・レア）+" + value + "%");
         }
     }
 

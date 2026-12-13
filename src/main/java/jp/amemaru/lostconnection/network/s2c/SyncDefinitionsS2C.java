@@ -75,11 +75,16 @@ public final class SyncDefinitionsS2C {
     /**
      * スキルツリーの節（11月24日）。{@code kind} は {@link SkillTreeDef.Kind} の番号、{@code skill} はスキルの番号（スキルの節でなければ -1）、
      * {@code flat}・{@code percent} は「ステータスの番号, 値」を並べたもの。11月30日：型の節は、型の名前・段・レベル・組・説明。
+     * 12月13日：{@code tree} は入るツリー（{@link SkillTreeDef.Tree} の番号。0 スキルツリー・1 パッシブツリー）。
      */
     public record TreeNodeInfo(String id, int kind, float x, float y, int skill, boolean start, String name, float[] flat, float[] percent,
-                               int cost, String form, int tier, int level, String group, String description) {
+                               int cost, String form, int tier, int level, String group, String description, int tree) {
         public SkillTreeDef.Kind kindEnum() {
             return SkillTreeDef.Kind.values()[Math.max(0, Math.min(kind, SkillTreeDef.Kind.values().length - 1))];
+        }
+
+        public SkillTreeDef.Tree treeEnum() {
+            return SkillTreeDef.Tree.values()[Math.max(0, Math.min(tree, SkillTreeDef.Tree.values().length - 1))];
         }
     }
 
@@ -157,7 +162,8 @@ public final class SyncDefinitionsS2C {
                 index.put(node.id(), nodes.size());
                 nodes.add(new TreeNodeInfo(node.id(), node.kind().ordinal(), node.x(), node.y(),
                         node.skill() == null ? -1 : snapshot.skillIndex(node.skill()), node.start(), node.name(), pairs(node.flat()),
-                        pairs(node.percent()), node.cost(), node.form(), node.tier(), node.level(), node.group(), node.description()));
+                        pairs(node.percent()), node.cost(), node.form(), node.tier(), node.level(), node.group(), node.description(),
+                        node.tree().ordinal()));
             }
             int[] links = new int[tree.links().size() * 2];
             for (int k = 0; k < tree.links().size(); k++) {
@@ -295,6 +301,7 @@ public final class SyncDefinitionsS2C {
                 buf.writeVarInt(node.level());
                 buf.writeUtf(node.group(), 64);
                 buf.writeUtf(node.description(), 1024);
+                buf.writeVarInt(node.tree());
             }
             buf.writeVarIntArray(tree.links());
         }
@@ -495,7 +502,9 @@ public final class SyncDefinitionsS2C {
                 int level = buf.readVarInt();
                 String group = buf.readUtf(64);
                 String description = buf.readUtf(1024);
-                nodes.add(new TreeNodeInfo(id, kind, x, y, skill, start, name, flat, percent, cost, form, tier, level, group, description));
+                int tree = buf.readVarInt();
+                nodes.add(new TreeNodeInfo(id, kind, x, y, skill, start, name, flat, percent, cost, form, tier, level, group, description,
+                        tree));
             }
             int[] links = buf.readVarIntArray(8192);
             trees.add(new TreeInfo(jobIndex, nodes, links));

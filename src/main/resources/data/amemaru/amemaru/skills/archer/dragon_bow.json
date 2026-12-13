@@ -1,0 +1,30 @@
+{
+  "job": "archer",
+  "school": "rapid",
+  "row": 11,
+  "column": 2,
+  "type": "passive",
+  "name": "竜殺しの弓",
+  "description": "竜さえ射落とす弓の名手。ボスに与えるダメージが上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 95,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "archer/rapid_peak",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "boss_slayer",
+    "value": 8,
+    "value_per_rank": 1.5
+  }
+}

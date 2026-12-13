@@ -150,7 +150,39 @@ public final class PassiveDef {
         /** 影吸い（ローグ）：与えたダメージの value% だけHPが戻る（1回で最大HPの3%まで）。 */
         LIFE_DRAIN("life_drain", false),
         /** 金剛身（モンク）：受けるダメージ -value%。気が50以上の間は、さらに -value%。 */
-        ADAMANT_BODY("adamant_body", false);
+        ADAMANT_BODY("adamant_body", false),
+        // ---------------------------------------------------------------- 12月13日：Lv100までのパッシブ（どの職業にも使える）
+        /** 最大HP +value%。 */
+        VITALITY("vitality", false),
+        /** 攻撃 +value%。 */
+        MIGHT("might", false),
+        /** 魔力 +value%。 */
+        ARCANA("arcana", false),
+        /** 会心 +value（鷹の目とは別に重なる）。 */
+        KEEN("keen", false),
+        /** 会心ダメージ +value%（闇の刃とは別に重なる）。 */
+        LETHALITY("lethality", false),
+        /** 防御 +value%（鋼の肉体とは別に重なる）。 */
+        TOUGHNESS("toughness", false),
+        /** 素早さ +value%。 */
+        SWIFTNESS("swiftness", false),
+        /** クールダウン短縮 +value。 */
+        FOCUS_FLOW("focus_flow", false),
+        /** 回復の力 +value。 */
+        MENDING("mending", false),
+        /** ボスに与えるダメージ +value%。 */
+        BOSS_SLAYER("boss_slayer", false),
+        /** 〇〇の極み：この流派のスキルのダメージ +value%（剛剣の極意などとは別に重なる）。 */
+        SCHOOL_MASTERY("school_mastery", false),
+        /** 奥義のダメージ +value%。 */
+        ULTIMATE_POWER("ultimate_power", false),
+        /**
+         * 毒の極み（ローグ。12月13日のご意見「毒を5回連続で付与して攻撃すると大ダメージ」）：毒が5つ以上重なった敵に攻撃を当てると、
+         * 毒をすべて弾けさせ、攻撃 ×（2 + value ÷ 10）×（毒の数 ÷ 5）のダメージを与える。
+         */
+        VENOM_CLIMAX("venom_climax", false),
+        /** 盗賊の勘（ローグ。12月13日のご意見「敵を倒した際のドロップを増やすスキル」）：自分が受け取る落とし物 +value%。 */
+        THIEF_LUCK("thief_luck", false);
 
         private final String id;
         private final boolean usesRadius;

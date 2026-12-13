@@ -108,6 +108,10 @@ public final class SkillFx {
                     PlayerAnimations.play(player, skill.castAnimation());
                 }
                 castStart(level, fx, message, caster);
+                // 12月13日（ウィザード改善「エフェクトをもっとド派手に」）：詠唱の足もとに、逆に回る2つ目の魔法陣
+                if (fx.startsWith("wizard_")) {
+                    WizardFx.castFlourish(level, fx, message);
+                }
             }
             case CHARGE_START -> {
                 if (caster instanceof AbstractClientPlayer player && skill != null && !(self && wasPredicted(skill.index()))) {
@@ -128,8 +132,17 @@ public final class SkillFx {
                     PlayerAnimations.play(player, skill.animation());
                 }
                 release(level, fx, message, caster, skill);
+                // 12月13日（ウィザード改善）：どの魔法にも、放ったときの華を重ねる
+                if (fx.startsWith("wizard_")) {
+                    WizardFx.flourishRelease(level, fx, message, caster);
+                }
             }
-            case IMPACT -> impact(level, fx, message, caster);
+            case IMPACT -> {
+                impact(level, fx, message, caster);
+                if (fx.startsWith("wizard_")) {
+                    WizardFx.flourishImpact(level, fx, message);
+                }
+            }
             case TRIGGER -> trigger(level, fx, message, caster);
         }
     }
@@ -526,6 +539,8 @@ public final class SkillFx {
                         Fx.fountain(level, ModParticles.SPARK.get(), land, 6, FIRE, 0.08F, 12, 0.35, 0.2);
                     }));
                 }
+                // 12月13日（ウィザード改善）：流れ星をさらに6つ
+                WizardFx.extraMeteors(level, to, radius, delay, 6, FIRE);
             }
             case "wizard_starfall" -> {
                 int delay = Math.max(6, message.ticks());
@@ -535,6 +550,8 @@ public final class SkillFx {
                     FxWorld.add(new FxWorld.Meteor(land.add(9.0, 30.0 + i * 2.0, 2.0), land, Math.max(2, delay - 2 - i), 0.5F, GOLD_LIGHT,
                             null));
                 }
+                // 12月13日（ウィザード改善）：まわりにも星が降りそそぐ
+                WizardFx.extraMeteors(level, to, radius * 1.3F, delay, 8, GOLD_LIGHT);
             }
             case "wizard_ice_garden" -> {
                 // 杖から狙った地点へ、冷気の帯が伸びる（花が咲くのは着弾のとき）
@@ -728,7 +745,8 @@ public final class SkillFx {
                 FxWorld.add(new FxWorld.Flare(Anchor.center(id, new Vec3(0.0, 1.0, 0.0)), 1.2F, THUNDER, 6, FxTextures.STAR, 0.5F, 1));
             }
             default -> {
-                if (!JobFx.release(level, fx, message, caster, skill) && !UniqueSkillFx.release(level, fx, message, caster)) {
+                if (!WizardFx.release(level, fx, message, caster) && !JobFx.release(level, fx, message, caster, skill)
+                        && !UniqueSkillFx.release(level, fx, message, caster)) {
                     Fx.burst(level, ModParticles.GLOW.get(), to, 12, GOLD_LIGHT, 0.3F, 12, 0.15);
                 }
             }
@@ -841,7 +859,8 @@ public final class SkillFx {
                 FxWorld.shake(at, 7, 1.0F);
             }
             default -> {
-                if (!JobFx.impact(level, fx, message, caster) && !UniqueSkillFx.impact(level, fx, message)) {
+                if (!WizardFx.impact(level, fx, message) && !JobFx.impact(level, fx, message, caster)
+                        && !UniqueSkillFx.impact(level, fx, message)) {
                     Fx.burst(level, ModParticles.GLOW.get(), at, 16, GOLD_LIGHT, 0.35F, 12, 0.2);
                 }
             }

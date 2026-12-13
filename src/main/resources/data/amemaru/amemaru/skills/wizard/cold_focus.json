@@ -1,0 +1,29 @@
+{
+  "job": "wizard",
+  "school": "frost",
+  "row": 7,
+  "column": 3,
+  "type": "passive",
+  "name": "冷たい集中",
+  "description": "氷のように冷えた頭は、次の術を早く編む。クールダウンが短くなる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 45,
+  "requires": [
+    {
+      "skill": "wizard/permafrost",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "focus_flow",
+    "value": 3,
+    "value_per_rank": 0.75
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "job": "healer",
+  "school": "healing",
+  "row": 10,
+  "column": 3,
+  "type": "active",
+  "name": "癒しの大合唱",
+  "description": "鈴の大合唱を響かせる。まわりの仲間すべてを大きく癒し、悪い状態を2つ払い、しばらく癒し続ける。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 66,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "healer/life_flame",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 50
+  },
+  "cooldown": 40,
+  "cast": 1.5,
+  "cast_support_multiplier": 0.75,
+  "link": "support",
+  "delivery": {
+    "type": "around",
+    "radius": 14,
+    "affects": "allies",
+    "include_self": true
+  },
+  "effects": [
+    {
+      "type": "heal",
+      "stat": "magic",
+      "coefficient": 2.0,
+      "coefficient_per_rank": 0.15
+    },
+    {
+      "type": "cleanse",
+      "count": 2
+    },
+    {
+      "type": "regen",
+      "stat": "magic",
+      "coefficient": 0.3,
+      "coefficient_per_rank": 0.025,
+      "duration": 6
+    }
+  ],
+  "animation": "healer_resonance",
+  "sound": "amemaru:skill.healer.resonant_healing",
+  "fx": "healer_resonant_healing"
+}
