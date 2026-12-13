@@ -5,8 +5,8 @@
   "level": 86,
   "description": "静寂の環に現れる NULL の投影体。白い長衣の背に、淡い青の光の輪。そばでは、自分の足音さえ聞こえない。",
   "stats": {
-    "hp": 90000,
-    "attack": 470,
+    "hp": 117000,
+    "attack": 540,
     "defense": 46,
     "move_speed": 0.16,
     "follow_range": 56,

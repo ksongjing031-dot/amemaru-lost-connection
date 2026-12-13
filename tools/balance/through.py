@@ -14,6 +14,9 @@
 - 火力（物差し）：estimate.py と同じく、ナイト 攻撃×1.8・ウィザード 魔力×2.6 に段階の伸び（Lv8から1.08・16から1.15・
   23から1.2）を掛ける。敵の防御は 100 ÷（100 ＋ 防御）。当てられる割合は 雑魚と名のある魔物 75%・ボス 55%（8階のムーネは
   叩ける間が半分）。2人はナイトとウィザード、ほかの人数は2人の平均 × 人数。
+- 12月13日の2回目から、スキルツリーの作り直し（PR #155）の分も入れる：新しいパッシブ（覚えてから8レベルごとに1段・3段まで）・
+  Lv32 から先のアクティブ（1つで +1.25%）・ウィザードの魔法の倍率（灯火弾 ÷ 1.3 を火力の85%に）。データから数えるので、
+  作り直しの前の定義では前と同じ数になる。
 - 職業ごとの火力は、別に tools/balance/job_power.py のくわしい動き（120秒、ひとつの的）で出す（物差しには使わない。
   低いレベルでは物差しより低く、高いレベルのウィザードは物差しより高く出る）。
 - 敵：雑魚は 定義のHP × 0.7（設定 fieldEnemyHpMultiplier）。ボスは 定義のHP × 人数の倍率 × 1.15（設定 bossHpMultiplier）。
@@ -209,10 +212,95 @@ def series_name(items):
 
 
 # ---------------------------------------------------------------- 人
+# ---------------------------------------------------------------- 12月13日（スキルツリーの作り直し・PR #155）を物差しに入れる
+# Lv32〜90 のアクティブ・Lv35〜95 のパッシブ・ウィザードの魔法 1.3 倍。どれもデータ（skills/<職業>/*.json）から数えるので、
+# それがない定義（作り直しの前）では、前と同じ計算になる【補完】
+SKILLS = {}
+for _path in glob.glob(os.path.join(R, "skills", "*", "*.json")):
+    SKILLS[os.path.basename(os.path.dirname(_path)) + "/" + os.path.basename(_path)[:-5]] = load(_path)
+# 新しいパッシブの種類と、物差しでの効き方（hp などは%、crit・crit_damage は数、ほかは火力の倍率）
+LATE_STAT = {"vitality": "hp", "might": "attack", "arcana": "magic", "toughness": "defense", "swiftness": "speed"}
+LATE_FLAT = {"keen": "crit", "lethality": "crit_damage"}
+LATE_RANK_CAP = 3          # パッシブポイントは限られるので、段階は3まで（覚えてから8レベルごとに1段）
+LATE_RANK_STEP = 8
+SCHOOL_SHARE = 0.6         # 〇〇の極み：その流派のスキルが、火力の6割
+ULTIMATE_SHARE = 0.1       # 奥義のダメージ：奥義が、火力の1割
+CDR_SHARE = 0.5            # クールダウン短縮：クールダウンで止まるスキルが、火力の半分
+NEW_ACTIVE_GAIN = 0.0125   # Lv32〜90 の強いアクティブ1つで、火力 +1.25%（8つで +10%）
+SPELL_SHARE = 0.85         # ウィザードの火力のうち、魔法（スキル）の分（残りは杖の通常の攻撃）
+PROMOTE_LEVEL = 60         # 上位職になれるレベル（jobs/*.json の upper.min_level）
+
+
+def late_passives(job, level):
+    """その職業で、level までに覚えるとみなす新しいパッシブ（種類 → 値の合計）。上位職からのものは PROMOTE_LEVEL から。"""
+    out = {}
+    for sid, d in SKILLS.items():
+        if not sid.startswith(job + "/") or d.get("type") != "passive":
+            continue
+        p = d.get("passive") or {}
+        kind = p.get("type")
+        if kind not in LATE_STAT and kind not in LATE_FLAT and kind not in ("focus_flow", "school_mastery", "ultimate_power",
+                                                                            "boss_slayer"):
+            continue
+        need = d.get("min_level", 1)
+        if level < need or (d.get("upper_rank") == 1 and level < PROMOTE_LEVEL):
+            continue
+        rank = min(LATE_RANK_CAP, d.get("max_rank", 5), 1 + (level - need) // LATE_RANK_STEP)
+        out[kind] = out.get(kind, 0.0) + p.get("value", 0.0) + p.get("value_per_rank", 0.0) * (rank - 1)
+    return out
+
+
+def new_actives(job, level):
+    """level までに使えるようになる、Lv32 から先のアクティブの数（奥義は数えない）。"""
+    n = 0
+    for sid, d in SKILLS.items():
+        if not sid.startswith(job + "/") or d.get("type", "active") != "active" or d.get("ultimate"):
+            continue
+        need = d.get("min_level", 1)
+        if 32 <= need <= level and not (d.get("upper_rank") == 1 and level < PROMOTE_LEVEL):
+            n += 1
+    return n
+
+
+def spell_scale():
+    """ウィザードの魔法の倍率の伸び（灯火弾の倍率 ÷ 前の 1.3。作り直しの前は 1.0）。"""
+    d = SKILLS.get("wizard/lamp_bolt", {})
+    coef = max([e.get("coefficient", 0.0) for e in d.get("effects", []) if e.get("type") == "damage"] or [1.3])
+    return coef / 1.3
+
+
+def late_dps_mult(job, level, stats, base_stats):
+    """新しいパッシブ・アクティブ・魔法の倍率で、物差しの火力が何倍になるか（ボスへの強さは boss_mult）。"""
+    lp = late_passives(job, level)
+    m = 1.0 + NEW_ACTIVE_GAIN * new_actives(job, level)
+    m *= 1.0 + SCHOOL_SHARE * lp.get("school_mastery", 0.0) / 100.0
+    m *= 1.0 + ULTIMATE_SHARE * lp.get("ultimate_power", 0.0) / 100.0
+    m *= 1.0 + CDR_SHARE * lp.get("focus_flow", 0.0) / 100.0
+    if job == "wizard":
+        m *= 1.0 + SPELL_SHARE * (spell_scale() - 1.0)
+
+    def crit_mult(st):
+        return 1.0 + min(100.0, st["crit"]) / 100.0 * st["crit_damage"] / 100.0
+
+    # 会心・会心ダメージ（物差しは会心を数えないので、増えた分の比だけをかける）
+    return m * crit_mult(stats) / crit_mult(base_stats)
+
+
+def boss_mult(job, level):
+    """ボスに与えるダメージの伸び（ボス殺しのパッシブ）。"""
+    return 1.0 + late_passives(job, level).get("boss_slayer", 0.0) / 100.0
+
+
 @functools.lru_cache(maxsize=None)
-def player(job, level, items, enhance):
+def player(job, level, items, enhance, late=True):
     flat = {k: 0.0 for k in KEYS}
     pct = {k: 0.0 for k in KEYS}
+    if late:
+        for kind, v in late_passives(job, level).items():
+            if kind in LATE_STAT:
+                pct[LATE_STAT[kind]] += v
+            elif kind in LATE_FLAT:
+                flat[LATE_FLAT[kind]] += v
     up = 1 + RULES["enhance"]["percent_per_level"] / 100.0 * enhance
     for item in items:
         d = EQ[item]
@@ -259,15 +347,18 @@ def rank_factor(level):
     return 1.0 if level < 8 else 1.08 if level < 16 else 1.15 if level < 23 else 1.2
 
 
-def yard(job, level, items, enhance):
-    """物差しの1秒あたりのダメージ（防御0・当てられる割合の前）。"""
+def yard(job, level, items, enhance, boss=False):
+    """物差しの1秒あたりのダメージ（防御0・当てられる割合の前）。12月13日から、新しいパッシブ・アクティブ・魔法の倍率も入れる。"""
     stat, coef = YARD[job]
-    return player(job, level, items, enhance)[stat] * coef * rank_factor(level)
+    st = player(job, level, items, enhance)
+    base = player(job, level, items, enhance, late=False)
+    v = st[stat] * coef * rank_factor(level) * late_dps_mult(job, level, st, base)
+    return v * boss_mult(job, level) if boss else v
 
 
-def pair(level, kitems, witems, enhance):
-    """ナイトとウィザードの2人の、物差しの1秒あたりのダメージ（防御0・当てられる割合の前）。"""
-    return yard("knight", level, kitems, enhance) + yard("wizard", level, witems, enhance)
+def pair(level, kitems, witems, enhance, boss=False):
+    """ナイトとウィザードの2人の、物差しの1秒あたりのダメージ（防御0・当てられる割合の前。boss：ボスへ）。"""
+    return yard("knight", level, kitems, enhance, boss) + yard("wizard", level, witems, enhance, boss)
 
 
 # ---------------------------------------------------------------- 敵
@@ -396,7 +487,7 @@ def floor_report(floor):
     rep["knight"] = pk
     rep["wizard"] = pw
     rep["pair_field"] = pair(level, enter["knight"], enter["wizard"], ENTER_ENHANCE)
-    rep["pair_boss"] = pair(level, own["knight"], own["wizard"], 0)
+    rep["pair_boss"] = pair(level, own["knight"], own["wizard"], 0, boss=True)
     # 職業ごとの火力（くわしい計算。防御0・当てられる割合の前）
     rep["dps"] = {j: dps0(j, level, own[j], 0) for j in JOBS}
     rows = []
@@ -462,7 +553,7 @@ def boss_row(floor, level, hi, own, rep):
         return None
     main = EN[bodies[0]]
     per = rep["pair_boss"] / 2.0
-    per_hi = pair(hi, own["knight"], own["wizard"], 0) / 2.0
+    per_hi = pair(hi, own["knight"], own["wizard"], 0, boss=True) / 2.0
     target = BOSS_TARGET.get(floor)
     times = {n: boss_minutes(floor, n, per) for n in (1, 2, 4, 6, 8, 12)}
     enrage = room.get("enrage_seconds", 0) / 60.0
@@ -513,7 +604,7 @@ def finale_report():
     k = f.get("hp_per_extra_player", 0.5)
     lo, hi, level = reference_level(20)
     own = {j: gear(j, 20) for j in JOBS}
-    per_person = pair(level, own["knight"], own["wizard"], 0) / 2.0
+    per_person = pair(level, own["knight"], own["wizard"], 0, boss=True) / 2.0
     out = []
     for people in (8, 16, 25):
         per = max(1, people // max(1, len(rings)))

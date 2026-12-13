@@ -5,8 +5,8 @@
   "level": 86,
   "description": "零化の環に現れる NULL の投影体。白い長衣の胸に、黒い∅の紋。触れたものの力を、ゼロへ引き戻していく。",
   "stats": {
-    "hp": 90000,
-    "attack": 470,
+    "hp": 117000,
+    "attack": 540,
     "defense": 46,
     "move_speed": 0.16,
     "follow_range": 56,

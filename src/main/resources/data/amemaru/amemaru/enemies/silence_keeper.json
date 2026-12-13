@@ -5,8 +5,8 @@
   "level": 81,
   "description": "南東の静寂の門を守る番人。青い鎧に、口のない兜。鳴らない鐘を高く掲げると、まわりの音が消える。",
   "stats": {
-    "hp": 134000,
-    "attack": 440,
+    "hp": 174000,
+    "attack": 506,
     "defense": 44,
     "move_speed": 0.16,
     "follow_range": 48,
