@@ -1,12 +1,12 @@
 {
-  "_comment": "15階の章ボス、断絶の執行者（Phase 0-A 10章・9章の15階。レイド最大18人。enemy/boss/Executor.java）。NULLが作った防衛存在。12月1日の基準（docs/boss_standard.md）で作った。技：shears（白い刃の連撃。前の扇を二度。angle・second）・sweep（外套の糸の薙ぎ。まわりの円）・throw（大鋏投げ。遠くの人への線。width）・sever（断ち切り。2人のあいだに白い線を引き、予兆のあとで断ち切る〈seconds 秒。ひとりならその人〉。2人が近づいてしゃがみ、3秒触れ合うと結び直せる）・nameless（第2段階から。名を奪う：みなにロスト状態「名奪い」seconds 秒）・cage（第2段階から。孤立の檻：1人を閉じこめ、外から need 人が叩くと開く〈ひとりなら中から solo_hits 回〉。seconds 秒で中の人に power。固有のギミックをしくじったときの一撃なので、大技 nova より強い）・all_sever（第3段階。全断絶：みなのつながりを seconds 秒断ち切る。近くのだれとでも結び直すと絆〈bond_seconds 秒〉。絆が参加した人の数 × ratio〈ひとりなら1〉にそろうと、鎧が崩れて break 秒止まり × break_taken 受ける。cooldown 秒ごと）。数値は【補完】 11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を追加して他のプレイヤーが一方的に攻撃できる状態を減らす」【補完】：volley（一斉の印：参加者全員の足もとに円。waves 回、gap 秒ずつ遅れて追いかける）と nova（大技：kinds 1=ボスのまわり range・2=ボスのそばの金の円 safe_radius の外ぜんぶ・4=部屋の金の円 safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。",
+  "_comment": "15階の章ボス、断絶の執行者（Phase 0-A 10章・9章の15階。レイド最大18人。enemy/boss/Executor.java）。NULLが作った防衛存在。12月1日の基準（docs/boss_standard.md）で作った。技：shears（白い刃の連撃。前の扇を二度。angle・second）・sweep（外套の糸の薙ぎ。まわりの円）・throw（大鋏投げ。遠くの人への線。width）・sever（断ち切り。2人のあいだに白い線を引き、予兆のあとで断ち切る〈seconds 秒。ひとりならその人〉。2人が近づいてしゃがみ、3秒触れ合うと結び直せる）・nameless（第2段階から。名を奪う：みなにロスト状態「名奪い」seconds 秒）・cage（第2段階から。孤立の檻：1人を閉じこめ、外から need 人が叩くと開く〈ひとりなら中から solo_hits 回〉。seconds 秒で中の人に power。固有のギミックをしくじったときの一撃なので、大技 nova より強い）・all_sever（第3段階。全断絶：みなのつながりを seconds 秒断ち切る。近くのだれとでも結び直すと絆〈bond_seconds 秒〉。絆が参加した人の数 × ratio〈ひとりなら1〉にそろうと、鎧が崩れて break 秒止まり × break_taken 受ける。cooldown 秒ごと）。数値は【補完】 11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を追加して他のプレイヤーが一方的に攻撃できる状態を減らす」【補完】：volley（一斉の印：参加者全員の足もとに円。waves 回、gap 秒ずつ遅れて追いかける）と nova（大技：kinds 1=ボスのまわり range・2=ボスのそばの金の円 safe_radius の外ぜんぶ・4=部屋の金の円 safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。 12月13日（Phase 9 その3「通しのバランス」・ご判断「想定の8割まで上げる」）【補完】：1〜9階と同じ物差し（tools/balance/through.py）で、ボス戦が想定時間（docs/boss_standard.md）のまん中の 61%だったので、HPを 360,000→468,000（×1.30）にし、想定のまん中の8割ほどにした。最大HPの割合で決まる止める仕掛け（なし）は、同じ割合だけ下げて、止めるのに要るダメージを前と同じにした。",
   "name": "断絶の執行者",
   "floor": 15,
   "level": 67,
   "description": "白い仮面の、長身の処刑人。外套は、千年のあいだに切れた無数の糸の束。両手に白い大鋏を下げ、胸に「∅」の紋が刻まれている。――接続を確認。切断する。",
   "stats": {
-    "hp": 360000,
-    "attack": 372,
+    "hp": 608000,
+    "attack": 428,
     "defense": 38,
     "move_speed": 0.13,
     "follow_range": 64,

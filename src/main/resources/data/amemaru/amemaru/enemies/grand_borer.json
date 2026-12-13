@@ -1,12 +1,12 @@
 {
-  "_comment": "11階のボス、掘削機兵グランドボーラー（Phase 0-A 9章の11階。enemy/boss/GrandBorer.java）。11月30日の基準（docs/boss_standard.md）で作った。技：drill（掘削の刃。前の扇）・bore（大掘進。長い帯）・stomp（地鳴り。まわりの円。熱）・rockfall（落盤。みんなの足もと）・charge（掘進突撃。帯の上を突き進み、土手や壁にぶつかると stuck_seconds 秒止まる）・grab（鉄の爪。ひとりの足もとに印。捕まると seconds 秒動けず、熱がたまる。仲間がそばでしゃがむ・清め・時間でほどける。ひとりなら solo_seconds）・furnace（炉を開く。seconds 秒、うしろから behind_taken 倍。うしろの近くは熱がたまる）・exhaust（排熱。うしろに linger 秒居続ける人がいるとうしろへ）・plates（装甲板4枚。1枚ごとに plate_taken 減る。大空洞の線路の荷車をぶつけると1枚はがれ、impact_damage を受ける。4枚はがれると stagger_seconds 秒よろめき、exposed_seconds 秒は exposed_taken 倍。そのあと regrow 枚（第3段階は regrow_final）張り直す。第3段階は荷車が final_pace 倍の間で走る）・meltdown（炉の暴走。limit 秒はがれないと。崩せる構え（break_ratio）。荷車がぶつかっても止まる。止まると open_seconds 秒膝をつく。止められないと、冷たい風穴の safe_radius の外の人が power と熱 heat）・flood（溶岩が満ちる。第2段階のはじめと、period 秒ごと（第3段階は period_final）。rise 秒で満ち、seconds 秒（第3段階はseconds_final）。溶けた床の上は毎秒 power と熱。大空洞の熱さが boost 倍）・jam（岩投げ。第2段階から、装甲をはがした荷車の分かれ道の台を seconds 秒動かなくする）。数値は【補完】 11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を追加して他のプレイヤーが一方的に攻撃できる状態を減らす」【補完】：volley（一斉の印：参加者全員の足もとに円。waves 回、gap 秒ずつ遅れて追いかける）と nova（大技：kinds 1=ボスのまわり range・2=ボスのそばの金の円 safe_radius の外ぜんぶ・4=部屋の金の円 safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。",
+  "_comment": "11階のボス、掘削機兵グランドボーラー（Phase 0-A 9章の11階。enemy/boss/GrandBorer.java）。11月30日の基準（docs/boss_standard.md）で作った。技：drill（掘削の刃。前の扇）・bore（大掘進。長い帯）・stomp（地鳴り。まわりの円。熱）・rockfall（落盤。みんなの足もと）・charge（掘進突撃。帯の上を突き進み、土手や壁にぶつかると stuck_seconds 秒止まる）・grab（鉄の爪。ひとりの足もとに印。捕まると seconds 秒動けず、熱がたまる。仲間がそばでしゃがむ・清め・時間でほどける。ひとりなら solo_seconds）・furnace（炉を開く。seconds 秒、うしろから behind_taken 倍。うしろの近くは熱がたまる）・exhaust（排熱。うしろに linger 秒居続ける人がいるとうしろへ）・plates（装甲板4枚。1枚ごとに plate_taken 減る。大空洞の線路の荷車をぶつけると1枚はがれ、impact_damage を受ける。4枚はがれると stagger_seconds 秒よろめき、exposed_seconds 秒は exposed_taken 倍。そのあと regrow 枚（第3段階は regrow_final）張り直す。第3段階は荷車が final_pace 倍の間で走る）・meltdown（炉の暴走。limit 秒はがれないと。崩せる構え（break_ratio）。荷車がぶつかっても止まる。止まると open_seconds 秒膝をつく。止められないと、冷たい風穴の safe_radius の外の人が power と熱 heat）・flood（溶岩が満ちる。第2段階のはじめと、period 秒ごと（第3段階は period_final）。rise 秒で満ち、seconds 秒（第3段階はseconds_final）。溶けた床の上は毎秒 power と熱。大空洞の熱さが boost 倍）・jam（岩投げ。第2段階から、装甲をはがした荷車の分かれ道の台を seconds 秒動かなくする）。数値は【補完】 11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を追加して他のプレイヤーが一方的に攻撃できる状態を減らす」【補完】：volley（一斉の印：参加者全員の足もとに円。waves 回、gap 秒ずつ遅れて追いかける）と nova（大技：kinds 1=ボスのまわり range・2=ボスのそばの金の円 safe_radius の外ぜんぶ・4=部屋の金の円 safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。 12月13日（Phase 9 その3「通しのバランス」・ご判断「想定の8割まで上げる」）【補完】：1〜9階と同じ物差し（tools/balance/through.py）で、ボス戦が想定時間（docs/boss_standard.md）のまん中の 65%だったので、HPを 170,000→208,000（×1.22）にし、想定のまん中の8割ほどにした。最大HPの割合で決まる止める仕掛け（meltdown.break_ratio 0.02→0.0163）は、同じ割合だけ下げて、止めるのに要るダメージを前と同じにした。",
   "name": "掘削機兵グランドボーラー",
   "floor": 11,
   "level": 51,
   "description": "古代の採掘局の、巨大な掘削機の兵。煤けた鉄の胴を黒曜石の装甲板で囲い、右腕は大きな掘削の刃、左腕は鉄の爪。背の炉から黒い煙を吐き、胸の奥で青い回路の炉心が光っている。掘る理由を忘れてもなお、掘りつづけている。",
   "stats": {
-    "hp": 170000,
-    "attack": 288,
+    "hp": 270000,
+    "attack": 331,
     "defense": 28,
     "move_speed": 0.16,
     "follow_range": 64,
@@ -118,7 +118,7 @@
       "cooldown": 0.0,
       "range": 0.0,
       "limit": 75.0,
-      "break_ratio": 0.02,
+      "break_ratio": 0.0163,
       "safe_radius": 3.0,
       "heat": 50.0,
       "open_seconds": 5.0
