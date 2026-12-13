@@ -145,6 +145,8 @@ public final class CasinoGoodsGameTests {
             p.removeAllEffects();
             ItemBuffService.clearForTest(p);
             FortuneService.clearForTest(p);
+            // 効き目を消すとステータスが「計算し直し待ち」になるので、計算し直してから使う
+            LevelService.recompute(p, data);
             check(helper, ConsumableDefs.loader().errors().isEmpty(), "消耗品の定義に問題があります：" + ConsumableDefs.loader().errors());
             // 七色のキャンディー
             ConsumableDef lucky = def("lucky_candy");
