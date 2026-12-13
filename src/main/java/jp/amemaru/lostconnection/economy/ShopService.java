@@ -69,7 +69,7 @@ public final class ShopService {
     public static jp.amemaru.lostconnection.npc.NpcEntity nearNpc(ServerPlayer player, ResourceLocation npcId) {
         net.minecraft.world.phys.AABB box = player.getBoundingBox().inflate(NPC_REACH);
         for (jp.amemaru.lostconnection.npc.NpcEntity npc : player.level().getEntitiesOfClass(jp.amemaru.lostconnection.npc.NpcEntity.class,
-                box, npc -> npcId.equals(npc.npcId()) && npc.isAlive())) {
+                box, e -> npcId.equals(e.npcId()) && e.isAlive())) {
             if (npc.distanceToSqr(player) <= NPC_REACH * NPC_REACH) {
                 return npc;
             }

@@ -64,14 +64,14 @@ public final class ConsumableService {
         boolean hp = restore == ConsumableDef.Restore.HP;
         boolean both = restore == ConsumableDef.Restore.BOTH;
         boolean buffed = def.buff() != null || def.lucky() != null;
-        boolean other = buffed || def.fortune() != null;
+        boolean extra = buffed || def.fortune() != null;
         if (restore != null) {
             boolean doHp = hp || both;
             boolean doMp = !hp;
             boolean hpFull = !doHp || data.getHp() >= data.getStats().maxHp() - 1.0E-6;
             boolean mpFull = !doMp || data.getMp() >= data.getStats().maxMp() - 1.0E-6;
             if (hpFull && mpFull) {
-                if (!other) {
+                if (!extra) {
                     player.displayClientMessage(Component.translatable(both ? "message.amemaru.consumable.full_both"
                             : hp ? "message.amemaru.consumable.full_hp" : "message.amemaru.consumable.full_mp")
                             .withStyle(ChatFormatting.GRAY), true);
