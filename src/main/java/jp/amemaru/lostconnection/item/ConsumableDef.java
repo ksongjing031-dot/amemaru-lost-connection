@@ -25,12 +25,16 @@ import java.util.Locale;
  *   <li>buff（11月29日。キャンディー）：しばらくステータスを上げる。
  *       {@code {"stat": "attack", "mode": "percent", "amount": 8, "seconds": 180}}（mode が {@code flat} なら値をそのまま足す。
  *       会心 +4 など）。buff だけの品は restore を書かない。上がるのは一度に1つ（新しく使うと入れかわる。{@link ItemBuffService}）</li>
+ *   <li>12月14日（カジノの景品。ご判断「大当たりの霊薬・強運のお香・七色のキャンディー」）：restore の {@code both}（HPとMPの両方を
+ *       percent だけ戻す）。lucky（{@code {"group": "candy", "scale": 2.0}}：その group の buff から1つを運しだいで選び、
+ *       scale 倍にして上げる）。fortune（{@code {"multiplier": 1.5, "seconds": 600}}：しばらく、倒した敵の落とし物が増える。
+ *       {@link jp.amemaru.lostconnection.loot.FortuneService}）</li>
  * </ul>
  */
 public record ConsumableDef(ResourceLocation id, @Nullable Restore restore, double percent, double flat, double cooldown, String group,
-                            boolean eat, @Nullable Buff buff) {
+                            boolean eat, @Nullable Buff buff, @Nullable Lucky lucky, @Nullable Fortune fortune) {
     public enum Restore {
-        HP, MP;
+        HP, MP, BOTH;
 
         public String id() {
             return name().toLowerCase(Locale.ROOT);
@@ -45,6 +49,22 @@ public record ConsumableDef(ResourceLocation id, @Nullable Restore restore, doub
         public int ticks() {
             return seconds * 20;
         }
+
+        /** 上がる量を scale 倍にした形（七色のキャンディー）。 */
+        public Buff scaled(double scale) {
+            return new Buff(stat, percent, Math.round(amount * scale * 100.0) / 100.0, seconds);
+        }
+    }
+
+    /** 12月14日：運しだいのキャンディー（{@code group} の品の buff から1つを選び、{@code scale} 倍にする）。 */
+    public record Lucky(String group, double scale) {
+    }
+
+    /** 12月14日：強運（{@code seconds} 秒のあいだ、倒した敵の落とし物が {@code multiplier} 倍）。 */
+    public record Fortune(double multiplier, int seconds) {
+        public int ticks() {
+            return seconds * 20;
+        }
     }
 
     public static ConsumableDef parse(ResourceLocation id, JsonObject json) {
@@ -54,12 +74,23 @@ public record ConsumableDef(ResourceLocation id, @Nullable Restore restore, doub
             restore = switch (restoreText) {
                 case "hp" -> Restore.HP;
                 case "mp" -> Restore.MP;
-                default -> throw new DefinitionException("restore は hp か mp にしてください（「" + restoreText + "」）");
+                case "both" -> Restore.BOTH;
+                default -> throw new DefinitionException("restore は hp・mp・both のどれかにしてください（「" + restoreText + "」）");
             };
         }
         Buff buff = json.has("buff") ? parseBuff(Json.object(json, "buff")) : null;
-        if (restore == null && buff == null) {
-            throw new DefinitionException("restore（HP・MPを戻す）か buff（しばらく上げる）のどちらかを書いてください");
+        Lucky lucky = null;
+        if (json.has("lucky")) {
+            JsonObject l = Json.object(json, "lucky");
+            lucky = new Lucky(Json.string(l, "group"), Json.doubleInRange(l, "scale", 0.1, 10.0));
+        }
+        Fortune fortune = null;
+        if (json.has("fortune")) {
+            JsonObject f = Json.object(json, "fortune");
+            fortune = new Fortune(Json.doubleInRange(f, "multiplier", 1.0, 10.0), Json.optionalInt(f, "seconds", 600, 1, 7200));
+        }
+        if (restore == null && buff == null && lucky == null && fortune == null) {
+            throw new DefinitionException("restore（HP・MPを戻す）・buff（しばらく上げる）・lucky・fortune のどれかを書いてください");
         }
         double percent = Json.optionalDouble(json, "percent", 0.0, 0.0, 100.0);
         double flat = Json.optionalDouble(json, "flat", 0.0, 0.0, 100_000.0);
@@ -72,7 +103,7 @@ public record ConsumableDef(ResourceLocation id, @Nullable Restore restore, doub
         if (!kind.equals("drink") && !kind.equals("eat")) {
             throw new DefinitionException("kind は drink か eat にしてください（「" + kind + "」）");
         }
-        return new ConsumableDef(id, restore, percent, flat, cooldown, group, kind.equals("eat"), buff);
+        return new ConsumableDef(id, restore, percent, flat, cooldown, group, kind.equals("eat"), buff, lucky, fortune);
     }
 
     private static Buff parseBuff(JsonObject json) {
@@ -115,6 +146,16 @@ public record ConsumableDef(ResourceLocation id, @Nullable Restore restore, doub
             buf.writeDouble(buff.amount());
             buf.writeVarInt(buff.seconds());
         }
+        buf.writeBoolean(lucky != null);
+        if (lucky != null) {
+            buf.writeUtf(lucky.group());
+            buf.writeDouble(lucky.scale());
+        }
+        buf.writeBoolean(fortune != null);
+        if (fortune != null) {
+            buf.writeDouble(fortune.multiplier());
+            buf.writeVarInt(fortune.seconds());
+        }
     }
 
     public static ConsumableDef read(FriendlyByteBuf buf) {
@@ -126,6 +167,8 @@ public record ConsumableDef(ResourceLocation id, @Nullable Restore restore, doub
         String group = buf.readUtf();
         boolean eat = buf.readBoolean();
         Buff buff = buf.readBoolean() ? new Buff(buf.readEnum(StatType.class), buf.readBoolean(), buf.readDouble(), buf.readVarInt()) : null;
-        return new ConsumableDef(id, restore, percent, flat, cooldown, group, eat, buff);
+        Lucky lucky = buf.readBoolean() ? new Lucky(buf.readUtf(), buf.readDouble()) : null;
+        Fortune fortune = buf.readBoolean() ? new Fortune(buf.readDouble(), buf.readVarInt()) : null;
+        return new ConsumableDef(id, restore, percent, flat, cooldown, group, eat, buff, lucky, fortune);
     }
 }

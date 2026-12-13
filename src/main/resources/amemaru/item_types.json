@@ -3699,6 +3699,18 @@
     {
       "id": "candy_mercy",
       "stack": 32
+    },
+    {
+      "id": "lucky_candy",
+      "stack": 32
+    },
+    {
+      "id": "fortune_incense",
+      "stack": 16
+    },
+    {
+      "id": "jackpot_elixir",
+      "stack": 16
     }
   ],
   "tools": [
@@ -3780,6 +3792,34 @@
     {
       "id": "true_eye_loupe",
       "kind": "unique_tool",
+      "stack": 1
+    },
+    {
+      "id": "gavel",
+      "kind": "gavel",
+      "stack": 1
+    },
+    {
+      "id": "revive_medal",
+      "kind": "revive_medal",
+      "stack": 16
+    },
+    {
+      "id": "plain_rod",
+      "kind": "angler_rod",
+      "tier": 1,
+      "stack": 1
+    },
+    {
+      "id": "good_rod",
+      "kind": "angler_rod",
+      "tier": 2,
+      "stack": 1
+    },
+    {
+      "id": "great_rod",
+      "kind": "angler_rod",
+      "tier": 3,
       "stack": 1
     }
   ],

@@ -109,6 +109,9 @@ public class FishingScreen extends Screen {
                     Component.translatable("screen.amemaru.fishing.rent_rod"), b -> send("rent_rod", new CompoundTag()));
             rod.active = !data.getBoolean("hasRod");
             addRenderableWidget(rod);
+            // 12月14日：ポッカの釣り具屋の竿（釣り竿・いい釣り竿・すごい釣り竿）を買う画面を開く
+            addRenderableWidget(new CrystalButton(left + 162, top + H - 24, 56, 16, Component.translatable("screen.amemaru.fishing.buy_rods"),
+                    b -> send("buy_rods", new CompoundTag())));
         } else if ("trade".equals(tab)) {
             addRenderableWidget(new CrystalButton(left + 8, top + H - 24, 150, 16, Component.translatable("screen.amemaru.fishing.trade_all"),
                     b -> send("trade_all", new CompoundTag())));

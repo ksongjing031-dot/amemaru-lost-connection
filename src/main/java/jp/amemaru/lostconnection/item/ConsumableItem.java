@@ -61,17 +61,31 @@ public class ConsumableItem extends Item {
             lines.add(Component.translatable("tooltip.amemaru.candy.line", ItemBuffService.text(def.buff())).withStyle(ChatFormatting.GOLD));
             lines.add(Component.translatable("tooltip.amemaru.candy.one").withStyle(ChatFormatting.GRAY));
         }
+        // 12月14日（カジノの景品）：七色のキャンディー・強運のお香
+        if (def.lucky() != null) {
+            lines.add(Component.translatable("tooltip.amemaru.lucky_candy.line", number(def.lucky().scale())).withStyle(ChatFormatting.GOLD));
+            lines.add(Component.translatable("tooltip.amemaru.candy.one").withStyle(ChatFormatting.GRAY));
+        }
+        if (def.fortune() != null) {
+            lines.add(Component.translatable("tooltip.amemaru.fortune.line", number(def.fortune().seconds() / 60.0),
+                    number(def.fortune().multiplier())).withStyle(ChatFormatting.GOLD));
+        }
         if (def.restore() != null) {
             restoreAmountLine(def, lines);
         }
         if (def.cooldown() > 0) {
+            boolean candy = (def.buff() != null || def.lucky() != null) && def.restore() == null;
             lines.add(Component.translatable(def.group().equals("food") ? "tooltip.amemaru.consumable.cooldown_food"
-                    : def.buff() != null && def.restore() == null ? "tooltip.amemaru.candy.cooldown" : "tooltip.amemaru.consumable.cooldown",
-                    number(def.cooldown())).withStyle(ChatFormatting.GRAY));
+                    : candy ? "tooltip.amemaru.candy.cooldown" : def.restore() == null ? "tooltip.amemaru.consumable.cooldown_item"
+                    : "tooltip.amemaru.consumable.cooldown", number(def.cooldown())).withStyle(ChatFormatting.GRAY));
         }
     }
 
     private static void restoreAmountLine(ConsumableDef def, List<Component> lines) {
+        if (def.restore() == ConsumableDef.Restore.BOTH) {
+            lines.add(Component.translatable("tooltip.amemaru.consumable.hp_mp_percent", number(def.percent())).withStyle(ChatFormatting.GREEN));
+            return;
+        }
         String what = def.restore() == ConsumableDef.Restore.HP ? "hp" : "mp";
         if (def.percent() > 0 && def.flat() > 0) {
             lines.add(Component.translatable("tooltip.amemaru.consumable." + what + "_both", number(def.percent()), number(def.flat()))

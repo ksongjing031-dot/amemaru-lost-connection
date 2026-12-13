@@ -307,6 +307,9 @@ public final class ModEffects {
     /** 12月13日（ローグの掠め取り）：獲物の印。この間に倒れると、落とし物が増える。 */
     public static final RegistryObject<MobEffect> LOOT_MARK = EFFECTS.register("loot_mark", () ->
             new AmemaruEffect(MobEffectCategory.HARMFUL, 0xFFD25A, false));
+    /** 12月14日（カジノの景品「強運のお香」）：強運。この間に倒した敵の落とし物が増える（{@code FortuneService}）。 */
+    public static final RegistryObject<MobEffect> FORTUNE = EFFECTS.register("fortune", () ->
+            new AmemaruEffect(MobEffectCategory.BENEFICIAL, 0xF2C14E, false));
 
     // ---------------------------------------------------------------- 11月29日：キャンディー
 

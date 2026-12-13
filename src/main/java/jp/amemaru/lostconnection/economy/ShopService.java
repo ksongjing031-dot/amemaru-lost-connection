@@ -42,6 +42,41 @@ public final class ShopService {
 
     public enum Result { OK, NO_SHOP, TOO_FAR, INVALID, NOT_ENOUGH_MONEY, NO_ROOM, NOT_HAVE }
 
+    /** NPC の店（12月14日）：買う・売るときに、その NPC がこの距離（ブロック）より近くにいること【補完】。 */
+    public static final double NPC_REACH = 8.0;
+
+    /**
+     * NPC との会話から店の画面を開く（12月14日。ギルドの窓口のリリア・ポッカの釣り具屋）。店の定義に {@code npc} があり、
+     * その NPC が近くにいるときだけ開く。画面には、その NPC の足もとの位置を店の位置として渡す。
+     */
+    public static boolean openFromNpc(ServerPlayer player, ResourceLocation shopId) {
+        ShopDef def = ShopDefs.get(shopId);
+        if (def == null || def.npc() == null) {
+            player.sendSystemMessage(Component.translatable("message.amemaru.shop.closed").withStyle(ChatFormatting.GRAY));
+            return false;
+        }
+        jp.amemaru.lostconnection.npc.NpcEntity npc = nearNpc(player, def.npc());
+        if (npc == null) {
+            player.displayClientMessage(Component.translatable("message.amemaru.shop.too_far").withStyle(ChatFormatting.GRAY), true);
+            return false;
+        }
+        ModNetwork.sendTo(player, new OpenShopS2C(npc.blockPosition(), def));
+        return true;
+    }
+
+    /** そのプレイヤーの近く（{@link #NPC_REACH} ブロックより近く）にいる、その ID の NPC（いなければ null）。 */
+    @Nullable
+    public static jp.amemaru.lostconnection.npc.NpcEntity nearNpc(ServerPlayer player, ResourceLocation npcId) {
+        net.minecraft.world.phys.AABB box = player.getBoundingBox().inflate(NPC_REACH);
+        for (jp.amemaru.lostconnection.npc.NpcEntity npc : player.level().getEntitiesOfClass(jp.amemaru.lostconnection.npc.NpcEntity.class,
+                box, npc -> npcId.equals(npc.npcId()) && npc.isAlive())) {
+            if (npc.distanceToSqr(player) <= NPC_REACH * NPC_REACH) {
+                return npc;
+            }
+        }
+        return null;
+    }
+
     /** 店の画面を開く。 */
     public static void open(ServerPlayer player, BlockPos pos, ResourceLocation shopId) {
         ShopDef def = ShopDefs.get(shopId);
@@ -135,8 +170,12 @@ public final class ShopService {
         return tellSell(player, Result.OK, sample, count, total);
     }
 
-    /** 店のカウンターの近くか、そのカウンターの店か。 */
+    /** 店のカウンターの近くか、そのカウンターの店か（NPC の店は、その NPC が近くにいるか）。 */
     private static Result check(ServerPlayer player, BlockPos pos, ResourceLocation shopId) {
+        ShopDef npcShop = ShopDefs.get(shopId);
+        if (npcShop != null && npcShop.npc() != null) {
+            return nearNpc(player, npcShop.npc()) != null ? Result.OK : Result.TOO_FAR;
+        }
         double reach = ServerConfig.SHOP_REACH.get();
         if (player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > reach * reach) {
             return Result.TOO_FAR;

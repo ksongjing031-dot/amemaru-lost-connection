@@ -58,34 +58,56 @@ public final class ConsumableService {
             player.displayClientMessage(Component.translatable("message.amemaru.consumable.down").withStyle(ChatFormatting.RED), true);
             return false;
         }
-        // 11月29日：キャンディー（buff だけの品）は、HP・MPを戻さない（満タンでも使える）
+        // 11月29日：キャンディー（buff だけの品）は、HP・MPを戻さない（満タンでも使える）。12月14日：七色のキャンディー（lucky）と
+        // 強運のお香（fortune）も、満タンでも使える。大当たりの霊薬（both）は、HPとMPの両方を戻す
         ConsumableDef.Restore restore = def.restore();
         boolean hp = restore == ConsumableDef.Restore.HP;
+        boolean both = restore == ConsumableDef.Restore.BOTH;
+        boolean buffed = def.buff() != null || def.lucky() != null;
+        boolean other = buffed || def.fortune() != null;
         if (restore != null) {
-            double before = hp ? data.getHp() : data.getMp();
-            double max = hp ? data.getStats().maxHp() : data.getStats().maxMp();
-            if (before >= max - 1.0E-6) {
-                if (def.buff() == null) {
-                    player.displayClientMessage(Component.translatable(hp ? "message.amemaru.consumable.full_hp"
-                            : "message.amemaru.consumable.full_mp").withStyle(ChatFormatting.GRAY), true);
+            boolean doHp = hp || both;
+            boolean doMp = !hp;
+            boolean hpFull = !doHp || data.getHp() >= data.getStats().maxHp() - 1.0E-6;
+            boolean mpFull = !doMp || data.getMp() >= data.getStats().maxMp() - 1.0E-6;
+            if (hpFull && mpFull) {
+                if (!other) {
+                    player.displayClientMessage(Component.translatable(both ? "message.amemaru.consumable.full_both"
+                            : hp ? "message.amemaru.consumable.full_hp" : "message.amemaru.consumable.full_mp")
+                            .withStyle(ChatFormatting.GRAY), true);
                     return false;
                 }
             } else {
-                double amount = def.amount(max);
-                if (hp) {
-                    data.setHp(before + amount);
+                if (!hpFull) {
+                    double before = data.getHp();
+                    data.setHp(before + def.amount(data.getStats().maxHp()));
                     VitalsService.pushVanillaHealth(player, data);
-                } else {
-                    data.setMp(before + amount);
+                    double restored = data.getHp() - before;
+                    if (restored > 0) {
+                        CombatTextS2C.send(player, restored, CombatTextS2C.Kind.HEAL);
+                    }
                 }
-                double restored = (hp ? data.getHp() : data.getMp()) - before;
-                if (restored > 0) {
-                    CombatTextS2C.send(player, restored, hp ? CombatTextS2C.Kind.HEAL : CombatTextS2C.Kind.MP);
+                if (!mpFull) {
+                    double before = data.getMp();
+                    data.setMp(before + def.amount(data.getStats().maxMp()));
+                    double restored = data.getMp() - before;
+                    if (restored > 0) {
+                        CombatTextS2C.send(player, restored, CombatTextS2C.Kind.MP);
+                    }
                 }
             }
         }
         if (def.buff() != null) {
             ItemBuffService.apply(player, stack, def.buff());
+        }
+        if (def.lucky() != null) {
+            ConsumableDef.Buff pick = luckyBuff(def.lucky(), player.getRandom());
+            if (pick != null) {
+                ItemBuffService.apply(player, stack, pick);
+            }
+        }
+        if (def.fortune() != null) {
+            jp.amemaru.lostconnection.loot.FortuneService.apply(player, stack, def.fortune().multiplier(), def.fortune().ticks());
         }
         ItemStack shown = stack.copy();
         if (!player.getAbilities().instabuild) {
@@ -102,26 +124,62 @@ public final class ConsumableService {
             player.getCooldowns().addCooldown(shown.getItem(), ticks);
         }
         ServerLevel level = player.serverLevel();
-        if (def.eat()) {
+        if (def.fortune() != null && restore == null && !def.eat()) {
+            // 12月14日：強運のお香に火をつける（煙と、金のきらめき）
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FLINTANDSTEEL_USE, SoundSource.PLAYERS, 0.8F, 1.1F);
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.6F,
+                    1.4F);
+            level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, player.getX(), player.getY() + 0.6, player.getZ(), 6, 0.3, 0.2, 0.3, 0.01);
+            level.sendParticles(ParticleTypes.WAX_ON, player.getX(), player.getY() + 1.2, player.getZ(), 16, 0.5, 0.6, 0.5, 0.05);
+        } else if (def.eat()) {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GENERIC_EAT, SoundSource.PLAYERS, 0.8F,
                     0.9F + level.random.nextFloat() * 0.2F);
             level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, shown), player.getX(), player.getEyeY() - 0.2, player.getZ(),
                     8, 0.2, 0.1, 0.2, 0.05);
         } else {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GENERIC_DRINK, SoundSource.PLAYERS, 0.8F,
-                    hp ? 1.1F : 1.3F);
+                    hp ? 1.1F : both ? 1.2F : 1.3F);
         }
         if (restore != null) {
-            level.sendParticles(hp ? ParticleTypes.HEART : ParticleTypes.GLOW, player.getX(), player.getY() + 1.2, player.getZ(),
-                    hp ? (def.eat() ? 2 : 4) : (def.eat() ? 5 : 10), 0.35, 0.4, 0.35, 0.02);
+            if (hp || both) {
+                level.sendParticles(ParticleTypes.HEART, player.getX(), player.getY() + 1.2, player.getZ(), def.eat() ? 2 : 4, 0.35, 0.4, 0.35,
+                        0.02);
+            }
+            if (!hp) {
+                level.sendParticles(ParticleTypes.GLOW, player.getX(), player.getY() + 1.2, player.getZ(), def.eat() ? 5 : 10, 0.35, 0.4, 0.35,
+                        0.02);
+            }
+            if (both) {
+                // 大当たり：金の粒がはじける
+                level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 1.8F);
+                level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1.0, player.getZ(), 24, 0.4, 0.6, 0.4, 0.3);
+            }
         }
-        if (def.buff() != null) {
+        if (buffed) {
             // キャンディー：甘い音と、きらめき
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.7F,
                     1.6F);
             level.sendParticles(ParticleTypes.INSTANT_EFFECT, player.getX(), player.getY() + 1.1, player.getZ(), 10, 0.35, 0.45, 0.35, 0.02);
         }
         return true;
+    }
+
+    /**
+     * 七色のキャンディー（12月14日）：{@code lucky.group} の品の buff から1つを運しだいで選び、{@code lucky.scale} 倍にした形
+     * （選べる品がなければ null）。
+     */
+    @Nullable
+    public static ConsumableDef.Buff luckyBuff(ConsumableDef.Lucky lucky, net.minecraft.util.RandomSource random) {
+        java.util.List<ConsumableDef.Buff> pool = new java.util.ArrayList<>();
+        for (ConsumableDef other : ConsumableDefs.group(lucky.group())) {
+            if (other.buff() != null) {
+                pool.add(other.buff());
+            }
+        }
+        if (pool.isEmpty()) {
+            return null;
+        }
+        return pool.get(random.nextInt(pool.size())).scaled(lucky.scale());
     }
 
     /**

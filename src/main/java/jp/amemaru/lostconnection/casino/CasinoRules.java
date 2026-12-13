@@ -48,7 +48,8 @@ public final class CasinoRules {
     }
 
     /**
-     * 景品。{@code kind}：item（品物。{@code cosmetic} なら強さのない見た目の品）・banner（ラッキーノットの旗）・title（称号）。
+     * 景品。{@code kind}：item（品物。{@code cosmetic} なら強さのない見た目の品）・banner（ラッキーノットの旗）・title（称号）・
+     * goods（12月14日：冒険で使う品。品の名前と説明のまま渡す。ガベルなど）。
      */
     public record Prize(String id, String kind, @Nullable ResourceLocation item, int count, int color, boolean cosmetic,
                         @Nullable ResourceLocation title, long chips) {
@@ -135,8 +136,8 @@ public final class CasinoRules {
             for (int i = 0; i < prizeJson.size(); i++) {
                 JsonObject one = Json.asObject(prizeJson.get(i), "prizes[" + i + "]");
                 String kind = Json.string(one, "kind");
-                if (!List.of("item", "banner", "title").contains(kind)) {
-                    throw new DefinitionException("「prizes[" + i + "].kind」は item・banner・title のどれかにしてください（今は " + kind + "）");
+                if (!List.of("item", "banner", "title", "goods").contains(kind)) {
+                    throw new DefinitionException("「prizes[" + i + "].kind」は item・banner・title・goods のどれかにしてください（今は " + kind + "）");
                 }
                 ResourceLocation item = "title".equals(kind) ? null : Json.id(one, "item");
                 ResourceLocation title = "title".equals(kind) ? Json.id(one, "title") : null;

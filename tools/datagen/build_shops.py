@@ -293,7 +293,18 @@ SHOPS = [
     ("hardware", "金物屋", "", [("amemaru:repair_kit", 200), ("amemaru:moss_iron", 80), ("amemaru:ancient_stone", 25),
                                ("amemaru:crystal_shard", 220)], None),
     ("tea", "茶と香辛料", "", [("amemaru:herb_tea", 30), ("sugar", 4), ("honey_bottle", 24), ("sweet_berries", 4)], None),
+    # 12月14日：NPC の会話から開く店（NPC_SHOPS。カウンターの呼び鈴はない）。買い取りはしない
+    # ギルドの窓口（リリア）：転職の証（ご指示「買えないのであれば、リリアから購入できるようにする」）・やり直しの品と冒険の基本の品
+    # （ご判断）。転職の証・忘れ水・白紙の誓約書の値段は【補完】。冒険の基本の品は雑貨屋と同じ値段
+    ("guild_counter", "ギルドの窓口", "リリア", [
+        ("amemaru:job_change_token", 3000), ("amemaru:forget_water", 800), ("amemaru:blank_oath", 800),
+        ("amemaru:return_feather", 150), ("amemaru:healing_potion_small", 100), ("amemaru:mana_water_small", 120)], []),
+    # ポッカの釣り具屋：釣り竿・いい釣り竿・すごい釣り竿（ご指示。値段は【補完】）
+    ("pokka_tackle", "ポッカの釣り具屋", "ポッカ", [
+        ("amemaru:plain_rod", 300), ("amemaru:good_rod", 1500), ("amemaru:great_rod", 6000)], []),
 ]
+# 12月14日：NPC の会話から開く店（店の定義の npc。ShopService.openFromNpc）
+NPC_SHOPS = {"guild_counter": "amemaru:lilia", "pokka_tackle": "amemaru:pokka"}
 # 見た目の服の名前（店の画面と、買った品の名前）
 LOOKS = {
     "tailor_hat_indigo": "仕立ての帽子（藍）", "tailor_coat_indigo": "仕立ての上着（藍）",
@@ -323,6 +334,13 @@ USES = {
     # 11月25日：7階からのロスト状態（Phase 0-A 11章「消耗品『結び紐』でも解除」）
     "amemaru:knot_cord": "自分とまわりの仲間のロスト状態（薄れなど）をほどく（7階から）",
     "amemaru:return_feather": "塔の中で3秒持つと、街の塔の門へ帰る",
+    # 12月14日：ギルドの窓口（リリア）とポッカの釣り具屋
+    "amemaru:job_change_token": "4日目からの転職に1つ使う（お試しの3日目までは要らない）",
+    "amemaru:forget_water": "使うと、スキルツリーをすべて戻す（ポイントは返る。3秒以内に2回使う）",
+    "amemaru:blank_oath": "使うと、スキルツリーをすべて戻す（ポイントは返る。3秒以内に2回使う）",
+    "amemaru:plain_rod": "釣り堀と湖で使う竿（魚がかかるまでが少し短い）",
+    "amemaru:good_rod": "釣り堀と湖で使う竿（魚がかかるまでが短い・壊れにくい）",
+    "amemaru:great_rod": "釣り堀と湖で使う竿（すぐに魚がかかる・とても壊れにくい）",
     "amemaru:repair_kit": "防具とホットバーの装備の耐久を30%ずつ戻す",
     "amemaru:hand_lantern": "手に持つと、まわりが明るくなる（暗い所で）",
     "amemaru:lantern_vial": "その場とまわりに、90秒の灯りをともす",
@@ -433,6 +451,8 @@ def main():
         doc = {"name": name}
         if keeper:
             doc["keeper"] = keeper
+        if key in NPC_SHOPS:
+            doc["npc"] = NPC_SHOPS[key]
         doc["sells"] = []
         for entry in sells:
             one = {"item": full(entry[0]), "price": entry[1]}

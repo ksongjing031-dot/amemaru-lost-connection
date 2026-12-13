@@ -96,9 +96,9 @@ public final class DropService {
                         Math.round(share * meet)).withStyle(net.minecraft.ChatFormatting.GOLD), true);
                 continue;
             }
-            // 12月13日：獲物の印（掠め取り）と、自分の盗賊の勘（ローグのパッシブ）
-            double loot = 1.0 + (lootMark + jp.amemaru.lostconnection.job.PassiveService.value(data,
-                    jp.amemaru.lostconnection.job.def.PassiveDef.Type.THIEF_LUCK)) / 100.0;
+            // 12月13日：獲物の印（掠め取り）と、自分の盗賊の勘（ローグのパッシブ）。12月14日：強運のお香（カジノの景品）
+            double loot = (1.0 + (lootMark + jp.amemaru.lostconnection.job.PassiveService.value(data,
+                    jp.amemaru.lostconnection.job.def.PassiveDef.Type.THIEF_LUCK)) / 100.0) * FortuneService.multiplier(player);
             dropNormal(mob, def, source, level, player, data, meet * loot);
             // 12月7日（その19の3の5）：幸運の結び目の「幸運の連鎖」（パーティのレアドロップ +2%）
             dropRare(mob, def, level, player, data, meet * loot * jp.amemaru.lostconnection.equipment.GearEffects.partyRareLuck(player));

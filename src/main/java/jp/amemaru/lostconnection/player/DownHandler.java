@@ -106,6 +106,10 @@ public final class DownHandler {
             return;
         }
         event.setCanceled(true);
+        // 12月14日（カジノの景品）：起き上がりのメダルを持っていれば、ダウンにならずに、その場で起き上がる
+        if (!data.down().isDown() && jp.amemaru.lostconnection.item.ReviveMedalItem.tryRevive(player, data)) {
+            return;
+        }
         player.setHealth(DOWN_HEALTH);
         if (!data.down().isDown()) {
             goDown(player, data);

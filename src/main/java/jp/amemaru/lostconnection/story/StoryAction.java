@@ -176,6 +176,9 @@ public record StoryAction(String type, JsonObject params) {
             case "amemaru:open_fishing" -> jp.amemaru.lostconnection.fishing.FishingService.openShop(player,
                     Json.optionalString(params, "tab", "dex"), false);
             case "amemaru:rent_rod" -> jp.amemaru.lostconnection.fishing.FishingService.rentRod(player);
+            // 12月14日：NPC の店（ギルドの窓口のリリア・ポッカの釣り具屋）。shop は店の定義の ID
+            case "amemaru:open_shop" -> jp.amemaru.lostconnection.economy.ShopService.openFromNpc(player,
+                    Json.id(params, "shop"));
             case "amemaru:open_casino" -> jp.amemaru.lostconnection.casino.CasinoService.open(player,
                     Json.optionalString(params, "tab", "roulette"), false);
             case "amemaru:open_restaurant" -> {

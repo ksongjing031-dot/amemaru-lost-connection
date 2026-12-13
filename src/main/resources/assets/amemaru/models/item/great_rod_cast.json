@@ -1,0 +1,6 @@
+{
+  "parent": "amemaru:item/great_rod",
+  "textures": {
+    "layer0": "amemaru:item/great_rod_cast"
+  }
+}

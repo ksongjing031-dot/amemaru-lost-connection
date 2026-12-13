@@ -21,8 +21,12 @@ import java.util.List;
  * }</pre>
  *
  * <p>買い取りの値段は {@code price}（ノット）か、{@code ratio}（相場の基準価格 {@link MarketPrices} に対する割合）で書く。</p>
+ *
+ * <p>12月14日：{@code npc}（NPC の ID。例 {@code amemaru:lilia}）を書いた店は、店のカウンターの呼び鈴ではなく、その NPC との会話から開く
+ * （ギルドの窓口のリリア・ポッカの釣り具屋。{@link ShopService#openFromNpc}）。買う・売るときは、その NPC が近くにいるかを確かめる。</p>
  */
-public record ShopDef(ResourceLocation id, String name, String keeper, List<Entry> sells, List<Entry> buys) {
+public record ShopDef(ResourceLocation id, String name, String keeper, List<Entry> sells, List<Entry> buys,
+                      @javax.annotation.Nullable ResourceLocation npc) {
     /**
      * 1つの品：値段（ノット）か、基準価格に対する割合。{@code look} は見た目の服（11月23日の直し。布と仕立て・革と鞄）の名前
      * （空なら、ふつうの品）。{@code color} は革の服の色（0 は色なし）。
@@ -70,7 +74,8 @@ public record ShopDef(ResourceLocation id, String name, String keeper, List<Entr
     public static ShopDef parse(ResourceLocation id, JsonObject json) {
         String name = Json.string(json, "name");
         String keeper = Json.optionalString(json, "keeper", "");
-        return new ShopDef(id, name, keeper, entries(json, "sells", false), entries(json, "buys", true));
+        ResourceLocation npc = json.has("npc") ? Json.id(json, "npc") : null;
+        return new ShopDef(id, name, keeper, entries(json, "sells", false), entries(json, "buys", true), npc);
     }
 
     private static List<Entry> entries(JsonObject json, String key, boolean allowRatio) {
@@ -115,6 +120,10 @@ public record ShopDef(ResourceLocation id, String name, String keeper, List<Entr
         for (Entry entry : buys) {
             entry.write(buf);
         }
+        buf.writeBoolean(npc != null);
+        if (npc != null) {
+            buf.writeResourceLocation(npc);
+        }
     }
 
     public static ShopDef read(FriendlyByteBuf buf) {
@@ -131,6 +140,7 @@ public record ShopDef(ResourceLocation id, String name, String keeper, List<Entr
         for (int i = 0; i < buyCount; i++) {
             buys.add(Entry.read(buf));
         }
-        return new ShopDef(id, name, keeper, sells, buys);
+        ResourceLocation npc = buf.readBoolean() ? buf.readResourceLocation() : null;
+        return new ShopDef(id, name, keeper, sells, buys, npc);
     }
 }

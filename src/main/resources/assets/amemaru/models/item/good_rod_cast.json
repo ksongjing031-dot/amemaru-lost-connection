@@ -1,0 +1,6 @@
+{
+  "parent": "amemaru:item/good_rod",
+  "textures": {
+    "layer0": "amemaru:item/good_rod_cast"
+  }
+}

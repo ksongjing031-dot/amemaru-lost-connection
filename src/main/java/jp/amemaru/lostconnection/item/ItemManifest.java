@@ -150,6 +150,16 @@ public final class ItemManifest {
                 case "festival_lantern" -> () -> new jp.amemaru.lostconnection.town.FestivalLanternItem(new Item.Properties().stacksTo(1));
                 // 12月7日（その19の3の5）：23章のユニーク「ポッカの五十年竿」（釣り竿。壊れない）と「真眼の拡大鏡」（装飾師の道具）
                 case "pokka_rod" -> () -> new jp.amemaru.lostconnection.fishing.PokkaRodItem(new Item.Properties().stacksTo(1));
+                // 12月14日：ポッカの釣り具屋で売る竿（釣り竿・いい釣り竿・すごい釣り竿。上ほど入れ食いが強く、壊れにくい）
+                case "angler_rod" -> {
+                    int tier = entry.has("tier") ? entry.get("tier").getAsInt() : 1;
+                    yield () -> new jp.amemaru.lostconnection.fishing.AnglerRodItem(tier, new Item.Properties()
+                            .durability(jp.amemaru.lostconnection.fishing.AnglerRodItem.durability(tier)));
+                }
+                // 12月14日：カジノの景品（ガベル・起き上がりのメダル）
+                case "gavel" -> () -> new GavelItem(new Item.Properties().stacksTo(size).rarity(net.minecraft.world.item.Rarity.EPIC));
+                case "revive_medal" -> () -> new ReviveMedalItem(new Item.Properties().stacksTo(size)
+                        .rarity(net.minecraft.world.item.Rarity.RARE));
                 case "unique_tool" -> () -> new jp.amemaru.lostconnection.equipment.UniqueToolItem(new Item.Properties().stacksTo(1));
                 default -> throw new IllegalStateException(PATH + "：道具 " + id + " の kind が分かりません（" + kind + "）");
             };
