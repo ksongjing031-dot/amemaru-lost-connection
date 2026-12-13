@@ -212,9 +212,9 @@ active(W, "supernova", "starlight", 10, 3, "超新星",
        effects=[wdmg("magic", (4.2, 0.6)), kb(1.0), stagger(1.5)], anim="wizard_meteor_release", cast_anim="wizard_chant_long",
        sound="amemaru:skill.wizard.meteor_impact", requires="wizard/celestial_sphere")
 active(W, "galactic_torrent", "starlight", 12, 1, "銀河の奔流",
-       "天の川を地に降ろし、光の奔流で一直線に押し流す。守りの3割をつらぬき、星痕を2つ刻む。",
+       "天の川を地に降ろし、光の奔流で一直線に押し流す。守りの3割をつらぬき、星痕を2つ刻んで、よろめかせる。",
        mp=52, cd=30, cast=1.8, support_cast=0.75, interruptible=True, opening=1.5, delivery=d_line(26, 3.0),
-       effects=[wdmg("magic", (1.1, 0.15), hits=5, interval=4, pierce=30), brand(2, 8)], anim="wizard_starfall_release",
+       effects=[wdmg("magic", (1.1, 0.15), hits=5, interval=4, pierce=30), brand(2, 8), stagger(1.0)], anim="wizard_starfall_release",
        cast_anim="wizard_chant_long", sound="amemaru:skill.wizard.starfall_impact", requires="wizard/supernova")
 # ---- ウィザード：氷結（Lv38・Lv50・Lv74・Lv90）
 active(W, "ice_lance_rain", "frost", 7, 1, "氷槍の雨",
@@ -224,7 +224,7 @@ active(W, "ice_lance_rain", "frost", 7, 1, "氷槍の雨",
        sound="amemaru:skill.wizard.icicle", requires="wizard/absolute_zero")
 active(W, "thunder_dragon", "frost", 9, 3, "雷龍",
        "雷の龍を解き放つ。龍は敵から敵へ渡り歩き、感電させる。",
-       mp=34, cd=15, cast=1.2, cast_lock=0, delivery=d_chain(22, (6, 1), 10, 0.9),
+       mp=34, cd=15, cast=1.0, cast_lock=0, delivery=d_chain(22, (6, 1), 10, 0.9),
        effects=[wdmg("magic", (2.2, 0.3)), shock(6)], anim="wizard_chain_lightning", sound="amemaru:skill.wizard.thunder_call",
        requires="wizard/ice_lance_rain")
 active(W, "eternal_frost", "frost", 11, 3, "永久凍土",

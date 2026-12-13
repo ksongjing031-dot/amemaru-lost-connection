@@ -732,10 +732,13 @@ public final class JobSkillGameTests {
             long ultimates = skills.stream().filter(SkillDef::isUltimate).count();
             // 仕様S2は4〜6個。11月17日のご指示（スキルが単調）で流派ごとに6つ（計12）、11月22日のご指示（スキルとパッシブを
             // 増やして多様なビルドに）で流派ごとにアクティブ8・パッシブ5（計16・10）にした（Phase 0-A 19章）。11月24日のご指示
-            // （スキルツリーでビルドが変わるように、スキルをもっと）で、職業ごとにアクティブを5つ足した（計21）
-            check(helper, actives == 21, name + " のアクティブスキルが21個ではありません：" + actives);
-            // 11月25日のご指示（近接職がボス戦ですぐ倒れる）で、ナイト・ローグ・モンクに守りのパッシブを1つずつ足した（計11）
-            long expectedPassives = List.of("knight", "rogue", "monk").contains(name) ? 11 : 10;
+            // （スキルツリーでビルドが変わるように、スキルをもっと）で、職業ごとにアクティブを5つ足した（計21）。12月13日のご判断
+            // 「1職業あたり約14」で、Lv32〜90 のアクティブを8つ足した（計29。ローグは透明化・掠め取りも足して31）
+            long expectedActives = name.equals("rogue") ? 31 : 29;
+            check(helper, actives == expectedActives, name + " のアクティブスキルが" + expectedActives + "個ではありません：" + actives);
+            // 11月25日のご指示（近接職がボス戦ですぐ倒れる）で、ナイト・ローグ・モンクに守りのパッシブを1つずつ足した（計11）。
+            // 12月13日：Lv35〜95 のパッシブを6つ足した（ローグは毒の極み・盗賊の勘も足した）
+            long expectedPassives = name.equals("rogue") ? 19 : List.of("knight", "monk").contains(name) ? 17 : 16;
             check(helper, passives == expectedPassives, name + " のパッシブスキルが" + expectedPassives + "個ではありません：" + passives);
             // 奥義は流派ごとに1つ（計2つ）から1つを選ぶ（11月17日のご指示。Phase 0-A 19章）
             check(helper, ultimates == 2, name + " の奥義が2つではありません：" + ultimates);

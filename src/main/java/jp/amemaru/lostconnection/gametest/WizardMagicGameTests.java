@@ -58,16 +58,20 @@ import java.util.UUID;
 public final class WizardMagicGameTests {
     private static final String EMPTY = "empty3x3x3";
     private static final double EPSILON = 1.0E-6;
-    private static final List<String> INSTANT = List.of("lamp_bolt", "ice_shard", "frost_circle", "frost_wave", "frost_mist", "star_ring");
-    private static final List<String> SHORT = List.of("icicle", "chain_lightning", "thunderbolt", "star_burst", "comet");
-    private static final List<String> LONG = List.of("meteor_shower", "blizzard", "light_lance", "absolute_zero");
+    // 12月13日：Lv32〜90 の魔法を足した（永久凍土は即時、星座の矢・天球の檻・氷槍の雨・雷龍は短い詠唱、超新星・銀河の奔流・天雷・終焉は長い詠唱）
+    private static final List<String> INSTANT = List.of("lamp_bolt", "ice_shard", "frost_circle", "frost_wave", "frost_mist", "star_ring",
+            "eternal_frost");
+    private static final List<String> SHORT = List.of("icicle", "chain_lightning", "thunderbolt", "star_burst", "comet",
+            "constellation_arrows", "celestial_sphere", "ice_lance_rain", "thunder_dragon");
+    private static final List<String> LONG = List.of("meteor_shower", "blizzard", "light_lance", "absolute_zero", "supernova",
+            "galactic_torrent", "final_thunder");
     private static final List<String> ULTIMATE = List.of("starfall", "ice_garden");
     private static final List<String> SUPPORT = List.of("light_veil", "star_shield", "mana_thread", "mana_focus", "blink");
 
     private WizardMagicGameTests() {
     }
 
-    /** 23の攻撃・支援の魔法が、5つの種類に分かれている（数・詠唱の長さ・歩けるか・途切れるか・隙・よろめき）。 */
+    /** 31の攻撃・支援の魔法が、5つの種類に分かれている（数・詠唱の長さ・歩けるか・途切れるか・隙・よろめき）。12月13日に8つ足した。 */
     @GameTest(template = EMPTY)
     public static void wizardSpellKinds(GameTestHelper helper) {
         int actives = 0;

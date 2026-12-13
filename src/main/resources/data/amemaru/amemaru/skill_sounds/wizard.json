@@ -989,6 +989,558 @@
           "delay": 2
         }
       ]
+    },
+    "wizard/constellation_arrows": {
+      "cast": [
+        {
+          "sound": "minecraft:block.beacon.ambient",
+          "volume": 0.5,
+          "pitch": 1.5,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:block.amethyst_block.resonate",
+          "volume": 0.5,
+          "pitch": 1.3,
+          "delay": 3
+        }
+      ],
+      "release": [
+        {
+          "sound": "minecraft:entity.firework_rocket.launch",
+          "volume": 0.6,
+          "pitch": 1.2,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 0.4,
+          "pitch": 1.8,
+          "delay": 1
+        },
+        {
+          "sound": "minecraft:entity.firework_rocket.twinkle",
+          "volume": 0.6,
+          "pitch": 1.0,
+          "delay": 6
+        }
+      ],
+      "impact": [
+        {
+          "sound": "minecraft:entity.firework_rocket.large_blast",
+          "volume": 0.5,
+          "pitch": 1.2,
+          "spread": 0.1,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:block.amethyst_block.break",
+          "volume": 0.6,
+          "pitch": 1.3,
+          "spread": 0.1,
+          "delay": 1
+        },
+        {
+          "sound": "minecraft:entity.firework_rocket.twinkle_far",
+          "volume": 0.5,
+          "pitch": 1.1,
+          "spread": 0.1,
+          "delay": 4
+        }
+      ]
+    },
+    "wizard/celestial_sphere": {
+      "cast": [
+        {
+          "sound": "minecraft:block.beacon.ambient",
+          "volume": 0.5,
+          "pitch": 1.5,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:block.amethyst_block.resonate",
+          "volume": 0.5,
+          "pitch": 1.3,
+          "delay": 3
+        }
+      ],
+      "release": [
+        {
+          "sound": "minecraft:entity.illusioner.cast_spell",
+          "volume": 0.35,
+          "pitch": 1.3,
+          "spread": 0.05,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:block.amethyst_block.resonate",
+          "volume": 0.6,
+          "pitch": 1.4,
+          "spread": 0.1,
+          "delay": 1
+        }
+      ],
+      "impact": [
+        {
+          "sound": "minecraft:entity.firework_rocket.large_blast",
+          "volume": 0.5,
+          "pitch": 1.2,
+          "spread": 0.1,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:block.amethyst_block.break",
+          "volume": 0.6,
+          "pitch": 1.3,
+          "spread": 0.1,
+          "delay": 1
+        },
+        {
+          "sound": "minecraft:entity.firework_rocket.twinkle_far",
+          "volume": 0.5,
+          "pitch": 1.1,
+          "spread": 0.1,
+          "delay": 4
+        }
+      ]
+    },
+    "wizard/supernova": {
+      "cast": [
+        {
+          "sound": "minecraft:block.beacon.ambient",
+          "volume": 0.7,
+          "pitch": 1.0,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:entity.illusioner.prepare_blindness",
+          "volume": 0.3,
+          "pitch": 1.2,
+          "delay": 6
+        },
+        {
+          "sound": "minecraft:block.respawn_anchor.charge",
+          "volume": 0.5,
+          "pitch": 0.8,
+          "delay": 12
+        }
+      ],
+      "release": [
+        {
+          "sound": "minecraft:entity.firework_rocket.twinkle",
+          "volume": 0.6,
+          "pitch": 1.2,
+          "spread": 0.1,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:entity.illusioner.cast_spell",
+          "volume": 0.35,
+          "pitch": 1.3,
+          "spread": 0.05,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:block.amethyst_block.resonate",
+          "volume": 0.6,
+          "pitch": 1.4,
+          "spread": 0.1,
+          "delay": 1
+        },
+        {
+          "sound": "minecraft:block.amethyst_block.chime",
+          "volume": 0.6,
+          "pitch": 1.7,
+          "spread": 0.1,
+          "delay": 1
+        }
+      ],
+      "impact": [
+        {
+          "sound": "minecraft:entity.generic.explode",
+          "volume": 0.6,
+          "pitch": 1.1,
+          "spread": 0.1,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:entity.firework_rocket.large_blast",
+          "volume": 0.4,
+          "pitch": 0.9,
+          "spread": 0.1,
+          "delay": 1
+        }
+      ]
+    },
+    "wizard/galactic_torrent": {
+      "cast": [
+        {
+          "sound": "minecraft:block.beacon.ambient",
+          "volume": 0.5,
+          "pitch": 1.5,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:block.amethyst_block.resonate",
+          "volume": 0.5,
+          "pitch": 1.3,
+          "delay": 3
+        }
+      ],
+      "release": [
+        {
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 0.5,
+          "pitch": 1.7,
+          "spread": 0.05,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:entity.firework_rocket.twinkle",
+          "volume": 0.6,
+          "pitch": 1.2,
+          "spread": 0.1,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:entity.illusioner.cast_spell",
+          "volume": 0.35,
+          "pitch": 1.3,
+          "spread": 0.05,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:item.trident.riptide_1",
+          "volume": 0.5,
+          "pitch": 1.5,
+          "spread": 0.05,
+          "delay": 1
+        },
+        {
+          "sound": "minecraft:block.amethyst_block.resonate",
+          "volume": 0.6,
+          "pitch": 1.4,
+          "spread": 0.1,
+          "delay": 1
+        },
+        {
+          "sound": "minecraft:block.amethyst_block.chime",
+          "volume": 0.7,
+          "pitch": 1.6,
+          "spread": 0.1,
+          "delay": 2
+        }
+      ],
+      "impact": [
+        {
+          "sound": "minecraft:block.amethyst_block.break",
+          "volume": 0.6,
+          "pitch": 1.5,
+          "spread": 0.1,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:entity.firework_rocket.blast",
+          "volume": 0.4,
+          "pitch": 1.7,
+          "spread": 0.1,
+          "delay": 0
+        }
+      ]
+    },
+    "wizard/ice_lance_rain": {
+      "cast": [
+        {
+          "sound": "minecraft:block.amethyst_block.resonate",
+          "volume": 0.7,
+          "pitch": 1.1,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:block.beacon.ambient",
+          "volume": 0.4,
+          "pitch": 1.6,
+          "delay": 2
+        },
+        {
+          "sound": "minecraft:block.powder_snow.step",
+          "volume": 0.5,
+          "pitch": 0.8,
+          "delay": 6
+        }
+      ],
+      "release": [
+        {
+          "sound": "minecraft:block.powder_snow.break",
+          "volume": 0.8,
+          "pitch": 0.9,
+          "spread": 0.08,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:block.amethyst_cluster.break",
+          "volume": 0.6,
+          "pitch": 1.5,
+          "spread": 0.1,
+          "delay": 1
+        },
+        {
+          "sound": "minecraft:block.amethyst_block.hit",
+          "volume": 0.35,
+          "pitch": 1.7,
+          "spread": 0.08,
+          "delay": 2
+        }
+      ],
+      "impact": [
+        {
+          "sound": "minecraft:block.glass.break",
+          "volume": 0.6,
+          "pitch": 1.3,
+          "spread": 0.1,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:block.powder_snow.step",
+          "volume": 0.6,
+          "pitch": 1.0,
+          "spread": 0.05,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:block.amethyst_block.break",
+          "volume": 0.5,
+          "pitch": 1.6,
+          "spread": 0.1,
+          "delay": 1
+        }
+      ]
+    },
+    "wizard/thunder_dragon": {
+      "cast": [
+        {
+          "sound": "minecraft:block.respawn_anchor.charge",
+          "volume": 0.5,
+          "pitch": 1.0,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:block.beacon.ambient",
+          "volume": 0.4,
+          "pitch": 1.4,
+          "delay": 4
+        }
+      ],
+      "release": [
+        {
+          "sound": "minecraft:entity.blaze.shoot",
+          "volume": 0.6,
+          "pitch": 0.9,
+          "spread": 0.05,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:entity.firework_rocket.blast",
+          "volume": 0.5,
+          "pitch": 1.6,
+          "spread": 0.05,
+          "delay": 1
+        },
+        {
+          "sound": "minecraft:entity.phantom.flap",
+          "volume": 0.6,
+          "pitch": 1.0,
+          "spread": 0.05,
+          "delay": 1
+        },
+        {
+          "sound": "minecraft:entity.lightning_bolt.impact",
+          "volume": 0.4,
+          "pitch": 1.5,
+          "spread": 0.05,
+          "delay": 2
+        },
+        {
+          "sound": "minecraft:entity.ender_dragon.flap",
+          "volume": 0.5,
+          "pitch": 1.3,
+          "spread": 0.05,
+          "delay": 2
+        }
+      ],
+      "impact": [
+        {
+          "sound": "minecraft:entity.lightning_bolt.impact",
+          "volume": 0.7,
+          "pitch": 1.3,
+          "spread": 0.1,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:entity.firework_rocket.blast_far",
+          "volume": 0.5,
+          "pitch": 1.2,
+          "spread": 0.1,
+          "delay": 1
+        },
+        {
+          "sound": "minecraft:entity.lightning_bolt.thunder",
+          "volume": 0.25,
+          "pitch": 1.5,
+          "spread": 0.1,
+          "delay": 2
+        }
+      ]
+    },
+    "wizard/eternal_frost": {
+      "release": [
+        {
+          "sound": "minecraft:block.powder_snow.break",
+          "volume": 0.8,
+          "pitch": 0.9,
+          "spread": 0.08,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:block.powder_snow.place",
+          "volume": 0.8,
+          "pitch": 0.8,
+          "spread": 0.05,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:item.elytra.flying",
+          "volume": 0.2,
+          "pitch": 1.6,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:block.amethyst_cluster.break",
+          "volume": 0.6,
+          "pitch": 1.5,
+          "spread": 0.1,
+          "delay": 1
+        },
+        {
+          "sound": "minecraft:block.amethyst_block.hit",
+          "volume": 0.35,
+          "pitch": 1.7,
+          "spread": 0.08,
+          "delay": 2
+        },
+        {
+          "sound": "minecraft:block.amethyst_block.resonate",
+          "volume": 0.6,
+          "pitch": 1.4,
+          "spread": 0.05,
+          "delay": 2
+        }
+      ],
+      "impact": [
+        {
+          "sound": "minecraft:block.glass.break",
+          "volume": 0.6,
+          "pitch": 1.3,
+          "spread": 0.1,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:block.powder_snow.step",
+          "volume": 0.6,
+          "pitch": 1.0,
+          "spread": 0.05,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:block.amethyst_block.break",
+          "volume": 0.5,
+          "pitch": 1.6,
+          "spread": 0.1,
+          "delay": 1
+        }
+      ]
+    },
+    "wizard/final_thunder": {
+      "cast": [
+        {
+          "sound": "minecraft:block.beacon.ambient",
+          "volume": 0.7,
+          "pitch": 1.0,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:entity.illusioner.prepare_blindness",
+          "volume": 0.3,
+          "pitch": 1.2,
+          "delay": 6
+        },
+        {
+          "sound": "minecraft:block.respawn_anchor.charge",
+          "volume": 0.5,
+          "pitch": 0.8,
+          "delay": 12
+        }
+      ],
+      "release": [
+        {
+          "sound": "minecraft:block.respawn_anchor.charge",
+          "volume": 0.6,
+          "pitch": 1.6,
+          "spread": 0.05,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:entity.firework_rocket.blast",
+          "volume": 0.5,
+          "pitch": 1.6,
+          "spread": 0.05,
+          "delay": 1
+        },
+        {
+          "sound": "minecraft:entity.lightning_bolt.impact",
+          "volume": 0.4,
+          "pitch": 1.5,
+          "spread": 0.05,
+          "delay": 2
+        }
+      ],
+      "impact": [
+        {
+          "sound": "minecraft:entity.lightning_bolt.impact",
+          "volume": 0.7,
+          "pitch": 1.3,
+          "spread": 0.1,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:entity.generic.explode",
+          "volume": 0.6,
+          "pitch": 1.1,
+          "spread": 0.1,
+          "delay": 0
+        },
+        {
+          "sound": "minecraft:entity.firework_rocket.blast_far",
+          "volume": 0.5,
+          "pitch": 1.2,
+          "spread": 0.1,
+          "delay": 1
+        },
+        {
+          "sound": "minecraft:entity.firework_rocket.large_blast",
+          "volume": 0.4,
+          "pitch": 0.9,
+          "spread": 0.1,
+          "delay": 1
+        },
+        {
+          "sound": "minecraft:entity.lightning_bolt.thunder",
+          "volume": 0.25,
+          "pitch": 1.5,
+          "spread": 0.1,
+          "delay": 2
+        }
+      ]
     }
   }
 }
