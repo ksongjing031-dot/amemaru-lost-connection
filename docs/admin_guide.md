@@ -13,8 +13,9 @@
 | Minecraft と Forge | 1.20.1・Forge 47.4.29 |
 | Mod（サーバーと全員のクライアントに同じもの） | このMod（`amemaru-<版>.jar`）・GeckoLib 4.8.4・Curios 5.14.1+1.20.1・playerAnimator 1.0.2-rc1+1.20。CI の成果物（Actions の `build/dist`）に4つそろっている。版がちがうクライアントはつながらない（通信の番号） |
 | ボイスチャット（使うとき） | Simple Voice Chat。UDP の 24454 番を開ける（開けられないときは、その Mod の設定で port を -1） |
-| Java のメモリ | 10〜12GB を目安に（例：`-Xms10G -Xmx12G`）。LAN や本番の前の確かめで `/amemaru admin perf log` の「メモリ」の最大を見て、その1.5倍ほどに決める（[`docs/phase9_perf.md`](phase9_perf.md)） |
-| `server.properties` | `white-list=true`（参加者だけ入れる。11章のおすすめ）・`level-type=amemaru\:conelia_check`（新しいワールドを「コネリアの街」で作ると、はじめに街が建つ）・`view-distance=10` まで（重いときは 8） |
+| Java のメモリ | `-Xms10G -Xmx10G`（11章の10〜12GBの下。少なくとも6GB）。12月12日の記録では、1人で最大1.2GB、たくさんの区画を読み込んだとき3.0GB。25人の LAN や本番の前の確かめで `/amemaru admin perf log` の「メモリ」の最大を見て、その1.5倍ほどに決め直す（12GBを超えない。[`docs/phase9_light2.md`](phase9_light2.md)） |
+| `server.properties` | `white-list=true`（参加者だけ入れる。11章のおすすめ）・`level-type=amemaru\:conelia_check`（新しいワールドを「コネリアの街」で作ると、はじめに街が建つ）・`view-distance=10` まで（重いときは 8）・`simulation-distance=8` |
+| LAN で開くとき | 開く人の描画距離が、つながる全員の読み込み距離になる。描画距離は12まで・シミュレーション距離は8までにする（32だと1人でも5,000チャンクほど読み込む） |
 
 ### はじめて開いたときにすること
 

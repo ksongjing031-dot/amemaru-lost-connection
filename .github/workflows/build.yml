@@ -43,6 +43,11 @@ jobs:
       - name: 武器の待機の動きと演出を確かめる
         run: python3 -I tools/artgen/calm_idle.py --check
 
+      # 12月13日（Phase 9 その3「通しのバランス」）：1〜19階の数値が決めごとを破っていないか（強い技・ボスのしくじりの一撃で、
+      # おすすめのレベルのウィザードが満タンから倒れない。想定の人数で、怒るまでに倒せる）。表は python3 -I tools/balance/through.py
+      - name: 通しのバランスの決めごとを確かめる
+        run: python3 -I tools/balance/through.py --check
+
       # build/dist に、遊ぶときに mods に置く jar（このMod ＋ playerAnimator・GeckoLib・Curios）がそろう
       - name: ビルドする
         run: |

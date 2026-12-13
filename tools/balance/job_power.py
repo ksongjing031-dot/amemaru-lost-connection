@@ -154,9 +154,10 @@ def skill_damage(s, st, defense, job):
     return total
 
 
-def simulate(job, level, defense):
+def simulate(job, level, defense, st=None):
+    """st：ステータスを外から渡す（12月13日。tools/balance/through.py が、階ごとの装備とスキルツリーの節を入れて渡す）。"""
     jd = job_def(job)
-    st = stats(job, level)
+    st = stats(job, level) if st is None else st
     crit_avg = 1 + min(100, st["crit"]) / 100.0 * st["crit_damage"] / 100.0
     damage_up = 1 + awake_value(jd, level, "damage") / 100.0
     skill_up = 1 + awake_value(jd, level, "skill_damage") / 100.0

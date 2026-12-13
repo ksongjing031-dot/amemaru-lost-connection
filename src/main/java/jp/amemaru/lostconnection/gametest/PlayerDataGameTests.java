@@ -296,11 +296,12 @@ public final class PlayerDataGameTests {
         ServerPlayer player = fake(helper, "expRaisesLevel");
         PlayerData data = data(helper, player);
         LevelService.setLevel(player, data, 10);
-        // 11月24日：次のレベルまでの経験値は 55×1.038^レベル（レベル10→11で80、19→20で112）
-        int gained = LevelService.addExp(player, data, 1000, LevelService.ExpSource.ADMIN);
+        // 11月24日：次のレベルまでの経験値は 55×1.038^レベル。12月13日（ご判断「レベルに要る経験値を4倍」）：220×1.038^レベル
+        // （レベル10→11で319、19→20で447。10→20で合わせて3801）
+        int gained = LevelService.addExp(player, data, 4000, LevelService.ExpSource.ADMIN);
         helper.assertTrue(gained == 10, "上がったレベルが10ではありません：" + gained);
-        helper.assertTrue(data.getLevel() == 20 && data.getExp() == 49,
-                "レベル20・経験値49になっていません：レベル" + data.getLevel() + "・経験値" + data.getExp());
+        helper.assertTrue(data.getLevel() == 20 && data.getExp() == 199,
+                "レベル20・経験値199になっていません：レベル" + data.getLevel() + "・経験値" + data.getExp());
 
         int max = GrowthRules.current().maxLevel();
         helper.assertTrue(max == 100, "最大レベルが100ではありません：" + max);

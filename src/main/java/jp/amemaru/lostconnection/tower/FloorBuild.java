@@ -113,6 +113,11 @@ public final class FloorBuild {
     private static int queueBuilds;
     /** 最後の階を取り出した（その階を建て終えたら、まとめを出す）。 */
     private static boolean queueFinishing;
+    /** 12月13日：{@code map build floor all} で前に建てた階（次の階へ移るとき、読み込みの札を外す）。 */
+    @javax.annotation.Nullable
+    private static FloorDef queueHeld;
+    @javax.annotation.Nullable
+    private static ServerLevel queueHeldLevel;
 
     private FloorBuild() {
     }
@@ -179,6 +184,9 @@ public final class FloorBuild {
         QUEUE.clear();
         queueSource = null;
         queueFinishing = false;
+        // 止めたときは、建てている途中の階の札を外さない（そのまま建て終え、30秒で切れる）
+        queueHeld = null;
+        queueHeldLevel = null;
         source.sendSuccess(() -> Component.translatable("commands.amemaru.map.all_stopped", left), true);
         return left;
     }
@@ -197,6 +205,10 @@ public final class FloorBuild {
         int floor = QUEUE.poll();
         int done = queueTotal - QUEUE.size();
         source.sendSuccess(() -> Component.translatable("commands.amemaru.map.all_next", floor, done, queueTotal), false);
+        // 12月13日：前に建てた階の読み込みの札を外してから、次の階を読み込む（一度に読み込むのは、いま建てる階だけ）
+        releaseQueueHeld();
+        queueHeld = FloorDefs.byNumber(floor);
+        queueHeldLevel = FloorDefs.towerLevel(source.getServer());
         try {
             build(source, floor);
         } catch (RuntimeException e) {
@@ -216,8 +228,20 @@ public final class FloorBuild {
         }
         queueFinishing = false;
         queueSource = null;
+        releaseQueueHeld();
         int built = builds - queueBuilds;
         source.sendSuccess(() -> Component.translatable("commands.amemaru.map.all_done", built, queueTotal), true);
+    }
+
+    /** {@code map build floor all} で前に建てた階の読み込みの札を外す（建て直しの順番待ち・建てている途中なら外さない）。 */
+    private static void releaseQueueHeld() {
+        FloorDef def = queueHeld;
+        ServerLevel level = queueHeldLevel;
+        queueHeld = null;
+        queueHeldLevel = null;
+        if (def != null && level != null && !pending(def.number())) {
+            release(level, def);
+        }
     }
 
     /**
@@ -244,10 +268,25 @@ public final class FloorBuild {
     }
 
     private static void hold(ServerLevel level, FloorDef def) {
-        ChunkPos middle = new ChunkPos(new BlockPos(def.origin().getX() + def.sizeX() / 2, def.origin().getY(),
-                def.origin().getZ() + def.sizeZ() / 2));
-        int radius = Math.max(def.sizeX(), def.sizeZ()) / 32 + 3;
-        level.getChunkSource().addRegionTicket(TICKET, middle, radius, middle);
+        level.getChunkSource().addRegionTicket(TICKET, middle(def), radius(def), middle(def));
+    }
+
+    /**
+     * 12月13日（Phase 9 その2の後半）：階の読み込みの札を、すぐ外す。{@code map build floor all} で次の階へ移るときと、
+     * 最後の階を建て終えたときだけ使う（前は札が切れるまで30秒残り、何階分もの区画が同時に読み込まれていた。負荷の記録で
+     * 19,749 チャンク・メモリ 3GB）。1つの階だけを建てたとき・読み込みを待ちきれなかったときは、前と同じく30秒で切れる
+     * （自動テストや、建てたすぐあとの仕掛けの合わせ直しが、その間の読み込みを使う）。人がいる階は、その人の読み込みで残る。
+     */
+    private static void release(ServerLevel level, FloorDef def) {
+        level.getChunkSource().removeRegionTicket(TICKET, middle(def), radius(def), middle(def));
+    }
+
+    private static ChunkPos middle(FloorDef def) {
+        return new ChunkPos(new BlockPos(def.origin().getX() + def.sizeX() / 2, def.origin().getY(), def.origin().getZ() + def.sizeZ() / 2));
+    }
+
+    private static int radius(FloorDef def) {
+        return Math.max(def.sizeX(), def.sizeZ()) / 32 + 3;
     }
 
     private static boolean loaded(ServerLevel level, FloorDef def) {
@@ -333,6 +372,8 @@ public final class FloorBuild {
         QUEUE.clear();
         queueSource = null;
         queueFinishing = false;
+        queueHeld = null;
+        queueHeldLevel = null;
     }
 
     /**
