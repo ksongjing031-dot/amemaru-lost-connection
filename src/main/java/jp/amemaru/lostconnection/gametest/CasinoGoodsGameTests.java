@@ -158,7 +158,8 @@ public final class CasinoGoodsGameTests {
                     .orElseThrow(() -> new GameTestAssertException("上がった " + stat + " のキャンディーがありません"));
             check(helper, Math.abs(active.getDouble("amount") - same.buff().amount() * 2.0) < 1.0E-6,
                     "七色のキャンディーの効き目が2倍ではありません：" + active.getDouble("amount") + "（" + same.buff().amount() + " の2倍のはず）");
-            // 大当たりの霊薬
+            // 大当たりの霊薬（キャンディーでステータスが変わったので、計算し直してから）
+            LevelService.recompute(p, data);
             ConsumableDef elixir = def("jackpot_elixir");
             check(helper, elixir.restore() == ConsumableDef.Restore.BOTH && elixir.percent() == 100, "大当たりの霊薬の数値がおかしいです");
             data.setHp(1.0);
