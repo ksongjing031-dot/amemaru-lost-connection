@@ -1,11 +1,11 @@
 {
-  "_comment": "14階のボス、同期体の集合コーラス（Phase 0-A 9章の14階「同期体の集合コーラス。実験の参加者の残響が融合した巨体。分裂した体がHPを共有し、均等に削らないと回復する。『わたしたちは、ひとつ。……くるしい』」。enemy/boss/Chorus.java）。12月1日の基準（docs/boss_standard.md）で作った。技：hands（手の群れ。前の扇。angle）・lines（斉唱の線。人の方へ count 本の線の印。width）・wail（嘆きの輪。まわりの円。押し返す push）・thread（同期の糸。2人を seconds 秒結ぶ。片方への一撃をもう片方も × share 受ける。break_range より離れて break_seconds 秒か、回復役のほどく技で切れる）・split（第2段階。分裂：parts 体〈ひとりなら solo_parts〉に分かれ、半径 range の輪に散る。HPはひとつ。window 秒ごとに体ごとの受けた量をくらべ、少ない体が ratio に届かなければ歌いはじめ、sing 秒のうちに最大HPの break を削れば止まる。止めなければ heal 回復。seconds 秒で合わさり、cooldown 秒でまた分かれる）・rite（第3段階。全員同期の儀：seconds 秒〈ひとりなら1.6倍〉のうちに、実験場の4つの封印盤が同時に構えになれば〈構えは hold 秒。2人なら hold_2・3人なら hold_3・ひとりなら solo_hold〉stop 秒止まり × stop_taken 受ける。間に合わなければ全員同期：みんなに power・ロスト状態「乱れ」disorder 秒・sync_seconds 秒の痛みの共有〈× sync_share〉。cooldown 秒ごと）。数値は【補完】 11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を追加して他のプレイヤーが一方的に攻撃できる状態を減らす」【補完】：volley（一斉の印：参加者全員の足もとに円。waves 回、gap 秒ずつ遅れて追いかける）と nova（大技：kinds 1=ボスのまわり range・2=ボスのそばの金の円 safe_radius の外ぜんぶ・4=部屋の金の円 safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。",
+  "_comment": "14階のボス、同期体の集合コーラス（Phase 0-A 9章の14階「同期体の集合コーラス。実験の参加者の残響が融合した巨体。分裂した体がHPを共有し、均等に削らないと回復する。『わたしたちは、ひとつ。……くるしい』」。enemy/boss/Chorus.java）。12月1日の基準（docs/boss_standard.md）で作った。技：hands（手の群れ。前の扇。angle）・lines（斉唱の線。人の方へ count 本の線の印。width）・wail（嘆きの輪。まわりの円。押し返す push）・thread（同期の糸。2人を seconds 秒結ぶ。片方への一撃をもう片方も × share 受ける。break_range より離れて break_seconds 秒か、回復役のほどく技で切れる）・split（第2段階。分裂：parts 体〈ひとりなら solo_parts〉に分かれ、半径 range の輪に散る。HPはひとつ。window 秒ごとに体ごとの受けた量をくらべ、少ない体が ratio に届かなければ歌いはじめ、sing 秒のうちに最大HPの break を削れば止まる。止めなければ heal 回復。seconds 秒で合わさり、cooldown 秒でまた分かれる）・rite（第3段階。全員同期の儀：seconds 秒〈ひとりなら1.6倍〉のうちに、実験場の4つの封印盤が同時に構えになれば〈構えは hold 秒。2人なら hold_2・3人なら hold_3・ひとりなら solo_hold〉stop 秒止まり × stop_taken 受ける。間に合わなければ全員同期：みんなに power・ロスト状態「乱れ」disorder 秒・sync_seconds 秒の痛みの共有〈× sync_share〉。cooldown 秒ごと）。数値は【補完】 11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を追加して他のプレイヤーが一方的に攻撃できる状態を減らす」【補完】：volley（一斉の印：参加者全員の足もとに円。waves 回、gap 秒ずつ遅れて追いかける）と nova（大技：kinds 1=ボスのまわり range・2=ボスのそばの金の円 safe_radius の外ぜんぶ・4=部屋の金の円 safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。 12月13日（Phase 9 その3「通しのバランス」・ご判断「想定の8割まで上げる」）【補完】：1〜9階と同じ物差し（tools/balance/through.py）で、ボス戦が想定時間（docs/boss_standard.md）のまん中の 66%だったので、HPを 228,000→276,000（×1.21）にし、想定のまん中の8割ほどにした。最大HPの割合で決まる止める仕掛け（split.break 0.012→0.0099・split.min 0.01→0.0083）は、同じ割合だけ下げて、止めるのに要るダメージを前と同じにした。",
   "name": "同期体の集合コーラス",
   "floor": 14,
   "level": 63,
   "description": "同期実験場の椅子の輪のまん中に、白い人影がいくつも溶けあった巨体が立っている。顔のない頭が輪になって並び、ひとつの声で歌う。「わたしたちは、ひとつ。……くるしい」",
   "stats": {
-    "hp": 228000,
+    "hp": 276000,
     "attack": 336,
     "defense": 34,
     "move_speed": 0.12,
@@ -62,9 +62,9 @@
       "solo_parts": 2,
       "window": 6.0,
       "ratio": 0.5,
-      "min": 0.01,
+      "min": 0.0083,
       "sing": 2.5,
-      "break": 0.012,
+      "break": 0.0099,
       "heal": 0.05
     },
     "rite": {

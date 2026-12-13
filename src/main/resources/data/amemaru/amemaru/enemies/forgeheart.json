@@ -1,11 +1,11 @@
 {
-  "_comment": "12階のボス、炉心の巨人フォージハート（Phase 0-A 9章の12階「炉心の巨人フォージハート。冷却材で装甲を冷やしたあと、2人が同時に核を打つ「双打」でしか割れない」。enemy/boss/Forgeheart.java）。12月1日の基準（docs/boss_standard.md）で作った。技：hammer（大槌。前の扇）・sweep（なぎ払い。広い扇。吹き飛ばす）・stomp（踏みつけ。まわりの円。熱）・slag（溶滓の雨。みんなの足もと。熱）・plates（燃える鎧4つ。熱い鎧1つごとに plate_taken 減る。冷却材の瓶を当てると、いちばん近い鎧が冷える（reach）。すべて冷えると胸の扉が開き、炉心が core_seconds 秒（第3段階は core_seconds_final）見える。そのあいだは open_taken 倍まで通る。別の2人がtwin_window 秒以内に正面（core_angle）から炉心を打つと双打。双打が twin_need 回（第3段階は twin_final 回。ひとりのときはtwin_need）そろうと炉心にひびが入り、stagger_seconds 秒よろめき、cracked_seconds 秒は cracked_taken 倍。閉じると鎧はまた燃える）・rhythm（大金床の律動。第2段階から。大金床から beat 秒ごとに waves 回、衝撃の波が travel 秒で range まで広がる。地面にいる人に当たる。跳んでかわす）・valves（第2段階に入ると四隅のタンクが空になる。東と西の冷却の弁を、別の人がそれぞれ押さえ続けるとseconds 秒で満ちる。ひとりのときは片方でよい）・flare（炉の火柱。第3段階。みんなの足もと。熱）・meltdown（炉心の暴走。炉心が limit 秒割れないと。崩せる構え（break_ratio）。止まると open_seconds 秒膝をつく。止められないと、冷却材のタンクの safe_radius の外の人が power と熱 heat）。数値は【補完】 11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を追加して他のプレイヤーが一方的に攻撃できる状態を減らす」【補完】：volley（一斉の印：参加者全員の足もとに円。waves 回、gap 秒ずつ遅れて追いかける）と nova（大技：kinds 1=ボスのまわり range・2=ボスのそばの金の円 safe_radius の外ぜんぶ・4=部屋の金の円 safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。",
+  "_comment": "12階のボス、炉心の巨人フォージハート（Phase 0-A 9章の12階「炉心の巨人フォージハート。冷却材で装甲を冷やしたあと、2人が同時に核を打つ「双打」でしか割れない」。enemy/boss/Forgeheart.java）。12月1日の基準（docs/boss_standard.md）で作った。技：hammer（大槌。前の扇）・sweep（なぎ払い。広い扇。吹き飛ばす）・stomp（踏みつけ。まわりの円。熱）・slag（溶滓の雨。みんなの足もと。熱）・plates（燃える鎧4つ。熱い鎧1つごとに plate_taken 減る。冷却材の瓶を当てると、いちばん近い鎧が冷える（reach）。すべて冷えると胸の扉が開き、炉心が core_seconds 秒（第3段階は core_seconds_final）見える。そのあいだは open_taken 倍まで通る。別の2人がtwin_window 秒以内に正面（core_angle）から炉心を打つと双打。双打が twin_need 回（第3段階は twin_final 回。ひとりのときはtwin_need）そろうと炉心にひびが入り、stagger_seconds 秒よろめき、cracked_seconds 秒は cracked_taken 倍。閉じると鎧はまた燃える）・rhythm（大金床の律動。第2段階から。大金床から beat 秒ごとに waves 回、衝撃の波が travel 秒で range まで広がる。地面にいる人に当たる。跳んでかわす）・valves（第2段階に入ると四隅のタンクが空になる。東と西の冷却の弁を、別の人がそれぞれ押さえ続けるとseconds 秒で満ちる。ひとりのときは片方でよい）・flare（炉の火柱。第3段階。みんなの足もと。熱）・meltdown（炉心の暴走。炉心が limit 秒割れないと。崩せる構え（break_ratio）。止まると open_seconds 秒膝をつく。止められないと、冷却材のタンクの safe_radius の外の人が power と熱 heat）。数値は【補完】 11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を追加して他のプレイヤーが一方的に攻撃できる状態を減らす」【補完】：volley（一斉の印：参加者全員の足もとに円。waves 回、gap 秒ずつ遅れて追いかける）と nova（大技：kinds 1=ボスのまわり range・2=ボスのそばの金の円 safe_radius の外ぜんぶ・4=部屋の金の円 safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。 12月13日（Phase 9 その3「通しのバランス」・ご判断「想定の8割まで上げる」）【補完】：1〜9階と同じ物差し（tools/balance/through.py）で、ボス戦が想定時間（docs/boss_standard.md）のまん中の 64%だったので、HPを 190,000→238,000（×1.25）にし、想定のまん中の8割ほどにした。最大HPの割合で決まる止める仕掛け（meltdown.break_ratio 0.02→0.016）は、同じ割合だけ下げて、止めるのに要るダメージを前と同じにした。",
   "name": "炉心の巨人フォージハート",
   "floor": 12,
   "level": 55,
   "description": "古代の大工房が、自らの炉の火を守るために鍛えた巨人。黒鉄の体を、赤く燃える鎧が覆う。胸の扉の奥で、工房のすべての炉をつなぐ炉心が燃えている。何を打つための火だったのか、巨人はもう覚えていない。",
   "stats": {
-    "hp": 190000,
+    "hp": 238000,
     "attack": 300,
     "defense": 30,
     "move_speed": 0.14,
@@ -106,7 +106,7 @@
       "cooldown": 0.0,
       "range": 0.0,
       "limit": 80.0,
-      "break_ratio": 0.02,
+      "break_ratio": 0.016,
       "safe_radius": 3.0,
       "heat": 50.0,
       "open_seconds": 5.0

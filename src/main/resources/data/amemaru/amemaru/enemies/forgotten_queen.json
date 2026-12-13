@@ -1,11 +1,11 @@
 {
-  "_comment": "10階のボス、忘却の女王（Phase 0-A 10章。章ボス・レイド最大18人。enemy/boss/ForgottenQueen.java）。11月30日の基準（docs/boss_standard.md）で作った。技：fan（氷の扇。通常攻撃）・lance（予兆つきの氷槍。帯の上の氷像は割れる）・blizzard（吹雪。仲間のそば huddle・温もりの灯の台のそば fire では sheltered 倍で凍えない。冠が輝いていると glow 倍）・mark（忘却の刻印。1+参加者/per 人、max まで。seconds 秒スキル枠をひとつ忘れる）・roll（雪の名簿。パーティごとにひとりの名を消そうとする。windup 秒のうちに同じパーティの仲間が range の中へ来れば守れる。守れないと忘却 forget_seconds 秒とひと突き）・shards（記憶の欠片。range より遠くに after 秒いる人へ）・prayer（冠の祈り。崩せる構え。最大HPの break_ratio を削るか、よろめきで崩れて open_seconds 秒の攻めどき open_taken 倍。崩せないと冠が輝いて heal を戻す）・freeze（凍らせてあげる。第2段階から。count+参加者/per 人を seconds 秒の氷像に。砕けるとダウン。ひとりなら solo_seconds 秒・solo_shatter）・oblivion（全忘却。第3段階。windup 秒、玉座の前の4つの記憶の灯。外の人は power と fail_seconds 秒の全忘却。砕けた氷像ひとつごとに per_shatter 秒長くかかる（shatter_max まで）。灯が人数に足り、success_ratio の人が耐えると冠が砕ける：weakened.taken＋溶かした氷像ごとに per_thaw 倍、技の間 weakened.pace 倍）・attendants（女王の侍従。count+参加者/per 体、max まで）・share（レイドの分かち合い「女王の裁き」）。段階の変わり目（雪解けの刻）でダウンした人はrevive_hp% で起きる。22章：書簡3通が玉座に届くと letters_seconds 秒手が止まる（一度だけ）。数値は【補完】 11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を追加して他のプレイヤーが一方的に攻撃できる状態を減らす」【補完】：volley（一斉の印：参加者全員の足もとに円。waves 回、gap 秒ずつ遅れて追いかける）と nova（大技：kinds 1=ボスのまわり range・2=ボスのそばの金の円 safe_radius の外ぜんぶ・4=部屋の金の円 safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。",
+  "_comment": "10階のボス、忘却の女王（Phase 0-A 10章。章ボス・レイド最大18人。enemy/boss/ForgottenQueen.java）。11月30日の基準（docs/boss_standard.md）で作った。技：fan（氷の扇。通常攻撃）・lance（予兆つきの氷槍。帯の上の氷像は割れる）・blizzard（吹雪。仲間のそば huddle・温もりの灯の台のそば fire では sheltered 倍で凍えない。冠が輝いていると glow 倍）・mark（忘却の刻印。1+参加者/per 人、max まで。seconds 秒スキル枠をひとつ忘れる）・roll（雪の名簿。パーティごとにひとりの名を消そうとする。windup 秒のうちに同じパーティの仲間が range の中へ来れば守れる。守れないと忘却 forget_seconds 秒とひと突き）・shards（記憶の欠片。range より遠くに after 秒いる人へ）・prayer（冠の祈り。崩せる構え。最大HPの break_ratio を削るか、よろめきで崩れて open_seconds 秒の攻めどき open_taken 倍。崩せないと冠が輝いて heal を戻す）・freeze（凍らせてあげる。第2段階から。count+参加者/per 人を seconds 秒の氷像に。砕けるとダウン。ひとりなら solo_seconds 秒・solo_shatter）・oblivion（全忘却。第3段階。windup 秒、玉座の前の4つの記憶の灯。外の人は power と fail_seconds 秒の全忘却。砕けた氷像ひとつごとに per_shatter 秒長くかかる（shatter_max まで）。灯が人数に足り、success_ratio の人が耐えると冠が砕ける：weakened.taken＋溶かした氷像ごとに per_thaw 倍、技の間 weakened.pace 倍）・attendants（女王の侍従。count+参加者/per 体、max まで）・share（レイドの分かち合い「女王の裁き」）。段階の変わり目（雪解けの刻）でダウンした人はrevive_hp% で起きる。22章：書簡3通が玉座に届くと letters_seconds 秒手が止まる（一度だけ）。数値は【補完】 11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を追加して他のプレイヤーが一方的に攻撃できる状態を減らす」【補完】：volley（一斉の印：参加者全員の足もとに円。waves 回、gap 秒ずつ遅れて追いかける）と nova（大技：kinds 1=ボスのまわり range・2=ボスのそばの金の円 safe_radius の外ぜんぶ・4=部屋の金の円 safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。 12月13日（Phase 9 その3「通しのバランス」・ご判断「想定の8割まで上げる」）【補完】：1〜9階と同じ物差し（tools/balance/through.py）で、ボス戦が想定時間（docs/boss_standard.md）のまん中の 60%だったので、HPを 300,000→400,000（×1.33）にし、想定のまん中の8割ほどにした。最大HPの割合で決まる止める仕掛け（prayer.break_ratio 0.02→0.015）は、同じ割合だけ下げて、止めるのに要るダメージを前と同じにした。",
   "name": "忘却の女王",
   "floor": 10,
   "level": 47,
   "description": "氷の玉座と溶けあった、長いドレスの女王。顔は美しく、目だけが白く空白。冠は記憶の結晶で、中に小さな人影が閉じこめられている。背には、永遠のオーロラ。――忘れなさい。そうすれば、もう痛くない。",
   "stats": {
-    "hp": 300000,
+    "hp": 400000,
     "attack": 268,
     "defense": 26,
     "move_speed": 0.18,
@@ -82,7 +82,7 @@
       "anim_windup": 4.0,
       "cooldown": 34.0,
       "range": 0.0,
-      "break_ratio": 0.02,
+      "break_ratio": 0.015,
       "open_seconds": 6.0,
       "open_taken": 1.3,
       "heal": 0.02,

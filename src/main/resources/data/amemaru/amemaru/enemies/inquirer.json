@@ -1,11 +1,11 @@
 {
-  "_comment": "18階のボス、問いかけの像（Phase 0-A 9章の18階「問いかけの像（NULLの投影体）。フェーズの合間に、参加者全員へ問いを出す。多数決で次のフェーズの攻撃が変わる。正解はなく、答えは記録されて最終決戦で使われる」。enemy/boss/Inquirer.java。12月6日の基準 docs/boss_standard.md）。東西に天秤の皿（階の定義の boss_marks.pans）・南北に答えの円（boss_marks.answers。北が「はい」）。palm（通常。前の扇）・verdict（強。長い線）・ring（範囲：inner〜range の輪）・hush（縛る：ひとり〈3人からは2人〉を「静寂」の強さ1 seconds 秒）・chase（条件：far より遠くに seconds 秒いる人の足もとに、問いの光）・scales（固有のギミック：天秤を掲げ、東西の皿が光る。予兆のあいだ崩せる構え〈break × 最大HP。崩すと stagger 秒ひざをつき、stagger_taken 倍受ける〉。皿の人の数が釣り合えば〈差が1まで。ひとりならどちらかの皿〉、像は sway 秒ゆらぐ〈sway_taken 倍受ける〉。傾けば、重い方の皿の人と皿の外の人に judge〈傾いた裁き。固有のギミックをしくじったときの一撃なので、大技より強い〉。第3段階は予兆が hurry 倍）・question（段階の変わり目：70% と 40% で問い。windup 秒の間、像は打たれない。答えの円〈range〉に立った人の数の多い方で、次の段階の攻め方が決まる。同じ数なら入れ替わる）。第2段階（問い1「大切な人を失うなら、出会わなければよかったと思いますか」）：はい→apart（隔ての型：みなを「孤立」seconds 秒。range より近い人どうしを2秒ごとに power で打つ）・いいえ→thread（分かちの型：ふたりずつ痛みの糸で seconds 秒結ぶ。相手が打たれると share 倍を受ける。near より近ければ、打たれた本人も share 倍で済む。range より break_seconds 秒離れると糸が切れ、ふたりに power と「断線」sever 秒）。第3段階（問い2「信じた人に裏切られても、もう一度、信じますか」）：信じる→trust（委ねの型：ひとり〈4人からは2人〉の足もとに委ねの印。印の中の人みなで power を分けて受ける〈min_shareより少なくはならない〉）・信じない→doubt（疑いの型：白い影を count 体〈ひとりなら solo_count。max まで〉。影がいる間、像は受けるダメージ guard 倍。みなは「名奪い」nameless 秒）。数値は【補完】 11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を追加して他のプレイヤーが一方的に攻撃できる状態を減らす」【補完】：volley（一斉の印：参加者全員の足もとに円。waves 回、gap 秒ずつ遅れて追いかける）と nova（大技：kinds 1=ボスのまわり range・2=ボスのそばの金の円 safe_radius の外ぜんぶ・4=部屋の金の円 safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。",
+  "_comment": "18階のボス、問いかけの像（Phase 0-A 9章の18階「問いかけの像（NULLの投影体）。フェーズの合間に、参加者全員へ問いを出す。多数決で次のフェーズの攻撃が変わる。正解はなく、答えは記録されて最終決戦で使われる」。enemy/boss/Inquirer.java。12月6日の基準 docs/boss_standard.md）。東西に天秤の皿（階の定義の boss_marks.pans）・南北に答えの円（boss_marks.answers。北が「はい」）。palm（通常。前の扇）・verdict（強。長い線）・ring（範囲：inner〜range の輪）・hush（縛る：ひとり〈3人からは2人〉を「静寂」の強さ1 seconds 秒）・chase（条件：far より遠くに seconds 秒いる人の足もとに、問いの光）・scales（固有のギミック：天秤を掲げ、東西の皿が光る。予兆のあいだ崩せる構え〈break × 最大HP。崩すと stagger 秒ひざをつき、stagger_taken 倍受ける〉。皿の人の数が釣り合えば〈差が1まで。ひとりならどちらかの皿〉、像は sway 秒ゆらぐ〈sway_taken 倍受ける〉。傾けば、重い方の皿の人と皿の外の人に judge〈傾いた裁き。固有のギミックをしくじったときの一撃なので、大技より強い〉。第3段階は予兆が hurry 倍）・question（段階の変わり目：70% と 40% で問い。windup 秒の間、像は打たれない。答えの円〈range〉に立った人の数の多い方で、次の段階の攻め方が決まる。同じ数なら入れ替わる）。第2段階（問い1「大切な人を失うなら、出会わなければよかったと思いますか」）：はい→apart（隔ての型：みなを「孤立」seconds 秒。range より近い人どうしを2秒ごとに power で打つ）・いいえ→thread（分かちの型：ふたりずつ痛みの糸で seconds 秒結ぶ。相手が打たれると share 倍を受ける。near より近ければ、打たれた本人も share 倍で済む。range より break_seconds 秒離れると糸が切れ、ふたりに power と「断線」sever 秒）。第3段階（問い2「信じた人に裏切られても、もう一度、信じますか」）：信じる→trust（委ねの型：ひとり〈4人からは2人〉の足もとに委ねの印。印の中の人みなで power を分けて受ける〈min_shareより少なくはならない〉）・信じない→doubt（疑いの型：白い影を count 体〈ひとりなら solo_count。max まで〉。影がいる間、像は受けるダメージ guard 倍。みなは「名奪い」nameless 秒）。数値は【補完】 11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を追加して他のプレイヤーが一方的に攻撃できる状態を減らす」【補完】：volley（一斉の印：参加者全員の足もとに円。waves 回、gap 秒ずつ遅れて追いかける）と nova（大技：kinds 1=ボスのまわり range・2=ボスのそばの金の円 safe_radius の外ぜんぶ・4=部屋の金の円 safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。 12月13日（Phase 9 その3「通しのバランス」・ご判断「想定の8割まで上げる」）【補完】：1〜9階と同じ物差し（tools/balance/through.py）で、ボス戦が想定時間（docs/boss_standard.md）のまん中の 54%だったので、HPを 270,000→397,000（×1.47）にし、想定のまん中の8割ほどにした。最大HPの割合で決まる止める仕掛け（scales.break 0.08→0.054）は、同じ割合だけ下げて、止めるのに要るダメージを前と同じにした。",
   "name": "問いかけの像",
   "floor": 18,
   "level": 79,
   "description": "至聖所に立つ、白い大理石の長衣の像。顔のない白い面に、細い一本の線。両手に、金の天秤を掲げている。管理者が、ただひとり問いを置いた所。",
   "stats": {
-    "hp": 270000,
+    "hp": 397000,
     "attack": 420,
     "defense": 42,
     "move_speed": 0.12,
@@ -68,7 +68,7 @@
       "first": 18.0,
       "solo": 1.4,
       "hurry": 0.85,
-      "break": 0.08,
+      "break": 0.054,
       "stagger": 3.0,
       "stagger_taken": 1.3,
       "sway": 8.0,

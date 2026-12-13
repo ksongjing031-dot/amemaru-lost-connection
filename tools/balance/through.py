@@ -597,10 +597,10 @@ def print_tables(reports):
             fmt(r["money_boss"]), fmt(min(prices)), fmt(max(prices))))
     print()
     print("### 7. レベルの進み方（どの階も同じ周の数で進んだとき、その階に着いたときのレベル）\n")
-    cases = [(1, 1.0), (2, 1.0), (3, 1.0), (1, 4.0), (2, 4.0)]
+    cases = [(1, 1.0), (2, 1.0), (3, 1.0)]
     prog = {c: progression(*c) for c in cases}
-    print("| 階 | おすすめ | 1周ずつ | 2周ずつ | 3周ずつ | （見比べ）要る経験値4倍で1周ずつ | 4倍で2周ずつ |")
-    print("| --- | --- | --- | --- | --- | --- | --- |")
+    print("| 階 | おすすめ | 1周ずつ | 2周ずつ | 3周ずつ |")
+    print("| --- | --- | --- | --- | --- |")
     for r in reports:
         f = r["floor"]
         cells = []

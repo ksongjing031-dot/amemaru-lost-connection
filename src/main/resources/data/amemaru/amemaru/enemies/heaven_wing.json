@@ -1,11 +1,11 @@
 {
-  "_comment": "16階のボス、天門の双翼アルエとルエ（Phase 0-A 9章の16階「2体1組で、10秒以内に両方を倒さないと互いを蘇らせる」。enemy/boss/HeavenWing.java。12月6日の基準 docs/boss_standard.md）。アルエ（この定義）が部屋のボスで、戦いが始まるとルエ（heaven_wing_rue）を呼ぶ。pact（対の契り：片方のHPがなくなると墜ち、もう片方が呼び戻しの歌〈崩せる構え。break × 最大HPを削るか、よろめかせると extend 秒のびる。一度まで〉。seconds 秒〈ひとりなら solo 倍〉のうちに2体とも倒すと勝ち。間に合わないと revive_hp〈ひとりなら × solo_hp〉で蘇り、まわりにpower の蘇りの光輪〈固有のギミックをしくじったときの一撃なので、大技より強い〉）。槍：thrust（通常）・sweep（強）・lance（特殊。円）。弓：arrow（通常。線）・rain（範囲。みなの足もとの円。重なると stack 倍ずつ重ねて受ける）・gale（特殊。広い帯。吹き飛ぶ。しゃがむと crouch 倍）・feather（縛る。縫い止め seconds 秒。清め・仲間がそばでしゃがむ・時間でほどける）。guard（条件：2体のHPの割合の差が gap を超えると、元気な方が弱った方をかばう。seconds 秒、受けるダメージ × taken）。第2段階：skywind（天風。戦場の全員を押す。しゃがむと crouch 倍）・swap（入れ替わり）・pincer（判断：双翼の挟撃。まん中の金の円 center で受け止めると、受けた人は × hold、2体はぶつかって stun 秒止まり × taken 受ける。だれもいないと帯の上の人みなに power）。第3段階：dance（双翼の円舞。回る2本の帯）。数値は【補完】 11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を追加して他のプレイヤーが一方的に攻撃できる状態を減らす」【補完】：volley（一斉の印：参加者全員の足もとに円。waves 回、gap 秒ずつ遅れて追いかける）と nova（大技：kinds 1=ボスのまわり range・2=ボスのそばの金の円 safe_radius の外ぜんぶ・4=部屋の金の円 safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。",
+  "_comment": "16階のボス、天門の双翼アルエとルエ（Phase 0-A 9章の16階「2体1組で、10秒以内に両方を倒さないと互いを蘇らせる」。enemy/boss/HeavenWing.java。12月6日の基準 docs/boss_standard.md）。アルエ（この定義）が部屋のボスで、戦いが始まるとルエ（heaven_wing_rue）を呼ぶ。pact（対の契り：片方のHPがなくなると墜ち、もう片方が呼び戻しの歌〈崩せる構え。break × 最大HPを削るか、よろめかせると extend 秒のびる。一度まで〉。seconds 秒〈ひとりなら solo 倍〉のうちに2体とも倒すと勝ち。間に合わないと revive_hp〈ひとりなら × solo_hp〉で蘇り、まわりにpower の蘇りの光輪〈固有のギミックをしくじったときの一撃なので、大技より強い〉）。槍：thrust（通常）・sweep（強）・lance（特殊。円）。弓：arrow（通常。線）・rain（範囲。みなの足もとの円。重なると stack 倍ずつ重ねて受ける）・gale（特殊。広い帯。吹き飛ぶ。しゃがむと crouch 倍）・feather（縛る。縫い止め seconds 秒。清め・仲間がそばでしゃがむ・時間でほどける）。guard（条件：2体のHPの割合の差が gap を超えると、元気な方が弱った方をかばう。seconds 秒、受けるダメージ × taken）。第2段階：skywind（天風。戦場の全員を押す。しゃがむと crouch 倍）・swap（入れ替わり）・pincer（判断：双翼の挟撃。まん中の金の円 center で受け止めると、受けた人は × hold、2体はぶつかって stun 秒止まり × taken 受ける。だれもいないと帯の上の人みなに power）。第3段階：dance（双翼の円舞。回る2本の帯）。数値は【補完】 11月28日のご指示「ボスが一人をターゲットしてその人にしか攻撃をしないので、ボス参加している人全員をターゲットにする攻撃を追加して他のプレイヤーが一方的に攻撃できる状態を減らす」【補完】：volley（一斉の印：参加者全員の足もとに円。waves 回、gap 秒ずつ遅れて追いかける）と nova（大技：kinds 1=ボスのまわり range・2=ボスのそばの金の円 safe_radius の外ぜんぶ・4=部屋の金の円 safe_count 個の外ぜんぶ）を足した（enemy/boss/PartyAttacks.java。tools/datagen/add_party_attacks.py）。 12月13日（Phase 9 その3「通しのバランス」・ご判断「想定の8割まで上げる」）【補完】：1〜9階と同じ物差し（tools/balance/through.py）で、ボス戦が想定時間（docs/boss_standard.md）のまん中の 63%だったので、HPを 130,000→166,000（×1.28）にし、想定のまん中の8割ほどにした。最大HPの割合で決まる止める仕掛け（pact.break 0.06→0.047）は、同じ割合だけ下げて、止めるのに要るダメージを前と同じにした。",
   "name": "天門の双翼アルエ",
   "floor": 16,
   "level": 71,
   "description": "天門を守る一対の翼の騎士の、白の翼。白金の鎧と、光の槍。もう片方の翼――灰の翼ルエとは、千年前に、ひとつの誓いで結ばれている。――片翼では、門は守れない。",
   "stats": {
-    "hp": 130000,
+    "hp": 166000,
     "attack": 384,
     "defense": 38,
     "move_speed": 0.14,
@@ -23,7 +23,7 @@
       "solo": 2.0,
       "revive_hp": 0.4,
       "solo_hp": 0.6,
-      "break": 0.06,
+      "break": 0.047,
       "extend": 5.0
     },
     "thrust": {
