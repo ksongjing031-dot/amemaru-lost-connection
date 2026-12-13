@@ -82,6 +82,11 @@ UPTIME = {"mune": 0.5}
 STAT_SHARE = 0.55
 NODE = {"hp": (20, 24, 28), "mp": (10, 12, 14), "attack": (2, 2, 3), "magic": (2, 2, 3), "defense": (2, 2, 3),
         "speed": (1, 1, 2), "crit": (0.8, 1.0, 1.2)}
+# 12月13日（スキルツリーとパッシブツリーを分けたとき。growth の points に passive_per_level があれば）：ステータスの節はパッシブツリー
+# （段の帯が5つ）にあり、パッシブポイントで取る。パッシブポイントの7割をステータスの節に使う人を考える【補完】
+NODE5 = {"hp": (20, 24, 28, 32, 36), "mp": (10, 12, 14, 16, 18), "attack": (2, 2, 3, 3, 4), "magic": (2, 2, 3, 3, 4),
+         "defense": (2, 2, 3, 3, 4), "speed": (1, 1, 2, 2, 2), "crit": (0.8, 1.0, 1.2, 1.4, 1.6)}
+PASSIVE_STAT_SHARE = 0.7
 NODE_MIX = {"knight": {"hp": 0.35, "attack": 0.3, "defense": 0.25, "crit": 0.1},
             "wizard": {"magic": 0.45, "mp": 0.2, "hp": 0.2, "crit": 0.15},
             "healer": {"magic": 0.35, "hp": 0.3, "mp": 0.2, "defense": 0.15},
@@ -119,7 +124,39 @@ def tree_points(level):
     return pts
 
 
+def split_points():
+    """スキルポイントとパッシブポイントに分かれているか（12月13日から）。"""
+    return G["points"].get("passive_per_level", 0) > 0
+
+
+def stat_node_points(level):
+    """ステータスの節に使うポイント（分けた後はパッシブポイントの7割、分ける前はツリーのポイントの55%）。"""
+    if not split_points():
+        return tree_points(level) * STAT_SHARE
+    p = G["points"]
+    pts = p["passive_per_level"] * max(0, level - 1)
+    if p.get("passive_bonus_every", 0) > 0:
+        pts += p.get("passive_bonus", 0) * (level // p["passive_bonus_every"])
+    return pts * PASSIVE_STAT_SHARE
+
+
+def notable_count(level):
+    """大きな節の数（分ける前：ツリーのポイント18ごとに1つ。分けた後：ステータスの節に使うポイント10ごとに1つ）。"""
+    return int(stat_node_points(level)) // 10 if split_points() else tree_points(level) // 18
+
+
 def band_value(stat, level):
+    if split_points():
+        v = NODE5[stat]
+        if level < 10:
+            return v[0]
+        if level < 20:
+            return (v[0] + v[1]) / 2
+        if level < 36:
+            return (v[1] + v[2]) / 2
+        if level < 60:
+            return (v[2] + v[3]) / 2
+        return (v[3] + v[4]) / 2
     a, b, c = NODE[stat]
     return a if level < 10 else (a + b) / 2 if level < 20 else (b + c) / 2
 
@@ -188,11 +225,11 @@ def player(job, level, items, enhance):
         pct[k] += v
     for k, v in js.get("flat", {}).items():
         flat[k] += v
-    nodes = tree_points(level) * STAT_SHARE
+    nodes = stat_node_points(level)
     for k, share in NODE_MIX[job].items():
         flat[k] += nodes * share * band_value(k, level)
     for k, v in NOTABLE[job].items():
-        pct[k] += v * (tree_points(level) // 18)
+        pct[k] += v * notable_count(level)
     out = {}
     for k in KEYS:
         v = G["base"].get(k, 0) + G["per_level"].get(k, 0) * (level - 1) + flat[k]
