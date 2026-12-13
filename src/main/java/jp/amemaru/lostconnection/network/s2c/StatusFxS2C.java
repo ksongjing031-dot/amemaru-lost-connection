@@ -25,7 +25,9 @@ public final class StatusFxS2C {
         POISON, MARK, ROOTED, ADMONISHED, BLINDED,
         // Phase 6 その2：プレイヤー
         BLESSING, PROTECTED, KEEN, SWIFT, EMPOWERED, AIMING, LIFE_THREAD, GUARDIAN_BELL, STAR_RING, SHADOW_CLONE, VENOM_COAT,
-        BOW_DANCE, EVADE, ENDLESS_FLOW, RENEWAL, HIDDEN;
+        BOW_DANCE, EVADE, ENDLESS_FLOW, RENEWAL, HIDDEN,
+        // 12月13日：ローグの掠め取り（敵の獲物の印）
+        LOOT_MARK;
 
         private static final Kind[] VALUES = values();
 

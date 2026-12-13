@@ -1,0 +1,46 @@
+{
+  "job": "rogue",
+  "school": "shadow",
+  "row": 4,
+  "column": 3,
+  "type": "active",
+  "name": "透明化",
+  "description": "影に溶けて、姿を消す。消えている間は敵に見失われ、次の一撃は大きく、必ず会心になる。攻撃すると姿を現す。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 21,
+  "requires": [
+    {
+      "skill": "rogue/shadow_dance",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 20
+  },
+  "cooldown": 32,
+  "cooldown_per_rank": -1.0,
+  "delivery": {
+    "type": "self"
+  },
+  "effects": [
+    {
+      "type": "invisibility",
+      "duration": 6,
+      "duration_per_rank": 0.5,
+      "value": 60,
+      "value_per_rank": 5.0
+    }
+  ],
+  "tags": [
+    "move"
+  ],
+  "animation": "rogue_coat",
+  "sound": "amemaru:skill.rogue.smoke_bomb"
+}

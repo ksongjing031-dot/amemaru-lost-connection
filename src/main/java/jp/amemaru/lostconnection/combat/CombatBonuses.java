@@ -65,6 +65,17 @@ public final class CombatBonuses {
         if (schoolPower > 0) {
             multiplier *= 1.0 + schoolPower / 100.0;
         }
+        // 12月13日（Lv100までのパッシブ）：〇〇の極み（流派）・奥義の力・ボスに強い
+        double mastery = PassiveService.schoolValue(data, PassiveDef.Type.SCHOOL_MASTERY, skill);
+        if (mastery > 0) {
+            multiplier *= 1.0 + mastery / 100.0;
+        }
+        if (skill != null && skill.isUltimate()) {
+            multiplier *= 1.0 + PassiveService.value(data, PassiveDef.Type.ULTIMATE_POWER) / 100.0;
+        }
+        if (CombatTargets.isBoss(target)) {
+            multiplier *= 1.0 + PassiveService.value(data, PassiveDef.Type.BOSS_SLAYER) / 100.0;
+        }
         double backstab = PassiveService.value(data, PassiveDef.Type.BACKSTAB_MASTERY);
         if (backstab > 0 && isBehind(attacker, target)) {
             multiplier *= 1.0 + backstab / 100.0;
@@ -98,6 +109,11 @@ public final class CombatBonuses {
             }
         }
         double critBonus = jp.amemaru.lostconnection.job.AwakeningService.value(data, "crit");
+        // 12月13日（ローグの透明化）：姿が消えている間の一撃は強く、必ず会心（当たると HitHooks が解く）
+        if (buffs.invisible(now)) {
+            multiplier *= 1.0 + buffs.invisiblePower / 100.0;
+            critBonus += 100.0;
+        }
         double critDamageBonus = jp.amemaru.lostconnection.job.AwakeningService.value(data, "crit_damage");
         if (AfflictionService.poisoned(target)) {
             critBonus += PassiveService.value(data, PassiveDef.Type.EXPLOIT);

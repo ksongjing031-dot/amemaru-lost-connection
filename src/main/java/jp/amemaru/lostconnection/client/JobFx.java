@@ -559,6 +559,14 @@ final class JobFx {
                 FxWorld.add(new FxWorld.Flare(Anchor.center(id, Vec3.ZERO), 3.0F, SHADOW, 10, FxTextures.GLOW, 0.0F, 2));
                 Fx.ring(level, ModParticles.SMOKE.get(), from.add(0.0, 0.3, 0.0), 0.9, 12, DUSK, 0.45F, 26, 0.06, 0.02);
             }
+            case "rogue_vanish" -> {
+                // 12月13日（ローグの透明化）：影の煙がふわりと広がり、きらめきを残して姿が消える
+                FxWorld.add(new FxWorld.Flare(Anchor.center(id, Vec3.ZERO), 2.6F, SHADOW, 8, FxTextures.GLOW, 0.0F, 1));
+                FxWorld.add(new FxWorld.Shockwave(from, 0.2F, 2.2F, 10, DUSK, 0.6F, 0.7F));
+                Fx.ring(level, ModParticles.SMOKE.get(), from.add(0.0, 0.2, 0.0), 0.6, 18, DUSK, 0.55F, 30, 0.08, 0.03);
+                Fx.scatter(level, ModParticles.SMOKE.get(), from, 0.9, 10, SHADOW, 0.45F, 26, 1.8, new Vec3(0.0, 0.04, 0.0));
+                Fx.scatter(level, ModParticles.STAR.get(), from, 0.8, 8, 0xE8E0FF, 0.2F, 20, 1.8, new Vec3(0.0, 0.02, 0.0));
+            }
             // ------------------------------------------------ モンク
             case "monk_jab_combo" -> {
                 strikesOn(level, targets, FIST, 0.8F, false);

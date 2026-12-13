@@ -1,0 +1,62 @@
+{
+  "job": "archer",
+  "school": "rapid",
+  "row": 13,
+  "column": 1,
+  "type": "active",
+  "name": "疾風怒濤",
+  "description": "自分を目にして矢の嵐を起こす（5秒）。まわりの敵を矢が打ち続け、足も速くなる。歩くと嵐もついてくる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 90,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "archer/storm_volley",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 52
+  },
+  "cooldown": 36,
+  "delivery": {
+    "type": "self"
+  },
+  "effects": [
+    {
+      "type": "zone",
+      "radius": 5,
+      "radius_per_rank": 0.25,
+      "duration": 5,
+      "interval": 0.3,
+      "follow": true,
+      "effects": [
+        {
+          "type": "damage",
+          "stat": "attack",
+          "coefficient": 0.55,
+          "coefficient_per_rank": 0.04
+        }
+      ]
+    },
+    {
+      "type": "buff",
+      "buff": "haste",
+      "duration": 5,
+      "value": 20
+    }
+  ],
+  "tags": [
+    "arrow"
+  ],
+  "animation": "archer_storm",
+  "sound": "amemaru:skill.archer.arrow_storm",
+  "fx": "archer_arrow_storm"
+}

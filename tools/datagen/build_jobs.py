@@ -220,9 +220,33 @@ def check(all_skills):
             ults = [s for s in group if s.get("ultimate")]
             # 11月24日：スキルツリーの作り直しで、流派ごとにアクティブを2〜3つ足した（8 → 10〜11）
             # 11月25日：近接職の守りのパッシブを、ナイト・ローグ・モンクの1つの流派に1つずつ足した（5 → 6）
-            if len(actives) < 8 or not 5 <= len(passives) <= 6 or len(ults) != 1:
-                errors.append(f"{job}/{school}: アクティブ{len(actives)}・パッシブ{len(passives)}・奥義{len(ults)}（8以上・5〜6・1 のはず）")
+            # 12月13日：Lv100までのスキル（流派ごとにアクティブ4・パッシブ3。ローグはさらに透明化・掠め取り・毒の極み・盗賊の勘）
+            if len(actives) < 12 or not 8 <= len(passives) <= 10 or len(ults) != 1:
+                errors.append(f"{job}/{school}: アクティブ{len(actives)}・パッシブ{len(passives)}・奥義{len(ults)}（12以上・8〜10・1 のはず）")
+    # 12月13日：Lv32 から先のアクティブ（と透明化・掠め取り）には、クライアントの演出がある（なければ小さな光だけになる）
+    handled = client_fx_names()
+    for s in all_skills:
+        if s.get("type", "active") != "active" or s.get("ultimate"):
+            continue
+        if s.get("min_level", 1) >= 32 or s["id"] in ("rogue/vanish", "rogue/plunder"):
+            fx = s.get("fx", s["id"].replace("/", "_"))
+            if fx not in handled:
+                errors.append(f"{s['id']}: 演出「{fx}」がクライアントにありません（SkillFx・JobFx・WizardFx）")
     return errors
+
+
+def client_fx_names():
+    """クライアントの演出（SkillFx・JobFx・WizardFx・UniqueSkillFx の case にある名前）。"""
+    import re
+    names = set()
+    for name in ("SkillFx", "JobFx", "WizardFx", "UniqueSkillFx"):
+        path = os.path.join(ROOT, "src/main/java/jp/amemaru/lostconnection/client", name + ".java")
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                for line in f:
+                    if line.strip().startswith("case \""):
+                        names.update(re.findall(r'"([a-z0-9_]+)"', line.split("->")[0]))
+    return names
 
 
 _EXISTING_SOUNDS = None

@@ -117,8 +117,11 @@ public final class JobSkillGameTests {
         expectLoadout(helper, data, "knight/call", "knight/charge_slash", null, null, null, null);
         check(helper, SkillTreeService.spentPoints(data) == 0, "最初のスキルにポイントが使われています");
         int points = LevelService.availableSkillPoints(data, GrowthRules.current());
-        // 11月24日：ポイントは1レベルごとに2、5の倍数のレベルでさらに1（レベル10で20）
-        check(helper, points == 20, "レベル10のスキルポイントが20ではありません：" + points);
+        // 12月13日：スキルポイントは1レベルごとに1、5の倍数のレベルでさらに1（レベル10で11）。パッシブポイントは1レベルごとに1、
+        // 2の倍数のレベルでさらに1（レベル10で14）
+        check(helper, points == 11, "レベル10のスキルポイントが11ではありません：" + points);
+        int passivePoints = LevelService.availablePassivePoints(data, GrowthRules.current());
+        check(helper, passivePoints == 14, "レベル10のパッシブポイントが14ではありません：" + passivePoints);
         check(helper, Math.abs(data.getHp() - data.getStats().maxHp()) < EPSILON, "職業を選んだ後のHPが満タンではありません");
         check(helper, Math.abs(data.getMp() - data.getStats().maxMp()) < EPSILON, "職業を選んだ後のMPが満タンではありません");
 
@@ -204,6 +207,7 @@ public final class JobSkillGameTests {
     /**
      * スキルツリーの決まり（11月24日）：となりの節が取れていること・レベル・上位職（第5段と奥義）・ポイント（段階ごとに1・1・2・2・3、
      * ステータスの節は1）。奥義は2つから1つ。スキル枠・上位職を外す・やり直し（取った節がすべて戻る）。
+     * 12月13日：スキルツリー（アクティブ・奥義）とパッシブツリー（パッシブ・ステータスの節）に分かれ、ポイントも別々。
      */
     @GameTest(template = EMPTY)
     public static void learningFollowsTreeRules(GameTestHelper helper) {
@@ -217,18 +221,39 @@ public final class JobSkillGameTests {
         String rampartNode = TreeTestUtil.nodeOf(tree, id("knight/rampart"));
 
         expectPoints(helper, data, 0);
+        expectPassivePoints(helper, data, 0);
         expectBlocker(helper, data, "knight/shield_bond", SkillTreeService.Blocker.LEVEL);
         expectBlocker(helper, data, "knight/call", SkillTreeService.Blocker.POINTS);
         expectBlocker(helper, data, "wizard/lamp_bolt", SkillTreeService.Blocker.OTHER_JOB);
+        check(helper, tree.hasPassiveTree(), "ナイトにパッシブツリーがありません");
 
-        // レベル5：ポイント9（1レベルごとに2・5の倍数のレベルでさらに1）
+        // レベル5：スキルポイント5（1レベルごとに1・5の倍数のレベルでさらに1）・パッシブポイント6（1レベルごとに1・2の倍数でさらに1）
         LevelService.setLevel(player, data, 5);
-        expectPoints(helper, data, 9);
+        expectPoints(helper, data, 5);
+        expectPassivePoints(helper, data, 6);
         expectBlocker(helper, data, "knight/rampart", SkillTreeService.Blocker.LEVEL);
-        // 呼び声と守りの絆の間のステータスの節を取るまで、守りの絆は覚えられない（道がつながっていない）
-        expectBlocker(helper, data, "knight/shield_bond", SkillTreeService.Blocker.NOT_CONNECTED);
-        String bead = TreeTestUtil.between(tree, callNode, bondNode);
-        String beyond = TreeTestUtil.between(tree, bondNode, rampartNode);
+        // 12月13日：スキルツリーにはステータスの節がない。呼び声のとなりの守りの絆は、すぐに覚えられる
+        check(helper, tree.neighbors(callNode).contains(bondNode), "呼び声と守りの絆がとなりではありません");
+        expectBlocker(helper, data, "knight/shield_bond", SkillTreeService.Blocker.NONE);
+        learn(helper, player, data, "knight/shield_bond");
+        expectRank(helper, data, "knight/shield_bond", 1);
+        expectLoadout(helper, data, "knight/call", "knight/charge_slash", "knight/shield_bond", null, null, null);
+        expectPoints(helper, data, 4);
+        expectPassivePoints(helper, data, 6);
+        check(helper, SkillTreeService.canLearn(data, skill("knight/rampart")) == SkillTreeService.Blocker.LEVEL,
+                "守りの絆の先（城壁の構え）が、レベル10の前に覚えられる判定です");
+
+        // パッシブツリー：核から道をのばすまで、守る者の誇りは覚えられない（パッシブはパッシブポイントで覚える）
+        String pride = TreeTestUtil.nodeOf(tree, id("knight/guardian_pride"));
+        check(helper, tree.node(pride).tree() == SkillTreeDef.Tree.PASSIVE, "守る者の誇りがパッシブツリーにありません");
+        check(helper, tree.node(callNode).tree() == SkillTreeDef.Tree.SKILL, "呼び声がスキルツリーにありません");
+        expectBlocker(helper, data, "knight/guardian_pride", SkillTreeService.Blocker.NOT_CONNECTED);
+        List<String> prideRoad = TreeTestUtil.path(tree, data, pride);
+        check(helper, prideRoad.size() >= 3, "パッシブの核から守る者の誇りまでの道が短すぎます：" + prideRoad);
+        String bead = prideRoad.get(0);
+        String beyond = prideRoad.get(1);
+        check(helper, tree.node(bead).isStatNode() && tree.node(bead).tree() == SkillTreeDef.Tree.PASSIVE,
+                "パッシブの核のとなりが、パッシブツリーのステータスの節ではありません：" + bead);
         check(helper, SkillTreeService.canTakeNode(data, tree, beyond) == SkillTreeService.Blocker.NOT_CONNECTED,
                 "道のつながっていない節が取れる判定です：" + SkillTreeService.canTakeNode(data, tree, beyond));
         double hpBefore = data.getStats().maxHp();
@@ -236,40 +261,53 @@ public final class JobSkillGameTests {
         check(helper, data.hasTreeNode(bead), "取った節が記録されていません");
         check(helper, SkillTreeService.canTakeNode(data, tree, bead) == SkillTreeService.Blocker.TAKEN, "同じ節をもう一度取れる判定です");
         check(helper, data.getStats().maxHp() >= hpBefore, "ステータスの節を取ったのに、HPが減りました");
-        expectPoints(helper, data, 8);
-        expectBlocker(helper, data, "knight/shield_bond", SkillTreeService.Blocker.NONE);
-        learn(helper, player, data, "knight/shield_bond");
-        expectRank(helper, data, "knight/shield_bond", 1);
-        expectLoadout(helper, data, "knight/call", "knight/charge_slash", "knight/shield_bond", null, null, null);
-        expectPoints(helper, data, 7);
-        check(helper, SkillTreeService.canTakeNode(data, tree, beyond) == SkillTreeService.Blocker.NONE,
-                "守りの絆の先の節が取れる判定になりません：" + SkillTreeService.canTakeNode(data, tree, beyond));
-        // 段階を上げるポイント：2段目1・3段目2・4段目2（段階を上げるときは、となりは見ない）
-        learn(helper, player, data, "knight/call");
-        expectPoints(helper, data, 6);
-        learn(helper, player, data, "knight/call");
+        // ステータスの節はパッシブポイントを使い、スキルポイントは減らない
+        expectPassivePoints(helper, data, 5);
         expectPoints(helper, data, 4);
+        check(helper, SkillTreeService.canTakeNode(data, tree, beyond) == SkillTreeService.Blocker.NONE,
+                "取った節の先が取れる判定になりません：" + SkillTreeService.canTakeNode(data, tree, beyond));
+        TreeTestUtil.takePath(helper, player, data, tree, prideRoad.get(prideRoad.size() - 2));
+        int passiveLeft = 5 - (prideRoad.size() - 2);
+        expectPassivePoints(helper, data, passiveLeft);
+        expectBlocker(helper, data, "knight/guardian_pride", SkillTreeService.Blocker.NONE);
+        learn(helper, player, data, "knight/guardian_pride");
+        expectRank(helper, data, "knight/guardian_pride", 1);
+        expectPassivePoints(helper, data, passiveLeft - 1);
+        expectPoints(helper, data, 4);
+        // パッシブポイントを使い切ると、スキルポイントが残っていても、パッシブは上げられない（別々のポイント）
+        while (LevelService.availablePassivePoints(data, GrowthRules.current()) >= skill("knight/guardian_pride")
+                .rankCost(data.getSkillRank(id("knight/guardian_pride")) + 1)) {
+            learn(helper, player, data, "knight/guardian_pride");
+        }
+        expectBlocker(helper, data, "knight/guardian_pride", SkillTreeService.Blocker.PASSIVE_POINTS);
+        expectPoints(helper, data, 4);
+
+        // 段階を上げるスキルポイント：2段目1・3段目2・4段目2（段階を上げるときは、となりは見ない）
+        learn(helper, player, data, "knight/call");
+        expectPoints(helper, data, 3);
+        learn(helper, player, data, "knight/call");
+        expectPoints(helper, data, 1);
+        expectBlocker(helper, data, "knight/call", SkillTreeService.Blocker.POINTS);
+
+        // レベル10：スキルポイントは11 − 使った4
+        LevelService.setLevel(player, data, 10);
+        expectPoints(helper, data, 7);
         learn(helper, player, data, "knight/call");
         expectRank(helper, data, "knight/call", 4);
-        expectPoints(helper, data, 2);
+        expectPoints(helper, data, 5);
         // 第5段は上位職から
         expectBlocker(helper, data, "knight/call", SkillTreeService.Blocker.UPPER);
         check(helper, JobService.promote(player, data, true), "上位職に昇格できません");
         check(helper, data.isPromoted() && data.hasPromotedOnce(), "昇格が記録されていません");
-        expectBlocker(helper, data, "knight/call", SkillTreeService.Blocker.POINTS);
-
-        // レベル10：ポイントは20 − 使った7
-        LevelService.setLevel(player, data, 10);
-        expectPoints(helper, data, 13);
         learn(helper, player, data, "knight/call");
         expectRank(helper, data, "knight/call", 5);
-        expectPoints(helper, data, 10);
+        expectPoints(helper, data, 2);
         expectBlocker(helper, data, "knight/call", SkillTreeService.Blocker.MAX_RANK);
         expectBlocker(helper, data, "knight/unfallen_castle", SkillTreeService.Blocker.LEVEL);
 
         // レベル60：奥義は、核から道をのばした先（流派の先端）にある。2つから1つ
         LevelService.setLevel(player, data, 60);
-        expectPoints(helper, data, GrowthRules.current().totalSkillPoints(60) - 10);
+        expectPoints(helper, data, GrowthRules.current().totalSkillPoints(60) - 9);
         expectBlocker(helper, data, "knight/unfallen_castle", SkillTreeService.Blocker.NOT_CONNECTED);
         String castle = TreeTestUtil.nodeOf(tree, id("knight/unfallen_castle"));
         List<String> road = TreeTestUtil.path(tree, data, castle);
@@ -299,6 +337,7 @@ public final class JobSkillGameTests {
         check(helper, data.getTreeNodes().isEmpty(), "やり直した後も、取った節が残っています：" + data.getTreeNodes());
         expectLoadout(helper, data, "knight/call", "knight/charge_slash", null, null, null, null);
         expectPoints(helper, data, GrowthRules.current().totalSkillPoints(60));
+        expectPassivePoints(helper, data, GrowthRules.current().totalPassivePoints(60));
         helper.succeed();
     }
 
@@ -603,8 +642,10 @@ public final class JobSkillGameTests {
         JobService.setJobForced(oldBody, data, job("knight"));
         SkillTreeDef tree = TreeTestUtil.tree(id("knight"));
         TreeTestUtil.takePath(helper, oldBody, data, tree, TreeTestUtil.nodeOf(tree, id("knight/shield_bond")));
+        // 12月13日：ステータスの節はパッシブツリー
+        TreeTestUtil.take(helper, oldBody, data, tree, TreeTestUtil.statNextToCore(tree));
         learn(helper, oldBody, data, "knight/call");
-        check(helper, !data.getTreeNodes().isEmpty(), "スキルツリーのステータスの節を取れていません");
+        check(helper, !data.getTreeNodes().isEmpty(), "パッシブツリーのステータスの節を取れていません");
         JobService.promote(oldBody, data, true);
         data.countJobChange();
         long now = helper.getLevel().getGameTime();
@@ -799,6 +840,12 @@ public final class JobSkillGameTests {
     private static void expectPoints(GameTestHelper helper, PlayerData data, int expected) {
         int actual = LevelService.availableSkillPoints(data, GrowthRules.current());
         check(helper, actual == expected, "残りのスキルポイントが " + expected + " ではありません：" + actual);
+    }
+
+    /** 12月13日：残りのパッシブポイント。 */
+    private static void expectPassivePoints(GameTestHelper helper, PlayerData data, int expected) {
+        int actual = LevelService.availablePassivePoints(data, GrowthRules.current());
+        check(helper, actual == expected, "残りのパッシブポイントが " + expected + " ではありません：" + actual);
     }
 
     private static void expectBlocker(GameTestHelper helper, PlayerData data, String path, SkillTreeService.Blocker expected) {

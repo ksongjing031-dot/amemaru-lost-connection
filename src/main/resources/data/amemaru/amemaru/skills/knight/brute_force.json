@@ -1,0 +1,29 @@
+{
+  "job": "knight",
+  "school": "greatsword",
+  "row": 7,
+  "column": 3,
+  "type": "passive",
+  "name": "剛力無双",
+  "description": "大剣を小枝のように振るう。攻撃が上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 45,
+  "requires": [
+    {
+      "skill": "knight/blade_chain",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "might",
+    "value": 5,
+    "value_per_rank": 1.25
+  }
+}

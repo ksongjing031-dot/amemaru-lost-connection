@@ -1,0 +1,56 @@
+{
+  "job": "healer",
+  "school": "blessing",
+  "row": 9,
+  "column": 3,
+  "type": "active",
+  "name": "光輪の加護",
+  "description": "仲間の頭上に光の輪を浮かべる。まわりの仲間（自分も）の与えるダメージと素早さが、しばらく上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 50,
+  "requires": [
+    {
+      "skill": "healer/holy_bell_strike",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 30
+  },
+  "cooldown": 36,
+  "link": "support",
+  "delivery": {
+    "type": "around",
+    "radius": 12,
+    "affects": "allies",
+    "include_self": true
+  },
+  "effects": [
+    {
+      "type": "buff",
+      "buff": "power_up",
+      "duration": 10,
+      "duration_per_rank": 0.5,
+      "value": 12,
+      "value_per_rank": 1.5
+    },
+    {
+      "type": "buff",
+      "buff": "haste",
+      "duration": 10,
+      "duration_per_rank": 0.5,
+      "value": 10,
+      "value_per_rank": 1.0
+    }
+  ],
+  "animation": "healer_lantern",
+  "sound": "amemaru:skill.healer.blessing_light",
+  "fx": "healer_blessing_light"
+}

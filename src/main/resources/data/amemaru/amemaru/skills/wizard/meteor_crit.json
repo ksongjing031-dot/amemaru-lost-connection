@@ -1,0 +1,29 @@
+{
+  "job": "wizard",
+  "school": "starlight",
+  "row": 8,
+  "column": 3,
+  "type": "passive",
+  "name": "流星の見切り",
+  "description": "流星の落ちる所が見える。会心が上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 55,
+  "requires": [
+    {
+      "skill": "wizard/star_mana",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "keen",
+    "value": 4,
+    "value_per_rank": 0.75
+  }
+}

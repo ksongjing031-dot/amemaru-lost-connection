@@ -1,0 +1,59 @@
+{
+  "job": "wizard",
+  "school": "starlight",
+  "row": 10,
+  "column": 3,
+  "type": "active",
+  "name": "超新星",
+  "description": "自分を星の芯にして、光を爆ぜさせる。まわりの敵に大きなダメージを与え、吹き飛ばしてよろめかせる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 66,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "wizard/celestial_sphere",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 44
+  },
+  "cooldown": 26,
+  "cast": 1.5,
+  "cast_support_multiplier": 0.75,
+  "interruptible": true,
+  "opening_multiplier": 1.5,
+  "link": "finisher",
+  "delivery": {
+    "type": "around",
+    "radius": 7,
+    "radius_per_rank": 0.25
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "stat": "magic",
+      "coefficient": 5.46,
+      "coefficient_per_rank": 0.39
+    },
+    {
+      "type": "knockback",
+      "strength": 1.0
+    },
+    {
+      "type": "status",
+      "effect": "amemaru:stagger",
+      "duration": 1.5
+    }
+  ],
+  "animation": "wizard_meteor_release",
+  "cast_animation": "wizard_chant_long",
+  "sound": "amemaru:skill.wizard.meteor_impact"
+}

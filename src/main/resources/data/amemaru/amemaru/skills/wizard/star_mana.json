@@ -1,0 +1,29 @@
+{
+  "job": "wizard",
+  "school": "starlight",
+  "row": 6,
+  "column": 1,
+  "type": "passive",
+  "name": "星の魔力",
+  "description": "星の光を、自分の魔力に変える。魔力が上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 35,
+  "requires": [
+    {
+      "skill": "wizard/starry_sky",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "arcana",
+    "value": 5,
+    "value_per_rank": 1.25
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "job": "rogue",
+  "school": "venom",
+  "row": 9,
+  "column": 1,
+  "type": "passive",
+  "name": "毒に慣れた体",
+  "description": "毒にさらされ続けた体は、しぶとい。最大HPが上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 70,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "rogue/toxicologist",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "vitality",
+    "value": 8,
+    "value_per_rank": 1.5
+  }
+}

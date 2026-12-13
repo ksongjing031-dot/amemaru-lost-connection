@@ -1,0 +1,52 @@
+{
+  "job": "wizard",
+  "school": "frost",
+  "row": 9,
+  "column": 3,
+  "type": "active",
+  "name": "雷龍",
+  "description": "雷の龍を解き放つ。龍は敵から敵へ渡り歩き、感電させる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 50,
+  "requires": [
+    {
+      "skill": "wizard/ice_lance_rain",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 34
+  },
+  "cooldown": 15,
+  "cast": 1.2,
+  "cast_lock": 0,
+  "delivery": {
+    "type": "chain",
+    "range": 22,
+    "jumps": 6,
+    "jumps_per_rank": 0.5,
+    "jump_range": 10,
+    "falloff": 0.9
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "stat": "magic",
+      "coefficient": 2.86,
+      "coefficient_per_rank": 0.195
+    },
+    {
+      "type": "shock",
+      "duration": 6
+    }
+  ],
+  "animation": "wizard_chain_lightning",
+  "sound": "amemaru:skill.wizard.thunder_call"
+}

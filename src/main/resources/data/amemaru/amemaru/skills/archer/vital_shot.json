@@ -1,0 +1,29 @@
+{
+  "job": "archer",
+  "school": "sniping",
+  "row": 8,
+  "column": 3,
+  "type": "passive",
+  "name": "急所射ち",
+  "description": "急所に入った矢は、深く刺さる。会心ダメージが上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 55,
+  "requires": [
+    {
+      "skill": "archer/hunter_eye",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "lethality",
+    "value": 10,
+    "value_per_rank": 2.0
+  }
+}

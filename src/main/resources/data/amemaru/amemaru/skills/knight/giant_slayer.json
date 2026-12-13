@@ -1,0 +1,30 @@
+{
+  "job": "knight",
+  "school": "greatsword",
+  "row": 11,
+  "column": 2,
+  "type": "passive",
+  "name": "巨人殺し",
+  "description": "どんな巨体も、大剣の前には等しい。ボスに与えるダメージが上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 95,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "knight/greatsword_essence",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "boss_slayer",
+    "value": 8,
+    "value_per_rank": 1.5
+  }
+}

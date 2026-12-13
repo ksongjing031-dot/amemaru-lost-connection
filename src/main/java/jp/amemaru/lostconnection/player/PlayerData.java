@@ -426,8 +426,11 @@ public final class PlayerData {
 
     // ---------------------------------------------------------------- スキルツリー（11月24日）
 
-    /** 今のスキルツリーの形の版。 */
-    public static final int TREE_VERSION = 1;
+    /**
+     * 今のスキルツリーの形の版（1：11月24日の星座のツリー。2：12月13日、スキルツリーとパッシブツリーを分け、ポイントも2つにした。
+     * 前の版のデータは、ログインのときにすべて戻す）。
+     */
+    public static final int TREE_VERSION = 2;
 
     /** 取ったステータスの節（読み取り専用）。 */
     public Set<String> getTreeNodes() {

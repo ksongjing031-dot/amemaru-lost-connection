@@ -253,3 +253,60 @@ active(J, "back_strike", "hard", 4, 3, "背当て",
 passive(J, "adamant_body", "hard", 1, "金剛身",
         "気を体の表に張りめぐらせ、打たれても崩れない。受けるダメージが減り、気が満ちているほど、さらに減る。", "adamant_body", (6, 2),
         col=3)
+
+
+# ================================================================ 12月13日：Lv100までのスキル（ご判断「1職業あたり約14」）【補完】
+# ---- 剛（Lv32・Lv44・Lv66・Lv82）
+active(J, "rending_fist", "hard", 6, 3, "剛拳・烈破",
+       "腰を落として放つ重い正拳。守りを砕く。",
+       mp=22, cd=10, delivery=MELEE, effects=[dmg("attack", (2.4, 0.35)), armor_break(5)], anim="monk_heavy",
+       sound="amemaru:skill.monk.hakkei", requires="monk/thunder_fist")
+active(J, "whirl_fist", "hard", 8, 1, "旋風拳",
+       "体を独楽のように回し、まわりの敵へ拳を四度打ちこむ。少し押し返す。",
+       mp=26, cd=12, delivery=d_around((4, 0.5)), effects=[dmg("attack", (0.7, 0.1), hits=4, interval=4), kb(0.3)], anim="monk_kick",
+       sound="amemaru:skill.monk.chain_kicks", requires="monk/rending_fist")
+active(J, "adamant_crush", "hard", 10, 3, "金剛・破砕",
+       "金剛の体ごと跳び、拳で大地を砕く。まわりの敵を打ち上げ、よろめかせる。",
+       mp=38, cd=22, delivery=d_leap(12, (4.5, 0.5)), effects=[dmg("attack", (3.8, 0.5)), stagger(1.8), launch(0.5)], anim="monk_slam",
+       sound="amemaru:skill.monk.mountain_breaker", impact_sound="amemaru:skill.monk.mountain_breaker_impact",
+       requires="monk/whirl_fist")
+active(J, "overlord_fists", "hard", 12, 1, "百烈覇王拳",
+       "覇王の拳を、目にも止まらぬ速さで十二度打ちこむ。最後によろめかせる。",
+       mp=46, cd=26, link="finisher", delivery=MELEE, effects=[dmg("attack", (0.55, 0.08), hits=12, interval=2), stagger(1.0)],
+       anim="monk_hundred", sound="amemaru:skill.monk.hundred_fists", requires="monk/adamant_crush")
+# ---- 柔（Lv38・Lv50・Lv74・Lv90）
+active(J, "flowing_palm", "soft", 7, 1, "流水掌",
+       "水の流れのような掌打。敵を押し返し、与えたダメージの一部だけHPが戻る。",
+       mp=20, cd=9, delivery=MELEE, effects=[dmg("attack", (1.8, 0.25), lifesteal=15), kb(0.6)], anim="monk_palm",
+       sound="amemaru:skill.monk.palm_strike", requires="monk/inch_punch")
+active(J, "ki_shield", "soft", 9, 3, "気の盾",
+       "気を練って、体のまわりに盾を張る（8秒）。気が25たまる。",
+       mp=24, cd=24, delivery=d_self(), effects=[barrier((2.2, 0.35), 8, stat="attack"), gauge(25)], anim="monk_stance",
+       sound="amemaru:skill.monk.flowing_stance", requires="monk/flowing_palm")
+active(J, "sky_kick", "soft", 11, 3, "天翔脚",
+       "天を翔けるように跳び蹴る。通り道の敵を打ち上げる。",
+       mp=36, cd=16, delivery=d_dash((9, 1), 1.6), effects=[dmg("attack", (3.4, 0.45)), launch(0.6)], anim="monk_rush",
+       sound="amemaru:skill.monk.back_strike", requires="monk/ki_shield")
+active(J, "selfless_state", "soft", 13, 1, "無我の境地",
+       "我を忘れ、ただ流れに身をまかせる。しばらく与えるダメージ・素早さが大きく上がり、受けるダメージが減る。",
+       mp=44, cd=60, delivery=d_self(),
+       effects=[buff("power_up", (10, 1), (25, 4)), buff("haste", (10, 1), (20, 3)), buff("protect", (10, 1), (15, 3))],
+       anim="monk_heaven", sound="amemaru:skill.monk.heaven_earth", requires="monk/sky_kick")
+# ---- パッシブ（剛 Lv35・Lv55・Lv80／柔 Lv45・Lv70・Lv95）
+passive(J, "steel_fist", "hard", 6, "鋼の拳", "鍛えた拳は、鋼より固い。攻撃が上がる。", "might", (5, 2.5), col=1,
+        requires="monk/finishing_blow")
+passive(J, "hard_peak", "hard", 8, "剛の極み", "剛の拳を極めた。剛の流派のスキルのダメージが上がる。", "school_mastery", (8, 3), col=3,
+        requires="monk/steel_fist")
+passive(J, "destruction", "hard", 10, "破壊の極意", "砕くべき一点を知っている。会心ダメージが上がる。", "lethality", (10, 4),
+        requires="monk/hard_peak")
+passive(J, "supple_body", "soft", 7, "柔の身", "しなやかな体は、打たれても折れない。防御が上がる。", "toughness", (6, 3), col=3,
+        requires="monk/reading_flow")
+passive(J, "heaven_breath", "soft", 9, "天地の呼吸", "天と地の気を、ひと息で巡らせる。最大HPが上がる。", "vitality", (8, 3), col=1,
+        requires="monk/supple_body")
+passive(J, "fist_saint", "soft", 11, "拳聖", "拳の道の果てにいる者。ボスに与えるダメージが上がる。", "boss_slayer", (8, 3),
+        requires="monk/heaven_breath")
+
+# 12月13日：足したスキルの演出（今ある演出を使う）
+use_fx({"monk/rending_fist": "monk_hakkei", "monk/whirl_fist": "monk_spin_kick", "monk/adamant_crush": "monk_mountain_breaker",
+        "monk/overlord_fists": "monk_hundred_bond", "monk/flowing_palm": "monk_palm_strike", "monk/ki_shield": "monk_flowing_stance",
+        "monk/sky_kick": "monk_collapsing_fist", "monk/selfless_state": "monk_heaven_earth"})

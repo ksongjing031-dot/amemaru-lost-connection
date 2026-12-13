@@ -238,6 +238,16 @@ public final class PassiveService {
         if (darkEdge > 0) {
             event.addFlat(StatType.CRIT_DAMAGE, darkEdge);
         }
+        // 12月13日（Lv100までのパッシブ。どの職業にも使える。同じ種類は1つの職業に1つだけ：build_jobs.py が確かめる）
+        addPercent(event, data, PassiveDef.Type.VITALITY, StatType.HP);
+        addPercent(event, data, PassiveDef.Type.MIGHT, StatType.ATTACK);
+        addPercent(event, data, PassiveDef.Type.ARCANA, StatType.MAGIC);
+        addPercent(event, data, PassiveDef.Type.TOUGHNESS, StatType.DEFENSE);
+        addPercent(event, data, PassiveDef.Type.SWIFTNESS, StatType.SPEED);
+        addFlat(event, data, PassiveDef.Type.KEEN, StatType.CRIT);
+        addFlat(event, data, PassiveDef.Type.LETHALITY, StatType.CRIT_DAMAGE);
+        addFlat(event, data, PassiveDef.Type.FOCUS_FLOW, StatType.COOLDOWN_REDUCTION);
+        addFlat(event, data, PassiveDef.Type.MENDING, StatType.HEAL_POWER);
         long now = player.level().getGameTime();
         BuffState buffs = data.getBuffs();
         if ((conditions & 64) != 0) {
@@ -247,6 +257,20 @@ public final class PassiveService {
             event.addFlat(StatType.CRIT, buffs.critUp(now));
         }
         LAST_CONDITIONS.put(player.getUUID(), conditions);
+    }
+
+    private static void addPercent(CollectStatsEvent event, PlayerData data, PassiveDef.Type type, StatType stat) {
+        double value = value(data, type);
+        if (value > 0) {
+            event.addPercent(stat, value);
+        }
+    }
+
+    private static void addFlat(CollectStatsEvent event, PlayerData data, PassiveDef.Type type, StatType stat) {
+        double value = value(data, type);
+        if (value > 0) {
+            event.addFlat(stat, value);
+        }
     }
 
     /**

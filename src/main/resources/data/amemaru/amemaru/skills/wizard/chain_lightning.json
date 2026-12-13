@@ -41,8 +41,8 @@
     {
       "type": "damage",
       "stat": "magic",
-      "coefficient": 1.7,
-      "coefficient_per_rank": 0.1
+      "coefficient": 2.21,
+      "coefficient_per_rank": 0.13
     }
   ],
   "animation": "wizard_chain_lightning",

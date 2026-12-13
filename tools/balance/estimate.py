@@ -61,10 +61,13 @@ REFERENCE = {1: [(4, "early", 0)], 2: [(9, "mid", 0)], 3: [(12, "mid", 1), (15, 
 # 氷の上に出る＋静寂の帳を破ったときの8秒（受けるダメージ1.3倍）で、70秒のうちおよそ半分【補完】
 UPTIME = {"mune": 0.5}
 
-# スキルツリー（tools/datagen/build_skill_trees.py の STAT_VALUES と同じ）：ステータスの節の値（内側・中ほど・外側）
-NODE = {"hp": (20, 24, 28), "mp": (10, 12, 14), "attack": (2, 2, 3), "magic": (2, 2, 3), "defense": (2, 2, 3),
-        "speed": (1, 1, 2), "crit": (0.8, 1.0, 1.2)}
+# スキルツリー（tools/datagen/build_skill_trees.py の STAT_VALUES と同じ）：ステータスの節の値（段の帯ごと。12月13日から5つ）
+NODE = {"hp": (20, 24, 28, 32, 36), "mp": (10, 12, 14, 16, 18), "attack": (2, 2, 3, 3, 4), "magic": (2, 2, 3, 3, 4),
+        "defense": (2, 2, 3, 3, 4), "speed": (1, 1, 2, 2, 2), "crit": (0.8, 1.0, 1.2, 1.4, 1.6)}
 STAT_SHARE = 0.55
+# 12月13日（スキルツリーとパッシブツリーを分けた・ご判断「別々のポイント」）：ステータスの節はパッシブツリーにあり、パッシブポイントで
+# 取る。パッシブポイントの7割をステータスの節（3割をパッシブスキル）に使う人を考える【補完】
+PASSIVE_STAT_SHARE = 0.7
 NODE_MIX = {"knight": {"hp": 0.35, "attack": 0.3, "defense": 0.25, "crit": 0.1},
             "wizard": {"magic": 0.45, "mp": 0.2, "hp": 0.2, "crit": 0.15}}
 # 大きな節（%）：18ポイントごとに1つ取るとする
@@ -89,13 +92,28 @@ def tree_points(level):
     return pts
 
 
+def stat_node_points(level):
+    """ステータスの節に使うポイント（12月13日から：パッシブポイントの7割。分ける前の定義なら、ツリーのポイントの55%）。"""
+    p = G["points"]
+    if p.get("passive_per_level", 0) > 0:
+        pts = p["passive_per_level"] * max(0, level - 1)
+        if p.get("passive_bonus_every", 0) > 0:
+            pts += p.get("passive_bonus", 0) * (level // p["passive_bonus_every"])
+        return pts * PASSIVE_STAT_SHARE
+    return tree_points(level) * STAT_SHARE
+
+
 def band_value(stat, level):
-    a, b, c = NODE[stat]
+    v = NODE[stat]
     if level < 10:
-        return a
+        return v[0]
     if level < 20:
-        return (a + b) / 2
-    return (b + c) / 2
+        return (v[0] + v[1]) / 2
+    if level < 36:
+        return (v[1] + v[2]) / 2
+    if level < 60:
+        return (v[2] + v[3]) / 2
+    return (v[3] + v[4]) / 2
 
 
 def rank_factor(level):
@@ -116,11 +134,12 @@ def stats(level, job, gear, refine):
         pct[k] += v
     for k, v in js.get("flat", {}).items():
         flat[k] += v
-    nodes = tree_points(level) * STAT_SHARE
+    nodes = stat_node_points(level)
     for k, share in NODE_MIX[job].items():
         flat[k] += nodes * share * band_value(k, level)
+    # 大きな節：ステータスの節に使うポイント10ごとに1つ（分ける前の「ツリーのポイント18ごとに1つ」と同じくらい）
     for k, v in NOTABLE[job].items():
-        pct[k] += v * (tree_points(level) // 18)
+        pct[k] += v * (int(nodes) // 10)
     out = {}
     for k in KEYS:
         v = G["base"].get(k, 0) + G["per_level"].get(k, 0) * (level - 1) + flat[k]

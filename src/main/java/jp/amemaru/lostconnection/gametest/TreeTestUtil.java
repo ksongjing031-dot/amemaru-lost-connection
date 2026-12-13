@@ -52,9 +52,9 @@ final class TreeTestUtil {
         throw new GameTestAssertException("2つの節の間に節がありません：" + a + "・" + b);
     }
 
-    /** 核のとなりの、ステータスの節（なければテストを落とす）。 */
+    /** 核のとなりの、ステータスの節（12月13日：パッシブツリーの核。なければテストを落とす）。 */
     static String statNextToCore(SkillTreeDef tree) {
-        for (String neighbor : tree.neighbors(tree.core().id())) {
+        for (String neighbor : tree.neighbors(tree.core(SkillTreeDef.Tree.PASSIVE).id())) {
             SkillTreeDef.Node node = tree.node(neighbor);
             if (node != null && node.isStatNode()) {
                 return neighbor;

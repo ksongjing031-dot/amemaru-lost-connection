@@ -35,9 +35,9 @@
     {
       "type": "detonate",
       "stat": "magic",
-      "base": 0.9,
-      "per_stack": 0.68,
-      "per_stack_per_rank": 0.075
+      "base": 1.17,
+      "per_stack": 0.884,
+      "per_stack_per_rank": 0.0975
     }
   ],
   "animation": "wizard_star_burst",

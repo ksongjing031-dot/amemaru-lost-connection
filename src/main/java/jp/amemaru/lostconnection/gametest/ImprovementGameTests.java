@@ -176,18 +176,24 @@ public final class ImprovementGameTests {
             LevelService.setLevel(player, data, 10);
             check(helper, JobService.changeJob(player, data, job("knight")), "ナイトを選べません");
             int before = LevelService.availableSkillPoints(data, GrowthRules.current());
+            int passiveBefore = LevelService.availablePassivePoints(data, GrowthRules.current());
             SkillTreeDef knightTree = TreeTestUtil.tree(job("knight").id());
             TreeTestUtil.takePath(helper, player, data, knightTree,
                     TreeTestUtil.nodeOf(knightTree, AmemaruMod.id("knight/shield_bond")));
             TreeTestUtil.take(helper, player, data, knightTree, TreeTestUtil.statNextToCore(knightTree));
+            // 12月13日：スキル（スキルポイント1）と、パッシブツリーのステータスの節（パッシブポイント1）
             int spent = before - LevelService.availableSkillPoints(data, GrowthRules.current());
-            check(helper, spent == 3 && data.getTreeNodes().size() == 2,
-                    "3ポイント（ステータスの節2つとスキル1つ）を使えません：" + spent + "・" + data.getTreeNodes());
+            int passiveSpent = passiveBefore - LevelService.availablePassivePoints(data, GrowthRules.current());
+            check(helper, spent == 1 && passiveSpent == 1 && data.getTreeNodes().size() == 1,
+                    "スキルポイント1・パッシブポイント1（スキル1つとステータスの節1つ）を使えません：" + spent + "・" + passiveSpent + "・"
+                            + data.getTreeNodes());
             check(helper, JobService.changeJob(player, data, job("wizard")), "ウィザードに変えられません");
             check(helper, data.getTreeNodes().isEmpty(), "転職したのに、取った節が残っています：" + data.getTreeNodes());
             check(helper, data.getSkillRank(AmemaruMod.id("knight/shield_bond")) == 0, "転職したのに、ナイトのスキルが残っています");
             int after = LevelService.availableSkillPoints(data, GrowthRules.current());
-            check(helper, after == before, "戻ったポイントの数が合いません：" + after + "（" + before + "）");
+            int passiveAfter = LevelService.availablePassivePoints(data, GrowthRules.current());
+            check(helper, after == before && passiveAfter == passiveBefore,
+                    "戻ったポイントの数が合いません：" + after + "（" + before + "）・" + passiveAfter + "（" + passiveBefore + "）");
             SkillTreeDef wizardTree = TreeTestUtil.tree(job("wizard").id());
             TreeTestUtil.take(helper, player, data, wizardTree, TreeTestUtil.statNextToCore(wizardTree));
             check(helper, data.getTreeNodes().size() == 1, "ウィザードのツリーで振り直せません：" + data.getTreeNodes());

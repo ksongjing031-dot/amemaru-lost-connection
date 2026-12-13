@@ -72,7 +72,10 @@ public final class HitHooks {
         if (dealt > 0) {
             FormService.onPlayerHit(attacker, target, now);
         }
-        if (data.getBuffs().stealthed(now) && PassiveService.value(data, PassiveDef.Type.FADE) > 0) {
+        if (data.getBuffs().invisible(now)) {
+            // 12月13日（ローグの透明化）：攻撃すると姿が戻る（潜伏も解ける）
+            StealthService.unveil(attacker, data);
+        } else if (data.getBuffs().stealthed(now) && PassiveService.value(data, PassiveDef.Type.FADE) > 0) {
             StealthService.reveal(attacker, data);
         }
         boolean countPresence = ctx == null || !ctx.presenceCounted;
@@ -81,8 +84,12 @@ public final class HitHooks {
         }
         GaugeService.onHit(attacker, data, now, countPresence);
         BuffState buffs = data.getBuffs();
+        // 12月13日（ローグの毒の極み）：毒が5つ以上重なった敵に当てると、毒を弾けさせて大きなダメージ（毒を重ねる前に見る）
+        if (dealt > 0 && target.isAlive()) {
+            venomClimax(attacker, data, target);
+        }
         if (buffs.venom(now) && target.isAlive()) {
-            int cap = 3 + PassiveService.extraPoisonStacks(data);
+            int cap = AfflictionService.BASE_POISON_CAP + PassiveService.extraPoisonStacks(data);
             double toxin = PassiveService.value(data, PassiveDef.Type.TOXIN_POWER);
             AfflictionService.addPoison(target, 1, cap, buffs.venomPower * (1.0 + toxin / 100.0), 120, attacker);
         }
@@ -119,6 +126,33 @@ public final class HitHooks {
                 }
             });
         }
+    }
+
+    /** 毒の極みが弾ける、毒の数。 */
+    public static final int VENOM_CLIMAX_STACKS = 5;
+
+    /**
+     * 12月13日（ローグの毒の極み。ご意見「毒を5回連続で付与して攻撃すると大ダメージが出る」）：毒が5つ以上重なった敵に攻撃を当てると、
+     * 毒をすべて弾けさせ、攻撃 ×（2 + 値 ÷ 10）×（毒の数 ÷ 5）のダメージを与える（防御で減る。標・蝕みが効く）。
+     */
+    static void venomClimax(ServerPlayer attacker, PlayerData data, LivingEntity target) {
+        PassiveService.Active climax = PassiveService.find(data, PassiveDef.Type.VENOM_CLIMAX);
+        if (climax == null || AfflictionService.poisonStacks(target) < VENOM_CLIMAX_STACKS) {
+            return;
+        }
+        int stacks = AfflictionService.consumePoison(target);
+        if (stacks < VENOM_CLIMAX_STACKS) {
+            return;
+        }
+        double power = data.getStats().get(jp.amemaru.lostconnection.player.StatType.ATTACK) * (2.0 + climax.value() / 10.0)
+                * stacks / (double) VENOM_CLIMAX_STACKS;
+        if (CombatTargets.isBoss(target)) {
+            power *= 1.0 + PassiveService.value(data, PassiveDef.Type.BOSS_SLAYER) / 100.0;
+        }
+        // 毒を消した時点で、弾ける見た目（POISON_BURST）は AfflictionService が送っている
+        CombatService.dealStatusDamage(target, power, attacker, CombatTextS2C.Kind.CRIT);
+        target.level().playSound(null, target.getX(), target.getY(), target.getZ(), net.minecraft.sounds.SoundEvents.GLASS_BREAK,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 0.6F);
     }
 
     /** 連なる矢の上がり幅（%）。 */

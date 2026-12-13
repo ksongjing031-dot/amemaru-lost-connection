@@ -75,7 +75,7 @@ public final class StatusVisuals {
         int rows = 0;
         for (StatusFxS2C.Kind kind : new StatusFxS2C.Kind[]{StatusFxS2C.Kind.CHILL, StatusFxS2C.Kind.BRAND,
                 StatusFxS2C.Kind.ARMOR_BREAK, StatusFxS2C.Kind.SHIELD_BOND, StatusFxS2C.Kind.MARK, StatusFxS2C.Kind.ADMONISHED,
-                StatusFxS2C.Kind.GUARDIAN_BELL}) {
+                StatusFxS2C.Kind.GUARDIAN_BELL, StatusFxS2C.Kind.LOOT_MARK}) {
             if (state.kinds.containsKey(kind)) {
                 rows++;
             }
@@ -402,6 +402,14 @@ public final class StatusVisuals {
             draw.billboard(draw.translucent(FxTextures.RING), at, 0.5F, 0.0F, MARK_SHADE_RED, 0.6F);
             draw.billboard(draw.glow(FxTextures.RING), at, 0.46F, 0.0F, MARK_RED, 0.8F);
             draw.billboard(draw.glow(FxTextures.STAR), at, 0.3F, time * 0.08F, MARK_RED, 0.9F);
+            row += MARK_ROW;
+        }
+        // 12月13日：獲物の印（ローグの掠め取り。倒すと落とし物が増える）：金の輪と、回る星
+        if ((value = state.kinds.get(StatusFxS2C.Kind.LOOT_MARK)) != null && !firstPersonSelf) {
+            Vec3 at = head.add(0.0, row + 0.05 + Mth.sin(time * 0.12F) * 0.03, 0.0);
+            draw.billboard(draw.translucent(FxTextures.RING), at, 0.42F, 0.0F, MARK_SHADE_GOLD, 0.6F);
+            draw.billboard(draw.glow(FxTextures.RING), at, 0.38F, 0.0F, 0xFFD25A, 0.85F);
+            draw.billboard(draw.glow(FxTextures.STAR), at, 0.24F, -time * 0.06F, 0xFFF2B0, 0.9F);
             row += MARK_ROW;
         }
         if ((value = state.kinds.get(StatusFxS2C.Kind.ADMONISHED)) != null && !firstPersonSelf) {

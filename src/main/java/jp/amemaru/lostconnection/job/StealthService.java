@@ -50,6 +50,36 @@ public final class StealthService {
         });
     }
 
+    /**
+     * 12月13日（ローグの透明化。ご意見「透明化」）：姿を消す。潜伏と同じく敵に見失われ、姿も見えなくなる。
+     * 次の一撃は {@code power}% 強く、必ず会心になる（{@code CombatBonuses}）。攻撃すると解ける（{@code HitHooks}）。
+     */
+    public static void vanish(ServerPlayer player, int ticks, double power) {
+        PlayerDataCapability.get(player).ifPresent(data -> {
+            long now = player.level().getGameTime();
+            BuffState buffs = data.getBuffs();
+            buffs.invisibleUntil = Math.max(buffs.invisibleUntil, now + ticks);
+            buffs.invisiblePower = Math.max(buffs.invisible(now) ? buffs.invisiblePower : 0.0, power);
+            player.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.INVISIBILITY, (int) (buffs.invisibleUntil - now), 0,
+                    false, false, true));
+            player.addEffect(new MobEffectInstance(ModEffects.INVISIBLE.get(), (int) (buffs.invisibleUntil - now), 0, false, false, true));
+        });
+        hide(player, ticks);
+    }
+
+    /** 透明化を解く（攻撃した・時間が切れた）。潜伏も一緒に解く。 */
+    public static void unveil(ServerPlayer player, PlayerData data) {
+        BuffState buffs = data.getBuffs();
+        if (buffs.invisibleUntil == 0) {
+            return;
+        }
+        buffs.invisibleUntil = 0;
+        buffs.invisiblePower = 0;
+        player.removeEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY);
+        player.removeEffect(ModEffects.INVISIBLE.get());
+        reveal(player, data);
+    }
+
     /** 潜伏を解く（気配消しで潜んでいるときに攻撃した）。 */
     public static void reveal(ServerPlayer player, PlayerData data) {
         BuffState buffs = data.getBuffs();

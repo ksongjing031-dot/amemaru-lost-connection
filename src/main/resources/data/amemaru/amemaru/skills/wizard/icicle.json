@@ -36,8 +36,8 @@
     {
       "type": "damage",
       "stat": "magic",
-      "coefficient": 1.8,
-      "coefficient_per_rank": 0.125,
+      "coefficient": 2.34,
+      "coefficient_per_rank": 0.1625,
       "bonus_status": "amemaru:frozen",
       "bonus": 1.8,
       "bonus_per_rank": 0.05,

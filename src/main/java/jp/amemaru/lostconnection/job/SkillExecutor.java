@@ -564,6 +564,11 @@ public final class SkillExecutor {
                     StealthService.hide(caster, Mth.ceil(effect.value("duration", rank) * 20.0));
                 }
             }
+            case INVISIBILITY -> {
+                if (caster != null) {
+                    StealthService.vanish(caster, Mth.ceil(effect.value("duration", rank) * 20.0), effect.value("value", rank));
+                }
+            }
             case COMBO_STEP -> {
                 if (caster != null && casterData != null) {
                     ComboService.addStep(caster, casterData, now);
@@ -771,6 +776,11 @@ public final class SkillExecutor {
                 if (enemy) {
                     AfflictionService.mark(target, effect.value("value", rank) * Math.max(1.0, multiplier),
                             Mth.ceil(effect.value("duration", rank) * 20.0), caster);
+                }
+            }
+            case LOOT_MARK -> {
+                if (enemy) {
+                    AfflictionService.lootMark(target, effect.value("value", rank), Mth.ceil(effect.value("duration", rank) * 20.0), caster);
                 }
             }
             case ROOT -> {

@@ -6,9 +6,12 @@
   },
   "points": {
     "stat_per_level": 0,
-    "skill_per_level": 2,
+    "skill_per_level": 1,
     "skill_bonus_every": 5,
-    "skill_bonus": 1
+    "skill_bonus": 1,
+    "passive_per_level": 1,
+    "passive_bonus_every": 2,
+    "passive_bonus": 1
   },
   "base": {
     "hp": 200,

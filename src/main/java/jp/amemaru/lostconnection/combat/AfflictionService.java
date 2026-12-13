@@ -50,6 +50,11 @@ import java.util.UUID;
 public final class AfflictionService {
     /** 毒の上限（パッシブで増えても、ここまで）。 */
     public static final int POISON_HARD_CAP = 10;
+    /**
+     * 毒をまとう強化（毒塗り）・毒の連鎖で重なる上限（12月13日：3 → 5。ご意見「毒を5回連続で付与して攻撃すると大ダメージ」。
+     * 5つ重ねた敵を打つと、ローグの「毒の極み」が弾ける）。しみる毒の分は、さらに足す。
+     */
+    public static final int BASE_POISON_CAP = 5;
 
     private static final class Poison {
         final LivingEntity target;
@@ -76,6 +81,8 @@ public final class AfflictionService {
     private static final Map<UUID, Valued> WEAKENS = new HashMap<>();
     private static final Map<UUID, Valued> BLINDS = new HashMap<>();
     private static final Map<UUID, Double> STAR_GUIDES = new HashMap<>();
+    /** 12月13日（ローグの掠め取り）：獲物の印（倒れたときに DropService が使う。倒れても onDeath では消さない）。 */
+    private static final Map<UUID, Valued> LOOT_MARKS = new HashMap<>();
 
     private AfflictionService() {
     }
@@ -233,7 +240,7 @@ public final class AfflictionService {
         }
         int stacks = (int) Math.round(contagion.value());
         double radius = contagion.radius();
-        int cap = 3 + PassiveService.extraPoisonStacks(data);
+        int cap = BASE_POISON_CAP + PassiveService.extraPoisonStacks(data);
         for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, dead.getBoundingBox().inflate(radius),
                 entity -> entity != dead && CombatTargets.isEnemy(entity))) {
             addPoison(near, stacks, cap, poison.perStack, 120, source);
@@ -255,6 +262,39 @@ public final class AfflictionService {
         MARKS.put(target.getUUID(), new Valued(next, until));
         setEffect(target, ModEffects.HUNTER_MARK.get(), 0, (int) (until - now), source);
         StatusService.sync(target, fresh ? StatusFxS2C.Event.MARKED : StatusFxS2C.Event.NONE);
+    }
+
+    /**
+     * 12月13日（ローグの掠め取り。ご意見「敵を倒した際のドロップを増やすスキル」）：獲物の印をつける。
+     * この間に倒れると、受け取る人みんなの落とし物 +value%（{@code DropService}。ボスは半分）。強い方の値と、長い方の時間を残す。
+     */
+    public static void lootMark(LivingEntity target, double value, int ticks, @Nullable Entity source) {
+        if (!target.isAlive() || value <= 0) {
+            return;
+        }
+        if (CombatTargets.isBoss(target)) {
+            value *= 0.5;
+        }
+        long now = target.level().getGameTime();
+        Valued before = LOOT_MARKS.get(target.getUUID());
+        boolean fresh = before == null || before.until <= now;
+        double next = fresh ? value : Math.max(value, before.value);
+        long until = fresh ? now + ticks : Math.max(before.until, now + ticks);
+        LOOT_MARKS.put(target.getUUID(), new Valued(next, until));
+        setEffect(target, ModEffects.LOOT_MARK.get(), 0, (int) (until - now), source);
+        StatusService.sync(target, StatusFxS2C.Event.NONE);
+    }
+
+    /** 獲物の印の上がり幅（%。なければ0）。 */
+    public static double lootMarkBonus(LivingEntity target) {
+        return active(LOOT_MARKS, target);
+    }
+
+    /** 倒れた敵の獲物の印を取り出して消す（%。なければ0。{@code DropService}）。 */
+    public static double consumeLootMark(LivingEntity target) {
+        double bonus = lootMarkBonus(target);
+        LOOT_MARKS.remove(target.getUUID());
+        return bonus;
     }
 
     /** 標の上がり幅（%。なければ0）。 */
@@ -358,6 +398,7 @@ public final class AfflictionService {
         MARKS.values().removeIf(valued -> valued.until < now - 20);
         WEAKENS.values().removeIf(valued -> valued.until < now - 20);
         BLINDS.values().removeIf(valued -> valued.until < now - 20);
+        LOOT_MARKS.values().removeIf(valued -> valued.until < now - 20);
         if (STAR_GUIDES.size() > 512) {
             STAR_GUIDES.clear();
         }
@@ -374,5 +415,6 @@ public final class AfflictionService {
         WEAKENS.clear();
         BLINDS.clear();
         STAR_GUIDES.clear();
+        LOOT_MARKS.clear();
     }
 }

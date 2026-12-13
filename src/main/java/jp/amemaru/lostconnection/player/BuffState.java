@@ -109,6 +109,10 @@ public final class BuffState {
     public UUID regenGiver;
     /** 潜伏（煙玉・気配消し）：この時刻まで、敵に見失われる。 */
     public long stealthUntil;
+    /** 12月13日（ローグの透明化）：この時刻まで姿が消え、次の一撃が強く・必ず会心になる（攻撃すると解ける）。 */
+    public long invisibleUntil;
+    /** 透明化の、次の一撃の上がり幅（%）。 */
+    public double invisiblePower;
 
     public boolean rampart(long now) {
         return now < rampartUntil;
@@ -229,6 +233,11 @@ public final class BuffState {
         return now < stealthUntil;
     }
 
+    /** 12月13日：透明化しているか。 */
+    public boolean invisible(long now) {
+        return now < invisibleUntil;
+    }
+
     public void clear() {
         rampartUntil = 0;
         rampartReduction = 0;
@@ -289,5 +298,7 @@ public final class BuffState {
         regenPerSecond = 0;
         regenGiver = null;
         stealthUntil = 0;
+        invisibleUntil = 0;
+        invisiblePower = 0;
     }
 }

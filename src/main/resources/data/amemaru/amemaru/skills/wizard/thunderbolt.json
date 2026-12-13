@@ -38,8 +38,8 @@
     {
       "type": "damage",
       "stat": "magic",
-      "coefficient": 2.3,
-      "coefficient_per_rank": 0.15
+      "coefficient": 2.99,
+      "coefficient_per_rank": 0.195
     },
     {
       "type": "shock",

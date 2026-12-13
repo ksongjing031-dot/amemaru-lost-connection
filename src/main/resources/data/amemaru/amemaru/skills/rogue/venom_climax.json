@@ -1,0 +1,29 @@
+{
+  "job": "rogue",
+  "school": "venom",
+  "row": 1,
+  "column": 3,
+  "type": "passive",
+  "name": "毒の極み",
+  "description": "重ねた毒は、やがて体の中で牙をむく。毒が5つ重なった敵に攻撃を当てると、毒をすべて弾けさせて大きなダメージを与える。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 5,
+  "requires": [
+    {
+      "skill": "rogue/toxin_mastery",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "venom_climax",
+    "value": 10,
+    "value_per_rank": 2.5
+  }
+}

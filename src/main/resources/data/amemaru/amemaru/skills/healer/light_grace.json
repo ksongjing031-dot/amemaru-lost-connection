@@ -1,0 +1,29 @@
+{
+  "job": "healer",
+  "school": "blessing",
+  "row": 7,
+  "column": 3,
+  "type": "passive",
+  "name": "光の加護",
+  "description": "鈴に宿る光が、術を強める。魔力が上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 45,
+  "requires": [
+    {
+      "skill": "healer/bell_echo",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "arcana",
+    "value": 5,
+    "value_per_rank": 1.25
+  }
+}

@@ -149,9 +149,11 @@ public final class LevelService {
                 VitalsService.pushVanillaHealth(player, data);
             }
             // 11月24日：ステータスもスキルも、スキルツリーのポイントで振る（最後の引数は、スキルツリーを開くキー）
+            // 12月13日：スキルポイントとパッシブポイントの2つ
             int gain = growth.totalStatPoints(newLevel) - growth.totalStatPoints(oldLevel)
                     + growth.totalSkillPoints(newLevel) - growth.totalSkillPoints(oldLevel);
-            player.displayClientMessage(Component.translatable("message.amemaru.level_up", newLevel, gain,
+            int passiveGain = growth.totalPassivePoints(newLevel) - growth.totalPassivePoints(oldLevel);
+            player.displayClientMessage(Component.translatable("message.amemaru.level_up", newLevel, gain, passiveGain,
                             Component.keybind("key.amemaru.skill_tree"))
                     .withStyle(ChatFormatting.GOLD), false);
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
@@ -177,9 +179,14 @@ public final class LevelService {
         return Math.max(0, growth.totalStatPoints(data.getLevel()) - data.totalAllocated());
     }
 
-    /** まだ使っていないスキルポイント（レベルまでにもらえる合計から、スキルの習得に使った分を引く）。 */
+    /** まだ使っていないスキルポイント（レベルまでにもらえる合計から、スキルツリーに使った分を引く）。 */
     public static int availableSkillPoints(PlayerData data, GrowthDef growth) {
-        return Math.max(0, SkillTreeService.availablePoints(data, growth));
+        return Math.max(0, SkillTreeService.availablePoints(data, growth, jp.amemaru.lostconnection.job.def.SkillTreeDef.Tree.SKILL));
+    }
+
+    /** 12月13日：まだ使っていないパッシブポイント（レベルまでにもらえる合計から、パッシブツリーに使った分を引く）。 */
+    public static int availablePassivePoints(PlayerData data, GrowthDef growth) {
+        return Math.max(0, SkillTreeService.availablePoints(data, growth, jp.amemaru.lostconnection.job.def.SkillTreeDef.Tree.PASSIVE));
     }
 
     /**

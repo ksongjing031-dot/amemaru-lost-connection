@@ -95,6 +95,10 @@ public final class EffectDef {
         WEAKEN("weaken"),
         BLIND("blind"),
         STEALTH("stealth"),
+        /** 12月13日（ローグの透明化）：姿を消す。duration 秒、敵に見失われ、次の一撃 +value%・必ず会心。攻撃すると解ける。 */
+        INVISIBILITY("invisibility"),
+        /** 12月13日（ローグの掠め取り）：獲物の印。duration 秒の間に倒れると、落とし物 +value%。 */
+        LOOT_MARK("loot_mark"),
         TELEPORT_TO("teleport_to"),
         THROW("throw"),
         LAUNCH("launch"),
@@ -378,6 +382,14 @@ public final class EffectDef {
                 put(params, "duration", Ranked.read(json, "duration", 0.05, 120.0), maxRank, 0.05, 120.0);
             }
             case ROOT, STEALTH -> put(params, "duration", Ranked.read(json, "duration", 0.05, 60.0), maxRank, 0.05, 60.0);
+            case INVISIBILITY -> {
+                put(params, "duration", Ranked.read(json, "duration", 0.05, 60.0), maxRank, 0.05, 60.0);
+                put(params, "value", Ranked.read(json, "value", 0.0, 500.0), maxRank, 0.0, 500.0);
+            }
+            case LOOT_MARK -> {
+                put(params, "value", Ranked.read(json, "value", 0.0, 500.0), maxRank, 0.0, 500.0);
+                put(params, "duration", Ranked.read(json, "duration", 0.05, 120.0), maxRank, 0.05, 120.0);
+            }
             case THROW -> put(params, "strength", Ranked.readOptional(json, "strength", 1.0, 0.1, 5.0), maxRank, 0.1, 5.0);
             case LAUNCH -> put(params, "strength", Ranked.read(json, "strength", 0.05, 3.0), maxRank, 0.05, 3.0);
             case TELEPORT_TO, COMBO_STEP -> {

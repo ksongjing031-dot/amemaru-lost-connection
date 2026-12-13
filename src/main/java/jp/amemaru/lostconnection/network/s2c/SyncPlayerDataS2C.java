@@ -38,6 +38,8 @@ public final class SyncPlayerDataS2C {
     private final int expToNext;
     private final int statPoints;
     private final int skillPoints;
+    /** 12月13日：パッシブツリーのポイントの残り。 */
+    private int passivePoints;
     private final int[] allocated;
     // ステータス
     private final double[] stats;
@@ -111,6 +113,7 @@ public final class SyncPlayerDataS2C {
                 data.getStats().toArray(),
                 data.getHp(),
                 data.getMp());
+        message.passivePoints = LevelService.availablePassivePoints(data, growth);
         if (data.getBuffs().barrier(now)) {
             message.barrier = data.getBuffs().barrierAmount;
             message.barrierMax = data.getBuffs().barrierMax;
@@ -189,6 +192,7 @@ public final class SyncPlayerDataS2C {
             buf.writeVarInt(expToNext);
             buf.writeVarInt(statPoints);
             buf.writeVarInt(skillPoints);
+            buf.writeVarInt(passivePoints);
             buf.writeVarInt(allocated.length);
             for (int value : allocated) {
                 buf.writeVarInt(value);
@@ -258,6 +262,7 @@ public final class SyncPlayerDataS2C {
         int expToNext = 0;
         int statPoints = 0;
         int skillPoints = 0;
+        int passivePoints = 0;
         int[] allocated = new int[0];
         double[] stats = new double[0];
         double hp = 0;
@@ -271,6 +276,7 @@ public final class SyncPlayerDataS2C {
             expToNext = buf.readVarInt();
             statPoints = buf.readVarInt();
             skillPoints = buf.readVarInt();
+            passivePoints = buf.readVarInt();
             allocated = new int[checkLength(buf.readVarInt())];
             for (int i = 0; i < allocated.length; i++) {
                 allocated[i] = buf.readVarInt();
@@ -292,6 +298,7 @@ public final class SyncPlayerDataS2C {
                 allocated, stats, hp, mp);
         message.barrier = barrier;
         message.barrierMax = barrierMax;
+        message.passivePoints = passivePoints;
         if ((sections & PlayerData.SYNC_JOB) != 0) {
             message.defsVersion = buf.readVarInt();
             message.jobIndex = buf.readVarInt() - 1;
@@ -381,6 +388,11 @@ public final class SyncPlayerDataS2C {
 
     public int statPoints() {
         return statPoints;
+    }
+
+    /** 12月13日：パッシブツリーのポイントの残り。 */
+    public int passivePoints() {
+        return passivePoints;
     }
 
     public int skillPoints() {

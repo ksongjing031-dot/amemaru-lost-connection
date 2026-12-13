@@ -259,7 +259,7 @@ public class StatusScreen extends Screen {
         int right = leftX + leftWidth;
         int gemX = x;
         int gemY = top + 27;
-        boolean pointsLeft = state.skillPoints() > 0;
+        boolean pointsLeft = state.skillPoints() > 0 || state.passivePoints() > 0;
         RenderSystem.enableBlend();
         if (pointsLeft) {
             float pulse = 0.45F + 0.55F * (0.5F + 0.5F * Mth.sin(Util.getMillis() / 1000.0F * 4.4F));
@@ -285,7 +285,8 @@ public class StatusScreen extends Screen {
                 ? Component.translatable("screen.amemaru.status.level_max", state.level())
                 : Component.translatable("screen.amemaru.status.level", state.level());
         graphics.drawString(font, UiStyle.clip(font, levelText.getString(), right - textX), textX, gemY + 4, TEXT, true);
-        Component points = Component.translatable("screen.amemaru.status.skill_points", state.skillPoints());
+        // 12月13日：スキルポイントとパッシブポイント
+        Component points = Component.translatable("screen.amemaru.status.skill_points", state.skillPoints(), state.passivePoints());
         graphics.drawString(font, UiStyle.clip(font, points.getString(), right - textX), textX, gemY + 16,
                 pointsLeft ? TEXT_POINTS : TEXT_DIM, false);
         pointsTop = gemY + 15;

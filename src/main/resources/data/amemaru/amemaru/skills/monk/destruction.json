@@ -1,0 +1,30 @@
+{
+  "job": "monk",
+  "school": "hard",
+  "row": 10,
+  "column": 2,
+  "type": "passive",
+  "name": "破壊の極意",
+  "description": "砕くべき一点を知っている。会心ダメージが上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 80,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "monk/hard_peak",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "lethality",
+    "value": 10,
+    "value_per_rank": 2.0
+  }
+}

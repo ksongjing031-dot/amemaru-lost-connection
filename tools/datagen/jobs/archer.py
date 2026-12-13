@@ -206,3 +206,62 @@ active(J, "arrow_fan", "rapid", 4, 0, "扇射",
        "前へ扇のように5本の矢を放ち、当たった敵を押し返す。",
        mp=22, cd=11, cdpr=-0.5, delivery=d_projectile(20, speed=2.2, count=5, spread=50), effects=[dmg("attack", (1.0, 0.15)), kb(0.4)],
        tags=["arrow"], anim="archer_fan", requires="archer/burst_arrow")
+
+
+# ================================================================ 12月13日：Lv100までのスキル（ご判断「1職業あたり約14」）【補完】
+# ---- 狙撃（Lv32・Lv44・Lv66・Lv82）
+active(J, "hawk_arrow", "sniping", 6, 3, "鷹の一矢",
+       "鷹のように狙いすまし、重い一矢を放つ。守りの2割をつらぬく。",
+       mp=24, cd=10, delivery=d_projectile(32, speed=2.6, kind="arrow"), effects=[dmg("attack", (2.6, 0.4), pierce=20)],
+       tags=["arrow"], anim="archer_heavy", sound="amemaru:skill.archer.full_draw", requires="archer/sky_piercer")
+active(J, "piercing_light", "sniping", 8, 1, "貫く光矢",
+       "光をまとった矢で、一直線に貫く。当たった敵に標をつける。",
+       mp=30, cd=14, delivery=d_line(30, 1.4), effects=[dmg("attack", (3.0, 0.45), pierce=30), mark(15, 6)], tags=["arrow"],
+       anim="archer_release", sound="amemaru:skill.archer.drill_arrow", requires="archer/hawk_arrow")
+active(J, "star_piercer", "sniping", 10, 3, "星穿ち",
+       "弓を引き絞り、星をも穿つ一矢を放つ。溜めるほど強い（最大1.6倍）。守りの4割をつらぬく。",
+       mp=40, cd=22, charge=(1.5, 0.6, 1.6), link="finisher", delivery=d_line(36, 1.8),
+       effects=[dmg("attack", (4.4, 0.6), pierce=40)], tags=["arrow"], anim="archer_sky", charge_anim="archer_kneel",
+       sound="amemaru:skill.archer.sky_piercer", requires="archer/piercing_light")
+active(J, "farsight_arrow", "sniping", 12, 1, "千里眼の矢",
+       "千里の先まで見通して、急所に矢を届かせる。大きなダメージを与え、よろめかせる。",
+       mp=46, cd=26, delivery=d_projectile(40, speed=3.0, kind="arrow"), effects=[dmg("attack", (5.0, 0.65), pierce=30), stagger(1.5)],
+       tags=["arrow"], anim="archer_star_release", sound="amemaru:skill.archer.shooting_star", requires="archer/star_piercer")
+# ---- 速射（Lv38・Lv50・Lv74・Lv90）
+active(J, "rapid_dance", "rapid", 7, 1, "連射の舞",
+       "風に乗って舞うように構える。しばらく足が速くなり、与えるダメージが上がる。",
+       mp=24, cd=30, delivery=d_self(), effects=[buff("haste", (8, 1), (20, 3)), buff("power_up", (8, 1), (12, 2))],
+       anim="archer_dance", sound="amemaru:skill.archer.wind_cloak", requires="archer/arrow_storm")
+active(J, "hundred_rain", "rapid", 9, 3, "百矢の雨",
+       "空へ百本の矢を放ち、広い範囲に矢の雨を降らせる（4秒）。",
+       mp=34, cd=18, delivery=d_point(24, (6, 0.5)), effects=[zone((6, 0.5), 4, 0.4, [dmg("attack", (0.5, 0.08))])], tags=["arrow"],
+       anim="archer_sky", sound="amemaru:skill.archer.arrow_rain", impact_sound="amemaru:skill.archer.arrow_rain_impact",
+       requires="archer/rapid_dance")
+active(J, "storm_volley", "rapid", 11, 3, "嵐の矢束",
+       "矢を束ねて、扇のように9本放つ。当たった敵を押し返す。",
+       mp=40, cd=16, delivery=d_projectile(24, speed=2.2, count=9, spread=50, kind="arrow"), effects=[dmg("attack", (1.0, 0.15)), kb(0.3)],
+       tags=["arrow"], anim="archer_fan", sound="amemaru:skill.archer.arrow_fan", requires="archer/hundred_rain")
+active(J, "gale_tempest", "rapid", 13, 1, "疾風怒濤",
+       "自分を目にして矢の嵐を起こす（5秒）。まわりの敵を矢が打ち続け、足も速くなる。歩くと嵐もついてくる。",
+       mp=52, cd=36, delivery=d_self(),
+       effects=[zone((5, 0.5), 5, 0.3, [dmg("attack", (0.55, 0.08))], follow=True), buff("haste", 5, 20)], tags=["arrow"],
+       anim="archer_storm", sound="amemaru:skill.archer.arrow_storm", requires="archer/storm_volley")
+# ---- パッシブ（狙撃 Lv35・Lv55・Lv80／速射 Lv45・Lv70・Lv95）
+passive(J, "hunter_eye", "sniping", 6, "狩人の眼", "獲物の急所を見抜く。会心が上がる。", "keen", (4, 1.5), col=1,
+        requires="archer/focus_mastery")
+passive(J, "vital_shot", "sniping", 8, "急所射ち", "急所に入った矢は、深く刺さる。会心ダメージが上がる。", "lethality", (10, 4), col=3,
+        requires="archer/hunter_eye")
+passive(J, "sniping_peak", "sniping", 10, "狙撃の極み", "狙撃の技を極めた。狙撃の流派のスキルのダメージが上がる。", "school_mastery",
+        (8, 3), requires="archer/vital_shot")
+passive(J, "wind_feet", "rapid", 7, "風の足", "風のように走る。素早さが上がる。", "swiftness", (6, 3), col=3,
+        requires="archer/quiver_master")
+passive(J, "rapid_peak", "rapid", 9, "速射の極み", "速射の弓は、弦が切れるほど強い。攻撃が上がる。", "might", (6, 3), col=1,
+        requires="archer/wind_feet")
+passive(J, "dragon_bow", "rapid", 11, "竜殺しの弓", "竜さえ射落とす弓の名手。ボスに与えるダメージが上がる。", "boss_slayer", (8, 3),
+        requires="archer/rapid_peak")
+
+# 12月13日：足したスキルの演出（今ある演出を使う）
+use_fx({"archer/hawk_arrow": "archer_piercing_shot", "archer/piercing_light": "archer_drill_arrow",
+        "archer/star_piercer": "archer_sky_piercer", "archer/farsight_arrow": "archer_pinning_arrow",
+        "archer/rapid_dance": "archer_hawks_gaze", "archer/hundred_rain": "archer_arrow_rain",
+        "archer/storm_volley": "archer_spread_arrows", "archer/gale_tempest": "archer_arrow_storm"})

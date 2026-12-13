@@ -1,0 +1,57 @@
+{
+  "job": "wizard",
+  "school": "starlight",
+  "row": 12,
+  "column": 1,
+  "type": "active",
+  "name": "銀河の奔流",
+  "description": "天の川を地に降ろし、光の奔流で一直線に押し流す。守りの3割をつらぬき、星痕を2つ刻む。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 82,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "wizard/supernova",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 52
+  },
+  "cooldown": 30,
+  "cast": 1.8,
+  "cast_support_multiplier": 0.75,
+  "interruptible": true,
+  "opening_multiplier": 1.5,
+  "delivery": {
+    "type": "line",
+    "range": 26,
+    "width": 3.0
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "stat": "magic",
+      "coefficient": 1.43,
+      "coefficient_per_rank": 0.0975,
+      "hits": 5,
+      "hit_interval": 4,
+      "pierce": 30
+    },
+    {
+      "type": "brand",
+      "stacks": 2,
+      "duration": 8
+    }
+  ],
+  "animation": "wizard_starfall_release",
+  "cast_animation": "wizard_chant_long",
+  "sound": "amemaru:skill.wizard.starfall_impact"
+}

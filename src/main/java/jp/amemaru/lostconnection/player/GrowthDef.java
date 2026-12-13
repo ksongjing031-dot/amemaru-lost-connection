@@ -39,6 +39,10 @@ public final class GrowthDef {
     private final int skillPointsPerLevel;
     private final int skillBonusEvery;
     private final int skillBonus;
+    /** 12月13日：パッシブツリーのポイント（レベルごと・{@code passive_bonus_every} の倍数のレベルで追加）。 */
+    private final int passivePointsPerLevel;
+    private final int passiveBonusEvery;
+    private final int passiveBonus;
     private final double[] base;
     private final double[] perLevel;
     private final double[] perPoint;
@@ -68,6 +72,7 @@ public final class GrowthDef {
 
     private GrowthDef(int maxLevel, double expBase, double expGrowth,
                       int statPointsPerLevel, int skillPointsPerLevel, int skillBonusEvery, int skillBonus,
+                      int passivePointsPerLevel, int passiveBonusEvery, int passiveBonus,
                       double[] base, double[] perLevel, double[] perPoint, List<Chapter> chapters, int expPerShard,
                       @Nullable ResourceLocation overflowItem, List<CatchUp> catchUp, SpeedEffects speedEffects) {
         this.maxLevel = maxLevel;
@@ -77,6 +82,9 @@ public final class GrowthDef {
         this.skillPointsPerLevel = skillPointsPerLevel;
         this.skillBonusEvery = skillBonusEvery;
         this.skillBonus = skillBonus;
+        this.passivePointsPerLevel = passivePointsPerLevel;
+        this.passiveBonusEvery = passiveBonusEvery;
+        this.passiveBonus = passiveBonus;
         this.base = base;
         this.perLevel = perLevel;
         this.perPoint = perPoint;
@@ -166,6 +174,18 @@ public final class GrowthDef {
         return points;
     }
 
+    /**
+     * 12月13日（ご指示「スキルツリーとパッシブツリーを分ける」・ご判断「別々のポイント」）：そのレベルまでにもらえるパッシブポイントの
+     * 合計（{@code passive_bonus_every} の倍数のレベルでは追加あり）。パッシブツリー（ステータスの節・大きな節・パッシブスキル）に使う。
+     */
+    public int totalPassivePoints(int level) {
+        int points = passivePointsPerLevel * Math.max(0, level - 1);
+        if (passiveBonusEvery > 0) {
+            points += passiveBonus * (level / passiveBonusEvery);
+        }
+        return points;
+    }
+
     /** レベル1のときの値。 */
     public double base(StatType type) {
         return base[type.ordinal()];
@@ -196,6 +216,10 @@ public final class GrowthDef {
         int skillPerLevel = Json.intInRange(points, "skill_per_level", 0, 100);
         int bonusEvery = Json.intInRange(points, "skill_bonus_every", 0, 1000);
         int bonus = Json.intInRange(points, "skill_bonus", 0, 100);
+        // 12月13日：パッシブツリーのポイント（書いていなければ0。前の定義のまま読める）
+        int passivePerLevel = Json.optionalInt(points, "passive_per_level", 0, 0, 100);
+        int passiveBonusEvery = Json.optionalInt(points, "passive_bonus_every", 0, 0, 1000);
+        int passiveBonus = Json.optionalInt(points, "passive_bonus", 0, 0, 100);
 
         double[] base = readStats(Json.object(json, "base"), "base", false);
         double[] perLevel = readStats(Json.optionalObject(json, "per_level"), "per_level", false);
@@ -255,7 +279,7 @@ public final class GrowthDef {
                     Json.optionalDouble(speedJson, "dodge_cap", d.dodgeCap(), 0.0, 100.0));
         }
         return new GrowthDef(maxLevel, expBase, expGrowth, statPerLevel, skillPerLevel, bonusEvery, bonus,
-                base, perLevel, perPoint, List.copyOf(chapters), expPerShard, overflowItem, List.copyOf(catchUp), speed);
+                passivePerLevel, passiveBonusEvery, passiveBonus, base, perLevel, perPoint, List.copyOf(chapters), expPerShard, overflowItem, List.copyOf(catchUp), speed);
     }
 
     private static double[] readStats(@Nullable JsonObject object, String where, boolean allocatableOnly) {
@@ -308,7 +332,7 @@ public final class GrowthDef {
 
         List<Chapter> chapters = List.of(new Chapter(1, 15), new Chapter(6, 28), new Chapter(11, 40), new Chapter(16, 50));
         List<CatchUp> catchUp = List.of(new CatchUp(5, 50.0), new CatchUp(10, 100.0));
-        return new GrowthDef(50, 120, 1.09, 3, 1, 5, 1, base, perLevel, perPoint, chapters, 200,
+        return new GrowthDef(50, 120, 1.09, 3, 1, 5, 1, 1, 2, 1, base, perLevel, perPoint, chapters, 200,
                 AmemaruMod.id("crystal_shard"), catchUp, SpeedEffects.DEFAULT);
     }
 }

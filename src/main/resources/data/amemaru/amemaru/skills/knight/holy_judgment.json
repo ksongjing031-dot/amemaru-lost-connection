@@ -1,0 +1,58 @@
+{
+  "job": "knight",
+  "school": "guardian",
+  "row": 12,
+  "column": 1,
+  "type": "active",
+  "name": "聖盾の裁き",
+  "description": "盾で大地を打ち、光の柱を立てる。まわりの敵を打ってよろめかせ、狙いを自分に向けさせる。誓気が25たまる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 82,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "knight/fortress_roar",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 36
+  },
+  "cooldown": 24,
+  "delivery": {
+    "type": "around",
+    "radius": 6,
+    "radius_per_rank": 0.25
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "stat": "attack",
+      "coefficient": 3.2,
+      "coefficient_per_rank": 0.225
+    },
+    {
+      "type": "status",
+      "effect": "amemaru:stagger",
+      "duration": 2.0
+    },
+    {
+      "type": "taunt",
+      "duration": 6
+    },
+    {
+      "type": "gauge",
+      "amount": 25
+    }
+  ],
+  "animation": "knight_oath_circle",
+  "sound": "amemaru:skill.knight.heaven_cleave",
+  "fx": "knight_unfallen_castle"
+}

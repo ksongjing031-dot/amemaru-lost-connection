@@ -25,8 +25,37 @@ import java.util.Map;
  * （ステータスの小さな節。1ポイント）・{@code notable}（名前のある大きな節。%で上がるものもある。1ポイント）・{@code form}
  * （11月30日：型の節。改善計画 B-3。技の動きを変える。レベル・費用・組（同じ組からは1つだけ）・効き目と値がある。効き目は
  * {@code FormService}）。節を取れるのは、つながった（{@code links}）となりの節が取れているとき。</p>
+ *
+ * <p>12月13日（ご指示「スキルツリーとパッシブツリーを分ける」・ご判断「別々のポイント」）：節は {@code tree} で、スキルツリー
+ * （{@code skill}：アクティブスキル・奥義・型）かパッシブツリー（{@code passive}：パッシブスキル・ステータスの節・大きな節）の
+ * どちらかに入る。ツリーごとに核が1つあり、つながりは同じツリーの節どうしだけ。使うポイントもツリーごとに別。</p>
  */
 public final class SkillTreeDef {
+    /** 12月13日：節の入るツリー（スキルツリー・パッシブツリー）。ポイントもツリーごとに別。 */
+    public enum Tree {
+        SKILL("skill"),
+        PASSIVE("passive");
+
+        private final String id;
+
+        Tree(String id) {
+            this.id = id;
+        }
+
+        public String id() {
+            return id;
+        }
+
+        public static Tree byId(String id) {
+            for (Tree tree : values()) {
+                if (tree.id.equals(id)) {
+                    return tree;
+                }
+            }
+            throw new DefinitionException("節の「tree」は skill・passive のどちらかにしてください（今は " + id + "）");
+        }
+    }
+
     /** 節の種類。 */
     public enum Kind {
         CORE("core"),
@@ -69,10 +98,11 @@ public final class SkillTreeDef {
      * @param effect      型の節の効き目の名前（{@code FormService}）
      * @param params      効き目の値
      * @param description 型の節の説明（画面に出す）
+     * @param tree        入るツリー（12月13日）
      */
     public record Node(String id, Kind kind, float x, float y, @Nullable ResourceLocation skill, boolean start, String name,
                        Map<StatType, Double> flat, Map<StatType, Double> percent, int cost, String form, int tier, int level, String group,
-                       String effect, Map<String, Double> params, String description) {
+                       String effect, Map<String, Double> params, String description, Tree tree) {
         /** ステータスの節か（小さな節・大きな節）。 */
         public boolean isStatNode() {
             return kind == Kind.STAT || kind == Kind.NOTABLE;
@@ -135,12 +165,14 @@ public final class SkillTreeDef {
         List<Node> nodes = new ArrayList<>();
         Map<String, Node> ids = new HashMap<>();
         JsonArray array = Json.array(json, "nodes");
-        boolean core = false;
+        Map<Tree, Integer> cores = new EnumMap<>(Tree.class);
         for (int i = 0; i < array.size(); i++) {
             JsonObject o = array.get(i).getAsJsonObject();
             String where = "nodes[" + i + "]：";
             String id = Json.string(o, "id");
             Kind kind = Kind.byId(Json.string(o, "kind"));
+            // 12月13日：入るツリー（書いていなければスキルツリー）
+            Tree tree = Tree.byId(Json.optionalString(o, "tree", Tree.SKILL.id()));
             float x = (float) Json.doubleInRange(o, "x", -5000, 5000);
             float y = (float) Json.doubleInRange(o, "y", -5000, 5000);
             ResourceLocation skill = null;
@@ -155,7 +187,9 @@ public final class SkillTreeDef {
             if (kind == Kind.NOTABLE && flat.isEmpty() && percent.isEmpty()) {
                 throw new DefinitionException(where + "大きな節（notable）に「stats」も「percent」もありません");
             }
-            core |= kind == Kind.CORE;
+            if (kind == Kind.CORE) {
+                cores.merge(tree, 1, Integer::sum);
+            }
             String name = Json.optionalString(o, "name", "");
             int cost = kind == Kind.STAT || kind == Kind.NOTABLE ? STAT_NODE_COST : 0;
             String form = "";
@@ -186,14 +220,30 @@ public final class SkillTreeDef {
                 }
             }
             Node node = new Node(id, kind, x, y, skill, Json.optionalBoolean(o, "start", false), name, flat, percent, cost, form, tier,
-                    level, group, effect, params, description);
+                    level, group, effect, params, description, tree);
             if (ids.put(id, node) != null) {
                 throw new DefinitionException(where + "節の名前「" + id + "」が2つあります");
             }
             nodes.add(node);
         }
-        if (!core) {
+        if (!cores.containsKey(Tree.SKILL)) {
             throw new DefinitionException("職業の核（kind が core の節）がありません");
+        }
+        for (Map.Entry<Tree, Integer> entry : cores.entrySet()) {
+            if (entry.getValue() > 1) {
+                throw new DefinitionException(entry.getKey().id() + " のツリーに、核（kind が core の節）が2つあります");
+            }
+        }
+        for (Node node : nodes) {
+            if (!cores.containsKey(node.tree())) {
+                throw new DefinitionException("節「" + node.id() + "」の入る " + node.tree().id() + " のツリーに、核がありません");
+            }
+            if (node.isFormNode() && node.tree() != Tree.SKILL) {
+                throw new DefinitionException("型の節「" + node.id() + "」は、スキルツリーに入れてください");
+            }
+            if (node.isStatNode() && node.tree() != Tree.PASSIVE && cores.containsKey(Tree.PASSIVE)) {
+                throw new DefinitionException("ステータスの節「" + node.id() + "」は、パッシブツリーに入れてください");
+            }
         }
         Map<String, String> effects = new HashMap<>();
         for (Node node : nodes) {
@@ -212,6 +262,9 @@ public final class SkillTreeDef {
             String b = pair.get(1).getAsString();
             if (!ids.containsKey(a) || !ids.containsKey(b)) {
                 throw new DefinitionException("links[" + i + "]：ない節「" + (ids.containsKey(a) ? b : a) + "」につないでいます");
+            }
+            if (ids.get(a).tree() != ids.get(b).tree()) {
+                throw new DefinitionException("links[" + i + "]：ちがうツリーの節「" + a + "」と「" + b + "」をつないでいます");
             }
             links.add(new String[]{a, b});
         }
@@ -297,13 +350,35 @@ public final class SkillTreeDef {
         return neighbors.getOrDefault(id, List.of());
     }
 
-    /** 職業の核。 */
+    /** 職業の核（スキルツリーの核）。 */
     public Node core() {
+        return core(Tree.SKILL);
+    }
+
+    /** そのツリーの核（12月13日。パッシブツリーがなければ、スキルツリーの核）。 */
+    public Node core(Tree tree) {
+        Node fallback = null;
         for (Node node : nodes) {
             if (node.kind() == Kind.CORE) {
-                return node;
+                if (node.tree() == tree) {
+                    return node;
+                }
+                fallback = fallback == null ? node : fallback;
             }
         }
-        throw new IllegalStateException("core");
+        if (fallback == null) {
+            throw new IllegalStateException("core");
+        }
+        return fallback;
+    }
+
+    /** パッシブツリーがあるか（12月13日。ない古い定義は、すべてスキルツリー）。 */
+    public boolean hasPassiveTree() {
+        for (Node node : nodes) {
+            if (node.kind() == Kind.CORE && node.tree() == Tree.PASSIVE) {
+                return true;
+            }
+        }
+        return false;
     }
 }

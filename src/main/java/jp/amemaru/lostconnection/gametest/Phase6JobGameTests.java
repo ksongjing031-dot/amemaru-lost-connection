@@ -194,24 +194,27 @@ public final class Phase6JobGameTests {
      *
      * <p>12月9日のご要望「ローグとモンクの基礎攻撃とスキルの攻撃が弱いので火力を上げる」：通常の攻撃1発はモンク160%・ローグ135%
      * （ほかの職業は100%）。スキルのダメージの倍率は、どちらも前の1.3倍（連打 0.7→0.91・影討ち 1.2→1.56・毒 0.25→0.325）。</p>
+     *
+     * <p>12月13日のご意見「ローグ弱すぎ問題（素の攻撃を少し上げる・スキルが弱い）」：ローグの通常の攻撃1発は150%、スキルの倍率は
+     * 前の1.5倍（影討ち 1.2→1.8・毒 0.25→0.375）。</p>
      */
     @GameTest(template = EMPTY)
     public static void monkFistsHitHarder(GameTestHelper helper) {
         check(helper, Math.abs(job("monk").basicAttackPercent() - 160.0) < 1.0E-6,
                 "モンクの拳1発の重さが160%ではありません：" + job("monk").basicAttackPercent());
-        check(helper, Math.abs(job("rogue").basicAttackPercent() - 135.0) < 1.0E-6,
-                "ローグの短剣1発の重さが135%ではありません：" + job("rogue").basicAttackPercent());
+        check(helper, Math.abs(job("rogue").basicAttackPercent() - 150.0) < 1.0E-6,
+                "ローグの短剣1発の重さが150%ではありません：" + job("rogue").basicAttackPercent());
         for (String other : List.of("knight", "wizard", "healer", "archer")) {
             check(helper, Math.abs(job(other).basicAttackPercent() - 100.0) < 1.0E-6, other + " の通常の攻撃が100%ではありません");
         }
         check(helper, Math.abs(damageCoefficient("monk/jab_combo") - 0.91) < 1.0E-6, "連打の1発の倍率が上がっていません："
                 + damageCoefficient("monk/jab_combo"));
-        check(helper, Math.abs(damageCoefficient("rogue/shadow_strike") - 1.56) < 1.0E-6, "影討ちの倍率が上がっていません："
+        check(helper, Math.abs(damageCoefficient("rogue/shadow_strike") - 1.8) < 1.0E-6, "影討ちの倍率が上がっていません："
                 + damageCoefficient("rogue/shadow_strike"));
         SkillDef venom = skill("rogue/venom_blade");
         double poison = venom.effects().stream().filter(e -> e.type() == jp.amemaru.lostconnection.job.def.EffectDef.Type.POISON)
                 .mapToDouble(e -> e.value("coefficient", 1)).max().orElse(0.0);
-        check(helper, Math.abs(poison - 0.325) < 1.0E-6, "毒塗りの毒の倍率が上がっていません：" + poison);
+        check(helper, Math.abs(poison - 0.375) < 1.0E-6, "毒塗りの毒の倍率が上がっていません：" + poison);
         helper.succeed();
     }
 

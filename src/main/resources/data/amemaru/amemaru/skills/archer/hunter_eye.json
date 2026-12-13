@@ -1,0 +1,29 @@
+{
+  "job": "archer",
+  "school": "sniping",
+  "row": 6,
+  "column": 1,
+  "type": "passive",
+  "name": "狩人の眼",
+  "description": "獲物の急所を見抜く。会心が上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 35,
+  "requires": [
+    {
+      "skill": "archer/focus_mastery",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "keen",
+    "value": 4,
+    "value_per_rank": 0.75
+  }
+}

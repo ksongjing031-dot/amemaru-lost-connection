@@ -36,7 +36,7 @@
     {
       "type": "damage",
       "stat": "magic",
-      "coefficient": 6.0
+      "coefficient": 7.8
     }
   ],
   "cast_animation": "wizard_starfall_cast",

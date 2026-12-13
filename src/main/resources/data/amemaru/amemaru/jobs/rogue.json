@@ -12,10 +12,10 @@
     "melee",
     "rogue"
   ],
-  "basic_attack": 135,
+  "basic_attack": 150,
   "stats": {
     "percent": {
-      "attack": 20,
+      "attack": 25,
       "speed": 15,
       "hp": 0,
       "defense": -5,

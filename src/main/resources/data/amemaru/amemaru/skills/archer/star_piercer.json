@@ -1,0 +1,56 @@
+{
+  "job": "archer",
+  "school": "sniping",
+  "row": 10,
+  "column": 3,
+  "type": "active",
+  "name": "星穿ち",
+  "description": "弓を引き絞り、星をも穿つ一矢を放つ。溜めるほど強い（最大1.6倍）。守りの4割をつらぬく。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 66,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "archer/piercing_light",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 40
+  },
+  "cooldown": 22,
+  "link": "finisher",
+  "charge": {
+    "time": 1.5,
+    "min_multiplier": 0.6,
+    "max_multiplier": 1.6
+  },
+  "delivery": {
+    "type": "line",
+    "range": 36,
+    "width": 1.8
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "stat": "attack",
+      "coefficient": 4.4,
+      "coefficient_per_rank": 0.3,
+      "pierce": 40
+    }
+  ],
+  "tags": [
+    "arrow"
+  ],
+  "animation": "archer_sky",
+  "charge_animation": "archer_kneel",
+  "sound": "amemaru:skill.archer.sky_piercer",
+  "fx": "archer_sky_piercer"
+}

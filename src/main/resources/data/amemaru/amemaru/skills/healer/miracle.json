@@ -1,0 +1,30 @@
+{
+  "job": "healer",
+  "school": "blessing",
+  "row": 11,
+  "column": 2,
+  "type": "passive",
+  "name": "奇跡",
+  "description": "祈りは、奇跡を呼ぶ。奥義のダメージが上がる。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 95,
+  "upper_rank": 1,
+  "requires": [
+    {
+      "skill": "healer/blessing_peak",
+      "rank": 1
+    }
+  ],
+  "passive": {
+    "type": "ultimate_power",
+    "value": 15,
+    "value_per_rank": 2.5
+  }
+}

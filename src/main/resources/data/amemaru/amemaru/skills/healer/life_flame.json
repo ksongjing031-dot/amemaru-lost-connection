@@ -1,0 +1,54 @@
+{
+  "job": "healer",
+  "school": "healing",
+  "row": 8,
+  "column": 1,
+  "type": "active",
+  "name": "命の灯火",
+  "description": "仲間ひとりの胸に命の灯をともす。大きく癒し、しばらく受けるダメージを減らす（狙う仲間がいなければ自分）。",
+  "max_rank": 5,
+  "rank_costs": [
+    1,
+    1,
+    2,
+    2,
+    3
+  ],
+  "min_level": 44,
+  "requires": [
+    {
+      "skill": "healer/healing_spring",
+      "rank": 1
+    }
+  ],
+  "cost": {
+    "mp": 32
+  },
+  "cooldown": 18,
+  "link": "support",
+  "delivery": {
+    "type": "target",
+    "range": 20,
+    "affects": "allies",
+    "fallback_self": true,
+    "smart": true
+  },
+  "effects": [
+    {
+      "type": "heal",
+      "stat": "magic",
+      "coefficient": 2.4,
+      "coefficient_per_rank": 0.175
+    },
+    {
+      "type": "buff",
+      "buff": "protect",
+      "duration": 6,
+      "value": 15,
+      "value_per_rank": 1.5
+    }
+  ],
+  "animation": "healer_raise",
+  "sound": "amemaru:skill.healer.swelling_bell",
+  "fx": "healer_bell_heal"
+}

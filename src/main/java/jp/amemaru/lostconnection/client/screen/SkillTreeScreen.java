@@ -137,6 +137,8 @@ public class SkillTreeScreen extends Screen {
     private static float rememberedZoom;
     @Nullable
     private static String rememberedNode;
+    /** 12月13日：閉じたときに見ていたツリー（スキルツリー・パッシブツリー）。 */
+    private static SkillTreeDef.Tree rememberedView = SkillTreeDef.Tree.SKILL;
 
     /** 画面の上の、四角い場所。 */
     private record Rect(int x0, int y0, int x1, int y1) {
@@ -173,6 +175,21 @@ public class SkillTreeScreen extends Screen {
     private float zoom = START_ZOOM;
     private float minZoom = 0.2F;
     private boolean viewReady;
+    /**
+     * 12月13日（ご指示「スキルツリーとパッシブツリーを分ける」）：見ているツリー。上の帯のつまみ（Tab キーでも）で切りかえる。
+     * 見ていないツリーの節とつながりは、描かず、選べない。
+     */
+    private SkillTreeDef.Tree view = SkillTreeDef.Tree.SKILL;
+    /** パッシブツリーがあるか（ない古い定義では、つまみを出さない）。 */
+    private boolean hasPassive;
+    /** ツリーごとの広さ（左・右・上・下）。 */
+    private final float[][] viewBounds = new float[2][4];
+    /** ツリーごとに、前に見ていたカメラと倍率・選んだ節（切りかえて戻ったとき、続きから）。 */
+    private final float[][] viewCamera = new float[2][3];
+    private final String[] viewSelection = new String[2];
+    private final boolean[] viewVisited = new boolean[2];
+    /** 上の帯の、ツリーのつまみ（描いたときに覚える）。 */
+    private final Rect[] treeTabRects = new Rect[2];
 
     // ---- 操作
     private boolean panning;
@@ -294,10 +311,14 @@ public class SkillTreeScreen extends Screen {
         }
         List<TreeNodeInfo> nodes = tree.nodes();
         List<List<Integer>> adjacency = new ArrayList<>();
-        treeMinX = Float.MAX_VALUE;
-        treeMinY = Float.MAX_VALUE;
-        treeMaxX = -Float.MAX_VALUE;
-        treeMaxY = -Float.MAX_VALUE;
+        // 12月13日：ツリーごとの広さ
+        for (float[] bounds : viewBounds) {
+            bounds[0] = Float.MAX_VALUE;
+            bounds[1] = -Float.MAX_VALUE;
+            bounds[2] = Float.MAX_VALUE;
+            bounds[3] = -Float.MAX_VALUE;
+        }
+        hasPassive = false;
         for (int i = 0; i < nodes.size(); i++) {
             TreeNodeInfo node = nodes.get(i);
             nodeIndex.put(node.id(), i);
@@ -305,14 +326,23 @@ public class SkillTreeScreen extends Screen {
                 skillNode.put(node.skill(), i);
             }
             adjacency.add(new ArrayList<>());
-            treeMinX = Math.min(treeMinX, node.x());
-            treeMaxX = Math.max(treeMaxX, node.x());
-            treeMinY = Math.min(treeMinY, node.y());
-            treeMaxY = Math.max(treeMaxY, node.y());
+            SkillTreeDef.Tree in = node.treeEnum();
+            hasPassive |= in == SkillTreeDef.Tree.PASSIVE;
+            float[] bounds = viewBounds[in.ordinal()];
+            bounds[0] = Math.min(bounds[0], node.x());
+            bounds[1] = Math.max(bounds[1], node.x());
+            bounds[2] = Math.min(bounds[2], node.y());
+            bounds[3] = Math.max(bounds[3], node.y());
         }
-        if (nodes.isEmpty()) {
-            treeMinX = treeMaxX = treeMinY = treeMaxY = 0.0F;
+        for (float[] bounds : viewBounds) {
+            if (bounds[0] == Float.MAX_VALUE) {
+                bounds[0] = bounds[1] = bounds[2] = bounds[3] = 0.0F;
+            }
         }
+        if (!hasPassive) {
+            view = SkillTreeDef.Tree.SKILL;
+        }
+        applyBounds();
         int[] links = tree.links();
         for (int k = 0; k + 1 < links.length; k += 2) {
             int a = links[k];
@@ -334,11 +364,85 @@ public class SkillTreeScreen extends Screen {
         }
     }
 
+    /** 12月13日：見ているツリーの広さを、カメラの決まりに使う。 */
+    private void applyBounds() {
+        float[] bounds = viewBounds[view.ordinal()];
+        treeMinX = bounds[0];
+        treeMaxX = bounds[1];
+        treeMinY = bounds[2];
+        treeMaxY = bounds[3];
+    }
+
+    /** 12月13日：その節が、見ているツリーにあるか（パッシブツリーのない古い定義では、すべて）。 */
+    private boolean inView(TreeNodeInfo node) {
+        return !hasPassive || node.treeEnum() == view;
+    }
+
+    /** 12月13日：節の使うポイントのツリー（スキルの節はスキルの種類で：パッシブスキルはパッシブポイント）。 */
+    private static SkillTreeDef.Tree poolOf(TreeNodeInfo node) {
+        if (node.kindEnum() == SkillTreeDef.Kind.SKILL) {
+            SkillInfo skill = ClientDefinitions.get().skill(node.skill());
+            if (skill != null) {
+                return skill.passive() ? SkillTreeDef.Tree.PASSIVE : SkillTreeDef.Tree.SKILL;
+            }
+        }
+        return node.treeEnum();
+    }
+
+    /** 足りないときの言葉の鍵（スキルポイント・パッシブポイント）。 */
+    private static String pointsKey(SkillTreeDef.Tree pool) {
+        return pool == SkillTreeDef.Tree.SKILL ? "message.amemaru.skill.learn.points" : "message.amemaru.skill.learn.passive_points";
+    }
+
+    /**
+     * 12月13日：見るツリーを切りかえる（今のカメラと選んだ節を覚え、行く先のツリーで前に見ていた所へ。はじめてなら核のまわりか全体）。
+     */
+    private void switchView(SkillTreeDef.Tree target) {
+        if (!hasPassive || target == view || tree == null) {
+            return;
+        }
+        int from = view.ordinal();
+        viewCamera[from][0] = camX;
+        viewCamera[from][1] = camY;
+        viewCamera[from][2] = zoom;
+        viewSelection[from] = selectedId;
+        viewVisited[from] = true;
+        view = target;
+        applyBounds();
+        updateZoomRange();
+        int to = target.ordinal();
+        if (viewVisited[to]) {
+            camX = viewCamera[to][0];
+            camY = viewCamera[to][1];
+            zoom = Mth.clamp(viewCamera[to][2], minZoom, MAX_ZOOM);
+            clampCamera();
+            selectedId = viewSelection[to];
+        } else {
+            if (fitZoom() >= START_ZOOM) {
+                viewAll();
+            } else {
+                viewCore();
+            }
+            selectedId = null;
+        }
+        Integer index = selectedId == null ? null : nodeIndex.get(selectedId);
+        if (index == null || !inView(tree.nodes().get(index))) {
+            int core = coreIndex();
+            selectedId = core >= 0 ? tree.nodes().get(core).id() : null;
+        }
+        panelTab = TAB_DETAIL;
+        resetShownRank();
+        updateButton();
+    }
+
     /** 開いたときの見え方：前に同じ職業で見ていたなら続きから、なければ核のまわり（大きな画面では全体）。 */
     private void setupInitialView() {
         if (tree == null) {
             return;
         }
+        // 12月13日：前に見ていたツリーから
+        view = hasPassive ? rememberedView : SkillTreeDef.Tree.SKILL;
+        applyBounds();
         updateZoomRange();
         if (rememberedJob == tree.jobIndex() && rememberedZoom > 0.0F) {
             zoom = Mth.clamp(rememberedZoom, minZoom, MAX_ZOOM);
@@ -353,7 +457,7 @@ public class SkillTreeScreen extends Screen {
         } else {
             viewCore();
         }
-        if (selectedId == null || !nodeIndex.containsKey(selectedId)) {
+        if (selectedId == null || !nodeIndex.containsKey(selectedId) || !inView(tree.nodes().get(nodeIndex.get(selectedId)))) {
             int core = coreIndex();
             selectedId = core >= 0 ? tree.nodes().get(core).id() : null;
         }
@@ -371,6 +475,7 @@ public class SkillTreeScreen extends Screen {
             rememberedCamY = camY;
             rememberedZoom = zoom;
             rememberedNode = selectedId;
+            rememberedView = view;
         }
     }
 
@@ -485,6 +590,12 @@ public class SkillTreeScreen extends Screen {
             return -1;
         }
         for (int i = 0; i < tree.nodes().size(); i++) {
+            TreeNodeInfo node = tree.nodes().get(i);
+            if (node.kindEnum() == SkillTreeDef.Kind.CORE && inView(node)) {
+                return i;
+            }
+        }
+        for (int i = 0; i < tree.nodes().size(); i++) {
             if (tree.nodes().get(i).kindEnum() == SkillTreeDef.Kind.CORE) {
                 return i;
             }
@@ -577,8 +688,8 @@ public class SkillTreeScreen extends Screen {
                 return Component.translatable("message.amemaru.skill.learn.upper");
             }
             int cost = rankCost(skill, next);
-            if (state.skillPoints() < cost) {
-                return Component.translatable("message.amemaru.skill.learn.points", cost);
+            if (state.points(poolOf(node)) < cost) {
+                return Component.translatable(pointsKey(poolOf(node)), cost);
             }
             return null;
         }
@@ -598,8 +709,8 @@ public class SkillTreeScreen extends Screen {
         if (!connected(index, state)) {
             return Component.translatable("message.amemaru.skill.learn.not_connected");
         }
-        if (state.skillPoints() < node.cost()) {
-            return Component.translatable("message.amemaru.skill.learn.points", node.cost());
+        if (state.points(poolOf(node)) < node.cost()) {
+            return Component.translatable(pointsKey(poolOf(node)), node.cost());
         }
         return null;
     }
@@ -905,6 +1016,10 @@ public class SkillTreeScreen extends Screen {
         if (tree == null || index < 0 || index >= tree.nodes().size()) {
             return;
         }
+        // 12月13日：見ていないツリーの節なら、そのツリーへ切りかえる
+        if (!inView(tree.nodes().get(index))) {
+            switchView(tree.nodes().get(index).treeEnum());
+        }
         selectedId = tree.nodes().get(index).id();
         panelTab = TAB_DETAIL;
         resetShownRank();
@@ -973,6 +1088,17 @@ public class SkillTreeScreen extends Screen {
         }
     }
 
+    /** 12月13日：見るツリーを選ぶ（自動の確認で使う。true でパッシブツリー）。 */
+    public void showTree(boolean passive) {
+        if (!ensureTree()) {
+            return;
+        }
+        if (!viewReady) {
+            setupInitialView();
+        }
+        switchView(passive ? SkillTreeDef.Tree.PASSIVE : SkillTreeDef.Tree.SKILL);
+    }
+
     /** 右のパネルを「ステータス」のつまみにする（自動の確認で使う）。 */
     public void showStats() {
         panelTab = TAB_STATS;
@@ -1024,6 +1150,9 @@ public class SkillTreeScreen extends Screen {
         List<TreeNodeInfo> nodes = tree.nodes();
         for (int i = 0; i < nodes.size(); i++) {
             TreeNodeInfo node = nodes.get(i);
+            if (!inView(node)) {
+                continue;
+            }
             double dx = screenX(node.x()) - mouseX;
             double dy = screenY(node.y()) - mouseY;
             double distance = Math.sqrt(dx * dx + dy * dy);
@@ -1093,6 +1222,7 @@ public class SkillTreeScreen extends Screen {
         renderNodes(graphics, state, job, hovered);
         graphics.disableScissor();
         renderTopStrip(graphics);
+        renderTreeTabs(graphics, state, mouseX, mouseY);
         renderHelp(graphics);
         int hoveredSlot = renderLoadout(graphics, state, mouseX, mouseY);
         renderPanel(graphics, state, job, mouseX, mouseY);
@@ -1179,6 +1309,9 @@ public class SkillTreeScreen extends Screen {
             }
             TreeNodeInfo nodeA = nodes.get(a);
             TreeNodeInfo nodeB = nodes.get(b);
+            if (!inView(nodeA) || !inView(nodeB)) {
+                continue;
+            }
             float x1 = screenX(nodeA.x());
             float y1 = screenY(nodeA.y());
             float x2 = screenX(nodeB.x());
@@ -1234,6 +1367,9 @@ public class SkillTreeScreen extends Screen {
         float pulse = 0.5F + 0.5F * (float) Math.sin(Util.getMillis() / 2000.0 * Math.PI * 2.0);
         for (int i = 0; i < nodes.size(); i++) {
             TreeNodeInfo node = nodes.get(i);
+            if (!inView(node)) {
+                continue;
+            }
             int size = pixelSize(node);
             int x = Math.round(screenX(node.x()) - size / 2.0F);
             int y = Math.round(screenY(node.y()) - size / 2.0F);
@@ -1433,7 +1569,7 @@ public class SkillTreeScreen extends Screen {
         boolean notable = node.kindEnum() == SkillTreeDef.Kind.NOTABLE;
         boolean isTaken = state.hasTreeNode(node.id());
         boolean reachable = isTaken || connected(index, state);
-        boolean available = !isTaken && reachable && state.skillPoints() >= node.cost();
+        boolean available = !isTaken && reachable && state.points(poolOf(node)) >= node.cost();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         if (selected) {
@@ -1464,9 +1600,37 @@ public class SkillTreeScreen extends Screen {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    /** 木の左上の、短い使い方（全文はツールチップ）。 */
+    /**
+     * 12月13日：上の帯の左の、ツリーのつまみ（スキルツリー・パッシブツリー。それぞれの残りのポイントつき。Tab キーでも切りかえる）。
+     */
+    private void renderTreeTabs(GuiGraphics graphics, ClientPlayerState state, int mouseX, int mouseY) {
+        treeTabRects[0] = null;
+        treeTabRects[1] = null;
+        if (!hasPassive) {
+            return;
+        }
+        int x = canvasX0 + 6;
+        int y = canvasY0 + 5;
+        for (SkillTreeDef.Tree t : SkillTreeDef.Tree.values()) {
+            int left = state.points(t);
+            String label = Component.translatable(t == SkillTreeDef.Tree.SKILL ? "screen.amemaru.skill_tree.tree_skill"
+                    : "screen.amemaru.skill_tree.tree_passive", left).getString();
+            int w = font.width(label) + 10;
+            Rect rect = new Rect(x, y, x + w, y + TOP_BUTTON_H);
+            treeTabRects[t.ordinal()] = rect;
+            boolean active = t == view;
+            boolean hover = rect.contains(mouseX, mouseY);
+            graphics.fill(rect.x0(), rect.y0(), rect.x1(), rect.y1(), active ? 0xFF8FD3FF : hover ? 0xFF5A6F96 : 0xFF2C3A58);
+            graphics.fill(rect.x0() + 1, rect.y0() + 1, rect.x1() - 1, rect.y1() - (active ? 0 : 1), active ? 0xFF1E2B4F : 0xFF141C30);
+            int color = active ? (left > 0 ? UiStyle.TEXT_GOLD : UiStyle.TEXT_HEADER) : left > 0 ? 0xFFC9A85A : UiStyle.TEXT_DIM;
+            graphics.drawString(font, label, x + 5, y + 2, color, false);
+            x += w + 3;
+        }
+    }
+
+    /** 木の左上の、短い使い方（全文はツールチップ）。12月13日：ツリーのつまみの右へ。 */
     private void renderHelp(GuiGraphics graphics) {
-        int x = canvasX0 + 7;
+        int x = treeTabRects[1] != null ? treeTabRects[1].x1() + 6 : canvasX0 + 7;
         int y = canvasY0 + 7;
         int maxWidth = topButtonsLeft - 6 - x;
         if (maxWidth < 20) {
@@ -1522,10 +1686,12 @@ public class SkillTreeScreen extends Screen {
         RenderSystem.defaultBlendFunc();
         graphics.blit(job.icon(), x - 2, panelY0 + 5, 16, 16, 0, 0, 64, 64, 64, 64);
         // 11月24日：職業の名前（ウィザード・アーチャー）が切れないよう、ここは「ポイント」だけ（くわしくはツールチップ）
-        Component points = Component.translatable("screen.amemaru.skill_tree.points", state.skillPoints());
+        // 12月13日：見ているツリーのポイント
+        int left = state.points(view);
+        Component points = Component.translatable(view == SkillTreeDef.Tree.SKILL ? "screen.amemaru.skill_tree.points"
+                : "screen.amemaru.skill_tree.passive_points", left);
         int pointsX = right - font.width(points);
-        graphics.drawString(font, points, pointsX, panelY0 + HEADER_TEXT_Y, state.skillPoints() > 0 ? UiStyle.TEXT_GOLD : UiStyle.TEXT_DIM,
-                true);
+        graphics.drawString(font, points, pointsX, panelY0 + HEADER_TEXT_Y, left > 0 ? UiStyle.TEXT_GOLD : UiStyle.TEXT_DIM, true);
         pointsRect = new Rect(pointsX - 2, panelY0 + HEADER_TEXT_Y - 2, right + 2, panelY0 + HEADER_TEXT_Y + 10);
         graphics.drawString(font, UiStyle.clip(font, job.name(), pointsX - 6 - (x + 18)), x + 18, panelY0 + HEADER_TEXT_Y,
                 0xFF000000 | job.color(), true);
@@ -2207,6 +2373,14 @@ public class SkillTreeScreen extends Screen {
             return true;
         }
         ClientPlayerState state = ClientPlayerState.get();
+        // 12月13日：上の帯のツリーのつまみ
+        for (SkillTreeDef.Tree t : SkillTreeDef.Tree.values()) {
+            Rect rect = treeTabRects[t.ordinal()];
+            if (rect != null && rect.contains(mouseX, mouseY)) {
+                switchView(t);
+                return true;
+            }
+        }
         // 右のパネルのつまみ
         for (int t = 0; t < 2; t++) {
             if (tabRects[t] != null && tabRects[t].contains(mouseX, mouseY)) {
@@ -2293,6 +2467,11 @@ public class SkillTreeScreen extends Screen {
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (KeyBindings.OPEN_SKILL_TREE.matches(keyCode, scanCode)) {
             onClose();
+            return true;
+        }
+        // 12月13日：Tab キーで、スキルツリーとパッシブツリーを切りかえる
+        if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_TAB && hasPassive) {
+            switchView(view == SkillTreeDef.Tree.SKILL ? SkillTreeDef.Tree.PASSIVE : SkillTreeDef.Tree.SKILL);
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);

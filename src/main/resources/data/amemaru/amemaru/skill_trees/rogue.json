@@ -1,42 +1,402 @@
 {
-  "_comment": "スキルツリー（tools/datagen/build_skill_trees.py が書き出す。手で直さない）。節（core：職業の核・skill：スキル・stat：ステータスの小さな節・notable：大きな節・form：型の節）と、つながり（links）。x・y はツリーの単位（右・下が正）",
+  "_comment": "スキルツリー（tools/datagen/build_skill_trees.py が書き出す。手で直さない）。節（core：核・skill：スキル・stat：ステータスの小さな節・notable：大きな節・form：型の節）と、つながり（links）。tree は skill（スキルツリー。スキルポイント）か passive（パッシブツリー。パッシブポイント）。x・y はツリーの単位（右・下が正。ツリーごとに別の画面）",
   "job": "amemaru:rogue",
   "nodes": [
     {
       "id": "core",
       "kind": "core",
+      "tree": "skill",
       "x": 0.0,
       "y": 0.0
     },
     {
+      "id": "s:rogue/flurry",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/flurry",
+      "x": -70.6,
+      "y": -63.6,
+      "start": true
+    },
+    {
+      "id": "s:rogue/shadow_run",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/shadow_run",
+      "x": -124.1,
+      "y": -111.7,
+      "start": false
+    },
+    {
       "id": "s:rogue/throwing_knife",
       "kind": "skill",
+      "tree": "skill",
       "skill": "amemaru:rogue/throwing_knife",
-      "x": -167.8,
-      "y": -49.7,
+      "x": -148.8,
+      "y": -75.8,
+      "start": false
+    },
+    {
+      "id": "s:rogue/vital_strike",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/vital_strike",
+      "x": -177.6,
+      "y": -159.9,
+      "start": false
+    },
+    {
+      "id": "s:rogue/shadow_strike",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/shadow_strike",
+      "x": -130.2,
+      "y": -200.4,
       "start": false
     },
     {
       "id": "s:rogue/twin_fangs",
       "kind": "skill",
+      "tree": "skill",
       "skill": "amemaru:rogue/twin_fangs",
-      "x": -244.5,
-      "y": -72.4,
+      "x": -213.0,
+      "y": -108.5,
+      "start": false
+    },
+    {
+      "id": "s:rogue/shadow_stitch",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/shadow_stitch",
+      "x": -231.1,
+      "y": -208.1,
+      "start": false
+    },
+    {
+      "id": "s:rogue/phantom_blades",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/phantom_blades",
+      "x": -169.4,
+      "y": -260.8,
       "start": false
     },
     {
       "id": "s:rogue/shadow_dance",
       "kind": "skill",
+      "tree": "skill",
       "skill": "amemaru:rogue/shadow_dance",
-      "x": -321.2,
-      "y": -95.1,
+      "x": -277.1,
+      "y": -141.2,
       "start": false
+    },
+    {
+      "id": "s:rogue/shadow_burial",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/shadow_burial",
+      "x": -284.6,
+      "y": -256.3,
+      "start": false
+    },
+    {
+      "id": "s:rogue/vanish",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/vanish",
+      "x": -341.3,
+      "y": -173.9,
+      "start": false
+    },
+    {
+      "id": "s:rogue/shadow_double",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/shadow_double",
+      "x": -338.1,
+      "y": -304.5,
+      "start": false
+    },
+    {
+      "id": "s:rogue/plunder",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/plunder",
+      "x": -247.8,
+      "y": -381.6,
+      "start": false
+    },
+    {
+      "id": "s:rogue/shadow_walk",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/shadow_walk",
+      "x": -511.7,
+      "y": -322.8,
+      "start": false
+    },
+    {
+      "id": "s:rogue/thousand_shadows",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/thousand_shadows",
+      "x": -451.3,
+      "y": -572.5,
+      "start": false
+    },
+    {
+      "id": "s:rogue/shadow_execution",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/shadow_execution",
+      "x": -721.4,
+      "y": -455.2,
+      "start": false
+    },
+    {
+      "id": "s:rogue/shadowless_dance",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/shadowless_dance",
+      "x": -604.9,
+      "y": -767.3,
+      "start": false
+    },
+    {
+      "id": "s:rogue/thousand_blades",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/thousand_blades",
+      "x": -393.9,
+      "y": -354.6,
+      "start": false
+    },
+    {
+      "id": "s:rogue/venom_blade",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/venom_blade",
+      "x": 70.6,
+      "y": -63.6,
+      "start": true
+    },
+    {
+      "id": "s:rogue/smoke_bomb",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/smoke_bomb",
+      "x": 124.1,
+      "y": -111.7,
+      "start": false
+    },
+    {
+      "id": "s:rogue/poison_mist",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/poison_mist",
+      "x": 177.6,
+      "y": -159.9,
+      "start": false
+    },
+    {
+      "id": "s:rogue/numbing_needle",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/numbing_needle",
+      "x": 130.2,
+      "y": -200.4,
+      "start": false
+    },
+    {
+      "id": "s:rogue/venom_veil",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/venom_veil",
+      "x": 213.0,
+      "y": -108.5,
+      "start": false
+    },
+    {
+      "id": "s:rogue/toxic_burst",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/toxic_burst",
+      "x": 231.1,
+      "y": -208.1,
+      "start": false
+    },
+    {
+      "id": "s:rogue/binding_threads",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/binding_threads",
+      "x": 169.4,
+      "y": -260.8,
+      "start": false
+    },
+    {
+      "id": "s:rogue/hamstring",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/hamstring",
+      "x": 277.1,
+      "y": -141.2,
+      "start": false
+    },
+    {
+      "id": "s:rogue/envenom",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/envenom",
+      "x": 284.6,
+      "y": -256.3,
+      "start": false
+    },
+    {
+      "id": "s:rogue/corroding_edge",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/corroding_edge",
+      "x": 338.1,
+      "y": -304.5,
+      "start": false
+    },
+    {
+      "id": "s:rogue/venom_fangs",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/venom_fangs",
+      "x": 412.9,
+      "y": -523.8,
+      "start": false
+    },
+    {
+      "id": "s:rogue/toxic_fog",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/toxic_fog",
+      "x": 669.0,
+      "y": -422.1,
+      "start": false
+    },
+    {
+      "id": "s:rogue/corrosion_storm",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/corrosion_storm",
+      "x": 773.8,
+      "y": -488.3,
+      "start": false
+    },
+    {
+      "id": "s:rogue/death_sting",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/death_sting",
+      "x": 643.2,
+      "y": -815.9,
+      "start": false
+    },
+    {
+      "id": "s:rogue/poison_bloom",
+      "kind": "skill",
+      "tree": "skill",
+      "skill": "amemaru:rogue/poison_bloom",
+      "x": 393.9,
+      "y": -354.6,
+      "start": false
+    },
+    {
+      "id": "pcore",
+      "kind": "core",
+      "tree": "passive",
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "id": "g:shadow:2:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -220.7,
+      "y": -117.4,
+      "stats": {
+        "speed": 1
+      }
+    },
+    {
+      "id": "g:shadow:3:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -300.2,
+      "y": -159.6,
+      "stats": {
+        "attack": 2
+      }
     },
     {
       "id": "g:shadow:4:3",
       "kind": "stat",
-      "x": -397.9,
-      "y": -117.9,
+      "tree": "passive",
+      "x": -379.7,
+      "y": -201.9,
+      "stats": {
+        "speed": 1
+      }
+    },
+    {
+      "id": "s:rogue/thief_luck",
+      "kind": "skill",
+      "tree": "passive",
+      "skill": "amemaru:rogue/thief_luck",
+      "x": -459.1,
+      "y": -244.1,
+      "start": false
+    },
+    {
+      "id": "g:shadow:6:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -538.6,
+      "y": -286.4,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "g:shadow:7:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -618.1,
+      "y": -328.6,
+      "stats": {
+        "speed": 2
+      }
+    },
+    {
+      "id": "s:rogue/assassin_eye",
+      "kind": "skill",
+      "tree": "passive",
+      "skill": "amemaru:rogue/assassin_eye",
+      "x": -697.5,
+      "y": -370.9,
+      "start": false
+    },
+    {
+      "id": "g:shadow:9:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -777.0,
+      "y": -413.1,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "g:shadow:10:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -856.5,
+      "y": -455.4,
       "stats": {
         "speed": 2
       }
@@ -44,519 +404,690 @@
     {
       "id": "n:shadow:3",
       "kind": "notable",
+      "tree": "passive",
       "name": "闇の足",
-      "x": -474.6,
-      "y": -140.6,
+      "x": -935.9,
+      "y": -497.6,
       "stats": {
         "speed": 4,
         "crit": 2
       }
     },
     {
-      "id": "s:rogue/flurry",
-      "kind": "skill",
-      "skill": "amemaru:rogue/flurry",
-      "x": -79.2,
-      "y": -52.4,
-      "start": true
-    },
-    {
-      "id": "s:rogue/shadow_run",
-      "kind": "skill",
-      "skill": "amemaru:rogue/shadow_run",
-      "x": -145.9,
-      "y": -96.6,
-      "start": false
-    },
-    {
-      "id": "s:rogue/vital_strike",
-      "kind": "skill",
-      "skill": "amemaru:rogue/vital_strike",
-      "x": -212.6,
-      "y": -140.7,
-      "start": false
-    },
-    {
-      "id": "s:rogue/shadow_stitch",
-      "kind": "skill",
-      "skill": "amemaru:rogue/shadow_stitch",
-      "x": -279.4,
-      "y": -184.9,
-      "start": false
-    },
-    {
-      "id": "s:rogue/shadow_burial",
-      "kind": "skill",
-      "skill": "amemaru:rogue/shadow_burial",
-      "x": -346.1,
-      "y": -229.1,
-      "start": false
-    },
-    {
-      "id": "s:rogue/shadow_double",
-      "kind": "skill",
-      "skill": "amemaru:rogue/shadow_double",
-      "x": -412.8,
-      "y": -273.2,
-      "start": false
-    },
-    {
-      "id": "s:rogue/shadow_drain",
-      "kind": "skill",
-      "skill": "amemaru:rogue/shadow_drain",
-      "x": -111.3,
-      "y": -135.0,
-      "start": false
-    },
-    {
-      "id": "s:rogue/shadow_strike",
-      "kind": "skill",
-      "skill": "amemaru:rogue/shadow_strike",
-      "x": -162.2,
-      "y": -196.8,
-      "start": false
-    },
-    {
-      "id": "s:rogue/phantom_blades",
-      "kind": "skill",
-      "skill": "amemaru:rogue/phantom_blades",
-      "x": -213.1,
-      "y": -258.5,
-      "start": false
-    },
-    {
-      "id": "g:shadow:4:1",
-      "kind": "stat",
-      "x": -264.0,
-      "y": -320.2,
-      "stats": {
-        "crit": 1.2
-      }
-    },
-    {
-      "id": "n:shadow:1",
-      "kind": "notable",
-      "name": "急所の心得",
-      "x": -314.9,
-      "y": -382.0,
-      "stats": {
-        "crit_damage": 15
-      }
-    },
-    {
       "id": "s:rogue/backstab_mastery",
       "kind": "skill",
+      "tree": "passive",
       "skill": "amemaru:rogue/backstab_mastery",
-      "x": -67.0,
-      "y": -161.7,
+      "x": -118.9,
+      "y": -107.1,
       "start": false
     },
     {
       "id": "s:rogue/nimble",
       "kind": "skill",
+      "tree": "passive",
       "skill": "amemaru:rogue/nimble",
-      "x": -97.6,
-      "y": -235.6,
+      "x": -185.8,
+      "y": -167.3,
       "start": false
     },
     {
       "id": "s:rogue/fade",
       "kind": "skill",
+      "tree": "passive",
       "skill": "amemaru:rogue/fade",
-      "x": -128.2,
-      "y": -309.5,
+      "x": -252.7,
+      "y": -227.5,
       "start": false
     },
     {
       "id": "s:rogue/shadow_footwork",
       "kind": "skill",
+      "tree": "passive",
       "skill": "amemaru:rogue/shadow_footwork",
-      "x": -158.8,
-      "y": -383.4,
+      "x": -319.6,
+      "y": -287.7,
       "start": false
     },
     {
       "id": "s:rogue/dark_edge",
       "kind": "skill",
+      "tree": "passive",
       "skill": "amemaru:rogue/dark_edge",
-      "x": -189.4,
-      "y": -457.3,
+      "x": -386.4,
+      "y": -347.9,
       "start": false
     },
     {
-      "id": "b22",
+      "id": "g:shadow:6:2",
       "kind": "stat",
-      "x": -206.2,
-      "y": -61.1,
-      "stats": {
-        "attack": 2
-      }
-    },
-    {
-      "id": "b23",
-      "kind": "stat",
-      "x": -282.9,
-      "y": -83.8,
-      "stats": {
-        "speed": 1
-      }
-    },
-    {
-      "id": "b24",
-      "kind": "stat",
-      "x": -359.5,
-      "y": -106.5,
+      "tree": "passive",
+      "x": -453.3,
+      "y": -408.2,
       "stats": {
         "attack": 3
       }
     },
     {
-      "id": "b25",
-      "kind": "stat",
-      "x": -436.2,
-      "y": -129.2,
+      "id": "n:shadow:mid",
+      "kind": "notable",
+      "tree": "passive",
+      "name": "暗殺者の業",
+      "x": -520.2,
+      "y": -468.4,
       "stats": {
-        "speed": 2
-      }
-    },
-    {
-      "id": "b26",
-      "kind": "stat",
-      "x": -112.6,
-      "y": -74.5,
-      "stats": {
-        "attack": 2
-      }
-    },
-    {
-      "id": "b27",
-      "kind": "stat",
-      "x": -179.2,
-      "y": -118.6,
-      "stats": {
-        "crit": 1.0
-      }
-    },
-    {
-      "id": "b28",
-      "kind": "stat",
-      "x": -246.0,
-      "y": -162.8,
-      "stats": {
-        "attack": 2
-      }
-    },
-    {
-      "id": "b29",
-      "kind": "stat",
-      "x": -312.8,
-      "y": -207.0,
-      "stats": {
-        "crit": 1.2
-      }
-    },
-    {
-      "id": "b30",
-      "kind": "stat",
-      "x": -379.5,
-      "y": -251.1,
-      "stats": {
+        "crit_damage": 18
+      },
+      "percent": {
         "attack": 3
       }
     },
     {
-      "id": "b31",
+      "id": "g:shadow:8:2",
       "kind": "stat",
-      "x": -136.8,
-      "y": -165.9,
+      "tree": "passive",
+      "x": -587.1,
+      "y": -528.6,
+      "stats": {
+        "crit": 1.4
+      }
+    },
+    {
+      "id": "g:shadow:9:2",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -654.0,
+      "y": -588.8,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "s:rogue/shadow_peak",
+      "kind": "skill",
+      "tree": "passive",
+      "skill": "amemaru:rogue/shadow_peak",
+      "x": -720.9,
+      "y": -649.1,
+      "start": false
+    },
+    {
+      "id": "n:shadow:2",
+      "kind": "notable",
+      "tree": "passive",
+      "name": "影の刃",
+      "x": -787.7,
+      "y": -709.3,
+      "stats": {
+        "crit": 3
+      },
+      "percent": {
+        "attack": 5
+      }
+    },
+    {
+      "id": "s:rogue/shadow_drain",
+      "kind": "skill",
+      "tree": "passive",
+      "skill": "amemaru:rogue/shadow_drain",
+      "x": -89.5,
+      "y": -132.6,
+      "start": false
+    },
+    {
+      "id": "g:shadow:2:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -139.8,
+      "y": -207.3,
+      "stats": {
+        "crit": 0.8
+      }
+    },
+    {
+      "id": "g:shadow:3:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -190.1,
+      "y": -281.9,
       "stats": {
         "speed": 1
       }
     },
     {
-      "id": "b32",
+      "id": "g:shadow:4:1",
       "kind": "stat",
-      "x": -187.6,
-      "y": -227.7,
+      "tree": "passive",
+      "x": -240.5,
+      "y": -356.5,
       "stats": {
         "crit": 1.0
       }
     },
     {
-      "id": "b33",
+      "id": "g:shadow:5:1",
       "kind": "stat",
-      "x": -238.6,
-      "y": -289.4,
+      "tree": "passive",
+      "x": -290.8,
+      "y": -431.1,
       "stats": {
         "speed": 2
       }
     },
     {
-      "id": "b34",
+      "id": "s:rogue/shadow_stride",
+      "kind": "skill",
+      "tree": "passive",
+      "skill": "amemaru:rogue/shadow_stride",
+      "x": -341.1,
+      "y": -505.7,
+      "start": false
+    },
+    {
+      "id": "g:shadow:7:1",
       "kind": "stat",
-      "x": -289.4,
-      "y": -351.1,
+      "tree": "passive",
+      "x": -391.4,
+      "y": -580.3,
       "stats": {
-        "crit": 1.2
+        "crit": 1.4
       }
     },
     {
-      "id": "b35",
+      "id": "g:shadow:8:1",
       "kind": "stat",
-      "x": -82.3,
-      "y": -198.6,
+      "tree": "passive",
+      "x": -441.8,
+      "y": -654.9,
       "stats": {
-        "hp": 24
+        "speed": 2
       }
     },
     {
-      "id": "b36",
+      "id": "g:shadow:9:1",
       "kind": "stat",
-      "x": -112.9,
-      "y": -272.6,
+      "tree": "passive",
+      "x": -492.1,
+      "y": -729.6,
       "stats": {
-        "defense": 2
+        "crit": 1.6
       }
     },
     {
-      "id": "b37",
+      "id": "g:shadow:10:1",
       "kind": "stat",
-      "x": -143.5,
-      "y": -346.4,
+      "tree": "passive",
+      "x": -542.4,
+      "y": -804.2,
       "stats": {
-        "hp": 28
+        "speed": 2
       }
     },
     {
-      "id": "b38",
-      "kind": "stat",
-      "x": -174.1,
-      "y": -420.4,
+      "id": "n:shadow:1",
+      "kind": "notable",
+      "tree": "passive",
+      "name": "急所の心得",
+      "x": -592.7,
+      "y": -878.8,
       "stats": {
-        "defense": 3
+        "crit_damage": 15
       }
     },
     {
-      "id": "b39",
+      "id": "b67",
       "kind": "stat",
+      "tree": "passive",
       "x": -39.6,
-      "y": -26.2,
+      "y": -35.7,
       "stats": {
         "attack": 2
       }
     },
     {
-      "id": "b40",
+      "id": "b68",
       "kind": "stat",
-      "x": -300.3,
-      "y": -140.0,
+      "tree": "passive",
+      "x": -79.3,
+      "y": -71.4,
+      "stats": {
+        "attack": 2
+      }
+    },
+    {
+      "id": "b69",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -276.4,
+      "y": -193.6,
       "stats": {
         "crit": 1.0
       }
     },
     {
-      "id": "b41",
+      "id": "b70",
       "kind": "stat",
-      "x": -246.2,
-      "y": -221.7,
+      "tree": "passive",
+      "x": -221.4,
+      "y": -254.7,
       "stats": {
         "crit": 1.0
       }
     },
     {
-      "id": "b42",
+      "id": "b71",
       "kind": "stat",
-      "x": -170.6,
-      "y": -284.0,
-      "stats": {
-        "crit": 1.0
-      }
-    },
-    {
-      "id": "b43",
-      "kind": "stat",
-      "x": -454.0,
-      "y": -184.8,
+      "tree": "passive",
+      "x": -510.2,
+      "y": -327.0,
       "stats": {
         "crit": 1.2
       }
     },
     {
-      "id": "b44",
+      "id": "b72",
       "kind": "stat",
-      "x": -433.4,
-      "y": -229.0,
+      "tree": "passive",
+      "x": -481.7,
+      "y": -367.6,
       "stats": {
         "crit": 1.2
       }
     },
     {
-      "id": "b45",
+      "id": "b73",
       "kind": "stat",
-      "x": -380.2,
-      "y": -309.5,
+      "tree": "passive",
+      "x": -415.9,
+      "y": -440.7,
       "stats": {
         "crit": 1.2
       }
     },
     {
-      "id": "b46",
+      "id": "b74",
       "kind": "stat",
-      "x": -347.5,
-      "y": -345.7,
+      "tree": "passive",
+      "x": -378.5,
+      "y": -473.2,
       "stats": {
         "crit": 1.2
       }
     },
     {
-      "id": "b47",
+      "id": "b75",
       "kind": "stat",
-      "x": -273.1,
-      "y": -407.1,
+      "tree": "passive",
+      "x": -746.2,
+      "y": -457.0,
       "stats": {
-        "crit": 1.2
+        "crit": 1.6
       }
     },
     {
-      "id": "b48",
+      "id": "b76",
       "kind": "stat",
-      "x": -231.2,
-      "y": -432.2,
+      "tree": "passive",
+      "x": -715.5,
+      "y": -500.9,
       "stats": {
-        "crit": 1.2
+        "crit": 1.6
       }
     },
     {
-      "id": "s:rogue/thousand_blades",
+      "id": "b77",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -684.8,
+      "y": -544.9,
+      "stats": {
+        "crit": 1.6
+      }
+    },
+    {
+      "id": "b78",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -613.5,
+      "y": -624.0,
+      "stats": {
+        "crit": 1.6
+      }
+    },
+    {
+      "id": "b79",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -573.0,
+      "y": -659.2,
+      "stats": {
+        "crit": 1.6
+      }
+    },
+    {
+      "id": "b80",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -532.6,
+      "y": -694.4,
+      "stats": {
+        "crit": 1.6
+      }
+    },
+    {
+      "id": "s:rogue/venom_climax",
       "kind": "skill",
-      "skill": "amemaru:rogue/thousand_blades",
-      "x": -492.0,
-      "y": -325.6,
+      "tree": "passive",
+      "skill": "amemaru:rogue/venom_climax",
+      "x": 141.3,
+      "y": -75.1,
       "start": false
     },
     {
-      "id": "b50",
+      "id": "g:venom:2:3",
       "kind": "stat",
-      "x": -452.4,
-      "y": -299.4,
+      "tree": "passive",
+      "x": 220.7,
+      "y": -117.4,
       "stats": {
-        "crit": 1.2
+        "attack": 2
       }
     },
     {
-      "id": "s:rogue/venom_veil",
-      "kind": "skill",
-      "skill": "amemaru:rogue/venom_veil",
-      "x": 244.5,
-      "y": -72.4,
-      "start": false
-    },
-    {
-      "id": "s:rogue/hamstring",
-      "kind": "skill",
-      "skill": "amemaru:rogue/hamstring",
-      "x": 321.2,
-      "y": -95.1,
-      "start": false
+      "id": "g:venom:3:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 300.2,
+      "y": -159.6,
+      "stats": {
+        "mp": 12
+      }
     },
     {
       "id": "g:venom:4:3",
       "kind": "stat",
-      "x": 397.9,
-      "y": -117.9,
+      "tree": "passive",
+      "x": 379.7,
+      "y": -201.9,
+      "stats": {
+        "attack": 2
+      }
+    },
+    {
+      "id": "g:venom:5:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 459.1,
+      "y": -244.1,
+      "stats": {
+        "mp": 14
+      }
+    },
+    {
+      "id": "g:venom:6:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 538.6,
+      "y": -286.4,
       "stats": {
         "attack": 3
+      }
+    },
+    {
+      "id": "s:rogue/toxicologist",
+      "kind": "skill",
+      "tree": "passive",
+      "skill": "amemaru:rogue/toxicologist",
+      "x": 618.1,
+      "y": -328.6,
+      "start": false
+    },
+    {
+      "id": "g:venom:8:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 697.5,
+      "y": -370.9,
+      "stats": {
+        "mp": 16
+      }
+    },
+    {
+      "id": "g:venom:9:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 777.0,
+      "y": -413.1,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "g:venom:10:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 856.5,
+      "y": -455.4,
+      "stats": {
+        "mp": 18
       }
     },
     {
       "id": "n:venom:3",
       "kind": "notable",
+      "tree": "passive",
       "name": "毒の手練",
-      "x": 474.6,
-      "y": -140.6,
+      "x": 935.9,
+      "y": -497.6,
       "percent": {
         "attack": 6
       }
     },
     {
-      "id": "s:rogue/venom_blade",
+      "id": "s:rogue/toxin_mastery",
       "kind": "skill",
-      "skill": "amemaru:rogue/venom_blade",
-      "x": 79.2,
-      "y": -52.4,
-      "start": true
-    },
-    {
-      "id": "s:rogue/smoke_bomb",
-      "kind": "skill",
-      "skill": "amemaru:rogue/smoke_bomb",
-      "x": 145.9,
-      "y": -96.6,
+      "tree": "passive",
+      "skill": "amemaru:rogue/toxin_mastery",
+      "x": 118.9,
+      "y": -107.1,
       "start": false
     },
     {
-      "id": "s:rogue/poison_mist",
+      "id": "s:rogue/corrosion",
       "kind": "skill",
-      "skill": "amemaru:rogue/poison_mist",
-      "x": 212.6,
-      "y": -140.7,
+      "tree": "passive",
+      "skill": "amemaru:rogue/corrosion",
+      "x": 185.8,
+      "y": -167.3,
       "start": false
     },
     {
-      "id": "s:rogue/toxic_burst",
+      "id": "s:rogue/deep_toxin",
       "kind": "skill",
-      "skill": "amemaru:rogue/toxic_burst",
-      "x": 279.4,
-      "y": -184.9,
+      "tree": "passive",
+      "skill": "amemaru:rogue/deep_toxin",
+      "x": 252.7,
+      "y": -227.5,
       "start": false
     },
     {
-      "id": "s:rogue/envenom",
+      "id": "s:rogue/exploit",
       "kind": "skill",
-      "skill": "amemaru:rogue/envenom",
-      "x": 346.1,
-      "y": -229.1,
+      "tree": "passive",
+      "skill": "amemaru:rogue/exploit",
+      "x": 319.6,
+      "y": -287.7,
       "start": false
     },
     {
-      "id": "s:rogue/corroding_edge",
+      "id": "s:rogue/contagion",
       "kind": "skill",
-      "skill": "amemaru:rogue/corroding_edge",
-      "x": 412.8,
-      "y": -273.2,
+      "tree": "passive",
+      "skill": "amemaru:rogue/contagion",
+      "x": 386.4,
+      "y": -347.9,
       "start": false
     },
     {
-      "id": "s:rogue/numbing_needle",
-      "kind": "skill",
-      "skill": "amemaru:rogue/numbing_needle",
-      "x": 162.2,
-      "y": -196.8,
-      "start": false
-    },
-    {
-      "id": "s:rogue/binding_threads",
-      "kind": "skill",
-      "skill": "amemaru:rogue/binding_threads",
-      "x": 213.1,
-      "y": -258.5,
-      "start": false
-    },
-    {
-      "id": "g:venom:4:1",
+      "id": "g:venom:6:2",
       "kind": "stat",
-      "x": 264.0,
-      "y": -320.2,
+      "tree": "passive",
+      "x": 453.3,
+      "y": -408.2,
       "stats": {
         "attack": 3
       }
     },
     {
+      "id": "n:venom:mid",
+      "kind": "notable",
+      "tree": "passive",
+      "name": "毒蛇の構え",
+      "x": 520.2,
+      "y": -468.4,
+      "stats": {
+        "crit": 2,
+        "speed": 3
+      },
+      "percent": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "g:venom:8:2",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 587.1,
+      "y": -528.6,
+      "stats": {
+        "hp": 32
+      }
+    },
+    {
+      "id": "g:venom:9:2",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 654.0,
+      "y": -588.8,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "g:venom:10:2",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 720.9,
+      "y": -649.1,
+      "stats": {
+        "hp": 36
+      }
+    },
+    {
+      "id": "s:rogue/shadow_king",
+      "kind": "skill",
+      "tree": "passive",
+      "skill": "amemaru:rogue/shadow_king",
+      "x": 787.7,
+      "y": -709.3,
+      "start": false
+    },
+    {
+      "id": "g:venom:2:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 139.8,
+      "y": -207.3,
+      "stats": {
+        "attack": 2
+      }
+    },
+    {
+      "id": "g:venom:3:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 190.1,
+      "y": -281.9,
+      "stats": {
+        "crit": 1.0
+      }
+    },
+    {
+      "id": "g:venom:4:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 240.5,
+      "y": -356.5,
+      "stats": {
+        "attack": 2
+      }
+    },
+    {
+      "id": "g:venom:5:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 290.8,
+      "y": -431.1,
+      "stats": {
+        "crit": 1.2
+      }
+    },
+    {
+      "id": "g:venom:6:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 341.1,
+      "y": -505.7,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "g:venom:7:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 391.4,
+      "y": -580.3,
+      "stats": {
+        "crit": 1.4
+      }
+    },
+    {
+      "id": "g:venom:8:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 441.8,
+      "y": -654.9,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "s:rogue/venom_body",
+      "kind": "skill",
+      "tree": "passive",
+      "skill": "amemaru:rogue/venom_body",
+      "x": 492.1,
+      "y": -729.6,
+      "start": false
+    },
+    {
+      "id": "g:venom:10:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 542.4,
+      "y": -804.2,
+      "stats": {
+        "crit": 1.6
+      }
+    },
+    {
       "id": "n:venom:1",
       "kind": "notable",
+      "tree": "passive",
       "name": "しぶとさ",
-      "x": 314.9,
-      "y": -382.0,
+      "x": 592.7,
+      "y": -878.8,
       "stats": {
         "hp": 60
       },
@@ -565,828 +1096,1285 @@
       }
     },
     {
-      "id": "s:rogue/toxin_mastery",
-      "kind": "skill",
-      "skill": "amemaru:rogue/toxin_mastery",
-      "x": 67.0,
-      "y": -161.7,
-      "start": false
-    },
-    {
-      "id": "s:rogue/corrosion",
-      "kind": "skill",
-      "skill": "amemaru:rogue/corrosion",
-      "x": 97.6,
-      "y": -235.6,
-      "start": false
-    },
-    {
-      "id": "s:rogue/deep_toxin",
-      "kind": "skill",
-      "skill": "amemaru:rogue/deep_toxin",
-      "x": 128.2,
-      "y": -309.5,
-      "start": false
-    },
-    {
-      "id": "s:rogue/exploit",
-      "kind": "skill",
-      "skill": "amemaru:rogue/exploit",
-      "x": 158.8,
-      "y": -383.4,
-      "start": false
-    },
-    {
-      "id": "s:rogue/contagion",
-      "kind": "skill",
-      "skill": "amemaru:rogue/contagion",
-      "x": 189.4,
-      "y": -457.3,
-      "start": false
-    },
-    {
-      "id": "b70",
+      "id": "b113",
       "kind": "stat",
-      "x": 282.9,
-      "y": -83.8,
-      "stats": {
-        "mp": 12
-      }
-    },
-    {
-      "id": "b71",
-      "kind": "stat",
-      "x": 359.5,
-      "y": -106.5,
-      "stats": {
-        "attack": 3
-      }
-    },
-    {
-      "id": "b72",
-      "kind": "stat",
-      "x": 436.2,
-      "y": -129.2,
-      "stats": {
-        "mp": 14
-      }
-    },
-    {
-      "id": "b73",
-      "kind": "stat",
-      "x": 112.6,
-      "y": -74.5,
-      "stats": {
-        "attack": 2
-      }
-    },
-    {
-      "id": "b74",
-      "kind": "stat",
-      "x": 179.2,
-      "y": -118.6,
-      "stats": {
-        "hp": 24
-      }
-    },
-    {
-      "id": "b75",
-      "kind": "stat",
-      "x": 246.0,
-      "y": -162.8,
-      "stats": {
-        "attack": 2
-      }
-    },
-    {
-      "id": "b76",
-      "kind": "stat",
-      "x": 312.8,
-      "y": -207.0,
-      "stats": {
-        "hp": 28
-      }
-    },
-    {
-      "id": "b77",
-      "kind": "stat",
-      "x": 379.5,
-      "y": -251.1,
-      "stats": {
-        "attack": 3
-      }
-    },
-    {
-      "id": "b78",
-      "kind": "stat",
-      "x": 187.6,
-      "y": -227.7,
-      "stats": {
-        "crit": 1.0
-      }
-    },
-    {
-      "id": "b79",
-      "kind": "stat",
-      "x": 238.6,
-      "y": -289.4,
-      "stats": {
-        "attack": 3
-      }
-    },
-    {
-      "id": "b80",
-      "kind": "stat",
-      "x": 289.4,
-      "y": -351.1,
-      "stats": {
-        "crit": 1.2
-      }
-    },
-    {
-      "id": "b81",
-      "kind": "stat",
-      "x": 82.3,
-      "y": -198.6,
-      "stats": {
-        "hp": 24
-      }
-    },
-    {
-      "id": "b82",
-      "kind": "stat",
-      "x": 112.9,
-      "y": -272.6,
-      "stats": {
-        "mp": 12
-      }
-    },
-    {
-      "id": "b83",
-      "kind": "stat",
-      "x": 143.5,
-      "y": -346.4,
-      "stats": {
-        "hp": 28
-      }
-    },
-    {
-      "id": "b84",
-      "kind": "stat",
-      "x": 174.1,
-      "y": -420.4,
-      "stats": {
-        "mp": 14
-      }
-    },
-    {
-      "id": "b85",
-      "kind": "stat",
+      "tree": "passive",
       "x": 39.6,
-      "y": -26.2,
+      "y": -35.7,
       "stats": {
         "attack": 2
       }
     },
     {
-      "id": "b86",
+      "id": "b114",
       "kind": "stat",
-      "x": 106.5,
-      "y": -129.1,
+      "tree": "passive",
+      "x": 79.3,
+      "y": -71.4,
       "stats": {
         "attack": 2
       }
     },
     {
-      "id": "b87",
+      "id": "b115",
       "kind": "stat",
-      "x": 300.3,
-      "y": -140.0,
+      "tree": "passive",
+      "x": 276.4,
+      "y": -193.6,
       "stats": {
         "attack": 2
       }
     },
     {
-      "id": "b88",
+      "id": "b116",
       "kind": "stat",
-      "x": 246.2,
-      "y": -221.7,
+      "tree": "passive",
+      "x": 221.4,
+      "y": -254.7,
       "stats": {
         "attack": 2
       }
     },
     {
-      "id": "b89",
+      "id": "b117",
       "kind": "stat",
-      "x": 170.6,
-      "y": -284.0,
-      "stats": {
-        "attack": 2
-      }
-    },
-    {
-      "id": "b90",
-      "kind": "stat",
-      "x": 454.0,
-      "y": -184.8,
+      "tree": "passive",
+      "x": 510.2,
+      "y": -327.0,
       "stats": {
         "attack": 3
       }
     },
     {
-      "id": "b91",
+      "id": "b118",
       "kind": "stat",
-      "x": 433.4,
-      "y": -229.0,
+      "tree": "passive",
+      "x": 481.7,
+      "y": -367.6,
       "stats": {
         "attack": 3
       }
     },
     {
-      "id": "b92",
+      "id": "b119",
       "kind": "stat",
-      "x": 380.2,
-      "y": -309.5,
+      "tree": "passive",
+      "x": 415.9,
+      "y": -440.7,
       "stats": {
         "attack": 3
       }
     },
     {
-      "id": "b93",
+      "id": "b120",
       "kind": "stat",
-      "x": 347.5,
-      "y": -345.7,
+      "tree": "passive",
+      "x": 378.5,
+      "y": -473.2,
       "stats": {
         "attack": 3
       }
     },
     {
-      "id": "b94",
+      "id": "b121",
       "kind": "stat",
-      "x": 273.1,
-      "y": -407.1,
+      "tree": "passive",
+      "x": 746.2,
+      "y": -457.0,
       "stats": {
-        "attack": 3
+        "attack": 4
       }
     },
     {
-      "id": "b95",
+      "id": "b122",
       "kind": "stat",
-      "x": 231.2,
-      "y": -432.2,
+      "tree": "passive",
+      "x": 715.5,
+      "y": -500.9,
       "stats": {
-        "attack": 3
+        "attack": 4
       }
     },
     {
-      "id": "s:rogue/poison_bloom",
-      "kind": "skill",
-      "skill": "amemaru:rogue/poison_bloom",
-      "x": 492.0,
-      "y": -325.6,
-      "start": false
-    },
-    {
-      "id": "b97",
+      "id": "b123",
       "kind": "stat",
-      "x": 452.4,
-      "y": -299.4,
+      "tree": "passive",
+      "x": 684.8,
+      "y": -544.9,
       "stats": {
-        "hp": 28
+        "attack": 4
       }
     },
     {
-      "id": "n:bridge:2",
+      "id": "b124",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 613.5,
+      "y": -624.0,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "b125",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 573.0,
+      "y": -659.2,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "b126",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 532.6,
+      "y": -694.4,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "n:bridge:4",
       "kind": "notable",
+      "tree": "passive",
       "name": "影と毒",
       "x": 0.0,
-      "y": -255.0,
+      "y": -430.0,
       "percent": {
         "attack": 4,
         "hp": 3
       }
     },
     {
-      "id": "b99",
+      "id": "b128",
       "kind": "stat",
-      "x": -48.8,
-      "y": -245.3,
+      "tree": "passive",
+      "x": -160.3,
+      "y": -381.0,
       "stats": {
         "speed": 1
       }
     },
     {
-      "id": "b100",
+      "id": "b129",
       "kind": "stat",
-      "x": 48.8,
-      "y": -245.3,
+      "tree": "passive",
+      "x": -80.2,
+      "y": -405.5,
       "stats": {
         "attack": 2
       }
     },
     {
-      "id": "n:bridge:4",
+      "id": "b130",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 160.3,
+      "y": -381.0,
+      "stats": {
+        "hp": 24
+      }
+    },
+    {
+      "id": "b131",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 80.2,
+      "y": -405.5,
+      "stats": {
+        "speed": 1
+      }
+    },
+    {
+      "id": "n:bridge:7",
       "kind": "notable",
+      "tree": "passive",
       "name": "忍ぶ刃",
       "x": 0.0,
-      "y": -415.0,
+      "y": -700.0,
       "stats": {
         "crit": 3,
         "speed": 2
       }
     },
     {
-      "id": "b102",
+      "id": "b133",
       "kind": "stat",
-      "x": -105.9,
-      "y": -393.9,
-      "stats": {
-        "hp": 28
-      }
-    },
-    {
-      "id": "b103",
-      "kind": "stat",
-      "x": -52.9,
-      "y": -404.5,
-      "stats": {
-        "speed": 2
-      }
-    },
-    {
-      "id": "b104",
-      "kind": "stat",
-      "x": 105.9,
-      "y": -393.9,
+      "tree": "passive",
+      "x": -313.1,
+      "y": -604.2,
       "stats": {
         "attack": 3
       }
     },
     {
-      "id": "b105",
+      "id": "b134",
       "kind": "stat",
-      "x": 52.9,
-      "y": -404.5,
+      "tree": "passive",
+      "x": -234.8,
+      "y": -628.2,
+      "stats": {
+        "hp": 32
+      }
+    },
+    {
+      "id": "b135",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -156.6,
+      "y": -652.1,
+      "stats": {
+        "speed": 2
+      }
+    },
+    {
+      "id": "b136",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -78.3,
+      "y": -676.1,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "b137",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 313.1,
+      "y": -604.2,
+      "stats": {
+        "hp": 32
+      }
+    },
+    {
+      "id": "b138",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 234.8,
+      "y": -628.2,
+      "stats": {
+        "speed": 2
+      }
+    },
+    {
+      "id": "b139",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 156.6,
+      "y": -652.1,
+      "stats": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "b140",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 78.3,
+      "y": -676.1,
+      "stats": {
+        "hp": 32
+      }
+    },
+    {
+      "id": "n:bridge:10",
+      "kind": "notable",
+      "tree": "passive",
+      "name": "影と毒の極意",
+      "x": 0.0,
+      "y": -970.0,
+      "stats": {
+        "crit": 2
+      },
+      "percent": {
+        "attack": 5,
+        "hp": 3
+      }
+    },
+    {
+      "id": "b142",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -464.9,
+      "y": -827.9,
+      "stats": {
+        "speed": 2
+      }
+    },
+    {
+      "id": "b143",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -387.4,
+      "y": -851.6,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "b144",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -309.9,
+      "y": -875.3,
+      "stats": {
+        "hp": 36
+      }
+    },
+    {
+      "id": "b145",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -232.5,
+      "y": -898.9,
+      "stats": {
+        "speed": 2
+      }
+    },
+    {
+      "id": "b146",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -155.0,
+      "y": -922.6,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "b147",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -77.5,
+      "y": -946.3,
+      "stats": {
+        "hp": 36
+      }
+    },
+    {
+      "id": "b148",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 464.9,
+      "y": -827.9,
+      "stats": {
+        "speed": 2
+      }
+    },
+    {
+      "id": "b149",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 387.4,
+      "y": -851.6,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "b150",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 309.9,
+      "y": -875.3,
+      "stats": {
+        "hp": 36
+      }
+    },
+    {
+      "id": "b151",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 232.5,
+      "y": -898.9,
+      "stats": {
+        "speed": 2
+      }
+    },
+    {
+      "id": "b152",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 155.0,
+      "y": -922.6,
+      "stats": {
+        "attack": 4
+      }
+    },
+    {
+      "id": "b153",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 77.5,
+      "y": -946.3,
+      "stats": {
+        "hp": 36
+      }
+    },
+    {
+      "id": "c:trunk:1",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -0.0,
+      "y": 160.0,
+      "stats": {
+        "hp": 20
+      }
+    },
+    {
+      "id": "b155",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 0.0,
+      "y": 53.3,
+      "stats": {
+        "attack": 2
+      }
+    },
+    {
+      "id": "b156",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 0.0,
+      "y": 106.7,
+      "stats": {
+        "attack": 2
+      }
+    },
+    {
+      "id": "c:trunk:2",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -0.0,
+      "y": 250.0,
+      "stats": {
+        "defense": 2
+      }
+    },
+    {
+      "id": "c:trunk:3",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -0.0,
+      "y": 340.0,
+      "stats": {
+        "hp": 24
+      }
+    },
+    {
+      "id": "c:left:4",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -111.3,
+      "y": 415.3,
+      "stats": {
+        "hp": 24
+      }
+    },
+    {
+      "id": "b160",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -37.1,
+      "y": 365.1,
+      "stats": {
+        "defense": 2
+      }
+    },
+    {
+      "id": "b161",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -74.2,
+      "y": 390.2,
+      "stats": {
+        "hp": 24
+      }
+    },
+    {
+      "id": "c:left:n5",
+      "kind": "notable",
+      "tree": "passive",
+      "name": "鍛えた体",
+      "x": -134.6,
+      "y": 502.3,
+      "percent": {
+        "hp": 6
+      }
+    },
+    {
+      "id": "c:left:6",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -157.9,
+      "y": 589.2,
       "stats": {
         "hp": 28
+      }
+    },
+    {
+      "id": "c:left:7",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -181.2,
+      "y": 676.1,
+      "stats": {
+        "defense": 3
+      }
+    },
+    {
+      "id": "c:left:n8",
+      "kind": "notable",
+      "tree": "passive",
+      "name": "旅人の知恵",
+      "x": -204.5,
+      "y": 763.1,
+      "stats": {
+        "lost_resist": 5
+      },
+      "percent": {
+        "hp": 3
+      }
+    },
+    {
+      "id": "c:right:4",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 111.3,
+      "y": 415.3,
+      "stats": {
+        "mp": 12
+      }
+    },
+    {
+      "id": "b167",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 37.1,
+      "y": 365.1,
+      "stats": {
+        "speed": 1
+      }
+    },
+    {
+      "id": "b168",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 74.2,
+      "y": 390.2,
+      "stats": {
+        "mp": 12
+      }
+    },
+    {
+      "id": "c:right:n5",
+      "kind": "notable",
+      "tree": "passive",
+      "name": "澄んだ心",
+      "x": 134.6,
+      "y": 502.3,
+      "stats": {
+        "cooldown_reduction": 2
+      },
+      "percent": {
+        "mp": 10
+      }
+    },
+    {
+      "id": "c:right:6",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 157.9,
+      "y": 589.2,
+      "stats": {
+        "mp": 14
+      }
+    },
+    {
+      "id": "c:right:7",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 181.2,
+      "y": 676.1,
+      "stats": {
+        "speed": 2
+      }
+    },
+    {
+      "id": "c:right:n8",
+      "kind": "notable",
+      "tree": "passive",
+      "name": "確かな足どり",
+      "x": 204.5,
+      "y": 763.1,
+      "stats": {
+        "speed": 3
+      },
+      "percent": {
+        "defense": 3
+      }
+    },
+    {
+      "id": "b173",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -105.3,
+      "y": 589.2,
+      "stats": {
+        "defense": 3
+      }
+    },
+    {
+      "id": "b174",
+      "kind": "stat",
+      "tree": "passive",
+      "x": -52.6,
+      "y": 589.2,
+      "stats": {
+        "hp": 28
+      }
+    },
+    {
+      "id": "b175",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 0.0,
+      "y": 589.2,
+      "stats": {
+        "defense": 3
+      }
+    },
+    {
+      "id": "b176",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 52.6,
+      "y": 589.2,
+      "stats": {
+        "hp": 28
+      }
+    },
+    {
+      "id": "b177",
+      "kind": "stat",
+      "tree": "passive",
+      "x": 105.3,
+      "y": 589.2,
+      "stats": {
+        "defense": 3
       }
     }
   ],
   "links": [
     [
-      "b100",
-      "n:bridge:2"
+      "b113",
+      "b114"
     ],
     [
-      "b100",
-      "s:rogue/corrosion"
+      "b113",
+      "pcore"
     ],
     [
-      "b102",
-      "b103"
+      "b114",
+      "s:rogue/toxin_mastery"
     ],
     [
-      "b102",
-      "s:rogue/shadow_footwork"
+      "b115",
+      "g:venom:3:3"
     ],
     [
-      "b103",
-      "n:bridge:4"
+      "b115",
+      "s:rogue/deep_toxin"
     ],
     [
-      "b104",
-      "b105"
+      "b116",
+      "g:venom:3:1"
     ],
     [
-      "b104",
-      "s:rogue/exploit"
+      "b116",
+      "s:rogue/deep_toxin"
     ],
     [
-      "b105",
-      "n:bridge:4"
+      "b117",
+      "b118"
     ],
     [
-      "b22",
-      "s:rogue/throwing_knife"
+      "b117",
+      "g:venom:6:3"
     ],
     [
-      "b22",
-      "s:rogue/twin_fangs"
+      "b118",
+      "g:venom:6:2"
     ],
     [
-      "b23",
-      "s:rogue/shadow_dance"
+      "b119",
+      "b120"
     ],
     [
-      "b23",
-      "s:rogue/twin_fangs"
+      "b119",
+      "g:venom:6:2"
     ],
     [
-      "b24",
-      "g:shadow:4:3"
+      "b120",
+      "g:venom:6:1"
     ],
     [
-      "b24",
-      "s:rogue/shadow_dance"
+      "b121",
+      "b122"
     ],
     [
-      "b25",
-      "g:shadow:4:3"
+      "b121",
+      "g:venom:9:3"
     ],
     [
-      "b25",
-      "n:shadow:3"
+      "b122",
+      "b123"
     ],
     [
-      "b26",
-      "s:rogue/flurry"
+      "b123",
+      "g:venom:9:2"
     ],
     [
-      "b26",
-      "s:rogue/shadow_run"
+      "b124",
+      "b125"
     ],
     [
-      "b27",
-      "s:rogue/shadow_run"
+      "b124",
+      "g:venom:9:2"
     ],
     [
-      "b27",
-      "s:rogue/vital_strike"
+      "b125",
+      "b126"
     ],
     [
-      "b28",
-      "s:rogue/shadow_stitch"
+      "b126",
+      "s:rogue/venom_body"
     ],
     [
-      "b28",
-      "s:rogue/vital_strike"
+      "b128",
+      "b129"
     ],
     [
-      "b29",
-      "s:rogue/shadow_burial"
-    ],
-    [
-      "b29",
-      "s:rogue/shadow_stitch"
-    ],
-    [
-      "b30",
-      "s:rogue/shadow_burial"
-    ],
-    [
-      "b30",
-      "s:rogue/shadow_double"
-    ],
-    [
-      "b31",
-      "s:rogue/shadow_drain"
-    ],
-    [
-      "b31",
-      "s:rogue/shadow_strike"
-    ],
-    [
-      "b32",
-      "s:rogue/phantom_blades"
-    ],
-    [
-      "b32",
-      "s:rogue/shadow_strike"
-    ],
-    [
-      "b33",
+      "b128",
       "g:shadow:4:1"
     ],
     [
-      "b33",
-      "s:rogue/phantom_blades"
+      "b129",
+      "n:bridge:4"
     ],
     [
-      "b34",
-      "g:shadow:4:1"
+      "b130",
+      "b131"
     ],
     [
-      "b34",
-      "n:shadow:1"
+      "b130",
+      "g:venom:4:1"
     ],
     [
-      "b35",
+      "b131",
+      "n:bridge:4"
+    ],
+    [
+      "b133",
+      "b134"
+    ],
+    [
+      "b133",
+      "g:shadow:7:1"
+    ],
+    [
+      "b134",
+      "b135"
+    ],
+    [
+      "b135",
+      "b136"
+    ],
+    [
+      "b136",
+      "n:bridge:7"
+    ],
+    [
+      "b137",
+      "b138"
+    ],
+    [
+      "b137",
+      "g:venom:7:1"
+    ],
+    [
+      "b138",
+      "b139"
+    ],
+    [
+      "b139",
+      "b140"
+    ],
+    [
+      "b140",
+      "n:bridge:7"
+    ],
+    [
+      "b142",
+      "b143"
+    ],
+    [
+      "b142",
+      "g:shadow:10:1"
+    ],
+    [
+      "b143",
+      "b144"
+    ],
+    [
+      "b144",
+      "b145"
+    ],
+    [
+      "b145",
+      "b146"
+    ],
+    [
+      "b146",
+      "b147"
+    ],
+    [
+      "b147",
+      "n:bridge:10"
+    ],
+    [
+      "b148",
+      "b149"
+    ],
+    [
+      "b148",
+      "g:venom:10:1"
+    ],
+    [
+      "b149",
+      "b150"
+    ],
+    [
+      "b150",
+      "b151"
+    ],
+    [
+      "b151",
+      "b152"
+    ],
+    [
+      "b152",
+      "b153"
+    ],
+    [
+      "b153",
+      "n:bridge:10"
+    ],
+    [
+      "b155",
+      "b156"
+    ],
+    [
+      "b155",
+      "pcore"
+    ],
+    [
+      "b156",
+      "c:trunk:1"
+    ],
+    [
+      "b160",
+      "b161"
+    ],
+    [
+      "b160",
+      "c:trunk:3"
+    ],
+    [
+      "b161",
+      "c:left:4"
+    ],
+    [
+      "b167",
+      "b168"
+    ],
+    [
+      "b167",
+      "c:trunk:3"
+    ],
+    [
+      "b168",
+      "c:right:4"
+    ],
+    [
+      "b173",
+      "b174"
+    ],
+    [
+      "b173",
+      "c:left:6"
+    ],
+    [
+      "b174",
+      "b175"
+    ],
+    [
+      "b175",
+      "b176"
+    ],
+    [
+      "b176",
+      "b177"
+    ],
+    [
+      "b177",
+      "c:right:6"
+    ],
+    [
+      "b67",
+      "b68"
+    ],
+    [
+      "b67",
+      "pcore"
+    ],
+    [
+      "b68",
       "s:rogue/backstab_mastery"
     ],
     [
-      "b35",
-      "s:rogue/nimble"
+      "b69",
+      "g:shadow:3:3"
     ],
     [
-      "b36",
+      "b69",
       "s:rogue/fade"
     ],
     [
-      "b36",
-      "s:rogue/nimble"
+      "b70",
+      "g:shadow:3:1"
     ],
     [
-      "b37",
+      "b70",
       "s:rogue/fade"
     ],
     [
-      "b37",
-      "s:rogue/shadow_footwork"
+      "b71",
+      "b72"
     ],
     [
-      "b38",
-      "s:rogue/dark_edge"
+      "b71",
+      "g:shadow:6:3"
     ],
     [
-      "b38",
-      "s:rogue/shadow_footwork"
+      "b72",
+      "g:shadow:6:2"
     ],
     [
-      "b39",
-      "core"
+      "b73",
+      "b74"
     ],
     [
-      "b39",
+      "b73",
+      "g:shadow:6:2"
+    ],
+    [
+      "b74",
+      "s:rogue/shadow_stride"
+    ],
+    [
+      "b75",
+      "b76"
+    ],
+    [
+      "b75",
+      "g:shadow:9:3"
+    ],
+    [
+      "b76",
+      "b77"
+    ],
+    [
+      "b77",
+      "g:shadow:9:2"
+    ],
+    [
+      "b78",
+      "b79"
+    ],
+    [
+      "b78",
+      "g:shadow:9:2"
+    ],
+    [
+      "b79",
+      "b80"
+    ],
+    [
+      "b80",
+      "g:shadow:9:1"
+    ],
+    [
+      "c:left:4",
+      "c:left:n5"
+    ],
+    [
+      "c:left:6",
+      "c:left:7"
+    ],
+    [
+      "c:left:6",
+      "c:left:n5"
+    ],
+    [
+      "c:left:7",
+      "c:left:n8"
+    ],
+    [
+      "c:right:4",
+      "c:right:n5"
+    ],
+    [
+      "c:right:6",
+      "c:right:7"
+    ],
+    [
+      "c:right:6",
+      "c:right:n5"
+    ],
+    [
+      "c:right:7",
+      "c:right:n8"
+    ],
+    [
+      "c:trunk:1",
+      "c:trunk:2"
+    ],
+    [
+      "c:trunk:2",
+      "c:trunk:3"
+    ],
+    [
+      "core",
       "s:rogue/flurry"
     ],
     [
-      "b40",
-      "s:rogue/shadow_dance"
+      "core",
+      "s:rogue/venom_blade"
     ],
     [
-      "b40",
-      "s:rogue/shadow_stitch"
+      "g:shadow:10:1",
+      "g:shadow:9:1"
     ],
     [
-      "b41",
-      "s:rogue/phantom_blades"
+      "g:shadow:10:1",
+      "n:shadow:1"
     ],
     [
-      "b41",
-      "s:rogue/shadow_stitch"
+      "g:shadow:10:3",
+      "g:shadow:9:3"
     ],
     [
-      "b42",
-      "s:rogue/fade"
-    ],
-    [
-      "b42",
-      "s:rogue/phantom_blades"
-    ],
-    [
-      "b43",
-      "b44"
-    ],
-    [
-      "b43",
+      "g:shadow:10:3",
       "n:shadow:3"
     ],
     [
-      "b44",
-      "s:rogue/shadow_double"
+      "g:shadow:2:1",
+      "g:shadow:3:1"
     ],
     [
-      "b45",
-      "b46"
+      "g:shadow:2:1",
+      "s:rogue/shadow_drain"
     ],
     [
-      "b45",
-      "s:rogue/shadow_double"
+      "g:shadow:2:3",
+      "g:shadow:3:3"
     ],
     [
-      "b46",
-      "n:shadow:1"
+      "g:shadow:2:3",
+      "s:rogue/nimble"
     ],
     [
-      "b47",
-      "b48"
+      "g:shadow:3:1",
+      "g:shadow:4:1"
     ],
     [
-      "b47",
-      "n:shadow:1"
+      "g:shadow:3:3",
+      "g:shadow:4:3"
     ],
     [
-      "b48",
+      "g:shadow:4:1",
+      "g:shadow:5:1"
+    ],
+    [
+      "g:shadow:4:3",
+      "s:rogue/thief_luck"
+    ],
+    [
+      "g:shadow:5:1",
+      "s:rogue/shadow_stride"
+    ],
+    [
+      "g:shadow:6:2",
+      "n:shadow:mid"
+    ],
+    [
+      "g:shadow:6:2",
       "s:rogue/dark_edge"
     ],
     [
-      "b50",
-      "s:rogue/shadow_double"
+      "g:shadow:6:3",
+      "g:shadow:7:3"
     ],
     [
-      "b50",
-      "s:rogue/thousand_blades"
+      "g:shadow:6:3",
+      "s:rogue/thief_luck"
     ],
     [
-      "b70",
-      "s:rogue/hamstring"
+      "g:shadow:7:1",
+      "g:shadow:8:1"
     ],
     [
-      "b70",
-      "s:rogue/venom_veil"
+      "g:shadow:7:1",
+      "s:rogue/shadow_stride"
     ],
     [
-      "b71",
-      "g:venom:4:3"
+      "g:shadow:7:3",
+      "s:rogue/assassin_eye"
     ],
     [
-      "b71",
-      "s:rogue/hamstring"
+      "g:shadow:8:1",
+      "g:shadow:9:1"
     ],
     [
-      "b72",
-      "g:venom:4:3"
+      "g:shadow:8:2",
+      "g:shadow:9:2"
     ],
     [
-      "b72",
+      "g:shadow:8:2",
+      "n:shadow:mid"
+    ],
+    [
+      "g:shadow:9:2",
+      "s:rogue/shadow_peak"
+    ],
+    [
+      "g:shadow:9:3",
+      "s:rogue/assassin_eye"
+    ],
+    [
+      "g:venom:10:1",
+      "n:venom:1"
+    ],
+    [
+      "g:venom:10:1",
+      "s:rogue/venom_body"
+    ],
+    [
+      "g:venom:10:2",
+      "g:venom:9:2"
+    ],
+    [
+      "g:venom:10:2",
+      "s:rogue/shadow_king"
+    ],
+    [
+      "g:venom:10:3",
+      "g:venom:9:3"
+    ],
+    [
+      "g:venom:10:3",
       "n:venom:3"
     ],
     [
-      "b73",
-      "s:rogue/smoke_bomb"
+      "g:venom:2:1",
+      "g:venom:3:1"
     ],
     [
-      "b73",
-      "s:rogue/venom_blade"
-    ],
-    [
-      "b74",
-      "s:rogue/poison_mist"
-    ],
-    [
-      "b74",
-      "s:rogue/smoke_bomb"
-    ],
-    [
-      "b75",
-      "s:rogue/poison_mist"
-    ],
-    [
-      "b75",
-      "s:rogue/toxic_burst"
-    ],
-    [
-      "b76",
-      "s:rogue/envenom"
-    ],
-    [
-      "b76",
-      "s:rogue/toxic_burst"
-    ],
-    [
-      "b77",
-      "s:rogue/corroding_edge"
-    ],
-    [
-      "b77",
-      "s:rogue/envenom"
-    ],
-    [
-      "b78",
-      "s:rogue/binding_threads"
-    ],
-    [
-      "b78",
-      "s:rogue/numbing_needle"
-    ],
-    [
-      "b79",
-      "g:venom:4:1"
-    ],
-    [
-      "b79",
-      "s:rogue/binding_threads"
-    ],
-    [
-      "b80",
-      "g:venom:4:1"
-    ],
-    [
-      "b80",
-      "n:venom:1"
-    ],
-    [
-      "b81",
+      "g:venom:2:1",
       "s:rogue/corrosion"
     ],
     [
-      "b81",
-      "s:rogue/toxin_mastery"
+      "g:venom:2:3",
+      "g:venom:3:3"
     ],
     [
-      "b82",
-      "s:rogue/corrosion"
+      "g:venom:2:3",
+      "s:rogue/venom_climax"
     ],
     [
-      "b82",
-      "s:rogue/deep_toxin"
+      "g:venom:3:1",
+      "g:venom:4:1"
     ],
     [
-      "b83",
-      "s:rogue/deep_toxin"
+      "g:venom:3:3",
+      "g:venom:4:3"
     ],
     [
-      "b83",
-      "s:rogue/exploit"
+      "g:venom:4:1",
+      "g:venom:5:1"
     ],
     [
-      "b84",
+      "g:venom:4:3",
+      "g:venom:5:3"
+    ],
+    [
+      "g:venom:5:1",
+      "g:venom:6:1"
+    ],
+    [
+      "g:venom:5:3",
+      "g:venom:6:3"
+    ],
+    [
+      "g:venom:6:1",
+      "g:venom:7:1"
+    ],
+    [
+      "g:venom:6:2",
+      "n:venom:mid"
+    ],
+    [
+      "g:venom:6:2",
       "s:rogue/contagion"
     ],
     [
-      "b84",
-      "s:rogue/exploit"
+      "g:venom:6:3",
+      "s:rogue/toxicologist"
     ],
     [
-      "b85",
-      "core"
+      "g:venom:7:1",
+      "g:venom:8:1"
     ],
     [
-      "b85",
-      "s:rogue/venom_blade"
+      "g:venom:8:1",
+      "s:rogue/venom_body"
     ],
     [
-      "b86",
-      "s:rogue/smoke_bomb"
+      "g:venom:8:2",
+      "g:venom:9:2"
     ],
     [
-      "b86",
-      "s:rogue/toxin_mastery"
+      "g:venom:8:2",
+      "n:venom:mid"
     ],
     [
-      "b87",
-      "s:rogue/hamstring"
+      "g:venom:8:3",
+      "g:venom:9:3"
     ],
     [
-      "b87",
-      "s:rogue/toxic_burst"
+      "g:venom:8:3",
+      "s:rogue/toxicologist"
     ],
     [
-      "b88",
-      "s:rogue/binding_threads"
+      "n:shadow:2",
+      "s:rogue/shadow_peak"
     ],
     [
-      "b88",
-      "s:rogue/toxic_burst"
-    ],
-    [
-      "b89",
-      "s:rogue/binding_threads"
-    ],
-    [
-      "b89",
-      "s:rogue/deep_toxin"
-    ],
-    [
-      "b90",
-      "b91"
-    ],
-    [
-      "b90",
-      "n:venom:3"
-    ],
-    [
-      "b91",
-      "s:rogue/corroding_edge"
-    ],
-    [
-      "b92",
-      "b93"
-    ],
-    [
-      "b92",
-      "s:rogue/corroding_edge"
-    ],
-    [
-      "b93",
-      "n:venom:1"
-    ],
-    [
-      "b94",
-      "b95"
-    ],
-    [
-      "b94",
-      "n:venom:1"
-    ],
-    [
-      "b95",
-      "s:rogue/contagion"
-    ],
-    [
-      "b97",
-      "s:rogue/corroding_edge"
-    ],
-    [
-      "b97",
-      "s:rogue/poison_bloom"
-    ],
-    [
-      "b99",
-      "n:bridge:2"
-    ],
-    [
-      "b99",
+      "s:rogue/backstab_mastery",
       "s:rogue/nimble"
     ],
     [
@@ -1394,24 +2382,208 @@
       "s:rogue/shadow_drain"
     ],
     [
-      "s:rogue/corrosion",
+      "s:rogue/binding_threads",
       "s:rogue/numbing_needle"
+    ],
+    [
+      "s:rogue/binding_threads",
+      "s:rogue/toxic_burst"
+    ],
+    [
+      "s:rogue/binding_threads",
+      "s:rogue/venom_fangs"
+    ],
+    [
+      "s:rogue/contagion",
+      "s:rogue/exploit"
+    ],
+    [
+      "s:rogue/corroding_edge",
+      "s:rogue/envenom"
+    ],
+    [
+      "s:rogue/corroding_edge",
+      "s:rogue/poison_bloom"
+    ],
+    [
+      "s:rogue/corroding_edge",
+      "s:rogue/venom_fangs"
+    ],
+    [
+      "s:rogue/corrosion",
+      "s:rogue/deep_toxin"
+    ],
+    [
+      "s:rogue/corrosion",
+      "s:rogue/toxin_mastery"
+    ],
+    [
+      "s:rogue/corrosion_storm",
+      "s:rogue/death_sting"
+    ],
+    [
+      "s:rogue/corrosion_storm",
+      "s:rogue/toxic_fog"
+    ],
+    [
+      "s:rogue/dark_edge",
+      "s:rogue/shadow_footwork"
+    ],
+    [
+      "s:rogue/death_sting",
+      "s:rogue/venom_fangs"
+    ],
+    [
+      "s:rogue/deep_toxin",
+      "s:rogue/exploit"
+    ],
+    [
+      "s:rogue/envenom",
+      "s:rogue/toxic_burst"
+    ],
+    [
+      "s:rogue/fade",
+      "s:rogue/nimble"
+    ],
+    [
+      "s:rogue/fade",
+      "s:rogue/shadow_footwork"
+    ],
+    [
+      "s:rogue/flurry",
+      "s:rogue/shadow_run"
+    ],
+    [
+      "s:rogue/hamstring",
+      "s:rogue/toxic_burst"
+    ],
+    [
+      "s:rogue/hamstring",
+      "s:rogue/toxic_fog"
+    ],
+    [
+      "s:rogue/hamstring",
+      "s:rogue/venom_veil"
     ],
     [
       "s:rogue/numbing_needle",
       "s:rogue/poison_mist"
     ],
     [
+      "s:rogue/phantom_blades",
+      "s:rogue/plunder"
+    ],
+    [
+      "s:rogue/phantom_blades",
+      "s:rogue/shadow_stitch"
+    ],
+    [
+      "s:rogue/phantom_blades",
+      "s:rogue/shadow_strike"
+    ],
+    [
+      "s:rogue/plunder",
+      "s:rogue/shadow_double"
+    ],
+    [
+      "s:rogue/plunder",
+      "s:rogue/thousand_shadows"
+    ],
+    [
+      "s:rogue/poison_mist",
+      "s:rogue/smoke_bomb"
+    ],
+    [
+      "s:rogue/poison_mist",
+      "s:rogue/toxic_burst"
+    ],
+    [
       "s:rogue/poison_mist",
       "s:rogue/venom_veil"
     ],
     [
-      "s:rogue/shadow_drain",
-      "s:rogue/shadow_run"
+      "s:rogue/shadow_burial",
+      "s:rogue/shadow_double"
+    ],
+    [
+      "s:rogue/shadow_burial",
+      "s:rogue/shadow_stitch"
+    ],
+    [
+      "s:rogue/shadow_dance",
+      "s:rogue/shadow_stitch"
+    ],
+    [
+      "s:rogue/shadow_dance",
+      "s:rogue/twin_fangs"
+    ],
+    [
+      "s:rogue/shadow_dance",
+      "s:rogue/vanish"
+    ],
+    [
+      "s:rogue/shadow_double",
+      "s:rogue/shadow_walk"
+    ],
+    [
+      "s:rogue/shadow_double",
+      "s:rogue/thousand_blades"
+    ],
+    [
+      "s:rogue/shadow_execution",
+      "s:rogue/shadow_walk"
+    ],
+    [
+      "s:rogue/shadow_execution",
+      "s:rogue/shadowless_dance"
+    ],
+    [
+      "s:rogue/shadow_execution",
+      "s:rogue/thousand_shadows"
     ],
     [
       "s:rogue/shadow_run",
       "s:rogue/throwing_knife"
+    ],
+    [
+      "s:rogue/shadow_run",
+      "s:rogue/vital_strike"
+    ],
+    [
+      "s:rogue/shadow_stitch",
+      "s:rogue/vital_strike"
+    ],
+    [
+      "s:rogue/shadow_strike",
+      "s:rogue/vital_strike"
+    ],
+    [
+      "s:rogue/shadow_walk",
+      "s:rogue/thousand_shadows"
+    ],
+    [
+      "s:rogue/shadow_walk",
+      "s:rogue/vanish"
+    ],
+    [
+      "s:rogue/shadowless_dance",
+      "s:rogue/thousand_shadows"
+    ],
+    [
+      "s:rogue/smoke_bomb",
+      "s:rogue/venom_blade"
+    ],
+    [
+      "s:rogue/throwing_knife",
+      "s:rogue/twin_fangs"
+    ],
+    [
+      "s:rogue/toxic_fog",
+      "s:rogue/venom_fangs"
+    ],
+    [
+      "s:rogue/toxin_mastery",
+      "s:rogue/venom_climax"
     ]
   ]
 }

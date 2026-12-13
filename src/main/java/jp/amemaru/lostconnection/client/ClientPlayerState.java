@@ -27,6 +27,8 @@ public final class ClientPlayerState {
     private int expToNext;
     private int statPoints;
     private int skillPoints;
+    /** 12月13日：パッシブツリーのポイントの残り。 */
+    private int passivePoints;
     private final int[] allocated = new int[StatType.ALLOCATABLE_COUNT];
     private final double[] stats = new double[StatType.COUNT];
     private double hp;
@@ -74,6 +76,7 @@ public final class ClientPlayerState {
             expToNext = message.expToNext();
             statPoints = message.statPoints();
             skillPoints = message.skillPoints();
+            passivePoints = message.passivePoints();
             int[] received = message.allocated();
             for (int i = 0; i < allocated.length; i++) {
                 allocated[i] = i < received.length ? received[i] : 0;
@@ -182,6 +185,7 @@ public final class ClientPlayerState {
         expToNext = 0;
         statPoints = 0;
         skillPoints = 0;
+        passivePoints = 0;
         java.util.Arrays.fill(allocated, 0);
         java.util.Arrays.fill(stats, 0);
         hp = 0;
@@ -249,6 +253,16 @@ public final class ClientPlayerState {
 
     public int skillPoints() {
         return skillPoints;
+    }
+
+    /** 12月13日：パッシブツリーのポイントの残り。 */
+    public int passivePoints() {
+        return passivePoints;
+    }
+
+    /** そのツリーのポイントの残り（12月13日）。 */
+    public int points(jp.amemaru.lostconnection.job.def.SkillTreeDef.Tree tree) {
+        return tree == jp.amemaru.lostconnection.job.def.SkillTreeDef.Tree.SKILL ? skillPoints : passivePoints;
     }
 
     public int allocated(StatType type) {
