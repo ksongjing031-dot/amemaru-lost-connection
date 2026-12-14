@@ -147,14 +147,17 @@ public final class OutskirtsGameTests {
     }
 
     /**
-     * 南の門の前から、南の道のはじまり・崩れた井戸・道標の所だけを、テストの場所の130上の空に建てる。門の前は道（上は片づけない）、
-     * 街の中には何も置かない、空なので地面の下に土台、井戸の底に水、道標の立て札に「コネリア」。
+     * 南の門の前から、南の道のはじまり・崩れた井戸・道標の所だけを、テストの場所の60上の空に建てる。門の前は道（上は片づけない）、
+     * 街の中（城壁の所）は変えない、空なので地面の下に土台、井戸の底に水、道標の立て札に「コネリア」。
+     *
+     * <p>60上にするのは、街の直しの書き出しのテスト（{@code CityEditsGameTests}。130上に街を建て、そのまま残す）と重ならないため
+     * （同じ場所で後に動くと、その街の城壁が、この範囲に残っている）。</p>
      */
     @GameTest(template = EMPTY, batch = "outskirts_build", timeoutTicks = 400)
     public static void outskirtsBuildWindow(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos test = helper.absolutePos(BlockPos.ZERO);
-        int y = Mth.clamp(test.getY() + 130, level.getMinBuildHeight() + 16, level.getMaxBuildHeight() - 120);
+        int y = Mth.clamp(test.getY() + 60, level.getMinBuildHeight() + 16, level.getMaxBuildHeight() - 120);
         BlockPos origin = new BlockPos(test.getX(), y, test.getZ());
         int x0 = origin.getX() - 8;
         int x1 = origin.getX() + 34;
@@ -165,6 +168,9 @@ public final class OutskirtsGameTests {
                 level.getChunk(cx, cz);
             }
         }
+        // 街の中（城壁の所）の、建てる前のブロック（建てたあとも同じであること）
+        BlockState wallBefore = level.getBlockState(origin.offset(0, 0, 112));
+        BlockState wallSideBefore = level.getBlockState(origin.offset(-6, 0, 116));
         int placed = CityOutskirts.buildNow(level, origin, x0, z0, x1, z1);
         check(placed > 500, "城壁の外のブロックが少なすぎます（" + placed + "）");
         // 門の前は道（古い白い石畳のなごりか、土の道）
@@ -172,9 +178,9 @@ public final class OutskirtsGameTests {
         check(apron.is(Blocks.DIRT_PATH) || apron.is(Blocks.COARSE_DIRT) || apron.is(Blocks.GRAVEL) || apron.is(Blocks.COBBLESTONE)
                 || apron.is(Blocks.POLISHED_DIORITE) || apron.is(Blocks.DIORITE) || apron.is(Blocks.POLISHED_ANDESITE),
                 "南の門の前が道になりません（" + apron + "）");
-        // 街の中（城壁の内）には何も置かない
-        check(level.getBlockState(origin.offset(0, 0, 112)).isAir() && level.getBlockState(origin.offset(-6, 0, 116)).isAir(),
-                "城壁の所にブロックを置きました");
+        // 街の中（城壁の所）は変えない
+        check(level.getBlockState(origin.offset(0, 0, 112)) == wallBefore && level.getBlockState(origin.offset(-6, 0, 116)) == wallSideBefore,
+                "城壁の所のブロックを変えました");
         // 空なので、地面の下に土台
         check(!level.getBlockState(origin.offset(5, -1, 135)).isAir(), "空に建てたのに、地面の下に土台がありません");
         // 崩れた井戸（真ん中 27, 136）：底に水、まわりに石積み
