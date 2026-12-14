@@ -30,6 +30,8 @@ import java.util.UUID;
  *       削った量・越えた環・時間切れで閉じた環。人ごとの隊</li>
  *   <li>共有HP：全体（環の受けもちの合計 ÷ 環の割合）。段階2より先の削りは、次の組で足す</li>
  *   <li>決戦に加わった人（エンディングとスタッフロールで使う）</li>
+ *   <li>12月14日：2回目からの決戦（{@link FinaleRematch}）か・加わった人・呼びかけた人。これまでの決戦に加わった人（称号とユニーク装備は
+ *       一人一回）と、結びまで終えた回数は、決戦をはじめからにしても消さない</li>
  * </ul>
  */
 public final class FinaleData extends SavedData {
@@ -124,6 +126,18 @@ public final class FinaleData extends SavedData {
     long endingNext;
     /** 今の段取りが始まった時刻（再起動の灯台を、ひとつずつ灯すため）。 */
     long endingAt;
+    // ---- 12月14日：2回目からの決戦（FinaleRematch）
+    /** この決戦が、2回目からの決戦（ガルドに話して始めた。加わった人だけ）か。 */
+    boolean rematch;
+    /** 2回目からの決戦に加わった人（加わった順）。 */
+    final Set<UUID> participants = new LinkedHashSet<>();
+    /** 2回目からの決戦を呼びかけた人。 */
+    @Nullable
+    UUID starter;
+    /** これまでの決戦（光が核を貫くまで終えた回）に加わった人。称号とユニーク装備は、ここにいない人だけ（一人一回）。{@link #reset} では消さない。 */
+    final Set<UUID> veterans = new HashSet<>();
+    /** 光が核を貫くまで終えた決戦の回数（{@link #reset} では消さない）。 */
+    int runs;
 
     // ---- 段階3〜5（その19の2の2）
 
@@ -327,6 +341,12 @@ public final class FinaleData extends SavedData {
 
     /** 決戦を、はじめからにする（段階・環・隊・共有HP）。加わった人の記録も消す。 */
     void reset() {
+        // 12月14日：光が核を貫いたあとの決戦なら、加わった人を「これまでの決戦に加わった人」に残す（この更新の前に終わった決戦の分も。
+        // 称号「中枢に至りし者」の届けもれをなくし、次の決戦では称号とユニーク装備を出さない）
+        if (endingStep >= 0) {
+            veterans.addAll(fighters);
+            veterans.addAll(answers.keySet());
+        }
         stage = FinaleService.Stage.IDLE.id();
         stageStart = 0L;
         stageEnd = 0L;
@@ -380,12 +400,41 @@ public final class FinaleData extends SavedData {
         endingAt = 0L;
         retiePartners.clear();
         retieCounts.clear();
+        // 12月14日：2回目からの決戦の様子（これまでの決戦に加わった人と回数は残す）
+        rematch = false;
+        participants.clear();
+        starter = null;
         setDirty();
     }
 
     /** エンディングの段取り（−1 ＝ まだ。{@link EndingService}）。 */
     public int endingStep() {
         return endingStep;
+    }
+
+    /** 2回目からの決戦か（12月14日。{@link FinaleRematch}）。 */
+    public boolean rematch() {
+        return rematch;
+    }
+
+    /** 2回目からの決戦に加わった人。 */
+    public Set<UUID> participants() {
+        return Set.copyOf(participants);
+    }
+
+    @Nullable
+    public UUID starter() {
+        return starter;
+    }
+
+    /** これまでの決戦に加わった人か（称号とユニーク装備は、一人一回）。 */
+    public boolean veteran(UUID who) {
+        return veterans.contains(who);
+    }
+
+    /** 光が核を貫くまで終えた決戦の回数。 */
+    public int runs() {
+        return runs;
     }
 
     public static FinaleData load(CompoundTag tag) {
@@ -515,6 +564,14 @@ public final class FinaleData extends SavedData {
         if (tag.hasUUID("ZeroPending")) {
             data.zeroPending = tag.getUUID("ZeroPending");
         }
+        // 12月14日：2回目からの決戦
+        data.rematch = tag.getBoolean("Rematch");
+        readIds(tag.getList("Participants", Tag.TAG_STRING), data.participants);
+        if (tag.hasUUID("Starter")) {
+            data.starter = tag.getUUID("Starter");
+        }
+        readIds(tag.getList("Veterans", Tag.TAG_STRING), data.veterans);
+        data.runs = tag.getInt("Runs");
         return data;
     }
 
@@ -635,6 +692,32 @@ public final class FinaleData extends SavedData {
         if (zeroPending != null) {
             tag.putUUID("ZeroPending", zeroPending);
         }
+        // 12月14日：2回目からの決戦
+        tag.putBoolean("Rematch", rematch);
+        tag.put("Participants", writeIds(participants));
+        if (starter != null) {
+            tag.putUUID("Starter", starter);
+        }
+        tag.put("Veterans", writeIds(veterans));
+        tag.putInt("Runs", runs);
         return tag;
+    }
+
+    private static void readIds(ListTag list, Set<UUID> into) {
+        for (Tag t : list) {
+            try {
+                into.add(UUID.fromString(t.getAsString()));
+            } catch (IllegalArgumentException ignored) {
+                // 壊れた記録は飛ばす
+            }
+        }
+    }
+
+    private static ListTag writeIds(Set<UUID> ids) {
+        ListTag list = new ListTag();
+        for (UUID id : ids) {
+            list.add(StringTag.valueOf(id.toString()));
+        }
+        return list;
     }
 }

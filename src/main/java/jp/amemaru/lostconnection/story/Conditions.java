@@ -24,6 +24,8 @@ import java.util.List;
  *   <li>{@code remembered}：NPCがその人を覚えているか（11月25日。{@link jp.amemaru.lostconnection.npc.NpcMemoryService}。
  *       NPCの分からない所では「覚えている」とみなす）</li>
  *   <li>{@code production_job}：その生産職か（12月1日：14日目の剣の仕上げは、武器職人だけ）</li>
+ *   <li>12月14日：物語フラグのうち {@code amemaru:finale/rematch_*} は、立てる印ではなく、2回目からの最終決戦のいまの様子から決める
+ *       （{@link jp.amemaru.lostconnection.tower.finale.FinaleRematch#flag}。呼びかけられるか・加われるか・加わっているかなど）</li>
  * </ul>
  */
 public record Conditions(List<ResourceLocation> flagsAll, List<ResourceLocation> flagsAny, List<ResourceLocation> flagsNone,
@@ -62,15 +64,15 @@ public record Conditions(List<ResourceLocation> flagsAll, List<ResourceLocation>
         StoryState state = StoryState.get(server);
         ProgressionData progress = ProgressionData.get(server);
         for (ResourceLocation flag : flagsAll) {
-            if (!state.has(flag)) {
+            if (!serverFlag(server, state, flag)) {
                 return false;
             }
         }
-        if (!flagsAny.isEmpty() && flagsAny.stream().noneMatch(state::has)) {
+        if (!flagsAny.isEmpty() && flagsAny.stream().noneMatch(f -> serverFlag(server, state, f))) {
             return false;
         }
         for (ResourceLocation flag : flagsNone) {
-            if (state.has(flag)) {
+            if (serverFlag(server, state, flag)) {
                 return false;
             }
         }
@@ -104,14 +106,14 @@ public record Conditions(List<ResourceLocation> flagsAll, List<ResourceLocation>
         StoryState state = StoryState.get(player.server);
         ProgressionData progress = ProgressionData.get(player.server);
         for (ResourceLocation flag : flagsAll) {
-            if (!flag(state, data, flag)) {
+            if (!flag(player, state, data, flag)) {
                 return false;
             }
         }
         if (!flagsAny.isEmpty()) {
             boolean any = false;
             for (ResourceLocation flag : flagsAny) {
-                if (flag(state, data, flag)) {
+                if (flag(player, state, data, flag)) {
                     any = true;
                     break;
                 }
@@ -121,7 +123,7 @@ public record Conditions(List<ResourceLocation> flagsAll, List<ResourceLocation>
             }
         }
         for (ResourceLocation flag : flagsNone) {
-            if (flag(state, data, flag)) {
+            if (flag(player, state, data, flag)) {
                 return false;
             }
         }
@@ -163,7 +165,17 @@ public record Conditions(List<ResourceLocation> flagsAll, List<ResourceLocation>
         return true;
     }
 
-    private static boolean flag(StoryState state, @Nullable PlayerData data, ResourceLocation flag) {
+    private static boolean flag(ServerPlayer player, StoryState state, @Nullable PlayerData data, ResourceLocation flag) {
+        // 12月14日：2回目からの最終決戦の様子（立てる印ではない）
+        Boolean rematch = jp.amemaru.lostconnection.tower.finale.FinaleRematch.flag(player.server, player, flag);
+        if (rematch != null) {
+            return rematch;
+        }
         return state.has(flag) || (data != null && data.getStory().has(flag));
+    }
+
+    private static boolean serverFlag(net.minecraft.server.MinecraftServer server, StoryState state, ResourceLocation flag) {
+        Boolean rematch = jp.amemaru.lostconnection.tower.finale.FinaleRematch.flag(server, null, flag);
+        return rematch != null ? rematch : state.has(flag);
     }
 }

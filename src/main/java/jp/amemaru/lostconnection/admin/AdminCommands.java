@@ -66,6 +66,8 @@ public final class AdminCommands {
                 .then(jp.amemaru.lostconnection.social.SocialCommands.commissionCommand())
                 // 12月7日（その19の3の6）：ユニーク装備の鍛え直しの頼みを受ける・断る
                 .then(jp.amemaru.lostconnection.social.SocialCommands.reforgeCommand())
+                // 12月14日：2回目からの最終決戦に加わる・やめる（チャットの［加わる］のボタン）
+                .then(jp.amemaru.lostconnection.tower.finale.FinaleRematch.command())
                 .then(Commands.literal("admin")
                         .requires(source -> source.hasPermission(2))
                         .then(levelCommand())

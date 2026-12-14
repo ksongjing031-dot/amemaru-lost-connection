@@ -14,9 +14,11 @@ import net.minecraft.world.item.Items;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nullable;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * 23章のユニーク「零の欠片「∅」」（お守り。12月7日。その19の3の4）。Phase 0-A 23章：「中心が欠けた白い輪。見る角度で形が変わる」
@@ -27,6 +29,8 @@ import java.util.UUID;
  *   <li>光が核を貫いた（結びの瞬間）とき、決戦の結び直し（段階2と4）で結び直した相手（ちがう人）が一番多い人に渡す。同じなら結び直した
  *       回数が多い人、それも同じなら先に記録に入った人【補完】。だれとも結び直していなければ、だれにも渡らない</li>
  *   <li>そのときいなければ、次に入ったときに届く</li>
+ *   <li>12月14日：2回目からの決戦では、これまでの決戦に加わっていない人だけで比べる（一人一回）。サーバーにひとつだけなのは変えない
+ *       （まだだれも持っておらず、届けるのを待っている人もいないときだけ渡る）</li>
  *   <li>台帳・番号・告知・称号「零の欠片の継承者」は、ユニーク装備の共通の決まり（{@link UniqueService}）</li>
  *   <li>持ち物の説明の「〇〇が手にした」の名前が、ときどき一度消えて、また書かれる（{@code client/GearTooltips}）</li>
  * </ul>
@@ -56,12 +60,27 @@ public final class ZeroShardService {
         return bestPartners > 0 ? best : null;
     }
 
-    /** 結びの瞬間（{@link EndingService#begin}）：零の欠片を渡す（いなければ、次に入ったとき）。 */
-    static void award(MinecraftServer server, FinaleData data) {
-        if (UniqueService.Ledger.get(server).holder(UNIQUE) != null) {
+    /** {@link #top} を、受けとれる人（{@code eligible}）だけで比べる（12月14日：これまでの決戦に加わっていない人だけ）。 */
+    @Nullable
+    public static UUID topAmong(Map<UUID, Set<UUID>> partners, Map<UUID, Integer> counts, Predicate<UUID> eligible) {
+        Map<UUID, Set<UUID>> only = new LinkedHashMap<>();
+        for (Map.Entry<UUID, Set<UUID>> e : partners.entrySet()) {
+            if (eligible.test(e.getKey())) {
+                only.put(e.getKey(), e.getValue());
+            }
+        }
+        return top(only, counts);
+    }
+
+    /**
+     * 結びの瞬間（{@link EndingService#begin}）：零の欠片を渡す（いなければ、次に入ったとき）。12月14日：受けとれる人
+     * （{@code eligible}。これまでの決戦に加わっていない人）だけで比べる。
+     */
+    static void award(MinecraftServer server, FinaleData data, Predicate<UUID> eligible) {
+        if (UniqueService.Ledger.get(server).holder(UNIQUE) != null || data.zeroPending != null) {
             return;
         }
-        UUID who = top(data.retiePartners, data.retieCounts);
+        UUID who = topAmong(data.retiePartners, data.retieCounts, eligible);
         if (who == null) {
             AmemaruMod.LOGGER.info("[amemaru] Zero shard: no one retied with a companion; not given");
             return;

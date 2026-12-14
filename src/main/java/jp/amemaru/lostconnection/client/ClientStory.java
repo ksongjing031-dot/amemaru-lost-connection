@@ -209,6 +209,12 @@ public final class ClientStory {
         return list;
     }
 
+    /** 12月14日：場面をとばしたとき、場面の字幕・題・古代語を消す（手引きの一言は残す）。 */
+    public static void clearSceneTexts() {
+        TEXTS.removeIf(t -> t.kind() == StoryTextS2C.Kind.SUBTITLE || t.kind() == StoryTextS2C.Kind.TITLE
+                || t.kind() == StoryTextS2C.Kind.ANCIENT);
+    }
+
     /** ワールドを出たとき：本人の物語の様子を消す（次に入るワールドで混ざらないように）。 */
     public static void clear() {
         world = WorldStateS2C.EMPTY;

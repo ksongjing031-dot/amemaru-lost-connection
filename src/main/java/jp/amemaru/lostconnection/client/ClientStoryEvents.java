@@ -26,6 +26,8 @@ import net.minecraftforge.fml.common.Mod;
  *   <li>オープニングの準備：サーバーが「準備を待っている」と言ったら、ワールドを読み込み、まわりの区画が届いて描けるようになってから
  *       「準備ができた」を返す（ラグで入るのが遅れても、見えないうちに演出が進まない）。15秒たったら、そのまま返す</li>
  *   <li>演出の間：視点を固定し、動けないようにし、HUDを隠す</li>
+ *   <li>12月14日：とばせる場面（2回目からの最終決戦のエンディング）では、Esc でメニューを開く代わりに、場面をとばす（ウィンドウから
+ *       離れて止まったときは、いつものメニュー）</li>
  * </ul>
  */
 @Mod.EventBusSubscriber(modid = AmemaruMod.MOD_ID, value = Dist.CLIENT)
@@ -134,6 +136,20 @@ public final class ClientStoryEvents {
             return;
         }
         if (!STORY_OVERLAY.equals(event.getOverlay().id())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onScreenOpening(net.minecraftforge.client.event.ScreenEvent.Opening event) {
+        if (!(event.getNewScreen() instanceof net.minecraft.client.gui.screens.PauseScreen) || !ScenePlayer.skippable()) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!com.mojang.blaze3d.platform.InputConstants.isKeyDown(minecraft.getWindow().getWindow(), org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE)) {
+            return;
+        }
+        if (ScenePlayer.skip()) {
             event.setCanceled(true);
         }
     }

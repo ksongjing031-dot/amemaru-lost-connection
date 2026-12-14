@@ -8,7 +8,6 @@ import jp.amemaru.lostconnection.network.s2c.AnnouncementS2C;
 import jp.amemaru.lostconnection.network.s2c.ConnectionS2C;
 import jp.amemaru.lostconnection.network.s2c.FinaleS2C;
 import jp.amemaru.lostconnection.network.s2c.StoryTextS2C;
-import jp.amemaru.lostconnection.progression.ProgressionService;
 import jp.amemaru.lostconnection.story.StoryEventDef;
 import jp.amemaru.lostconnection.story.StoryEventManager;
 import jp.amemaru.lostconnection.story.StoryState;
@@ -160,7 +159,7 @@ public final class FinaleQuestion {
                 ModNetwork.sendTo(p, new FinaleS2C(tag));
             }
         }
-        ProgressionService.broadcast(server, Component.translatable("finale.amemaru.question.open", ANSWER_SECONDS),
+        FinaleRematch.announce(server, Component.translatable("finale.amemaru.question.open", ANSWER_SECONDS),
                 AnnouncementS2C.Kind.STORY);
     }
 
@@ -170,10 +169,10 @@ public final class FinaleQuestion {
         data.replyChoice = choice;
         advance(data, 3, now + REPLY_TICKS);
         CompoundTag tag = event("question_close");
-        ModNetwork.sendToAll(new FinaleS2C(tag));
+        FinaleRematch.sendEvent(server, tag);
         int[] counts = data.answerCounts();
-        server.getPlayerList().broadcastSystemMessage(Component.translatable("finale.amemaru.question.result", counts[0], counts[1], counts[2],
-                counts[3]).withStyle(ChatFormatting.AQUA), false);
+        FinaleRematch.tell(server, Component.translatable("finale.amemaru.question.result", counts[0], counts[1], counts[2],
+                counts[3]).withStyle(ChatFormatting.AQUA));
         String text = Component.translatable("finale.amemaru.null_reply." + choice).getString();
         for (ServerPlayer p : everyone(server)) {
             ModNetwork.sendTo(p, new StoryTextS2C(StoryTextS2C.Kind.SUBTITLE, "NULL", text, 120));
@@ -195,10 +194,10 @@ public final class FinaleQuestion {
         return best < 0 ? CHOICES - 1 : best;
     }
 
-    /** みんな答えたか（観戦の人は数えない）。 */
+    /** みんな答えたか（観戦の人は数えない。12月14日：2回目からの決戦なら、加わった人だけ）。 */
     static boolean allAnswered(MinecraftServer server, FinaleData data) {
         boolean any = false;
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+        for (ServerPlayer p : FinaleRematch.audience(server)) {
             if (p.isSpectator()) {
                 continue;
             }
@@ -221,7 +220,8 @@ public final class FinaleQuestion {
     public static Result answer(ServerPlayer player, int choice, @Nullable String raw, @Nullable List<? extends String> words) {
         MinecraftServer server = player.server;
         FinaleData data = FinaleData.get(server);
-        if (FinaleService.stage(server) != FinaleService.Stage.QUESTION || data.questionStep != 2) {
+        // 12月14日：2回目からの決戦なら、加わった人だけが答える
+        if (FinaleService.stage(server) != FinaleService.Stage.QUESTION || data.questionStep != 2 || !FinaleRematch.inFinale(player)) {
             return Result.CLOSED;
         }
         if (data.answers.containsKey(player.getUUID())) {
@@ -245,8 +245,11 @@ public final class FinaleQuestion {
         light(player, choice);
         if (!text.isEmpty()) {
             floatText(server, text, name);
-            // 12月7日（その19の3の2）：隠し称号「答えた人」（最終決戦の問いに、自分の言葉で答える）
-            jp.amemaru.lostconnection.guild.TitleService.onEvent(player, EndingService.ANSWERED_EVENT);
+            // 12月7日（その19の3の2）：隠し称号「答えた人」（最終決戦の問いに、自分の言葉で答える）。12月14日：これまでの決戦に
+            // 加わった人（2回目の参加）には出さない（ご判断「称号とユニークは2回目の参加だった場合にはなし。一人一回は手に入る」）
+            if (FinaleRematch.rewardable(player)) {
+                jp.amemaru.lostconnection.guild.TitleService.onEvent(player, EndingService.ANSWERED_EVENT);
+            }
         }
         player.displayClientMessage(Component.translatable("finale.amemaru.question.answered",
                 Component.translatable("finale.amemaru.answer." + choice)).withStyle(ChatFormatting.AQUA), true);
@@ -315,7 +318,9 @@ public final class FinaleQuestion {
         tag.putInt("choice", choice);
         tag.putInt("id", player.getId());
         for (ServerPlayer p : player.serverLevel().players()) {
-            ModNetwork.sendTo(p, new FinaleS2C(tag));
+            if (FinaleRematch.inFinale(p)) {
+                ModNetwork.sendTo(p, new FinaleS2C(tag));
+            }
         }
     }
 
@@ -346,7 +351,7 @@ public final class FinaleQuestion {
             Vec3 core = def.world(f.core());
             CompoundTag tag = floatTag(text, name, core, f.coreRadius() + 4.0);
             for (ServerPlayer p : tower.players()) {
-                if (p.distanceToSqr(core) <= 160.0 * 160.0) {
+                if (p.distanceToSqr(core) <= 160.0 * 160.0 && FinaleRematch.inFinale(p)) {
                     ModNetwork.sendTo(p, new ConnectionS2C("board_float", tag));
                 }
             }
@@ -355,7 +360,7 @@ public final class FinaleQuestion {
         if (crystal.isPresent()) {
             CompoundTag tag = floatTag(text, name, crystal.get(), 0.0);
             for (ServerPlayer p : server.overworld().players()) {
-                if (p.distanceToSqr(crystal.get()) <= MessageBoardService.FLOAT_RANGE * MessageBoardService.FLOAT_RANGE) {
+                if (p.distanceToSqr(crystal.get()) <= MessageBoardService.FLOAT_RANGE * MessageBoardService.FLOAT_RANGE && FinaleRematch.inFinale(p)) {
                     ModNetwork.sendTo(p, new ConnectionS2C("board_float", tag));
                 }
             }
@@ -397,14 +402,14 @@ public final class FinaleQuestion {
         data.blessing = blessing(stage, stars, data.erosion, data.crystalBroken);
         data.setDirty();
         int pct = (int) Math.round(data.blessing * 100.0);
-        ProgressionService.broadcast(server, Component.translatable("finale.amemaru.blessing.flow"), AnnouncementS2C.Kind.STORY);
-        server.getPlayerList().broadcastSystemMessage(Component.translatable("finale.amemaru.blessing.detail", pct, stage, stars,
+        FinaleRematch.announce(server, Component.translatable("finale.amemaru.blessing.flow"), AnnouncementS2C.Kind.STORY);
+        FinaleRematch.tell(server, Component.translatable("finale.amemaru.blessing.detail", pct, stage, stars,
                 (int) Math.round(data.erosion * 100.0), data.crystalBroken ? Component.translatable("finale.amemaru.blessing.broken")
                         : Component.literal(""), (int) Math.round(GUARD_MAX * data.blessing * 100.0),
-                (int) Math.round(BARRIER_MAX * data.blessing * 100.0)).withStyle(ChatFormatting.GOLD), false);
+                (int) Math.round(BARRIER_MAX * data.blessing * 100.0)).withStyle(ChatFormatting.GOLD));
         CompoundTag tag = event("blessing");
         tag.putFloat("blessing", (float) data.blessing);
-        ModNetwork.sendToAll(new FinaleS2C(tag));
+        FinaleRematch.sendEvent(server, tag);
         for (ServerPlayer p : everyone(server)) {
             p.playNotifySound(SoundEvents.BEACON_POWER_SELECT, SoundSource.MASTER, 1.0F, 1.2F);
         }
@@ -437,9 +442,9 @@ public final class FinaleQuestion {
         return total + last + 20;
     }
 
-    /** どこにいる人も（観戦の人も、場面と字幕は見る）。 */
+    /** どこにいる人も（観戦の人も、場面と字幕は見る）。12月14日：2回目からの決戦なら、加わった人だけ。 */
     static List<ServerPlayer> everyone(MinecraftServer server) {
-        return new ArrayList<>(server.getPlayerList().getPlayers());
+        return new ArrayList<>(FinaleRematch.audience(server));
     }
 
     static CompoundTag event(String kind) {
