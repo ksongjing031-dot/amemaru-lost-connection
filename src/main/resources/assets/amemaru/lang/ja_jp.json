@@ -7164,7 +7164,7 @@
   "finale.amemaru.rematch.why.not_starter": "呼びかけを取りやめられるのは、呼びかけた人だけです",
   "finale.amemaru.rematch.why.bad_minutes": "出陣までの分は、1〜10分です",
   "finale.amemaru.rematch.state.ok": "いまなら、だれでも皆に呼びかけられる",
-  "finale.amemaru.rematch.state.open": "%sの呼びかけで、%s人が名乗り出ている。出陣まで、あと%s秒だ",
+  "finale.amemaru.rematch.state.open": "%sの呼びかけに、%s人が名乗り出た。出陣まで、あと%s秒",
   "finale.amemaru.rematch.state.running": "いま、%s人が中枢で戦っている",
   "finale.amemaru.rematch.state.busy": "いまは、まだ前の決戦が終わっていない",
   "finale.amemaru.rematch.state.cooldown": "呼びかけが取りやめられたばかりだ。あと%s秒、待て",

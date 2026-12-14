@@ -31,6 +31,7 @@ def act(what, **extra):
 
 MENU_CHOICE = {"text": "もう一度の決戦", "next": "m0", "conditions": {"flags_all": [F + "menu"]}}
 
+# 吹き出し（文のある場面）は、会話ぜんぶで16まで（DialogueDef。もとの10に、ここで5つ足す）。1吹き出しは60字まで・選択肢は40字まで
 NODES = {
     "m0": {"expression": "stern", "text": "……あの中枢へ、もう一度か。{rematch_state}",
            "choices": [
@@ -40,9 +41,7 @@ NODES = {
                {"text": "加わるのをやめる", "next": "m_quit", "conditions": {"flags_all": [F + "open", F + "joined"]}},
                {"text": "なんでもない", "next": "bye"},
            ]},
-    "m1": {"text": "行くのは、名乗り出た者だけだ。はじめて行く者には、前と同じく称号が残る。零の欠片も、まだだれの手にもなければ、な",
-           "next": "m2"},
-    "m2": {"expression": "stern", "text": "二度目の者には、何も残らん。……それでも行くなら、いつ発つ",
+    "m1": {"expression": "stern", "text": "行くのは名乗り出た者だけだ。称号と欠片は、はじめて行く者にしか残らん。いつ発つ",
            "choices": [
                {"text": "すぐに（1分後に出陣）", "next": "m_called", "actions": act("start", minutes=1)},
                {"text": "仲間を待つ（5分後に出陣）", "next": "m_called", "actions": act("start", minutes=5)},
@@ -50,16 +49,13 @@ NODES = {
            ]},
     "m_called": {"text": "時が来たら、名乗り出た者を大結晶の前へ集める。……生きて戻れ。それが命令だ"},
     "m_join": {"text": "わかった。おまえの名前も、加えておく"},
-    "m_quit": {"text": "やめるのか",
-               "choices": [
-                   {"text": "加わるのをやめる", "next": "m_left", "conditions": {"flags_none": [F + "starter"]}, "actions": act("leave")},
-                   {"text": "呼びかけを取りやめる", "next": "m_cancelled", "conditions": {"flags_all": [F + "starter"]},
-                    "actions": act("cancel")},
-                   {"text": "やっぱり行く", "next": "m_stay"},
-               ]},
-    "m_left": {"text": "そうか。……無理はするな"},
-    "m_cancelled": {"text": "わかった。……また、いつでも来い"},
-    "m_stay": {"text": "そうか。……前だけを見ろ"},
+    # 文のない場面（選択肢だけ。吹き出しに数えない）
+    "m_quit": {"choices": [
+        {"text": "加わるのをやめる", "next": "m_left", "conditions": {"flags_none": [F + "starter"]}, "actions": act("leave")},
+        {"text": "呼びかけを取りやめる", "next": "m_left", "conditions": {"flags_all": [F + "starter"]}, "actions": act("cancel")},
+        {"text": "やっぱり行く", "next": "bye"},
+    ]},
+    "m_left": {"text": "そうか。……また、いつでも来い"},
 }
 
 NOTE = ("。12月14日：選択肢「もう一度の決戦」（1回目の決戦とエンディングのあと。2回目からの最終決戦を、ガルドに話して始める・加わる・"
@@ -101,7 +97,7 @@ TEXTS = {
     "finale.amemaru.rematch.why.bad_minutes": "出陣までの分は、1〜10分です",
     # ガルドの会話の {rematch_state}（ガルドの言葉で）【補完】
     "finale.amemaru.rematch.state.ok": "いまなら、だれでも皆に呼びかけられる",
-    "finale.amemaru.rematch.state.open": "%sの呼びかけで、%s人が名乗り出ている。出陣まで、あと%s秒だ",
+    "finale.amemaru.rematch.state.open": "%sの呼びかけに、%s人が名乗り出た。出陣まで、あと%s秒",
     "finale.amemaru.rematch.state.running": "いま、%s人が中枢で戦っている",
     "finale.amemaru.rematch.state.busy": "いまは、まだ前の決戦が終わっていない",
     "finale.amemaru.rematch.state.cooldown": "呼びかけが取りやめられたばかりだ。あと%s秒、待て",
@@ -130,12 +126,20 @@ def dialogue():
     if len(choices) > 4:
         raise SystemExit(f"ガルドの会話の選択肢が {len(choices)} になります（4つまで）")
     s1["choices"] = choices
-    for key in [k for k in d["nodes"] if k in NODES or k.startswith("m_")]:
+    for key in [k for k in d["nodes"] if k in NODES or k.startswith("m_") or k in ("m0", "m1", "m2")]:
         del d["nodes"][key]
     d["nodes"].update(NODES)
+    bubbles = sum(1 for node in d["nodes"].values() if node.get("text"))
+    if bubbles > 16:
+        raise SystemExit(f"ガルドの会話の吹き出しが {bubbles}（16まで）")
     for node_id, node in d["nodes"].items():
         if len(node.get("choices", [])) > 4:
             raise SystemExit(f"場面「{node_id}」の選択肢が4つより多い")
+        if len(node.get("text", "").replace("{player}", "")) > 60:
+            raise SystemExit(f"場面「{node_id}」の文が60字より長い")
+        for c in node.get("choices", []):
+            if len(c["text"]) > 40:
+                raise SystemExit(f"場面「{node_id}」の選択肢「{c['text']}」が40字より長い")
         for c in node.get("choices", []):
             if c["next"] not in d["nodes"]:
                 raise SystemExit(f"場面「{node_id}」の選択肢の行き先「{c['next']}」がありません")
