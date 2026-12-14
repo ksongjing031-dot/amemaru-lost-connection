@@ -33,7 +33,8 @@ import net.minecraftforge.network.simple.SimpleChannel;
  */
 public final class ModNetwork {
     // 12月7日（その19の3の7）：世界の様子（イベント期間）と会話（テストモードの「公開前」）の形を変えたので 9
-    public static final String PROTOCOL_VERSION = "9";
+    // 12月15日：街の場所と城壁の外（CityInfoS2C）を足したので 10
+    public static final String PROTOCOL_VERSION = "10";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             AmemaruMod.id("main"),
@@ -579,6 +580,12 @@ public final class ModNetwork {
                 .encoder(jp.amemaru.lostconnection.core.perf.NetStats.counted(jp.amemaru.lostconnection.network.s2c.EmoteS2C::encode))
                 .decoder(jp.amemaru.lostconnection.network.s2c.EmoteS2C::decode)
                 .consumerMainThread(jp.amemaru.lostconnection.network.s2c.EmoteS2C::handle)
+                .add();
+        // 12月15日：街の場所と城壁の外（遠くの景色）
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.CityInfoS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.core.perf.NetStats.counted(jp.amemaru.lostconnection.network.s2c.CityInfoS2C::encode))
+                .decoder(jp.amemaru.lostconnection.network.s2c.CityInfoS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.CityInfoS2C::handle)
                 .add();
     }
 

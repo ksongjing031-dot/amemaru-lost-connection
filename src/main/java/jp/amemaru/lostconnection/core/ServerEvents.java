@@ -98,6 +98,10 @@ public final class ServerEvents {
                 && !(event.getServer() instanceof net.minecraft.gametest.framework.GameTestServer)) {
             jp.amemaru.lostconnection.admin.CityCommands.autoBuild(event.getServer());
         }
+        // 12月15日：城壁の外を建てている途中で止まっていたら、やり直す
+        if (!(event.getServer() instanceof net.minecraft.gametest.framework.GameTestServer)) {
+            jp.amemaru.lostconnection.admin.CityCommands.resumeOutskirts(event.getServer());
+        }
         // 職業とスキルの一覧を作っておく（参照切れなどの問題を、起動時のログに出すため）
         SkillRegistry.get();
     }
@@ -116,7 +120,11 @@ public final class ServerEvents {
                 jp.amemaru.lostconnection.network.s2c.MarketStallsS2C.current(event.getPlayerList().getServer());
         // 11月28日：ユニーク武器の固有スキル（職業のスキルの一覧の後に送る）
         jp.amemaru.lostconnection.network.s2c.SyncUniqueSkillsS2C uniques = jp.amemaru.lostconnection.network.s2c.SyncUniqueSkillsS2C.current();
+        // 12月15日：街の場所と城壁の外（遠くの景色）
+        jp.amemaru.lostconnection.network.s2c.CityInfoS2C city =
+                jp.amemaru.lostconnection.admin.CityCommands.cityInfo(event.getPlayerList().getServer());
         if (joining != null) {
+            ModNetwork.sendTo(joining, city);
             ModNetwork.sendTo(joining, definitions);
             ModNetwork.sendTo(joining, uniques);
             ModNetwork.sendTo(joining, content);
@@ -129,6 +137,7 @@ public final class ServerEvents {
         jp.amemaru.lostconnection.guild.GuildService.sendCatalogToAll(event.getPlayerList().getServer());
         List<ServerPlayer> players = event.getPlayerList().getPlayers();
         for (ServerPlayer player : players) {
+            ModNetwork.sendTo(player, city);
             ModNetwork.sendTo(player, definitions);
             ModNetwork.sendTo(player, uniques);
             ModNetwork.sendTo(player, content);

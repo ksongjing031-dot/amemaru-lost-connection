@@ -178,6 +178,32 @@ public final class FxDraw {
     }
 
     /**
+     * 12月15日：地面に沿う輪の壁（エンディングの光の輪が、城壁の外の丘や山を越えていく）。groundY は世界の (x, z) の地面の高さ
+     * （NaN なら center.y）。壁の下は、地面と center.y の高いほう。
+     */
+    public void ringWallDraped(VertexConsumer vc, Vec3 center, float radius, float height, int segments, float rotation, float uRepeat,
+                               int rgb, float alphaBottom, float alphaTop, java.util.function.DoubleBinaryOperator groundY) {
+        double[] bx = new double[segments + 1];
+        double[] bz = new double[segments + 1];
+        double[] by = new double[segments + 1];
+        for (int i = 0; i <= segments; i++) {
+            float a = rotation + i / (float) segments * Mth.TWO_PI;
+            bx[i] = center.x + Mth.cos(a) * radius;
+            bz[i] = center.z + Mth.sin(a) * radius;
+            double g = groundY.applyAsDouble(bx[i], bz[i]);
+            by[i] = Double.isNaN(g) ? center.y : Math.max(center.y, g + (center.y - Math.floor(center.y)));
+        }
+        for (int i = 0; i < segments; i++) {
+            float u0 = i / (float) segments * uRepeat;
+            float u1 = (i + 1) / (float) segments * uRepeat;
+            vertex(vc, bx[i], by[i], bz[i], u0, 1.0F, rgb, alphaBottom);
+            vertex(vc, bx[i + 1], by[i + 1], bz[i + 1], u1, 1.0F, rgb, alphaBottom);
+            vertex(vc, bx[i + 1], by[i + 1] + height, bz[i + 1], u1, 0.0F, rgb, alphaTop);
+            vertex(vc, bx[i], by[i] + height, bz[i], u0, 0.0F, rgb, alphaTop);
+        }
+    }
+
+    /**
      * 弧の帯（斬撃）。中心のまわり、半径 radius の円の一部を、太さ width で描く。
      *
      * @param yaw     弧の向き（度。0で南、プレイヤーの向きと同じ決まり）
