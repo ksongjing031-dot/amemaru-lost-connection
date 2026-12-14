@@ -44,7 +44,8 @@ import javax.annotation.Nullable;
  *
  * <ul>
  *   <li>描くのは、オーバーワールドで、街の城壁の外を建てたとき（{@link CityInfoS2C}）だけ</li>
- *   <li>描く所：まわり3×3の区画がそろっていない区画（地形が描かれない）と、ブロックで建てる所より外（平らな地面の上にかぶせる）</li>
+ *   <li>描く所：地形が描かれない区画（Embeddium はまわり3×3、バニラは上下左右がそろわない区画）と、ブロックで建てる所より外
+ *   （平らな地面の上にかぶせる）</li>
  *   <li>影の描き方を変える（シェーダーパック）を使っているとき・水の中・設定の {@code world.distantView} が off のときは描かない</li>
  * </ul>
  */
@@ -425,13 +426,32 @@ public final class DistantView {
         type.clearRenderState();
     }
 
+    /** Embeddium（Sodium のなかま）を使っているか（はじめて聞かれたときに調べる）。 */
+    @Nullable
+    private static Boolean sodiumLike;
+
+    private static boolean sodiumLike() {
+        Boolean known = sodiumLike;
+        if (known == null) {
+            net.minecraftforge.fml.ModList mods = net.minecraftforge.fml.ModList.get();
+            known = mods != null && (mods.isLoaded("embeddium") || mods.isLoaded("rubidium") || mods.isLoaded("sodium"));
+            sodiumLike = known;
+        }
+        return known;
+    }
+
     /**
-     * 区画の地形が描かれるか（その区画とまわり8つがそろっている。Minecraft と Embeddium は、まわりのそろわない区画を描かない）。
+     * 区画の地形が描かれるか。Embeddium は、その区画とまわり8つがそろうと描く。バニラは、その区画と上下左右の4つがそろうと描く
+     * （12月15日：バニラでも3×3で見ていたので、届いた所の端の斜めの区画で、本物の地形とこの面が重なって見えた）。
      * 描画距離より外の区画は、カメラから霧の果てより遠いので、描かれていなくても見えない。
      */
     private static boolean rendered(ClientLevel level, int cx, int cz) {
+        boolean all = sodiumLike();
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
+                if (!all && dx != 0 && dz != 0) {
+                    continue;
+                }
                 if (!level.getChunkSource().hasChunk(cx + dx, cz + dz)) {
                     return false;
                 }
