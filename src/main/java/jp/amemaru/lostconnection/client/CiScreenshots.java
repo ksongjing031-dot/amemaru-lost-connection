@@ -466,7 +466,8 @@ public final class CiScreenshots {
             {"snap_keep", null, "100", "outskirts_ending_wave"},
             {"snap_keep", null, "50", "outskirts_ending_pan_start"},
             {"snap_keep", null, "80", "outskirts_ending_pan_mid"},
-            {"snap_keep", null, "75", "outskirts_ending_villages"},
+            // 12月15日：75では、場面が先へ進んだあと（療養所の中）を撮っていた
+            {"snap_keep", null, "35", "outskirts_ending_villages"},
             {"scene_stop", null, "60"},
             // 同じ場面を、大結晶から9区画より遠くを手放して（サーバーの描画距離が10ほどのとき）
             {"cmd", null, "100", "tp @p {at:0.5,1,14.5} 180 0"},

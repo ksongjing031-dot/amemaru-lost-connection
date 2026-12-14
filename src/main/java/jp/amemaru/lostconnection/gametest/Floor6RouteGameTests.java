@@ -229,7 +229,17 @@ public final class Floor6RouteGameTests {
         helper.runAfterDelay(2, () -> {
             bird.setTarget(player);
             check(helper, bird.getTarget() == null, "記憶のかけらをくわえた凍て鳥が、人を狙いました");
-            check(helper, !bird.running(), "だれもいないのに、凍て鳥が逃げだしました");
+            // 12月15日：本物のプレイヤー（サバイバル）が気づく距離にいるか、ほかの何かで傷ついたときは、逃げるのが正しいので
+            // 「だれもいないのに逃げない」の確かめは飛ばす（CIの写真のあとのワールドで、テストの外の人がそばにいて落ちた）
+            double nearest = nearestSurvivor(level, bird);
+            boolean calm = nearest > chase.notice() && bird.getEnemyHp() >= bird.getEnemyMaxHp();
+            if (calm) {
+                check(helper, !bird.running(), "だれもいないのに、凍て鳥が逃げだしました（体力 " + bird.getEnemyHp() + "/" + bird.getEnemyMaxHp()
+                        + "・いちばん近い人 " + (nearest == Double.MAX_VALUE ? "なし" : String.format(java.util.Locale.ROOT, "%.1f", nearest)) + "）");
+            } else {
+                AmemaruMod.LOGGER.warn("[amemaru] gametest memoryBirdFleesToDen: someone was near or the bird was hurt (nearest {}, hp {}/{}); skipped the calm check",
+                        nearest, bird.getEnemyHp(), bird.getEnemyMaxHp());
+            }
             start[0] = bird.position().distanceTo(Vec3.atCenterOf(den));
             bird.setEnemyHp(bird.getEnemyMaxHp() * 0.9);
         });
@@ -243,6 +253,18 @@ public final class Floor6RouteGameTests {
     }
 
     // ---------------------------------------------------------------- 道具
+
+    /** いちばん近い、逃げる鳥が気づく人（生きている・観戦でもクリエイティブでもない）までの距離。いなければ {@link Double#MAX_VALUE}。 */
+    private static double nearestSurvivor(ServerLevel level, FrostBird bird) {
+        double best = Double.MAX_VALUE;
+        for (net.minecraft.server.level.ServerPlayer p : level.players()) {
+            if (!p.isAlive() || p.isSpectator() || p.isCreative()) {
+                continue;
+            }
+            best = Math.min(best, Math.sqrt(p.distanceToSqr(bird)));
+        }
+        return best;
+    }
 
     private static FakePlayer fake(GameTestHelper helper, String name, Vec3 rel, float yaw) {
         ServerLevel level = helper.getLevel();
