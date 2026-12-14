@@ -571,6 +571,11 @@ public final class FishingService {
             case "trade" -> trade(player, args.getInt("slot"));
             case "trade_all" -> tradeAll(player);
             case "rent_rod" -> rentRod(player);
+            case "buy_rods" -> {
+                // 12月14日：竿を売る店（ポッカの釣り具屋）の画面へ。釣り具屋の画面は閉じるので、書きかえは送らない
+                jp.amemaru.lostconnection.economy.ShopService.openFromNpc(player, ROD_SHOP);
+                return;
+            }
             default -> {
                 return;
             }
@@ -697,6 +702,9 @@ public final class FishingService {
         }
         return player.getOffhandItem().getItem() instanceof FishingRodItem;
     }
+
+    /** 竿を売る店（12月14日。ポッカの釣り具屋。店の定義 {@code shops/pokka_tackle.json}）。 */
+    public static final net.minecraft.resources.ResourceLocation ROD_SHOP = jp.amemaru.lostconnection.AmemaruMod.id("pokka_tackle");
 
     /** 竿を借りる（持っていないときだけ。Phase 0-B の釣り具屋の看板「貸し竿あり」【補完】）。 */
     public static boolean rentRod(ServerPlayer player) {

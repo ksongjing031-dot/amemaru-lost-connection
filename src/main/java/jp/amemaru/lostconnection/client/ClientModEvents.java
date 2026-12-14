@@ -67,21 +67,24 @@ public final class ClientModEvents {
                     });
                 }
             }
-            // 12月7日（その19の3の5）：ポッカの五十年竿の、投げている間の見た目（バニラの釣り竿と同じ「cast」の切りかえ）
-            net.minecraft.world.item.Item pokkaRod = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(AmemaruMod.id("pokka_rod"));
-            if (pokkaRod != null && pokkaRod != net.minecraft.world.item.Items.AIR) {
-                ItemProperties.register(pokkaRod, ResourceLocation.withDefaultNamespace("cast"), (stack, level, entity, seed) -> {
-                    if (entity == null) {
-                        return 0.0F;
-                    }
-                    boolean main = entity.getMainHandItem() == stack;
-                    boolean off = entity.getOffhandItem() == stack;
-                    if (entity.getMainHandItem().getItem() instanceof net.minecraft.world.item.FishingRodItem) {
-                        off = false;
-                    }
-                    return (main || off) && entity instanceof net.minecraft.world.entity.player.Player player && player.fishing != null
-                            ? 1.0F : 0.0F;
-                });
+            // 12月7日（その19の3の5）：ポッカの五十年竿の、投げている間の見た目（バニラの釣り竿と同じ「cast」の切りかえ）。
+            // 12月14日：ポッカの釣り具屋の竿（釣り竿・いい釣り竿・すごい釣り竿）も
+            for (String rodName : new String[]{"pokka_rod", "plain_rod", "good_rod", "great_rod"}) {
+                net.minecraft.world.item.Item pokkaRod = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(AmemaruMod.id(rodName));
+                if (pokkaRod != null && pokkaRod != net.minecraft.world.item.Items.AIR) {
+                    ItemProperties.register(pokkaRod, ResourceLocation.withDefaultNamespace("cast"), (stack, level, entity, seed) -> {
+                        if (entity == null) {
+                            return 0.0F;
+                        }
+                        boolean main = entity.getMainHandItem() == stack;
+                        boolean off = entity.getOffhandItem() == stack;
+                        if (entity.getMainHandItem().getItem() instanceof net.minecraft.world.item.FishingRodItem) {
+                            off = false;
+                        }
+                        return (main || off) && entity instanceof net.minecraft.world.entity.player.Player player && player.fishing != null
+                                ? 1.0F : 0.0F;
+                    });
+                }
             }
             // 画面
             MenuScreens.register(ModMenus.WORKSHOP.get(), WorkshopScreen::new);

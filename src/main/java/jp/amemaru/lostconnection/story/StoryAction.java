@@ -66,7 +66,7 @@ public record StoryAction(String type, JsonObject params) {
             "amemaru:open_connections", "amemaru:open_donation", "amemaru:open_fishing", "amemaru:rent_rod",
             "amemaru:open_casino", "amemaru:open_restaurant", "amemaru:greet_lilia", "amemaru:open_gacha", "amemaru:twin_forge",
             "amemaru:forgive_bell", "amemaru:battle_roster", "amemaru:noa_feather", "amemaru:knight_names", "amemaru:ember_oath",
-            "amemaru:unique_gift", "amemaru:battle_repair");
+            "amemaru:unique_gift", "amemaru:battle_repair", "amemaru:open_shop");
 
     public static List<StoryAction> parseList(JsonArray array) {
         List<StoryAction> list = new ArrayList<>();
@@ -75,6 +75,9 @@ public record StoryAction(String type, JsonObject params) {
             String type = Json.parseId(Json.string(json, "type"), "actions.type").toString();
             if (!TYPES.contains(type)) {
                 throw new DefinitionException("「actions」の「" + type + "」は知らない処理です（使えるのは " + String.join("・", TYPES) + "）");
+            }
+            if (type.equals("amemaru:open_shop")) {
+                Json.id(json, "shop");   // 12月14日：NPC の店。shop（店の定義の ID）がなければ定義の誤り
             }
             if (type.equals("amemaru:set_flags")) {
                 Json.idList(json, "add");
@@ -176,6 +179,9 @@ public record StoryAction(String type, JsonObject params) {
             case "amemaru:open_fishing" -> jp.amemaru.lostconnection.fishing.FishingService.openShop(player,
                     Json.optionalString(params, "tab", "dex"), false);
             case "amemaru:rent_rod" -> jp.amemaru.lostconnection.fishing.FishingService.rentRod(player);
+            // 12月14日：NPC の店（ギルドの窓口のリリア・ポッカの釣り具屋）。shop は店の定義の ID
+            case "amemaru:open_shop" -> jp.amemaru.lostconnection.economy.ShopService.openFromNpc(player,
+                    Json.id(params, "shop"));
             case "amemaru:open_casino" -> jp.amemaru.lostconnection.casino.CasinoService.open(player,
                     Json.optionalString(params, "tab", "roulette"), false);
             case "amemaru:open_restaurant" -> {

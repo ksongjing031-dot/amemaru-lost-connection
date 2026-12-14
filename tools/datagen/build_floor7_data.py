@@ -300,9 +300,20 @@ def greet_choices():
     return [
         choice("ただいま", "g1", [{"type": "amemaru:greet_lilia"}]),
         choice("ギルドの窓口を見たい", actions=[{"type": "amemaru:open_guild", "tab": "quests"}]),
-        choice("職業を変えたい", actions=[{"type": "amemaru:open_job_screen"}]),
+        # 12月14日：職業を変える前に、転職の証をギルドの窓口で買えるようにした（j1）
+        choice("職業を変えたい", "j1"),
         choice("またね"),
     ]
+
+
+def job_node():
+    """12月14日：職業を変えたい → 職業を選ぶ・転職の証を買う（ギルドの窓口の店。ShopService.openFromNpc）・もどる。"""
+    return OrderedDict([
+        ("text", "職業を変えるときは、大結晶に誓い直します。お試しの3日目までは何度でも。4日目からは「転職の証」が1つ要りますよ"),
+        ("choices", [choice("職業を選ぶ", actions=[{"type": "amemaru:open_job_screen"}]),
+                     choice("転職の証や道具を買う", actions=[{"type": "amemaru:open_shop", "shop": "amemaru:guild_counter"}]),
+                     choice("もどる", "s2")]),
+    ])
 
 
 FORGOT = OrderedDict([
@@ -350,6 +361,7 @@ def dialogues():
                 ("s2", OrderedDict([("text", second), ("choices", greet_choices())])),
                 ("g1", OrderedDict([("expression", "smile"), ("text", reply1), ("next", "g2")])),
                 ("g2", OrderedDict([("text", reply2)])),
+                ("j1", job_node()),
             ])),
         ])
     return out

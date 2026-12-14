@@ -1,0 +1,6 @@
+{
+  "parent": "amemaru:item/plain_rod",
+  "textures": {
+    "layer0": "amemaru:item/plain_rod_cast"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "ギルドの窓口",
+  "keeper": "リリア",
+  "npc": "amemaru:lilia",
+  "sells": [
+    {
+      "item": "amemaru:job_change_token",
+      "price": 3000
+    },
+    {
+      "item": "amemaru:forget_water",
+      "price": 800
+    },
+    {
+      "item": "amemaru:blank_oath",
+      "price": 800
+    },
+    {
+      "item": "amemaru:return_feather",
+      "price": 150
+    },
+    {
+      "item": "amemaru:healing_potion_small",
+      "price": 100
+    },
+    {
+      "item": "amemaru:mana_water_small",
+      "price": 120
+    }
+  ],
+  "buys": []
+}

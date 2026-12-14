@@ -45,12 +45,7 @@
         },
         {
           "text": "職業を変えたい",
-          "actions": [
-            {
-              "type": "amemaru:open_job_screen"
-            }
-          ],
-          "next": "end"
+          "next": "j1"
         },
         {
           "text": "またね",
@@ -65,6 +60,34 @@
     },
     "g2": {
       "text": "おかえりなさい！ ……あと少しだけ、待っていてくださいね"
+    },
+    "j1": {
+      "text": "職業を変えるときは、大結晶に誓い直します。お試しの3日目までは何度でも。4日目からは「転職の証」が1つ要りますよ",
+      "choices": [
+        {
+          "text": "職業を選ぶ",
+          "actions": [
+            {
+              "type": "amemaru:open_job_screen"
+            }
+          ],
+          "next": "end"
+        },
+        {
+          "text": "転職の証や道具を買う",
+          "actions": [
+            {
+              "type": "amemaru:open_shop",
+              "shop": "amemaru:guild_counter"
+            }
+          ],
+          "next": "end"
+        },
+        {
+          "text": "もどる",
+          "next": "s2"
+        }
+      ]
     }
   }
 }

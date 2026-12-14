@@ -260,6 +260,10 @@ public final class CasinoService {
             return ItemStack.EMPTY;
         }
         ItemStack stack = new ItemStack(item, p.count());
+        if ("goods".equals(p.kind())) {
+            // 12月14日：冒険で使う品（ガベル・起き上がりのメダルなど）は、品の名前と説明のまま（ほかから手に入れた同じ品と重なる）
+            return stack;
+        }
         CompoundTag tag = stack.getOrCreateTag();
         if (p.color() != 0) {
             CompoundTag display = tag.getCompound("display");

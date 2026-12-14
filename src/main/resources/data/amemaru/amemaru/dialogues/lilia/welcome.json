@@ -1,5 +1,5 @@
 {
-  "_comment": "ふだんのリリア（口ぐせ「おかえりなさい！」）。職業を変えるときも、ここから画面を開く。市場の手帳もここで配る（Phase 0-A 20章「ギルドで配る『市場の手帳』」。Phase 6）。Phase 6 その3：ギルドの窓口（クエスト・パーティ募集・称号・冒険日誌・縁）もここから開く",
+  "_comment": "ふだんのリリア（口ぐせ「おかえりなさい！」）。職業を変えるときも、ここから画面を開く。市場の手帳もここで配る（Phase 0-A 20章「ギルドで配る『市場の手帳』」。Phase 6）。Phase 6 その3：ギルドの窓口（クエスト・パーティ募集・称号・冒険日誌・縁）もここから開く。12月14日：職業を変えたい（j1）とほかのこと（o1）から、ギルドの窓口の店（転職の証・やり直しの品・冒険の基本の品）を開く",
   "npc": "amemaru:lilia",
   "priority": 10,
   "conditions": {
@@ -28,12 +28,7 @@
         },
         {
           "text": "職業を変えたい",
-          "next": "end",
-          "actions": [
-            {
-              "type": "amemaru:open_job_screen"
-            }
-          ]
+          "next": "j1"
         },
         {
           "text": "ほかのこと",
@@ -69,6 +64,16 @@
       "text": "はい、なんでしょう？",
       "choices": [
         {
+          "text": "道具を買いたい（転職の証など）",
+          "next": "end",
+          "actions": [
+            {
+              "type": "amemaru:open_shop",
+              "shop": "amemaru:guild_counter"
+            }
+          ]
+        },
+        {
           "text": "市場の手帳がほしい",
           "next": "m1",
           "actions": [
@@ -85,6 +90,35 @@
         {
           "text": "やっぱりいい",
           "next": "end"
+        }
+      ]
+    },
+    "j1": {
+      "expression": "smile",
+      "text": "職業を変えるときは、大結晶に誓い直します。お試しの3日目までは何度でも。4日目からは「転職の証」が1つ要りますよ",
+      "choices": [
+        {
+          "text": "職業を選ぶ",
+          "actions": [
+            {
+              "type": "amemaru:open_job_screen"
+            }
+          ],
+          "next": "end"
+        },
+        {
+          "text": "転職の証や道具を買う",
+          "actions": [
+            {
+              "type": "amemaru:open_shop",
+              "shop": "amemaru:guild_counter"
+            }
+          ],
+          "next": "end"
+        },
+        {
+          "text": "もどる",
+          "next": "s2"
         }
       ]
     }
