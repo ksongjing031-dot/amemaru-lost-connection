@@ -50,6 +50,13 @@ jobs:
           mkdir -p run/config
           printf 'earlyWindowControl = false\n' > run/config/fml.toml
 
+      # CIの機械には音の出口がないので、鳴った音をファイルに書く（ふだんの CI と同じ。音のエラーで確かめがにごらないように）
+      - name: 音をファイルに書く設定
+        run: |
+          printf '[general]\ndrivers = wave\nchannels = mono\nfrequency = 11025\n[wave]\nfile = %s/run/ci-audio.wav\n' "$GITHUB_WORKSPACE" > "$RUNNER_TEMP/alsoft-ci.conf"
+          echo "ALSOFT_CONF=$RUNNER_TEMP/alsoft-ci.conf" >> "$GITHUB_ENV"
+          echo "ALSOFT_DRIVERS=wave" >> "$GITHUB_ENV"
+
       - name: 画面の部品の一覧を新しくする
         run: sudo apt-get update
 
