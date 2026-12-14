@@ -139,13 +139,28 @@ public final class Floor7RouteGameTests {
         helper.succeed();
     }
 
-    /** 白角の幻：同じ姿の幻を呼ぶ。幻はにせもので、本物はにせものではない。本物が倒れると、幻は消える。 */
-    @GameTest(template = EMPTY, timeoutTicks = 80)
+    /**
+     * 白角の幻：同じ姿の幻を呼ぶ。幻はにせもので、本物はにせものではない。本物が倒れると、幻は消える。
+     *
+     * <p>12月14日：幻はひと打ちで砕ける（HP 1）ので、同じ組で同時に動くほかの自動テストの範囲の技や、テストの場の外の地形
+     * （クライアントの確かめのワールドは平らではない）に埋まって砕け、ときどき見つからなかった（「白角の幻が見つかりません：0」「：1」）。
+     * 自分だけの組で動かし、幻が出るまわり（半径4ブロック。x・z とも -6〜8）を、雪の床と空気にならしてから呼ぶ。</p>
+     */
+    @GameTest(template = EMPTY, batch = "floor7_white_horn", timeoutTicks = 80)
     public static void whiteHornPhantoms(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
+        for (int x = -6; x <= 8; x++) {
+            for (int z = -6; z <= 8; z++) {
+                helper.setBlock(new BlockPos(x, -1, z), net.minecraft.world.level.block.Blocks.SNOW_BLOCK);
+                for (int y = 0; y <= 5; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.AIR);
+                }
+            }
+        }
         IceStag lord = ModEntities.ICE_STAG.get().create(level);
         check(helper, lord != null, "氷角鹿を作れません");
-        Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
+        // ならした床の上に立たせる（落ちる間に幻を呼ばない）
+        Vec3 at = helper.absoluteVec(new Vec3(1.5, 0.0, 1.5));
         lord.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
         lord.setVariant(AmemaruMod.id("ice_stag_lord"));
         // 幻はまわりに出るので、まわりの区画を読みこんだままにする
