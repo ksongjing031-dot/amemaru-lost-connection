@@ -8695,6 +8695,8 @@ public final class CiScreenshots {
                 }
             }
         }
+        // 描いた形も作り直す（手放した区画の形が、描いたまま残らないように）
+        minecraft.levelRenderer.allChanged();
         AmemaruMod.LOGGER.info("[amemaru] CI: dropped {} client chunks farther than {} from the player", dropped, radius);
     }
 

@@ -334,7 +334,8 @@ public final class DistantView {
 
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS) {
+        // 空のすぐあと（地形より先）に描く。地形の描き方を替える Mod（Embeddium）でも、この段は必ず通る
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) {
             return;
         }
         if (!available() || !ClientConfig.distantView() || shaderPack) {
@@ -355,6 +356,12 @@ public final class DistantView {
             return;
         }
         Vec3 cam = camera.getPosition();
+        // 霧を地形と同じにする（空のあいだは空の霧になっている。このあと地形を描く前に、Minecraft が同じ霧にし直す）
+        float renderDistance = minecraft.gameRenderer.getRenderDistance();
+        boolean foggy = minecraft.level.effects().isFoggyAt((int) Math.floor(cam.x), (int) Math.floor(cam.z))
+                || minecraft.gui.getBossOverlay().shouldCreateWorldFog();
+        net.minecraft.client.renderer.FogRenderer.setupFog(camera, net.minecraft.client.renderer.FogRenderer.FogMode.FOG_TERRAIN,
+                Math.max(renderDistance, 32.0F), foggy, event.getPartialTick());
         RenderType type = RenderType.solid();
         type.setupRenderState();
         RenderSystem.disableCull();
