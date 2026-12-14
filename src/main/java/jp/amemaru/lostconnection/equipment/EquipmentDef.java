@@ -38,12 +38,16 @@ import java.util.Map;
  *   <li>{@code repair}：耐久が0から最大まで戻すときの素材（減った分の割合で少なくなる）</li>
  *   <li>{@code description}：説明文の最後に出す、ひとこと</li>
  *   <li>{@code cosmetic}：12月7日。見た目の装備（ステータスを書かなくてよい。強化できない。20階の記念品「零の残光」）</li>
+ *   <li>{@code scaling}：12月14日（カジノの景品「ギャンブラー装備」。ご判断「レベルに合わせて伸びる」）。1レベルあたりの値。
+ *       書いたステータスは、{@code stats} の値ではなく「1レベルあたりの値 × 着ける人のレベル」になる（{@link GearData#value}）。
+ *       {@code stats} には同じ種類を書く（着ける人のレベルがわからない所〈相場の並べかえ・ユニークの鍛え直し・図鑑〉では、
+ *       {@code stats} の値を目安に使う。ギャンブラー装備は Lv50 の値）</li>
  * </ul>
  */
 public record EquipmentDef(ResourceLocation id, GearSlot slot, int generation, String series, Rarity rarity,
                            int requiredLevel, List<ResourceLocation> jobs, Map<StatType, Double> stats, boolean fixed,
                            int durability, Binding binding, List<SpecialEffect> effects, boolean rare,
-                           List<Cost> repair, String description, List<SpecialEffect> setEffects) {
+                           List<Cost> repair, String description, List<SpecialEffect> setEffects, Map<StatType, Double> scaling) {
 
     /** 取引の決まり。 */
     public enum Binding {
@@ -92,6 +96,20 @@ public record EquipmentDef(ResourceLocation id, GearSlot slot, int generation, S
     /** 職業の条件があるか。 */
     public boolean hasJobRequirement() {
         return !jobs.isEmpty();
+    }
+
+    /** 12月14日：レベルに合わせて伸びる装備か（ギャンブラー装備）。 */
+    public boolean scales() {
+        return !scaling.isEmpty();
+    }
+
+    /** そのステータスの、コモン・100%のときの値（レベルに合わせて伸びる装備は、そのレベルの値）。 */
+    public double stat(StatType type, int level) {
+        Double per = scaling.get(type);
+        if (per != null) {
+            return per * Math.max(1, level);
+        }
+        return stat(type);
     }
 
     public static EquipmentDef parse(ResourceLocation id, JsonObject json) {
@@ -165,9 +183,25 @@ public record EquipmentDef(ResourceLocation id, GearSlot slot, int generation, S
             throw new DefinitionException("耐久のある装備には「repair」（修理の素材）を書いてください");
         }
         String description = Json.optionalString(json, "description", "");
+        // 12月14日：レベルに合わせて伸びる装備（ギャンブラー装備）
+        Map<StatType, Double> scaling = new EnumMap<>(StatType.class);
+        if (json.has("scaling")) {
+            for (Map.Entry<String, JsonElement> entry : Json.object(json, "scaling").entrySet()) {
+                StatType type = StatType.byId(entry.getKey()).orElseThrow(() ->
+                        new DefinitionException("「scaling」に、ない種類のステータス「" + entry.getKey() + "」があります"));
+                double value = Json.asNumber(entry.getValue(), "scaling." + entry.getKey());
+                if (value <= 0 || value > 1000) {
+                    throw new DefinitionException("「scaling." + entry.getKey() + "」は 0 より大きく 1000 以下にしてください");
+                }
+                if (!stats.containsKey(type)) {
+                    throw new DefinitionException("「scaling」の「" + entry.getKey() + "」は、「stats」にも書いてください");
+                }
+                scaling.put(type, value);
+            }
+        }
         return new EquipmentDef(id, slot, generation, series, rarity, requiredLevel, List.copyOf(jobs),
                 Collections.unmodifiableMap(stats), fixed, durability, binding, List.copyOf(effects), rare,
-                List.copyOf(repair), description, List.copyOf(setEffects));
+                List.copyOf(repair), description, List.copyOf(setEffects), Collections.unmodifiableMap(scaling));
     }
 
     /** 12月7日：見た目の装備（ステータスのない品。強化できない）。 */
@@ -209,6 +243,11 @@ public record EquipmentDef(ResourceLocation id, GearSlot slot, int generation, S
         buf.writeVarInt(setEffects.size());
         for (SpecialEffect effect : setEffects) {
             effect.write(buf);
+        }
+        buf.writeVarInt(scaling.size());
+        for (Map.Entry<StatType, Double> entry : scaling.entrySet()) {
+            buf.writeByte(entry.getKey().ordinal());
+            buf.writeDouble(entry.getValue());
         }
     }
 
@@ -254,8 +293,17 @@ public record EquipmentDef(ResourceLocation id, GearSlot slot, int generation, S
         for (int i = 0; i < setCount; i++) {
             setEffects.add(SpecialEffect.read(buf));
         }
+        int scaleCount = Math.min(buf.readVarInt(), 64);
+        Map<StatType, Double> scaling = new EnumMap<>(StatType.class);
+        for (int i = 0; i < scaleCount; i++) {
+            StatType type = StatType.byIndex(buf.readByte());
+            double value = buf.readDouble();
+            if (type != null) {
+                scaling.put(type, value);
+            }
+        }
         return new EquipmentDef(id, slot, generation, series, rarity, requiredLevel, List.copyOf(jobs),
                 Collections.unmodifiableMap(stats), fixed, durability, binding, List.copyOf(effects), rare,
-                List.copyOf(repair), description, List.copyOf(setEffects));
+                List.copyOf(repair), description, List.copyOf(setEffects), Collections.unmodifiableMap(scaling));
     }
 }

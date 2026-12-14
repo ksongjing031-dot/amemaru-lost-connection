@@ -1,4 +1,5 @@
-"""12月14日：カジノの景品（ガベル・起き上がりのメダル・強運のお香・大当たりの霊薬・七色のキャンディー）、ポッカの釣り具屋の竿
+"""12月14日：カジノの景品（All or Nothing〈絵の名前は gavel〉・強運のお香・大当たりの霊薬・七色のキャンディー。起き上がりのメダルは
+12月14日の2回目でやめた。ギャンブラー装備は make_gambler_gear.py）、ポッカの釣り具屋の竿
 （釣り竿・いい釣り竿・すごい釣り竿と、投げている間の絵）、強運の状態の印の絵を描く（32×32。印は18×18）。
 
 竿は、ポッカの五十年竿の絵（textures/item/pokka_rod.png・pokka_rod_cast.png）の形のまま、色だけを変える。
@@ -88,43 +89,6 @@ def gavel():
     # 頭のきらめき
     d.point((23, 6), (255, 250, 220, 255))
     d.point((24, 7), (255, 250, 220, 255))
-    return outline(img)
-
-
-# ---------------------------------------------------------------- 起き上がりのメダル（金のメダルと、紫の綬。上向きの羽）
-
-def revive_medal():
-    img = new()
-    d = ImageDraw.Draw(img)
-    # 綬（リボン）
-    d.polygon([(9, 1), (14, 1), (17, 11), (13, 13)], fill=(122, 63, 178, 255))
-    d.polygon([(23, 1), (18, 1), (15, 11), (19, 13)], fill=(164, 108, 214, 255))
-    d.line([(11, 1), (15, 11)], fill=(236, 226, 248, 255))
-    d.line([(21, 1), (17, 11)], fill=(236, 226, 248, 255))
-    # メダル
-    cx, cy, r = 16, 19, 10
-    px = img.load()
-    for y in range(32):
-        for x in range(32):
-            dist = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
-            if dist <= r:
-                if dist > r - 1.6:
-                    col = (196, 132, 30, 255)
-                elif (x - cx) + (y - cy) < -4:
-                    col = (255, 226, 120, 255)
-                elif (x - cx) + (y - cy) > 5:
-                    col = (214, 152, 40, 255)
-                else:
-                    col = (244, 190, 70, 255)
-                px[x, y] = col
-    # 上向きの羽（起き上がる）
-    white, sky = (255, 252, 236, 255), (150, 220, 255, 255)
-    d.polygon([(16, 12), (20, 17), (17, 17), (17, 24), (15, 24), (15, 17), (12, 17)], fill=white)
-    d.line([(16, 14), (16, 23)], fill=sky)
-    d.point((11, 20), white)
-    d.point((21, 20), white)
-    d.point((10, 21), sky)
-    d.point((22, 21), sky)
     return outline(img)
 
 
@@ -300,7 +264,6 @@ def fortune_effect():
 
 def main():
     save(gavel(), ITEM, "gavel.png")
-    save(revive_medal(), ITEM, "revive_medal.png")
     save(fortune_incense(), ITEM, "fortune_incense.png")
     save(jackpot_elixir(), ITEM, "jackpot_elixir.png")
     save(lucky_candy(), ITEM, "lucky_candy.png")

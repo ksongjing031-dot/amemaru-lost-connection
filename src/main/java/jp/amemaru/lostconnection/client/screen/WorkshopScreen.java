@@ -554,9 +554,10 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
                         String.format(Locale.ROOT, "%.0f", (enhance + 1) * rules.enhancePercent())),
                 RIGHT_X, y, UiStyle.TEXT_GOLD, true);
         y += 11;
+        int viewer = jp.amemaru.lostconnection.client.ClientPlayerState.get().level();
         for (StatType type : def.stats().keySet()) {
             Component line = Component.translatable("screen.amemaru.workshop.stat_change", Component.translatable(type.translationKey()),
-                    type.format(GearData.value(stack, type, def, rules)), type.format(GearData.value(next, type, def, rules)));
+                    type.format(GearData.value(stack, type, def, rules, viewer)), type.format(GearData.value(next, type, def, rules, viewer)));
             graphics.drawString(font, line, RIGHT_X, y, UiStyle.TEXT_GOOD, true);
             y += 10;
         }

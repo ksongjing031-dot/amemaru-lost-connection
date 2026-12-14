@@ -31,6 +31,9 @@ import javax.annotation.Nullable;
  *   <li>買う：所持金と持ち物の空きを確かめてから、払って渡す（足りなければ何もしない）</li>
  *   <li>売る：持っている数を確かめてから、取って払う</li>
  *   <li>値段はサーバーの店の定義で決める（画面が送ってきた値段は使わない）。出し入れは {@link Wallet} を通る</li>
+ *   <li>まとめて売る（12月14日の2回目【提案】）：塔の素材（{@link jp.amemaru.lostconnection.item.MaterialItem}）を買い取る店
+ *       （雑貨屋だけ）で、買い取る素材を持ち物から全部売る（{@link #sellAll}）。雑貨屋が敵の落とす素材をすべて買い取るように
+ *       なり、周回のあとに売る品の種類が多くなったため</li>
  * </ul>
  */
 public final class ShopService {
@@ -168,6 +171,67 @@ public final class ShopService {
         player.containerMenu.broadcastChanges();
         player.level().playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.4F, 1.2F);
         return tellSell(player, Result.OK, sample, count, total);
+    }
+
+    /** まとめて売れる店か（買い取る品に、塔の素材があるか）。 */
+    public static boolean canSellAll(ShopDef def) {
+        for (ShopDef.Entry entry : def.buys()) {
+            if (ForgeRegistries.ITEMS.getValue(entry.item()) instanceof jp.amemaru.lostconnection.item.MaterialItem) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * まとめて売る（12月14日の2回目【提案】）：その店が買い取る塔の素材を、持ち物（身に着けている物は除く。名前を付けた品は売らない）
+     * から全部売る。回復薬など、素材でない品は売らない。1つも持っていなければ何もしない。
+     */
+    public static Result sellAll(ServerPlayer player, BlockPos pos, ResourceLocation shopId) {
+        Result where = check(player, pos, shopId);
+        if (where != Result.OK) {
+            return tellSell(player, where, null, 0, 0);
+        }
+        ShopDef def = ShopDefs.get(shopId);
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (def == null || data == null || !canSellAll(def)) {
+            return tellSell(player, Result.INVALID, null, 0, 0);
+        }
+        Inventory inventory = player.getInventory();
+        java.util.Set<Item> done = new java.util.HashSet<>();
+        int kinds = 0;
+        int pieces = 0;
+        long total = 0L;
+        for (ShopDef.Entry entry : def.buys()) {
+            Item item = ForgeRegistries.ITEMS.getValue(entry.item());
+            long price = entry.resolvedPrice();
+            if (!(item instanceof jp.amemaru.lostconnection.item.MaterialItem) || price <= 0 || !done.add(item)) {
+                continue;
+            }
+            int have = count(inventory, item);
+            if (have <= 0) {
+                continue;
+            }
+            for (int slot = 0; slot < inventory.items.size(); slot++) {
+                ItemStack stack = inventory.items.get(slot);
+                if (sellable(stack, item)) {
+                    stack.setCount(0);
+                }
+            }
+            kinds++;
+            pieces += have;
+            total += price * have;
+        }
+        if (pieces == 0) {
+            send(player, Component.translatable("message.amemaru.shop.nothing_to_sell_all").withStyle(ChatFormatting.RED), false);
+            return Result.NOT_HAVE;
+        }
+        Wallet.give(player, data, total, "shop sell_all " + shopId.getPath());
+        player.containerMenu.broadcastChanges();
+        player.level().playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.5F, 1.0F);
+        send(player, Component.translatable("message.amemaru.shop.sold_all", kinds, pieces, KnotTransfer.format(total))
+                .withStyle(ChatFormatting.GOLD), true);
+        return Result.OK;
     }
 
     /** 店のカウンターの近くか、そのカウンターの店か（NPC の店は、その NPC が近くにいるか）。 */

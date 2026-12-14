@@ -7,23 +7,23 @@
     },
     {
       "item": "minecraft:carrot",
-      "price": 5
-    },
-    {
-      "item": "minecraft:beetroot",
-      "price": 4
-    },
-    {
-      "item": "minecraft:apple",
       "price": 8
     },
     {
+      "item": "minecraft:beetroot",
+      "price": 6
+    },
+    {
+      "item": "minecraft:apple",
+      "price": 12
+    },
+    {
       "item": "minecraft:sweet_berries",
-      "price": 4
+      "price": 6
     },
     {
       "item": "minecraft:melon_slice",
-      "price": 3
+      "price": 5
     }
   ],
   "buys": [

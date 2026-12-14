@@ -11,13 +11,18 @@ import jp.amemaru.lostconnection.economy.ShopDefs;
 import jp.amemaru.lostconnection.economy.ShopService;
 import jp.amemaru.lostconnection.economy.Wallet;
 import jp.amemaru.lostconnection.enemy.AmemaruMob;
+import jp.amemaru.lostconnection.equipment.EquipmentDef;
+import jp.amemaru.lostconnection.equipment.EquipmentDefs;
+import jp.amemaru.lostconnection.equipment.GambleRevive;
+import jp.amemaru.lostconnection.equipment.GearData;
+import jp.amemaru.lostconnection.equipment.GearService;
+import jp.amemaru.lostconnection.equipment.SpecialEffect;
 import jp.amemaru.lostconnection.fishing.AnglerRodItem;
 import jp.amemaru.lostconnection.item.ConsumableDef;
 import jp.amemaru.lostconnection.item.ConsumableDefs;
 import jp.amemaru.lostconnection.item.ConsumableService;
 import jp.amemaru.lostconnection.item.GavelItem;
 import jp.amemaru.lostconnection.item.ItemBuffService;
-import jp.amemaru.lostconnection.item.ReviveMedalItem;
 import jp.amemaru.lostconnection.loot.FortuneService;
 import jp.amemaru.lostconnection.npc.NpcEntity;
 import jp.amemaru.lostconnection.player.LevelService;
@@ -30,6 +35,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -45,40 +52,56 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * 12月14日：カジノの景品（ガベル・起き上がりのメダル・強運のお香・大当たりの霊薬・七色のキャンディー）と1日のチップの上限、
- * ギルドの窓口（リリア）とポッカの釣り具屋（NPC の店）、釣り竿・いい釣り竿・すごい釣り竿。
+ * 12月14日：カジノの景品（All or Nothing〈ID は gavel〉・強運のお香・大当たりの霊薬・七色のキャンディー・ギャンブラー装備）と
+ * 1日のチップの上限、ギルドの窓口（リリア）とポッカの釣り具屋（NPC の店）、釣り竿・いい釣り竿・すごい釣り竿。
+ * 12月14日の2回目：ガベルの名前を「All or Nothing」に、起き上がりのメダルをやめてギャンブラー装備（4つそろえると、1回の戦闘に1回、
+ * 倒れたときにその場で HP 30% で起き上がる。強さはレベルに合わせて伸びる）、景品のチップを高く。
  */
 @GameTestHolder(AmemaruMod.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class CasinoGoodsGameTests {
     private static final String EMPTY = "empty3x3x3";
-    private static final List<String> GOODS = List.of("gavel", "revive_medal", "fortune_incense", "jackpot_elixir", "lucky_candy");
+    private static final List<String> GOODS = List.of("gavel", "fortune_incense", "jackpot_elixir", "lucky_candy");
+    private static final List<String> GAMBLER = List.of("gambler_hat", "gambler_coat", "gambler_trousers", "gambler_shoes");
 
     private CasinoGoodsGameTests() {
     }
 
-    /** 1日に買えるチップは2,000枚。景品に冒険の品が5つあり、品の名前のまま渡す。ガベルは1,000枚。 */
+    /**
+     * 1日に買えるチップは2,000枚。景品に冒険の品4つとギャンブラー装備4つがあり、品の名前のまま渡す（装備は持ち物に入ると抽選される）。
+     * 12月14日の2回目のチップ：All or Nothing 3,000・大当たりの霊薬 1,000・強運のお香 300・七色のキャンディー 120・
+     * ギャンブラー装備 5,000ずつ。起き上がりのメダルは景品にない。
+     */
     @GameTest(template = EMPTY)
     public static void casinoGoodsAndDailyLimit(GameTestHelper helper) {
         CasinoRules rules = CasinoRules.current();
         check(helper, CasinoRules.loader().errors().isEmpty(), "カジノの決まりに問題があります：" + CasinoRules.loader().errors());
         check(helper, rules.dailyChipLimit() == 2000, "1日に買えるチップが2,000枚ではありません：" + rules.dailyChipLimit());
-        for (String id : GOODS) {
+        check(helper, rules.prize("revive_medal") == null && !ForgeRegistries.ITEMS.containsKey(AmemaruMod.id("revive_medal")),
+                "起き上がりのメダルが残っています");
+        List<String> all = new java.util.ArrayList<>(GOODS);
+        all.addAll(GAMBLER);
+        for (String id : all) {
             CasinoRules.Prize prize = rules.prize(id);
             check(helper, prize != null && "goods".equals(prize.kind()) && AmemaruMod.id(id).equals(prize.item()),
                     "景品に冒険の品 " + id + " がありません");
             ItemStack stack = CasinoService.prizeStack(prize);
             check(helper, !stack.isEmpty() && stack.getTag() == null, id + " が品の名前のまま渡されません：" + stack.getTag());
         }
-        check(helper, rules.prize("gavel").chips() == 1000, "ガベルが1,000枚ではありません");
+        check(helper, rules.prize("gavel").chips() == 3000 && rules.prize("jackpot_elixir").chips() == 1000
+                && rules.prize("fortune_incense").chips() == 300 && rules.prize("lucky_candy").chips() == 120,
+                "冒険の品のチップが、All or Nothing 3,000・霊薬 1,000・お香 300・キャンディー 120 ではありません");
+        for (String id : GAMBLER) {
+            check(helper, rules.prize(id).chips() == 5000, id + " が5,000枚ではありません：" + rules.prize(id).chips());
+        }
         FakePlayer p = fake(helper, "goods_a");
         PlayerData data = data(p);
         try {
             p.getInventory().clearContent();
-            data.getCasino().setChips(1000);
+            data.getCasino().setChips(3000);
             check(helper, CasinoService.exchange(p, "gavel") == null && data.getCasino().chips() == 0
-                    && p.getInventory().countItem(item("gavel")) == 1, "ガベルと取りかえられません");
-            check(helper, "casino.amemaru.error.no_chips".equals(CasinoService.exchange(p, "revive_medal")), "チップがなくても取りかえられました");
+                    && p.getInventory().countItem(item("gavel")) == 1, "All or Nothing と取りかえられません");
+            check(helper, "casino.amemaru.error.no_chips".equals(CasinoService.exchange(p, "gambler_coat")), "チップがなくても取りかえられました");
         } finally {
             data.getCasino().clear();
             p.getInventory().clearContent();
@@ -86,7 +109,7 @@ public final class CasinoGoodsGameTests {
         helper.succeed();
     }
 
-    /** ガベル：当たればボス以外の敵を倒してガベルは残る。外れると砕ける。ボスには効かず、砕けない。 */
+    /** All or Nothing（ID は gavel）：当たればボス以外の敵を倒して残る。外れると砕ける。ボスには効かず、砕けない。 */
     @GameTest(template = EMPTY, timeoutTicks = 100)
     public static void gavelJudgesFieldEnemies(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -116,22 +139,73 @@ public final class CasinoGoodsGameTests {
         });
     }
 
-    /** 起き上がりのメダル：持っていれば、HP 30% で起き上がり、メダルが1つ減る。なければ何もしない。 */
+    /**
+     * ギャンブラー装備：4つそろえて着ると、HPが0になったときに HP 30% で起き上がる（ダウンにならない）。1回の戦闘に1回で、
+     * 同じ戦闘の2回目は起き上がらない。戦闘の外とみなす時間（8秒）より長く戦わなければ、次の戦闘でまた効く。3つだけでは効かない。
+     */
     @GameTest(template = EMPTY)
-    public static void reviveMedalStandsUp(GameTestHelper helper) {
-        FakePlayer p = fake(helper, "medal_a");
+    public static void gamblerSetRevivesOncePerBattle(GameTestHelper helper) {
+        FakePlayer p = fake(helper, "gamble_a");
         PlayerData data = prepare(p);
         try {
-            p.getInventory().clearContent();
-            check(helper, !ReviveMedalItem.tryRevive(p, data), "メダルがないのに起き上がりました");
-            p.getInventory().add(new ItemStack(item("revive_medal"), 2));
-            data.setHp(1.0);
-            check(helper, ReviveMedalItem.tryRevive(p, data), "メダルを持っているのに起き上がりません");
+            GambleRevive.clearForTest(p);
+            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                p.setItemSlot(slot, ItemStack.EMPTY);
+            }
+            long now = helper.getLevel().getGameTime() + 100_000L;
+            data.markCombat(now);
+            check(helper, !GambleRevive.tryRevive(p, data, now), "ギャンブラー装備を着ていないのに起き上がりました");
+            EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+            for (int i = 0; i < 3; i++) {
+                p.setItemSlot(slots[i], gambler(GAMBLER.get(i)));
+            }
+            check(helper, GambleRevive.effect(p, data) == null && !GambleRevive.tryRevive(p, data, now), "3つだけで起き上がりました");
+            p.setItemSlot(slots[3], gambler(GAMBLER.get(3)));
+            SpecialEffect effect = GambleRevive.effect(p, data);
+            check(helper, effect != null && Math.abs(effect.percent() - 30.0) < 1.0E-6, "4つそろえても、ギャンブラーの意地（30%）が効きません");
+            check(helper, GearService.setEffects(p, data).stream().anyMatch(e -> e.type() == SpecialEffect.Type.GAMBLE_REVIVE),
+                    "一式の効果に、起き上がりがありません");
+
+            data.setHp(0.0);
+            check(helper, GambleRevive.tryRevive(p, data, now + 20), "4つそろえて倒れたのに、起き上がりません");
             double expected = Math.floor(data.getStats().maxHp() * 0.30);
-            check(helper, Math.abs(data.getHp() - expected) < 1.0E-6, "起き上がったHPが最大の30%ではありません：" + data.getHp() + "（" + expected + "）");
-            check(helper, p.getInventory().countItem(item("revive_medal")) == 1 && !data.down().isDown(), "メダルが1つ減らないか、ダウンのままです");
+            check(helper, Math.abs(data.getHp() - expected) < 1.0E-6 && !data.down().isDown(),
+                    "起き上がったHPが最大の30%ではないか、ダウンのままです：" + data.getHp() + "（" + expected + "）");
+            // 同じ戦闘の2回目は起き上がらない
+            data.markCombat(now + 60);
+            data.setHp(0.0);
+            check(helper, !GambleRevive.tryRevive(p, data, now + 80), "同じ戦闘で2回起き上がりました");
+            // 戦闘の外とみなす時間より長くあいてから、次の戦闘
+            long next = now + 80 + 20L * 60;
+            data.markCombat(next);
+            check(helper, data.getCombatStartTick() == next, "長くあいたのに、次の戦闘になりません：" + data.getCombatStartTick());
+            check(helper, GambleRevive.tryRevive(p, data, next + 10), "次の戦闘で、また起き上がれません");
         } finally {
-            p.getInventory().clearContent();
+            GambleRevive.clearForTest(p);
+            data.down().setInvulnerableUntil(0L);
+            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                p.setItemSlot(slot, ItemStack.EMPTY);
+            }
+            data.setHp(data.getStats().maxHp());
+        }
+        helper.succeed();
+    }
+
+    /** ギャンブラー装備の強さは、着ける人のレベルに合わせて伸びる（1レベルあたりの値 × レベル）。どの職業も着られる。 */
+    @GameTest(template = EMPTY)
+    public static void gamblerGearScalesWithLevel(GameTestHelper helper) {
+        EquipmentDefs.Snapshot gear = EquipmentDefs.server();
+        for (String id : GAMBLER) {
+            EquipmentDef def = gear.get(AmemaruMod.id(id));
+            check(helper, def != null && def.scales() && def.fixed() && def.jobs().isEmpty() && def.requiredLevel() == 1
+                    && "epic".equals(def.rarity().id()), id + " の定義が、レベルに合わせて伸びる・全職業・レベル1・エピックになっていません");
+            ItemStack stack = gambler(id);
+            for (StatType type : def.scaling().keySet()) {
+                double at40 = GearData.value(stack, type, def, gear.rules(), 40);
+                double at80 = GearData.value(stack, type, def, gear.rules(), 80);
+                check(helper, at40 > 0 && Math.abs(at80 - at40 * 2.0) <= 1.0 + 1.0E-9,
+                        id + " の " + type + " が、レベルに合わせて伸びません：Lv40 " + at40 + "・Lv80 " + at80);
+            }
         }
         helper.succeed();
     }
@@ -248,6 +322,18 @@ public final class CasinoGoodsGameTests {
             throw new GameTestAssertException("消耗品の定義がありません：" + name);
         }
         return def;
+    }
+
+    /** ギャンブラー装備（抽選の済んだ形。決まった値なので割合は100%）。 */
+    private static ItemStack gambler(String name) {
+        EquipmentDefs.Snapshot snapshot = EquipmentDefs.server();
+        EquipmentDef def = snapshot.get(AmemaruMod.id(name));
+        if (def == null) {
+            throw new GameTestAssertException("装備の定義がありません：" + name);
+        }
+        ItemStack stack = new ItemStack(item(name));
+        GearData.roll(stack, def, snapshot.rules(), RandomSource.create(1L), null, false, null);
+        return stack;
     }
 
     private static Item item(String name) {

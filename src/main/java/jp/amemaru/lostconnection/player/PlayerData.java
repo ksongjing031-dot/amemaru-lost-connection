@@ -150,6 +150,8 @@ public final class PlayerData {
     private final StatBlock stats = new StatBlock();
     private boolean statsReady;
     private long lastCombatTick = Long.MIN_VALUE / 4;
+    /** 12月14日：今の戦闘が始まった時刻（保存しない。「1回の戦闘に1回」の効果に使う。ギャンブラー装備の起き上がり）。 */
+    private long combatStartTick = Long.MIN_VALUE / 4;
     private float expectedVanillaHealth = -1.0F;
     /** 12月6日：最後にバニラの体力を合わせたときの独自のHP（保存しない。最大HPが変わっただけで体力が下がったかを見分ける）。 */
     private double lastPushedHp = -1.0;
@@ -306,7 +308,24 @@ public final class PlayerData {
     }
 
     public void markCombat(long gameTime) {
+        // 12月14日：戦闘の外とみなす秒（設定 outOfCombatSeconds）より長く戦っていなかったら、ここから新しい戦闘
+        if (gameTime - lastCombatTick > outOfCombatTicks()) {
+            combatStartTick = gameTime;
+        }
         lastCombatTick = gameTime;
+    }
+
+    /** 12月14日：今の戦闘（いちばん新しい戦闘）が始まった時刻。 */
+    public long getCombatStartTick() {
+        return combatStartTick;
+    }
+
+    private static long outOfCombatTicks() {
+        try {
+            return jp.amemaru.lostconnection.core.config.ServerConfig.OUT_OF_COMBAT_SECONDS.get() * 20L;
+        } catch (IllegalStateException notLoaded) {
+            return 8 * 20L;
+        }
     }
 
     /** 最後にこちらで決めたバニラの体力。外から変わったかを見分けるために使う。 */
@@ -768,6 +787,7 @@ public final class PlayerData {
     public void resetTransient() {
         statsReady = false;
         lastCombatTick = Long.MIN_VALUE / 4;
+        combatStartTick = Long.MIN_VALUE / 4;
         expectedVanillaHealth = -1.0F;
         lastPushedHp = -1.0;
         gauge = 0.0;

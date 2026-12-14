@@ -55,7 +55,8 @@ public final class GearService {
             EquipmentDef def = snapshot.get(stack);
             if (def != null && usable(data, def) && !GearData.isBroken(stack, def)) {
                 for (StatType type : def.stats().keySet()) {
-                    event.addFlat(type, GearData.value(stack, type, def, snapshot.rules()));
+                    // 12月14日：レベルに合わせて伸びる装備（ギャンブラー装備）は、着けている人のレベルの値
+                    event.addFlat(type, GearData.value(stack, type, def, snapshot.rules(), data.getLevel()));
                 }
             }
         }

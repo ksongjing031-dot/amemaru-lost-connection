@@ -147,7 +147,8 @@ public final class EquipmentGameTests {
         // 12月7日（その19の3の5）：23章のユニーク「観測者の眼差し」（杖）と「最初の一頁」（頭）で726
         // 12月7日：20階の「暁光シリーズ」（32）で758、20階の記念品「零の残光」（頭の見た目の装備）で759
         // 12月8日：20階の祈願の★5「虹環の誓剣」で760
-        check(helper, gear.equipment().size() == 760, "装備の定義が760ではありません：" + gear.equipment().size());
+        // 12月14日の2回目：カジノの景品「ギャンブラー装備」（防具一式4）で764
+        check(helper, gear.equipment().size() == 764, "装備の定義が764ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
                 ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {

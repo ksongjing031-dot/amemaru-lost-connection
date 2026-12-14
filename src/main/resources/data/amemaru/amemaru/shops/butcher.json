@@ -3,19 +3,19 @@
   "sells": [
     {
       "item": "minecraft:cooked_beef",
-      "price": 20
+      "price": 30
     },
     {
       "item": "minecraft:cooked_porkchop",
-      "price": 20
+      "price": 30
     },
     {
       "item": "minecraft:cooked_mutton",
-      "price": 16
+      "price": 25
     },
     {
       "item": "minecraft:cooked_chicken",
-      "price": 14
+      "price": 20
     }
   ],
   "buys": [

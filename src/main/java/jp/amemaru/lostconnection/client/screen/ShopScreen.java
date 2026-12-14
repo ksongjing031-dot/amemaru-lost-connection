@@ -27,6 +27,8 @@ import java.util.Locale;
  *   <li>「買う」「売る」のタブ。品の行をクリックして選び、数（−10・−1・+1・+10・最大）を決めて「買う」「売る」</li>
  *   <li>「売る」は、持っている数を行に出す（名前を付けた品は売らない）</li>
  *   <li>値段・所持金・持ち物の空きは、サーバーで確かめる。結果は画面の下の行（とチャット）に出る</li>
+ *   <li>12月14日の2回目【補完】：「売る」のタブには、持っている品だけを出す（雑貨屋が敵の落とす素材をすべて買い取るようになり、
+ *       行が多くなったため）。塔の素材を買い取る店（雑貨屋）には「まとめて売る」（2回押すと、買い取る素材を全部売る）</li>
  * </ul>
  */
 public class ShopScreen extends Screen {
@@ -41,10 +43,21 @@ public class ShopScreen extends Screen {
     /** 「買う」「売る」と「閉じる」の行 */
     private static final int BUTTON_Y = PANEL_HEIGHT - 26;
 
+    /** 「まとめて売る」を押してから、もう一度押すのを待つ時間（tick） */
+    private static final int CONFIRM_TICKS = 100;
+
     private final BlockPos pos;
     private final ShopDef shop;
+    /** 塔の素材を買い取る店か（「まとめて売る」を出す） */
+    private final boolean canSellAll;
     private boolean selling;
+    /** 選んだ品（店の定義の、元の番号。-1 は選んでいない） */
     private int selected = -1;
+    /** いまのタブに出す品の、元の番号（「売る」は持っている品だけ） */
+    private int[] rows = new int[0];
+    private int ticks;
+    /** 「まとめて売る」を1回押した時刻（-1 は押していない） */
+    private int sellAllArmedAt = -1;
     private int page;
     private int count = 1;
     @Nullable
@@ -60,6 +73,8 @@ public class ShopScreen extends Screen {
     @Nullable
     private Button actionButton;
     @Nullable
+    private Button sellAllButton;
+    @Nullable
     private Button prevButton;
     @Nullable
     private Button nextButton;
@@ -69,6 +84,11 @@ public class ShopScreen extends Screen {
         this.pos = pos;
         this.shop = shop;
         this.selling = shop.sells().isEmpty() && !shop.buys().isEmpty();
+        boolean materials = false;
+        for (ShopDef.Entry entry : shop.buys()) {
+            materials |= item(entry) instanceof jp.amemaru.lostconnection.item.MaterialItem;
+        }
+        this.canSellAll = materials;
     }
 
     public BlockPos pos() {
@@ -79,6 +99,7 @@ public class ShopScreen extends Screen {
     public void showResult(Component message, boolean ok) {
         status = message;
         statusOk = ok;
+        refreshRows();
         clampCount();
     }
 
@@ -106,8 +127,12 @@ public class ShopScreen extends Screen {
         }));
 
         int buttonY = top + BUTTON_Y;
-        actionButton = addRenderableWidget(new CrystalButton(left + 14, buttonY, 72, 16, Component.translatable("screen.amemaru.shop.buy"),
+        actionButton = addRenderableWidget(new CrystalButton(left + 14, buttonY, 56, 16, Component.translatable("screen.amemaru.shop.buy"),
                 b -> act()));
+        sellAllButton = addRenderableWidget(new CrystalButton(left + 74, buttonY, 70, 16,
+                Component.translatable("screen.amemaru.shop.sell_all"), b -> sellAll()));
+        sellAllButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("screen.amemaru.shop.sell_all_tip")));
+        refreshRows();
         addRenderableWidget(new CrystalButton(left + PANEL_WIDTH - 54, buttonY, 42, 16, Component.translatable("screen.amemaru.status.close"),
                 b -> onClose()));
         updateButtons();
@@ -117,6 +142,7 @@ public class ShopScreen extends Screen {
         return selling ? shop.buys() : shop.sells();
     }
 
+
     private void switchTab(boolean sell) {
         if (selling != sell) {
             selling = sell;
@@ -124,12 +150,33 @@ public class ShopScreen extends Screen {
             page = 0;
             count = 1;
             status = null;
+            sellAllArmedAt = -1;
         }
+        refreshRows();
         updateButtons();
     }
 
+    /** いまのタブに出す品を決め直す（「売る」は持っている品だけ。選んだ品を売り切ったら、選びなおし）。 */
+    private void refreshRows() {
+        List<ShopDef.Entry> list = entries();
+        Inventory inventory = minecraft == null || minecraft.player == null ? null : minecraft.player.getInventory();
+        int[] next = new int[list.size()];
+        int n = 0;
+        for (int i = 0; i < list.size(); i++) {
+            if (!selling || inventory == null || owned(inventory, item(list.get(i))) > 0) {
+                next[n++] = i;
+            }
+        }
+        rows = java.util.Arrays.copyOf(next, n);
+        if (selected >= 0 && java.util.Arrays.stream(rows).noneMatch(i -> i == selected)) {
+            selected = -1;
+            count = 1;
+        }
+        page = Mth.clamp(page, 0, pages() - 1);
+    }
+
     private int pages() {
-        return Math.max(1, (entries().size() + PER_PAGE - 1) / PER_PAGE);
+        return Math.max(1, (rows.length + PER_PAGE - 1) / PER_PAGE);
     }
 
     private void turn(int delta) {
@@ -205,7 +252,44 @@ public class ShopScreen extends Screen {
         if (entry == null || count < 1 || count > maxCount()) {
             return;
         }
+        sellAllArmedAt = -1;
         ModNetwork.sendToServer(new ShopActionC2S(pos, shop.id(), selling, selected, count));
+    }
+
+    /** 「まとめて売る」：1回目は、売る数と受け取るノットを出して待つ。もう一度押すと売る（サーバーで確かめて売る）。 */
+    private void sellAll() {
+        if (sellAllArmedAt >= 0) {
+            sellAllArmedAt = -1;
+            ModNetwork.sendToServer(new ShopActionC2S(pos, shop.id(), true, ShopActionC2S.SELL_ALL, 0));
+            updateButtons();
+            return;
+        }
+        if (minecraft == null || minecraft.player == null) {
+            return;
+        }
+        Inventory inventory = minecraft.player.getInventory();
+        java.util.Set<Item> done = new java.util.HashSet<>();
+        int kinds = 0;
+        int pieces = 0;
+        long total = 0L;
+        for (ShopDef.Entry entry : shop.buys()) {
+            Item item = item(entry);
+            int have = item instanceof jp.amemaru.lostconnection.item.MaterialItem && done.add(item) ? owned(inventory, item) : 0;
+            if (have > 0) {
+                kinds++;
+                pieces += have;
+                total += entry.price() * have;
+            }
+        }
+        if (pieces == 0) {
+            status = Component.translatable("message.amemaru.shop.nothing_to_sell_all");
+            statusOk = false;
+        } else {
+            sellAllArmedAt = ticks;
+            status = Component.translatable("screen.amemaru.shop.sell_all_confirm", kinds, pieces, knots(total));
+            statusOk = true;
+        }
+        updateButtons();
     }
 
     private void updateButtons() {
@@ -218,6 +302,12 @@ public class ShopScreen extends Screen {
             actionButton.setMessage(Component.translatable(selling ? "screen.amemaru.shop.sell" : "screen.amemaru.shop.buy"));
             actionButton.active = selectedEntry() != null && maxCount() >= 1 && count <= maxCount();
         }
+        if (sellAllButton != null) {
+            sellAllButton.visible = selling && canSellAll;
+            sellAllButton.active = rows.length > 0;
+            sellAllButton.setMessage(Component.translatable(sellAllArmedAt >= 0 ? "screen.amemaru.shop.sell_all_sure"
+                    : "screen.amemaru.shop.sell_all"));
+        }
         if (prevButton != null && nextButton != null) {
             prevButton.visible = nextButton.visible = pages() > 1;
             prevButton.active = page > 0;
@@ -228,14 +318,15 @@ public class ShopScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
-            List<ShopDef.Entry> list = entries();
             int y = top + LIST_TOP;
-            for (int i = page * PER_PAGE; i < Math.min(list.size(), (page + 1) * PER_PAGE); i++) {
+            for (int r = page * PER_PAGE; r < Math.min(rows.length, (page + 1) * PER_PAGE); r++) {
+                int i = rows[r];
                 if (mouseX >= left + 14 && mouseX < left + PANEL_WIDTH - 14 && mouseY >= y && mouseY < y + ROW - 2) {
                     if (selected != i) {
                         selected = i;
                         count = 1;
                     }
+                    sellAllArmedAt = -1;
                     clampCount();
                     return true;
                 }
@@ -248,11 +339,17 @@ public class ShopScreen extends Screen {
     @Override
     public void tick() {
         super.tick();
+        ticks++;
         if (minecraft != null && minecraft.player != null
                 && minecraft.player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > 12.0 * 12.0) {
             onClose();
             return;
         }
+        if (sellAllArmedAt >= 0 && ticks - sellAllArmedAt > CONFIRM_TICKS) {
+            sellAllArmedAt = -1;
+            status = null;
+        }
+        refreshRows();
         updateButtons();
     }
 
@@ -281,7 +378,8 @@ public class ShopScreen extends Screen {
         Inventory inventory = minecraft == null || minecraft.player == null ? null : minecraft.player.getInventory();
         int y = top + LIST_TOP;
         ItemStack hovered = ItemStack.EMPTY;
-        for (int i = page * PER_PAGE; i < Math.min(list.size(), (page + 1) * PER_PAGE); i++) {
+        for (int r = page * PER_PAGE; r < Math.min(rows.length, (page + 1) * PER_PAGE); r++) {
+            int i = rows[r];
             ShopDef.Entry entry = list.get(i);
             ItemStack stack = entry.stack(item(entry), 1);
             boolean chosen = i == selected;
@@ -308,13 +406,17 @@ public class ShopScreen extends Screen {
             }
             y += ROW;
         }
-        if (list.isEmpty()) {
-            graphics.drawString(font, Component.translatable(selling ? "screen.amemaru.shop.no_buys" : "screen.amemaru.shop.no_sells"),
-                    left + 16, top + LIST_TOP + 4, UiStyle.TEXT_DIM, true);
+        if (rows.length == 0) {
+            String empty = list.isEmpty() ? (selling ? "screen.amemaru.shop.no_buys" : "screen.amemaru.shop.no_sells")
+                    : "screen.amemaru.shop.nothing_owned";
+            graphics.drawString(font, Component.translatable(empty), left + 16, top + LIST_TOP + 4, UiStyle.TEXT_DIM, true);
         }
 
         int countY = top + COUNT_Y;
         graphics.drawCenteredString(font, "×" + count, left + 73, countY + 3, UiStyle.TEXT);
+        // 下の行の説明（「まとめて売る」があるときは、その右）
+        int hintX = sellAllButton != null && sellAllButton.visible ? left + 148 : left + 74;
+        int hintWidth = left + PANEL_WIDTH - 58 - hintX;
         ShopDef.Entry entry = selectedEntry();
         if (entry != null) {
             long total = entry.price() * count;
@@ -324,11 +426,11 @@ public class ShopScreen extends Screen {
                     !selling && total > balance ? UiStyle.TEXT_BAD : UiStyle.TEXT_GOLD, true);
             if (maxCount() < 1) {
                 String why = Component.translatable(selling ? "screen.amemaru.shop.none_to_sell" : "screen.amemaru.shop.cannot_buy").getString();
-                graphics.drawString(font, UiStyle.clip(font, why, PANEL_WIDTH - 152), left + 92, top + BUTTON_Y + 4, UiStyle.TEXT_BAD, true);
+                graphics.drawString(font, UiStyle.clip(font, why, hintWidth), hintX, top + BUTTON_Y + 4, UiStyle.TEXT_BAD, true);
             }
-        } else {
-            graphics.drawString(font, UiStyle.clip(font, Component.translatable("screen.amemaru.shop.pick").getString(), PANEL_WIDTH - 152),
-                    left + 92, top + BUTTON_Y + 4, UiStyle.TEXT_DIM, true);
+        } else if (rows.length > 0) {
+            graphics.drawString(font, UiStyle.clip(font, Component.translatable("screen.amemaru.shop.pick").getString(), hintWidth),
+                    hintX, top + BUTTON_Y + 4, UiStyle.TEXT_DIM, true);
         }
         if (status != null) {
             // 結果の行（ページの矢印の左）

@@ -156,10 +156,8 @@ public final class ItemManifest {
                     yield () -> new jp.amemaru.lostconnection.fishing.AnglerRodItem(tier, new Item.Properties()
                             .durability(jp.amemaru.lostconnection.fishing.AnglerRodItem.durability(tier)));
                 }
-                // 12月14日：カジノの景品（ガベル・起き上がりのメダル）
+                // 12月14日：カジノの景品「All or Nothing」（品の ID は前のまま gavel）
                 case "gavel" -> () -> new GavelItem(new Item.Properties().stacksTo(size).rarity(net.minecraft.world.item.Rarity.EPIC));
-                case "revive_medal" -> () -> new ReviveMedalItem(new Item.Properties().stacksTo(size)
-                        .rarity(net.minecraft.world.item.Rarity.RARE));
                 case "unique_tool" -> () -> new jp.amemaru.lostconnection.equipment.UniqueToolItem(new Item.Properties().stacksTo(1));
                 default -> throw new IllegalStateException(PATH + "：道具 " + id + " の kind が分かりません（" + kind + "）");
             };

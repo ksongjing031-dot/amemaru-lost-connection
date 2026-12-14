@@ -150,9 +150,24 @@ public final class GearData {
         return Math.max(0.0, Math.min(1.0, tag.getCompound("roll").getFloat(type.id())));
     }
 
-    /** そのステータスの今の値（レアリティ・抽選・強化の倍率をかけたもの）。 */
+    /** 着ける人のレベルがわからないとき（相場の並べかえ・ユニークの鍛え直しなど）の印。レベルに合わせて伸びる装備は stats の値（目安）。 */
+    private static final int NO_LEVEL = Integer.MIN_VALUE;
+
+    private static double base(EquipmentDef def, StatType type, int level) {
+        return level == NO_LEVEL ? def.stat(type) : def.stat(type, level);
+    }
+
+    /** そのステータスの今の値（レアリティ・抽選・強化の倍率をかけたもの。レベルに合わせて伸びる装備は、stats の値を目安に）。 */
     public static double value(ItemStack stack, StatType type, EquipmentDef def, GearRules rules) {
-        double base = def.stat(type);
+        return value(stack, type, def, rules, NO_LEVEL);
+    }
+
+    /**
+     * そのステータスの今の値。12月14日：レベルに合わせて伸びる装備（ギャンブラー装備）は、{@code level}（着ける人・見ている人の
+     * レベル）の値。ほかの装備では {@code level} は使わない。
+     */
+    public static double value(ItemStack stack, StatType type, EquipmentDef def, GearRules rules, int level) {
+        double base = base(def, type, level);
         if (base <= 0) {
             return 0.0;
         }
@@ -169,15 +184,23 @@ public final class GearData {
 
     /** 幅の下限（抽選が一番悪いとき）。 */
     public static double minValue(ItemStack stack, StatType type, EquipmentDef def, GearRules rules) {
+        return minValue(stack, type, def, rules, NO_LEVEL);
+    }
+
+    public static double minValue(ItemStack stack, StatType type, EquipmentDef def, GearRules rules, int level) {
         double ratio = def.fixed() ? 1.0 : rules.rollMin();
-        return round(type, def.stat(type) * rules.rarityMultiplier(rarity(stack, def)) * ratio
+        return round(type, base(def, type, level) * rules.rarityMultiplier(rarity(stack, def)) * ratio
                 * rules.enhanceMultiplier(enhance(stack)) * reforgeFactor(stack));
     }
 
     /** 幅の上限（抽選が一番良いとき）。 */
     public static double maxValue(ItemStack stack, StatType type, EquipmentDef def, GearRules rules) {
+        return maxValue(stack, type, def, rules, NO_LEVEL);
+    }
+
+    public static double maxValue(ItemStack stack, StatType type, EquipmentDef def, GearRules rules, int level) {
         double ratio = def.fixed() ? 1.0 : rules.rollMax();
-        return round(type, def.stat(type) * rules.rarityMultiplier(rarity(stack, def)) * ratio
+        return round(type, base(def, type, level) * rules.rarityMultiplier(rarity(stack, def)) * ratio
                 * rules.enhanceMultiplier(enhance(stack)) * reforgeFactor(stack));
     }
 

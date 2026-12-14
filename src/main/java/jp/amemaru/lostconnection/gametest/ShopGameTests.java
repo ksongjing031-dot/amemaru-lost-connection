@@ -37,6 +37,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -89,8 +90,9 @@ public final class ShopGameTests {
         }
         ShopDef general = ShopDefs.get(AmemaruMod.id("general"));
         check(helper, general != null && "マルタ・ポム".equals(general.keeper()), "雑貨屋（マルタ・ポム）の定義がありません");
-        check(helper, general.sells().get(0).item().equals(AmemaruMod.id("healing_potion_small")) && general.sells().get(0).price() == 100,
-                "雑貨屋の最初の品が、回復薬（小）100ノットではありません");
+        // 12月14日の2回目：回復と冒険の消耗品を値上げ（回復薬〈小〉100→150。tools/datagen/build_shops.py の RAISE）
+        check(helper, general.sells().get(0).item().equals(AmemaruMod.id("healing_potion_small")) && general.sells().get(0).price() == 150,
+                "雑貨屋の最初の品が、回復薬（小）150ノットではありません");
         boolean buysTowerMaterial = false;
         for (ShopDef.Entry entry : general.buys()) {
             check(helper, !entry.item().getPath().startsWith("crystal_fruit") && !entry.item().getPath().equals("light_shard"),
@@ -113,7 +115,7 @@ public final class ShopGameTests {
         check(helper, MarketPrices.base(new ItemStack(item("ancient_stone_sword"))) == 500, "古代石の剣の基準価格が500ではありません："
                 + MarketPrices.base(new ItemStack(item("ancient_stone_sword"))));
         check(helper, MarketPrices.base(new ItemStack(item("grassland_horn"))) == 2050, "草原の角笛の基準価格が2,050ではありません");
-        check(helper, MarketPrices.base(new ItemStack(item("healing_potion_small"))) == 80, "回復薬（小）の基準価格が、売値の80%ではありません");
+        check(helper, MarketPrices.base(new ItemStack(item("healing_potion_small"))) == 120, "回復薬（小）の基準価格が、売値の80%（120）ではありません");
         // 表にない装備：水門の鍵盾（エピック・装備レベル15）は 1,600 ×（1＋0.035×15）＝ 2,440（11月24日。前は Lv7・0.08 で 2,496）
         long shield = MarketPrices.base(new ItemStack(item("floodgate_key_shield")));
         check(helper, shield == 2440, "表にない装備の基準価格が、レアリティの基準額 ×（1＋0.035×装備レベル）ではありません：" + shield);
@@ -157,9 +159,9 @@ public final class ShopGameTests {
 
         Item potion = item("healing_potion_small");
         check(helper, ShopService.buy(p, pos, general, 0, 3) == ShopService.Result.OK, "回復薬（小）を3個買えません");
-        check(helper, data.getKnots() == 700 && ShopService.count(p.getInventory(), potion) == 3,
+        check(helper, data.getKnots() == 550 && ShopService.count(p.getInventory(), potion) == 3,
                 "買ったあとの所持金か持ち物が違います：" + data.getKnots() + "・" + ShopService.count(p.getInventory(), potion));
-        check(helper, ShopService.buy(p, pos, general, 0, 64) == ShopService.Result.NOT_ENOUGH_MONEY && data.getKnots() == 700
+        check(helper, ShopService.buy(p, pos, general, 0, 64) == ShopService.Result.NOT_ENOUGH_MONEY && data.getKnots() == 550
                 && ShopService.count(p.getInventory(), potion) == 3, "所持金が足りないのに買えたか、何かが変わりました");
 
         int mossIndex = -1;
@@ -177,24 +179,80 @@ public final class ShopGameTests {
         named.setHoverName(Component.literal("お守りの苔鉄"));
         p.getInventory().add(named);
         check(helper, ShopService.count(p.getInventory(), moss) == 5, "名前を付けた品まで、売れる数に入っています");
-        check(helper, ShopService.sell(p, pos, general, mossIndex, 6) == ShopService.Result.NOT_HAVE && data.getKnots() == 700,
+        check(helper, ShopService.sell(p, pos, general, mossIndex, 6) == ShopService.Result.NOT_HAVE && data.getKnots() == 550,
                 "持っている数より多く売れたか、所持金が変わりました");
-        check(helper, ShopService.sell(p, pos, general, mossIndex, 5) == ShopService.Result.OK && data.getKnots() == 800,
+        check(helper, ShopService.sell(p, pos, general, mossIndex, 5) == ShopService.Result.OK && data.getKnots() == 650,
                 "苔鉄を5個売れないか、所持金が違います：" + data.getKnots());
         check(helper, ShopService.count(p.getInventory(), moss) == 0 && countAll(p, moss) == 2,
                 "売ったあとの持ち物が違います（名前を付けた品は残るはず）");
-        check(helper, log.day(day).collected() - collected == 300 && log.day(day).issued() - issued == 100,
+        check(helper, log.day(day).collected() - collected == 450 && log.day(day).issued() - issued == 100,
                 "買う＝回収・売る＝発行として記録されていません");
 
         check(helper, ShopService.buy(p, pos, AmemaruMod.id("bakery"), 0, 1) == ShopService.Result.NO_SHOP, "カウンターと違う店で買えました");
         check(helper, ShopService.buy(p, pos, general, 999, 1) == ShopService.Result.INVALID, "ない品の番号で買えました");
         check(helper, ShopService.buy(p, pos, general, 0, 0) == ShopService.Result.INVALID, "0個で買えました");
         p.moveTo(pos.getX() + 30.5, pos.getY(), pos.getZ() + 0.5);
-        check(helper, ShopService.buy(p, pos, general, 0, 1) == ShopService.Result.TOO_FAR && data.getKnots() == 800,
+        check(helper, ShopService.buy(p, pos, general, 0, 1) == ShopService.Result.TOO_FAR && data.getKnots() == 650,
                 "カウンターから離れているのに買えました");
         p.getInventory().clearContent();
         Wallet.set(p, data, 0, "gametest");
         helper.succeed();
+    }
+
+    /**
+     * 12月14日の2回目（ご指示「敵からのドロップ品を売る場所がない場合、売れるようにする」）：雑貨屋は、敵が落とす素材（ボスの素材も）を
+     * 買い取る。まとめて売る：雑貨屋が買い取る素材を全部売る（回復薬など素材でない品と、名前を付けた品は売らない）。素材を持って
+     * いなければ何もしない。素材を買い取らない店では、まとめて売れない。
+     */
+    @GameTest(template = EMPTY)
+    public static void generalStoreBuysEnemyDrops(GameTestHelper helper) {
+        BlockPos rel = new BlockPos(1, 2, 1);
+        helper.setBlock(rel, ModBlocks.SHOP_COUNTER.get().defaultBlockState());
+        BlockPos pos = helper.absolutePos(rel);
+        ShopCounterBlockEntity counter = (ShopCounterBlockEntity) helper.getLevel().getBlockEntity(pos);
+        ResourceLocation general = AmemaruMod.id("general");
+        counter.setShop(general);
+        ShopDef def = ShopDefs.get(general);
+        // 前は買い取る店のなかった素材：2階の光茸のかさ・古樹の樹皮、15階のボスの執行者の鋏のかけら、20階の投影の残光
+        for (String name : List.of("glowcap", "old_bark", "executor_shard", "projection_afterglow")) {
+            check(helper, def.buys().stream().anyMatch(e -> e.item().equals(AmemaruMod.id(name)) && e.resolvedPrice() > 0),
+                    "雑貨屋が、敵の落とす素材 " + name + " を買い取りません");
+        }
+        check(helper, def.buys().size() > 100, "雑貨屋の買い取る品が少なすぎます：" + def.buys().size());
+        check(helper, ShopService.canSellAll(def) && !ShopService.canSellAll(ShopDefs.get(AmemaruMod.id("apothecary"))),
+                "まとめて売れる店が、雑貨屋（素材を買い取る店）だけになっていません");
+
+        FakePlayer p = fake(helper, "shop_all");
+        PlayerData data = data(helper, p);
+        p.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 2.5);
+        p.getInventory().clearContent();
+        Wallet.set(p, data, 0, "gametest");
+        check(helper, ShopService.sellAll(p, pos, general) == ShopService.Result.NOT_HAVE && data.getKnots() == 0,
+                "素材を持っていないのに、まとめて売れました");
+        Item moss = item("moss_iron");
+        Item glowcap = item("glowcap");
+        Item potion = item("healing_potion_small");
+        p.getInventory().add(new ItemStack(moss, 5));
+        p.getInventory().add(new ItemStack(glowcap, 3));
+        p.getInventory().add(new ItemStack(potion, 2));
+        ItemStack named = new ItemStack(glowcap, 1);
+        named.setHoverName(Component.literal("記念の茸"));
+        p.getInventory().add(named);
+        long expected = 5 * price(def, "moss_iron") + 3 * price(def, "glowcap");
+        check(helper, ShopService.sellAll(p, pos, general) == ShopService.Result.OK && data.getKnots() == expected,
+                "まとめて売った額が違います：" + data.getKnots() + "（" + expected + " のはず）");
+        check(helper, ShopService.count(p.getInventory(), moss) == 0 && ShopService.count(p.getInventory(), glowcap) == 0
+                        && countAll(p, glowcap) == 1 && countAll(p, potion) == 2,
+                "まとめて売ったあとの持ち物が違います（回復薬と、名前を付けた品は残るはず）");
+        check(helper, ShopService.sellAll(p, pos, AmemaruMod.id("bakery")) == ShopService.Result.NO_SHOP, "カウンターと違う店で、まとめて売れました");
+        p.getInventory().clearContent();
+        Wallet.set(p, data, 0, "gametest");
+        helper.succeed();
+    }
+
+    private static long price(ShopDef def, String name) {
+        return def.buys().stream().filter(e -> e.item().equals(AmemaruMod.id(name))).findFirst()
+                .map(ShopDef.Entry::resolvedPrice).orElse(-1L);
     }
 
     /**

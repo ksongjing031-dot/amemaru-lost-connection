@@ -240,7 +240,10 @@ public record SpecialEffect(Type type, double chance, double percent, double thr
         // プレイヤーが回復する（20階の祈願の★5「虹環の誓剣」と★4「分け灯の指輪」）
         LAMP_SHARE("lamp_share"),
         // 12月8日：ロスト状態「届かぬ手」の時間 −%（20階の祈願の★4「手灯のお守り」）
-        REACH_WARD("reach_ward");
+        REACH_WARD("reach_ward"),
+        // 12月14日：ギャンブラーの意地：1回の戦闘につき1回、倒れたときに、その場で HP percent% で起き上がる（カジノの景品
+        // 「ギャンブラー装備」の一式の効果。{@link GambleRevive}）
+        GAMBLE_REVIVE("gamble_revive");
 
         private final String id;
 

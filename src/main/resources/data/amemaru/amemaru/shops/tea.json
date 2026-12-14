@@ -3,7 +3,7 @@
   "sells": [
     {
       "item": "amemaru:herb_tea",
-      "price": 30
+      "price": 45
     },
     {
       "item": "minecraft:sugar",
@@ -11,11 +11,11 @@
     },
     {
       "item": "minecraft:honey_bottle",
-      "price": 24
+      "price": 35
     },
     {
       "item": "minecraft:sweet_berries",
-      "price": 4
+      "price": 6
     }
   ],
   "buys": [

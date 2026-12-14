@@ -13,6 +13,9 @@
   - 店の買い取りは、基準価格の50%（塔の素材は雑貨屋だけ。ほかの店は、自分の店で売る品を買い戻す）。
     買い取り値は売値より必ず安いので、買って売るだけでは増えない
   - 結晶果・見習い装備・光のかけら（石柱の核に使う、クエストの品）は取引できないので、表に入れない
+  - 12月14日の2回目：敵が落とす素材で、どこの店も買い取らない品は、雑貨屋が買い取る（ENEMY_DROP_MATERIALS。ご指示
+    「敵からのドロップ品を売る場所がない場合、売れるようにする」）。それでノットの入手量が増えるので、回復と冒険の消耗品の値段を
+    上げる（RAISE。周回の稼ぎの見込みは tools/balance/prices.py。SHOPS の数は前の値段のままで、書き出すときに掛ける）
 使い方: python3 -I tools/datagen/build_shops.py
 """
 import glob
@@ -260,6 +263,7 @@ TOWER_MATERIALS = ["amemaru:ancient_stone", "amemaru:moss_iron", "amemaru:crysta
 # （羊毛・糸・羽根・種・骨粉・鎖・ハサミ・方位磁石・時計・リード・ろうそく・カカオなど）を外し、回復・料理屋の材料・
 # 贈り物・修理・帰還・灯り・工房の材料・見た目の服に入れ替えた。どの品にも USES の「使い道」を付ける（店の画面と説明文に出る）
 TAILOR_INDIGO, TAILOR_NATURAL, LEATHER_BROWN = "#3B4A8C", "#E6DCC4", "#7A4E2A"
+# 12月14日の2回目：SHOPS の値段は、値上げの前のもの。書き出すときに RAISE を掛ける（raised_price）
 SHOPS = [
     ("general", "雑貨屋", "マルタ・ポム", [
         ("amemaru:healing_potion_small", 100), ("amemaru:mana_water_small", 120), ("amemaru:return_feather", 150),
@@ -305,6 +309,44 @@ SHOPS = [
 ]
 # 12月14日：NPC の会話から開く店（店の定義の npc。ShopService.openFromNpc）
 NPC_SHOPS = {"guild_counter": "amemaru:lilia", "pokka_tackle": "amemaru:pokka"}
+
+# 12月14日の2回目（ご指示「ノットの入手量が増えるため、買える回復アイテムなどの値段を全体的に上げる」・ご判断「プレイヤーは
+# レベル上げも含めて周回することがほぼ確定しているため、それから予想を立てて組み立てて」）【補完】：
+#   周回の稼ぎの見込み（tools/balance/prices.py。素材をすべて雑貨屋に売る）から、HPの回復薬を「その薬が省く自然回復の待ち時間に、
+#   周回で稼げるノットの2倍」にする。回復薬（小）は1〜9階の見込みで 100→150（×1.5）、回復薬（中）は10〜19階の見込みで
+#   260→470（×1.8）。同じ段の品（小＝1〜9階のころの回復・冒険の消耗品と食べ物、中＝回復薬〈中〉・マナ水〈中〉）は、回復薬との
+#   値段の比を変えずに、同じ倍率で上げる。道具（ランタン・望遠鏡・地図・釣り竿）・見た目の服・贈り物だけの品・料理屋の材料だけの品
+#   （じゃがいも・砂糖）・塔の素材・ギルドの窓口のやり直しの品は上げない
+RAISE_SMALL = 1.5
+RAISE_MEDIUM = 1.8
+RAISE = {
+    # 回復と冒険の消耗品（小の段）
+    "amemaru:healing_potion_small": RAISE_SMALL, "amemaru:mana_water_small": RAISE_SMALL, "amemaru:antidote": RAISE_SMALL,
+    "amemaru:herb_tea": RAISE_SMALL, "amemaru:knot_cord": RAISE_SMALL, "amemaru:return_feather": RAISE_SMALL,
+    "amemaru:repair_kit": RAISE_SMALL, "amemaru:lantern_vial": RAISE_SMALL,
+    "amemaru:candy_strength": RAISE_SMALL, "amemaru:candy_wisdom": RAISE_SMALL, "amemaru:candy_iron": RAISE_SMALL,
+    "amemaru:candy_gale": RAISE_SMALL, "amemaru:candy_keen": RAISE_SMALL, "amemaru:candy_vigor": RAISE_SMALL,
+    "amemaru:candy_mercy": RAISE_SMALL,
+    # HPかMPが戻る食べ物（11月23日の直し：右クリックですぐに少し戻る。data/minecraft/amemaru/consumables）
+    "minecraft:bread": RAISE_SMALL, "minecraft:apple": RAISE_SMALL, "minecraft:carrot": RAISE_SMALL,
+    "minecraft:beetroot": RAISE_SMALL, "minecraft:melon_slice": RAISE_SMALL, "minecraft:sweet_berries": RAISE_SMALL,
+    "minecraft:glow_berries": RAISE_SMALL, "minecraft:honey_bottle": RAISE_SMALL, "minecraft:cookie": RAISE_SMALL,
+    "minecraft:pumpkin_pie": RAISE_SMALL, "minecraft:cooked_beef": RAISE_SMALL, "minecraft:cooked_porkchop": RAISE_SMALL,
+    "minecraft:cooked_mutton": RAISE_SMALL, "minecraft:cooked_chicken": RAISE_SMALL,
+    # 中の段
+    "amemaru:healing_potion_medium": RAISE_MEDIUM, "amemaru:mana_water_medium": RAISE_MEDIUM,
+}
+
+
+def nice(value):
+    """値上げのあとの値段を、きりのいい数にする（四捨五入。100以上は10ノット、20以上は5ノット、それより下は1ノット単位）。"""
+    step = 10 if value >= 100 else 5 if value >= 20 else 1
+    return int(step * int(value / step + 0.5))
+
+
+def raised_price(item, price):
+    rate = RAISE.get(full(item))
+    return price if rate is None else nice(price * rate)
 # 見た目の服の名前（店の画面と、買った品の名前）
 LOOKS = {
     "tailor_hat_indigo": "仕立ての帽子（藍）", "tailor_coat_indigo": "仕立ての上着（藍）",
@@ -428,6 +470,42 @@ def crafted_prices(materials):
     return prices
 
 
+def enemy_drop_materials():
+    """敵が落とす素材（12月14日の2回目）：品 → 落とす敵のいちばん低い階。item_types.json の materials だけ（結晶果・装備・
+    アクセサリー・クエストの品は入れない）。ルートテーブル（drops.loot_table）と、まれに落とす品（drops.rare）から集める。"""
+    types = json.load(open(os.path.join(ROOT, "src", "main", "resources", "amemaru", "item_types.json"), encoding="utf-8"))
+    kinds = set("amemaru:" + entry["id"] for entry in types.get("materials", []))
+    floors = {}
+
+    def note(item, floor):
+        if item in kinds and item not in UNTRADEABLE:
+            floors[item] = min(floors.get(item, floor), floor)
+
+    def walk(node, floor):
+        if isinstance(node, dict):
+            if node.get("type") == "minecraft:item" and "name" in node:
+                note(node["name"], floor)
+            for value in node.values():
+                walk(value, floor)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value, floor)
+
+    for path in sorted(glob.glob(os.path.join(OUT, "enemies", "*.json"))):
+        enemy = json.load(open(path, encoding="utf-8"))
+        floor = int(enemy.get("floor", 99))
+        drops = enemy.get("drops") or {}
+        table = drops.get("loot_table")
+        if table:
+            namespace, name = table.split(":")
+            file = os.path.join(ROOT, "src", "main", "resources", "data", namespace, "loot_tables", name + ".json")
+            if os.path.exists(file):
+                walk(json.load(open(file, encoding="utf-8")), floor)
+        for rare in drops.get("rare", []):
+            note(rare["item"], floor)
+    return floors
+
+
 def main():
     materials = material_prices()
     prices = {}
@@ -435,7 +513,7 @@ def main():
     lowest = {}
     for _, _, _, sells, _ in SHOPS:
         for entry in sells:
-            item, price = entry[0], entry[1]
+            item, price = entry[0], raised_price(entry[0], entry[1])
             key = full(item)
             lowest[key] = min(lowest.get(key, price), price)
     for key, price in sorted(lowest.items()):
@@ -445,6 +523,14 @@ def main():
     for item, chance in RARE_GEAR.items():
         prices[item] = round_to(PER_KILL / chance, 10)
     prices.update(FIXED)
+    # 12月14日の2回目：どこの店も買い取らない、敵が落とす素材（雑貨屋が買い取る。落とす敵の階の低い順・基準価格の安い順）
+    drops = enemy_drop_materials()
+    bought = set(full(i) for _, _, _, sells, buys in SHOPS
+                 for i in (buys if buys is not None else [e[0] for e in sells if len(e) == 2]))
+    extra = sorted((i for i in drops if i not in bought), key=lambda i: (drops[i], prices.get(i, 0), i))
+    missing = [i for i in extra if prices.get(i, 0) <= 0]
+    if missing:
+        raise SystemExit("基準価格のない、敵の落とす素材: " + ", ".join(missing))
 
     os.makedirs(os.path.join(OUT, "shops"), exist_ok=True)
     for key, name, keeper, sells, buys in SHOPS:
@@ -455,7 +541,7 @@ def main():
             doc["npc"] = NPC_SHOPS[key]
         doc["sells"] = []
         for entry in sells:
-            one = {"item": full(entry[0]), "price": entry[1]}
+            one = {"item": full(entry[0]), "price": raised_price(entry[0], entry[1])}
             if len(entry) > 2:
                 one["look"] = entry[2]       # 見た目の服（守りも強さもない。名前は shop.amemaru.look.<名前>）
                 one["color"] = entry[3]
@@ -464,6 +550,8 @@ def main():
             doc["sells"].append(one)
         # 見た目の服は買い取らない（同じ革の帽子でも、ほかの物と見分けられないため）。塔の素材の買い取りは雑貨屋だけ
         buy_items = buys if buys is not None else [e[0] for e in sells if len(e) == 2 and full(e[0]) not in TOWER_MATERIALS]
+        if key == "general":
+            buy_items = list(buy_items) + extra
         seen = []
         for i in buy_items:
             if full(i) not in seen:
@@ -507,7 +595,7 @@ def main():
     for k in ("amemaru:moss_iron", "amemaru:crystal_shard", "amemaru:ancient_stone_sword", "amemaru:grassland_horn",
               "amemaru:healing_potion_small"):
         print(k, prices[k])
-    print("店", len(SHOPS), "・基準価格", len(prices))
+    print("店", len(SHOPS), "・基準価格", len(prices), "・雑貨屋が新しく買い取る敵の素材", len(extra))
 
 
 if __name__ == "__main__":
