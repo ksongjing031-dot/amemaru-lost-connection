@@ -77,13 +77,16 @@ public final class DistantView {
     /** 頂点を詰める入れ物（ひとつを使い回す。作るたびに新しくすると、ゲームの外のメモリが返らない）。 */
     @Nullable
     private static BufferBuilder builder;
+    /** 前に作ったときのカメラの区画と、霧の果て（そこより遠い升は描かない。地形と同じく、霧の外は空が見える）。 */
+    private static long builtCameraChunk = Long.MIN_VALUE;
+    private static float builtFogEnd = -1.0F;
     private static int shaderCheck;
     private static boolean shaderPack;
 
     private DistantView() {
     }
 
-    /** 計った格子：点ごとの高さ（世界の座標。NaN は街の中）と色。 */
+    /** 計った格子：点ごとの高さ（世界の座標。街の中は代わりの面の高さ）と色。 */
     private static final class Grid {
         final int originX;
         final int originY;
@@ -96,6 +99,9 @@ public final class DistantView {
         final int[] nearC = new int[NEAR_POINTS * NEAR_POINTS];
         final float[] farH = new float[FAR_POINTS * FAR_POINTS];
         final int[] farC = new int[FAR_POINTS * FAR_POINTS];
+        /** 光の輪を沿わせる高さ（街の中は NaN。代わりの面の高さには沿わせない）。 */
+        final float[] nearDrape = new float[NEAR_POINTS * NEAR_POINTS];
+        final float[] farDrape = new float[FAR_POINTS * FAR_POINTS];
 
         Grid(int x, int y, int z) {
             originX = x;
@@ -153,12 +159,12 @@ public final class DistantView {
         double gx = (worldX - g.nearX0) / 8.0;
         double gz = (worldZ - g.nearZ0) / 8.0;
         if (gx >= 0.0 && gz >= 0.0 && gx < NEAR_POINTS - 1 && gz < NEAR_POINTS - 1) {
-            return bilinear(g.nearH, NEAR_POINTS, gx, gz, g.originY);
+            return bilinear(g.nearDrape, NEAR_POINTS, gx, gz, g.originY);
         }
         gx = (worldX - g.farX0) / 16.0;
         gz = (worldZ - g.farZ0) / 16.0;
         if (gx >= 0.0 && gz >= 0.0 && gx < FAR_POINTS - 1 && gz < FAR_POINTS - 1) {
-            return bilinear(g.farH, FAR_POINTS, gx, gz, g.originY);
+            return bilinear(g.farDrape, FAR_POINTS, gx, gz, g.originY);
         }
         return Double.NaN;
     }
@@ -191,6 +197,7 @@ public final class DistantView {
             }
         }
         shade(g.nearH, g.nearC, ground, NEAR_POINTS, 8.0F);
+        drape(g, g.nearX0, g.nearZ0, 8, NEAR_POINTS, g.nearH, g.nearDrape);
         float[] farGround = new float[FAR_POINTS * FAR_POINTS];
         for (int a = 0; a < FAR_POINTS; a++) {
             for (int b = 0; b < FAR_POINTS; b++) {
@@ -198,7 +205,19 @@ public final class DistantView {
             }
         }
         shade(g.farH, g.farC, farGround, FAR_POINTS, 16.0F);
+        drape(g, g.farX0, g.farZ0, 16, FAR_POINTS, g.farH, g.farDrape);
         return g;
+    }
+
+    /** 光の輪を沿わせる高さ：街の中（守る所）は NaN（街の高さとして扱う）、外は描く面の高さ。 */
+    private static void drape(Grid g, int x0, int z0, int step, int n, float[] heights, float[] out) {
+        for (int a = 0; a < n; a++) {
+            for (int b = 0; b < n; b++) {
+                double lx = x0 + a * step - g.originX;
+                double lz = z0 + b * step - g.originZ;
+                out[a * n + b] = OutskirtsShape.isProtected(lx, lz) ? Float.NaN : heights[a * n + b];
+            }
+        }
     }
 
     /** 1つの点：高さ（森は木の上）と、地面の色。 */
@@ -207,9 +226,25 @@ public final class DistantView {
         double lz = wz - g.originZ;
         OutskirtsShape.sample(lx, lz, s);
         if (s.guarded) {
-            heights[index] = Float.NaN;
-            ground[index] = Float.NaN;
-            colors[index] = 0;
+            // 街（建てたブロックの所）の代わりの面。街の区画が読み込まれていないときだけ見える（描画距離の大きい人が、
+            // サーバーの描画距離より街から離れたとき、街の所が空の穴にならないように）。屋根の色のまだらと、高い灰色の城壁
+            double r = Math.sqrt(lx * lx + lz * lz);
+            float th;
+            int tc;
+            if (r < OutskirtsShape.WALL_OUT - 10.0) {
+                int k = OutskirtsShape.hash(wx >> 3, wz >> 3, 0x70A) & 7;
+                tc = k < 3 ? rgb(128, 64, 50) : k < 5 ? rgb(92, 62, 44) : k < 7 ? rgb(150, 146, 136) : rgb(84, 112, 66);
+                th = k < 5 ? 9.0F : 2.0F;
+            } else if (r < OutskirtsShape.WALL_OUT + 4.0) {
+                tc = rgb(150, 150, 146);
+                th = 13.0F;
+            } else {
+                tc = rgb(128, 132, 108);
+                th = 1.0F;
+            }
+            heights[index] = g.originY + th;
+            ground[index] = g.originY + th;
+            colors[index] = tc;
             return;
         }
         float h = (float) (s.lake() ? OutskirtsShape.LAKE_LEVEL + 0.85 : s.height + 1.0);
@@ -220,7 +255,8 @@ public final class DistantView {
         switch (s.kind) {
             case OutskirtsShape.WATER -> color = rgb(42, 78, 150);
             case OutskirtsShape.ROAD -> color = rgb(132, 108, 64);
-            case OutskirtsShape.SAND -> color = rgb(196, 184, 140);
+            // 岸は草とまぜる（8ブロックの升では、砂の色がかたまって見えるため）
+            case OutskirtsShape.SAND -> color = rgb(140, 146, 100);
             case OutskirtsShape.SNOW -> color = rgb(232, 238, 242);
             case OutskirtsShape.WASTE -> color = mix(rgb(112, 92, 68), rgb(96, 104, 70), 0.5 + 0.5 * n);
             case OutskirtsShape.VILLAGE -> {
@@ -347,8 +383,16 @@ public final class DistantView {
         if (g == null || minecraft.level == null || camera.getFluidInCamera() != FogType.NONE) {
             return;
         }
+        Vec3 at = camera.getPosition();
+        long cameraChunk = net.minecraft.world.level.ChunkPos.asLong((int) Math.floor(at.x) >> 4, (int) Math.floor(at.z) >> 4);
+        float fogEnd = minecraft.gameRenderer.getRenderDistance();
+        if (cameraChunk != builtCameraChunk || fogEnd != builtFogEnd) {
+            dirty = true;
+        }
         if (dirty && rebuildWait <= 0) {
-            rebuild(minecraft.level, g);
+            rebuild(minecraft.level, g, at.x, at.z, fogEnd);
+            builtCameraChunk = cameraChunk;
+            builtFogEnd = fogEnd;
             dirty = false;
             rebuildWait = 10;
         }
@@ -397,7 +441,10 @@ public final class DistantView {
     }
 
     /** 作り直す（描く升を決めて、頂点を詰める）。 */
-    private static void rebuild(ClientLevel level, Grid g) {
+    private static void rebuild(ClientLevel level, Grid g, double camX, double camZ, float fogEnd) {
+        // 霧の果て（地形の霧と同じ、横の距離）より遠い升は描かない（霧の色の影が、空の上に浮いて見えないように）
+        double reach = fogEnd + 16.0;
+        double reach2 = reach * reach;
         int ocx = g.originX >> 4;
         int ocz = g.originZ >> 4;
         // 区画ごとの「地形が描かれる」
@@ -430,6 +477,9 @@ public final class DistantView {
                 }
                 int x0 = g.nearX0 + a * 8;
                 int z0 = g.nearZ0 + c * 8;
+                if (distance2(camX, camZ, x0, z0, 8) > reach2) {
+                    continue;
+                }
                 float h00 = g.nearH[a * NEAR_POINTS + c];
                 float h01 = g.nearH[a * NEAR_POINTS + c + 1];
                 float h11 = g.nearH[(a + 1) * NEAR_POINTS + c + 1];
@@ -475,6 +525,9 @@ public final class DistantView {
                 int c10 = g.farC[(a + 1) * FAR_POINTS + c];
                 int x0 = g.farX0 + a * 16;
                 int z0 = g.farZ0 + c * 16;
+                if (distance2(camX, camZ, x0, z0, 16) > reach2) {
+                    continue;
+                }
                 emit.quad(x0, z0, 16, h00, h01, h11, h10, c00, c01, c11, c10);
                 boolean nearEdge = Math.abs(cx - ocx) == NEAR_CHUNKS + 1 || Math.abs(cz - ocz) == NEAR_CHUNKS + 1;
                 boolean west = nearEdge || a == 0 || real[(a - 1) * span + c];
@@ -492,6 +545,13 @@ public final class DistantView {
         buffer.bind();
         buffer.upload(rendered);
         VertexBuffer.unbind();
+    }
+
+    /** カメラから升（北西の角 x0・z0、大きさ size）のいちばん近い所までの、横の距離の2乗。 */
+    private static double distance2(double camX, double camZ, int x0, int z0, int size) {
+        double dx = Math.max(Math.max(x0 - camX, camX - (x0 + size)), 0.0);
+        double dz = Math.max(Math.max(z0 - camZ, camZ - (z0 + size)), 0.0);
+        return dx * dx + dz * dz;
     }
 
     /** 細かい格子の升 (a, c) を描くか（地形の描かれない区画か、ブロックで建てた所の外）。 */
