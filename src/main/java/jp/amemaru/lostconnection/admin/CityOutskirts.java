@@ -48,6 +48,8 @@ public final class CityOutskirts {
     private static final TicketType<ChunkPos> TICKET = TicketType.create("amemaru_outskirts", Comparator.comparingLong(ChunkPos::toLong), 20 * 40);
     /** 1 tick に使う時間（ミリ秒）。 */
     static final long BUDGET_MS = 25L;
+    /** 区画をいくつに分けて建てるか（4列ずつ。高い山の区画でも、ひとつの段が重くなりすぎない）。 */
+    static final int PARTS = 4;
     /** 地面の上を片づける高さ（道の高さから。前の木と跡を消す）。 */
     static final int CLEAR_TOP = 110;
     /** 空に建てたときの土台の深さ。 */
@@ -82,8 +84,8 @@ public final class CityOutskirts {
         if (j == null) {
             return 100;
         }
-        int total = j.chunks.size() + j.trees.size() + j.sites.size();
-        int done = j.chunkIndex + j.treeIndex + j.siteIndex;
+        int total = j.chunks.size() * PARTS + j.trees.size() + j.sites.size();
+        int done = j.chunkIndex * PARTS + j.part + j.treeIndex + j.siteIndex;
         return total <= 0 ? 100 : Math.min(99, done * 100 / total);
     }
 
@@ -177,6 +179,10 @@ public final class CityOutskirts {
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         final long started = System.currentTimeMillis();
         int chunkIndex;
+        /** いま建てている区画の、何番めの段か（{@link #PARTS} に分ける）と、その区画の高さ（まわり1マスを含めた 18×18）。 */
+        int part;
+        @Nullable
+        double[] heights;
         int treeIndex;
         int siteIndex;
         int blocks;
@@ -219,7 +225,11 @@ public final class CityOutskirts {
                         }
                         int x = OutskirtsShape.treeX(t);
                         int z = OutskirtsShape.treeZ(t);
-                        if (Math.sqrt((double) x * x + (double) z * z) > OutskirtsShape.REAL_RADIUS - 4.0) {
+                        // 木の葉が、建てない升にかからない（幹から4ブロックの所まで、建てる升）
+                        if (!realColumn(origin.getX() + x - 4, origin.getZ() + z - 4, origin)
+                                || !realColumn(origin.getX() + x + 4, origin.getZ() + z + 4, origin)
+                                || !realColumn(origin.getX() + x - 4, origin.getZ() + z + 4, origin)
+                                || !realColumn(origin.getX() + x + 4, origin.getZ() + z - 4, origin)) {
                             continue;
                         }
                         if (box != null && !inBox(origin.getX() + x, origin.getZ() + z, 5)) {
@@ -259,8 +269,13 @@ public final class CityOutskirts {
         /** ひとつ進める。終わったら true。 */
         boolean step() {
             if (chunkIndex < chunks.size()) {
-                ChunkPos c = chunks.get(chunkIndex++);
-                blocks += mode == Mode.BUILD ? buildChunk(this, c) : flattenChunk(this, c);
+                ChunkPos c = chunks.get(chunkIndex);
+                blocks += mode == Mode.BUILD ? buildChunk(this, c, part) : flattenChunk(this, c, part);
+                if (++part >= PARTS) {
+                    part = 0;
+                    heights = null;
+                    chunkIndex++;
+                }
                 return false;
             }
             if (treeIndex < trees.size()) {
@@ -309,30 +324,35 @@ public final class CityOutskirts {
     private static final BlockState GRASS_BLOCK = Blocks.GRASS_BLOCK.defaultBlockState();
     private static final BlockState WATER = Blocks.WATER.defaultBlockState();
 
-    /** 区画ひとつの地面（建てる）。置いたブロックの数。 */
-    private static int buildChunk(Job job, ChunkPos c) {
+    /** 区画ひとつの地面（建てる）の、part 段め（4列ずつ）。置いたブロックの数。 */
+    private static int buildChunk(Job job, ChunkPos c, int part) {
         ServerLevel level = job.level;
         LevelChunk chunk = level.getChunk(c.x, c.z);
-        job.hold(c);
         int ox = job.origin.getX();
         int oy = job.origin.getY();
         int oz = job.origin.getZ();
         int bx = c.getMinBlockX();
         int bz = c.getMinBlockZ();
-        // 高さ（まわり1マスを含めた 18×18。傾きを見るため）
-        double[] heights = new double[18 * 18];
-        for (int i = 0; i < 18; i++) {
-            for (int j = 0; j < 18; j++) {
-                OutskirtsShape.sample(bx - 1 + i - ox, bz - 1 + j - oz, job.other);
-                heights[i * 18 + j] = job.other.guarded ? 0.0 : job.other.lake() ? OutskirtsShape.LAKE_LEVEL : job.other.height;
+        // 高さ（まわり1マスを含めた 18×18。傾きを見るため。区画のはじめの段で計る）
+        double[] heights = job.heights;
+        if (heights == null || part == 0) {
+            job.hold(c);
+            heights = new double[18 * 18];
+            for (int i = 0; i < 18; i++) {
+                for (int j = 0; j < 18; j++) {
+                    OutskirtsShape.sample(bx - 1 + i - ox, bz - 1 + j - oz, job.other);
+                    heights[i * 18 + j] = job.other.guarded ? 0.0 : job.other.lake() ? OutskirtsShape.LAKE_LEVEL : job.other.height;
+                }
             }
+            job.heights = heights;
         }
         int count = 0;
         int maxY = level.getMaxBuildHeight() - 1;
         int minY = level.getMinBuildHeight();
         Sample s = job.sample;
         BlockPos.MutableBlockPos pos = job.pos;
-        for (int i = 0; i < 16; i++) {
+        int rows = 16 / PARTS;
+        for (int i = part * rows; i < (part + 1) * rows; i++) {
             for (int j = 0; j < 16; j++) {
                 int wx = bx + i;
                 int wz = bz + j;
@@ -342,7 +362,7 @@ public final class CityOutskirts {
                 int lx = wx - ox;
                 int lz = wz - oz;
                 double r = Math.sqrt((double) lx * lx + (double) lz * lz);
-                if (r > OutskirtsShape.REAL_RADIUS + 0.5) {
+                if (!realColumn(wx, wz, job.origin)) {
                     continue;
                 }
                 OutskirtsShape.sample(lx, lz, s);
@@ -596,6 +616,18 @@ public final class CityOutskirts {
                 ? Blocks.CLAY.defaultBlockState() : DIRT;
     }
 
+    /**
+     * ブロックで建てる柱か。世界の座標の8ブロックの升ごとに決める（升のいちばん遠い角が {@link OutskirtsShape#REAL_RADIUS} の中）。
+     * クライアントの遠くの景色（{@code DistantView}）も同じ升で、建てた所と建てない所を分ける（重ならず、すき間もできない）。
+     */
+    static boolean realColumn(int wx, int wz, BlockPos origin) {
+        double x0 = Math.floorDiv(wx, 8) * 8 - origin.getX();
+        double z0 = Math.floorDiv(wz, 8) * 8 - origin.getZ();
+        double fx = Math.max(Math.abs(x0), Math.abs(x0 + 8.0));
+        double fz = Math.max(Math.abs(z0), Math.abs(z0 + 8.0));
+        return Math.sqrt(fx * fx + fz * fz) <= OutskirtsShape.REAL_RADIUS;
+    }
+
     /** (x, z) と salt から決まる 0〜1 の数。 */
     static double chance(int x, int z, int salt) {
         return (OutskirtsShape.hash(x, z, salt) & 0xFFFFFF) / (double) 0x1000000;
@@ -603,25 +635,28 @@ public final class CityOutskirts {
 
     // ================================================================ 平らに戻す
 
-    /** 区画ひとつを、平らなワールドの地面に戻す（道の高さ 0 が草、下は土と石。上は空ける）。 */
-    private static int flattenChunk(Job job, ChunkPos c) {
+    /** 区画ひとつを、平らなワールドの地面に戻す（道の高さ 0 が草、下は土と石。上は空ける）の、part 段め（4列ずつ）。 */
+    private static int flattenChunk(Job job, ChunkPos c, int part) {
         ServerLevel level = job.level;
         LevelChunk chunk = level.getChunk(c.x, c.z);
-        job.hold(c);
+        if (part == 0) {
+            job.hold(c);
+        }
         int ox = job.origin.getX();
         int oy = job.origin.getY();
         int oz = job.origin.getZ();
         int maxY = level.getMaxBuildHeight() - 1;
         int count = 0;
         BlockPos.MutableBlockPos pos = job.pos;
-        for (int i = 0; i < 16; i++) {
+        int rows = 16 / PARTS;
+        for (int i = part * rows; i < (part + 1) * rows; i++) {
             for (int j = 0; j < 16; j++) {
                 int wx = c.getMinBlockX() + i;
                 int wz = c.getMinBlockZ() + j;
                 int lx = wx - ox;
                 int lz = wz - oz;
                 double r = Math.sqrt((double) lx * lx + (double) lz * lz);
-                if (r > OutskirtsShape.REAL_RADIUS + 0.5 || OutskirtsShape.isProtected(lx, lz)) {
+                if (!realColumn(wx, wz, job.origin) || OutskirtsShape.isProtected(lx, lz)) {
                     continue;
                 }
                 // 湖の底まで（8下まで）の水と空気を、土と石に
