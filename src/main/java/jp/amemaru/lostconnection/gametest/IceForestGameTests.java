@@ -273,7 +273,12 @@ public final class IceForestGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY, timeoutTicks = 60)
+    /**
+     * 12月15日：写し身はボスのまわり（技の range、6ブロック）に出る。テストの置き場所しだいで、となりの読みこまれていない区画に出て、
+     * 数えられないことがあった（「ボスの写し身（reflecta_copy）が2体いません：0」。CIの写真のあとのワールドで、本物のプレイヤーが
+     * テストの場所から離れたとき）。まわりの区画を読みこんだままにして、読みこまれてから出す（警報ドローンと同じ。12月5日）。
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void reflectaCopiesWardAndBreak(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         FakePlayer a = fake(helper, "refl_a");
@@ -282,42 +287,52 @@ public final class IceForestGameTests {
         ready(b);
         a.removeAllEffects();
         b.removeAllEffects();
-        Reflecta boss = ModEntities.REFLECTA.get().create(level);
-        check(helper, boss != null, "リフレクタを作れません");
-        Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
-        boss.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
-        level.addFreshEntity(boss);
-        EnemyDef def = EnemyDefs.forType(ModEntities.REFLECTA.get());
-        check(helper, def != null && def.pity(), "リフレクタの定義がないか、天井がありません");
-        check(helper, def.rare().stream().anyMatch(r -> r.item().equals(AmemaruMod.id("mirror_ice_daggers")) && Math.abs(r.chance() - 5.0) < EPSILON),
-                "リフレクタのレアに「鏡氷の短剣」5% がありません");
-        check(helper, Math.abs(boss.damageTakenMultiplier(null) - 1.0) < EPSILON, "写し身がいないのに、鏡の守りがあります");
-        int made = boss.spawnCopies(level, List.of(a, b));
-        check(helper, made == 2 && boss.copies() == 2, "二人ぶんの写し身ができません：" + made);
-        check(helper, a.hasEffect(ModEffects.LOST_FADE.get()) && b.hasEffect(ModEffects.LOST_FADE.get()), "写し身ができても、薄れになりません");
-        double ward = def.skill("mirror", 0, 2, 60, 6).param("ward", 0.3);
-        check(helper, Math.abs(boss.damageTakenMultiplier(null) - ward) < EPSILON, "写し身がいる間、鏡の守り（" + ward + "倍）になりません");
-        List<Mimic> copies = new ArrayList<>();
-        for (Entity e : level.getEntities(boss, boss.getBoundingBox().inflate(20.0), e -> e instanceof Mimic)) {
-            copies.add((Mimic) e);
-        }
-        check(helper, copies.size() == 2 && copies.stream().allMatch(Mimic::bossCopy), "ボスの写し身（reflecta_copy）が2体いません：" + copies.size());
-        check(helper, copies.stream().anyMatch(m -> a.getUUID().equals(m.copied())) && copies.stream().anyMatch(m -> b.getUUID().equals(m.copied())),
-                "写し身が、戦う人ひとりずつを写していません");
-        for (Mimic copy : copies) {
-            copy.discard();
-        }
-        boss.testTickCopies(level);
-        check(helper, boss.copies() == 0 && boss.wardBroken(), "写し身をすべて倒しても、鏡の守りが割れません");
-        double broken = def.skill("mirror", 0, 2, 60, 6).param("broken", 1.3);
-        check(helper, Math.abs(boss.damageTakenMultiplier(null) - broken) < EPSILON, "鏡の守りが割れている間、受けるダメージが " + broken + " 倍になりません");
-        check(helper, "open".equals(boss.status()), "鏡の守りが割れても、攻めどきの知らせ（open）が出ません：" + boss.status());
-        boss.resetFight();
-        check(helper, Math.abs(boss.damageTakenMultiplier(null) - 1.0) < EPSILON, "戦いをやり直しても、守りの倍率が残っています");
-        boss.discard();
-        a.removeAllEffects();
-        b.removeAllEffects();
-        helper.succeed();
+        Vec3 center = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
+        Vec3 lo = center.add(-10.0, 0.0, -10.0);
+        Vec3 hi = center.add(10.0, 0.0, 10.0);
+        List<net.minecraft.world.level.ChunkPos> held = ChunkHold.hold(level, lo, hi);
+        helper.startSequence().thenIdle(2).thenWaitUntil(() -> check(helper, ChunkHold.ready(level, lo, hi), "写し身の出る所の区画が、読みこまれません"))
+                .thenExecute(() -> {
+                    try {
+                        Reflecta boss = ModEntities.REFLECTA.get().create(level);
+                        check(helper, boss != null, "リフレクタを作れません");
+                        Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
+                        boss.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
+                        level.addFreshEntity(boss);
+                        EnemyDef def = EnemyDefs.forType(ModEntities.REFLECTA.get());
+                        check(helper, def != null && def.pity(), "リフレクタの定義がないか、天井がありません");
+                        check(helper, def.rare().stream().anyMatch(r -> r.item().equals(AmemaruMod.id("mirror_ice_daggers")) && Math.abs(r.chance() - 5.0) < EPSILON),
+                                "リフレクタのレアに「鏡氷の短剣」5% がありません");
+                        check(helper, Math.abs(boss.damageTakenMultiplier(null) - 1.0) < EPSILON, "写し身がいないのに、鏡の守りがあります");
+                        int made = boss.spawnCopies(level, List.of(a, b));
+                        check(helper, made == 2 && boss.copies() == 2, "二人ぶんの写し身ができません：" + made);
+                        check(helper, a.hasEffect(ModEffects.LOST_FADE.get()) && b.hasEffect(ModEffects.LOST_FADE.get()), "写し身ができても、薄れになりません");
+                        double ward = def.skill("mirror", 0, 2, 60, 6).param("ward", 0.3);
+                        check(helper, Math.abs(boss.damageTakenMultiplier(null) - ward) < EPSILON, "写し身がいる間、鏡の守り（" + ward + "倍）になりません");
+                        List<Mimic> copies = new ArrayList<>();
+                        for (Entity e : level.getEntities(boss, boss.getBoundingBox().inflate(20.0), e -> e instanceof Mimic)) {
+                            copies.add((Mimic) e);
+                        }
+                        check(helper, copies.size() == 2 && copies.stream().allMatch(Mimic::bossCopy), "ボスの写し身（reflecta_copy）が2体いません：" + copies.size());
+                        check(helper, copies.stream().anyMatch(m -> a.getUUID().equals(m.copied())) && copies.stream().anyMatch(m -> b.getUUID().equals(m.copied())),
+                                "写し身が、戦う人ひとりずつを写していません");
+                        for (Mimic copy : copies) {
+                            copy.discard();
+                        }
+                        boss.testTickCopies(level);
+                        check(helper, boss.copies() == 0 && boss.wardBroken(), "写し身をすべて倒しても、鏡の守りが割れません");
+                        double broken = def.skill("mirror", 0, 2, 60, 6).param("broken", 1.3);
+                        check(helper, Math.abs(boss.damageTakenMultiplier(null) - broken) < EPSILON, "鏡の守りが割れている間、受けるダメージが " + broken + " 倍になりません");
+                        check(helper, "open".equals(boss.status()), "鏡の守りが割れても、攻めどきの知らせ（open）が出ません：" + boss.status());
+                        boss.resetFight();
+                        check(helper, Math.abs(boss.damageTakenMultiplier(null) - 1.0) < EPSILON, "戦いをやり直しても、守りの倍率が残っています");
+                        boss.discard();
+                        a.removeAllEffects();
+                        b.removeAllEffects();
+                    } finally {
+                        ChunkHold.release(level, held);
+                    }
+                }).thenSucceed();
     }
 
     // ---------------------------------------------------------------- リリア
