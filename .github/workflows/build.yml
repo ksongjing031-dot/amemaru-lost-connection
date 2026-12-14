@@ -264,10 +264,12 @@ jobs:
           # -Damemaru.ci.photos：HUD・ステータス画面・建物・階の写真をログに書くか（CiScreenshots.java）。12月8日：20階までで写真が
           # 数時間かかり、ジョブの時間に収まらない（11月30日は10階まででも時間切れ）。手で動かして photos を選んだときだけ撮る
           # -DMcRuntimeGameTestCloseAnyScreen=true：自動テストがこの人（本物のプレイヤー）に開いた画面（スタッフロールなど）を閉じる。
+          # 12月15日：すべての写真（photo_scope all）では false（mc-runtime-test は開いている画面を毎 tick 閉じるので、写真のための画面と、
+          # 自動テストを待たせる何も描かない画面が閉じられ、写真の途中でテストが始まる）。town は写真の側が毎 tick 開き直す
           # 閉じないと、mc-runtime-test は画面が閉じるまでテストの進みを見ない（12月8日：スタッフロールが開いたまま待っていた）
           # -Xmx8G：メモリに余裕を持たせる（何も付けないと機械の4分の1の4GB。サーバーでの自動テストは6GB、機械は16GB）。
           # 12月8日に自動テストの途中で止まったのは、メモリのせいではなかった（上の「止まったときの見張りを置く」を見る）
-          headlessmc-command: --jvm "-Xmx8G -Djava.awt.headless=true -DMcRuntimeGameTestCloseAnyScreen=true -Damemaru.ci.screenshots=true -Damemaru.ci.photos=${{ github.event_name == 'workflow_dispatch' && inputs.photos && 'true' || 'false' }} -Damemaru.ci.photos.scope=${{ github.event_name == 'workflow_dispatch' && inputs.photo_scope || 'all' }}"
+          headlessmc-command: --jvm "-Xmx8G -Djava.awt.headless=true -DMcRuntimeGameTestCloseAnyScreen=${{ (github.event_name == 'workflow_dispatch' && inputs.photos && inputs.photo_scope == 'all') && 'false' || 'true' }} -Damemaru.ci.screenshots=true -Damemaru.ci.photos=${{ github.event_name == 'workflow_dispatch' && inputs.photos && 'true' || 'false' }} -Damemaru.ci.photos.scope=${{ github.event_name == 'workflow_dispatch' && inputs.photo_scope || 'all' }}"
 
       - name: 止まったときのようすを出す
         if: always()

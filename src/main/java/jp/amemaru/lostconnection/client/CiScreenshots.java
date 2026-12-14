@@ -7051,6 +7051,10 @@ public final class CiScreenshots {
                         returnMode = minecraft.gameMode.getPlayerMode().getName();
                     }
                     returnPos = minecraft.player.blockPosition();
+                    // mc-runtime-test は、開いている画面を毎 tick のはじめに閉じる（-DMcRuntimeGameTestCloseAnyScreen=true）。画面が
+                    // 空の tick があると、自動テストが写真の途中で始まる（12月15日の写真では、テストがこの人にエンディングを流し、
+                    // 街の場所も替えた）。はじめから、毎 tick の終わりに何も描かない画面を開き直す
+                    keepHold = true;
                     AmemaruMod.LOGGER.info("[amemaru] CI: photo scope town (the city, the outskirts and the ending sky camera only)");
                     next(CITY, 40);
                     return;
