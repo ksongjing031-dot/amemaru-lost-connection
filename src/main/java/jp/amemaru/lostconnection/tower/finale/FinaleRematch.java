@@ -70,6 +70,8 @@ public final class FinaleRematch {
 
     private static long nextStartAt;
     private static boolean skipBuildCheck;
+    /** 出陣の前に、大結晶のまわりへ集めた人（出陣式で、もう一度は集めない）。 */
+    private static final java.util.Set<UUID> GATHERED = new java.util.HashSet<>();
 
     /** 呼びかける・加わる・やめる・取りやめるの結果。 */
     public enum Result {
@@ -305,6 +307,7 @@ public final class FinaleRematch {
         data.participants.clear();
         data.participants.add(starter.getUUID());
         data.setDirty();
+        GATHERED.clear();
         if (!FinaleService.prepare(server, minutes)) {
             data.reset();
             restoreAfterFirstRun(server);
@@ -418,11 +421,22 @@ public final class FinaleRematch {
         AmemaruMod.LOGGER.info("[amemaru] Finale rematch abandoned (no one online)");
     }
 
-    /** 出陣式の前に、加わった人を大結晶のまわりへ集める（光に包まれて。エンディングの帰還と同じ輪）。 */
+    /**
+     * 出陣の5秒前と出陣式のとき：加わった人を大結晶のまわりへ集める（光に包まれて。エンディングの帰還と同じ輪）。もう集めた人は、
+     * そのまま（集める所は、集めた順に重ならない）。
+     */
     static void gather(List<ServerPlayer> group) {
-        for (int i = 0; i < group.size(); i++) {
-            EndingService.gather(group.get(i), i);
+        for (ServerPlayer p : group) {
+            int index = GATHERED.size();
+            if (GATHERED.add(p.getUUID())) {
+                EndingService.gather(p, index);
+            }
         }
+    }
+
+    /** 出陣式が始まった：集めた人の記録を消す。 */
+    static void clearGathered() {
+        GATHERED.clear();
     }
 
     /** あと1分：加わっていない人に、もう一度だけ呼びかける。 */

@@ -337,6 +337,7 @@ public final class FinaleService {
         StoryState.get(server).add(STARTED);
         if (data.rematch) {
             FinaleRematch.gather(group);
+            FinaleRematch.clearGathered();
             FinaleRematch.clearFloor(server);
         }
         FinaleRematch.announce(server, Component.translatable("finale.amemaru.assembly"), AnnouncementS2C.Kind.STORY);
@@ -1445,6 +1446,10 @@ public final class FinaleService {
                     if (left == 60 && data.rematch) {
                         FinaleRematch.remindOthers(server);
                     }
+                }
+                // 12月14日：2回目からの決戦は、出陣の5秒前に、加わった人を大結晶のまわりへ集める（まわりが読みこまれてから出陣式）
+                if (data.rematch && left == 5 && (data.assemblyEnd - now) % 20L < 5L) {
+                    FinaleRematch.gather(FinaleRematch.audience(server));
                 }
             }
         } else if (stage == Stage.RINGS) {
