@@ -17,15 +17,15 @@
     },
     {
       "item": "amemaru:return_feather",
-      "price": 150
+      "price": 230
     },
     {
       "item": "amemaru:healing_potion_small",
-      "price": 100
+      "price": 150
     },
     {
       "item": "amemaru:mana_water_small",
-      "price": 120
+      "price": 180
     }
   ],
   "buys": []

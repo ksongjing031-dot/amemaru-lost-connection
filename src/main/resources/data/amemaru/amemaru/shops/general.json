@@ -4,27 +4,27 @@
   "sells": [
     {
       "item": "amemaru:healing_potion_small",
-      "price": 100
-    },
-    {
-      "item": "amemaru:mana_water_small",
-      "price": 120
-    },
-    {
-      "item": "amemaru:return_feather",
       "price": 150
     },
     {
+      "item": "amemaru:mana_water_small",
+      "price": 180
+    },
+    {
+      "item": "amemaru:return_feather",
+      "price": 230
+    },
+    {
       "item": "amemaru:repair_kit",
-      "price": 200
+      "price": 300
     },
     {
       "item": "minecraft:bread",
-      "price": 12
+      "price": 18
     },
     {
       "item": "minecraft:apple",
-      "price": 8
+      "price": 12
     }
   ],
   "buys": [
@@ -70,6 +70,446 @@
     },
     {
       "item": "amemaru:wavering_crystal",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:glowcap",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:old_bark",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:wisp_wick",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:shade_tail",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:clear_echo",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:gnawed_cog",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:murky_gel",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:waterway_bronze",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:catfish_whisker",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:flow_crystal",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:statue_shard",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:song_crystal",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:beetle_shell",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:sacred_mane",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:prayer_stone",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:sentinel_plate",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:watcher_lens",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:drone_spring",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:jade_core_shard",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:frozen_fur",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:frost_fang",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:ice_feather",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:ice_crystal",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:frost_silver",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:ice_antler",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:icicle_wing",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:mirror_ice",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:blizzard_core",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:prism_shard",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:crane_plume",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:fish_scale",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:mist_thread",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:voice_stone",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:silent_ice",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:lake_pearl",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:lace_scrap",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:torn_page",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:hound_collar",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:ice_horseshoe",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:guard_ice",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:castle_ice",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:royal_seal",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:attendant_cord",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:bud_petal",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:memory_shard",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:aurora_ice",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:crown_shard",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:blast_stone",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:ember_wing",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:drill_tip",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:lava_scale",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:scorch_ore",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:faded_lamp",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:magma_core",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:mold_shard",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:spark_ember",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:hammer_pin",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:hound_fang",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:molten_drop",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:forged_ingot",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:coolant_gel",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:forge_heart_shard",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:ghost_ink",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:lens_shard",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:chimera_hide",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:warden_plate",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:research_paper",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:signal_crystal",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:archive_core_shard",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:alarm_lens",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:lacuna_dust",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:bulkhead_plate",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:sync_thread",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:subject_tag",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:sync_coil",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:chorus_core_shard",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:observer_lens",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:sentry_prism",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:severed_thread",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:circuit_stone",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:executor_shard",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:gale_core",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:cloud_pearl",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:light_thread",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:silver_feather",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:skyglow_stone",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:twin_wing_plume",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:white_petal",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:echo_thorn",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:moth_scale",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:shear_shard",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:memory_dew",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:keeper_blossom",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:eater_membrane",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:hush_incense",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:oath_steel_shard",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:oath_stone_chip",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:temple_gold_leaf",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:broken_halo",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:null_facet",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:ring_shard",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:sever_edge",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:shell_plate",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:pulse_crystal",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:gate_fragment",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:unravelled_thread",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:zero_mask_shard",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:white_shell_shard",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:core_mote",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:projection_afterglow",
       "ratio": 0.5
     }
   ]

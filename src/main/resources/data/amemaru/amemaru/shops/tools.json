@@ -3,11 +3,11 @@
   "sells": [
     {
       "item": "amemaru:return_feather",
-      "price": 150
+      "price": 230
     },
     {
       "item": "amemaru:repair_kit",
-      "price": 200
+      "price": 300
     },
     {
       "item": "minecraft:spyglass",

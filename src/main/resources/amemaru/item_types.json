@@ -2213,6 +2213,15 @@
       "pieces": {
         "head": "zero_afterglow"
       }
+    },
+    {
+      "series": "gambler",
+      "pieces": {
+        "head": "gambler_hat",
+        "chest": "gambler_coat",
+        "legs": "gambler_trousers",
+        "feet": "gambler_shoes"
+      }
     }
   ],
   "accessories": [
@@ -3798,11 +3807,6 @@
       "id": "gavel",
       "kind": "gavel",
       "stack": 1
-    },
-    {
-      "id": "revive_medal",
-      "kind": "revive_medal",
-      "stack": 16
     },
     {
       "id": "plain_rod",

@@ -1,0 +1,27 @@
+{
+  "_comment": "ギャンブラー装備（12月14日。カジノの景品。ご指示「4つフルセットでつけることによって倒れたときに一度だけ、その場で HP 30% で起き上がる」・ご判断「1回の戦闘に1回」「レベルに合わせて伸びる」）。scaling は1レベルあたりの値で、着ける人のレベルの値になる（同じレベルのコモンの防具〈全職業の平均・抽選の平均〉の8割ほど【補完】）。stats は Lv50 の値（着ける人のレベルがわからない所で使う）",
+  "slot": "feet",
+  "generation": 1,
+  "series": "ギャンブラー装備",
+  "rarity": "epic",
+  "required_level": 1,
+  "jobs": [],
+  "stats": {
+    "defense": 2.4,
+    "hp": 14.4
+  },
+  "scaling": {
+    "defense": 0.0474,
+    "hp": 0.2871
+  },
+  "fixed": true,
+  "durability": 0,
+  "binding": "none",
+  "set_effects": [
+    {
+      "type": "gamble_revive",
+      "percent": 30
+    }
+  ],
+  "description": "よく磨いた黒い靴。つま先に小さな金のチップの飾り。"
+}

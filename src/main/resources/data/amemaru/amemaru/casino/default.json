@@ -1,5 +1,5 @@
 {
-  "_comment": "カジノの倍率と上限（Phase 7 その3。Phase 0-B 6章のフォルダの一覧「casino/：カジノの倍率と上限」。Phase 0-A 15章「娯楽の設計（カジノ）」）。数は【補完】。zones は中央広場の真ん中からの位置（tools/mapgen/build_casino.py の卓と窓口。y は道の高さから）。11月27日のご指示「ルーレットとハイ＆ロー以外を廃止」で魚レースはやめた。parlor は地下遊技場（tools/datagen/build_parlor.py が書く）。12月14日のご指示「カジノショップが意味がない」：1日に買えるチップを500枚から2,000枚に（ご判断）、景品に冒険で使う品（goods）を足した（ガベル1,000枚はご判断。ほかの値段は【補完】）",
+  "_comment": "カジノの倍率と上限（Phase 7 その3。Phase 0-B 6章のフォルダの一覧「casino/：カジノの倍率と上限」。Phase 0-A 15章「娯楽の設計（カジノ）」）。数は【補完】。zones は中央広場の真ん中からの位置（tools/mapgen/build_casino.py の卓と窓口。y は道の高さから）。11月27日のご指示「ルーレットとハイ＆ロー以外を廃止」で魚レースはやめた。parlor は地下遊技場（tools/datagen/build_parlor.py が書く）。12月14日のご指示「カジノショップが意味がない」：1日に買えるチップを500枚から2,000枚に（ご判断）、景品に冒険で使う品（goods）を足した（ガベル1,000枚はご判断。ほかの値段は【補完】）。12月14日の2回目：ガベルを「All or Nothing」に、起き上がりのメダルをやめ、ギャンブラー装備（4部位）を足した。値段はご判断「霊薬は強すぎるので高めに、ほかは3倍ぐらい」",
   "open_day": 3,
   "knots_per_chip": 10,
   "daily_chip_limit": 2000,
@@ -84,31 +84,49 @@
       "id": "gavel",
       "kind": "goods",
       "item": "amemaru:gavel",
-      "chips": 1000
+      "chips": 3000
     },
     {
-      "id": "revive_medal",
+      "id": "gambler_hat",
       "kind": "goods",
-      "item": "amemaru:revive_medal",
-      "chips": 300
+      "item": "amemaru:gambler_hat",
+      "chips": 5000
+    },
+    {
+      "id": "gambler_coat",
+      "kind": "goods",
+      "item": "amemaru:gambler_coat",
+      "chips": 5000
+    },
+    {
+      "id": "gambler_trousers",
+      "kind": "goods",
+      "item": "amemaru:gambler_trousers",
+      "chips": 5000
+    },
+    {
+      "id": "gambler_shoes",
+      "kind": "goods",
+      "item": "amemaru:gambler_shoes",
+      "chips": 5000
     },
     {
       "id": "fortune_incense",
       "kind": "goods",
       "item": "amemaru:fortune_incense",
-      "chips": 100
+      "chips": 300
     },
     {
       "id": "jackpot_elixir",
       "kind": "goods",
       "item": "amemaru:jackpot_elixir",
-      "chips": 80
+      "chips": 1000
     },
     {
       "id": "lucky_candy",
       "kind": "goods",
       "item": "amemaru:lucky_candy",
-      "chips": 40
+      "chips": 120
     },
     {
       "id": "thread",

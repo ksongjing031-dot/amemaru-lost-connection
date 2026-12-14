@@ -195,16 +195,21 @@ public final class GearTooltips {
             }
         }
         boolean broken = GearData.isBroken(stack, def);
+        // 12月14日：レベルに合わせて伸びる装備（ギャンブラー装備）は、自分のレベルの値を出す
+        int viewer = jp.amemaru.lostconnection.client.ClientPlayerState.get().level();
         for (StatType type : def.stats().keySet()) {
-            double value = GearData.value(stack, type, def, rules);
+            double value = GearData.value(stack, type, def, rules, viewer);
             MutableComponent line = Component.translatable("tooltip.amemaru.gear.stat", Component.translatable(type.translationKey()),
                     "+" + type.format(value));
             if (!def.fixed() && rolled) {
-                line.append(Component.translatable("tooltip.amemaru.stat_range", type.format(GearData.minValue(stack, type, def, rules)),
-                        type.format(GearData.maxValue(stack, type, def, rules)),
+                line.append(Component.translatable("tooltip.amemaru.stat_range", type.format(GearData.minValue(stack, type, def, rules, viewer)),
+                        type.format(GearData.maxValue(stack, type, def, rules, viewer)),
                         percent(GearData.ratio(stack, type, def, rules))).withStyle(ChatFormatting.DARK_AQUA));
             }
             lines.add(line.withStyle(broken ? ChatFormatting.DARK_GRAY : ChatFormatting.BLUE));
+        }
+        if (def.scales()) {
+            lines.add(Component.translatable("tooltip.amemaru.gear.scaling", Math.max(1, viewer)).withStyle(ChatFormatting.DARK_AQUA));
         }
         int enhance = GearData.enhance(stack);
         if (enhance > 0) {
@@ -353,14 +358,15 @@ public final class GearTooltips {
         if (other == null) {
             return;
         }
+        int viewer = jp.amemaru.lostconnection.client.ClientPlayerState.get().level();
         Map<StatType, Double> mine = new EnumMap<>(StatType.class);
         for (StatType type : def.stats().keySet()) {
-            mine.put(type, GearData.value(stack, type, def, rules));
+            mine.put(type, GearData.value(stack, type, def, rules, viewer));
         }
         Map<StatType, Double> theirs = new EnumMap<>(StatType.class);
         if (!GearData.isBroken(equipped, other)) {
             for (StatType type : other.stats().keySet()) {
-                theirs.put(type, GearData.value(equipped, type, other, rules));
+                theirs.put(type, GearData.value(equipped, type, other, rules, viewer));
             }
         }
         appendComparison(lines, mine, theirs, "tooltip.amemaru.compare_gear");

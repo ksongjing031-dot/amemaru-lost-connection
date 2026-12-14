@@ -3,43 +3,43 @@
   "sells": [
     {
       "item": "minecraft:bread",
-      "price": 12
-    },
-    {
-      "item": "minecraft:cookie",
-      "price": 4
-    },
-    {
-      "item": "minecraft:pumpkin_pie",
       "price": 18
     },
     {
+      "item": "minecraft:cookie",
+      "price": 6
+    },
+    {
+      "item": "minecraft:pumpkin_pie",
+      "price": 25
+    },
+    {
       "item": "amemaru:candy_strength",
-      "price": 150
+      "price": 230
     },
     {
       "item": "amemaru:candy_wisdom",
-      "price": 150
+      "price": 230
     },
     {
       "item": "amemaru:candy_iron",
-      "price": 150
+      "price": 230
     },
     {
       "item": "amemaru:candy_gale",
-      "price": 150
+      "price": 230
     },
     {
       "item": "amemaru:candy_keen",
-      "price": 150
+      "price": 230
     },
     {
       "item": "amemaru:candy_vigor",
-      "price": 150
+      "price": 230
     },
     {
       "item": "amemaru:candy_mercy",
-      "price": 150
+      "price": 230
     }
   ],
   "buys": [
