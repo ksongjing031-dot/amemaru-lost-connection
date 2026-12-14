@@ -1,0 +1,47 @@
+{
+  "_comment": "12月14日：遊ぶ人の mods フォルダ（このModと、足したMod）。client は遊ぶ人の全部、server はサーバーにも入れるもの。artifact はこのModの CI の jar（比べるだけ）。sha1 で Modrinth から同じファイルを受け取る",
+  "client": {
+    "BadOptimizations-2.4.1-1.20.1.jar": "304007dcb0fb15ed1a1bc3771736470dafc5be0f",
+    "BorderlessWindow-1.20-1.6.0.jar": "2dc2dca0371065bf384b6486827451da441b5471",
+    "CreativeCore_FORGE_v2.12.42_mc1.20.1.jar": "1df289c0ac3ffb4b924eb73dc3d673af961479a8",
+    "Highlighter-1.20.1-forge-1.1.9.jar": "644dc33b1745ad100f513b4d169ace86fff3b2bf",
+    "Iceberg-1.20.1-forge-1.1.25.jar": "d551ff55814cfb01403b812459ee5a02b020d87b",
+    "ImmediatelyFast-Forge-1.5.5+1.20.4.jar": "9eacd407b7dea636d375dc47335d92f616484ea2",
+    "MouseTweaks-forge-mc1.20.1-2.25.1.jar": "d751153e722a4e014691c83f39f5b07c6ec5333c",
+    "PickUpNotifier-v8.0.0-1.20.1-Forge.jar": "378cc9730d1f11cd4c50add96263baccacdb4942",
+    "PuzzlesLib-v8.1.36-1.20.1-Forge.jar": "d2e79bc84f0f2e75e3212ab236af08528117b213",
+    "ShoulderSurfing-Forge-1.20.1-5.3.1.jar": "5fe11417cc720235a1206f57a883722743b352a5",
+    "Sounds-2.2.1+1.20.1+forge.jar": "e75686799054958804d711b1b6ceef4d132764b8",
+    "caramelChat-mc1.20.1-forge-1.2.2.jar": "96b6382284fc59259214e840776626fe8ddb93c7",
+    "chat_heads-0.15.7-forge-1.20.jar": "80582e413216eb014d83252b05c731a4a151fe9b",
+    "coroutil-forge-1.20.1-1.3.7.jar": "7f5f0b62a638b6053c95919cbe8c2bea2e0c93d0",
+    "embeddium-0.3.31+mc1.20.1.jar": "bb2fa8f3e493af16af9160d049f96c614a1faf2f",
+    "entityculling-forge-1.12.1-mc1.20.1.jar": "571a91dc42a266a70e44b6b459f996a0f7876c29",
+    "ferritecore-6.0.1-forge.jar": "417fb6ce8f52abf40bd9d0390371790f9576f8ba",
+    "minecraft-cursor-forge-3.11.3+1.20.1.jar": "9017140bcc8322c7311bffffde93b8f3fb6fc4c0",
+    "modernfix-forge-5.28.0+mc1.20.1.jar": "252d5cd8ce7f96cfdf26585ef532c7a5a8b7bdc2",
+    "mru-1.0.41+1.20.1-forge.jar": "69f80292a91f8c35bf65899d6a53d7796f05a4c4",
+    "oculus-mc1.20.1-1.8.0.jar": "984f774e71790deaec674c7587bd24e0711871b2",
+    "particlerain-4.0.4+1.20.1-forge.jar": "169991ef853e7f1da22af1bd873fc512770d4406",
+    "particular-1.20.1-Forge-1.6.1.jar": "bc343bc4c3fef0c16307b8f14415ef73cf211263",
+    "rebind_narrator-1.20.1-forge-2026.08.31.jar": "29547eb72d33ceae3fe0b2200484eeb0cddd33c1",
+    "s-lib-forge-4.1.0-1.20.1.jar": "6fe41b74058063fb3ae0df7d79fb226aec0c12aa",
+    "smart_tooltip_scroll-forge-3.0.0-1.20.1.jar": "7cd9baa2c4061dd04a1c08e3a4cd6eaf9949ff6f",
+    "swingthroughgrass-forge-1.20.1-1.1.0.jar": "69715605eaf7ca72e1ea614ebdd06b00a50778a3",
+    "watut-forge-1.20.1-1.2.3.jar": "d376debf1f96f37dbedf56919baeb7da2dcef9ab",
+    "yet_another_config_lib_v3-3.6.6+1.20.1-forge.jar": "644731e321c53a35a0b3177a3cc6347fe38002f4"
+  },
+  "server": {
+    "coroutil-forge-1.20.1-1.3.7.jar": "7f5f0b62a638b6053c95919cbe8c2bea2e0c93d0",
+    "ferritecore-6.0.1-forge.jar": "417fb6ce8f52abf40bd9d0390371790f9576f8ba",
+    "modernfix-forge-5.28.0+mc1.20.1.jar": "252d5cd8ce7f96cfdf26585ef532c7a5a8b7bdc2",
+    "particular-1.20.1-Forge-1.6.1.jar": "bc343bc4c3fef0c16307b8f14415ef73cf211263",
+    "watut-forge-1.20.1-1.2.3.jar": "d376debf1f96f37dbedf56919baeb7da2dcef9ab"
+  },
+  "artifact": {
+    "amemaru-1.20.1-0.3.0.jar": "84f427535fb1a171ea9fb9757a3c70296e917ae8",
+    "curios-forge-5.14.1+1.20.1.jar": "15f30624b3577216e121571607d224bfc0e8caf7",
+    "geckolib-forge-1.20.1-4.8.4.jar": "35153b92ee86becebbf3b0b2559e2bc9ee8d16fb",
+    "player-animation-lib-forge-1.0.2-rc1+1.20.jar": "9515ed7e230bb2d092208179ad2337636b7168d7"
+  }
+}

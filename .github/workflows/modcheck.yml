@@ -1,0 +1,208 @@
+name: Modの組み合わせの確かめ（12月14日・一度だけ）
+
+# 12月14日：遊ぶ人の mods フォルダ（このModに、ほかのModを足したもの）で、本物の手順でクライアントを起動し、ワールドに入って
+# 自動テストまで通るか、サーバーに入れるModでサーバーが起動しきるかを確かめる。このブランチ（modcheck-1214）に push したときだけ動く。
+# このModの jar は main の最新のビルド（#158 を入れた run 587）の成果物、ほかのModは tools/ci/modcheck_mods.json の sha1 で
+# Modrinth から同じファイルを受け取る。
+on:
+  push:
+    branches: [modcheck-1214]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  client:
+    name: クライアントで起動を確かめる（足したModをぜんぶ入れて）
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: 確かめのスクリプトを取り出す
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: tools/ci
+
+      - name: Java 17 を用意する
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: このModのjar（main の最新のビルド）を受け取る
+        uses: actions/download-artifact@v7
+        with:
+          name: amemaru-mod-587
+          path: run/mods
+          run-id: 49245146562
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 遊ぶ人の jar と比べる（このModと前提のMod）
+        run: python3 -I tools/ci/modcheck_fetch.py tools/ci/modcheck_mods.json artifact run/mods --compare
+
+      - name: 足したModを Modrinth から受け取る（sha1 で同じファイル）
+        run: |
+          python3 -I tools/ci/modcheck_fetch.py tools/ci/modcheck_mods.json client run/mods
+          ls -la run/mods
+
+      - name: Forgeの起動画面を止める
+        run: |
+          mkdir -p run/config
+          printf 'earlyWindowControl = false\n' > run/config/fml.toml
+
+      - name: 画面の部品の一覧を新しくする
+        run: sudo apt-get update
+
+      - name: 止まったときの見張りを置く
+        run: |
+          mkdir -p run/logs watchdog
+          nohup bash -c '
+            while sleep 15; do
+              f=run/logs/latest.log
+              [ -f "$f" ] || continue
+              age=$(( $(date +%s) - $(stat -c %Y "$f") ))
+              failed=$(grep -m1 -o "Test failed: .*" "$f")
+              if [ -n "$failed" ]; then limit=60; else limit=300; fi
+              [ "$age" -gt "$limit" ] || continue
+              pid=$(ps -C java -o pid=,args= | grep -F ".minecraft/libraries" | awk "NR==1{print \$1}")
+              [ -n "$pid" ] || continue
+              "$JAVA_HOME/bin/jcmd" "$pid" Thread.print > watchdog/dump.txt 2>&1
+              if [ -n "$failed" ]; then
+                echo "::error title=クライアントでの自動テストが落ちました::${failed}"
+              else
+                echo "::error title=クライアントが止まりました::ログが ${age} 秒止まっています"
+              fi
+              kill -9 "$pid"
+              break
+            done
+          ' > watchdog/watchdog.log 2>&1 &
+          echo "見張りを置きました"
+
+      - name: クライアントを起動し、ワールドに入って出る
+        timeout-minutes: 45
+        uses: headlesshq/mc-runtime-test@5.0.0
+        with:
+          mc: 1.20.1
+          modloader: forge
+          regex: .*forge.*
+          mc-runtime-test: forge
+          java: 17
+          headlessmc-command: --jvm "-Xmx8G -Djava.awt.headless=true -DMcRuntimeGameTestCloseAnyScreen=true -Damemaru.ci.screenshots=true -Damemaru.ci.photos=false"
+
+      - name: ログのまとめ
+        if: always()
+        run: |
+          L=run/logs/latest.log
+          cat watchdog/watchdog.log 2>/dev/null || true
+          echo "----- Forge と Minecraft -----"
+          grep -m3 -E "Forge mod loading, version|ModLauncher running|Minecraft version" $L || true
+          echo "----- 読みこんだMod（数と、同じModが2つあったとき） -----"
+          grep -E "Found [0-9]+ mods for first modid|selecting most recent|Loading [0-9]+ mods" $L || true
+          grep -c "Found mod file" $L || true
+          echo "----- Mixin のエラー -----"
+          grep -n -i -E "mixin.*(error|fail)|InjectionError|Critical injection|could not (apply|find) mixin|MixinTransformerError" $L | head -40 || true
+          echo "----- このModに関わるエラー -----"
+          grep -n -E "ERROR|Exception" $L | grep -i -E "amemaru" | head -40 || true
+          echo "----- エラーの行（同じものはまとめる） -----"
+          grep -E "/ERROR\]|/FATAL\]|Exception" $L | sed -E 's/^\[[0-9:]+\] //' | cut -c1-220 | sort | uniq -c | sort -rn | head -80 || true
+          echo "----- 自動テスト -----"
+          grep -E "GAME TESTS COMPLETE|required tests|Test failed|failed!" $L | head -30 || true
+
+      - name: ログを保存する
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: modcheck-client-logs
+          path: |
+            run/logs/*.log
+            run/crash-reports/*.txt
+            watchdog/*.txt
+          if-no-files-found: warn
+          retention-days: 7
+
+  server:
+    name: サーバーで起動を確かめる（サーバーに入れるMod）
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: 確かめのスクリプトを取り出す
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: tools/ci
+
+      - name: Java 17 を用意する
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: このModのjar（main の最新のビルド）を受け取る
+        uses: actions/download-artifact@v7
+        with:
+          name: amemaru-mod-587
+          path: server/mods
+          run-id: 49245146562
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: サーバーにも入れるModを Modrinth から受け取る
+        run: |
+          python3 -I tools/ci/modcheck_fetch.py tools/ci/modcheck_mods.json server server/mods
+          ls -la server/mods
+
+      - name: Forge のサーバーを入れる（1.20.1-47.4.29）
+        run: |
+          V=1.20.1-47.4.29
+          curl -fsSL -o forge-installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/$V/forge-$V-installer.jar"
+          java -jar forge-installer.jar --installServer server > install.log 2>&1 || { tail -n 60 install.log; exit 1; }
+          tail -n 5 install.log
+          ls server
+
+      - name: サーバーを起動して、起動しきるかを見る
+        timeout-minutes: 20
+        run: |
+          cd server
+          echo "eula=true" > eula.txt
+          echo "-Xms4G -Xmx8G" > user_jvm_args.txt
+          printf 'online-mode=false\nmotd=modcheck\n' > server.properties
+          chmod +x run.sh
+          mkfifo console.in
+          ./run.sh nogui < console.in > console.log 2>&1 &
+          PID=$!
+          exec 3>console.in
+          STARTED=0
+          for i in $(seq 1 450); do
+            if grep -q "Done (" logs/latest.log 2>/dev/null; then STARTED=1; break; fi
+            if ! kill -0 "$PID" 2>/dev/null; then break; fi
+            sleep 2
+          done
+          if [ "$STARTED" = "1" ]; then
+            echo "起動しきりました。30秒動かしてから止めます"
+            sleep 30
+            echo "stop" >&3
+            for i in $(seq 1 60); do kill -0 "$PID" 2>/dev/null || break; sleep 2; done
+          fi
+          kill "$PID" 2>/dev/null || true
+          L=logs/latest.log
+          echo "----- 読みこんだMod -----"
+          grep -E "Found [0-9]+ mods for first modid|selecting most recent" $L || true
+          grep -E "Found mod file" $L | sed -E 's/.*Found mod file //' | head -40 || true
+          echo "----- エラーの行（同じものはまとめる） -----"
+          grep -E "/ERROR\]|/FATAL\]|Exception" $L console.log | sed -E 's/^[^:]*:\[[0-9:]+\] //' | cut -c1-220 | sort | uniq -c | sort -rn | head -60 || true
+          if [ "$STARTED" != "1" ]; then
+            echo "::error::サーバーが起動しきりませんでした"
+            tail -n 200 console.log || true
+            ls crash-reports 2>/dev/null && cat crash-reports/*.txt | head -n 120
+            exit 1
+          fi
+
+      - name: ログを保存する
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: modcheck-server-logs
+          path: |
+            server/logs/*.log
+            server/console.log
+            server/crash-reports/*.txt
+          if-no-files-found: warn
+          retention-days: 7
