@@ -1,5 +1,5 @@
 {
-  "_comment": "19日目から、ガルドのいつもの会話（later の代わり）。四門の担当（19日目の四門の担当隊）と、決戦の役割（前夜祭の役割登録。前夜祭がひらいてから）を見て、変えられる（17章「役割は前夜祭で登録し、途中で入れ替えられる」）。{battle_gate}・{battle_role} は今の担当と役割。台詞は【補完】",
+  "_comment": "19日目から、ガルドのいつもの会話（later の代わり）。四門の担当（19日目の四門の担当隊）と、決戦の役割（前夜祭の役割登録。前夜祭がひらいてから）を見て、変えられる（17章「役割は前夜祭で登録し、途中で入れ替えられる」）。{battle_gate}・{battle_role} は今の担当と役割。台詞は【補完】。12月14日：選択肢「もう一度の決戦」（1回目の決戦とエンディングのあと。2回目からの最終決戦を、ガルドに話して始める・加わる・やめる。amemaru:finale_rematch。会話の条件の印 amemaru:finale/rematch_* は、いまの様子から決まる。{rematch_state} はいまの様子のひとこと。build_rematch_data.py が足す）【補完】",
   "npc": "amemaru:gard",
   "priority": 12,
   "conditions": {
@@ -23,6 +23,15 @@
             "flags_any": [
               "amemaru:ch4/festival",
               "amemaru:ch4/festival_done"
+            ]
+          }
+        },
+        {
+          "text": "もう一度の決戦",
+          "next": "m0",
+          "conditions": {
+            "flags_all": [
+              "amemaru:finale/rematch_menu"
             ]
           }
         },
@@ -156,6 +165,132 @@
     },
     "bye": {
       "text": "そうか。……生きて戻れ。それが命令だ"
+    },
+    "m0": {
+      "expression": "stern",
+      "text": "……あの中枢へ、もう一度か。{rematch_state}",
+      "choices": [
+        {
+          "text": "決戦に挑む（皆に呼びかける）",
+          "next": "m1",
+          "conditions": {
+            "flags_all": [
+              "amemaru:finale/rematch_available"
+            ]
+          }
+        },
+        {
+          "text": "呼びかけに加わる",
+          "next": "m_join",
+          "conditions": {
+            "flags_all": [
+              "amemaru:finale/rematch_joinable"
+            ],
+            "flags_none": [
+              "amemaru:finale/rematch_joined"
+            ]
+          },
+          "actions": [
+            {
+              "type": "amemaru:finale_rematch",
+              "do": "join"
+            }
+          ]
+        },
+        {
+          "text": "加わるのをやめる",
+          "next": "m_quit",
+          "conditions": {
+            "flags_all": [
+              "amemaru:finale/rematch_open",
+              "amemaru:finale/rematch_joined"
+            ]
+          }
+        },
+        {
+          "text": "なんでもない",
+          "next": "bye"
+        }
+      ]
+    },
+    "m1": {
+      "expression": "stern",
+      "text": "行くのは名乗り出た者だけだ。称号と欠片は、はじめて行く者にしか残らん。いつ発つ",
+      "choices": [
+        {
+          "text": "すぐに（1分後に出陣）",
+          "next": "m_called",
+          "actions": [
+            {
+              "type": "amemaru:finale_rematch",
+              "do": "start",
+              "minutes": 1
+            }
+          ]
+        },
+        {
+          "text": "仲間を待つ（5分後に出陣）",
+          "next": "m_called",
+          "actions": [
+            {
+              "type": "amemaru:finale_rematch",
+              "do": "start",
+              "minutes": 5
+            }
+          ]
+        },
+        {
+          "text": "やめておく",
+          "next": "bye"
+        }
+      ]
+    },
+    "m_called": {
+      "text": "時が来たら、名乗り出た者を大結晶の前へ集める。……生きて戻れ。それが命令だ"
+    },
+    "m_join": {
+      "text": "わかった。おまえの名前も、加えておく"
+    },
+    "m_quit": {
+      "choices": [
+        {
+          "text": "加わるのをやめる",
+          "next": "m_left",
+          "conditions": {
+            "flags_none": [
+              "amemaru:finale/rematch_starter"
+            ]
+          },
+          "actions": [
+            {
+              "type": "amemaru:finale_rematch",
+              "do": "leave"
+            }
+          ]
+        },
+        {
+          "text": "呼びかけを取りやめる",
+          "next": "m_left",
+          "conditions": {
+            "flags_all": [
+              "amemaru:finale/rematch_starter"
+            ]
+          },
+          "actions": [
+            {
+              "type": "amemaru:finale_rematch",
+              "do": "cancel"
+            }
+          ]
+        },
+        {
+          "text": "やっぱり行く",
+          "next": "bye"
+        }
+      ]
+    },
+    "m_left": {
+      "text": "そうか。……また、いつでも来い"
     }
   }
 }

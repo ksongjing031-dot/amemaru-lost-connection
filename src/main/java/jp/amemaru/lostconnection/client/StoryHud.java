@@ -55,6 +55,12 @@ public final class StoryHud {
             return;
         }
         boolean hud = !ScenePlayer.hideHud();
+        // 12月14日：とばせる場面（2回目からの最終決戦のエンディング）なら、右上に「Esc：とばす」
+        if (ScenePlayer.skippable()) {
+            Component skip = Component.translatable("hud.amemaru.story.skip");
+            int alpha = (int) (150 + 70 * Math.sin(Util.getMillis() / 500.0));
+            graphics.drawString(font, skip, width - font.width(skip) - 8, 8, (alpha << 24) | 0xE8ECF8, true);
+        }
         subtitleBottom = 0;
         for (ClientStory.ShownText text : ClientStory.texts()) {
             switch (text.kind()) {

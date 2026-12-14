@@ -75,9 +75,12 @@ public final class BattleDayService {
 
     // ================================================================ 決戦の間
 
-    /** 決戦の間か（四つの環から結びまで。出陣式の予告と場面の間は、まだ。終わってエンディングに入ったら、もう違う）。 */
+    /**
+     * 決戦の間か（四つの環から結びまで。出陣式の予告と場面の間は、まだ。終わってエンディングに入ったら、もう違う）。12月14日：2回目からの
+     * 決戦（加わった人だけ）の間は、街の人は持ち場へ行かない（コネリアの防衛をしないため）【補完】。
+     */
     public static boolean postsActive(MinecraftServer server) {
-        return postsActive(FinaleService.stage(server));
+        return !jp.amemaru.lostconnection.tower.finale.FinaleRematch.fighting(server) && postsActive(FinaleService.stage(server));
     }
 
     /** その段階が、決戦の間か（自動テストからも）。 */

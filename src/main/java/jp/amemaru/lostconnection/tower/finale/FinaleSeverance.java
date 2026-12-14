@@ -6,7 +6,6 @@ import jp.amemaru.lostconnection.enemy.finale.NullBody;
 import jp.amemaru.lostconnection.network.ModNetwork;
 import jp.amemaru.lostconnection.network.s2c.AnnouncementS2C;
 import jp.amemaru.lostconnection.network.s2c.FinaleS2C;
-import jp.amemaru.lostconnection.progression.ProgressionService;
 import jp.amemaru.lostconnection.story.StoryEventManager;
 import jp.amemaru.lostconnection.story.StoryState;
 import jp.amemaru.lostconnection.tower.FloorDef;
@@ -92,7 +91,7 @@ public final class FinaleSeverance {
         long scene = FinaleQuestion.sceneTicks(SEVERANCE_EVENT, 0);
         data.setStage(FinaleService.Stage.SEVERANCE, now, now + SEVERANCE_SECONDS * 20L + scene);
         int online = 0;
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+        for (ServerPlayer p : FinaleRematch.audience(server)) {
             if (!p.isSpectator()) {
                 online++;
             }
@@ -110,7 +109,7 @@ public final class FinaleSeverance {
             body.armCooldowns();
         }
         StoryEventManager.adminTrigger(SEVERANCE_EVENT, FinaleQuestion.everyone(server), true);
-        ProgressionService.broadcast(server, Component.translatable("finale.amemaru.severance.begin", data.severThreshold),
+        FinaleRematch.announce(server, Component.translatable("finale.amemaru.severance.begin", data.severThreshold),
                 AnnouncementS2C.Kind.BOSS);
         AmemaruMod.LOGGER.info("[amemaru] Finale: final severance begins ({} online, threshold {})", online, data.severThreshold);
         FinaleService.syncAll(server);
@@ -135,10 +134,10 @@ public final class FinaleSeverance {
         }
     }
 
-    /** 最終断絶の波：どこにいる人のつながりも切れる（同じ世界の人どうしで結び直す。ひとりなら、ひとりで）。 */
+    /** 最終断絶の波：どこにいる人のつながりも切れる（同じ世界の人どうしで結び直す。ひとりなら、ひとりで。12月14日：2回目からの決戦なら、加わった人だけ）。 */
     static void pulse(MinecraftServer server, FinaleData data) {
         Map<ServerLevel, List<ServerPlayer>> byLevel = new HashMap<>();
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+        for (ServerPlayer p : FinaleRematch.audience(server)) {
             if (p.isAlive() && !p.isSpectator() && !p.isCreative()) {
                 byLevel.computeIfAbsent(p.serverLevel(), k -> new ArrayList<>()).add(p);
             }
@@ -151,8 +150,8 @@ public final class FinaleSeverance {
         }
         data.severPulses++;
         data.setDirty();
-        server.getPlayerList().broadcastSystemMessage(Component.translatable("finale.amemaru.severance.pulse", data.severRebinds,
-                data.severThreshold).withStyle(ChatFormatting.GRAY), false);
+        FinaleRematch.tell(server, Component.translatable("finale.amemaru.severance.pulse", data.severRebinds,
+                data.severThreshold).withStyle(ChatFormatting.GRAY));
     }
 
     /** 決戦の全断絶を結び直した（{@link FinaleService} の結び直しの知らせから）。段階4なら積み上がる。 */
@@ -166,8 +165,8 @@ public final class FinaleSeverance {
         data.setDirty();
         int quarter = Math.max(1, data.severThreshold / 4);
         if (data.severRebinds / quarter > before / quarter && data.severRebinds < data.severThreshold) {
-            server.getPlayerList().broadcastSystemMessage(Component.translatable("finale.amemaru.severance.progress", data.severRebinds,
-                    data.severThreshold).withStyle(ChatFormatting.AQUA), false);
+            FinaleRematch.tell(server, Component.translatable("finale.amemaru.severance.progress", data.severRebinds,
+                    data.severThreshold).withStyle(ChatFormatting.AQUA));
         }
     }
 
@@ -203,7 +202,7 @@ public final class FinaleSeverance {
             body.playAction("skill_offer");
         }
         StoryEventManager.adminTrigger(CORE_EVENT, FinaleQuestion.everyone(server), true);
-        ProgressionService.broadcast(server, Component.translatable("finale.amemaru.musubi.core"), AnnouncementS2C.Kind.BOSS);
+        FinaleRematch.announce(server, Component.translatable("finale.amemaru.musubi.core"), AnnouncementS2C.Kind.BOSS);
         AmemaruMod.LOGGER.info("[amemaru] Finale: NULL's core appears ({} rebinds / {})", data.severRebinds, data.severThreshold);
         FinaleService.syncAll(server);
         return true;
@@ -228,7 +227,7 @@ public final class FinaleSeverance {
                     data.musubiStep = 0;
                     data.musubiNext = now + RETRY_TICKS;
                     data.setDirty();
-                    ProgressionService.broadcast(server, Component.translatable("finale.amemaru.musubi.again"), AnnouncementS2C.Kind.BOSS);
+                    FinaleRematch.announce(server, Component.translatable("finale.amemaru.musubi.again"), AnnouncementS2C.Kind.BOSS);
                 }
             }
         }
@@ -243,8 +242,8 @@ public final class FinaleSeverance {
         CompoundTag tag = FinaleQuestion.event("musubi_count");
         tag.putInt("count", COUNT_TICKS);
         tag.putInt("window", WINDOW_TICKS);
-        ModNetwork.sendToAll(new FinaleS2C(tag));
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+        FinaleRematch.sendEvent(server, tag);
+        for (ServerPlayer p : FinaleRematch.audience(server)) {
             p.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.MASTER, 1.0F, 1.0F);
         }
         FinaleService.syncAll(server);
@@ -264,6 +263,10 @@ public final class FinaleSeverance {
     public static boolean press(ServerPlayer player) {
         MinecraftServer server = player.server;
         FinaleData data = FinaleData.get(server);
+        // 12月14日：2回目からの決戦なら、加わった人だけが結べる
+        if (!FinaleRematch.inFinale(player)) {
+            return false;
+        }
         if (!windowOpen(server) || player.isSpectator() || !data.musubiPressers.add(player.getUUID())) {
             if (data.stage() == FinaleService.Stage.MUSUBI && !data.musubiPressers.contains(player.getUUID())) {
                 player.displayClientMessage(Component.translatable("finale.amemaru.musubi.wait").withStyle(ChatFormatting.GRAY), true);
@@ -277,7 +280,9 @@ public final class FinaleSeverance {
         tag.putDouble("z", player.getZ());
         tag.putInt("id", player.getId());
         for (ServerPlayer p : player.serverLevel().players()) {
-            ModNetwork.sendTo(p, new FinaleS2C(tag));
+            if (FinaleRematch.inFinale(p)) {
+                ModNetwork.sendTo(p, new FinaleS2C(tag));
+            }
         }
         player.displayClientMessage(Component.translatable("finale.amemaru.musubi.pressed").withStyle(ChatFormatting.GOLD), true);
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.4F, 1.6F);
@@ -307,9 +312,9 @@ public final class FinaleSeverance {
             tag.putDouble("z", body.getZ());
             body.unravel(def != null && f != null ? def.world(f.core()) : body.position().add(0.0, 30.0, 0.0));
         }
-        ModNetwork.sendToAll(new FinaleS2C(tag));
+        FinaleRematch.sendEvent(server, tag);
         StoryEventManager.adminTrigger(PIERCE_EVENT, FinaleQuestion.everyone(server), true);
-        ProgressionService.broadcast(server, Component.translatable(lights > 0 ? "finale.amemaru.musubi.pierce" : "finale.amemaru.musubi.pierce_words",
+        FinaleRematch.announce(server, Component.translatable(lights > 0 ? "finale.amemaru.musubi.pierce" : "finale.amemaru.musubi.pierce_words",
                 lights), AnnouncementS2C.Kind.BOSS);
         AmemaruMod.LOGGER.info("[amemaru] Finale: NULL's core pierced ({} lights, {} countdowns)", lights, data.musubiAttempts);
         FinaleService.syncAll(server);

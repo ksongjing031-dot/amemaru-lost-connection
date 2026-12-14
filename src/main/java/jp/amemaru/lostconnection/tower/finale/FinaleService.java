@@ -16,7 +16,6 @@ import jp.amemaru.lostconnection.network.ModNetwork;
 import jp.amemaru.lostconnection.network.s2c.AnnouncementS2C;
 import jp.amemaru.lostconnection.network.s2c.FinaleS2C;
 import jp.amemaru.lostconnection.network.s2c.TravelFxS2C;
-import jp.amemaru.lostconnection.progression.ProgressionService;
 import jp.amemaru.lostconnection.story.StoryEventManager;
 import jp.amemaru.lostconnection.story.StoryState;
 import jp.amemaru.lostconnection.tower.BossRoom;
@@ -76,6 +75,9 @@ import java.util.UUID;
  * <p>役割（{@link BattleRoster}）：本隊と、役割を決めていない人が環へ行く。防衛隊と支援隊はコネリアに残る（その働きは20日目の街の組）。
  * 隊は、19日目に決めた四門の担当（{@code BattleRoster#gate}）から分ける（2隊なら、断絶と静寂の担当が一の隊・忘却と零化の担当が
  * 二の隊。人数の差が大きければ、ならす）。途中で入った本隊の人は、少ない隊へ入る。</p>
+ *
+ * <p>12月14日：2回目からの決戦（{@link FinaleRematch}。ガルドに話して始め、加わった人だけ）。知らせ・場面・できごとは
+ * {@link FinaleRematch#announce}・{@link FinaleRematch#audience} を通し、2回目からの決戦なら加わった人だけへ送る。</p>
  */
 @Mod.EventBusSubscriber(modid = AmemaruMod.MOD_ID)
 public final class FinaleService {
@@ -277,7 +279,7 @@ public final class FinaleService {
         FloorFeatures.Finale f = def();
         FloorFeatures.Ring r = f == null ? null : f.ring(ring);
         String name = r == null ? ring : r.name();
-        ProgressionService.broadcast(server, Component.translatable("finale.amemaru.ring_cleared", name,
+        FinaleRematch.announce(server, Component.translatable("finale.amemaru.ring_cleared", name,
                 (int) Math.round((f == null ? 0.15 : f.ringQuota()) * 100.0)), AnnouncementS2C.Kind.BOSS);
         clearKin(level, ring);
         AmemaruMod.LOGGER.info("[amemaru] Finale: ring {} cleared (pool {}%)", ring, Math.round(data.poolRatio() * 100.0));
@@ -302,8 +304,8 @@ public final class FinaleService {
         if (minutes <= 0) {
             return start(server);
         }
-        ProgressionService.broadcast(server, Component.translatable("finale.amemaru.prepare", minutes), AnnouncementS2C.Kind.SCHEDULE);
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+        FinaleRematch.announce(server, Component.translatable("finale.amemaru.prepare", minutes), AnnouncementS2C.Kind.SCHEDULE);
+        for (ServerPlayer p : FinaleRematch.audience(server)) {
             p.playNotifySound(SoundEvents.BELL_BLOCK, SoundSource.MASTER, 1.0F, 0.7F);
         }
         AmemaruMod.LOGGER.info("[amemaru] Finale: assembly announced ({} min)", minutes);
@@ -318,6 +320,12 @@ public final class FinaleService {
         if (def() == null || stage != Stage.IDLE && stage != Stage.ASSEMBLY || data.openingEnd > 0) {
             return false;
         }
+        // 12月14日：2回目からの決戦は、加わった人だけ。だれもいなければ取りやめ、いれば大結晶のまわりへ集めてから出陣式
+        List<ServerPlayer> group = FinaleRematch.audience(server);
+        if (data.rematch && group.isEmpty()) {
+            FinaleRematch.abandon(server);
+            return false;
+        }
         long now = server.overworld().getGameTime();
         if (stage == Stage.IDLE) {
             data.setStage(Stage.ASSEMBLY, now, now + OPENING_TICKS);
@@ -327,8 +335,13 @@ public final class FinaleService {
         data.stageEnd = data.openingEnd;
         data.setDirty();
         StoryState.get(server).add(STARTED);
-        ProgressionService.broadcast(server, Component.translatable("finale.amemaru.assembly"), AnnouncementS2C.Kind.STORY);
-        StoryEventManager.adminTrigger(ASSEMBLY_EVENT, server.getPlayerList().getPlayers(), true);
+        if (data.rematch) {
+            FinaleRematch.gather(group);
+            FinaleRematch.clearGathered();
+            FinaleRematch.clearFloor(server);
+        }
+        FinaleRematch.announce(server, Component.translatable("finale.amemaru.assembly"), AnnouncementS2C.Kind.STORY);
+        StoryEventManager.adminTrigger(ASSEMBLY_EVENT, group, true);
         AmemaruMod.LOGGER.info("[amemaru] Finale: assembly scene");
         syncAll(server);
         return true;
@@ -344,8 +357,12 @@ public final class FinaleService {
             return false;
         }
         long now = server.overworld().getGameTime();
-        StoryState.get(server).add(STARTED);
         List<ServerPlayer> main = mainPlayers(server);
+        if (data.rematch && main.isEmpty()) {
+            FinaleRematch.abandon(server);
+            return false;
+        }
+        StoryState.get(server).add(STARTED);
         int mode = main.size() > f.twoTeamMax() ? 4 : main.size() >= 2 ? 2 : 1;
         data.mode = mode;
         data.step = 0;
@@ -382,13 +399,19 @@ public final class FinaleService {
             data.fighters.add(p.getUUID());
         }
         data.setDirty();
-        ProgressionService.broadcast(server, Component.translatable("finale.amemaru.rings_begin." + mode, seconds / 60),
+        FinaleRematch.announce(server, Component.translatable("finale.amemaru.rings_begin." + mode, seconds / 60),
                 AnnouncementS2C.Kind.BOSS);
         startStep(server, tower, data, f);
-        // 12月7日（その19の2）：コネリアでは白の軍勢の第1波（0-A 17章の進行の表）。防衛隊の「大結晶の防衛」と、支援隊の補給結晶・
-        // 前線の補給箱
-        startDefense(server);
-        FinaleSupport.place(server);
+        if (data.rematch) {
+            // 12月14日：2回目からの決戦は、コネリアの防衛と補給をしない（街にいる、加わっていない人を巻きこまない）【補完】
+            data.defenseDone = true;
+            data.setDirty();
+        } else {
+            // 12月7日（その19の2）：コネリアでは白の軍勢の第1波（0-A 17章の進行の表）。防衛隊の「大結晶の防衛」と、支援隊の補給結晶・
+            // 前線の補給箱
+            startDefense(server);
+            FinaleSupport.place(server);
+        }
         AmemaruMod.LOGGER.info("[amemaru] Finale: rings begin ({} main, {} team(s), {} reserve(s), pool {})", main.size(), mode,
                 data.reserves.size(), Math.round(data.poolTotal));
         syncAll(server);
@@ -467,7 +490,7 @@ public final class FinaleService {
         long now = server.overworld().getGameTime();
         data.stepEnd = now + stepSeconds(f, data.mode) * 20L;
         data.setDirty();
-        ProgressionService.broadcast(server, Component.translatable("finale.amemaru.step", ringNames(f, steps(data.mode).get(data.step))),
+        FinaleRematch.announce(server, Component.translatable("finale.amemaru.step", ringNames(f, steps(data.mode).get(data.step))),
                 AnnouncementS2C.Kind.BOSS);
         startStep(server, tower, data, f);
         syncAll(server);
@@ -480,7 +503,7 @@ public final class FinaleService {
         data.setStage(Stage.INVASION, now, now + f.invasionSeconds() * 20L);
         StoryState.get(server).add(RINGS_DONE);
         int cleared = data.cleared.size();
-        ProgressionService.broadcast(server, Component.translatable("finale.amemaru.rings_done", cleared,
+        FinaleRematch.announce(server, Component.translatable("finale.amemaru.rings_done", cleared,
                 (int) Math.round(data.poolRatio() * 100.0)), AnnouncementS2C.Kind.BOSS);
         FloorDef def = floorDef();
         if (def != null) {
@@ -515,7 +538,7 @@ public final class FinaleService {
             startDefense(server);
             TownRaidEvent.startInvasion(server);
         }
-        ProgressionService.broadcast(server, Component.translatable("finale.amemaru.invasion_begin", f.invasionSeconds() / 60),
+        FinaleRematch.announce(server, Component.translatable("finale.amemaru.invasion_begin", f.invasionSeconds() / 60),
                 AnnouncementS2C.Kind.BOSS);
         List<ServerPlayer> hall = fieldPlayers(server, data);
         StoryEventManager.adminTrigger(INVASION_EVENT, hall, true);
@@ -600,7 +623,7 @@ public final class FinaleService {
                 clearKin(tower, ring);
             }
         }
-        ProgressionService.broadcast(server, Component.translatable("finale.amemaru.question_hush"), AnnouncementS2C.Kind.STORY);
+        FinaleRematch.announce(server, Component.translatable("finale.amemaru.question_hush"), AnnouncementS2C.Kind.STORY);
         AmemaruMod.LOGGER.info("[amemaru] Finale: battle stops for the question (pool {}%, erosion {}%, crystal {})",
                 Math.round(data.poolRatio() * 100.0), Math.round(data.erosion * 100.0), data.crystalBroken ? "broken" : "held");
         // 12月7日（その19の2の2）：問い・答え・NULL の返答・決戦の加護・対話（FinaleQuestion）
@@ -752,7 +775,7 @@ public final class FinaleService {
     public static double incomingMultiplier(ServerPlayer player) {
         FinaleData data = FinaleData.get(player.server);
         Stage s = data.stage();
-        if (data.blessing <= 0.0 || s != Stage.SEVERANCE && s != Stage.MUSUBI) {
+        if (data.blessing <= 0.0 || s != Stage.SEVERANCE && s != Stage.MUSUBI || !FinaleRematch.inFinale(player)) {
             return 1.0;
         }
         return 1.0 - FinaleQuestion.GUARD_MAX * data.blessing;
@@ -784,6 +807,11 @@ public final class FinaleService {
         RaidDef.Finale rf = raid == null ? null : raid.finale();
         int praying = TownRaidEvent.praying();
         double guard = rf == null ? 0.0 : rf.prayerGuard() * rf.prayer(praying);
+        // 12月14日：2回目からの決戦は、コネリアの防衛をしない（街は襲われない）。祈りは満ちていたことにする（1回目の決戦で、街を
+        // 守りきり、教会に祈りが満ちたときと同じ）【補完】
+        if (data.rematch) {
+            guard = rf == null ? 0.0 : rf.prayerGuard();
+        }
         double crystal = (rf == null ? 140.0 : rf.zeroCrystal()) * (1.0 - guard);
         TownRaidEvent.zeroWave(server, crystal);
         double eroded = (rf == null ? 0.025 : rf.zeroErosion()) * (1.0 - guard) * (data.crystalBroken ? 1.5 : 1.0);
@@ -791,10 +819,13 @@ public final class FinaleService {
         data.zeroWaves++;
         data.guarded += guard;
         data.setDirty();
-        Component line = Component.translatable(guard > 0.0 ? "finale.amemaru.zero_wave_guarded" : "finale.amemaru.zero_wave", praying,
+        Component line = data.rematch
+                ? Component.translatable("finale.amemaru.rematch.zero_wave", (int) Math.round(guard * 100.0),
+                (int) Math.round(data.erosion * 100.0)).withStyle(ChatFormatting.AQUA)
+                : Component.translatable(guard > 0.0 ? "finale.amemaru.zero_wave_guarded" : "finale.amemaru.zero_wave", praying,
                 (int) Math.round(guard * 100.0), (int) Math.round(data.erosion * 100.0)).withStyle(guard > 0.0 ? ChatFormatting.AQUA
                 : ChatFormatting.GRAY);
-        server.getPlayerList().broadcastSystemMessage(line, false);
+        FinaleRematch.tell(server, line);
         TownRaidEvent.sayLine(guard > 0.0 ? "prayer" : "zero_wave");
         syncAll(server);
     }
@@ -808,7 +839,7 @@ public final class FinaleService {
         data.defenseDone = true;
         if (!held && running(server)) {
             data.crystalBroken = true;
-            ProgressionService.broadcast(server, Component.translatable("finale.amemaru.crystal_broken"), AnnouncementS2C.Kind.BOSS);
+            FinaleRematch.announce(server, Component.translatable("finale.amemaru.crystal_broken"), AnnouncementS2C.Kind.BOSS);
         }
         data.setDirty();
         syncAll(server);
@@ -871,6 +902,8 @@ public final class FinaleService {
 
     /** 決戦をやめて、はじめからにする（投影体・NULL・白の眷属を消し、コネリアの防衛を取りやめ、補給の箱をしまう）。 */
     public static void stop(MinecraftServer server) {
+        // 12月14日：2回目からの決戦をやめたときは、1回目の決戦の物語の印を消さない（エピローグの会話と、次の呼びかけに使う）
+        boolean rematch = FinaleData.get(server).rematch;
         ServerLevel tower = FloorDefs.towerLevel(server);
         if (tower != null) {
             for (String ring : BattleRoster.GATES) {
@@ -895,6 +928,13 @@ public final class FinaleService {
         NEXT_WAVE.clear();
         body = null;
         FinaleData.get(server).reset();
+        if (rematch) {
+            // 1回目の決戦が終わったあとのまま（20階の空は生まれ変わったまま。また呼びかけられる）
+            FinaleRematch.restoreAfterFirstRun(server);
+            ModNetwork.sendToAll(new FinaleS2C(FinaleQuestion.event("question_close")));
+            syncAll(server);
+            return;
+        }
         StoryState story = StoryState.get(server);
         story.remove(STARTED);
         story.remove(RINGS_DONE);
@@ -917,16 +957,20 @@ public final class FinaleService {
 
     // ================================================================ 隊
 
-    /** 環へ行く人：本隊と、役割を決めていない人（観戦の人・クリエイティブの人は入れない）。 */
+    /**
+     * 環へ行く人：本隊と、役割を決めていない人（観戦の人・クリエイティブの人は入れない）。12月14日：2回目からの決戦なら、加わった人
+     * みな（役割は見ない）【補完】。
+     */
     public static List<ServerPlayer> mainPlayers(MinecraftServer server) {
         BattleRoster roster = BattleRoster.get(server);
+        boolean rematch = FinaleData.get(server).rematch;
         List<ServerPlayer> out = new ArrayList<>();
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+        for (ServerPlayer p : FinaleRematch.audience(server)) {
             if (p.isSpectator() || p.isCreative()) {
                 continue;
             }
             BattleRoster.Role role = roster.role(p.getUUID());
-            if (role == null || role == BattleRoster.Role.MAIN) {
+            if (rematch || role == null || role == BattleRoster.Role.MAIN) {
                 out.add(p);
             }
         }
@@ -1023,8 +1067,12 @@ public final class FinaleService {
         if (data.stage() != Stage.RINGS || data.teams.containsKey(player.getUUID()) || player.isSpectator()) {
             return false;
         }
+        // 12月14日：2回目からの決戦は、加わった人だけ（役割は見ない）
+        if (data.rematch && !data.participants.contains(player.getUUID())) {
+            return false;
+        }
         BattleRoster.Role role = BattleRoster.get(server).role(player.getUUID());
-        if (role != null && role != BattleRoster.Role.MAIN) {
+        if (!data.rematch && role != null && role != BattleRoster.Role.MAIN) {
             return false;
         }
         int teams = data.mode == 4 ? 4 : data.mode == 2 ? 2 : 1;
@@ -1071,6 +1119,19 @@ public final class FinaleService {
         }
         send(player, tower, def.world(r.arrive().pos()), r.arrive().yaw());
         player.sendSystemMessage(Component.translatable("finale.amemaru.your_ring", r.name()).withStyle(ChatFormatting.GOLD));
+        return true;
+    }
+
+    /** その人を、コアの間へ送る（控え。12月14日：2回目からの決戦に、あとから加わった人で、環がいっぱいのとき）。送れたら true。 */
+    public static boolean sendToHall(ServerPlayer player) {
+        FloorDef def = floorDef();
+        FloorFeatures.Finale f = def();
+        ServerLevel tower = FloorDefs.towerLevel(player.server);
+        if (def == null || f == null || tower == null) {
+            return false;
+        }
+        send(player, tower, def.world(f.hall().pos()), f.hall().yaw());
+        player.sendSystemMessage(Component.translatable("finale.amemaru.reserve").withStyle(ChatFormatting.GOLD));
         return true;
     }
 
@@ -1164,7 +1225,7 @@ public final class FinaleService {
         data.stepPause = now + STEP_PAUSE_TICKS;
         data.setDirty();
         boolean last = data.step + 1 >= steps.size();
-        ProgressionService.broadcast(server, Component.translatable(last ? "finale.amemaru.step_done_last" : "finale.amemaru.step_done",
+        FinaleRematch.announce(server, Component.translatable(last ? "finale.amemaru.step_done_last" : "finale.amemaru.step_done",
                 STEP_PAUSE_TICKS / 20), AnnouncementS2C.Kind.BOSS);
     }
 
@@ -1363,6 +1424,11 @@ public final class FinaleService {
             }
             return;
         }
+        // 12月14日：2回目からの決戦に加わっていない人が20階にいたら（入りなおした・ほかの道から来た）、塔の門へ（2秒ごと）
+        boolean underway = stage != Stage.ASSEMBLY || data.openingEnd > 0L;
+        if (data.rematch && underway && now % 40 == 2) {
+            FinaleRematch.clearFloor(server);
+        }
         if (stage == Stage.ASSEMBLY) {
             if (data.openingEnd > 0) {
                 if (now >= data.openingEnd) {
@@ -1372,10 +1438,18 @@ public final class FinaleService {
                 start(server);
             } else if (data.assemblyEnd > 0) {
                 long left = (data.assemblyEnd - now) / 20L;
-                // 10分・5分・1分前に、もう一度知らせる
-                if ((left == 600 || left == 300 || left == 60) && (data.assemblyEnd - now) % 20L < 5L) {
-                    ProgressionService.broadcast(server, Component.translatable("finale.amemaru.prepare", left / 60),
+                // 10分・5分・1分前に、もう一度知らせる（12月14日：予告を出したすぐあとは、くり返さない）
+                if ((left == 600 || left == 300 || left == 60) && (data.assemblyEnd - now) % 20L < 5L && now - data.stageStart > 40L) {
+                    FinaleRematch.announce(server, Component.translatable("finale.amemaru.prepare", left / 60),
                             AnnouncementS2C.Kind.SCHEDULE);
+                    // 12月14日：2回目からの決戦なら、あと1分のときに、加わっていない人へもう一度だけ呼びかける
+                    if (left == 60 && data.rematch) {
+                        FinaleRematch.remindOthers(server);
+                    }
+                }
+                // 12月14日：2回目からの決戦は、出陣の5秒前に、加わった人を大結晶のまわりへ集める（まわりが読みこまれてから出陣式）
+                if (data.rematch && left == 5 && (data.assemblyEnd - now) % 20L < 5L) {
+                    FinaleRematch.gather(FinaleRematch.audience(server));
                 }
             }
         } else if (stage == Stage.RINGS) {
@@ -1407,7 +1481,7 @@ public final class FinaleService {
         }
         if (data.stepPause > 0 && now >= data.stepPause || data.stepPause == 0 && now >= data.stepEnd) {
             if (data.stepPause == 0) {
-                ProgressionService.broadcast(server, Component.translatable("finale.amemaru.step_timeout"), AnnouncementS2C.Kind.BOSS);
+                FinaleRematch.announce(server, Component.translatable("finale.amemaru.step_timeout"), AnnouncementS2C.Kind.BOSS);
             }
             nextStep(server);
             return;
@@ -1443,7 +1517,8 @@ public final class FinaleService {
         boolean changed = false;
         for (UUID id : List.copyOf(data.teams.keySet())) {
             BattleRoster.Role role = roster.role(id);
-            if (role != null && role != BattleRoster.Role.MAIN) {
+            // 12月14日：2回目からの決戦は、役割を見ない（加わった人はみな本隊）
+            if (!data.rematch && role != null && role != BattleRoster.Role.MAIN) {
                 data.teams.remove(id);
                 changed = true;
                 ServerPlayer p = server.getPlayerList().getPlayer(id);
@@ -1454,10 +1529,10 @@ public final class FinaleService {
         }
         data.reserves.removeIf(id -> {
             BattleRoster.Role role = roster.role(id);
-            return role != null && role != BattleRoster.Role.MAIN;
+            return !data.rematch && role != null && role != BattleRoster.Role.MAIN;
         });
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            if (roster.role(p.getUUID()) == BattleRoster.Role.MAIN && !data.teams.containsKey(p.getUUID())
+        for (ServerPlayer p : FinaleRematch.audience(server)) {
+            if ((data.rematch || roster.role(p.getUUID()) == BattleRoster.Role.MAIN) && !data.teams.containsKey(p.getUUID())
                     && !data.reserves.contains(p.getUUID()) && !p.isSpectator() && !p.isCreative() && join(p)) {
                 p.sendSystemMessage(Component.translatable("finale.amemaru.joined").withStyle(ChatFormatting.GOLD));
                 changed = true;
@@ -1561,7 +1636,7 @@ public final class FinaleService {
         tag.putInt("answer", data.answerOf(player.getUUID()));
         tag.putInt("answers", data.answers.size());
         int online = 0;
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+        for (ServerPlayer p : FinaleRematch.audience(server)) {
             if (!p.isSpectator()) {
                 online++;
             }
@@ -1579,6 +1654,12 @@ public final class FinaleService {
         tag.putInt("lights", data.musubiPressers.size());
         // 12月7日（その19の3）：再起動したか・光の扉の場所
         EndingService.addSnapshot(server, data, tag);
+        // 12月14日：2回目からの決戦に加わっていない人には、決戦の札と演出を出さない（20階の空は、1回目の決戦のあとのまま）
+        tag.putBoolean("rematch", data.rematch);
+        if (data.rematch && running(server) && !data.participants.contains(player.getUUID())) {
+            tag.putString("stage", Stage.ENDED.id());
+            tag.putBoolean("outsider", true);
+        }
         return tag;
     }
 
@@ -1690,6 +1771,8 @@ public final class FinaleService {
         if (stage == Stage.ENDED || data.endingStep >= 0) {
             out.add(EndingService.describe(server, data));
         }
+        // 12月14日：2回目からの決戦
+        out.add(FinaleRematch.describe(server));
         return out;
     }
 

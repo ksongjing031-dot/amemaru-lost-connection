@@ -193,8 +193,9 @@ public final class DialogueManager {
     public static String fill(ServerPlayer player, String text) {
         // 12月1日：{futatsuna_smith}・{futatsuna_owner}（結び打ちの剣を打った武器職人・持ち主の名前）
         // 12月7日：{battle_role}・{battle_gate}（決戦の役割・四門の担当。ガルドの会話）
-        return jp.amemaru.lostconnection.town.FestivalService.fill(player, jp.amemaru.lostconnection.town.TwinForgeService.fill(player.server,
-                text.replace("{player}", player.getGameProfile().getName())));
+        // 12月14日：{rematch_state}（2回目からの最終決戦のいまの様子。ガルドの会話）
+        return jp.amemaru.lostconnection.tower.finale.FinaleRematch.fill(player, jp.amemaru.lostconnection.town.FestivalService.fill(player,
+                jp.amemaru.lostconnection.town.TwinForgeService.fill(player.server, text.replace("{player}", player.getGameProfile().getName()))));
     }
 
     /** 選択肢を選んだ・最後まで読んだ（{@code choice} が −1）・閉じた（−2）とき（{@code DialogueChoiceC2S}）。 */

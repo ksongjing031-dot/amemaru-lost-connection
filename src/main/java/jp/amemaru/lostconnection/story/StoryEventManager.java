@@ -100,6 +100,11 @@ public final class StoryEventManager {
      * その人の画面で演出を流す。{@code replay} なら記憶の再生（物語の処理は行わない）。流せなければ false。
      */
     public static boolean play(ServerPlayer player, ResourceLocation eventId, boolean replay) {
+        return play(player, eventId, replay, false);
+    }
+
+    /** 12月14日：{@code skippable} なら、見る人が Esc でとばせる（2回目からの最終決戦のエンディング）。 */
+    public static boolean play(ServerPlayer player, ResourceLocation eventId, boolean replay, boolean skippable) {
         StoryEventDef def = get(eventId);
         if (def == null) {
             AmemaruMod.LOGGER.warn("[amemaru] Unknown story event {}", eventId);
@@ -114,7 +119,7 @@ public final class StoryEventManager {
         int scene = nextScene++;
         long now = player.server.overworld().getGameTime();
         PLAYING.put(player.getUUID(), new Playing(scene, eventId, replay, now + def.estimatedTicks() + GRACE_TICKS));
-        ModNetwork.sendTo(player, new SceneS2C(scene, eventId, def.title(), steps.toString(), replay));
+        ModNetwork.sendTo(player, new SceneS2C(scene, eventId, def.title(), steps.toString(), replay, skippable));
         if (!replay) {
             StoryState.get(player.server).markHappened(eventId);
         }
@@ -353,9 +358,14 @@ public final class StoryEventManager {
 
     /** 管理者が起こす（{@code /amemaru admin story trigger}）。 */
     public static int adminTrigger(ResourceLocation id, Collection<ServerPlayer> players, boolean replay) {
+        return adminTrigger(id, players, replay, false);
+    }
+
+    /** 12月14日：{@code skippable} なら、見る人が Esc でとばせる。 */
+    public static int adminTrigger(ResourceLocation id, Collection<ServerPlayer> players, boolean replay, boolean skippable) {
         int count = 0;
         for (ServerPlayer player : players) {
-            if (play(player, id, replay)) {
+            if (play(player, id, replay, skippable)) {
                 count++;
             }
         }

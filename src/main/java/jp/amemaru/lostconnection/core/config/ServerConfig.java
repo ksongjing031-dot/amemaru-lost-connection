@@ -159,6 +159,8 @@ public final class ServerConfig {
     public static final ForgeConfigSpec.IntValue EVENT_DAYS;
     public static final ForgeConfigSpec.DoubleValue BACKUP_HOURS;
     public static final ForgeConfigSpec.IntValue BACKUP_KEEP;
+    // 12月14日：2回目からの最終決戦（ガルドに話して始める。加わった人だけ）
+    public static final ForgeConfigSpec.BooleanValue FINALE_REMATCH;
     // ---- 12月12日（Phase 9 その1）：負荷（Phase 0-B 11章）
     public static final ForgeConfigSpec.IntValue MAX_TOWER_ENEMIES;
     public static final ForgeConfigSpec.DoubleValue PERF_WARN_MS;
@@ -605,6 +607,10 @@ public final class ServerConfig {
         BACKUP_KEEP = b
                 .comment("バックアップを残す数（古いものから消す。20）")
                 .defineInRange("backupKeep", 20, 1, 500);
+        FINALE_REMATCH = b
+                .comment("2回目からの最終決戦：1回目の決戦とエンディングが終わったあと、ガルドに話せば、管理者のコマンドなしで、もう一度最終決戦に"
+                        + "挑める（加わった人だけ。エンディングとスタッフロールは Esc でとばせる）。false で使わない（使う）")
+                .define("finaleRematch", true);
         b.pop();
 
         b.comment("負荷（12月12日。Phase 9 その1。Phase 0-B 11章「負荷対策」）。いまの負荷は /amemaru admin perf").push("performance");

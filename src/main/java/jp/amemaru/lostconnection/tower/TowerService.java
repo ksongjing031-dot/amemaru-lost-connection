@@ -345,6 +345,11 @@ public final class TowerService {
             player.displayClientMessage(Component.translatable("message.amemaru.tower.not_built").withStyle(ChatFormatting.RED), true);
             return;
         }
+        // 12月14日：2回目からの決戦に加わっていない人は、決戦の間は20階へ行けない【補完】
+        if (jp.amemaru.lostconnection.tower.finale.FinaleRematch.blocksFloor(player, floor)) {
+            player.displayClientMessage(Component.translatable("finale.amemaru.rematch.blocked_floor").withStyle(ChatFormatting.RED), true);
+            return;
+        }
         // 同じパーティで、転移の円の上にいるメンバーも一緒に
         List<ServerPlayer> travelers = new ArrayList<>();
         travelers.add(player);
@@ -358,6 +363,10 @@ public final class TowerService {
             }
         }
         for (ServerPlayer traveler : travelers) {
+            if (jp.amemaru.lostconnection.tower.finale.FinaleRematch.blocksFloor(traveler, floor)) {
+                traveler.displayClientMessage(Component.translatable("finale.amemaru.rematch.blocked_floor").withStyle(ChatFormatting.RED), true);
+                continue;
+            }
             enterFloor(traveler, def);
         }
     }
@@ -441,6 +450,10 @@ public final class TowerService {
     /** 次の階への円に立っている：進めるなら溜めてから進み、進めなければ理由を出す。 */
     private static void stepOnNextCircle(ServerLevel tower, ServerPlayer player, FloorDef def) {
         Component blocked = nextFloorBlocked(player.server, def.number());
+        // 12月14日：2回目からの決戦に加わっていない人は、決戦の間は20階へ行けない【補完】
+        if (blocked == null && jp.amemaru.lostconnection.tower.finale.FinaleRematch.blocksFloor(player, def.number() + 1)) {
+            blocked = Component.translatable("finale.amemaru.rematch.blocked_floor").withStyle(ChatFormatting.RED);
+        }
         if (blocked != null) {
             NEXT_CHARGE.remove(player.getUUID());
             player.displayClientMessage(blocked, true);
@@ -463,7 +476,8 @@ public final class TowerService {
      * @param floor 今いる階
      */
     public static boolean goToNextFloor(ServerPlayer player, int floor) {
-        if (nextFloorBlocked(player.server, floor) != null) {
+        if (nextFloorBlocked(player.server, floor) != null
+                || jp.amemaru.lostconnection.tower.finale.FinaleRematch.blocksFloor(player, floor + 1)) {
             return false;
         }
         FloorDef next = FloorDefs.byNumber(floor + 1);

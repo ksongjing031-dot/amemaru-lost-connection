@@ -151,6 +151,10 @@ public final class CreditsGameTests {
         check(helper, wd != null && qd != null, "自動テストの人に、記録がありません");
         TitleService.revoke(words, answered.id());
         TitleService.revoke(quiet, answered.id());
+        // 12月14日：称号は一人一回（前の決戦に加わった人には出さない）。この自動テストの人は、まだ加わっていないことにする
+        jp.amemaru.lostconnection.tower.finale.FinaleRematch.clearVeteransForTest(server);
+        TitleService.revoke(words, joined.id());
+        TitleService.revoke(quiet, joined.id());
         check(helper, FinaleQuestion.answer(words, 0, "また会おう") == FinaleQuestion.Result.OK
                 && FinaleQuestion.answer(quiet, 1, "") == FinaleQuestion.Result.OK, "問いに答えられません");
         check(helper, wd.getGuild().hasTitle(answered.id()), "自分の言葉で答えても、隠し称号「答えた人」が取れません");

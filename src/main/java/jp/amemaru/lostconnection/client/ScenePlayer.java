@@ -104,6 +104,9 @@ public final class ScenePlayer {
     private static int nextActorId = ACTOR_ID_BASE;
     /** 流し終えた後、会話が終わるまで役者とカメラを残す時間。 */
     private static int linger;
+    /** 12月14日：Esc でとばせる場面か（2回目からの最終決戦のエンディング）。とばしたときに止める音。 */
+    private static boolean skippable;
+    private static final List<net.minecraft.client.resources.sounds.SoundInstance> sounds = new ArrayList<>();
 
     private record ActorMove(Vec3 from, Vec3 to, int length, int[] age) {
     }
@@ -128,6 +131,8 @@ public final class ScenePlayer {
         }
         scene = message.scene();
         playing = true;
+        skippable = message.skippable();
+        sounds.clear();
         index = 0;
         stepTicks = 0;
         stepLength = 0;
@@ -139,6 +144,31 @@ public final class ScenePlayer {
 
     public static boolean isPlaying() {
         return playing;
+    }
+
+    /** 12月14日：いま流している場面を Esc でとばせるか。 */
+    public static boolean skippable() {
+        return playing && skippable;
+    }
+
+    /**
+     * 12月14日：場面をとばす（見終えたことにしてサーバーへ知らせ、役者・カメラ・暗転・字幕・場面の音を戻す）。とばせない場面なら、
+     * 何もしない。とばしたら true。
+     */
+    public static boolean skip() {
+        if (!skippable()) {
+            return false;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        for (net.minecraft.client.resources.sounds.SoundInstance sound : sounds) {
+            minecraft.getSoundManager().stop(sound);
+        }
+        sounds.clear();
+        finish();
+        cleanup();
+        ClientStory.clearSceneTexts();
+        ClientEnding.clear();
+        return true;
     }
 
     /** 演出中か、演出の後に会話の終わりを待っているか（この間は動けない）。 */
@@ -202,6 +232,7 @@ public final class ScenePlayer {
         wasDetached = false;
         lookTo = null;
         playing = false;
+        skippable = false;
         linger = 0;
         hideHud = false;
         fadeFrom = 0.0F;
@@ -319,7 +350,15 @@ public final class ScenePlayer {
                     Vec3 at = vec(step, "pos");
                     float volume = (float) number(step, "volume", 1.0);
                     float pitch = (float) number(step, "pitch", 1.0);
-                    if (at != null && minecraft.level != null) {
+                    if (skippable) {
+                        // 12月14日：とばせる場面の音は、とばしたときに止める（鳴らし方は、ほかの場面と同じ）
+                        net.minecraft.client.resources.sounds.SoundInstance instance = at != null
+                                ? new SimpleSoundInstance(sound, SoundSource.AMBIENT, volume, pitch, net.minecraft.util.RandomSource.create(),
+                                at.x, at.y, at.z)
+                                : SimpleSoundInstance.forUI(sound, pitch, volume);
+                        sounds.add(instance);
+                        minecraft.getSoundManager().play(instance);
+                    } else if (at != null && minecraft.level != null) {
                         minecraft.level.playLocalSound(at.x, at.y, at.z, sound, SoundSource.AMBIENT, volume, pitch, false);
                     } else {
                         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));

@@ -4,7 +4,6 @@ import jp.amemaru.lostconnection.AmemaruMod;
 import jp.amemaru.lostconnection.admin.CityCommands;
 import jp.amemaru.lostconnection.network.ModNetwork;
 import jp.amemaru.lostconnection.network.s2c.AnnouncementS2C;
-import jp.amemaru.lostconnection.network.s2c.FinaleS2C;
 import jp.amemaru.lostconnection.network.s2c.StoryTextS2C;
 import jp.amemaru.lostconnection.progression.ProgressionService;
 import jp.amemaru.lostconnection.story.StoryEventManager;
@@ -53,6 +52,10 @@ import java.util.UUID;
  *   <li>スタッフロール（その19の3の2。{@link CreditsService}）：場面の1分あと（光の扉に触れる間【補完】）。流れ終わると、リンク・コアの
  *       記録に一瞬だけ「∅」</li>
  * </ol>
+ *
+ * <p>12月14日：2回目からの決戦（{@link FinaleRematch}）のエンディングは、加わった人だけに流し、再起動とコネリアの場面は Esc でとばせる
+ * （スタッフロールは前から Esc でとばせる）。光の扉・エピローグ・記念品・世界の祈願の札は、1回目のときのまま変えない。称号「中枢に
+ * 至りし者」とユニーク装備「零の欠片」は、これまでの決戦に加わっていない人だけ（一人一回）。</p>
  */
 public final class EndingService {
     public static final ResourceLocation REBOOT_EVENT = AmemaruMod.id("floor20/reboot");
@@ -80,6 +83,8 @@ public final class EndingService {
     public static final int TOUCH_COOLDOWN = 160;
     /** 場面が終わってから、スタッフロールを流すまで（光の扉に触れる間。tick。1分）【補完】。 */
     public static final int CREDITS_TICKS = 1200;
+    /** 12月14日：2回目からの決戦では、光の扉はもうあるので、スタッフロールまで短く待つ（10秒）【補完】。 */
+    public static final int REMATCH_CREDITS_TICKS = 200;
     /** 称号「中枢に至りし者」（最終決戦に参加する。どの役割でもよい）と「答えた人」（問いに自分の言葉で答える）のできごと。 */
     public static final String JOINED_EVENT = "final_battle_joined";
     public static final String ANSWERED_EVENT = "final_question_answered";
@@ -108,13 +113,35 @@ public final class EndingService {
         data.endingAt = now;
         data.endingNext = now + FinaleQuestion.sceneTicks(FinaleSeverance.PIERCE_EVENT, 300) + 20L;
         data.setDirty();
-        // 12月7日（その19の3の2）：称号「中枢に至りし者」（今いる人は、どこにいても決戦に加わっていた。いない人は、次に入ったとき）
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            jp.amemaru.lostconnection.guild.TitleService.onEvent(p, JOINED_EVENT);
+        // 12月14日：称号とユニーク装備は、これまでの決戦に加わっていない人だけ（一人一回）。渡す前に決めておく
+        List<ServerPlayer> present = FinaleRematch.audience(server);
+        java.util.Set<UUID> rookies = new java.util.HashSet<>();
+        for (ServerPlayer p : present) {
+            if (FinaleRematch.rewardable(p)) {
+                rookies.add(p.getUUID());
+            }
+        }
+        for (UUID id : data.retiePartners.keySet()) {
+            if (!FinaleRematch.veteran(server, id)) {
+                rookies.add(id);
+            }
+        }
+        rookies.removeIf(id -> {
+            ServerPlayer p = server.getPlayerList().getPlayer(id);
+            return p != null && !FinaleRematch.rewardable(p);
+        });
+        // 12月7日（その19の3の2）：称号「中枢に至りし者」（今いる人は、どこにいても決戦に加わっていた。いない人は、次に入ったとき）。
+        // 12月14日：2回目からの決戦なら、加わった人だけ
+        for (ServerPlayer p : present) {
+            if (rookies.contains(p.getUUID())) {
+                jp.amemaru.lostconnection.guild.TitleService.onEvent(p, JOINED_EVENT);
+            }
             data.fighters.add(p.getUUID());
         }
         // 12月7日（その19の3の4）：ユニーク「零の欠片」（結びの瞬間、一番多くの仲間と結び直しの絆を結んでいた人）
-        ZeroShardService.award(server, data);
+        ZeroShardService.award(server, data, rookies::contains);
+        // 12月14日：この決戦に加わった人を、これまでの決戦に加わった人に（次からは、称号とユニーク装備はなし）
+        FinaleRematch.recordRun(server, present);
     }
 
     /** 決戦が「終わった」の間（5 tick ごと。{@link FinaleService#onServerTick}）。 */
@@ -122,10 +149,32 @@ public final class EndingService {
         if (data.endingStep == 1) {
             lightBeacons(server, (int) Math.min(12L, (now - data.endingAt) / BEACON_TICKS + 1L));
         }
+        // 12月14日：2回目からの決戦で、場面（再起動・コネリア）を見ている人がみな Esc でとばしたら、次の段取りへすぐ進む
+        if (data.rematch && data.endingNext > now && skippedByAll(server, data, now)) {
+            data.endingNext = now;
+            data.setDirty();
+        }
         if (data.endingStep >= 0 && data.endingStep < 5 && now >= data.endingNext) {
             advance(server, data, now);
         }
         tickLate(server, data, now);
+    }
+
+    /**
+     * 12月14日：再起動の場面（段取り1。灯台が灯りきってから）・コネリアの場面（段取り3）を、加わった人がみな見終えたか（とばしたか）。
+     * 場面が届くまでの間（2秒）は、まだ見ているとみなす。
+     */
+    static boolean skippedByAll(MinecraftServer server, FinaleData data, long now) {
+        long since = now - data.endingAt;
+        if (data.endingStep == 1 ? since < 12L * BEACON_TICKS : data.endingStep != 3 || since < 40L) {
+            return false;
+        }
+        for (ServerPlayer p : FinaleRematch.audience(server)) {
+            if (StoryEventManager.eventOf(p) != null) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** 次の段取りへ（管理者の {@code finale ending skip} からも）。進めたら true。 */
@@ -188,17 +237,18 @@ public final class EndingService {
         int city = FinaleQuestion.sceneTicks(REBOOT_CITY_EVENT, 300);
         data.endingNext = now + Math.max(Math.max(tower, city), 12 * BEACON_TICKS) + 20L;
         data.setDirty();
-        ModNetwork.sendToAll(new FinaleS2C(FinaleQuestion.event("reboot")));
-        // 20階にいる人はコアの球と環を見上げる。ほかの人（地上・ほかの階）は、北の空（塔の方角）の光の柱
+        FinaleRematch.sendEvent(server, FinaleQuestion.event("reboot"));
+        // 20階にいる人はコアの球と環を見上げる。ほかの人（地上・ほかの階）は、北の空（塔の方角）の光の柱。12月14日：2回目からの決戦なら、
+        // 加わった人だけ。場面は Esc でとばせる
         List<ServerPlayer> inTower = new ArrayList<>();
         List<ServerPlayer> outside = new ArrayList<>();
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+        for (ServerPlayer p : FinaleRematch.audience(server)) {
             FloorDef floor = FloorDefs.floorAt(p.level(), p.position());
             (floor != null && floor.number() == FinaleService.FLOOR ? inTower : outside).add(p);
         }
-        StoryEventManager.adminTrigger(REBOOT_EVENT, inTower, false);
-        StoryEventManager.adminTrigger(REBOOT_CITY_EVENT, outside, false);
-        ProgressionService.broadcast(server, Component.translatable("finale.amemaru.ending.reboot"), AnnouncementS2C.Kind.STORY);
+        StoryEventManager.adminTrigger(REBOOT_EVENT, inTower, false, data.rematch);
+        StoryEventManager.adminTrigger(REBOOT_CITY_EVENT, outside, false, data.rematch);
+        FinaleRematch.announce(server, Component.translatable("finale.amemaru.ending.reboot"), AnnouncementS2C.Kind.STORY);
         AmemaruMod.LOGGER.info("[amemaru] Ending: the Link Core rebooted ({} in the tower, {} outside)", inTower.size(), outside.size());
         FinaleService.syncAll(server);
     }
@@ -241,7 +291,7 @@ public final class EndingService {
     private static void gatherAll(MinecraftServer server, FinaleData data, long now) {
         lightBeacons(server, 12);
         StoryState.get(server).add(NOA_GONE);
-        List<ServerPlayer> players = new ArrayList<>(server.getPlayerList().getPlayers());
+        List<ServerPlayer> players = new ArrayList<>(FinaleRematch.audience(server));
         int moved = 0;
         for (int i = 0; i < players.size(); i++) {
             if (gather(players.get(i), i)) {
@@ -252,7 +302,7 @@ public final class EndingService {
         data.endingAt = now;
         data.endingNext = now + RETURN_TICKS;
         data.setDirty();
-        ModNetwork.sendToAll(new FinaleS2C(FinaleQuestion.event("return")));
+        FinaleRematch.sendEvent(server, FinaleQuestion.event("return"));
         AmemaruMod.LOGGER.info("[amemaru] Ending: {} players returned to Conelia", moved);
         FinaleService.syncAll(server);
     }
@@ -262,19 +312,26 @@ public final class EndingService {
         data.endingAt = now;
         data.endingNext = now + FinaleQuestion.sceneTicks(ENDING_EVENT, 2400) + 40L;
         data.setDirty();
-        int n = StoryEventManager.adminTrigger(ENDING_EVENT, server.getPlayerList().getPlayers(), false);
+        int n = StoryEventManager.adminTrigger(ENDING_EVENT, FinaleRematch.audience(server), false, data.rematch);
         AmemaruMod.LOGGER.info("[amemaru] Ending: the Conelia scene started for {} players", n);
     }
 
     private static void finish(MinecraftServer server, FinaleData data, long now) {
         StoryState state = StoryState.get(server);
         state.add(ENDING_DONE);
-        state.add(DOOR);
-        state.add(EPILOGUE);
         data.endingStep = 4;
         data.endingAt = now;
-        data.endingNext = now + CREDITS_TICKS;
+        data.endingNext = now + (data.rematch ? REMATCH_CREDITS_TICKS : CREDITS_TICKS);
         data.setDirty();
+        if (data.rematch) {
+            // 12月14日：2回目からの決戦では、光の扉・エピローグ・記念品・世界の祈願の札は変えない（管理者がエピローグを終えていても戻さない）
+            FinaleRematch.announce(server, Component.translatable("finale.amemaru.rematch.ending_done", REMATCH_CREDITS_TICKS / 20),
+                    AnnouncementS2C.Kind.STORY);
+            FinaleService.syncAll(server);
+            return;
+        }
+        state.add(DOOR);
+        state.add(EPILOGUE);
         ProgressionService.broadcast(server, Component.translatable("finale.amemaru.ending.epilogue"), AnnouncementS2C.Kind.STORY);
         // 12月7日（その19の3の7）：エピローグ中（Phase 0-B 4章の進行の正本）
         jp.amemaru.lostconnection.progression.EpilogueService.onEndingFinished(server);
@@ -295,18 +352,29 @@ public final class EndingService {
         data.endingAt = now;
         data.endingNext = 0L;
         data.setDirty();
-        CreditsService.send(server, List.of());
+        if (!data.rematch) {
+            CreditsService.send(server, List.of());
+            return;
+        }
+        // 12月14日：2回目からの決戦は、加わった人だけ（Esc でとばせる）。終わったことを、みなに知らせる（また呼びかけられる）
+        List<ServerPlayer> group = FinaleRematch.audience(server);
+        if (!group.isEmpty()) {
+            CreditsService.send(server, group);
+        }
+        FinaleRematch.finished(server);
     }
 
     /** エンディングの途中に入った人：3秒待ってから（区画が届くのを待つ）、コネリアへ帰し、場面の最中なら、はじめから流す。 */
     static void onLoggedIn(ServerPlayer player) {
         FinaleData data = FinaleData.get(player.server);
         ZeroShardService.onLoggedIn(player, data);
-        // 12月7日（その19の3の2）：決戦に加わっていた人（いなかった間に終わった）に、称号「中枢に至りし者」
-        if (data.endingStep >= 0 && (data.fighters.contains(player.getUUID()) || data.answers.containsKey(player.getUUID()))) {
+        // 12月7日（その19の3の2）：決戦に加わっていた人（いなかった間に終わった）に、称号「中枢に至りし者」。12月14日：これまでの決戦に
+        // 加わった人の記録にあって、まだ持っていない人にも（一人一回は手に入る）
+        if (data.endingStep >= 0 && (data.fighters.contains(player.getUUID()) || data.answers.containsKey(player.getUUID()))
+                || data.veterans.contains(player.getUUID())) {
             jp.amemaru.lostconnection.guild.TitleService.onEvent(player, JOINED_EVENT);
         }
-        if (data.endingStep < 1 || data.endingStep > 3) {
+        if (data.endingStep < 1 || data.endingStep > 3 || !FinaleRematch.inFinale(player)) {
             return;
         }
         LATE.put(player.getUUID(), player.server.overworld().getGameTime() + 60L);
@@ -324,7 +392,7 @@ public final class EndingService {
             if (player != null && data.endingStep >= 2 && data.endingStep <= 3) {
                 gather(player, server.getPlayerList().getPlayerCount());
                 if (data.endingStep == 3) {
-                    StoryEventManager.play(player, ENDING_EVENT, false);
+                    StoryEventManager.play(player, ENDING_EVENT, false, data.rematch);
                 }
             }
             return true;
@@ -383,8 +451,8 @@ public final class EndingService {
                 && level.getBlockState(below).isFaceSturdy(level, below, Direction.UP);
     }
 
-    /** 大結晶のまわりへ帰す（光に包まれて）。帰したら true。 */
-    private static boolean gather(ServerPlayer player, int index) {
+    /** 大結晶のまわりへ帰す（光に包まれて。12月14日：2回目からの決戦の出陣式の前にも）。帰したら true。 */
+    static boolean gather(ServerPlayer player, int index) {
         ServerLevel overworld = player.server.overworld();
         Optional<Vec3> crystal = crystal(player.server);
         if (crystal.isEmpty()) {
