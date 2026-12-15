@@ -704,6 +704,48 @@ public final class JobSkillGameTests {
         helper.succeed();
     }
 
+    /**
+     * 12月15日：キー割り当ての画面（バニラ）は、項目の名前を「行の左 + 90 − いちばん長いキーの名前の幅」から描く。このModのキーの名前が
+     * 長すぎると（説明つきの「声援のエモート（虹橋の旗を……）」が 300 ドットほど）、すべての項目の名前が画面の左へ切れて見えなかった。
+     * キーの名前は、バニラの日本語のいちばん長い名前（170 ドットほど）より短くする（全角は9・半角は6ドットとして {@value #KEY_NAME_MAX_WIDTH} まで）。
+     */
+    @GameTest(template = EMPTY)
+    public static void keyNamesFitKeyBindsScreen(GameTestHelper helper) {
+        JsonObject japanese = readLanguage(helper, "ja_jp");
+        List<String> wide = new ArrayList<>();
+        int count = 0;
+        for (Map.Entry<String, JsonElement> entry : japanese.entrySet()) {
+            if (!entry.getKey().startsWith("key." + AmemaruMod.MOD_ID + ".")) {
+                continue;
+            }
+            count++;
+            int width = approximateWidth(entry.getValue().getAsString());
+            if (width > KEY_NAME_MAX_WIDTH) {
+                wide.add(entry.getKey() + "（" + width + "）");
+            }
+        }
+        check(helper, count >= 14, "キーの名前が見つかりません（ステータス・スキル枠など14個のはず）：" + count);
+        check(helper, wide.isEmpty(), "キー割り当ての画面で、名前が長すぎるキーがあります（ほかの項目の名前まで左へ切れます）：" + wide);
+        helper.succeed();
+    }
+
+    /** キーの名前の幅の上限（ドット。{@link #approximateWidth} で見積もる）。 */
+    private static final int KEY_NAME_MAX_WIDTH = 140;
+
+    /** 画面の文字の幅のおおよそ（全角は9ドット、それ以外は6ドット。Minecraft のフォントより少し広めに見積もる）。 */
+    private static int approximateWidth(String text) {
+        int width = 0;
+        for (int i = 0; i < text.length(); ) {
+            int cp = text.codePointAt(i);
+            i += Character.charCount(cp);
+            boolean full = (cp >= 0x1100 && cp <= 0x115F) || (cp >= 0x2E80 && cp <= 0xA4CF) || (cp >= 0xAC00 && cp <= 0xD7A3)
+                    || (cp >= 0xF900 && cp <= 0xFAFF) || (cp >= 0xFE30 && cp <= 0xFE4F) || (cp >= 0xFF00 && cp <= 0xFF60)
+                    || (cp >= 0xFFE0 && cp <= 0xFFE6);
+            width += full ? 9 : 6;
+        }
+        return width;
+    }
+
     private static JsonObject readLanguage(GameTestHelper helper, String code) {
         String path = "/assets/" + AmemaruMod.MOD_ID + "/lang/" + code + ".json";
         try (InputStream stream = JobSkillGameTests.class.getResourceAsStream(path)) {

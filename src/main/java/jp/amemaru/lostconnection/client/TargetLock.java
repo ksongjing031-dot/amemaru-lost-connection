@@ -79,6 +79,8 @@ public final class TargetLock {
     private static int held = -1;
     /** この押下でロックを始めたか（離しても次へ移らない・長押しでも外さない）。 */
     private static boolean pressLocked;
+    /** 12月15日：使い方（もう一度押すと右どなりの敵・長押しで外す）を、このゲームを開いてから最初にロックしたときに出したか。 */
+    private static boolean hinted;
     private static int turnTicks;
 
     private TargetLock() {
@@ -209,6 +211,13 @@ public final class TargetLock {
                 if (first != null) {
                     lock(first);
                     pressLocked = true;
+                    if (!hinted) {
+                        // 12月15日：キー割り当ての画面で名前が長すぎて、ほかの項目の名前まで左へ切れていたので、キーの名前を短くした。
+                        // 名前から外した使い方は、ここで一度だけ出す
+                        hinted = true;
+                        minecraft.gui.setOverlayMessage(Component.translatable("message.amemaru.lock.hint", key.getTranslatedKeyMessage())
+                                .withStyle(ChatFormatting.GRAY), false);
+                    }
                 } else {
                     minecraft.gui.setOverlayMessage(Component.translatable("message.amemaru.lock.none").withStyle(ChatFormatting.GRAY), false);
                 }
