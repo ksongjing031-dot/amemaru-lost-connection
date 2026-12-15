@@ -183,6 +183,14 @@ public final class ClientEnding {
             float height = 2.5F + 10.0F * (1.0F - local);
             float alpha = (1.0F - local) * (i == 0 ? 0.85F : 0.5F);
             int segments = radius < 60.0F ? 48 : 128;
+            if (DistantView.available() && radius > 110.0F) {
+                // 12月15日：城壁の外は、丘や山の上に沿って広がる（地面に埋もれない）
+                draw.ringWallDraped(draw.glow(FxTextures.WALL), center.add(0.0, 0.6, 0.0), radius, height, segments, time * 0.05F,
+                        Math.max(8.0F, radius / 6.0F), WAVE_RGB, alpha, 0.0F, DistantView::groundY);
+                draw.ringWallDraped(draw.glow(FxTextures.WALL), center.add(0.0, 0.6, 0.0), radius * 0.985F, height * 2.2F, segments,
+                        -time * 0.04F, Math.max(8.0F, radius / 6.0F), 0xFFF6E0, alpha * 0.35F, 0.0F, DistantView::groundY);
+                continue;
+            }
             draw.ringWall(draw.glow(FxTextures.WALL), center.add(0.0, 0.6, 0.0), radius, height, segments, time * 0.05F,
                     Math.max(8.0F, radius / 6.0F), WAVE_RGB, alpha, 0.0F);
             draw.ringWall(draw.glow(FxTextures.WALL), center.add(0.0, 0.6, 0.0), radius * 0.985F, height * 2.2F, segments, -time * 0.04F,

@@ -73,6 +73,8 @@ public final class ClientConfig {
     public static final ForgeConfigSpec.DoubleValue BOSS_MUSIC_VOLUME;
     public static final ForgeConfigSpec.BooleanValue BOSS_EFFECTS;
     public static final ForgeConfigSpec.EnumValue<EffectsAmount> EFFECTS_AMOUNT;
+    /** 12月15日：城壁の外の遠くの景色（{@code DistantView}）。 */
+    public static final ForgeConfigSpec.BooleanValue DISTANT_VIEW;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -137,10 +139,26 @@ public final class ClientConfig {
                 .define("effects", true);
         b.pop();
 
+        b.comment("景色").push("world");
+        DISTANT_VIEW = b
+                .comment("街の城壁の外の、読み込まれていない遠くの所に、森と山の景色を描く（12月15日。エンディングで空から街を見おろす所など）。",
+                        "シェーダーパックを使っているときは描かない")
+                .define("distantView", true);
+        b.pop();
+
         SPEC = b.build();
     }
 
     private ClientConfig() {
+    }
+
+    /** 設定がまだ読み込まれていないときは初期値を返す。 */
+    public static boolean distantView() {
+        try {
+            return DISTANT_VIEW.get();
+        } catch (IllegalStateException notLoaded) {
+            return true;
+        }
     }
 
     /** 設定がまだ読み込まれていないときは初期値を返す。 */

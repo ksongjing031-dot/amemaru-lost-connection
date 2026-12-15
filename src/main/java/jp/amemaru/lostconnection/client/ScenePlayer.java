@@ -171,6 +171,22 @@ public final class ScenePlayer {
         return true;
     }
 
+    /** 12月15日：CIの写真で、場面を途中で止める（とばせない場面でも。サーバーには見終えたと知らせる）。 */
+    public static void stopForCi() {
+        if (!playing) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        for (net.minecraft.client.resources.sounds.SoundInstance sound : sounds) {
+            minecraft.getSoundManager().stop(sound);
+        }
+        sounds.clear();
+        finish();
+        cleanup();
+        ClientStory.clearSceneTexts();
+        ClientEnding.clear();
+    }
+
     /** 演出中か、演出の後に会話の終わりを待っているか（この間は動けない）。 */
     public static boolean isActive() {
         return playing || linger > 0;

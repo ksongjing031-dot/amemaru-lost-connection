@@ -20,7 +20,9 @@
 ### はじめて開いたときにすること
 
 1. **街**：新しいワールド（`level-type` が「コネリアの街」）なら、はじめに開いたときに街が建っています（中央広場の真ん中が (0, 64, 0)）。
-   建っていなければ `/amemaru admin city build`。
+   建っていなければ `/amemaru admin city build`。続けて城壁の外（門の外へ続く道・森と山・湖・昔の人の跡）も、数十秒かけて少しずつ
+   建ちます（12月15日）。前から遊んでいるワールドには `/amemaru admin city outskirts` で建てます（`status` で進み具合。
+   [`docs/phase9_outskirts.md`](phase9_outskirts.md)）。
 2. **塔の階**：`/amemaru admin map build floor all`。1〜20階を1つずつ順に建てます（区画を読み込みながらなので、数分かかります。
    20階はいちばん大きい）。終わると「建て終えました」。`/amemaru admin floor list` で、どの階も「建てた」になっているかを確かめます。
    途中で止めたいときは `map build floor all stop`、建てていない階だけは `map build floor all missing`。

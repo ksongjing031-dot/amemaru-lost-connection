@@ -80,6 +80,9 @@ public final class SettingsScreen extends Screen {
         amount.setTooltip(Tooltip.create(Component.translatable("screen.amemaru.settings.effects_amount.tip")));
         addRenderableWidget(amount);
         toggle(right, y, "weapon_aura", ClientConfig.WEAPON_AURA);
+        y += row;
+        // 12月15日：城壁の外の遠くの景色
+        toggle(left, y, "distant_view", ClientConfig.DISTANT_VIEW);
         y += row + BOSS_GAP;
         toggle(left, y, "boss_music", ClientConfig.BOSS_MUSIC);
         addRenderableWidget(new Slider(right, y, "boss_music_volume", 0.0, 1.0, 0.05, ClientConfig.BOSS_MUSIC_VOLUME));
@@ -132,18 +135,18 @@ public final class SettingsScreen extends Screen {
 
     /** 1行めの高さ。 */
     private int top() {
-        return Math.max(34, height / 2 - 108);
+        return Math.max(34, height / 2 - 120);
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
         int top = top();
-        int doneY = top + ROW * 6 + BOSS_GAP + 12;
+        int doneY = top + ROW * 7 + BOSS_GAP + 12;
         UiStyle.panel(graphics, width / 2 - 165, top - 26, width / 2 + 165, doneY + 28);
         graphics.drawCenteredString(font, title, width / 2, top - 18, UiStyle.TEXT_HEADER);
         // 区切り：ボス戦
-        int headerY = top + ROW * 4 + 1;
+        int headerY = top + ROW * 5 + 1;
         graphics.drawString(font, Component.translatable("screen.amemaru.settings.boss_header"), width / 2 - 155, headerY,
                 UiStyle.TEXT_GOLD, false);
         UiStyle.divider(graphics, width / 2 - 155, width / 2 + 155, headerY + 11);

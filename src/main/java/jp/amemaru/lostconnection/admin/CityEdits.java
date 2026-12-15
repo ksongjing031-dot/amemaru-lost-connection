@@ -614,8 +614,13 @@ final class CityEdits {
             BlockState stone = Blocks.STONE.defaultBlockState();
             BlockState dirt = Blocks.DIRT.defaultBlockState();
             BlockState air = Blocks.AIR.defaultBlockState();
+            // 12月15日：城壁の外を建てていれば、街の箱の中の城壁の外（守る所の外）は、街の形ではないので見ない
+            boolean outskirts = city.built && city.origin.equals(origin) && (city.outskirts > 0 || city.outskirtsJob == 1);
             for (int x = CityCommands.MIN_X; x <= CityCommands.MAX_X; x++) {
                 for (int z = CityCommands.MIN_Z; z <= CityCommands.MAX_Z; z++) {
+                    if (outskirts && !jp.amemaru.lostconnection.town.outskirts.OutskirtsShape.isProtected(x, z)) {
+                        continue;
+                    }
                     BlockState surface = CityCommands.surface(x, z);
                     for (int dy = -CityCommands.GROUND_DEPTH; dy <= CityCommands.CLEAR_HEIGHT; dy++) {
                         w.set(origin.getX() + x, origin.getY() + dy, origin.getZ() + z);

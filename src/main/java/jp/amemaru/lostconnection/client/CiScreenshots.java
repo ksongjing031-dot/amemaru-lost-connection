@@ -73,6 +73,11 @@ public final class CiScreenshots {
      */
     private static final boolean ENABLED = Boolean.getBoolean("amemaru.ci.screenshots")
             && !"false".equalsIgnoreCase(System.getProperty("amemaru.ci.photos", "true"));
+    /**
+     * 12月15日（最後の確かめ）：写真の範囲。{@code town}（{@code -Damemaru.ci.photos.scope=town}）なら、街と城壁の外とエンディングの
+     * 空のカメラだけを撮る（{@link #townShots}。数十分で終わる）。ほかは、これまでどおりすべて（20階までで数時間）。
+     */
+    private static final boolean TOWN_SCOPE = "town".equalsIgnoreCase(System.getProperty("amemaru.ci.photos.scope", "all"));
     private static final int CHUNK = 4000;
     /**
      * 次の段階に進むまでに、少なくとも描くフレームの数。写真を撮った直後はゲームが遅れを取り戻すために1フレームで何tickも進むため、
@@ -435,6 +440,58 @@ public final class CiScreenshots {
             cityShots6(), cityShots6b(), cityShots7(), cityShots8(), cityShots9(), cityShots10(), cityShots11(), cityShots12(), cityShots13(), cityShots14(), cityShots15(),
             cityShots16(), cityShots17(), cityShots18(), cityShots19(), cityShots20(), cityShotsEnd());
 
+    /** 12月15日：写真の範囲が town のときの台本（{@link #TOWN_SCOPE}）。 */
+    private static final String[][] TOWN_SHOTS = townShots();
+
+    /**
+     * 12月15日（最後の確かめ）：街を空に建て、城壁の外（門の外へ続く道・森と山・湖・昔の人の跡）も建てて、上から・門の上から撮る。
+     * エンディングのコネリアの場面のはじめ（北から街へ・塔の頂からの光と金色の輪・南の地平線へ向く空のカメラ）を2回撮る：ふつうと、
+     * 大結晶から9区画より遠くを手放したとき（サーバーの描画距離が10ほどのときの見え方。遠くの景色が、霧の中まで続くか）。夜も撮る。
+     */
+    private static String[][] townShots() {
+        return new String[][]{
+            {"keep_hold", null, "5"},
+            {"outskirts", null, "300"},
+            {"city_top_n", "top_n", "200"}, {"city_top_s", "top_s", "200"},
+            {"city_aerial_se", "aerial_se", "240"}, {"city_aerial_nw", "aerial_nw", "240"},
+            {"outskirts_south", "outskirts_south", "200"}, {"outskirts_east", "outskirts_east", "200"},
+            {"outskirts_north", "outskirts_north", "200"}, {"outskirts_west", "outskirts_west", "200"},
+            {"outskirts_aerial", "outskirts_aerial", "260"}, {"outskirts_ending_high", "ending_high", "240"},
+            {"city_gate_south", "gate_south", "160"}, {"city_wall", "wall", "120"}, {"city_plaza", "plaza", "120"},
+            // エンディングのコネリアの場面のはじめ（大結晶の南に立つ。カメラは本人を離れる）
+            {"cmd", null, "200", "tp @p {at:0.5,1,14.5} 180 0"},
+            {"cmd", null, "5", "amemaru admin story replay amemaru:town/ending @p"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "60", "outskirts_ending_north"},
+            {"snap_keep", null, "100", "outskirts_ending_wave"},
+            {"snap_keep", null, "50", "outskirts_ending_pan_start"},
+            {"snap_keep", null, "80", "outskirts_ending_pan_mid"},
+            // 12月15日：75では、場面が先へ進んだあと（療養所の中）を撮っていた
+            {"snap_keep", null, "35", "outskirts_ending_villages"},
+            {"scene_stop", null, "60"},
+            // 同じ場面を、大結晶から9区画より遠くを手放して（サーバーの描画距離が10ほどのとき）
+            {"cmd", null, "100", "tp @p {at:0.5,1,14.5} 180 0"},
+            {"drop_chunks", null, "60", "9"},
+            {"cmd", null, "5", "amemaru admin story replay amemaru:town/ending @p"},
+            {"await_scene", null, "0"},
+            {"snap_keep", null, "60", "outskirts_vd_ending_north"},
+            {"snap_keep", null, "100", "outskirts_vd_ending_wave"},
+            {"snap_keep", null, "130", "outskirts_vd_ending_pan_mid"},
+            {"snap_keep", null, "75", "outskirts_vd_ending_villages"},
+            {"scene_stop", null, "60"},
+            // 遠くの景色だけ（この人から5区画より遠くを手放す）
+            {"cmd", null, "200", "amemaru admin city tp ending_high @p"},
+            {"drop_chunks", null, "60", "5"},
+            {"snap", null, "20", "outskirts_far_high"},
+            {"cmd", null, "260", "amemaru admin city tp outskirts_aerial @p"},
+            {"drop_chunks", null, "60", "5"},
+            {"snap", null, "20", "outskirts_far_aerial"},
+            // 夜
+            {"night", null, "60"},
+            {"outskirts_night_high", "ending_high", "240"}, {"outskirts_night_south", "outskirts_south", "200"},
+            {"cmd", null, "20", "time set noon"}};
+    }
+
     /** 写真の台本を、いくつかに分けて作る（11月30日：ひとつの配列では、メソッドの大きさの上限（64KB）を超えたので）。 */
     private static String[][] joinShots(String[][]... parts) {
         java.util.List<String[]> all = new java.util.ArrayList<>();
@@ -446,6 +503,8 @@ public final class CiScreenshots {
 
     private static String[][] cityShots1() {
         return new String[][]{
+            // 12月15日：城壁の外（門の外へ続く道・森と山・湖・昔の人の跡）も建てる。このあとの建て直しでも残る
+            {"outskirts", null, "300"},
             {"city_top_n", "top_n", "200"}, {"city_top_s", "top_s", "200"},
             {"city_aerial_se", "aerial_se", "240"}, {"city_aerial_nw", "aerial_nw", "240"},
             {"city_plaza", "plaza", "100"}, {"city_guild", "guild", "100"}, {"city_storage", "storage", "100"},
@@ -6984,6 +7043,23 @@ public final class CiScreenshots {
                 }
                 // 透明な画面を開いておく（自動の確認の側は、画面が開いている間は終了を待つ）。HUDはそのまま見える
                 minecraft.setScreen(new HoldScreen());
+                if (TOWN_SCOPE) {
+                    // 12月15日：街と城壁の外だけ（ほかの写真は撮らない）
+                    command(minecraft, "time set noon");
+                    command(minecraft, "weather clear");
+                    minecraft.options.cloudStatus().set(CloudStatus.OFF);
+                    if (minecraft.gameMode != null) {
+                        returnMode = minecraft.gameMode.getPlayerMode().getName();
+                    }
+                    returnPos = minecraft.player.blockPosition();
+                    // mc-runtime-test は、開いている画面を毎 tick のはじめに閉じる（-DMcRuntimeGameTestCloseAnyScreen=true）。画面が
+                    // 空の tick があると、自動テストが写真の途中で始まる（12月15日の写真では、テストがこの人にエンディングを流し、
+                    // 街の場所も替えた）。はじめから、毎 tick の終わりに何も描かない画面を開き直す
+                    keepHold = true;
+                    AmemaruMod.LOGGER.info("[amemaru] CI: photo scope town (the city, the outskirts and the ending sky camera only)");
+                    next(CITY, 40);
+                    return;
+                }
                 // 見本の状態：レベル12、経験値を半分ほど（11月24日からステータスもスキルツリーで振るため、振り分けはしない。
                 // ツリーのポイントが残っているので結晶が光る）
                 command(minecraft, "amemaru admin level set @a 12");
@@ -8220,7 +8296,8 @@ public final class CiScreenshots {
             return;
         }
         int j = k - 3;
-        if (j >= CITY_SHOTS.length * 2) {
+        String[][] script = TOWN_SCOPE ? TOWN_SHOTS : CITY_SHOTS;
+        if (j >= script.length * 2) {
             if (!cityDone) {
                 cityDone = true;
                 keepHold = false;
@@ -8235,7 +8312,7 @@ public final class CiScreenshots {
             }
             return;
         }
-        String[] shot = CITY_SHOTS[j / 2];
+        String[] shot = script[j / 2];
         boolean first = j % 2 == 0;
         int waitTicks = Integer.parseInt(shot[2]);
         if (shot[1] != null) {
@@ -8251,6 +8328,34 @@ public final class CiScreenshots {
         } else if ("night".equals(shot[0])) {
             if (first) {
                 command(minecraft, "time set midnight");
+            }
+            next(stage + 1, first ? waitTicks : 0);
+        } else if ("outskirts".equals(shot[0])) {
+            // 12月15日：城壁の外を建てて、建て終わるまで待つ（少しずつ建てる。長くて5分）。そのあと、光の計算と形の作り直しを待つ
+            if (first) {
+                outskirtsBuilds = jp.amemaru.lostconnection.admin.CityOutskirts.builds;
+                outskirtsWaits = 0;
+                command(minecraft, "amemaru admin city outskirts");
+                next(stage + 1, 20);
+            } else if (jp.amemaru.lostconnection.admin.CityOutskirts.builds == outskirtsBuilds && outskirtsWaits++ < 300) {
+                next(stage, 20);
+            } else {
+                if (jp.amemaru.lostconnection.admin.CityOutskirts.builds == outskirtsBuilds) {
+                    AmemaruMod.LOGGER.warn("[amemaru] CI: the outskirts were not built in time");
+                }
+                next(stage + 1, waitTicks);
+            }
+        } else if ("scene_stop".equals(shot[0])) {
+            // 12月15日：場面を途中で止める（エンディングのはじめだけを撮る）
+            if (first) {
+                ScenePlayer.stopForCi();
+            }
+            next(stage + 1, first ? waitTicks : 0);
+        } else if ("drop_chunks".equals(shot[0])) {
+            // 12月15日：この人のまわりの区画（4つめの数より遠く）を、クライアントだけで手放す（サーバーの描画距離が短いときの見え方。
+            // 遠くの景色が、読み込まれていない所に描かれる）
+            if (first) {
+                dropFarChunks(minecraft, Integer.parseInt(shot[3]));
             }
             next(stage + 1, first ? waitTicks : 0);
         } else if ("cmd".equals(shot[0])) {
@@ -8573,6 +8678,31 @@ public final class CiScreenshots {
         }
         m.appendTail(sb);
         return sb.toString();
+    }
+
+    /** 12月15日：城壁の外を建て終えるのを待つ（建てる前の回数と、待った回数）。 */
+    private static int outskirtsBuilds;
+    private static int outskirtsWaits;
+
+    /** クライアントの区画のうち、この人の区画から radius より遠いものを手放す（サーバーは送り直さない）。 */
+    private static void dropFarChunks(Minecraft minecraft, int radius) {
+        if (minecraft.level == null || minecraft.player == null) {
+            return;
+        }
+        int px = minecraft.player.blockPosition().getX() >> 4;
+        int pz = minecraft.player.blockPosition().getZ() >> 4;
+        int dropped = 0;
+        for (int cx = px - 48; cx <= px + 48; cx++) {
+            for (int cz = pz - 48; cz <= pz + 48; cz++) {
+                if (Math.max(Math.abs(cx - px), Math.abs(cz - pz)) > radius && minecraft.level.getChunkSource().hasChunk(cx, cz)) {
+                    minecraft.level.getChunkSource().drop(cx, cz);
+                    dropped++;
+                }
+            }
+        }
+        // 描いた形も作り直す（手放した区画の形が、描いたまま残らないように）
+        minecraft.levelRenderer.allChanged();
+        AmemaruMod.LOGGER.info("[amemaru] CI: dropped {} client chunks farther than {} from the player", dropped, radius);
     }
 
     private static void cityBuild(Minecraft minecraft, boolean grown) {

@@ -190,7 +190,15 @@ public final class CityCommands {
             new View("highlow", 22.5, 3, 92.5, 0, 20),
             new View("new_machines", 26.5, 10, 78.5, 0, 22),
             new View("monument", -5.5, 2, -127.5, 108, -5),
-            new View("forge", 93.5, 1, -14.5, 180, -10));
+            new View("forge", 93.5, 1, -14.5, 180, -10),
+            // 12月15日：城壁の外（南の門の上から南の道と湖・東の城壁の上から東の草原・塔前広場の上から北の荒れ地・西の城壁の上から西の森・
+            // 南東の空から街と南の森・エンディングの空のカメラの終わり（南の地平線を見る））
+            new View("outskirts_south", 0.5, 26, 100.5, 0, 12),
+            new View("outskirts_east", 108.5, 16, -19.5, -90, 6),
+            new View("outskirts_north", 0.5, 40, -150.5, 180, 14),
+            new View("outskirts_west", -100.5, 30, -30.5, 90, 10),
+            new View("outskirts_aerial", 150.5, 120, 230.5, 147, 24),
+            new View("ending_high", 0.5, 112, 58.5, 0, 14));
 
     private static final SuggestionProvider<CommandSourceStack> PLACES = (context, builder) -> {
         for (View view : VIEWS) {
@@ -224,6 +232,13 @@ public final class CityCommands {
                                                                 BlockPosArgument.getLoadedBlockPos(ctx, "origin"), true, true)))))))
                 .then(Commands.literal("export")
                         .executes(ctx -> CityEdits.export(ctx.getSource())))
+                // 12月15日：城壁の外（門の外へ続く道・森と山・湖・昔の人の跡）。flat で平らに戻す
+                .then(Commands.literal("outskirts")
+                        .executes(ctx -> outskirts(ctx.getSource(), CityOutskirts.Mode.BUILD))
+                        .then(Commands.literal("flat")
+                                .executes(ctx -> outskirts(ctx.getSource(), CityOutskirts.Mode.FLAT)))
+                        .then(Commands.literal("status")
+                                .executes(ctx -> outskirtsStatus(ctx.getSource()))))
                 .then(Commands.literal("tp")
                         .executes(ctx -> listPlaces(ctx.getSource()))
                         .then(Commands.argument("place", StringArgumentType.word()).suggests(PLACES)
@@ -304,6 +319,13 @@ public final class CityCommands {
             templates.add(manager.readStructure(CityEdits.placementTag(tag, origin.offset(placement.x(), placement.y(), placement.z()))));
         }
         long started = System.currentTimeMillis();
+        // 12月15日：この場所に城壁の外を建てていれば（建てている途中も）、街の箱の中の城壁の外（守る所の外）は、そのままにする
+        CityData previous = CityData.get(level);
+        boolean keepOutskirts = previous.built && previous.origin.equals(origin)
+                && (previous.outskirts > 0 || previous.outskirtsJob == 1);
+        if (!keepOutskirts && CityOutskirts.running()) {
+            CityOutskirts.cancel();
+        }
         int x0 = origin.getX() + MIN_X;
         int x1 = origin.getX() + MAX_X;
         int z0 = origin.getZ() + MIN_Z;
@@ -328,6 +350,9 @@ public final class CityCommands {
         int changed = 0;
         for (int x = MIN_X; x <= MAX_X; x++) {
             for (int z = MIN_Z; z <= MAX_Z; z++) {
+                if (keepOutskirts && !jp.amemaru.lostconnection.town.outskirts.OutskirtsShape.isProtected(x, z)) {
+                    continue;
+                }
                 BlockState surface = surface(x, z);
                 for (int dy = -GROUND_DEPTH; dy <= CLEAR_HEIGHT; dy++) {
                     BlockState want = dy < -3 ? stone : dy < 0 ? dirt : dy == 0 ? surface : air;
@@ -360,6 +385,10 @@ public final class CityCommands {
         data.origin = origin.immutable();
         data.grown = grown;
         data.built = true;
+        if (!keepOutskirts) {
+            data.outskirts = 0;
+            data.outskirtsJob = 0;
+        }
         data.overlays.clear();
         data.overlays.addAll(overlays);
         data.setDirty();
@@ -369,6 +398,7 @@ public final class CityCommands {
         // Phase 6：フリーマーケットの露店の位置は街の真ん中から決まるので、全員に送り直す
         jp.amemaru.lostconnection.economy.MarketService.broadcastStalls(level.getServer());
         builds++;
+        broadcastCityInfo(level.getServer());
         long millis = System.currentTimeMillis() - started;
         AdminCommands.log(source, "city build " + origin.toShortString() + (grown ? " grown" : "") + " (" + changed + " ground blocks, "
                 + millis + " ms, " + npcs + " npcs" + (edited.isEmpty() ? "" : ", edits: " + String.join(",", edited)) + ")");
@@ -572,7 +602,83 @@ public final class CityCommands {
         // はじめの場所（死んだときに戻る所）：中央広場の大結晶の前（オープニングで目覚める所）
         level.setDefaultSpawnPos(origin.offset(0, 1, 12), 180.0F);
         jp.amemaru.lostconnection.AmemaruMod.LOGGER.info("[amemaru] Built the city of Conelia at {} for the new world", origin.toShortString());
+        // 12月15日：城壁の外も建てる（少しずつ。数十秒）
+        CityOutskirts.start(level, origin, CityOutskirts.Mode.BUILD, null);
         return decision;
+    }
+
+    // ---------------------------------------------------------------- 12月15日：城壁の外
+
+    private static int outskirts(CommandSourceStack source, CityOutskirts.Mode mode) {
+        ServerLevel level = source.getLevel();
+        CityData data = CityData.get(level);
+        if (!data.built) {
+            source.sendFailure(Component.translatable("commands.amemaru.city.outskirts.no_city"));
+            return 0;
+        }
+        CityOutskirts.start(level, data.origin, mode, source);
+        AdminCommands.log(source, "city outskirts " + (mode == CityOutskirts.Mode.BUILD ? "build" : "flat") + " " + data.origin.toShortString());
+        source.sendSuccess(() -> Component.translatable(mode == CityOutskirts.Mode.BUILD ? "commands.amemaru.city.outskirts.started"
+                : "commands.amemaru.city.outskirts.flattening"), true);
+        return 1;
+    }
+
+    private static int outskirtsStatus(CommandSourceStack source) {
+        CityData data = CityData.get(source.getLevel());
+        if (CityOutskirts.running()) {
+            source.sendSuccess(() -> Component.translatable("commands.amemaru.city.outskirts.status.running", CityOutskirts.progress()), false);
+        } else if (data.built && data.outskirts > 0) {
+            source.sendSuccess(() -> Component.translatable("commands.amemaru.city.outskirts.status.built", data.outskirts), false);
+        } else {
+            source.sendSuccess(() -> Component.translatable("commands.amemaru.city.outskirts.status.none"), false);
+        }
+        return data.outskirts;
+    }
+
+    /** 城壁の外を建てはじめた（止まったら、次に起動したときにやり直すための控え）。 */
+    static void markOutskirtsJob(ServerLevel level, int job) {
+        CityData data = CityData.get(level);
+        data.outskirtsJob = job;
+        data.setDirty();
+    }
+
+    /** 城壁の外を建て終えた（version は形の版。平らに戻したら 0）。 */
+    static void markOutskirts(ServerLevel level, BlockPos origin, int version) {
+        CityData data = CityData.get(level);
+        data.outskirtsJob = 0;
+        if (data.built && data.origin.equals(origin)) {
+            data.outskirts = version;
+        }
+        data.setDirty();
+    }
+
+    /** 城壁の外を建てた形の版（建てていなければ 0。自動テスト用）。 */
+    public static int outskirtsVersion(ServerLevel level) {
+        CityData data = CityData.get(level);
+        return data.built ? data.outskirts : 0;
+    }
+
+    /** 起動したとき：城壁の外を建てている途中で止まっていたら、はじめからやり直す。 */
+    public static void resumeOutskirts(net.minecraft.server.MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        CityData data = CityData.get(level);
+        if (data.built && data.outskirtsJob != 0 && !CityOutskirts.running()) {
+            AmemaruMod.LOGGER.info("[amemaru][city] resuming the unfinished outskirts job around {}", data.origin.toShortString());
+            CityOutskirts.start(level, data.origin, data.outskirtsJob == 2 ? CityOutskirts.Mode.FLAT : CityOutskirts.Mode.BUILD, null);
+        }
+    }
+
+    /** 街の場所と城壁の外の様子（クライアントの遠くの景色のもと）。 */
+    public static jp.amemaru.lostconnection.network.s2c.CityInfoS2C cityInfo(net.minecraft.server.MinecraftServer server) {
+        CityData data = CityData.get(server.overworld());
+        BlockPos o = data.origin;
+        return new jp.amemaru.lostconnection.network.s2c.CityInfoS2C(data.built, o.getX(), o.getY(), o.getZ(),
+                data.built ? data.outskirts : 0);
+    }
+
+    /** 全員に、街の場所と城壁の外の様子を送り直す。 */
+    static void broadcastCityInfo(net.minecraft.server.MinecraftServer server) {
+        jp.amemaru.lostconnection.network.ModNetwork.sendToAll(cityInfo(server));
     }
 
     /** その構造物（map/conelia/ の後ろの名前）に、書き出した直しのファイルがあるか（自動テスト用） */
@@ -687,6 +793,10 @@ public final class CityCommands {
         boolean autoChecked;
         /** Phase 7 その4：ひとつずつ重ねた「育ったあと」の形（完成した共同事業。構造物の名前） */
         final java.util.Set<String> overlays = new java.util.LinkedHashSet<>();
+        /** 12月15日：城壁の外を建てた形の版（0 なら建てていない）。今の街（origin）のまわり。 */
+        int outskirts;
+        /** 12月15日：城壁の外を建てている途中（1 建てる・2 平らに戻す。0 なし）。止まったら、次に起動したときにやり直す。 */
+        int outskirtsJob;
 
         static CityData load(CompoundTag tag) {
             CityData data = new CityData();
@@ -696,6 +806,8 @@ public final class CityCommands {
             }
             data.grown = tag.getBoolean("grown");
             data.autoChecked = tag.getBoolean("autoChecked");
+            data.outskirts = tag.getInt("outskirts");
+            data.outskirtsJob = tag.getInt("outskirtsJob");
             for (net.minecraft.nbt.Tag t : tag.getList("overlays", net.minecraft.nbt.Tag.TAG_STRING)) {
                 data.overlays.add(t.getAsString());
             }
@@ -715,6 +827,8 @@ public final class CityCommands {
             tag.putBoolean("grown", grown);
             tag.putBoolean("built", built);
             tag.putBoolean("autoChecked", autoChecked);
+            tag.putInt("outskirts", outskirts);
+            tag.putInt("outskirtsJob", outskirtsJob);
             net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
             for (String name : overlays) {
                 list.add(net.minecraft.nbt.StringTag.valueOf(name));
