@@ -467,7 +467,8 @@ public final class CiTrailer {
                     steps.add(crystalPortrait());
                 }
                 if (want("v02_town")) {
-                    steps.add(Shot.of("v02_town", 6).time(1500)
+                    // 人は街の真ん中の上に残す（カメラについて街の北の外まで飛ぶと、届いていない区画の描き直しを待ち続けた）
+                    steps.add(Shot.of("v02_town", 6).time(1500).anchor("{at:0.5,60,-40}")
                             .key("{at:0.5,95,30}", "{at:0.5,0,0}")
                             .key("{at:0.5,92,-40}", "{at:0.5,0,-70}")
                             .key("{at:0.5,88,-110}", "{at:0.5,0,-140}"));
@@ -1095,6 +1096,10 @@ public final class CiTrailer {
         /** 描いた後：描けていれば撮って、次のコマの時刻へ進める。描けていなければ、時計を止めたまま描き直す。 */
         void afterFrame(Minecraft mc) {
             boolean ok = settled(mc);
+            if (!ok && holdsThisFrame >= 20 && statsClean(mc)) {
+                // 形の作り直しは済んでいて、人のまわりの遠くの区画だけが届いていない：それ以上は待たない
+                ok = true;
+            }
             long section = camera == null ? 0 : BlockPos.asLong(Mth.floor(camera.getX()) >> 4, Mth.floor(camera.getY()) >> 4,
                     Mth.floor(camera.getZ()) >> 4);
             if (ok && section != lastSection && frame > 0 && holdsThisFrame == 0) {
@@ -1234,6 +1239,12 @@ public final class CiTrailer {
 
     private static double cr(double a, double b, double c, double d, double t, double t2, double t3) {
         return 0.5 * (2.0 * b + (-a + c) * t + (2.0 * a - 5.0 * b + 4.0 * c - d) * t2 + (-a + 3.0 * b - 3.0 * c + d) * t3);
+    }
+
+    /** 形を作る仕事と、送る仕事が残っていないか。 */
+    private static boolean statsClean(Minecraft mc) {
+        Matcher m = STATS.matcher(mc.levelRenderer.getChunkStatistics());
+        return m.find() && Integer.parseInt(m.group(1)) == 0 && Integer.parseInt(m.group(2)) == 0;
     }
 
     /** 見えている区画がすべて描けているか（形を作る仕事と、送る仕事が残っていない。人のまわりの区画が届いている）。 */
