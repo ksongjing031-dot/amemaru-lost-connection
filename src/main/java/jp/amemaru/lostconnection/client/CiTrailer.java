@@ -110,6 +110,10 @@ public final class CiTrailer {
             "frost_silver_archer_boots", "frost_silver_bow", null};
     private static final String[] MONK = {"frost_silver_monk_headband", "frost_silver_monk_gi", "frost_silver_monk_hakama",
             "frost_silver_monk_sandals", "frost_silver_gauntlets", null};
+    private static final String[] ROGUE = {"frost_silver_rogue_mask", "frost_silver_rogue_garb", "frost_silver_rogue_leggings",
+            "frost_silver_rogue_tabi", "frost_silver_daggers", null};
+    private static final String[] HEALER = {"frost_silver_healer_hood", "frost_silver_healer_robe", "frost_silver_healer_legwear",
+            "frost_silver_healer_shoes", "frost_silver_bell_staff", null};
 
     private static final List<Step> STEPS = new ArrayList<>();
     private static int stepIndex = -1;
@@ -286,6 +290,9 @@ public final class CiTrailer {
      *   <li>skills：ナイト・ウィザード・アーチャー・モンクの技（15〜18）</li>
      *   <li>bosses_a・bosses_b：1・3・4・5階・6〜10階のボス（20〜28）</li>
      *   <li>portrait_a・portrait_b：縦長の版（v01〜v09）</li>
+     *   <li>12月19日（曲を切らない長い版のための撮り足し）：town_b（30〜34 街の別の所と夜）・floors_c（37〜40 6・8・9・10階の別の所）・
+     *       fights_a・fights_b（41〜48 6つの職業が、その階の敵と戦う）・bosses_c・bosses_d（50〜59 2階のボスと、ほかのボスを
+     *       別の職業・別の技で。カメラは左の肩ごし）</li>
      * </ul>
      */
     private static void script(String part, List<Step> steps) {
@@ -511,6 +518,131 @@ public final class CiTrailer {
                 boss(steps, 10, "forgotten_queen", "v08_boss_queen", 6, "{f10:288.5,31,45.5}", "{f10:288.5,34,27.5}", 3.0, "lance",
                         "fan");
             }
+            case "town_b" -> {
+                town(steps);
+                if (want("30_town_church")) {
+                    // 西の通りを、結びの教会の正面へ進みながら上がる
+                    steps.add(Shot.of("30_town_church", 6).time(2000)
+                            .key("{at:-27,2.2,0.5}", "{at:-84,10,0.5}")
+                            .key("{at:-38,4.2,0.5}", "{at:-84,13,0.5}")
+                            .key("{at:-49,6.5,0.5}", "{at:-84,16,0.5}"));
+                }
+                if (want("32_town_lake")) {
+                    // 城壁の外の湖畔の釣り場：岸に沿って、湖を見ながら北へ
+                    steps.add(Shot.of("32_town_lake", 6).time(3000)
+                            .key("{at:-92,4,104}", "{at:-124,0,84}")
+                            .key("{at:-95,4.5,94}", "{at:-126,0,84}")
+                            .key("{at:-98,5,82}", "{at:-128,0,86}"));
+                }
+                if (want("33_town_rooftops")) {
+                    // 南東の屋根の上を、大結晶へ向かって低く飛ぶ（昼）
+                    steps.add(Shot.of("33_town_rooftops", 6).time(5000)
+                            .key("{at:90,34,70}", "{at:0,6,0}")
+                            .key("{at:66,30,48}", "{at:0,8,-20}")
+                            .key("{at:44,27,28}", "{at:0,10,-40}"));
+                }
+                if (want("34_town_night")) {
+                    // 夜の中央広場：灯りの中の大結晶へ寄る（暗いので明るく）
+                    steps.add(Shot.of("34_town_night", 6).time(18000).gamma(1.0)
+                            .key("{at:-11.6,8,13.8}", "{at:0,11,0}")
+                            .key("{at:-11.9,8.3,10}", "{at:0,11.5,0}")
+                            .key("{at:-11.2,8.6,6.5}", "{at:0,12,0}"));
+                }
+            }
+            case "floors_c" -> {
+                if (want("37_f06_chapel")) {
+                    floor(steps, 6);
+                    // 凍った村の外れの教会（雪と針葉樹）
+                    steps.add(Shot.of("37_f06_chapel", 6).time(1500)
+                            .key("{f6:262,24,250}", "{f6:228,20,232}")
+                            .key("{f6:256,22,244}", "{f6:228,21,232}")
+                            .key("{f6:250,20,238}", "{f6:228,22,232}"));
+                }
+                if (want("38_f08_lake")) {
+                    floor(steps, 8);
+                    // 西の葦原から、静かな湖と雪の山
+                    steps.add(Shot.of("38_f08_lake", 6).time(1500)
+                            .key("{f8:140,30,450}", "{f8:104,31,426}")
+                            .key("{f8:132,28.5,444}", "{f8:102,31,426}")
+                            .key("{f8:124,27.5,438}", "{f8:100,31,426}"));
+                }
+                if (want("39_f09_hall")) {
+                    floor(steps, 9);
+                    // 王城の大広間：柱の並びに沿って
+                    steps.add(Shot.of("39_f09_hall", 6).time(1500).gamma(0.8)
+                            .key("{f9:360.6,35,449.4}", "{f9:370,33,446}")
+                            .key("{f9:361.7,34.8,448.1}", "{f9:370,33.5,446}")
+                            .key("{f9:362.9,34.6,447}", "{f9:370,34,446}"));
+                }
+                if (want("40_f10_throne")) {
+                    floor(steps, 10);
+                    // 忘却の玉座の間：だれもいない玉座へ、まっすぐ進む
+                    steps.add(Shot.of("40_f10_throne", 6).time(1500)
+                            .key("{f10:288.5,39,103}", "{f10:288.5,36,27.5}")
+                            .key("{f10:288.5,38,95}", "{f10:288.5,37,27.5}")
+                            .key("{f10:288.5,37,86}", "{f10:288.5,38,27.5}"));
+                }
+            }
+            case "fights_a" -> {
+                fight(steps, "41_fight_rogue_a", 2, 214.5, 19, 258.5, 0, 1, "rogue", ROGUE,
+                        new String[]{"binding_threads", "phantom_blades", "thousand_shadows"},
+                        new String[]{"hakage_kitsune", "hakage_kitsune", "hakage_kitsune", "juhihei"});
+                fight(steps, "42_fight_healer_a", 3, 224.5, 27, 278.5, 0, 1, "healer", HEALER,
+                        new String[]{"judgment_bell", "heavens_bell", "calming_circle"},
+                        new String[]{"yodomi_slime", "suimon_nezumi", "yodomi_slime", "soujikihei"});
+                fight(steps, "43_fight_rogue_b", 6, 306.5, 17, 410.5, 315, 1, "rogue", ROGUE,
+                        new String[]{"venom_veil", "shadow_walk", "corrosion_storm"},
+                        new String[]{"frost_wolf", "frost_wolf", "frost_wolf", "frost_bear"});
+                fight(steps, "47_fight_wizard_b", 6, 228.5, 17, 234.5, 0, 1, "wizard", WIZARD,
+                        new String[]{"thunder_dragon", "absolute_zero", "ice_lance_rain"},
+                        new String[]{"frost_bear", "frost_wolf", "frost_bear", "statue_echo"});
+            }
+            case "fights_b" -> {
+                fight(steps, "44_fight_knight_b", 8, 372.5, 25, 598.5, 315, -1, "knight", KNIGHT,
+                        new String[]{"great_wheel", "ground_breaker", "spiral_cleave"},
+                        new String[]{"frost_crane", "frost_crane", "frost_crane", "fog_wraith"});
+                fight(steps, "45_fight_monk_b", 9, 382.5, 31, 556.5, 135, 1, "monk", MONK,
+                        new String[]{"ki_vortex", "mountain_breaker", "whirl_fist"},
+                        new String[]{"frozen_guard", "frost_hound", "frozen_guard", "forgotten_maid"});
+                fight(steps, "46_fight_healer_b", 10, 290.5, 31, 284.5, 135, 1, "healer", HEALER,
+                        new String[]{"prayer_circle", "judgment_light", "celestial_bell"},
+                        new String[]{"forgotten_attendant", "ice_bud", "forgotten_attendant", "memory_eater"});
+                fight(steps, "48_fight_archer_b", 2, 94.5, 27, 126.5, 270, 1, "archer", ARCHER,
+                        new String[]{"sky_piercer", "whirl_arrows", "storm_volley"},
+                        new String[]{"hakage_kitsune", "pokodake", "hakage_kitsune", "mayoi_bi"});
+            }
+            case "bosses_c" -> {
+                bossAs(steps, "rogue", ROGUE, "shadow_strike", "toxic_fog");
+                boss(steps, 2, "old_ward", "50_boss_oldward", 6, "{f2:216.5,19,67.5}", "{f2:216.5,19,56.5}", 3.0, "crack", "dark", 1.2,
+                        0.5, true);
+                bossAs(steps, "monk", MONK, "adamant_crush", "spin_kick");
+                boss(steps, 1, "veldhorn", "51_boss_veldhorn_b", 6, "{f1:192.5,15,62.5}", "{f1:192.5,15,51.5}", 2.5, "stomp", "earth_split",
+                        1.5, 0.5, true);
+                bossAs(steps, "wizard", WIZARD, "blizzard", "light_lance");
+                boss(steps, 3, "hydram", "52_boss_hydram_b", 6, "{f3:240.5,15,50.5}", "{f3:240.5,15,40.5}", 3.0, "flood", "sweep", 1.3, 1.0,
+                        true);
+                bossAs(steps, "archer", ARCHER, "arrow_rain", "piercing_light");
+                boss(steps, 4, "cantare", "53_boss_cantare_b", 6, "{f4:264.5,25,84.5}", "{f4:264.5,26,74.5}", 2.5, "song", "echo", 1.0, 0.5,
+                        true);
+                bossAs(steps, "healer", HEALER, "healing_spring", "judgment_bell");
+                boss(steps, 5, "ancient_guardian", "54_boss_guardian_b", 6, "{f5:288.5,49,73.5}", "{f5:288.5,49,63.5}", 3.0, "judge", "sever",
+                        1.2, 0.7, true);
+            }
+            case "bosses_d" -> {
+                bossAs(steps, "rogue", ROGUE, "shadow_run", "poison_mist");
+                boss(steps, 6, "ordo", "55_boss_ordo_b", 6, "{f6:304.5,17,111.5}", "{f6:304.5,17,98.5}", 2.5, "gaze", "sweep", 1.0, 0.5, true);
+                bossAs(steps, "wizard", WIZARD, "chain_lightning", "frost_wave");
+                boss(steps, 7, "reflecta", "56_boss_reflecta_b", 6, "{f7:336.5,17,111.5}", "{f7:336.5,17,101.5}", 2.0, "prism", "scatter", 1.0,
+                        0.5, true);
+                bossAs(steps, "archer", ARCHER, "burst_arrow", "drill_arrow");
+                boss(steps, 8, "mune", "57_boss_mune_b", 6, "{f8:360.5,25,145.5}", "{f8:360.5,19,128.5}", 3.0, "wave", "veil", 1.2, 0.5, true);
+                bossAs(steps, "healer", HEALER, "purifying_chime", "heavens_bell");
+                boss(steps, 9, "valgrim", "58_boss_valgrim_b", 6, "{f9:384.5,31,141.5}", "{f9:384.5,31,130.5}", 2.5, "march", "bash", 1.0, 0.9,
+                        true);
+                bossAs(steps, "monk", MONK, "sky_kick", "chain_kicks");
+                boss(steps, 10, "forgotten_queen", "59_boss_queen_b", 6, "{f10:288.5,31,45.5}", "{f10:288.5,34,27.5}", 3.0, "blizzard",
+                        "oblivion", 1.0, 0.5, true);
+            }
             default -> AmemaruMod.LOGGER.warn("[amemaru][trailer] unknown part {}", part);
         }
     }
@@ -716,6 +848,56 @@ public final class CiTrailer {
      */
     private static void boss(List<Step> steps, int floor, String type, String name, double seconds, String heroAt, String bossAt,
                              double bossHeight, String skillA, String skillB, double far, double gamma) {
+        boss(steps, floor, type, name, seconds, heroAt, bossAt, bossHeight, skillA, skillB, far, gamma, false);
+    }
+
+    /** 次のボスのカットの主人公：職業と見た目、使う2つの技（スキル枠の 0・1）。 */
+    private static void bossAs(List<Step> steps, String job, String[] gear, String skillA, String skillB) {
+        hero(steps, job, gear);
+        learn(steps, job, skillA, skillB);
+    }
+
+    /**
+     * 戦いのカット（その階の敵と）：主人公をその所に立たせ、前（5ブロックに3体、7.5ブロックに1体）に敵を出して、肩ごしに撮る。
+     * 主人公は 0.4・2.2・4.0 秒に、覚えた3つの技を順に使う。
+     *
+     * @param yaw  主人公の向き（0 が南、90 が西、180 が北、270 が東）
+     * @param side 1 なら右の肩ごし、-1 なら左の肩ごし
+     */
+    private static void fight(List<Step> steps, String name, int floor, double x, double y, double z, float yaw, int side, String job,
+                              String[] gear, String[] skills, String[] foes) {
+        if (!want(name)) {
+            return;
+        }
+        floor(steps, floor);
+        hero(steps, job, gear);
+        learn(steps, job, skills);
+        Vec3 h = new Vec3(x, y, z);
+        double r = Math.toRadians(yaw);
+        Vec3 d = new Vec3(-Math.sin(r), 0.0, Math.cos(r));
+        Vec3 right = new Vec3(-d.z, 0.0, d.x);
+        Vec3 c0 = h.subtract(d.scale(6.0)).add(right.scale(3.0 * side)).add(0.0, 2.4, 0.0);
+        Vec3 c1 = h.subtract(d.scale(4.4)).add(right.scale(2.4 * side)).add(0.0, 2.1, 0.0);
+        Vec3 aim = h.add(d.scale(4.0)).add(0.0, 1.0, 0.0);
+        String f = "f" + floor;
+        Vec3[] spots = {h.add(d.scale(5.0)).add(right.scale(-2.5)), h.add(d.scale(5.0)), h.add(d.scale(5.0)).add(right.scale(2.5)),
+                h.add(d.scale(7.5))};
+        String[] enemies = new String[foes.length];
+        for (int i = 0; i < foes.length; i++) {
+            enemies[i] = foes[i] + " " + local(f, spots[i % spots.length]);
+        }
+        Shot shot = skillShot(name, 6, local(f, h) + " " + fmt(yaw) + " 0", enemies)
+                .key(local(f, c0), local(f, aim))
+                .key(local(f, c1), local(f, aim.add(0.0, 0.1, 0.0)));
+        for (int i = 0; i < skills.length && i < 3; i++) {
+            shot.use(0.4 + 1.8 * i, i);
+        }
+        steps.add(shot);
+    }
+
+    /** @param mirror カメラを左の肩ごしにする（同じボスの2つめのカット） */
+    private static void boss(List<Step> steps, int floor, String type, String name, double seconds, String heroAt, String bossAt,
+                             double bossHeight, String skillA, String skillB, double far, double gamma, boolean mirror) {
         if (!want(name)) {
             return;
         }
@@ -735,7 +917,7 @@ public final class CiTrailer {
         double side = (tall ? 2.0 : 3.3) * Math.sqrt(far);
         double lift = (tall ? 2.6 : 2.2) * Math.sqrt(far);
         Vec3 dir = boss.subtract(hero).normalize();
-        Vec3 right = new Vec3(-dir.z, 0.0, dir.x);
+        Vec3 right = new Vec3(-dir.z, 0.0, dir.x).scale(mirror ? -1.0 : 1.0);
         Vec3 c0 = hero.subtract(dir.scale(back)).add(right.scale(side)).add(0.0, lift, 0.0);
         Vec3 c1 = hero.subtract(dir.scale(back - 1.9)).add(right.scale(side - 0.7)).add(0.0, lift - 0.3, 0.0);
         Vec3 aim = boss.add(0.0, bossHeight * 0.55, 0.0);
