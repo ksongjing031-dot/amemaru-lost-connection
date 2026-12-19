@@ -87,7 +87,10 @@ import java.util.regex.Pattern;
  */
 @Mod.EventBusSubscriber(modid = AmemaruMod.MOD_ID, value = Dist.CLIENT)
 public final class CiTrailer {
-    private static final String PART = System.getProperty("amemaru.ci.trailer", "").trim();
+    private static final String SPEC = System.getProperty("amemaru.ci.trailer", "").trim();
+    /** 撮る部分（「部分@名前の頭+名前の頭」と書くと、その部分の中の、名前がそれで始まるカットだけを撮り直す）。 */
+    private static final String PART = SPEC.contains("@") ? SPEC.substring(0, SPEC.indexOf('@')) : SPEC;
+    private static final List<String> ONLY = SPEC.contains("@") ? List.of(SPEC.substring(SPEC.indexOf('@') + 1).split("\\+")) : List.of();
     /** トレーラーの素材を撮るか。 */
     public static final boolean ENABLED = !PART.isEmpty();
     private static final boolean PORTRAIT = PART.contains("portrait");
@@ -290,117 +293,162 @@ public final class CiTrailer {
         switch (part) {
             case "town" -> {
                 town(steps);
-                steps.add(dawnSky());
-                steps.add(Shot.of("02_town_street", 7).time(1000)
-                        .key("{at:0.5,2.6,58}", "{at:0.5,5,0}")
-                        .key("{at:0.5,2.6,47}", "{at:0.5,6,0}")
-                        .key("{at:0.5,2.6,36}", "{at:0.5,7,0}"));
-                steps.add(crystal("03_crystal", 6));
-                steps.add(Shot.of("04_tower_gate", 7).time(2500)
-                        .key("{at:0.5,3.2,-114}", "{at:0.5,18,-165}")
-                        .key("{at:0.5,4.4,-130}", "{at:0.5,13,-165}")
-                        .key("{at:0.5,6,-146}", "{at:0.5,10,-172}")
-                        .key("{at:0.5,6.2,-156}", "{at:0.5,9.5,-172}"));
-                steps.add(Shot.of("29_dusk_title", 9).time(12650).anchor("{at:20,30,60}")
-                        .key("{at:10,24,34}", "{at:-10,8,-20}")
-                        .key("{at:30,44,90}", "{at:-20,14,-60}")
-                        .key("{at:50,72,150}", "{at:-30,20,-100}"));
-                hero(steps, "knight", KNIGHT);
-                learnKnightTree(steps);
-                steps.add(Shot.of("14_ui_status", 4).time(6000).actor("{at:0.5,1,12.5} 180 -5").screen(StatusScreen::new, StatusScreen.class));
-                steps.add(Shot.of("19_ui_skilltree", 5).time(6000).actor("{at:0.5,1,12.5} 180 -5")
-                        .screen(SkillTreeScreen::new, SkillTreeScreen.class)
-                        .client(0.4, mc -> selectSkill(mc, "whirlwind"))
-                        .client(1.6, mc -> selectSkill(mc, "earth_splitter"))
-                        .client(2.8, mc -> selectSkill(mc, "heaven_cleave"))
-                        .client(4.0, mc -> selectSkill(mc, "unfallen_castle")));
+                if (want("01_dawn_sky")) {
+                    steps.add(dawnSky());
+                }
+                if (want("02_town_street")) {
+                    steps.add(Shot.of("02_town_street", 7).time(1000)
+                            .key("{at:0.5,2.6,58}", "{at:0.5,5,0}")
+                            .key("{at:0.5,2.6,47}", "{at:0.5,6,0}")
+                            .key("{at:0.5,2.6,36}", "{at:0.5,7,0}"));
+                }
+                if (want("03_crystal")) {
+                    steps.add(crystal("03_crystal", 6));
+                }
+                if (want("04_tower_gate")) {
+                    steps.add(Shot.of("04_tower_gate", 7).time(2500)
+                            .key("{at:0.5,3.2,-114}", "{at:0.5,18,-165}")
+                            .key("{at:0.5,4.4,-130}", "{at:0.5,13,-165}")
+                            .key("{at:0.5,6,-146}", "{at:0.5,10,-172}")
+                            .key("{at:0.5,6.2,-156}", "{at:0.5,9.5,-172}"));
+                }
+                if (want("29_dusk_title")) {
+                    steps.add(Shot.of("29_dusk_title", 9).time(12650).anchor("{at:20,30,60}")
+                            .key("{at:10,24,34}", "{at:-10,8,-20}")
+                            .key("{at:30,44,90}", "{at:-20,14,-60}")
+                            .key("{at:50,72,150}", "{at:-30,20,-100}"));
+                }
+                if (want("14_ui_status") || want("19_ui_skilltree")) {
+                    hero(steps, "knight", KNIGHT);
+                    learnKnightTree(steps);
+                }
+                if (want("14_ui_status")) {
+                    steps.add(Shot.of("14_ui_status", 4).time(6000).actor("{at:0.5,1,12.5} 180 -5")
+                            .screen(StatusScreen::new, StatusScreen.class));
+                }
+                if (want("19_ui_skilltree")) {
+                    steps.add(Shot.of("19_ui_skilltree", 5).time(6000).actor("{at:0.5,1,12.5} 180 -5")
+                            .screen(SkillTreeScreen::new, SkillTreeScreen.class)
+                            .client(0.4, mc -> selectSkill(mc, "whirlwind"))
+                            .client(1.6, mc -> selectSkill(mc, "earth_splitter"))
+                            .client(2.8, mc -> selectSkill(mc, "heaven_cleave"))
+                            .client(4.0, mc -> selectSkill(mc, "unfallen_castle")));
+                }
             }
             case "floors_a" -> {
-                floor(steps, 1);
-                steps.add(Shot.of("05_f01_grassland", 6).time(1500)
-                        .key("{f1:189,28,266}", "{f1:176,17,222}")
-                        .key("{f1:184,25,250}", "{f1:175,16,212}")
-                        .key("{f1:180,23,238}", "{f1:173,15,202}"));
-                floor(steps, 2);
-                steps.add(Shot.of("06_f02_forest", 6).time(1500)
-                        .key("{f2:216,20.5,212}", "{f2:216,19,160}")
-                        .key("{f2:216,20.5,196}", "{f2:216,19,150}"));
-                floor(steps, 3);
-                steps.add(Shot.of("07_f03_waterway", 6).time(1500)
-                        .key("{f3:226.5,28.6,432}", "{f3:228,27,380}")
-                        .key("{f3:226.5,28.8,408}", "{f3:229,27,355}"));
-                floor(steps, 4);
-                steps.add(Shot.of("08_f04_temple", 6).time(1500)
-                        .key("{f4:264,52,527}", "{f4:264,27,430}")
-                        .key("{f4:264,46,508}", "{f4:264,27,420}"));
-                floor(steps, 5);
-                steps.add(Shot.of("09_f05_altar", 6).time(1500)
-                        .key("{f5:288,80,132}", "{f5:288,52,66}")
-                        .key("{f5:288,72,118}", "{f5:288,51,64}"));
+                if (want("05_f01_grassland")) {
+                    floor(steps, 1);
+                    steps.add(Shot.of("05_f01_grassland", 6).time(1500)
+                            .key("{f1:189,28,266}", "{f1:176,17,222}")
+                            .key("{f1:184,25,250}", "{f1:175,16,212}")
+                            .key("{f1:180,23,238}", "{f1:173,15,202}"));
+                }
+                if (want("06_f02_forest")) {
+                    floor(steps, 2);
+                    steps.add(Shot.of("06_f02_forest", 6).time(1500)
+                            .key("{f2:216,20.5,212}", "{f2:216,19,160}")
+                            .key("{f2:216,20.5,196}", "{f2:216,19,150}"));
+                }
+                if (want("07_f03_waterway")) {
+                    floor(steps, 3);
+                    steps.add(Shot.of("07_f03_waterway", 6).time(1500)
+                            .key("{f3:226.5,28.6,432}", "{f3:228,27,380}")
+                            .key("{f3:226.5,28.8,408}", "{f3:229,27,355}"));
+                }
+                if (want("08_f04_temple")) {
+                    floor(steps, 4);
+                    steps.add(Shot.of("08_f04_temple", 6).time(1500)
+                            .key("{f4:264,52,527}", "{f4:264,27,430}")
+                            .key("{f4:264,46,508}", "{f4:264,27,420}"));
+                }
+                if (want("09_f05_altar")) {
+                    floor(steps, 5);
+                    steps.add(Shot.of("09_f05_altar", 6).time(1500)
+                            .key("{f5:288,80,132}", "{f5:288,52,66}")
+                            .key("{f5:288,72,118}", "{f5:288,51,64}"));
+                }
             }
             case "floors_b" -> {
-                floor(steps, 6);
-                steps.add(Shot.of("10_f06_village", 6).time(1500)
-                        .key("{f6:312,38,452}", "{f6:312,18,388}")
-                        .key("{f6:312,30,436}", "{f6:312,18,378}"));
-                floor(steps, 7);
-                steps.add(Shot.of("11_f07_iceforest", 6).time(1500)
-                        .key("{f7:336,28,646}", "{f7:336,20,560}")
-                        .key("{f7:336,25,632}", "{f7:336,19,552}"));
-                floor(steps, 8);
-                steps.add(Shot.of("12_f08_lake", 6).time(1500)
-                        .key("{f8:360,36,470}", "{f8:360,28,428}")
-                        .key("{f8:360,32,456}", "{f8:360,28,426}"));
-                floor(steps, 9);
-                steps.add(Shot.of("13_f09_castle", 6).time(1500)
-                        .key("{f9:384.5,60,600}", "{f9:384.5,35,480}")
-                        .key("{f9:384.5,52,580}", "{f9:384.5,35,470}"));
+                if (want("10_f06_village")) {
+                    floor(steps, 6);
+                    steps.add(Shot.of("10_f06_village", 6).time(1500)
+                            .key("{f6:312,38,452}", "{f6:312,18,388}")
+                            .key("{f6:312,30,436}", "{f6:312,18,378}"));
+                }
+                if (want("11_f07_iceforest")) {
+                    floor(steps, 7);
+                    steps.add(Shot.of("11_f07_iceforest", 6).time(1500)
+                            .key("{f7:336,28,646}", "{f7:336,20,560}")
+                            .key("{f7:336,25,632}", "{f7:336,19,552}"));
+                }
+                if (want("12_f08_lake")) {
+                    floor(steps, 8);
+                    steps.add(Shot.of("12_f08_lake", 6).time(1500)
+                            .key("{f8:360,36,470}", "{f8:360,28,428}")
+                            .key("{f8:360,32,456}", "{f8:360,28,426}"));
+                }
+                if (want("13_f09_castle")) {
+                    floor(steps, 9);
+                    // 霧が濃いので、外庭の凍った兵士の隊列の中を、城へ向かって低く進む（城は霧の中の影）
+                    steps.add(Shot.of("13_f09_castle", 6).time(1500)
+                            .key("{f9:384.5,34.5,560}", "{f9:384.5,34,480}")
+                            .key("{f9:384.5,34.2,540}", "{f9:384.5,34,470}"));
+                }
             }
             case "skills" -> {
-                floor(steps, 4);
-                hero(steps, "knight", KNIGHT);
-                learn(steps, "knight", "earth_splitter", "whirlwind", "heaven_cleave");
-                steps.add(skillShot("15_skill_knight", 6, "{f4:264.5,25,328} 180 8",
-                        new String[]{"broken_beast {f4:262.5,25,320.5}", "broken_beast {f4:266.5,25,320.5}",
-                                "prayer_echo {f4:260.5,25,322.5}", "prayer_echo {f4:268.5,25,322.5}"})
-                        .key("{f4:273,27.5,330}", "{f4:263,26.5,325}")
-                        .key("{f4:273,27.5,326}", "{f4:263,26.5,324}")
-                        .use(0.6, 0).use(2.6, 1).use(4.0, 2));
-                floor(steps, 7);
-                hero(steps, "wizard", WIZARD);
-                learn(steps, "wizard", "meteor_shower", "comet");
-                steps.add(skillShot("16_skill_wizard", 6, "{f7:336.5,17,532} 180 12",
-                        new String[]{"ice_stag {f7:333.5,17,523.5}", "ice_stag {f7:336.5,17,522.5}", "ice_stag {f7:339.5,17,523.5}"})
-                        .key("{f7:344,24,546}", "{f7:336,18,524}")
-                        .key("{f7:342,22,542}", "{f7:336,18,523}")
-                        .use(0.3, 0).use(3.6, 1));
-                floor(steps, 1);
-                hero(steps, "archer", ARCHER);
-                learn(steps, "archer", "hundred_rain", "arrow_storm", "shooting_star");
-                steps.add(skillShot("17_skill_archer", 6, "{f1:186.5,10,270} 180 10",
-                        new String[]{"kakekiba_wolf {f1:183.5,10.5,262.5}", "kakekiba_wolf {f1:186.5,11.5,261.5}",
-                                "kakekiba_wolf {f1:189.5,12.5,262.5}", "ishikure_soldier {f1:186.5,11.5,258.5}"})
-                        .key("{f1:196,14.8,273}", "{f1:186,11.5,265}")
-                        .key("{f1:196,14.6,269}", "{f1:186,11.5,264}")
-                        .use(0.4, 0).use(2.8, 1).use(4.2, 2));
-                hero(steps, "monk", MONK);
-                learn(steps, "monk", "hundred_fists", "rising_dragon", "overlord_fists");
-                floor(steps, 4);
-                steps.add(skillShot("18_skill_monk", 6, "{f4:264.5,25,330} 180 4",
-                        new String[]{"broken_beast {f4:263.5,25,326.5}", "broken_beast {f4:266.5,25,326.5}",
-                                "prayer_echo {f4:264.5,25,324.5}"})
-                        .key("{f4:256,27.5,334}", "{f4:265,26.5,325}")
-                        .key("{f4:255,27.5,330}", "{f4:265,26.5,324}")
-                        .use(0.5, 0).use(2.5, 1).use(4.0, 2));
+                if (want("15_skill_knight")) {
+                    floor(steps, 4);
+                    hero(steps, "knight", KNIGHT);
+                    learn(steps, "knight", "earth_splitter", "whirlwind", "heaven_cleave");
+                    steps.add(skillShot("15_skill_knight", 6, "{f4:264.5,25,328} 180 8",
+                            new String[]{"broken_beast {f4:262.5,25,320.5}", "broken_beast {f4:266.5,25,320.5}",
+                                    "prayer_echo {f4:260.5,25,322.5}", "prayer_echo {f4:268.5,25,322.5}"})
+                            .key("{f4:270.5,27.0,331}", "{f4:263.5,26,324.5}")
+                            .key("{f4:270.5,26.8,327.5}", "{f4:263.5,26,324}")
+                            .use(0.6, 0).use(2.6, 1).use(4.0, 2));
+                }
+                if (want("16_skill_wizard")) {
+                    floor(steps, 7);
+                    hero(steps, "wizard", WIZARD);
+                    learn(steps, "wizard", "meteor_shower", "comet");
+                    steps.add(skillShot("16_skill_wizard", 6, "{f7:336.5,17,532} 180 12",
+                            new String[]{"ice_stag {f7:333.5,17,523.5}", "ice_stag {f7:336.5,17,522.5}", "ice_stag {f7:339.5,17,523.5}"})
+                            .key("{f7:339.8,19.4,538.5}", "{f7:336.5,18.5,522}")
+                            .key("{f7:339.1,19.1,536.4}", "{f7:336.5,18.5,521.5}")
+                            .use(0.3, 0).use(3.6, 1));
+                }
+                if (want("17_skill_archer")) {
+                    floor(steps, 1);
+                    hero(steps, "archer", ARCHER);
+                    learn(steps, "archer", "hundred_rain", "arrow_storm", "shooting_star");
+                    steps.add(skillShot("17_skill_archer", 6, "{f1:186.5,10,270} 180 10",
+                            new String[]{"kakekiba_wolf {f1:183.5,10.5,262.5}", "kakekiba_wolf {f1:186.5,11.5,261.5}",
+                                    "kakekiba_wolf {f1:189.5,12.5,262.5}", "ishikure_soldier {f1:186.5,11.5,258.5}"})
+                            .key("{f1:196,14.8,273}", "{f1:186,11.5,265}")
+                            .key("{f1:196,14.6,269}", "{f1:186,11.5,264}")
+                            .use(0.4, 0).use(2.8, 1).use(4.2, 2));
+                }
+                if (want("18_skill_monk")) {
+                    floor(steps, 4);
+                    hero(steps, "monk", MONK);
+                    learn(steps, "monk", "hundred_fists", "rising_dragon", "overlord_fists");
+                    steps.add(skillShot("18_skill_monk", 6, "{f4:264.5,25,330} 180 4",
+                            new String[]{"broken_beast {f4:263.5,25,326.5}", "broken_beast {f4:266.5,25,326.5}",
+                                    "prayer_echo {f4:264.5,25,324.5}"})
+                            .key("{f4:259,26.8,333.5}", "{f4:265,26,326}")
+                            .key("{f4:258.5,26.6,330}", "{f4:265,26,325.5}")
+                            .use(0.5, 0).use(2.5, 1).use(4.0, 2));
+                }
             }
             case "bosses_a" -> {
                 hero(steps, "knight", KNIGHT);
                 learn(steps, "knight", "whirlwind", "heaven_cleave", "leap_slash");
-                boss(steps, 1, "veldhorn", "20_boss_veldhorn", 6, "{f1:192.5,15,62.5}", "{f1:192.5,15,51.5}", 2.0, "leap", "charge");
-                boss(steps, 3, "hydram", "21_boss_hydram", 6, "{f3:240.5,15,50.5}", "{f3:240.5,15,40.5}", 2.0, "cannon", "whirl");
+                // 大きなボス（ヴェルドホーンは跳んで主人公のそばに降りる）は、カメラを遠めにする。水門の広間は暗いので明るく
+                boss(steps, 1, "veldhorn", "20_boss_veldhorn", 6, "{f1:192.5,15,62.5}", "{f1:192.5,15,51.5}", 2.5, "leap", "charge", 1.5, 0.5);
+                boss(steps, 3, "hydram", "21_boss_hydram", 6, "{f3:240.5,15,50.5}", "{f3:240.5,15,40.5}", 3.0, "cannon", "whirl", 1.3, 1.0);
                 boss(steps, 4, "cantare", "22_boss_cantare", 6, "{f4:264.5,25,84.5}", "{f4:264.5,26,74.5}", 2.5, "pillars", "wave");
-                boss(steps, 5, "ancient_guardian", "23_boss_guardian", 6, "{f5:288.5,49,73.5}", "{f5:288.5,49,63.5}", 2.5, "beam",
-                        "slam");
+                boss(steps, 5, "ancient_guardian", "23_boss_guardian", 6, "{f5:288.5,49,73.5}", "{f5:288.5,49,63.5}", 3.0, "beam",
+                        "slam", 1.2, 0.7);
             }
             case "bosses_b" -> {
                 hero(steps, "knight", KNIGHT);
@@ -408,53 +456,59 @@ public final class CiTrailer {
                 // 広場の真ん中の泉の西で（泉がボスを隠さないように）
                 boss(steps, 6, "ordo", "24_boss_ordo", 6, "{f6:304.5,17,111.5}", "{f6:304.5,17,98.5}", 2.5, "icicle", "blizzard");
                 boss(steps, 7, "reflecta", "25_boss_reflecta", 6, "{f7:336.5,17,111.5}", "{f7:336.5,17,101.5}", 2.0, "shards", "claw");
-                boss(steps, 8, "mune", "26_boss_mune", 6, "{f8:360.5,25,145.5}", "{f8:360.5,19,128.5}", 3.0, "rise", "tail");
-                boss(steps, 9, "valgrim", "27_boss_valgrim", 6, "{f9:384.5,31,141.5}", "{f9:384.5,31,130.5}", 2.5, "spears", "thrust");
+                boss(steps, 8, "mune", "26_boss_mune", 6, "{f8:360.5,25,145.5}", "{f8:360.5,19,128.5}", 3.0, "rise", "tail", 1.2, 0.5);
+                boss(steps, 9, "valgrim", "27_boss_valgrim", 6, "{f9:384.5,31,141.5}", "{f9:384.5,31,130.5}", 2.5, "spears", "thrust", 1.0,
+                        0.9);
                 boss(steps, 10, "forgotten_queen", "28_boss_queen", 7, "{f10:288.5,31,45.5}", "{f10:288.5,34,27.5}", 3.0, "lance", "fan");
             }
             case "portrait_a" -> {
                 town(steps);
-                steps.add(crystalPortrait());
-                steps.add(Shot.of("v02_town", 6).time(1500)
-                        .key("{at:0.5,95,30}", "{at:0.5,0,0}")
-                        .key("{at:0.5,92,-40}", "{at:0.5,0,-70}")
-                        .key("{at:0.5,88,-110}", "{at:0.5,0,-140}"));
-                steps.add(Shot.of("v09_title", 7).time(12650).anchor("{at:0.5,2,-110}")
-                        .key("{at:0.5,2.6,-118}", "{at:0.5,20,-165}")
-                        .key("{at:0.5,3,-126}", "{at:0.5,26,-165}"));
-                floor(steps, 1);
-                steps.add(Shot.of("v03_f01_grassland", 6).time(1500)
-                        .key("{f1:192.5,20,290}", "{f1:192.5,14,240}")
-                        .key("{f1:192.5,18,268}", "{f1:192.5,14,220}"));
+                if (want("v01_crystal")) {
+                    steps.add(crystalPortrait());
+                }
+                if (want("v02_town")) {
+                    steps.add(Shot.of("v02_town", 6).time(1500)
+                            .key("{at:0.5,95,30}", "{at:0.5,0,0}")
+                            .key("{at:0.5,92,-40}", "{at:0.5,0,-70}")
+                            .key("{at:0.5,88,-110}", "{at:0.5,0,-140}"));
+                }
+                if (want("v09_title")) {
+                    steps.add(Shot.of("v09_title", 7).time(12650).anchor("{at:0.5,2,-110}")
+                            .key("{at:0.5,2.6,-118}", "{at:0.5,20,-165}")
+                            .key("{at:0.5,3,-126}", "{at:0.5,26,-165}"));
+                }
+                if (want("v03_f01_grassland")) {
+                    floor(steps, 1);
+                    steps.add(Shot.of("v03_f01_grassland", 6).time(1500)
+                            .key("{f1:192.5,20,290}", "{f1:192.5,14,240}")
+                            .key("{f1:192.5,18,268}", "{f1:192.5,14,220}"));
+                }
             }
             case "portrait_b" -> {
-                floor(steps, 7);
-                steps.add(Shot.of("v04_f07_iceforest", 6).time(1500)
-                        .key("{f7:336,24,628}", "{f7:336,19,560}")
-                        .key("{f7:336,21,610}", "{f7:336,19,550}"));
-                hero(steps, "wizard", WIZARD);
-                learn(steps, "wizard", "meteor_shower", "comet");
-                steps.add(skillShot("v05_skill_wizard", 6, "{f7:336.5,17,532} 180 12",
-                        new String[]{"ice_stag {f7:333.5,17,523.5}", "ice_stag {f7:336.5,17,522.5}", "ice_stag {f7:339.5,17,523.5}"})
-                        .key("{f7:338,18.5,539}", "{f7:336,22,522}")
-                        .key("{f7:337.5,18.3,537}", "{f7:336,23,521}")
-                        .use(0.3, 0).use(3.6, 1));
+                if (want("v04_f07_iceforest") || want("v05_skill_wizard")) {
+                    floor(steps, 7);
+                }
+                if (want("v04_f07_iceforest")) {
+                    steps.add(Shot.of("v04_f07_iceforest", 6).time(1500)
+                            .key("{f7:336,24,628}", "{f7:336,19,560}")
+                            .key("{f7:336,21,610}", "{f7:336,19,550}"));
+                }
+                if (want("v05_skill_wizard")) {
+                    hero(steps, "wizard", WIZARD);
+                    learn(steps, "wizard", "meteor_shower", "comet");
+                    steps.add(skillShot("v05_skill_wizard", 6, "{f7:336.5,17,532} 180 12",
+                            new String[]{"ice_stag {f7:333.5,17,523.5}", "ice_stag {f7:336.5,17,522.5}", "ice_stag {f7:339.5,17,523.5}"})
+                            .key("{f7:338,18.5,539}", "{f7:336,22,522}")
+                            .key("{f7:337.5,18.3,537}", "{f7:336,23,521}")
+                            .use(0.3, 0).use(3.6, 1));
+                }
                 hero(steps, "knight", KNIGHT);
                 learn(steps, "knight", "whirlwind", "heaven_cleave", "leap_slash");
                 boss(steps, 7, "reflecta", "v07_boss_reflecta", 6, "{f7:336.5,17,111.5}", "{f7:336.5,17,101.5}", 2.0, "shards", "claw");
-                boss(steps, 3, "hydram", "v06_boss_hydram", 6, "{f3:240.5,15,50.5}", "{f3:240.5,15,40.5}", 2.0, "cannon", "whirl");
+                boss(steps, 3, "hydram", "v06_boss_hydram", 6, "{f3:240.5,15,50.5}", "{f3:240.5,15,40.5}", 3.0, "cannon", "whirl", 1.0,
+                        1.0);
                 boss(steps, 10, "forgotten_queen", "v08_boss_queen", 6, "{f10:288.5,31,45.5}", "{f10:288.5,34,27.5}", 3.0, "lance",
                         "fan");
-            }
-            // 試し撮り（12月19日のはじめ）
-            case "pilot" -> {
-                town(steps);
-                steps.add(dawnSky());
-                steps.add(crystal("03_crystal", 6));
-            }
-            case "pilot_portrait" -> {
-                town(steps);
-                steps.add(crystalPortrait());
             }
             default -> AmemaruMod.LOGGER.warn("[amemaru][trailer] unknown part {}", part);
         }
@@ -462,10 +516,11 @@ public final class CiTrailer {
 
     /** 01：夜明けの雲の下から、城壁の街へ下りていく（西から東を向く。朝日の側を見る）。 */
     private static Shot dawnSky() {
-        return Shot.of("01_dawn_sky", 7).time(23450).anchor("{at:-60,40,20}")
-                .key("{at:-150,115,60}", "{at:0,0,-10}")
-                .key("{at:-125,88,48}", "{at:0,4,-12}")
-                .key("{at:-100,62,36}", "{at:0,8,-16}");
+        // 23000 ごろが朝焼けのいちばん濃い所（撮る前の待ちと、撮る間に 300 tick ほど進む）。地平線が入るように、少し遠くを見る
+        return Shot.of("01_dawn_sky", 7).time(22950).anchor("{at:-60,40,20}")
+                .key("{at:-150,115,60}", "{at:40,10,-20}")
+                .key("{at:-125,88,48}", "{at:40,12,-20}")
+                .key("{at:-100,62,36}", "{at:40,14,-20}");
     }
 
     /** 03：広場の大結晶を、下から見上げていく。 */
@@ -511,6 +566,8 @@ public final class CiTrailer {
                 command(mc, "gamemode spectator @p");
                 command(mc, "effect give @p minecraft:invisibility infinite 0 true");
                 command(mc, "attribute @p minecraft:generic.knockback_resistance base set 1");
+                // 倒れない（HPは1まで）。倒れると、しばらくして街の教会へ戻され、撮っている階から消える（12月19日の1回目）
+                command(mc, "amemaru admin debug guard @a on");
                 // ボスの「みんなで受ける一撃」はひとりでは倒れるので、印と演出だけにする。全員を狙う大技は、ボスが自分では出さない
                 command(mc, "amemaru admin boss share safe");
                 command(mc, "amemaru admin boss party manual");
@@ -634,6 +691,10 @@ public final class CiTrailer {
         }
         shot.before("amemaru admin debug vitals @a 100 100");
         shot.before("amemaru admin skill cooldown @a");
+        // 撮り終えたら、出した敵を消す（残ると、次のカットの準備の間に主人公を襲う）
+        for (String enemy : enemies) {
+            shot.after(in + "positioned " + at + " run kill @e[type=amemaru:" + enemy.split(" ", 2)[0] + ",distance=..80]");
+        }
         return shot;
     }
 
@@ -643,6 +704,18 @@ public final class CiTrailer {
      */
     private static void boss(List<Step> steps, int floor, String type, String name, double seconds, String heroAt, String bossAt,
                              double bossHeight, String skillA, String skillB) {
+        boss(steps, floor, type, name, seconds, heroAt, bossAt, bossHeight, skillA, skillB, 1.0, 0.5);
+    }
+
+    /**
+     * @param far   カメラの遠さ（1 がふつう。大きなボスは 1.5 ほど）
+     * @param gamma 明るさ（0.5 がふつう。暗い広間は 1.0）
+     */
+    private static void boss(List<Step> steps, int floor, String type, String name, double seconds, String heroAt, String bossAt,
+                             double bossHeight, String skillA, String skillB, double far, double gamma) {
+        if (!want(name)) {
+            return;
+        }
         floor(steps, floor);
         steps.add(commands(20,
                 "gamemode adventure @p",
@@ -655,9 +728,9 @@ public final class CiTrailer {
         String f = "f" + floor;
         boolean tall = name.startsWith("v");
         // 縦長は、もう少しうしろから（ボスの背の高さが入るように）
-        double back = tall ? 8.0 : 6.0;
-        double side = tall ? 2.0 : 3.3;
-        double lift = tall ? 2.6 : 2.2;
+        double back = (tall ? 8.0 : 6.0) * far;
+        double side = (tall ? 2.0 : 3.3) * Math.sqrt(far);
+        double lift = (tall ? 2.6 : 2.2) * Math.sqrt(far);
         Vec3 dir = boss.subtract(hero).normalize();
         Vec3 right = new Vec3(-dir.z, 0.0, dir.x);
         Vec3 c0 = hero.subtract(dir.scale(back)).add(right.scale(side)).add(0.0, lift, 0.0);
@@ -665,7 +738,9 @@ public final class CiTrailer {
         Vec3 aim = boss.add(0.0, bossHeight * 0.55, 0.0);
         float yaw = (float) (Mth.atan2(-dir.x, dir.z) * Mth.RAD_TO_DEG);
         steps.add(teleport("execute in amemaru:tower run tp @p " + local(f, hero) + " " + fmt(yaw) + " 0", 240));
-        steps.add(Shot.of(name, seconds).time(6000).actor(local(f, hero) + " " + fmt(yaw) + " 0")
+        steps.add(Shot.of(name, seconds).time(6000).actor(local(f, hero) + " " + fmt(yaw) + " 0").gamma(gamma)
+                // 9階の近衛長の部下は、主人公とカメラの間に立つので、撮る前に下がらせる（消す）
+                .before("execute in amemaru:tower run kill @e[type=amemaru:valgrim_guard]")
                 .before("execute in amemaru:tower run tp @e[type=amemaru:" + type + ",limit=1,sort=nearest] " + local(f, boss) + " "
                         + fmt(yaw + 180.0F) + " 0")
                 .before("amemaru admin skill cooldown @a")
@@ -691,6 +766,19 @@ public final class CiTrailer {
 
     private static String fmt(double v) {
         return String.format(Locale.ROOT, "%.2f", v);
+    }
+
+    /** そのカットを撮るか（撮り直しで、名前の頭を書いたときは、それで始まるカットだけ）。 */
+    private static boolean want(String name) {
+        if (ONLY.isEmpty()) {
+            return true;
+        }
+        for (String head : ONLY) {
+            if (!head.isEmpty() && name.startsWith(head)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Step teleport(String command, int waitTicks) {
@@ -746,8 +834,10 @@ public final class CiTrailer {
         final List<Timed> timed = new ArrayList<>();
         final List<Action> actions = new ArrayList<>();
         final List<String> before = new ArrayList<>();
+        final List<String> after = new ArrayList<>();
         int dayTime = -1;
         double fov = 70.0;
+        double gamma = 0.5;
         /** 人が立つ所（区画を読み込ませる所。null ならカメラについて行く）。 */
         @Nullable
         String anchor;
@@ -817,6 +907,16 @@ public final class CiTrailer {
 
         Shot before(String command) {
             before.add(command);
+            return this;
+        }
+
+        Shot after(String command) {
+            after.add(command);
+            return this;
+        }
+
+        Shot gamma(double gamma) {
+            this.gamma = gamma;
             return this;
         }
 
@@ -956,6 +1056,7 @@ public final class CiTrailer {
             Path out = mc.gameDirectory.toPath().resolve("videos").resolve(name + ".mp4");
             RenderTarget target = mc.getMainRenderTarget();
             encoder = Encoder.open(out, target.width, target.height, rolled);
+            mc.options.gamma().set(gamma);
             recordStart = Util.getMillis();
             Clock.begin(mc);
             recording = true;
@@ -1036,6 +1137,10 @@ public final class CiTrailer {
             }
             if (mc.player != null) {
                 mc.setCameraEntity(mc.player);
+            }
+            mc.options.gamma().set(0.5);
+            for (String c : after) {
+                command(mc, resolve(c));
             }
             desiredScreen = HoldScreen::new;
             desiredClass = HoldScreen.class;
