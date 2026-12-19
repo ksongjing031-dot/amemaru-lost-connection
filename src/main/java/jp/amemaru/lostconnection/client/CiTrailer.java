@@ -9,6 +9,7 @@ import jp.amemaru.lostconnection.admin.CityOutskirts;
 import jp.amemaru.lostconnection.client.screen.SkillTreeScreen;
 import jp.amemaru.lostconnection.client.screen.StatusScreen;
 import jp.amemaru.lostconnection.core.config.ClientConfig;
+import jp.amemaru.lostconnection.network.s2c.SyncDefinitionsS2C;
 import jp.amemaru.lostconnection.tower.FloorBuild;
 import jp.amemaru.lostconnection.tower.FloorDef;
 import jp.amemaru.lostconnection.tower.FloorDefs;
@@ -18,18 +19,26 @@ import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderGuiEvent;
+import net.minecraftforge.client.event.RenderNameTagEvent;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.server.ServerLifecycleHooks;
@@ -46,12 +55,14 @@ import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.LockSupport;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -60,16 +71,19 @@ import java.util.regex.Pattern;
  * 12月19日：トレーラーの映像素材を、GitHub Actions のゲームの中で撮る（{@code -Damemaru.ci.trailer=<撮る部分>} のときだけ動く。
  * 遊ぶときは何もしない）。
  *
- * <p>CI の機械には画面の部品がない（ソフトで描く）ので、1コマを描くのに1秒ほどかかる。ふつうに録ると、ゲームの時間が先へ進んで
+ * <p>CI の機械には画面の部品がない（ソフトで描く）ので、1コマを描くのに時間がかかる。ふつうに録ると、ゲームの時間が先へ進んで
  * 速回しになる。そこで、撮っている間はゲームの時計を止めて、1コマごとに 1/30 秒ずつだけ進める（クライアントの tick とサーバーの tick を
  * そろえて進める）。カメラは、見えない印（{@link EntityType#MARKER}）をカメラにして、決めた通り道をなめらかに動かす。描けた絵は
- * ffmpeg に渡して MP4 にする（{@code run/videos/<名前>.mp4}。HUD は出さない）。</p>
+ * ffmpeg に渡して MP4 にする（{@code run/videos/<名前>.mp4}）。</p>
  *
  * <ul>
  *   <li>区画がまだ描けていないコマ（遠くの区画が届く前・形を作り直している途中）は撮らず、時計を止めたまま描き直す（穴のあいた絵を撮らない）</li>
+ *   <li>HUD・チャット・名前の札・敵の名前と HP のバーは描かない（画面のカットだけ、その画面を描く）</li>
  *   <li>縦長（{@code portrait} の部分）は、窓を 1080×1920 にする。窓がその大きさにならないときは、カメラを横に倒して撮り、ffmpeg で起こす</li>
- *   <li>撮り終えたら、何も描かない画面を閉じる（そのあと mc-runtime-test がクライアントでの自動テストを始める）</li>
+ *   <li>撮り終えたら、ゲームを閉じる（クライアントでの自動テストは、ふだんの CI で動かす）</li>
  * </ul>
+ *
+ * <p>カメラの通り道は、tools/mapgen の階と街の設計データを、手元で光線で描いて確かめてから決めた（見え方の下書き）。</p>
  */
 @Mod.EventBusSubscriber(modid = AmemaruMod.MOD_ID, value = Dist.CLIENT)
 public final class CiTrailer {
@@ -80,14 +94,25 @@ public final class CiTrailer {
     private static final int FPS = 30;
     private static final int WIDTH = PORTRAIT ? 1080 : 1920;
     private static final int HEIGHT = PORTRAIT ? 1920 : 1080;
-    /** 街を建てる所（ワールドの出る所から離す。あとで動くクライアントでの自動テストの場所と重ならないように）。y は平らな地面の高さ。 */
+    /** 街を建てる所（ワールドの出る所から離す）。y は平らな地面の高さ（道のブロック）。 */
     private static final BlockPos TOWN = new BlockPos(1024, 64, 0);
     private static final Pattern STATS = Pattern.compile("pC: *(\\d+), pU: *(\\d+)");
+
+    /** 主人公の職業ごとの見た目（霜銀の装備：頭・胴・脚・足・右手・左手）。 */
+    private static final String[] KNIGHT = {"frost_silver_knight_helm", "frost_silver_knight_cuirass", "frost_silver_knight_greaves",
+            "frost_silver_knight_sabatons", "frost_silver_sword", "frost_silver_shield"};
+    private static final String[] WIZARD = {"frost_silver_wizard_hat", "frost_silver_wizard_robe", "frost_silver_wizard_legwear",
+            "frost_silver_wizard_shoes", "frost_silver_staff", null};
+    private static final String[] ARCHER = {"frost_silver_archer_cap", "frost_silver_archer_jerkin", "frost_silver_archer_leggings",
+            "frost_silver_archer_boots", "frost_silver_bow", null};
+    private static final String[] MONK = {"frost_silver_monk_headband", "frost_silver_monk_gi", "frost_silver_monk_hakama",
+            "frost_silver_monk_sandals", "frost_silver_gauntlets", null};
 
     private static final List<Step> STEPS = new ArrayList<>();
     private static int stepIndex = -1;
     private static int stepAge;
     private static boolean done;
+    private static int closeIn = -1;
     /** 開いておく画面（ふつうは何も描かない画面。画面のカットの間は、その画面）。 */
     private static Supplier<Screen> desiredScreen = HoldScreen::new;
     private static Class<?> desiredClass = HoldScreen.class;
@@ -109,13 +134,21 @@ public final class CiTrailer {
             Clock.clientTicks++;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (done || mc.player == null || mc.level == null) {
+        if (closeIn >= 0 && closeIn-- == 0) {
+            // 撮り終えた：ゲームを閉じる（このあとの段は、ログと素材を書き出す）
+            mc.stop();
+            return;
+        }
+        if (mc.player == null || mc.level == null) {
             return;
         }
         // 何も描かない画面（またはカットの画面）を開いたままにする。mc-runtime-test は毎 tick のはじめに画面を閉じるので、毎 tick 開き直す。
         // 画面が閉じたままの tick があると、自動テストが撮影の途中で始まる
         if (mc.screen == null || mc.screen.getClass() != desiredClass) {
             mc.setScreen(desiredScreen.get());
+        }
+        if (done) {
+            return;
         }
         if (stepIndex < 0) {
             STEPS.clear();
@@ -152,12 +185,8 @@ public final class CiTrailer {
         if (mc.player != null) {
             mc.setCameraEntity(mc.player);
         }
-        command(mc, "gamemode creative @p");
-        command(mc, "effect clear @p");
-        command(mc, "execute in minecraft:overworld run tp @p 0.5 65 0.5");
-        mc.options.hideGui = false;
-        mc.setScreen(null);
         AmemaruMod.LOGGER.info("[amemaru][trailer] part {} finished in {} s", PART, (Util.getMillis() - startedAt) / 1000L);
+        closeIn = 40;
     }
 
     @SubscribeEvent
@@ -182,10 +211,34 @@ public final class CiTrailer {
         }
     }
 
+    /** HUD・チャット・字幕・ボスの名前のバーなどを描かない（画面は、この外で描かれる）。 */
+    @SubscribeEvent
+    public static void onRenderGui(RenderGuiEvent.Pre event) {
+        if (ENABLED) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** 名前の札を描かない（ほかの所が出すと決めても、いちばん最後に消す）。 */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onNameTag(RenderNameTagEvent event) {
+        if (ENABLED) {
+            event.setResult(Event.Result.DENY);
+        }
+    }
+
     @SubscribeEvent
     public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         if (ENABLED && rolled && Shot.current != null && Shot.current.recording) {
             event.setRoll(90.0F);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onFov(ViewportEvent.ComputeFov event) {
+        Shot shot = Shot.current;
+        if (ENABLED && shot != null && shot.recording && shot.fov > 0.0) {
+            event.setFOV(shot.fov);
         }
     }
 
@@ -221,46 +274,214 @@ public final class CiTrailer {
 
     // ================================================================ 台本
 
-    /** 撮る部分ごとの段取り。 */
+    /**
+     * 撮る部分ごとの段取り。部分は CI の別々の機械で並べて撮る（ワールドは部分ごとに別）。
+     *
+     * <ul>
+     *   <li>town：街（01 夜明けの空・02 朝の通り・03 大結晶・04 塔の門・29 夕暮れ）と、画面（14 ステータス・19 スキルツリー）</li>
+     *   <li>floors_a・floors_b：塔の1〜5階・6〜9階の景色（05〜13）</li>
+     *   <li>skills：ナイト・ウィザード・アーチャー・モンクの技（15〜18）</li>
+     *   <li>bosses_a・bosses_b：1・3・4・5階・6〜10階のボス（20〜28）</li>
+     *   <li>portrait_a・portrait_b：縦長の版（v01〜v09）</li>
+     * </ul>
+     */
     private static void script(String part, List<Step> steps) {
         steps.add(setup());
         switch (part) {
-            case "pilot" -> {
+            case "town" -> {
                 town(steps);
-                steps.add(Shot.of("01_dawn_sky", 7).time(23400).anchor("{at:0,70,0}")
-                        .key("{at:152,172,148}", "{at:0,0,-10}")
-                        .key("{at:124,122,121}", "{at:0,4,-12}")
-                        .key("{at:96,74,94}", "{at:0,8,-16}"));
-                steps.add(Shot.of("03_crystal", 6).time(1000).anchor("{at:0,40,0}")
-                        .key("{at:0.5,2.6,15.5}", "{at:0.5,9,0}")
-                        .key("{at:0.5,3.6,12.5}", "{at:0.5,15,0}")
-                        .key("{at:0.5,4.8,9.5}", "{at:0.5,24,0}"));
+                steps.add(dawnSky());
+                steps.add(Shot.of("02_town_street", 7).time(1000)
+                        .key("{at:0.5,2.6,58}", "{at:0.5,5,0}")
+                        .key("{at:0.5,2.6,47}", "{at:0.5,6,0}")
+                        .key("{at:0.5,2.6,36}", "{at:0.5,7,0}"));
+                steps.add(crystal("03_crystal", 6));
+                steps.add(Shot.of("04_tower_gate", 7).time(2500)
+                        .key("{at:0.5,3.2,-114}", "{at:0.5,18,-165}")
+                        .key("{at:0.5,4.4,-130}", "{at:0.5,13,-165}")
+                        .key("{at:0.5,6,-146}", "{at:0.5,10,-172}")
+                        .key("{at:0.5,6.2,-156}", "{at:0.5,9.5,-172}"));
+                steps.add(Shot.of("29_dusk_title", 9).time(12650).anchor("{at:20,30,60}")
+                        .key("{at:10,24,34}", "{at:-10,8,-20}")
+                        .key("{at:30,44,90}", "{at:-20,14,-60}")
+                        .key("{at:50,72,150}", "{at:-30,20,-100}"));
+                hero(steps, "knight", KNIGHT);
+                learnKnightTree(steps);
+                steps.add(Shot.of("14_ui_status", 4).time(6000).actor("{at:0.5,1,12.5} 180 -5").screen(StatusScreen::new, StatusScreen.class));
+                steps.add(Shot.of("19_ui_skilltree", 5).time(6000).actor("{at:0.5,1,12.5} 180 -5")
+                        .screen(SkillTreeScreen::new, SkillTreeScreen.class)
+                        .client(0.4, mc -> selectSkill(mc, "whirlwind"))
+                        .client(1.6, mc -> selectSkill(mc, "earth_splitter"))
+                        .client(2.8, mc -> selectSkill(mc, "heaven_cleave"))
+                        .client(4.0, mc -> selectSkill(mc, "unfallen_castle")));
+            }
+            case "floors_a" -> {
                 floor(steps, 1);
                 steps.add(Shot.of("05_f01_grassland", 6).time(1500)
-                        .key("{f1:187.5,27,259.5}", "{f1:176.5,17,219.5}")
-                        .key("{f1:184.5,25,251.5}", "{f1:175.5,16,212.5}")
-                        .key("{f1:181.5,23,243.5}", "{f1:173.5,15,205.5}"));
-                knight(steps);
-                bossArena(steps, 1, "{f1:192.5,15,68.5} 180 4");
-                steps.add(Shot.of("20_boss_veldhorn", 6).time(1500).actor("{f1:192.5,15,65.5} 180 0")
-                        .before("execute in amemaru:tower run tp @e[type=amemaru:veldhorn,limit=1] {f1:192.5,15,51.5} 0 0")
-                        .key("{f1:205.5,19.5,61.5}", "{f1:192.5,16.5,58.5}")
-                        .key("{f1:204.5,18.6,59.5}", "{f1:192.5,16.6,57.5}")
-                        .key("{f1:203.5,17.8,57.5}", "{f1:192.5,16.8,56.5}")
-                        .at(0.0, "amemaru admin debug vitals @a 100 100")
-                        .at(0.25, "amemaru admin boss skill 1 charge")
-                        .at(3.0, "amemaru admin debug vitals @a 100 100")
-                        .at(3.4, "amemaru admin boss skill 1 stomp"));
-                steps.add(Shot.of("14_ui_status", 4).time(6000).actor("{at:0.5,1,12.5} 180 -5").screen(StatusScreen::new, StatusScreen.class));
+                        .key("{f1:189,28,266}", "{f1:176,17,222}")
+                        .key("{f1:184,25,250}", "{f1:175,16,212}")
+                        .key("{f1:180,23,238}", "{f1:173,15,202}"));
+                floor(steps, 2);
+                steps.add(Shot.of("06_f02_forest", 6).time(1500)
+                        .key("{f2:216,20.5,212}", "{f2:216,19,160}")
+                        .key("{f2:216,20.5,196}", "{f2:216,19,150}"));
+                floor(steps, 3);
+                steps.add(Shot.of("07_f03_waterway", 6).time(1500)
+                        .key("{f3:226.5,28.6,432}", "{f3:228,27,380}")
+                        .key("{f3:226.5,28.8,408}", "{f3:229,27,355}"));
+                floor(steps, 4);
+                steps.add(Shot.of("08_f04_temple", 6).time(1500)
+                        .key("{f4:264,52,527}", "{f4:264,27,430}")
+                        .key("{f4:264,46,508}", "{f4:264,27,420}"));
+                floor(steps, 5);
+                steps.add(Shot.of("09_f05_altar", 6).time(1500)
+                        .key("{f5:288,80,132}", "{f5:288,52,66}")
+                        .key("{f5:288,72,118}", "{f5:288,51,64}"));
+            }
+            case "floors_b" -> {
+                floor(steps, 6);
+                steps.add(Shot.of("10_f06_village", 6).time(1500)
+                        .key("{f6:312,38,452}", "{f6:312,18,388}")
+                        .key("{f6:312,30,436}", "{f6:312,18,378}"));
+                floor(steps, 7);
+                steps.add(Shot.of("11_f07_iceforest", 6).time(1500)
+                        .key("{f7:336,28,646}", "{f7:336,20,560}")
+                        .key("{f7:336,25,632}", "{f7:336,19,552}"));
+                floor(steps, 8);
+                steps.add(Shot.of("12_f08_lake", 6).time(1500)
+                        .key("{f8:360,36,470}", "{f8:360,28,428}")
+                        .key("{f8:360,32,456}", "{f8:360,28,426}"));
+                floor(steps, 9);
+                steps.add(Shot.of("13_f09_castle", 6).time(1500)
+                        .key("{f9:384.5,60,600}", "{f9:384.5,35,480}")
+                        .key("{f9:384.5,52,580}", "{f9:384.5,35,470}"));
+            }
+            case "skills" -> {
+                floor(steps, 4);
+                hero(steps, "knight", KNIGHT);
+                learn(steps, "knight", "earth_splitter", "whirlwind", "heaven_cleave");
+                steps.add(skillShot("15_skill_knight", 6, "{f4:264.5,25,328} 180 8",
+                        new String[]{"broken_beast {f4:262.5,25,320.5}", "broken_beast {f4:266.5,25,320.5}",
+                                "prayer_echo {f4:260.5,25,322.5}", "prayer_echo {f4:268.5,25,322.5}"})
+                        .key("{f4:273,27.5,330}", "{f4:263,26.5,325}")
+                        .key("{f4:273,27.5,326}", "{f4:263,26.5,324}")
+                        .use(0.6, 0).use(2.6, 1).use(4.0, 2));
+                floor(steps, 7);
+                hero(steps, "wizard", WIZARD);
+                learn(steps, "wizard", "meteor_shower", "comet");
+                steps.add(skillShot("16_skill_wizard", 6, "{f7:336.5,17,532} 180 12",
+                        new String[]{"ice_stag {f7:333.5,17,523.5}", "ice_stag {f7:336.5,17,522.5}", "ice_stag {f7:339.5,17,523.5}"})
+                        .key("{f7:344,24,546}", "{f7:336,18,524}")
+                        .key("{f7:342,22,542}", "{f7:336,18,523}")
+                        .use(0.3, 0).use(3.6, 1));
+                floor(steps, 1);
+                hero(steps, "archer", ARCHER);
+                learn(steps, "archer", "hundred_rain", "arrow_storm", "shooting_star");
+                steps.add(skillShot("17_skill_archer", 6, "{f1:186.5,10,270} 180 10",
+                        new String[]{"kakekiba_wolf {f1:183.5,10.5,262.5}", "kakekiba_wolf {f1:186.5,11.5,261.5}",
+                                "kakekiba_wolf {f1:189.5,12.5,262.5}", "ishikure_soldier {f1:186.5,11.5,258.5}"})
+                        .key("{f1:196,14.8,273}", "{f1:186,11.5,265}")
+                        .key("{f1:196,14.6,269}", "{f1:186,11.5,264}")
+                        .use(0.4, 0).use(2.8, 1).use(4.2, 2));
+                hero(steps, "monk", MONK);
+                learn(steps, "monk", "hundred_fists", "rising_dragon", "overlord_fists");
+                floor(steps, 4);
+                steps.add(skillShot("18_skill_monk", 6, "{f4:264.5,25,330} 180 4",
+                        new String[]{"broken_beast {f4:263.5,25,326.5}", "broken_beast {f4:266.5,25,326.5}",
+                                "prayer_echo {f4:264.5,25,324.5}"})
+                        .key("{f4:256,27.5,334}", "{f4:265,26.5,325}")
+                        .key("{f4:255,27.5,330}", "{f4:265,26.5,324}")
+                        .use(0.5, 0).use(2.5, 1).use(4.0, 2));
+            }
+            case "bosses_a" -> {
+                hero(steps, "knight", KNIGHT);
+                learn(steps, "knight", "whirlwind", "heaven_cleave", "leap_slash");
+                boss(steps, 1, "veldhorn", "20_boss_veldhorn", 6, "{f1:192.5,15,62.5}", "{f1:192.5,15,51.5}", 2.0, "leap", "charge");
+                boss(steps, 3, "hydram", "21_boss_hydram", 6, "{f3:240.5,15,50.5}", "{f3:240.5,15,40.5}", 2.0, "cannon", "whirl");
+                boss(steps, 4, "cantare", "22_boss_cantare", 6, "{f4:264.5,25,84.5}", "{f4:264.5,26,74.5}", 2.5, "pillars", "wave");
+                boss(steps, 5, "ancient_guardian", "23_boss_guardian", 6, "{f5:288.5,49,73.5}", "{f5:288.5,49,63.5}", 2.5, "beam",
+                        "slam");
+            }
+            case "bosses_b" -> {
+                hero(steps, "knight", KNIGHT);
+                learn(steps, "knight", "whirlwind", "heaven_cleave", "leap_slash");
+                // 広場の真ん中の泉の西で（泉がボスを隠さないように）
+                boss(steps, 6, "ordo", "24_boss_ordo", 6, "{f6:304.5,17,111.5}", "{f6:304.5,17,98.5}", 2.5, "icicle", "blizzard");
+                boss(steps, 7, "reflecta", "25_boss_reflecta", 6, "{f7:336.5,17,111.5}", "{f7:336.5,17,101.5}", 2.0, "shards", "claw");
+                boss(steps, 8, "mune", "26_boss_mune", 6, "{f8:360.5,25,145.5}", "{f8:360.5,19,128.5}", 3.0, "rise", "tail");
+                boss(steps, 9, "valgrim", "27_boss_valgrim", 6, "{f9:384.5,31,141.5}", "{f9:384.5,31,130.5}", 2.5, "spears", "thrust");
+                boss(steps, 10, "forgotten_queen", "28_boss_queen", 7, "{f10:288.5,31,45.5}", "{f10:288.5,34,27.5}", 3.0, "lance", "fan");
+            }
+            case "portrait_a" -> {
+                town(steps);
+                steps.add(crystalPortrait());
+                steps.add(Shot.of("v02_town", 6).time(1500)
+                        .key("{at:0.5,95,30}", "{at:0.5,0,0}")
+                        .key("{at:0.5,92,-40}", "{at:0.5,0,-70}")
+                        .key("{at:0.5,88,-110}", "{at:0.5,0,-140}"));
+                steps.add(Shot.of("v09_title", 7).time(12650).anchor("{at:0.5,2,-110}")
+                        .key("{at:0.5,2.6,-118}", "{at:0.5,20,-165}")
+                        .key("{at:0.5,3,-126}", "{at:0.5,26,-165}"));
+                floor(steps, 1);
+                steps.add(Shot.of("v03_f01_grassland", 6).time(1500)
+                        .key("{f1:192.5,20,290}", "{f1:192.5,14,240}")
+                        .key("{f1:192.5,18,268}", "{f1:192.5,14,220}"));
+            }
+            case "portrait_b" -> {
+                floor(steps, 7);
+                steps.add(Shot.of("v04_f07_iceforest", 6).time(1500)
+                        .key("{f7:336,24,628}", "{f7:336,19,560}")
+                        .key("{f7:336,21,610}", "{f7:336,19,550}"));
+                hero(steps, "wizard", WIZARD);
+                learn(steps, "wizard", "meteor_shower", "comet");
+                steps.add(skillShot("v05_skill_wizard", 6, "{f7:336.5,17,532} 180 12",
+                        new String[]{"ice_stag {f7:333.5,17,523.5}", "ice_stag {f7:336.5,17,522.5}", "ice_stag {f7:339.5,17,523.5}"})
+                        .key("{f7:338,18.5,539}", "{f7:336,22,522}")
+                        .key("{f7:337.5,18.3,537}", "{f7:336,23,521}")
+                        .use(0.3, 0).use(3.6, 1));
+                hero(steps, "knight", KNIGHT);
+                learn(steps, "knight", "whirlwind", "heaven_cleave", "leap_slash");
+                boss(steps, 7, "reflecta", "v07_boss_reflecta", 6, "{f7:336.5,17,111.5}", "{f7:336.5,17,101.5}", 2.0, "shards", "claw");
+                boss(steps, 3, "hydram", "v06_boss_hydram", 6, "{f3:240.5,15,50.5}", "{f3:240.5,15,40.5}", 2.0, "cannon", "whirl");
+                boss(steps, 10, "forgotten_queen", "v08_boss_queen", 6, "{f10:288.5,31,45.5}", "{f10:288.5,34,27.5}", 3.0, "lance",
+                        "fan");
+            }
+            // 試し撮り（12月19日のはじめ）
+            case "pilot" -> {
+                town(steps);
+                steps.add(dawnSky());
+                steps.add(crystal("03_crystal", 6));
             }
             case "pilot_portrait" -> {
                 town(steps);
-                steps.add(Shot.of("v01_crystal", 5).time(1000).anchor("{at:0,40,0}")
-                        .key("{at:0.5,2.2,11.5}", "{at:0.5,10,0}")
-                        .key("{at:0.5,5.5,8.5}", "{at:0.5,30,0}"));
+                steps.add(crystalPortrait());
             }
             default -> AmemaruMod.LOGGER.warn("[amemaru][trailer] unknown part {}", part);
         }
+    }
+
+    /** 01：夜明けの雲の下から、城壁の街へ下りていく（西から東を向く。朝日の側を見る）。 */
+    private static Shot dawnSky() {
+        return Shot.of("01_dawn_sky", 7).time(23450).anchor("{at:-60,40,20}")
+                .key("{at:-150,115,60}", "{at:0,0,-10}")
+                .key("{at:-125,88,48}", "{at:0,4,-12}")
+                .key("{at:-100,62,36}", "{at:0,8,-16}");
+    }
+
+    /** 03：広場の大結晶を、下から見上げていく。 */
+    private static Shot crystal(String name, double seconds) {
+        return Shot.of(name, seconds).time(1000).anchor("{at:0,40,0}")
+                .key("{at:0.5,2.6,15.5}", "{at:0.5,9,0}")
+                .key("{at:0.5,3.6,12.5}", "{at:0.5,15,0}")
+                .key("{at:0.5,4.8,9.5}", "{at:0.5,24,0}");
+    }
+
+    /** v01：縦長。大結晶を、広場の床から見上げて上へ抜ける。 */
+    private static Shot crystalPortrait() {
+        return Shot.of("v01_crystal", 6).time(1000).anchor("{at:0,40,0}")
+                .key("{at:0.5,2.2,18}", "{at:0.5,8,0}")
+                .key("{at:0.5,3.5,13}", "{at:0.5,20,0}")
+                .key("{at:0.5,5,9.5}", "{at:0.5,32,0}");
     }
 
     /** はじめの設定：窓の大きさ・描く距離・HUD を隠す・ゲームのルール。 */
@@ -278,14 +499,21 @@ public final class CiTrailer {
                 mc.options.graphicsMode().set(GraphicsStatus.FANCY);
                 mc.options.framerateLimit().set(260);
                 mc.options.enableVsync().set(false);
+                mc.options.bobView().set(false);
                 ClientConfig.SCREEN_SHAKE.set(false);
                 ClientConfig.SHOW_DAMAGE_NUMBERS.set(false);
                 command(mc, "gamerule sendCommandFeedback false");
                 command(mc, "gamerule doWeatherCycle false");
                 command(mc, "gamerule doDaylightCycle true");
+                command(mc, "gamerule doMobLoot false");
+                command(mc, "gamerule showDeathMessages false");
                 command(mc, "weather clear");
                 command(mc, "gamemode spectator @p");
                 command(mc, "effect give @p minecraft:invisibility infinite 0 true");
+                command(mc, "attribute @p minecraft:generic.knockback_resistance base set 1");
+                // ボスの「みんなで受ける一撃」はひとりでは倒れるので、印と演出だけにする。全員を狙う大技は、ボスが自分では出さない
+                command(mc, "amemaru admin boss share safe");
+                command(mc, "amemaru admin boss party manual");
                 return false;
             }
             if (age < 40) {
@@ -305,7 +533,8 @@ public final class CiTrailer {
 
     /** 街と城壁の外を建てる。 */
     private static void town(List<Step> steps) {
-        steps.add(teleport(String.format(Locale.ROOT, "tp @p %d 180 %d", TOWN.getX(), TOWN.getZ()), 100));
+        steps.add(teleport(String.format(Locale.ROOT, "execute in minecraft:overworld run tp @p %d 180 %d", TOWN.getX(), TOWN.getZ()),
+                100));
         int[] before = {0};
         steps.add((mc, age) -> {
             if (age == 0) {
@@ -350,30 +579,118 @@ public final class CiTrailer {
         });
     }
 
-    /** 主人公の見た目：ナイト・レベル45・霜銀の装備。 */
-    private static void knight(List<Step> steps) {
-        steps.add(commands(20,
-                "amemaru admin job set @a amemaru:knight",
-                "amemaru admin level set @a 45",
-                "item replace entity @p armor.head with amemaru:frost_silver_knight_helm",
-                "item replace entity @p armor.chest with amemaru:frost_silver_knight_cuirass",
-                "item replace entity @p armor.legs with amemaru:frost_silver_knight_greaves",
-                "item replace entity @p armor.feet with amemaru:frost_silver_knight_sabatons",
-                "item replace entity @p weapon.mainhand with amemaru:frost_silver_sword",
-                "item replace entity @p weapon.offhand with amemaru:frost_silver_shield"));
+    /** 主人公の職業と見た目（霜銀の装備）。レベルは今の章の上限まで。 */
+    private static void hero(List<Step> steps, String job, String[] gear) {
+        List<String> list = new ArrayList<>();
+        list.add("amemaru admin job set @a amemaru:" + job);
+        list.add("amemaru admin level set @a 45");
+        list.add("amemaru admin skill reset @a");
+        String[] slots = {"armor.head", "armor.chest", "armor.legs", "armor.feet", "weapon.mainhand", "weapon.offhand"};
+        for (int i = 0; i < slots.length; i++) {
+            list.add("item replace entity @p " + slots[i] + " with " + (gear[i] == null ? "minecraft:air" : "amemaru:" + gear[i]));
+        }
+        steps.add(commands(20, list.toArray(new String[0])));
     }
 
-    /** ボスの広間に入って戦いを始める（はじまりの演出が終わるまで待つ）。 */
-    private static void bossArena(List<Step> steps, int number, String spot) {
+    /** スキルを覚える（覚えた順に、スキル枠の 0・1・2 … に入る）。 */
+    private static void learn(List<Step> steps, String job, String... skills) {
+        String[] list = new String[skills.length];
+        for (int i = 0; i < skills.length; i++) {
+            list[i] = "amemaru admin skill learn @a amemaru:" + job + "/" + skills[i] + " 5";
+        }
+        steps.add(commands(10, list));
+    }
+
+    /** スキルツリーの画面に、覚えたところが見えるように（ナイトの技と守りの技をいくつも覚える）。 */
+    private static void learnKnightTree(List<Step> steps) {
+        learn(steps, "knight", "heavy_slash", "shield_bash", "whirlwind", "leap_slash", "earth_splitter", "great_wheel",
+                "charge_slash", "war_cry", "parry", "rampart", "iron_resolve", "heaven_cleave", "unfallen_castle", "iron_wall",
+                "fighting_spirit", "guardian_vow", "steadfast_shield", "blade_chain", "breaker");
+    }
+
+    /** スキルツリーの画面で、その技を選ぶ（右の説明が変わる）。 */
+    private static void selectSkill(Minecraft mc, String path) {
+        if (mc.screen instanceof SkillTreeScreen tree) {
+            for (SyncDefinitionsS2C.SkillInfo skill : ClientDefinitions.get().skillsOf(ClientPlayerState.get().jobIndex())) {
+                if (skill.id().getPath().endsWith("/" + path) || skill.id().getPath().equals(path)) {
+                    tree.select(skill.index());
+                }
+            }
+        }
+    }
+
+    /** 技のカット：主人公を立たせ、撮る直前に敵を出す（主人公の前の何ブロックか）。 */
+    private static Shot skillShot(String name, double seconds, String heroSpot, String[] enemies) {
+        Shot shot = Shot.of(name, seconds).time(1500).actor(heroSpot);
+        String in = heroSpot.contains("{f") ? "execute in amemaru:tower " : "execute in minecraft:overworld ";
+        String at = heroSpot.substring(0, heroSpot.indexOf('}') + 1);
+        // 前のカットの敵が残っていれば消す（その階の飾りの「もの」は消さない）
+        for (String enemy : enemies) {
+            shot.before(in + "positioned " + at + " run kill @e[type=amemaru:" + enemy.split(" ", 2)[0] + ",distance=..60]");
+        }
+        for (String enemy : enemies) {
+            String[] p = enemy.split(" ", 2);
+            shot.before(in + "run summon amemaru:" + p[0] + " " + p[1]);
+        }
+        shot.before("amemaru admin debug vitals @a 100 100");
+        shot.before("amemaru admin skill cooldown @a");
+        return shot;
+    }
+
+    /**
+     * ボスのカット：広間に入って戦いを始め（はじまりの演出が終わるまで待つ）、撮る直前にボスを決まった所に戻す。
+     * カメラは、主人公の右うしろの肩ごしに、ボスを見る（少しずつ寄る）。ボスは決めた2つの技を出し、主人公も技を返す。
+     */
+    private static void boss(List<Step> steps, int floor, String type, String name, double seconds, String heroAt, String bossAt,
+                             double bossHeight, String skillA, String skillB) {
+        floor(steps, floor);
         steps.add(commands(20,
-                "amemaru admin boss share safe",
-                "amemaru admin boss party manual",
                 "gamemode adventure @p",
                 "effect clear @p",
                 "effect give @p minecraft:resistance infinite 4 true",
-                "amemaru admin debug vitals @a 100 100",
-                "amemaru admin pillars complete " + number + " @p"));
-        steps.add(teleport("execute in amemaru:tower run tp @p " + spot, 220));
+                "amemaru admin pillars complete " + floor + " @p",
+                "amemaru admin debug vitals @a 100 100"));
+        Vec3 hero = vec(resolveLocal(heroAt));
+        Vec3 boss = vec(resolveLocal(bossAt));
+        String f = "f" + floor;
+        boolean tall = name.startsWith("v");
+        // 縦長は、もう少しうしろから（ボスの背の高さが入るように）
+        double back = tall ? 8.0 : 6.0;
+        double side = tall ? 2.0 : 3.3;
+        double lift = tall ? 2.6 : 2.2;
+        Vec3 dir = boss.subtract(hero).normalize();
+        Vec3 right = new Vec3(-dir.z, 0.0, dir.x);
+        Vec3 c0 = hero.subtract(dir.scale(back)).add(right.scale(side)).add(0.0, lift, 0.0);
+        Vec3 c1 = hero.subtract(dir.scale(back - 1.9)).add(right.scale(side - 0.7)).add(0.0, lift - 0.3, 0.0);
+        Vec3 aim = boss.add(0.0, bossHeight * 0.55, 0.0);
+        float yaw = (float) (Mth.atan2(-dir.x, dir.z) * Mth.RAD_TO_DEG);
+        steps.add(teleport("execute in amemaru:tower run tp @p " + local(f, hero) + " " + fmt(yaw) + " 0", 240));
+        steps.add(Shot.of(name, seconds).time(6000).actor(local(f, hero) + " " + fmt(yaw) + " 0")
+                .before("execute in amemaru:tower run tp @e[type=amemaru:" + type + ",limit=1,sort=nearest] " + local(f, boss) + " "
+                        + fmt(yaw + 180.0F) + " 0")
+                .before("amemaru admin skill cooldown @a")
+                .key(local(f, c0), local(f, aim))
+                .key(local(f, c1), local(f, aim.add(0.0, 0.1, 0.0)))
+                .at(0.3, "amemaru admin boss skill " + floor + " " + skillA)
+                .at(3.2, "amemaru admin boss skill " + floor + " " + skillB)
+                .use(1.8, 0).use(4.3, 1));
+    }
+
+    /** {fN:x,y,z} のまま、中の数だけ取り出す（階の中の座標）。 */
+    private static String resolveLocal(String template) {
+        Matcher m = Pattern.compile("\\{(at|f[0-9]+):(-?[0-9.]+),(-?[0-9.]+),(-?[0-9.]+)\\}").matcher(template);
+        if (!m.find()) {
+            return "0 0 0";
+        }
+        return m.group(2) + " " + m.group(3) + " " + m.group(4);
+    }
+
+    private static String local(String floor, Vec3 v) {
+        return "{" + floor + ":" + fmt(v.x) + "," + fmt(v.y) + "," + fmt(v.z) + "}";
+    }
+
+    private static String fmt(double v) {
+        return String.format(Locale.ROOT, "%.2f", v);
     }
 
     private static Step teleport(String command, int waitTicks) {
@@ -411,6 +728,10 @@ public final class CiTrailer {
     private record Timed(double at, String command) {
     }
 
+    /** 決まった時に、クライアントですること（技を使う・画面の中を選ぶ）。 */
+    private record Action(double at, Consumer<Minecraft> action) {
+    }
+
     /** カメラの通り道の1点（位置と、見る所。{at:…}・{fN:…} の書き方）。 */
     private record Key(String pos, String look) {
     }
@@ -423,8 +744,10 @@ public final class CiTrailer {
         final double seconds;
         final List<Key> keys = new ArrayList<>();
         final List<Timed> timed = new ArrayList<>();
+        final List<Action> actions = new ArrayList<>();
         final List<String> before = new ArrayList<>();
         int dayTime = -1;
+        double fov = 70.0;
         /** 人が立つ所（区画を読み込ませる所。null ならカメラについて行く）。 */
         @Nullable
         String anchor;
@@ -446,6 +769,7 @@ public final class CiTrailer {
         int holdsThisFrame;
         long lastSection = Long.MIN_VALUE;
         int nextTimed;
+        int nextAction;
         long recordStart;
         Vec3[] pos;
         Vec3[] look;
@@ -471,7 +795,24 @@ public final class CiTrailer {
 
         Shot at(double seconds, String command) {
             timed.add(new Timed(seconds, command));
+            timed.sort(Comparator.comparingDouble(Timed::at));
             return this;
+        }
+
+        Shot client(double seconds, Consumer<Minecraft> action) {
+            actions.add(new Action(seconds, action));
+            actions.sort(Comparator.comparingDouble(Action::at));
+            return this;
+        }
+
+        /** その時に、スキル枠の技を使う（少し前に、いちばん近い敵の方を向いておく）。 */
+        Shot use(double seconds, int slot) {
+            client(Math.max(0.0, seconds - 0.15), CiTrailer::faceFoe);
+            return client(seconds, mc -> {
+                if (mc.player != null) {
+                    SkillInput.use(mc, mc.player, slot);
+                }
+            });
         }
 
         Shot before(String command) {
@@ -481,6 +822,11 @@ public final class CiTrailer {
 
         Shot time(int dayTime) {
             this.dayTime = dayTime;
+            return this;
+        }
+
+        Shot fov(double fov) {
+            this.fov = fov;
             return this;
         }
 
@@ -571,21 +917,21 @@ public final class CiTrailer {
                     }
                     stable = settled(mc) ? stable + 1 : 0;
                     int least = actorSpot != null ? 40 : 100;
-                    if ((stable >= 20 && age >= least) || age > 20 * 120) {
-                        if (stable < 20) {
+                    boolean gui = screen != null && age >= 60;
+                    if ((stable >= 20 && age >= least) || gui || age > 20 * 120) {
+                        if (stable < 20 && !gui) {
                             AmemaruMod.LOGGER.warn("[amemaru][trailer] shot {}: chunks did not settle ({})", name,
                                     mc.levelRenderer.getChunkStatistics());
                         }
-                        // 撮る直前のコマンド（ボスを決まった所に戻す、など）。届くのを少し待ってから撮る
+                        // 撮る直前のコマンド（ボスを決まった所に戻す・敵を出す、など）。届くのを少し待ってから撮る
+                        if (actorSpot != null) {
+                            command(mc, (tower ? "execute in amemaru:tower run " : "") + "tp @p " + resolve(actorSpot));
+                        }
                         for (String c : before) {
                             command(mc, resolve(c));
                         }
-                        phase = before.isEmpty() ? 2 : 3;
-                        if (before.isEmpty()) {
-                            start(mc);
-                        } else {
-                            stable = age;
-                        }
+                        phase = 3;
+                        stable = age;
                     }
                     return false;
                 }
@@ -605,6 +951,7 @@ public final class CiTrailer {
             frame = 0;
             holds = 0;
             nextTimed = 0;
+            nextAction = 0;
             phase = 4;
             Path out = mc.gameDirectory.toPath().resolve("videos").resolve(name + ".mp4");
             RenderTarget target = mc.getMainRenderTarget();
@@ -615,12 +962,24 @@ public final class CiTrailer {
             AmemaruMod.LOGGER.info("[amemaru][trailer] shot {}: recording {}x{}", name, target.width, target.height);
         }
 
-        /** 描く前：このコマの時刻のカメラを置き、その時刻までのコマンドを打つ。 */
+        /** 描く前：このコマの時刻のカメラを置き、その時刻までのコマンドとクライアントの動きをする。 */
         void beforeFrame(Minecraft mc) {
             double t = frame / (double) FPS;
             while (nextTimed < timed.size() && timed.get(nextTimed).at() <= t + 1.0E-6) {
                 command(mc, resolve(timed.get(nextTimed).command()));
                 nextTimed++;
+            }
+            while (nextAction < actions.size() && actions.get(nextAction).at() <= t + 1.0E-6) {
+                try {
+                    actions.get(nextAction).action().accept(mc);
+                } catch (RuntimeException e) {
+                    AmemaruMod.LOGGER.warn("[amemaru][trailer] shot {}: action at {} s failed", name, actions.get(nextAction).at(), e);
+                }
+                nextAction++;
+            }
+            if (actorSpot != null && frame > 0 && frame % 30 == 0 && holdsThisFrame == 0) {
+                // 主人公が倒れないように（1秒ごと）
+                command(mc, "amemaru admin debug vitals @a 100 100");
             }
             if (camera != null) {
                 place(t / seconds);
@@ -711,6 +1070,41 @@ public final class CiTrailer {
             camera.yRotO = yaw;
             camera.xRotO = pitch;
         }
+    }
+
+    /** 主人公を、いちばん近い敵（ボスなど）の胸のほうへ向ける（サーバーにも向きを送る）。 */
+    private static void faceFoe(Minecraft mc) {
+        LocalPlayer player = mc.player;
+        if (player == null || mc.level == null) {
+            return;
+        }
+        LivingEntity best = null;
+        double bestDistance = 40.0 * 40.0;
+        for (Entity entity : mc.level.entitiesForRendering()) {
+            if (entity instanceof Mob mob && mob.isAlive()) {
+                double d = mob.distanceToSqr(player);
+                if (d < bestDistance) {
+                    bestDistance = d;
+                    best = mob;
+                }
+            }
+        }
+        if (best == null) {
+            return;
+        }
+        Vec3 eye = player.getEyePosition();
+        Vec3 to = best.position().add(0.0, best.getBbHeight() * 0.4, 0.0).subtract(eye);
+        float yaw = (float) (Mth.atan2(-to.x, to.z) * Mth.RAD_TO_DEG);
+        float pitch = (float) (-Mth.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)) * Mth.RAD_TO_DEG);
+        player.setYRot(yaw);
+        player.setXRot(pitch);
+        player.yRotO = yaw;
+        player.xRotO = pitch;
+        player.setYHeadRot(yaw);
+        player.yHeadRotO = yaw;
+        player.setYBodyRot(yaw);
+        player.yBodyRotO = yaw;
+        player.connection.send(new ServerboundMovePlayerPacket.Rot(yaw, pitch, player.onGround()));
     }
 
     /** Catmull-Rom の曲線（点を等しい間で通る）。 */
@@ -929,7 +1323,8 @@ public final class CiTrailer {
                         // 色は BT.709 で書き、そう書いておく（書かないと、編集ソフトによって色が少しずれる）
                         "-vf", (rolled ? "vflip,transpose=1" : "vflip") + ",scale=out_color_matrix=bt709:out_range=tv",
                         "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-maxrate", "24M", "-bufsize", "48M", "-pix_fmt", "yuv420p",
-                        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart",
+                        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+                        "-x264-params", "colorprim=bt709:transfer=bt709:colormatrix=bt709", "-movflags", "+faststart",
                         out.toString()));
                 Process process = new ProcessBuilder(cmd).redirectErrorStream(true)
                         .redirectOutput(out.resolveSibling(out.getFileName() + ".log").toFile()).start();

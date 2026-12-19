@@ -75,7 +75,9 @@ public class AmemaruMobRenderer<T extends AmemaruMob> extends GeoEntityRenderer<
             super.render(entity, yaw, partialTick, poseStack, buffer, packedLight);
         }
         renderTelegraph(entity, partialTick, poseStack, buffer);
-        if (!entity.isDeadOrDying() && entity.distanceToSqr(entityRenderDispatcher.camera.getPosition()) < 24 * 24) {
+        // 12月19日：トレーラーの素材を撮る CI では、名前とHPのバーを出さない（HUD のない映像にする）
+        if (!entity.isDeadOrDying() && !jp.amemaru.lostconnection.client.CiTrailer.ENABLED
+                && entity.distanceToSqr(entityRenderDispatcher.camera.getPosition()) < 24 * 24) {
             renderLabel(entity, poseStack, buffer, packedLight);
         }
     }
