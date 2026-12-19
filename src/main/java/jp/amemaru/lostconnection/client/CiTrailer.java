@@ -562,6 +562,8 @@ public final class CiTrailer {
                 command(mc, "gamerule doDaylightCycle true");
                 command(mc, "gamerule doMobLoot false");
                 command(mc, "gamerule showDeathMessages false");
+                // 観戦の姿で街の上を遠くまで飛ぶと、まだ作られていない区画が届かず、描き直しを待ち続けた（12月19日の縦長の街）
+                command(mc, "gamerule spectatorsGenerateChunks true");
                 command(mc, "weather clear");
                 command(mc, "gamemode spectator @p");
                 command(mc, "effect give @p minecraft:invisibility infinite 0 true");
