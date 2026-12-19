@@ -18,6 +18,12 @@ on:
         type: choice
         options: [all, town]
         default: all
+      # 12月19日：トレーラーの映像素材を撮る部分（JSON の配列。例 ["pilot"]）。書いたときは、ビルドのあと素材を撮る（CiTrailer.java）。
+      # サーバーでの自動テストと、クライアントでの起動の確かめは飛ばす（コードは変えないので、ふだんの CI で確かめる）
+      trailer:
+        description: トレーラーの素材を撮る部分（JSON の配列。空なら撮らない）
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -88,6 +94,7 @@ jobs:
       # 12月7日：18階の組で、ステップの16分をこえて止まると、ログが何も出ないまま終わる（どのテストで止まったか分からない）ので、
       # サーバーは20分で止めて（timeout）、そのあと、下の結果とログの終わりを必ず出す。ステップは23分にした
       - name: 自動テスト（GameTest）を動かす
+        if: ${{ !inputs.trailer }}
         timeout-minutes: 23
         run: |
           timeout --signal=TERM --kill-after=30s 20m ./gradlew runGameTestServer > gametest.log 2>&1 || true
@@ -113,6 +120,7 @@ jobs:
       # 開発用のサーバー（runServer）を起動し、Modが読み込まれて起動しきるか（「Done」が出るか）を確かめる。
       # このModのエラーがログに出ていれば失敗にする。確かめたらサーバーは止める。
       - name: サーバーで起動を確かめる
+        if: ${{ !inputs.trailer }}
         timeout-minutes: 10
         run: |
           mkdir -p run
@@ -147,6 +155,7 @@ jobs:
   client-test:
     name: クライアントで起動を確かめる
     needs: build
+    if: ${{ !inputs.trailer }}
     runs-on: ubuntu-latest
     # 11月30日：写真が9階までで約85分、そのあとのクライアントの自動テストで90分を超えた（#56・#57）。10階を建てて写真を足すので、
     # 写真とテストの段を150分、ジョブを165分にした
@@ -343,3 +352,123 @@ jobs:
           path: audio/*.wav
           if-no-files-found: ignore
           retention-days: 7
+
+  # 12月19日：トレーラーの映像素材を撮る（手で動かして trailer に撮る部分を書いたときだけ）。CI のゲームの中で、時計を止めながら
+  # 1コマずつ描いて MP4 にする（client/CiTrailer.java。1920×1080・30fps・HUD なし・音なし）。部分ごとに別の機械で並べて撮る
+  trailer:
+    name: トレーラーの素材を撮る（${{ matrix.part }}）
+    needs: build
+    if: ${{ inputs.trailer }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.trailer) }}
+    steps:
+      - name: Java 17 を用意する
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: できたModのjarを受け取る
+        uses: actions/download-artifact@v7
+        with:
+          name: amemaru-mod-${{ github.run_number }}
+          path: run/mods
+
+      - name: Forgeの起動画面を止める
+        run: |
+          mkdir -p run/config
+          printf 'earlyWindowControl = false\n' > run/config/fml.toml
+
+      # 画面の部品（mc-runtime-test が入れる）のために一覧を新しくし、絵を MP4 にする ffmpeg を入れる
+      - name: 画面の部品の一覧を新しくし、ffmpeg を入れる
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version | head -n 1
+
+      # クライアントでの確かめと同じ見張り（撮り終えたあとの自動テストが落ちて止まったら、ゲームを止める）
+      - name: 止まったときの見張りを置く
+        run: |
+          mkdir -p run/logs watchdog
+          nohup bash -c '
+            dumps=0
+            while sleep 15; do
+              f=run/logs/latest.log
+              [ -f "$f" ] || continue
+              age=$(( $(date +%s) - $(stat -c %Y "$f") ))
+              failed=$(grep -m1 -o "Test failed: .*" "$f")
+              if [ -n "$failed" ]; then limit=60; else limit=600; fi
+              [ "$age" -gt "$limit" ] || continue
+              pid=$(ps -C java -o pid=,args= | grep -F ".minecraft/libraries" | awk "NR==1{print \$1}")
+              [ -n "$pid" ] || continue
+              dumps=$((dumps + 1))
+              out="watchdog/dump-$dumps.txt"
+              {
+                echo "== $(date -u) ログが ${age} 秒止まっている（pid $pid）"
+                ps -o pid,rss,etime,args -C java | cut -c1-300
+                free -m
+                top -b -n 1 | head -n 15
+                "$JAVA_HOME/bin/jcmd" "$pid" Thread.print
+              } > "$out" 2>&1
+              if [ -n "$failed" ]; then
+                echo "::warning title=撮ったあとの自動テストが落ちました::${failed}"
+                kill -9 "$pid"
+                break
+              fi
+              kill -QUIT "$pid" 2>/dev/null || true
+              [ "$dumps" -lt 3 ] || break
+              sleep 600
+            done
+          ' > watchdog/watchdog.log 2>&1 &
+          echo "見張りを置きました"
+
+      - name: ゲームの中で撮る
+        timeout-minutes: 320
+        continue-on-error: true
+        uses: headlesshq/mc-runtime-test@5.0.0
+        with:
+          mc: 1.20.1
+          modloader: forge
+          regex: .*forge.*
+          mc-runtime-test: forge
+          java: 17
+          headlessmc-command: --jvm "-Xmx10G -Djava.awt.headless=true -DMcRuntimeGameTestCloseAnyScreen=true -Damemaru.ci.screenshots=true -Damemaru.ci.photos=false -Damemaru.ci.trailer=${{ matrix.part }}"
+
+      - name: 撮ったようすを出す
+        if: always()
+        run: |
+          ls -la run/videos || true
+          for f in run/videos/*.log; do
+            [ -f "$f" ] || continue
+            echo "::group::$f"
+            cat "$f"
+            echo "::endgroup::"
+          done
+          grep -a -F "[amemaru][trailer]" run/logs/latest.log | tail -n 400 || true
+          cat watchdog/watchdog.log 2>/dev/null || true
+
+      # Artifacts の置き場からは受け取れないことがあるので、素材をログにも書く（4000文字ずつの Base64。md5 で確かめる）
+      - name: 撮った素材をログに書く
+        if: always()
+        run: |
+          for f in run/videos/*.mp4; do
+            [ -f "$f" ] || continue
+            name=$(basename "$f" .mp4)
+            base64 -w 4000 "$f" > /tmp/clip.b64
+            total=$(wc -l < /tmp/clip.b64)
+            echo "AMEMARU_CLIP_MD5|${name}|$(md5sum "$f" | cut -c1-32)|$(stat -c %s "$f")|${total}"
+            awk -v n="$name" -v t="$total" '{ printf "AMEMARU_CLIP|%s|%d|%d|%s\n", n, NR - 1, t, $0 }' /tmp/clip.b64
+          done
+
+      - name: 撮った素材を保存する
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: trailer-${{ matrix.part }}-${{ github.run_number }}
+          path: run/videos/*.mp4
+          if-no-files-found: warn
+          retention-days: 30
