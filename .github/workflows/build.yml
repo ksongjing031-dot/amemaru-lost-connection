@@ -451,6 +451,19 @@ jobs:
           grep -a -F "[amemaru][trailer]" run/logs/latest.log | tail -n 400 || true
           cat watchdog/watchdog.log 2>/dev/null || true
 
+      # Artifacts の置き場からは受け取れないことがあるので、素材をログにも書く（4000文字ずつの Base64。md5 で確かめる）
+      - name: 撮った素材をログに書く
+        if: always()
+        run: |
+          for f in run/videos/*.mp4; do
+            [ -f "$f" ] || continue
+            name=$(basename "$f" .mp4)
+            base64 -w 4000 "$f" > /tmp/clip.b64
+            total=$(wc -l < /tmp/clip.b64)
+            echo "AMEMARU_CLIP_MD5|${name}|$(md5sum "$f" | cut -c1-32)|$(stat -c %s "$f")|${total}"
+            awk -v n="$name" -v t="$total" '{ printf "AMEMARU_CLIP|%s|%d|%d|%s\n", n, NR - 1, t, $0 }' /tmp/clip.b64
+          done
+
       - name: 撮った素材を保存する
         if: always()
         uses: actions/upload-artifact@v6

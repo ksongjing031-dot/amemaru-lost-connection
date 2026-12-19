@@ -926,8 +926,10 @@ public final class CiTrailer {
                 Files.createDirectories(out.getParent());
                 List<String> cmd = new ArrayList<>(List.of("ffmpeg", "-hide_banner", "-loglevel", "warning", "-y",
                         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", width + "x" + height, "-r", String.valueOf(FPS), "-i", "-",
-                        "-vf", rolled ? "vflip,transpose=1" : "vflip",
-                        "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                        // 色は BT.709 で書き、そう書いておく（書かないと、編集ソフトによって色が少しずれる）
+                        "-vf", (rolled ? "vflip,transpose=1" : "vflip") + ",scale=out_color_matrix=bt709:out_range=tv",
+                        "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-maxrate", "24M", "-bufsize", "48M", "-pix_fmt", "yuv420p",
+                        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart",
                         out.toString()));
                 Process process = new ProcessBuilder(cmd).redirectErrorStream(true)
                         .redirectOutput(out.resolveSibling(out.getFileName() + ".log").toFile()).start();
