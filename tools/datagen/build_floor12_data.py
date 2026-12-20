@@ -577,7 +577,7 @@ def dialogues():
     ])
     out[("doran", "twin_strike_wait")] = OrderedDict([
         ("_comment", "クエスト「二人打ち」で、地金と炉心のかけらを届けたあと（ch3/twin_strike_ready）、剣の仕上げ（14日目。14階と一緒に作る）"
-                     "までの間のドラン。台詞は【補完】"),
+                     "までの間のドラン。台詞は【補完】。12月20日：この間も、最後に作業を頼める（いつもの会話の代わりに出るため）"),
         ("npc", "amemaru:doran"),
         ("priority", 44),
         ("conditions", OrderedDict([("opening", 2), ("flags_all", [TWIN_READY]), ("flags_none", [TWIN_DONE])])),
@@ -586,7 +586,11 @@ def dialogues():
             ("s1", OrderedDict([("text", "地金と炉心のかけら、たしかに受け取った。……あとは、オレの腕だ"), ("next", "s2")])),
             ("s2", OrderedDict([("text", "あいつの彫った線を、もう一度なぞれるようになるまで、少しだけ時間をくれ。剣の仕上げは、そのときだ"),
                                 ("next", "s3")])),
-            ("s3", OrderedDict([("text", "鉄は嘘をつかねぇ。……オレも、もう逃げねぇよ")])),
+            ("s3", OrderedDict([("text", "鉄は嘘をつかねぇ。……オレも、もう逃げねぇよ"), ("choices", [
+                OrderedDict([("text", "作業を頼みたい"), ("next", "end"),
+                             ("actions", [OrderedDict([("type", "amemaru:open_workshop"), ("workshop", "weapon")])])]),
+                OrderedDict([("text", "またな"), ("next", "end")]),
+            ])])),
         ])),
     ])
     out[("echo_emil", "murmur")] = OrderedDict([

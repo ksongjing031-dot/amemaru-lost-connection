@@ -34,7 +34,9 @@ import net.minecraftforge.network.simple.SimpleChannel;
 public final class ModNetwork {
     // 12月7日（その19の3の7）：世界の様子（イベント期間）と会話（テストモードの「公開前」）の形を変えたので 9
     // 12月15日：街の場所と城壁の外（CityInfoS2C）を足したので 10
-    public static final String PROTOCOL_VERSION = "10";
+    // 12月20日：足どめ（CastMoveS2C）・工房の店主の見積もり（KeeperQuoteS2C）を足し、生産の決まりと工房の画面を開く知らせの形を
+    // 変えたので 11
+    public static final String PROTOCOL_VERSION = "11";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             AmemaruMod.id("main"),
@@ -592,6 +594,12 @@ public final class ModNetwork {
                 .encoder(jp.amemaru.lostconnection.core.perf.NetStats.counted(jp.amemaru.lostconnection.network.s2c.CastMoveS2C::encode))
                 .decoder(jp.amemaru.lostconnection.network.s2c.CastMoveS2C::decode)
                 .consumerMainThread(jp.amemaru.lostconnection.network.s2c.CastMoveS2C::handle)
+                .add();
+        // 12月20日：工房の店主に頼むときの手間賃の見積もり
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.KeeperQuoteS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.core.perf.NetStats.counted(jp.amemaru.lostconnection.network.s2c.KeeperQuoteS2C::encode))
+                .decoder(jp.amemaru.lostconnection.network.s2c.KeeperQuoteS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.KeeperQuoteS2C::handle)
                 .add();
     }
 

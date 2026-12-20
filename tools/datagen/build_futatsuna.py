@@ -142,7 +142,8 @@ def dialogues():
     ])
     out["sword_need_smith"] = OrderedDict([
         ("_comment", "14日目から、「二人打ち」を終えた人が、武器職人でないとき（剣がまだ打ち上がっていないとき）。ドランは武器職人の手を"
-                     "待つ（生産職はいつでも変えられる。Phase 0-A 19章）。台詞は【補完】"),
+                     "待つ（生産職は作業台で変えられる。12月20日から、4日目からはノットがかかる）。最後に作業を頼める（12月20日）。"
+                     "台詞は【補完】"),
         ("npc", "amemaru:doran"),
         ("priority", 48),
         ("conditions", OrderedDict([("opening", 2), ("day_min", 14), ("flags_all", [READY]), ("flags_none", [DONE, FORGED])])),
@@ -151,7 +152,11 @@ def dialogues():
             ("s1", OrderedDict([("text", "剣を仕上げる日が来た。……だが、刻むのは、武器職人の手じゃなきゃならねぇ"), ("next", "s2")])),
             ("s2", OrderedDict([("text", "あいつは、オレの打った鉄に回路を彫った。……おまえか、おまえの仲間の武器職人と、二人打ちがしてぇ"),
                                 ("next", "s3")])),
-            ("s3", OrderedDict([("text", "武器職人には、そこの作業台でなれる。生産職は、いつでも変えられるぜ")])),
+            ("s3", OrderedDict([("text", "武器職人には、そこの作業台でなれる。……今からだと、ノットはかかるがな"), ("choices", [
+                OrderedDict([("text", "作業を頼みたい"), ("next", "end"),
+                             ("actions", [OrderedDict([("type", "amemaru:open_workshop"), ("workshop", "weapon")])])]),
+                OrderedDict([("text", "またな"), ("next", "end")]),
+            ])])),
         ])),
     ])
     out["sword_done"] = OrderedDict([

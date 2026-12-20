@@ -6,6 +6,9 @@ import jp.amemaru.lostconnection.accessory.AccessoryItem;
 import jp.amemaru.lostconnection.accessory.AccessoryRoller;
 import jp.amemaru.lostconnection.accessory.AccessoryRules;
 import jp.amemaru.lostconnection.accessory.AccessoryService;
+import jp.amemaru.lostconnection.core.config.ServerConfig;
+import jp.amemaru.lostconnection.economy.KnotTransfer;
+import jp.amemaru.lostconnection.economy.Wallet;
 import jp.amemaru.lostconnection.equipment.EquipmentDef;
 import jp.amemaru.lostconnection.equipment.EquipmentDefs;
 import jp.amemaru.lostconnection.equipment.GearData;
@@ -45,8 +48,10 @@ import java.util.Optional;
  *       アクセサリーはサブが一つ多くつく。作った品には「〇〇作」と入る</li>
  *   <li>強化：+0〜+10、失敗なし【確定】。武器は武器職人、防具・盾は防具職人が行う。素材だけを使う
  *       （ノットはPhase 6の経済で足す）</li>
- *   <li>修理：誰でもできるが、その系統の生産職でない人は素材が2倍【補完】（NPCの修理の高い料金は、ノットを作るPhase 6で足す）</li>
+ *   <li>修理：誰でもできるが、その系統の生産職でない人は素材が2倍【補完】</li>
  *   <li>アクセサリーの強化と厳選（再抽選・固定・分解）はPhase 6</li>
+ *   <li>12月20日：生産職を変えるのは、4日目からノットがかかる（{@link #changeRule}）。工房の店主に、手間賃を払って作業を頼むことも
+ *       できる（{@link WorkshopKeeperService}。Phase 0-A 20章「NPCの修理は高めで、生産職のプレイヤーに頼むと安く」）</li>
  * </ul>
  */
 public final class WorkshopService {
@@ -71,7 +76,30 @@ public final class WorkshopService {
     }
 
     /**
-     * その工房の生産職になる（変える）。生産職はいつでも無料で変えられる（Phase 0-A 19章「生産職の変更：いつでもできる」）。
+     * 生産職を変えるときの決まり（12月20日のご指示「生産職も戦闘職と同じで一つを選び、変更にノットがかかるようにする（4日目以降から）」）。
+     * 最初に選ぶときはいつでも無料。変えるときは、戦闘職のお試し期間（config {@code jobChangeFreeUntilDay}。3日目まで）は無料で、
+     * そのあとは config {@code productionChangeKnots}（3,000）ノットを払う。
+     *
+     * @param fee 払うノット（無料なら0）
+     */
+    public record ChangeRule(boolean first, long fee, int day, int freeUntilDay) {
+        public boolean free() {
+            return fee <= 0;
+        }
+    }
+
+    /** 今、生産職を選ぶ・変えるときの決まり。 */
+    public static ChangeRule changeRule(ServerPlayer player, PlayerData data) {
+        int day = ProgressionData.currentDay(player.server);
+        int freeUntil = ServerConfig.JOB_CHANGE_FREE_UNTIL_DAY.get();
+        boolean first = data.getAdventure().productionJob() == null;
+        long fee = first || day <= freeUntil ? 0L : ServerConfig.PRODUCTION_CHANGE_KNOTS.get();
+        return new ChangeRule(first, fee, day, freeUntil);
+    }
+
+    /**
+     * その工房の生産職になる（変える）。持てる生産職は一つ（Phase 0-A 19章【確定】）。変えるときの費用は {@link #changeRule}
+     * （12月20日に決定。それまでの「生産職の変更：いつでもできる（無料）」を、4日目からノットがかかるように変えた）。
      * 熟練度は職業ごとに別で、引き継がない（それぞれの職業の熟練度が残り、戻せば続きから）。
      */
     public static boolean chooseJob(ServerPlayer player, WorkshopType type) {
@@ -86,11 +114,18 @@ public final class WorkshopService {
             fail(player, "message.amemaru.workshop.already");
             return false;
         }
+        ChangeRule rule = changeRule(player, data);
+        if (!rule.free() && !Wallet.pay(player, data, rule.fee(), "production_change")) {
+            fail(player, "message.amemaru.workshop.need_change_knots", KnotTransfer.format(rule.fee()));
+            return false;
+        }
         if (adventure.productionJob() != null) {
             adventure.addProductionChange();
         }
         adventure.setProductionJob(job.id());
-        player.displayClientMessage(Component.translatable("message.amemaru.workshop.joined", job.name())
+        player.displayClientMessage(rule.free()
+                ? Component.translatable("message.amemaru.workshop.joined", job.name()).withStyle(ChatFormatting.GOLD)
+                : Component.translatable("message.amemaru.workshop.joined_paid", job.name(), KnotTransfer.format(rule.fee()))
                 .withStyle(ChatFormatting.GOLD), false);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.VILLAGER_WORK_TOOLSMITH,
                 SoundSource.PLAYERS, 1.0F, 1.0F);

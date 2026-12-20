@@ -1138,17 +1138,20 @@ public final class EquipmentGameTests {
         check(helper, count(smith, "moss_iron") == 0, "修理の素材が使われていません");
         check(helper, !WorkshopService.repair(smith, WorkshopType.WEAPON, made), "耐久が満タンなのに修理できました");
 
-        // 生産職を変える：いつでも無料（戦闘職のお試し期間の後でも、転職の証は要らない）。熟練度は職業ごとに別
+        // 生産職を変える：12月20日から、お試し期間（3日目まで）の後はノットがかかる（転職の証は要らない。詳しくは
+        // WorkshopKeeperGameTests）。熟練度は職業ごとに別
         ProgressionData progression = ProgressionData.get(helper.getLevel().getServer());
         int originalDay = progression.day();
         try {
             progression.setDay(ServerConfig.JOB_CHANGE_FREE_UNTIL_DAY.get() + 5);
-            check(helper, WorkshopService.chooseJob(smith, WorkshopType.ARMOR), "防具職人に変えられません");
+            jp.amemaru.lostconnection.economy.Wallet.set(smith, data, ServerConfig.PRODUCTION_CHANGE_KNOTS.get(), "gametest");
+            check(helper, WorkshopService.chooseJob(smith, WorkshopType.ARMOR) && data.getKnots() == 0, "ノットを払って、防具職人に変えられません");
             check(helper, id("armorsmith").equals(adventure.productionJob()) && adventure.productionChanges() == 1,
                     "防具職人に変わっていない、または変えた回数が1ではありません");
             check(helper, WorkshopService.mastery(smith, data, WorkshopType.ARMOR) == 1 && adventure.masteryExp(id("armorsmith")) == 0,
                     "防具職人の熟練度が1から始まっていません（引き継いでいます）");
             check(helper, WorkshopService.mastery(smith, data, WorkshopType.WEAPON) == 0, "武器職人でなくなったのに武器の熟練度があります");
+            progression.setDay(ServerConfig.JOB_CHANGE_FREE_UNTIL_DAY.get());
             check(helper, WorkshopService.chooseJob(smith, WorkshopType.WEAPON) && adventure.masteryExp(weaponsmith) == 10,
                     "武器職人に戻したとき、武器職人の熟練度の経験（10）が残っていません");
         } finally {

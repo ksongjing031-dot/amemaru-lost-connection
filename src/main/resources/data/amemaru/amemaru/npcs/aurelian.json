@@ -1,0 +1,24 @@
+{
+  "_comment": "オーレリアン・ヴェイル（Phase 0-A 8章「補完したNPC」：装飾工房の主。30代。物腰の柔らかな結晶細工師。宝石と古代結晶の目利き。一人称「僕」。丁寧語。口ぐせ「石の声を聞いてごらん」。エルネストに結晶の古代文字を習っている）。12月20日のご指示「ドランのように防具工房と装飾工房にもお店の人を追加する」で置いた。立つ所は装飾工房のガラスのカウンターの内側、入口からの床の軸の先（入口の南を向く。tools/mapgen/build_accessory.py の (u 5〜6, v 7)。docs/map_style.md「オーレリアンは構造物に入っていない」の立つ所）。話しかけると、アクセサリーの制作・厳選・強化・分解を手間賃で頼める（amemaru:open_workshop。workshop/WorkshopKeeperService）。見た目はプレイヤーと同じ形のスキン（11月23日に決定。tools/artgen/make_facility_npcs.py）。tools/datagen/build_workshop_keepers.py で作る",
+  "name": "オーレリアン",
+  "title": "装飾工房の主",
+  "skin": "amemaru:textures/entity/npc/aurelian.png",
+  "slim": false,
+  "portrait_y": 1.33,
+  "expressions": [
+    "smile"
+  ],
+  "home": {
+    "place": "conelia",
+    "pos": [
+      32.0,
+      2,
+      -13.5
+    ],
+    "yaw": 0
+  },
+  "roles": [
+    "accessory_workshop"
+  ],
+  "talk_range": 5
+}

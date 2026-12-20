@@ -14,6 +14,16 @@
         白い衣に塔の色（水色）の帯と袖の飾り紐、肩の金の縁、白い長い袴）
   petra（ペトラ・ポム。料理人。Phase 0-A 8章：20代。マルタの娘。魚料理が得意。【補完】赤茶の髪をうしろで結び、白い料理人の帽子、
          料理屋の色（橙。tools/mapgen/build_market.py）の前かけ、まくった白い袖、緑の目とそばかす）
+  berta（ベルタ・オークス。防具工房の親方。12月20日に置いた。Phase 0-A 8章：40代。寡黙で几帳面な甲冑師。寸法に厳しい。
+         口ぐせ「寸法、測らせて」。ドランの元弟子で、騎士団の鎧を打っていた。【補完】焦げ茶の髪に白髪まじり、うしろで固く結った髷、
+         首にかけた黄色の巻き尺、防具工房の色（灰と赤。docs/map_style.md）の灰青のシャツと、赤い縁の厚い革の前かけ、左の腕に
+         鋲を打った鋼の腕甲、灰色の切れ長の目と、まっすぐな眉）
+  aurelian（オーレリアン・ヴェイル。装飾工房の主。12月20日に置いた。Phase 0-A 8章：30代。物腰の柔らかな結晶細工師。宝石と
+         古代結晶の目利き。口ぐせ「石の声を聞いてごらん」。【補完】肩までの銀に近い薄紫の髪を、装飾工房の色（水色と白。
+         docs/map_style.md）のリボンでうしろに結ぶ。右目に金縁の片眼鏡（宝石を見るルーペ）、白いシャツに水色のタイと
+         アメジストの留め石、紫の胴着に金のボタン、すみれ色の目）
+
+使い方（12月20日に足した）：--only berta,aurelian で、その人の絵だけを書く（ほかの人の絵は書きなおさない）
 """
 import os
 import sys
@@ -475,12 +485,273 @@ def yuno():
     return s, pal, faces
 
 
-NPCS = {"pokka": pokka, "gisele": gisele, "petra": petra, "yuno": yuno}
+def berta():
+    """防具工房の親方ベルタ・オークス（12月20日）。40代。寡黙で几帳面な甲冑師。寸法に厳しい（首に巻き尺）。
+    焦げ茶の髪に白髪まじり、うしろで固く結った髷。灰青のシャツに、赤い縁の厚い革の前かけ。左の腕に鋼の腕甲、右の腕に革の巻き。"""
+    s = Skin(True, 211)
+    r = s.rng
+    hair, hair_d, gray = "#4A3328", "#33231B", "#8E8983"
+    skin, skin_d = "#E2B492", "#C79472"
+    shirt, shirt_d, shirt_l = "#5E6B7A", "#46505C", "#76849A"
+    apron, apron_d, apron_l = "#5C4232", "#3F2C21", "#7A5A44"
+    red, red_d = "#A3322C", "#7A221E"
+    tape, tape_d, tick = "#E8C84A", "#C2A236", "#3A3020"
+    steel, steel_d, steel_l, rivet = "#9AA3AD", "#6E7680", "#D0D7DE", "#5A6068"
+    wrap, wrap_d = "#8A6646", "#6A4C34"
+    pants, pants_d = "#3E3833", "#2C2723"
+    boot, boot_d = "#2E2420", "#1E1814"
+
+    def head(face, x, y, w, h):
+        if face == "top":
+            return noisy(r, gray if (x * 5 + y * 3) % 11 == 0 else hair, 0.05)    # 白髪まじり
+        if face == "bottom":
+            return noisy(r, hair_d, 0.05)
+        if face == "front":
+            return skin
+        if face == "back":
+            return noisy(r, gray if (x * 3 + y * 5) % 13 == 0 else hair, 0.05)
+        # 横：こめかみから耳の上へ、きっちりなでつけた髪
+        if y <= 1 or (face == "right" and x <= 1) or (face == "left" and x >= 6):
+            return noisy(r, gray if (x + y) % 7 == 0 else hair, 0.05)
+        return skin_d if y == 7 else skin
+    s.head(head)
+
+    def hat(face, x, y, w, h):
+        # うしろで固く結った髷（頭のうしろの下。角を落として丸く）に、鋼の留め針を一本横に通す
+        if face == "back" and y == 4 and x in (1, 6):
+            return steel_l                                          # 留め針の両端
+        if face == "back" and 2 <= x <= 5 and 3 <= y <= 6:
+            if y in (3, 6) and x in (2, 5):
+                return None
+            if y == 4:
+                return steel                                        # 留め針
+            if (x, y) in ((3, 3), (4, 5)):
+                return noisy(r, hair, 0.04)                         # 髷の照り
+            return noisy(r, gray if (x, y) == (2, 5) else hair_d, 0.05)
+        return None
+    s.hat(hat)
+
+    def body(face, x, y, w, h):
+        if face == "front":
+            # 首にかけた巻き尺（胸の両わきへ垂れる。目盛りの黒い点）
+            if x in (2, 5) and y <= 6:
+                return tick if y % 2 == 1 and y >= 2 else (tape if y < 6 else tape_d)
+            if y <= 1:
+                return skin if 3 <= x <= 4 and y == 0 else shirt_l if x in (3, 4) else shirt   # 襟もと
+            # 厚い革の前かけ（赤い縁。胸当てから下まで）
+            if 2 <= y and 1 <= x <= 6:
+                if x in (1, 6):
+                    return red if y >= 3 else shirt
+                if y == 8:
+                    return apron_d                                  # 腰のひも
+                if y == 9 and x == 3:
+                    return steel_l                                  # ひもの金具
+                return noisy(r, apron_l if y == 2 else apron, 0.05)
+            return noisy(r, shirt, 0.04)
+        if face == "back":
+            if y == 0 and 2 <= x <= 5:
+                return tape                                         # うなじにかかった巻き尺
+            if y == 8:
+                return apron_d                                      # 前かけのひも（背中で結ぶ）
+            if x in (2, 5) and y <= 7:
+                return red_d                                        # 前かけの肩ひも
+            return noisy(r, shirt if y < 10 else shirt_d, 0.04)
+        if face == "top":
+            return tape if 2 <= x <= 5 and y in (1, 2) else shirt
+        if face == "bottom":
+            return apron_d
+        if y == 8:
+            return apron_d
+        return noisy(r, shirt, 0.04)
+    s.body(body)
+
+    def arm_right(face, x, y, w, h):
+        if face == "top":
+            return shirt
+        if face == "bottom":
+            return skin_d
+        if y <= 3:
+            return noisy(r, shirt, 0.04)                            # まくった袖
+        if y == 4:
+            return shirt_d
+        if 7 <= y <= 9:
+            return wrap if (x + y) % 2 else wrap_d                  # 手首の革の巻き
+        return noisy(r, skin, 0.04)
+    s.arm("right", arm_right)
+
+    def arm_left(face, x, y, w, h):
+        if face == "top":
+            return shirt
+        if face == "bottom":
+            return skin_d
+        if y <= 3:
+            return noisy(r, shirt, 0.04)
+        if y == 4:
+            return shirt_d
+        if 5 <= y <= 9:
+            # 鋲を打った鋼の腕甲（騎士団の鎧を打っていた名残り）
+            if face == "front" and y in (5, 9) and x in (0, 2):
+                return rivet
+            if y == 5:
+                return steel_l
+            return steel_d if y == 9 else noisy(r, steel, 0.03)
+        return noisy(r, skin, 0.04)
+    s.arm("left", arm_left)
+
+    def leg(face, x, y, w, h):
+        if face == "top":
+            return pants_d
+        if face == "bottom":
+            return boot_d
+        if y >= 8:
+            if y == 11 and face == "front":
+                return steel_d                                      # 鉄の先芯の入った長靴
+            return noisy(r, boot, 0.04)
+        return noisy(r, pants if y != 7 else pants_d, 0.04)
+    s.leg("right", leg)
+    s.leg("left", leg)
+    pal = {"H": hair, "h": gray, "S": skin, "s": skin_d, "B": "#2E211A", "W": "#F2EEE8", "E": "#5A6E80", "L": "#2A2420",
+           "M": "#A0625A", "m": "#82483F", "C": "#C9926F"}
+    faces = {
+        # まっすぐな眉と眉間の小さなしわ、灰色の切れ長の目、きゅっと結んだ口
+        "": ["H H h H H H H H", "H h S S S S h H", "S B B C S B B S", "S W E S S E W S",
+             "S S S s s S S S", "S S S S S S S S", "S S S m m S S S", "S S S S S S S S"],
+        # めったに見せない、口もとだけのほほえみ
+        "smile": ["H H h H H H H H", "H h S S S S h H", "S B B S S B B S", "S W E S S E W S",
+                  "S S S s s S S S", "S S S S S S S S", "S S M S S M S S", "S S S M M S S S"],
+    }
+    return s, pal, faces
 
 
-def build(root):
+def aurelian():
+    """装飾工房の主オーレリアン・ヴェイル（12月20日）。30代。物腰の柔らかな結晶細工師。宝石と古代結晶の目利き。
+    肩までの銀に近い薄紫の髪を水色のリボンでうしろに結ぶ。右目に金縁の片眼鏡。白いシャツに水色のタイとアメジストの留め石、
+    紫の胴着に金のボタン。"""
+    s = Skin(False, 233)
+    r = s.rng
+    hair, hair_d, hair_l = "#CFC6E0", "#A79DBF", "#EEE9F6"
+    ribbon, ribbon_d = "#6FC4EC", "#3E8FC2"
+    skin, skin_d = "#F2D8C6", "#DDBBA6"
+    shirt, shirt_d = "#F4F2EE", "#D9D5CC"
+    tie, tie_d = "#7FC8E8", "#4F9CC4"
+    gem, gem_l = "#9C6ADB", "#D2B4F4"
+    vest, vest_d, vest_l = "#4E3A78", "#3A2A5A", "#6A54A0"
+    stitch = "#8FB8E0"
+    gold, gold_d = "#E2C15E", "#B8953A"
+    pants, pants_d = "#3A3C48", "#2A2C36"
+    shoe, shoe_d = "#5A4030", "#3E2C20"
+
+    def head(face, x, y, w, h):
+        if face == "top":
+            return noisy(r, hair_l if (x + y) % 5 == 0 else hair, 0.04)
+        if face == "bottom":
+            return noisy(r, hair_d, 0.04)
+        if face == "front":
+            return skin
+        if face == "back":
+            return noisy(r, hair if (x + y) % 4 else hair_d, 0.04)
+        # 横：耳をおおう、やわらかな髪
+        if y <= 2 or (face == "right" and x <= 2) or (face == "left" and x >= 5):
+            return noisy(r, hair_l if (x * 3 + y) % 7 == 0 else hair, 0.04)
+        return skin
+    s.head(head)
+
+    def hat(face, x, y, w, h):
+        # 横に流した前髪のひと房、肩までの毛先（横）、うしろで結んだ髪と水色のリボン
+        if face == "front" and y == 1 and 4 <= x <= 7:
+            return noisy(r, hair if x % 2 else hair_l, 0.04)
+        if face in ("right", "left") and y >= 4:
+            back_side = (face == "right" and x <= 2) or (face == "left" and x >= 5)
+            return noisy(r, hair if (x + y) % 3 else hair_d, 0.04) if back_side else None
+        if face == "back" and 3 <= x <= 4 and y >= 4:
+            if y == 5:
+                return ribbon if x == 3 else ribbon_d
+            return noisy(r, hair_d if y == 7 else hair, 0.04)
+        return None
+    s.hat(hat)
+
+    def body(face, x, y, w, h):
+        if face == "front":
+            if y <= 3 and 3 <= x <= 4:
+                if y == 2:
+                    return gem if x == 3 else gem_l                # アメジストの留め石
+                return tie if y < 3 else tie_d                     # 水色のタイ
+            if y <= 1 and x in (2, 5):
+                return shirt                                       # シャツの襟
+            if y >= 10:
+                if y == 10:
+                    return gold if 3 <= x <= 4 else "#4A3628"     # ベルトと金の留め金
+                return noisy(r, pants, 0.03)
+            if x in (2, 5):
+                return stitch if y % 3 == 1 else vest_l            # 胴着の縁の刺繍
+            if 3 <= x <= 4:
+                if x == 4 and y in (4, 6, 8):
+                    return gold                                    # 金のボタン
+                return noisy(r, vest, 0.03)
+            return noisy(r, vest_d if x in (0, 7) else vest, 0.03)
+        if face == "back":
+            if y <= 2 and 3 <= x <= 4:
+                return noisy(r, hair, 0.04)                        # 背にかかる結んだ髪の毛先
+            if y >= 10:
+                return "#4A3628" if y == 10 else noisy(r, pants, 0.03)
+            if x in (1, 6) and 2 <= y <= 8 and y % 3 == 2:
+                return stitch                                      # 背の刺繍（両わきの小さな菱）
+            return noisy(r, vest, 0.03)
+        if face == "top":
+            return vest_d if x in (0, 7) else shirt
+        if face == "bottom":
+            return pants_d
+        if y >= 10:
+            return "#4A3628" if y == 10 else noisy(r, pants, 0.03)
+        return noisy(r, vest_d, 0.03)
+    s.body(body)
+
+    def arm(face, x, y, w, h):
+        if face == "top":
+            return shirt
+        if face == "bottom":
+            return skin_d
+        if y == 8:
+            return vest                                            # 紫の袖口
+        if y == 9:
+            return tie if face == "front" and x in (1, 2) else shirt_d   # 水色の結晶の腕輪
+        if y >= 10:
+            return noisy(r, skin, 0.03)
+        return noisy(r, shirt if (x + y) % 6 else shirt_d, 0.03)    # 白いシャツの袖
+    s.arm("right", arm)
+    s.arm("left", arm)
+
+    def leg(face, x, y, w, h):
+        if face == "top":
+            return pants_d
+        if face == "bottom":
+            return shoe_d
+        if y >= 10:
+            return shoe if y == 10 else shoe_d
+        return noisy(r, pants_d if (face == "front" and x == 3) else pants, 0.03)   # ズボンの折り目
+    s.leg("right", leg)
+    s.leg("left", leg)
+    pal = {"H": hair, "h": hair_d, "S": skin, "s": skin_d, "B": "#9A8FB4", "W": "#FFFFFF", "E": "#7A58B0", "G": gold,
+           "g": gold_d, "l": "#DDF2F8", "L": "#5A4E6E", "M": "#C27A80"}
+    faces = {
+        # やさしい眉、すみれ色の目。右目（絵の左）に金縁の片眼鏡と、ほおへ垂れる細い鎖
+        "": ["H H H H H H H H", "H h H H h H H H", "H G G S S B B H", "G l E G S E W S",
+             "S G G S S S S S", "S g S s s S S S", "S S S M M S S S", "S S S S S S S S"],
+        # 目を細めた、やわらかな笑み
+        "smile": ["H H H H H H H H", "H h H H h H H H", "H G G S S B B H", "G L L G S L L S",
+                  "S G G S S S S S", "S g S s s S S S", "S S M S S M S S", "S S S M M S S S"],
+    }
+    return s, pal, faces
+
+
+NPCS = {"pokka": pokka, "gisele": gisele, "petra": petra, "yuno": yuno, "berta": berta, "aurelian": aurelian}
+
+
+def build(root, only=None):
     written = []
     for name, maker in NPCS.items():
+        if only and name not in only:
+            continue
         skin, pal, faces = maker()
         for expression, rows in faces.items():
             skin.face(rows, pal)
@@ -491,7 +762,10 @@ def build(root):
 
 
 if __name__ == "__main__":
-    paths = build(ROOT)
+    only = None
+    if "--only" in sys.argv:
+        only = set(sys.argv[sys.argv.index("--only") + 1].split(","))
+    paths = build(ROOT, only)
     if "--preview" in sys.argv:
         preview(paths, sys.argv[sys.argv.index("--preview") + 1])
     print("\n".join(paths))
