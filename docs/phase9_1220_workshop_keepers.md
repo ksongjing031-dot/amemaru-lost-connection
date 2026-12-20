@@ -1,4 +1,4 @@
-# 生産職の変更の費用と、工房の店主（12月20日）
+# 転職の費用と、工房の店主（12月20日）
 
 ご指示：「防具、武器、アクセサリーの制作職も戦闘職と同じで一つを選び変更にノットがかかるようにする（4日目以降から）
 また別で「ドラン」のように防具工房と装飾工房にもお店の人を追加する　また三つの店主から各作業台と同じように作業をしてもらえる
@@ -7,22 +7,41 @@
 ## 1. 生産職の変更（4日目からノット）
 
 前は Phase 0-A 19章「生産職の変更：いつでもできる」のとおり、いつでも無料で変えられました。12月20日のご指示で、次のように
-変えました（ご指示で決定。19章の「生産職の変更」を書きかえるもの）。
+変えました（ご指示で決定。19章の「生産職の変更」を書きかえるもの）。金額は、同じ日の2回目のご指示「戦闘職と生産職の転職をもっと
+値段が高くしましょう」と、そのご返事（どの章も 10,000 ノット）で決めました（はじめは 3,000）。
 
 | | 決まり |
 | --- | --- |
 | 持てる生産職 | 一つ（前と同じ。19章【確定】） |
 | 最初に選ぶとき | いつでも無料 |
 | 3日目まで | 変えるのも無料（戦闘職のお試し期間と同じ。config `jobChangeFreeUntilDay`） |
-| 4日目から | 変えるたびに **3,000 ノット**（config `productionChangeKnots`【提案】。戦闘職の「転職の証」のリリアの値段と同じ） |
+| 4日目から | 変えるたびに **10,000 ノット**（どの章も同じ。config `productionChangeKnots`） |
 | 熟練度 | 職業ごとに残る（前と同じ。戻せば続きから） |
 
-- 工房の画面：ほかの生産職を持っているとき、ボタンが「〇〇に変える（3,000 ノット）」になり、**2回押して確かめます**
-  （1回目で「もう一度押すと払います（3,000 ノット）」）。ボタンの上に「生産職を変えるには 3,000 ノットかかります。熟練度は職業ごとに
+- 工房の画面：ほかの生産職を持っているとき、ボタンが「〇〇に変える（10,000 ノット）」になり、**2回押して確かめます**
+  （1回目で「もう一度押すと払います（10,000 ノット）」）。ボタンの上に「生産職を変えるには 10,000 ノットかかります。熟練度は職業ごとに
   残ります」。3日目までは「今は無料で変えられます（4日目からは、変えるのにノットがかかります）」
 - 画面の上の行：ほかの生産職を持っているときは「生産職：武器職人（防具職人に変えると、ここで作れます）」（前は「なし」と出ていた）
-- ノットが足りないときは変わらず、「生産職を変えるには 3,000 ノット要ります（4日目から。最初の1回と3日目までは無料）」
+- ノットが足りないときは変わらず、「生産職を変えるには 10,000 ノット要ります（4日目から。最初の1回と3日目までは無料）」
 - 14日目からのドランの台詞（武器職人を待つ）の「生産職は、いつでも変えられるぜ」を「……今からだと、ノットはかかるがな」に直した
+
+## 1の2. 戦闘職の転職（4日目から「転職の証」とノット）
+
+12月20日の2回目のご指示「戦闘職と生産職の転職をもっと値段が高くしましょう」で、戦闘職の転職も高くしました。Phase 0-A 19章
+「4日目からは『転職の証』とノットが要る」のうち、ノットの分はまだ入っていなかった（「転職の証」1つだけ）ので、ここで足しました。
+
+| | 前 | 今 |
+| --- | --- | --- |
+| 3日目まで | 無料 | 無料（同じ） |
+| 4日目から | 「転職の証」1つ（リリアの店で 3,000 ノット） | 「転職の証」1つ ＋ **10,000 ノット**（どの章も同じ。config `jobChangeKnots`） |
+
+- 職業の画面の上の行：「転職には「転職の証」1個と10,000ノット（持っている：1個・12,345ノット）」。足りなければ赤く、選べない。
+  確かめの札は「「転職の証」1個と10,000ノットを払う（ポイントは全部戻る）」
+- 足りないとき：証がなければ前と同じ「転職には「転職の証」が1個要ります（…リリアから買えます）」、証があってノットが足りなければ
+  「転職には、「転職の証」のほかに10,000ノット要ります」。どちらも、証もノットも減らない
+- リリアの会話（職業を変えたい）：「4日目からは「転職の証」が1つと、10,000ノットが要りますよ」（1つの吹き出しに入らないので2つに
+  分けた。金額は config の額が入る `{job_change_knots}`。`DialogueManager.fillFees`）。転職の証の説明文も「ノットも要る」
+- 「転職の証」の値段（リリアの店で 3,000）は変えていない
 
 ## 2. 工房の店主（ベルタ・オーレリアン）
 
@@ -101,10 +120,12 @@ Phase 0-A 20章「NPCの修理は高めで、生産職のプレイヤーに頼�
 | `network/s2c/KeeperQuoteS2C`（新）・`client/ClientKeeper`（新） | 手間賃の見積もり（相場はサーバーだけが持つので、サーバーが計算して送る） |
 | `client/screen/WorkshopScreen` | 店主に頼む画面、生産職を変える費用と確かめ |
 | `story/StoryAction` | 会話の処理 `amemaru:open_workshop`（`workshop`：weapon・armor・accessory） |
+| `job/JobService`・`network/s2c/OpenJobScreenS2C`・`client/screen/JobSelectScreen` | 戦闘職の転職のノット（決まり・払う・画面） |
+| `story/DialogueManager` | 台詞の `{job_change_knots}`・`{production_change_knots}`（config の額） |
 | `equipment/GearData`・`accessory/AccessoryData` | 作り手の名前だけを書く（店主の作った品） |
-| `core/config/ServerConfig` | `productionChangeKnots`（3,000） |
+| `core/config/ServerConfig` | `productionChangeKnots`（10,000）・`jobChangeKnots`（10,000） |
 | `network/ModNetwork` | 見積もりの知らせを足し、プロトコルを 11 に |
-| データ | `npcs/berta.json`・`npcs/aurelian.json`、会話 `berta/default`・`aurelian/default`・`doran/default`（直した）・`doran/first`（新）・`doran/twin_strike_wait`・`doran/sword_need_smith`（最後に頼める）、`production_rules/default.json` の `keeper` |
+| データ | `npcs/berta.json`・`npcs/aurelian.json`、会話 `berta/default`・`aurelian/default`・`doran/default`（直した）・`doran/first`（新）・`doran/twin_strike_wait`・`doran/sword_need_smith`（最後に頼める）・`lilia/welcome`・`lilia/forgot*`（転職の費用）、`production_rules/default.json` の `keeper` |
 | 絵 | `textures/entity/npc/berta.png`・`berta_smile.png`・`aurelian.png`・`aurelian_smile.png`（`tools/artgen/make_facility_npcs.py --only berta,aurelian`） |
 | 作るスクリプト | `tools/datagen/build_workshop_keepers.py`（NPCと会話）・`tools/datagen/build_1220_keeper_lang.py`（画面の言葉）。`build_futatsuna.py`・`build_floor12_data.py` の台詞も合わせた |
 
@@ -112,7 +133,7 @@ Phase 0-A 20章「NPCの修理は高めで、生産職のプレイヤーに頼�
 
 `gametest/WorkshopKeeperGameTests`：
 
-- `productionChangeCostsKnotsFromDay4`：最初の1回は4日目より後でも無料、3日目までは変えるのも無料、4日目からは3,000ノット
+- `productionChangeCostsKnotsFromDay4`：最初の1回は4日目より後でも無料、3日目までは変えるのも無料、4日目からは10,000ノット
   （足りなければ変わらない・同じ職を選んでも払わない）
 - `keeperCraftsForKnots`：生産職でなくても作ってもらえる。古代石の剣の手間賃は750。素材と手間賃を払い、「ドラン作」（UUIDなし・
   大成功なし）、頼んだ人の熟練度・作った数は変わらない。第1章で熟練度4の霜銀の剣は作ってもらえない
@@ -123,4 +144,5 @@ Phase 0-A 20章「NPCの修理は高めで、生産職のプレイヤーに頼�
 - `keepersStandInTheirWorkshops`：三人が街の工房に立ち、いつもの会話（ドランは最初の会話と、剣の仕上げを待つ間も）から頼める
 
 ほか：`EquipmentGameTests.workshopCraftEnhanceRepair`（生産職の変更にノットを払う）、`StoryTowerGameTests.phase5DefinitionsLoad`
-（NPC 22人・会話140）。
+（NPC 22人・会話140）、`JobSkillGameTests.jobChangeCostsTokenAfterFreeDays`（4日目からの戦闘職の転職は、証とノット。ノットが
+足りなければ、証もノットも減らない）。

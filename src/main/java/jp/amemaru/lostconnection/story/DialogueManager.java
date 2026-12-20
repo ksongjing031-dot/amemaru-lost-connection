@@ -194,8 +194,21 @@ public final class DialogueManager {
         // 12月1日：{futatsuna_smith}・{futatsuna_owner}（結び打ちの剣を打った武器職人・持ち主の名前）
         // 12月7日：{battle_role}・{battle_gate}（決戦の役割・四門の担当。ガルドの会話）
         // 12月14日：{rematch_state}（2回目からの最終決戦のいまの様子。ガルドの会話）
+        // 12月20日：{job_change_knots}・{production_change_knots}（4日目からの転職に払うノット。config の額。リリアの会話）
+        String filled = fillFees(text.replace("{player}", player.getGameProfile().getName()));
         return jp.amemaru.lostconnection.tower.finale.FinaleRematch.fill(player, jp.amemaru.lostconnection.town.FestivalService.fill(player,
-                jp.amemaru.lostconnection.town.TwinForgeService.fill(player.server, text.replace("{player}", player.getGameProfile().getName()))));
+                jp.amemaru.lostconnection.town.TwinForgeService.fill(player.server, filled)));
+    }
+
+    /** 転職の費用（config）を、台詞の中の {@code {job_change_knots}}・{@code {production_change_knots}} に入れる（1,234 の形）。 */
+    public static String fillFees(String text) {
+        if (text.indexOf('{') < 0) {
+            return text;
+        }
+        return text.replace("{job_change_knots}", jp.amemaru.lostconnection.economy.KnotTransfer.format(
+                        jp.amemaru.lostconnection.core.config.ServerConfig.JOB_CHANGE_KNOTS.get()))
+                .replace("{production_change_knots}", jp.amemaru.lostconnection.economy.KnotTransfer.format(
+                        jp.amemaru.lostconnection.core.config.ServerConfig.PRODUCTION_CHANGE_KNOTS.get()));
     }
 
     /** 選択肢を選んだ・最後まで読んだ（{@code choice} が −1）・閉じた（−2）とき（{@code DialogueChoiceC2S}）。 */
