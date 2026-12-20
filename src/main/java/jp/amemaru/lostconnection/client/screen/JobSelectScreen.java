@@ -2,6 +2,7 @@ package jp.amemaru.lostconnection.client.screen;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import jp.amemaru.lostconnection.client.ClientDefinitions;
+import jp.amemaru.lostconnection.client.ClientPlayerState;
 import jp.amemaru.lostconnection.network.ModNetwork;
 import jp.amemaru.lostconnection.network.c2s.JobActionC2S;
 import jp.amemaru.lostconnection.network.s2c.OpenJobScreenS2C;
@@ -85,7 +86,7 @@ public class JobSelectScreen extends Screen {
             SyncDefinitionsS2C.JobInfo job = jobs.get(index);
             int cardX = cardX(i);
             boolean current = job.index() == info.currentJob();
-            boolean affordable = info.free() || info.tokensHeld() >= info.tokensNeeded();
+            boolean affordable = affordable();
             CrystalButton button = new CrystalButton(cardX + 20, top + 38 + CARD_HEIGHT - 22, CARD_WIDTH - 40, 16,
                     Component.translatable(current ? "screen.amemaru.job.current" : "screen.amemaru.job.choose"), b -> {
                 confirming = job.index();
@@ -168,11 +169,25 @@ public class JobSelectScreen extends Screen {
         if (info.free()) {
             return Component.translatable("screen.amemaru.job.rule.free", info.day(), info.freeUntilDay());
         }
+        if (info.knotsNeeded() > 0) {
+            // 12月20日：「転職の証」のほかに、ノットも要る
+            return Component.translatable("screen.amemaru.job.rule.token_knots", info.tokensNeeded(), knots(info.knotsNeeded()),
+                    info.tokensHeld(), knots(ClientPlayerState.get().knots()));
+        }
         return Component.translatable("screen.amemaru.job.rule.token", info.tokensNeeded(), info.tokensHeld());
     }
 
+    /** 今、転職の費用（「転職の証」とノット）が足りているか。ノットは、画面を開いてからの増減も見る。 */
+    private boolean affordable() {
+        return info.free() || (info.tokensHeld() >= info.tokensNeeded() && ClientPlayerState.get().knots() >= info.knotsNeeded());
+    }
+
+    private static String knots(long amount) {
+        return jp.amemaru.lostconnection.economy.KnotTransfer.format(amount);
+    }
+
     private int ruleColor() {
-        if (info.free() || info.tokensHeld() >= info.tokensNeeded()) {
+        if (affordable()) {
             return UiStyle.TEXT_GOLD;
         }
         return UiStyle.TEXT_BAD;
@@ -295,6 +310,8 @@ public class JobSelectScreen extends Screen {
         Component note = info.currentJob() < 0
                 ? Component.translatable("screen.amemaru.job.confirm_first")
                 : info.free() ? Component.translatable("screen.amemaru.job.confirm_change_free")
+                : info.knotsNeeded() > 0 ? Component.translatable("screen.amemaru.job.confirm_change_token_knots", info.tokensNeeded(),
+                knots(info.knotsNeeded()))
                 : Component.translatable("screen.amemaru.job.confirm_change_token", info.tokensNeeded());
         graphics.drawCenteredString(font, note, width / 2, y + 42, UiStyle.TEXT_DIM);
     }

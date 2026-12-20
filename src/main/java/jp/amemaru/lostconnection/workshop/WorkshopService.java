@@ -78,7 +78,7 @@ public final class WorkshopService {
     /**
      * 生産職を変えるときの決まり（12月20日のご指示「生産職も戦闘職と同じで一つを選び、変更にノットがかかるようにする（4日目以降から）」）。
      * 最初に選ぶときはいつでも無料。変えるときは、戦闘職のお試し期間（config {@code jobChangeFreeUntilDay}。3日目まで）は無料で、
-     * そのあとは config {@code productionChangeKnots}（3,000）ノットを払う。
+     * そのあとは config {@code productionChangeKnots}（10,000。12月20日の2回目に、3,000から上げた）ノットを払う。
      *
      * @param fee 払うノット（無料なら0）
      */

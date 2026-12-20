@@ -307,9 +307,19 @@ def greet_choices():
 
 
 def job_node():
-    """12月14日：職業を変えたい → 職業を選ぶ・転職の証を買う（ギルドの窓口の店。ShopService.openFromNpc）・もどる。"""
+    """12月14日：職業を変えたい → 職業を選ぶ・転職の証を買う（ギルドの窓口の店。ShopService.openFromNpc）・もどる。
+    12月20日：4日目からは「転職の証」のほかにノットも要る（{job_change_knots} は config jobChangeKnots の額。DialogueManager.fill）。
+    1つの吹き出しに入らないので、費用は次の j2 に分けた。"""
     return OrderedDict([
-        ("text", "職業を変えるときは、大結晶に誓い直します。お試しの3日目までは何度でも。4日目からは「転職の証」が1つ要りますよ"),
+        ("text", "職業を変えるときは、大結晶に誓い直します。お試しの3日目までは何度でも"),
+        ("next", "j2"),
+    ])
+
+
+def job_cost_node():
+    """12月20日：4日目からの転職の費用（「転職の証」1つとノット）と、選択肢。"""
+    return OrderedDict([
+        ("text", "4日目からは「転職の証」が1つと、{job_change_knots}ノットが要りますよ"),
         ("choices", [choice("職業を選ぶ", actions=[{"type": "amemaru:open_job_screen"}]),
                      choice("転職の証や道具を買う", actions=[{"type": "amemaru:open_shop", "shop": "amemaru:guild_counter"}]),
                      choice("もどる", "s2")]),
@@ -362,6 +372,7 @@ def dialogues():
                 ("g1", OrderedDict([("expression", "smile"), ("text", reply1), ("next", "g2")])),
                 ("g2", OrderedDict([("text", reply2)])),
                 ("j1", job_node()),
+                ("j2", job_cost_node()),
             ])),
         ])
     return out
