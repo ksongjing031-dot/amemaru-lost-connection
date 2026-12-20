@@ -75,6 +75,8 @@ public final class PlayerEvents {
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            // 12月20日：倒れる前の詠唱・硬直の足どめは持ち越さない
+            jp.amemaru.lostconnection.job.CastMoveService.clear(player);
             PlayerDataCapability.get(player).ifPresent(data -> {
                 LevelService.recompute(player, data);
                 // バニラの死亡（奈落・/kill）からのリスポーン：教会の呼び戻しの円へ（代価と衰弱。Phase 4）
@@ -92,6 +94,8 @@ public final class PlayerEvents {
     public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             PlayerDataCapability.get(player).ifPresent(data -> PlayerSync.syncAll(player, data));
+            // 12月20日：クライアントの体が作り直されるので、今の足どめを送り直す
+            jp.amemaru.lostconnection.job.CastMoveService.resend(player);
         }
     }
 
@@ -120,6 +124,8 @@ public final class PlayerEvents {
             PlayerDataCapability.get(player).ifPresent(data -> {
                 VitalsService.tick(player, data);
                 SkillService.tick(player, data);
+                // 12月20日：詠唱・溜め・硬直の足どめが時間で切れたら、本人に知らせる
+                jp.amemaru.lostconnection.job.CastMoveService.tick(player);
                 jp.amemaru.lostconnection.equipment.GearEffects.tick(player, data);
                 // ダウン中：起こす人を探し、時間切れなら教会へ（Phase 4）
                 DownHandler.tick(player, data);
@@ -155,6 +161,7 @@ public final class PlayerEvents {
             jp.amemaru.lostconnection.job.StarRingService.forget(player.getUUID());
             jp.amemaru.lostconnection.gacha.GachaService.forget(player);
             jp.amemaru.lostconnection.combat.BasicShotService.forget(player.getUUID());
+            jp.amemaru.lostconnection.job.CastMoveService.forget(player.getUUID());
         }
     }
 }

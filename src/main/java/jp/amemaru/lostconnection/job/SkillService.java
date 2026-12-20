@@ -25,7 +25,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
@@ -218,8 +217,9 @@ public final class SkillService {
     private static void startCharge(ServerPlayer player, PlayerData data, SkillDef skill, int index, int rank, int slot, long now) {
         int ticks = Math.max(1, Mth.ceil(skill.chargeTime() * 20.0));
         data.setCasting(new CastState(skill.id(), rank, slot, now, now + ticks, -1, null, true));
-        player.addEffect(new MobEffectInstance(ModEffects.CHARGING.get(), ticks + CHARGE_HOLD_TICKS + 4, 0, false, false, true));
-        // 11月26日：遠距離職の攻撃の溜め（引き絞り）の間は、足がほぼ止まる（職業の attack_lock）
+        // 12月20日：溜めの間の足の遅さは、状態ではなく Mod の足どめ（CastMoveService）
+        CastMoveService.charge(player, ticks + CHARGE_HOLD_TICKS + 4);
+        // 11月26日：遠距離職の攻撃の溜め（引き絞り）の間は、足が止まる（職業の attack_lock。12月20日から、−90% ではなく止まる）
         AttackLockService.duringCast(player, skill, ticks + CHARGE_HOLD_TICKS + 2, true);
         new SkillFxS2C(SkillFxS2C.Phase.CHARGE_START, player.getId(), index, player.position(), player.position(),
                 (float) skill.delivery().radius(rank), ticks, new int[0], 0.0F).sendNear(player.level().dimension(), player.position());
@@ -248,7 +248,7 @@ public final class SkillService {
     private static Result releaseCharge(ServerPlayer player, PlayerData data, CastState casting, long now, int entityAim,
                                         @Nullable Vec3 pointAim) {
         data.setCasting(null);
-        player.removeEffect(ModEffects.CHARGING.get());
+        CastMoveService.endCast(player);
         AttackLockService.endCast(player, casting.skill(), true);
         SkillRegistry.Snapshot snapshot = SkillRegistry.get();
         SkillDef skill = snapshot.skill(casting.skill());
@@ -362,10 +362,11 @@ public final class SkillService {
                                   SkillTargeting.Aim aim, long now) {
         data.setCasting(new CastState(skill.id(), rank, slot, now, now + ticks, aim.entityId(), aim.point(), false));
         // 11月30日（型「連唱」の流れ唱え）：連唱が重なっていれば、短い詠唱の間もふつうの速さで歩ける
+        // 12月20日：詠唱の間の足の遅さは、状態ではなく Mod の足どめ（CastMoveService。足が半分の速さ）
         if (!FormService.flowChant(data, skill, rank, now)) {
-            player.addEffect(new MobEffectInstance(ModEffects.CHANTING.get(), ticks + 2, 0, false, false, true));
+            CastMoveService.chant(player, ticks + 2);
         }
-        // 11月26日：遠距離職の攻撃の魔法の詠唱の間は、足がほぼ止まる（職業の attack_lock）。11月30日（型「大詠唱」の歩み詠み）：
+        // 11月26日：遠距離職の攻撃の魔法の詠唱の間は、足が止まる（職業の attack_lock。12月20日から、−90% ではなく止まる）。11月30日（型「大詠唱」の歩み詠み）：
         // 長い詠唱の間も、半分の速さで歩ける（足を止める硬直をつけない）
         if (!FormService.walkChant(data, skill, rank)) {
             AttackLockService.duringCast(player, skill, ticks, false);
@@ -393,7 +394,7 @@ public final class SkillService {
             return;
         }
         data.setCasting(null);
-        player.removeEffect(casting.charging() ? ModEffects.CHARGING.get() : ModEffects.CHANTING.get());
+        CastMoveService.endCast(player);
         AttackLockService.endCast(player, casting.skill(), casting.charging());
         int index = SkillRegistry.get().skillIndex(casting.skill());
         new SkillFxS2C(SkillFxS2C.Phase.CAST_CANCEL, player.getId(), index, player.position(), player.position(), 0, 0, new int[0])
@@ -493,7 +494,7 @@ public final class SkillService {
     /** 詠唱が終わったら、もう一度確かめてから放つ。 */
     private static void finishCast(ServerPlayer player, PlayerData data, CastState casting, long now) {
         data.setCasting(null);
-        player.removeEffect(ModEffects.CHANTING.get());
+        CastMoveService.endCast(player);
         AttackLockService.endCast(player, casting.skill(), false);
         SkillRegistry.Snapshot snapshot = SkillRegistry.get();
         SkillDef skill = snapshot.skill(casting.skill());

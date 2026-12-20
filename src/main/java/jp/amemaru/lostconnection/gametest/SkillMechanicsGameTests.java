@@ -266,7 +266,8 @@ public final class SkillMechanicsGameTests {
         CastState casting = data.getCasting();
         check(helper, casting != null && casting.charging(), "溜めになっていません：" + casting);
         check(helper, Math.abs(data.getMp() - mpBefore) < EPSILON, "溜めを始めただけでMPが減りました");
-        check(helper, player.hasEffect(ModEffects.CHARGING.get()), "溜めの効果（足が遅くなる）が付いていません");
+        check(helper, Math.abs(jp.amemaru.lostconnection.job.CastMoveService.castSpeed(player)
+                - jp.amemaru.lostconnection.job.CastMoveService.CHARGE_SPEED) < 1.0E-9, "溜めの間に、足が遅くなりません（Mod の足どめ）");
         check(helper, SkillService.tryUse(player, data, slot, -1, null).failure() == SkillService.Failure.NOT_CHARGING,
                 "溜めの間の押し直しが、何もしないになっていません");
         helper.runAfterDelay(32, () -> {
@@ -276,7 +277,7 @@ public final class SkillMechanicsGameTests {
                 SkillService.Result released = SkillService.tryRelease(player, data, slot, -1, null);
                 check(helper, released.ok(), "溜め斬りを放てません：" + released.failure());
                 check(helper, data.getCasting() == null, "放った後も溜めが残っています");
-                check(helper, !player.hasEffect(ModEffects.CHARGING.get()), "放った後も溜めの効果が残っています");
+                check(helper, jp.amemaru.lostconnection.job.CastMoveService.castSpeed(player) >= 1.0, "放った後も、溜めの足の遅さが残っています");
                 check(helper, data.getMp() < mpBefore - EPSILON, "放ってもMPが減っていません");
                 check(helper, data.getCooldown(heavy.id()) != null, "放ってもクールダウンが始まっていません");
                 check(helper, StatusService.armorBroken(dummy) && StatusService.staggered(dummy),

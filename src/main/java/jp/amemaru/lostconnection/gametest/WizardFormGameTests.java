@@ -3,9 +3,9 @@ package jp.amemaru.lostconnection.gametest;
 import com.mojang.authlib.GameProfile;
 import jp.amemaru.lostconnection.AmemaruMod;
 import jp.amemaru.lostconnection.combat.StatusService;
-import jp.amemaru.lostconnection.core.registry.ModEffects;
 import jp.amemaru.lostconnection.core.registry.ModEntities;
 import jp.amemaru.lostconnection.entity.TrainingDummy;
+import jp.amemaru.lostconnection.job.CastMoveService;
 import jp.amemaru.lostconnection.job.FormService;
 import jp.amemaru.lostconnection.job.JobService;
 import jp.amemaru.lostconnection.job.SkillContext;
@@ -195,10 +195,10 @@ public final class WizardFormGameTests {
         TrainingDummy dummy = helper.spawn(ModEntities.TRAINING_DUMMY.get(), new BlockPos(2, 1, 1));
         try {
             long now = helper.getLevel().getGameTime();
-            player.removeEffect(ModEffects.ATTACK_LOCK.get());
+            CastMoveService.clear(player);
             check(helper, SkillService.tryUse(player, data, slot, -1, player.position().add(player.getLookAngle().scale(4.0))).ok(),
                     "流星群の詠唱が始まりません");
-            check(helper, player.getEffect(ModEffects.ATTACK_LOCK.get()) == null && player.hasEffect(ModEffects.CHANTING.get()),
+            check(helper, CastMoveService.lockLevel(player) == 0 && CastMoveService.castSpeed(player) < 1.0,
                     "歩み詠みなのに、長い詠唱の間に足を止める硬直がつきました");
             double expected = data.getStats().get(StatType.MAGIC) * 1.2 * 0.6;
             check(helper, Math.abs(data.getBuffs().barrierAmount - expected) < 1.0E-3, "歩み詠みの膜が6割の厚さになりません");
@@ -247,7 +247,7 @@ public final class WizardFormGameTests {
         int slot = learn(helper, player, data, comet);
         long now = helper.getLevel().getGameTime();
         check(helper, SkillService.castTicks(data, comet, 1, now) == 16, "連唱の前に、彗星の詠唱が0.8秒ではありません");
-        check(helper, SkillService.tryUse(player, data, slot, -1, null).ok() && player.hasEffect(ModEffects.CHANTING.get()),
+        check(helper, SkillService.tryUse(player, data, slot, -1, null).ok() && CastMoveService.castSpeed(player) < 1.0,
                 "連唱がないのに、詠唱中の効き目がつきません");
         SkillService.testFinishCast(player, data);
         check(helper, FormService.chainStacks(data, now) == 1, "短い詠唱を唱えきっても、連唱が重なりません");
@@ -260,9 +260,9 @@ public final class WizardFormGameTests {
                 "連唱が3つで止まらないか、詠唱が60%短くなりません");
         data.clearCooldowns();
         data.setMp(data.getStats().maxMp());
-        player.removeEffect(ModEffects.CHANTING.get());
+        CastMoveService.endCast(player);
         check(helper, SkillService.tryUse(player, data, slot, -1, null).ok() && data.getCasting() != null
-                && !player.hasEffect(ModEffects.CHANTING.get()), "流れ唱えなのに、短い詠唱の間に詠唱中の効き目がつきました");
+                && CastMoveService.castSpeed(player) >= 1.0, "流れ唱えなのに、短い詠唱の間に詠唱中の効き目がつきました");
         SkillService.cancelCast(player, data, false);
         // 時間切れで消える
         check(helper, FormService.chainStacks(data, now + 200) == 0, "連唱が時間切れで消えません");
