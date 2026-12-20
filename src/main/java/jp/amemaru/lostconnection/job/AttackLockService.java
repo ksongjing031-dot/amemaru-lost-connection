@@ -1,6 +1,5 @@
 package jp.amemaru.lostconnection.job;
 
-import jp.amemaru.lostconnection.core.registry.ModEffects;
 import jp.amemaru.lostconnection.job.def.DeliveryDef;
 import jp.amemaru.lostconnection.job.def.JobDef;
 import jp.amemaru.lostconnection.job.def.SkillDef;
@@ -8,7 +7,6 @@ import jp.amemaru.lostconnection.job.def.SkillRegistry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.effect.MobEffectInstance;
 
 import javax.annotation.Nullable;
 import java.util.EnumSet;
@@ -17,12 +15,14 @@ import java.util.EnumSet;
  * 攻撃のあとの硬直（11月26日のご指示「遠距離職は攻撃の際にスキルなどは硬直やほぼほぼ動けないスロウ効果などをつけましょう。
  * 動きながら打てるのが強すぎる。魔法使いはこれがすごくいいが、アーチャーの調整が要検討が必要」【補完】）。
  *
- * <p>職業の定義の {@code attack_lock}（{@link JobDef.AttackLock}）に従って、状態「硬直」（{@code ModEffects.ATTACK_LOCK}。
- * 1段階で足が30%遅くなり、3段階でほぼ止まって、ジャンプとダッシュもできない）をつける。</p>
+ * <p>職業の定義の {@code attack_lock}（{@link JobDef.AttackLock}）に従って、硬直（1段階ごとに足が30%遅くなり、3段階では止まって、
+ * ジャンプとダッシュもできない）をつける。12月20日のご指示「iron's spells 'n spellbooks のように、魔法を打つ時はスロウや移動を
+ * 停止する。エフェクトではなく mod 自体の仕組みとして」から、状態（前は {@code ModEffects.ATTACK_LOCK}。3段階は −90% の
+ * 「ほぼ止まる」で、右上に印が出た）ではなく、Mod の足どめ（{@link CastMoveService}）でつける。</p>
  * <ul>
- *   <li>ウィザード：攻撃の魔法のあと、重い魔法ほど長く（0.4〜1.2秒）ほぼ止まる。詠唱と溜めの間も、ほぼ止まる</li>
+ *   <li>ウィザード：攻撃の魔法のあと、重い魔法ほど長く（0.4〜1.2秒）止まる。長い詠唱と溜めの間も、止まる</li>
  *   <li>アーチャー【提案】：放つ瞬間だけ足を止める（0.25〜0.6秒）。通常の射撃は、射っている間だけ足が60%遅い（弓を引いて歩く）。
- *       引き絞り（溜め）と流れ星の一矢の詠唱の間は、ほぼ止まる</li>
+ *       引き絞り（溜め）と流れ星の一矢の詠唱の間は、止まる</li>
  *   <li>ヒーラー：攻撃の鈴だけ（回復・強化・障壁などで仲間も支える鈴は、今までどおり動ける）</li>
  * </ul>
  * 移動の技（瞬間移動・跳躍・突進・後ろ跳び）と、ダメージを与えないスキル（強化・回復など）には、硬直をつけない。
@@ -104,7 +104,7 @@ public final class AttackLockService {
         if (lock == null || !applies(lock, skill) || chantLevel(lock, skill, charge) <= 0) {
             return;
         }
-        player.removeEffect(ModEffects.ATTACK_LOCK.get());
+        CastMoveService.clearLock(player);
     }
 
     /** 通常の射撃（弓）を射たあと（{@code BasicShotService}）。 */
@@ -117,20 +117,9 @@ public final class AttackLockService {
         apply(player, lock.basicLevel(), toTicks(lock.basicSeconds()));
     }
 
-    /**
-     * 硬直をつける。3段階（ほぼ止まる）は、状態の印も出し、ダッシュを止める。弱い段階（通常の射撃）は、射るたびに出たり消えたり
-     * しないよう、印を出さない。
-     */
+    /** 硬直をつける（Mod の足どめ。3段階は止まり、ダッシュも止める。状態の印は出さない）。 */
     static void apply(ServerPlayer player, int level, int ticks) {
-        if (level <= 0 || ticks <= 0) {
-            return;
-        }
-        int clamped = Math.min(JobDef.AttackLock.MAX_LEVEL, level);
-        boolean full = clamped >= JobDef.AttackLock.MAX_LEVEL;
-        player.addEffect(new MobEffectInstance(ModEffects.ATTACK_LOCK.get(), ticks, clamped - 1, false, false, full));
-        if (full) {
-            player.setSprinting(false);
-        }
+        CastMoveService.lock(player, level, ticks);
     }
 
     /** 秒 → tick（切り上げ。0.3＋0.05×12 が 0.9000000000000001 になるような端数で、1 tick 増えないように）。 */
@@ -138,8 +127,8 @@ public final class AttackLockService {
         return Math.max(1, Mth.ceil(seconds * 20.0 - 1.0E-6));
     }
 
-    /** 足がほぼ止まる段階（ジャンプとダッシュもできない）か。{@code amplifier} は状態の強さ（段階 − 1）。 */
-    public static boolean isFull(int amplifier) {
-        return amplifier + 1 >= JobDef.AttackLock.MAX_LEVEL;
+    /** 足が止まる段階（ジャンプとダッシュもできない）か。 */
+    public static boolean isFull(int level) {
+        return level >= JobDef.AttackLock.MAX_LEVEL;
     }
 }

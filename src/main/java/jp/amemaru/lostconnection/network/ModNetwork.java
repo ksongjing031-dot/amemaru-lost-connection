@@ -587,6 +587,12 @@ public final class ModNetwork {
                 .decoder(jp.amemaru.lostconnection.network.s2c.CityInfoS2C::decode)
                 .consumerMainThread(jp.amemaru.lostconnection.network.s2c.CityInfoS2C::handle)
                 .add();
+        // 12月20日：詠唱・溜め・硬直の足どめ（状態の代わり）
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.CastMoveS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.core.perf.NetStats.counted(jp.amemaru.lostconnection.network.s2c.CastMoveS2C::encode))
+                .decoder(jp.amemaru.lostconnection.network.s2c.CastMoveS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.CastMoveS2C::handle)
+                .add();
     }
 
     /** 1人のプレイヤーに送る。 */

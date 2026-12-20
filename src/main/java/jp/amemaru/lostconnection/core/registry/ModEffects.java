@@ -176,33 +176,8 @@ public final class ModEffects {
     public static final RegistryObject<MobEffect> PARRY = EFFECTS.register("parry", () ->
             new AmemaruEffect(MobEffectCategory.BENEFICIAL, 0xD6F6FF, false));
 
-    /** 溜め：足が少し遅くなる。 */
-    public static final RegistryObject<MobEffect> CHARGING = EFFECTS.register("charging", () ->
-            new AmemaruEffect(MobEffectCategory.NEUTRAL, 0xFFB46E, false)
-                    .addAttributeModifier(Attributes.MOVEMENT_SPEED, "b2e4c6a8-1d3f-4a5b-8c7d-9e0f1a2b3c4d", -0.35,
-                            AttributeModifier.Operation.MULTIPLY_TOTAL));
-
-    /** 詠唱中：足が遅くなる。 */
-    public static final RegistryObject<MobEffect> CHANTING = EFFECTS.register("chanting", () ->
-            new AmemaruEffect(MobEffectCategory.NEUTRAL, 0xB57CFF, false)
-                    .addAttributeModifier(Attributes.MOVEMENT_SPEED, "e3b0c442-98fc-4c14-9afb-f4c8996fb924", -0.5,
-                            AttributeModifier.Operation.MULTIPLY_TOTAL));
-
-    /**
-     * 硬直（11月26日のご指示「遠距離職は攻撃の際にスキルなどは硬直やほぼほぼ動けないスロウ効果などをつけましょう。動きながら
-     * 打てるのが強すぎる」【補完】）：段階（強さ＋1）ごとに足が30%遅くなる（1段階 −30%・2段階 −60%・3段階 −90%）。3段階では、
-     * ジャンプとダッシュもできない（クライアントの {@code AttackLockInput}）。いつ・どれだけつけるかは、職業の定義の
-     * {@code attack_lock}（{@code AttackLockService}）。
-     */
-    public static final RegistryObject<MobEffect> ATTACK_LOCK = EFFECTS.register("attack_lock", () ->
-            new AmemaruEffect(MobEffectCategory.NEUTRAL, 0xC8A86E, false) {
-                // 牛乳では消えない（攻撃の決まりなので、飲んで消せないように）
-                @Override
-                public java.util.List<net.minecraft.world.item.ItemStack> getCurativeItems() {
-                    return new java.util.ArrayList<>();
-                }
-            }.addAttributeModifier(Attributes.MOVEMENT_SPEED, "2f69e591-9f81-4664-a2d7-9a005cabb32d", -0.3,
-                    AttributeModifier.Operation.MULTIPLY_TOTAL));
+    // 12月20日：溜め（charging）・詠唱中（chanting）・硬直（attack_lock）の状態は、なくした。足の遅さと止まるのは、状態ではなく
+    // Mod の足どめ（job.CastMoveService・client.ClientCastMove）でつける（「エフェクトではなく mod 自体の仕組みとして」のご指示）
 
     /**
      * 衰弱（Phase 4）：教会の呼び戻しの儀で戻った後、しばらくステータスが下がる（Phase 0-A 20章：60秒・−10%。

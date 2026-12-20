@@ -3,8 +3,8 @@ package jp.amemaru.lostconnection.gametest;
 import com.mojang.authlib.GameProfile;
 import jp.amemaru.lostconnection.AmemaruMod;
 import jp.amemaru.lostconnection.combat.BasicShotService;
-import jp.amemaru.lostconnection.core.registry.ModEffects;
 import jp.amemaru.lostconnection.job.AttackLockService;
+import jp.amemaru.lostconnection.job.CastMoveService;
 import jp.amemaru.lostconnection.job.JobService;
 import jp.amemaru.lostconnection.job.SkillDescriber;
 import jp.amemaru.lostconnection.job.SkillService;
@@ -19,7 +19,6 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
@@ -40,9 +39,10 @@ import java.util.UUID;
  * つけましょう。動きながら打てるのが強すぎる」）の自動テスト。
  *
  * <ul>
- *   <li>ウィザードの攻撃の魔法を使うと、0.4秒（灯火弾）ほぼ動けない（足の速さが1割）。そのあとは戻る。説明文にも出る</li>
- *   <li>詠唱の間もほぼ止まり、放ったあとは魔法の重さの分だけ止まる</li>
- *   <li>アーチャーの通常の射撃は、0.9秒だけ足が60%遅い（印は出さない）</li>
+ *   <li>ウィザードの攻撃の魔法を使うと、0.4秒（灯火弾）止まる。そのあとは戻る。説明文にも出る</li>
+ *   <li>長い詠唱の間も止まり、放ったあとは魔法の重さの分だけ止まる</li>
+ *   <li>アーチャーの通常の射撃は、0.9秒だけ足が60%遅い</li>
+ *   <li>12月20日から、どれも状態（エフェクト）ではなく Mod の足どめ（{@code CastMoveService}）。足の速さの属性も変えない</li>
  *   <li>移動の技・強化・回復の鈴・近接職のスキルには、硬直がつかない。アーチャーは放つ瞬間だけ（0.25〜0.6秒）</li>
  * </ul>
  */
@@ -55,8 +55,8 @@ public final class AttackLockGameTests {
     }
 
     /**
-     * ウィザードが灯火弾を放つと、0.4秒ほぼ動けない（足が1割・印が出る）。硬直が消えると戻る。説明文にも「硬直」がある。
-     * （テストの仮のプレイヤーは時間で状態が減らないので、長さを確かめてから外す）
+     * ウィザードが灯火弾を放つと、0.4秒止まる（12月20日から、状態ではなく Mod の足どめ。足の速さの属性は変えない＝視野も変わらない）。
+     * 硬直が消えると戻る。説明文にも「硬直」がある。
      */
     @GameTest(template = EMPTY)
     public static void wizardSpellLocksLegs(GameTestHelper helper) {
@@ -64,29 +64,28 @@ public final class AttackLockGameTests {
         PlayerData data = setUp(player, "wizard", "amemaru:apprentice_staff");
         SkillDef bolt = skill("wizard/lamp_bolt");
         int slot = learn(helper, player, data, bolt);
-        player.removeEffect(ModEffects.ATTACK_LOCK.get());
+        CastMoveService.clear(player);
         double free = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
         SkillService.Result result = SkillService.tryUse(player, data, slot, -1, null);
         check(helper, result.ok(), "灯火弾を使えません：" + result.failure());
-        MobEffectInstance lock = player.getEffect(ModEffects.ATTACK_LOCK.get());
-        check(helper, lock != null, "灯火弾のあとに、硬直がつきません");
-        check(helper, lock.getAmplifier() == 2 && lock.showIcon(), "硬直がほぼ止まる段階（3）ではないか、印が出ません：" + lock);
-        check(helper, lock.getDuration() >= 7 && lock.getDuration() <= 8, "灯火弾の硬直が0.4秒ではありません：" + lock.getDuration() + "tick");
+        check(helper, CastMoveService.lockLevel(player) == 3 && CastMoveService.stopped(player) && CastMoveService.speed(player) == 0.0,
+                "灯火弾のあとに、止まる硬直（3段階）がつきません：" + CastMoveService.lockLevel(player));
+        int ticks = CastMoveService.lockTicks(player, 3);
+        check(helper, ticks >= 7 && ticks <= 8, "灯火弾の硬直が0.4秒ではありません：" + ticks + "tick");
         double locked = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
-        check(helper, locked <= free * 0.11 + 1.0E-6, "硬直の間の足の速さが1割になりません：" + free + " → " + locked);
+        check(helper, Math.abs(locked - free) < 1.0E-9, "硬直で、足の速さの属性が変わりました（視野が変わる）：" + free + " → " + locked);
         List<String> lines = SkillDescriber.describe(bolt, SkillRegistry.get().job(AmemaruMod.id("wizard")), 1);
-        check(helper, lines.stream().anyMatch(line -> line.contains("硬直") && line.contains("0.4秒")),
-                "灯火弾の説明文に、硬直がありません：" + lines);
-        player.removeEffect(ModEffects.ATTACK_LOCK.get());
-        double after = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
-        check(helper, Math.abs(after - free) < 1.0E-6, "硬直が消えても、足の速さが戻りません：" + free + " → " + after);
+        check(helper, lines.stream().anyMatch(line -> line.contains("硬直") && line.contains("0.4秒") && line.contains("足が止まる")),
+                "灯火弾の説明文に、硬直（足が止まる）がありません：" + lines);
+        CastMoveService.clearLock(player);
+        check(helper, CastMoveService.lockLevel(player) == 0 && CastMoveService.speed(player) == 1.0, "硬直を外しても、足が戻りません");
         helper.succeed();
     }
 
     /**
-     * 11月30日（魔法の詠唱の設計 B-4）：短い詠唱（彗星）の間は、歩ける（詠唱中の効き目で足が半分の速さ。硬直はつかない）。
-     * 長い詠唱（流星群）の間は、ほぼ止まる。
-     * 放ったあとは彗星（クールダウン12秒）の重さの分（0.9秒）止まる。
+     * 11月30日（魔法の詠唱の設計 B-4）：短い詠唱（彗星）の間は、歩ける（足が半分の速さ。硬直はつかない）。
+     * 長い詠唱（流星群）の間は、止まる（12月20日から −90% ではなく止まる）。
+     * 放ったあとは彗星（クールダウン12秒）の重さの分（0.9秒）止まる。どれも状態（エフェクト）はつかない。
      */
     @GameTest(template = EMPTY, timeoutTicks = 100)
     public static void wizardChantLocksLegs(GameTestHelper helper) {
@@ -96,12 +95,14 @@ public final class AttackLockGameTests {
         SkillDef meteor = skill("wizard/meteor_shower");
         int slot = learn(helper, player, data, comet);
         int meteorSlot = learn(helper, player, data, meteor);
-        player.removeEffect(ModEffects.ATTACK_LOCK.get());
+        CastMoveService.clear(player);
+        double free = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
         SkillService.Result result = SkillService.tryUse(player, data, slot, -1, null);
         check(helper, result.ok() && data.getCasting() != null, "彗星の詠唱が始まりません：" + result.failure());
-        MobEffectInstance during = player.getEffect(ModEffects.ATTACK_LOCK.get());
-        check(helper, during == null && player.hasEffect(ModEffects.CHANTING.get()),
-                "短い詠唱の間は、詠唱中の効き目（足が半分の速さ）だけのはずです：" + during);
+        check(helper, CastMoveService.lockLevel(player) == 0 && Math.abs(CastMoveService.speed(player) - CastMoveService.CHANT_SPEED) < 1.0E-9,
+                "短い詠唱の間は、足が半分の速さ（硬直なし）のはずです：" + CastMoveService.lockLevel(player) + "・" + CastMoveService.speed(player));
+        check(helper, Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - free) < 1.0E-9,
+                "詠唱で、足の速さの属性が変わりました（状態ではなく Mod の足どめのはず）");
         int castTicks = SkillService.castTicks(data, comet, 1, helper.getLevel().getGameTime());
         int afterTicks = AttackLockService.skillTicks(AttackLockService.rule(comet), comet, 1);
         check(helper, afterTicks == 18, "彗星のあとの硬直が0.9秒ではありません：" + afterTicks + "tick");
@@ -109,36 +110,39 @@ public final class AttackLockGameTests {
             // テストの仮のプレイヤーは毎 tick の処理が動かないので、ここで1回動かして詠唱を終わらせる
             SkillService.tick(player, data);
             check(helper, data.getCasting() == null, "詠唱が終わりません");
-            MobEffectInstance after = player.getEffect(ModEffects.ATTACK_LOCK.get());
-            check(helper, after != null && after.getAmplifier() == 2 && after.getDuration() > 10,
-                    "放ったあとに、彗星の重さの硬直がつきません：" + after);
-            // 長い詠唱の間は、ほぼ止まる
-            player.removeEffect(ModEffects.ATTACK_LOCK.get());
+            check(helper, CastMoveService.stopped(player) && CastMoveService.lockTicks(player, 3) > 10,
+                    "放ったあとに、彗星の重さの硬直（止まる）がつきません：" + CastMoveService.lockTicks(player, 3));
+            // 長い詠唱の間は、止まる
+            CastMoveService.clearLock(player);
             data.setMp(data.getStats().maxMp());
             SkillService.Result longCast = SkillService.tryUse(player, data, meteorSlot, -1,
                     player.position().add(player.getLookAngle().scale(4.0)));
             check(helper, longCast.ok() && data.getCasting() != null, "流星群の詠唱が始まりません：" + longCast.failure());
-            MobEffectInstance chant = player.getEffect(ModEffects.ATTACK_LOCK.get());
-            check(helper, chant != null && chant.getAmplifier() == 2, "長い詠唱の間に、ほぼ止まる硬直がつきません：" + chant);
+            check(helper, CastMoveService.stopped(player) && CastMoveService.speed(player) == 0.0,
+                    "長い詠唱の間に、止まる硬直がつきません：" + CastMoveService.lockLevel(player));
             SkillService.cancelCast(player, data, false);
+            check(helper, !CastMoveService.stopped(player) && CastMoveService.speed(player) == 1.0, "詠唱をやめても、足が戻りません");
+            check(helper, Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - free) < 1.0E-9,
+                    "詠唱・硬直で、足の速さの属性が変わりました（状態ではなく Mod の足どめのはず）");
             helper.succeed();
         });
     }
 
-    /** アーチャーの通常の射撃は、射るたびに0.9秒だけ足が60%遅い（何度も出たり消えたりするので、印は出さない）。 */
+    /** アーチャーの通常の射撃は、射るたびに0.9秒だけ足が60%遅い（止まらない。状態はつかない）。 */
     @GameTest(template = EMPTY, timeoutTicks = 60)
     public static void archerBasicShotSlows(GameTestHelper helper) {
         FakePlayer player = fake(helper, "lock_archer");
         setUp(player, "archer", "amemaru:apprentice_bow");
-        player.removeEffect(ModEffects.ATTACK_LOCK.get());
+        CastMoveService.clear(player);
         double free = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
         BasicShotService.tryShoot(player);
-        MobEffectInstance lock = player.getEffect(ModEffects.ATTACK_LOCK.get());
-        check(helper, lock != null, "通常の射撃で、足が遅くなりません");
-        check(helper, lock.getAmplifier() == 1 && !lock.showIcon(), "通常の射撃の遅さが60%（印なし）ではありません：" + lock);
-        check(helper, lock.getDuration() >= 17 && lock.getDuration() <= 18, "通常の射撃の遅さが0.9秒ではありません：" + lock.getDuration());
-        double slowed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
-        check(helper, Math.abs(slowed - free * 0.4) < free * 0.01, "射っている間の足の速さが4割になりません：" + free + " → " + slowed);
+        check(helper, CastMoveService.lockLevel(player) == 2 && !CastMoveService.stopped(player), "通常の射撃で、足が60%遅くなりません："
+                + CastMoveService.lockLevel(player));
+        int ticks = CastMoveService.lockTicks(player, 2);
+        check(helper, ticks >= 17 && ticks <= 18, "通常の射撃の遅さが0.9秒ではありません：" + ticks);
+        check(helper, Math.abs(CastMoveService.speed(player) - 0.4) < 1.0E-9, "射っている間の足の速さが4割になりません：" + CastMoveService.speed(player));
+        check(helper, Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - free) < 1.0E-9,
+                "通常の射撃で、足の速さの属性が変わりました（状態ではなく Mod の足どめのはず）");
         helper.succeed();
     }
 

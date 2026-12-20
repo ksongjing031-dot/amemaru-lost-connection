@@ -101,7 +101,7 @@ public final class SkillDescriber {
     /** 硬直の段階の、足の様子。 */
     private static String legs(int level) {
         if (level >= JobDef.AttackLock.MAX_LEVEL) {
-            return "足がほぼ止まる（ジャンプとダッシュもできない）";
+            return "足が止まる（ジャンプとダッシュもできない）";
         }
         return "足が" + (level * 30) + "%遅くなる";
     }

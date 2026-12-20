@@ -408,11 +408,11 @@ public final class JobSkillGameTests {
         check(helper, casting != null && meteor.id().equals(casting.skill()) && casting.endTick() == now + 40,
                 "詠唱の記録が正しくありません：" + casting);
         check(helper, Math.abs(data.getMp() - mpBefore) < EPSILON, "詠唱を始めただけでMPが減りました");
-        check(helper, player.hasEffect(ModEffects.CHANTING.get()), "詠唱中の効果（移動が遅くなる）が付いていません");
+        check(helper, jp.amemaru.lostconnection.job.CastMoveService.castSpeed(player) < 1.0, "詠唱の間に、足が遅くなりません（Mod の足どめ）");
 
         expectFailure(helper, SkillService.tryUse(player, data, slot, -1, aim), SkillService.Failure.CANCELLED);
         check(helper, data.getCasting() == null, "詠唱をやめられません");
-        check(helper, !player.hasEffect(ModEffects.CHANTING.get()), "詠唱をやめても、詠唱中の効果が残っています");
+        check(helper, jp.amemaru.lostconnection.job.CastMoveService.castSpeed(player) >= 1.0, "詠唱をやめても、足が遅いままです");
         check(helper, data.getCooldown(meteor.id()) == null, "詠唱をやめたのにクールダウンが始まりました");
 
         // 詠唱短縮（1段目：10%）
