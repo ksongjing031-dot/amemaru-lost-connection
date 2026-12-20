@@ -1,5 +1,7 @@
 {
   "name": "布と仕立て",
+  "keeper": "ソフィ",
+  "npc": "amemaru:sophie",
   "sells": [
     {
       "item": "minecraft:leather_helmet",

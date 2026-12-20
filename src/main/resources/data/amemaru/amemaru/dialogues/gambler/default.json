@@ -1,0 +1,79 @@
+{
+  "_comment": "酒に飲まれたギャンブラー（12月21日のご指示）。度数の高いお酒を渡すと（amemaru:gambler_drink）、その日の当たり台のヒントを1つ（{gambler_hint}。①島 ②島の番号のどちらの半分か ③台番号のおしまいの数字。1人1日3本まで）。{gambler_recap} は今日聞いたヒントのまとめ。条件の amemaru:gambler/* は立てる印ではなく、いまの様子（casino/GamblerService）。台詞は【補完】",
+  "npc": "amemaru:gambler",
+  "priority": 10,
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "……ヒック。なんだ、おまえも負けに来たのか",
+      "choices": [
+        {
+          "text": "度数の高いお酒を渡す",
+          "conditions": {
+            "flags_all": [
+              "amemaru:gambler/has_liquor"
+            ],
+            "flags_none": [
+              "amemaru:gambler/told_all",
+              "amemaru:gambler/closed"
+            ]
+          },
+          "next": "d1",
+          "actions": [
+            {
+              "type": "amemaru:gambler_drink"
+            }
+          ]
+        },
+        {
+          "text": "当たり台のことを聞く",
+          "next": "a1"
+        },
+        {
+          "text": "今日聞いた話をもう一度",
+          "conditions": {
+            "flags_all": [
+              "amemaru:gambler/heard"
+            ]
+          },
+          "next": "r1"
+        },
+        {
+          "text": "またね",
+          "next": "end"
+        }
+      ]
+    },
+    "d1": {
+      "expression": "drunk",
+      "text": "{gambler_hint}",
+      "next": "d2"
+    },
+    "d2": {
+      "text": "{gambler_more}"
+    },
+    "a1": {
+      "text": "当たり台？　……タダでしゃべるわけねえだろ",
+      "next": "a2"
+    },
+    "a2": {
+      "expression": "drunk",
+      "text": "喉が焼けるような強い酒がありゃ、口がすべるかもな。……ヒック",
+      "next": "a3"
+    },
+    "a3": {
+      "text": "茶と香辛料の店に、いいのがある。一本でひとつ、しゃべってやらあ",
+      "next": "a4"
+    },
+    "a4": {
+      "text": "三本ありゃ、台まで教えてやるよ。……ま、一日三本までだがな"
+    },
+    "r1": {
+      "text": "{gambler_recap}",
+      "next": "r2"
+    },
+    "r2": {
+      "text": "……あとは自分の目で確かめな。ヒック"
+    }
+  }
+}

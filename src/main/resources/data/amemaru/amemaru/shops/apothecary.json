@@ -1,5 +1,7 @@
 {
   "name": "薬屋",
+  "keeper": "ロザリー",
+  "npc": "amemaru:rosalie",
   "sells": [
     {
       "item": "amemaru:healing_potion_small",

@@ -1,5 +1,7 @@
 {
   "name": "茶と香辛料",
+  "keeper": "ヤスミナ",
+  "npc": "amemaru:yasmina",
   "sells": [
     {
       "item": "amemaru:herb_tea",
@@ -16,6 +18,10 @@
     {
       "item": "minecraft:sweet_berries",
       "price": 6
+    },
+    {
+      "item": "amemaru:strong_liquor",
+      "price": 500
     }
   ],
   "buys": [
@@ -33,6 +39,10 @@
     },
     {
       "item": "minecraft:sweet_berries",
+      "ratio": 0.5
+    },
+    {
+      "item": "amemaru:strong_liquor",
       "ratio": 0.5
     }
   ]

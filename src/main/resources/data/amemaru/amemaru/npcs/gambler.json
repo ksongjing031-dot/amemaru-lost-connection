@@ -1,0 +1,24 @@
+{
+  "_comment": "酒に飲まれたギャンブラー（12月21日のご指示「カジノ前に「酒に飲まれたギャンブラー」というNPCを設置しましょう。アイテム「度数の高いお酒」を用意し渡すことでその日の当たり台のヒントをもらえる」）。人物は【補完】：昔は腕のいい勝負師だったが、今は酒に飲まれてカジノの前に入りびたる。立つ所はカジノの前の小広場、入口の南の柱のそば（西の市場通りを向く）。会話で度数の高いお酒を1本渡すと、その日の当たり台のヒントを1つ話す（1人1日3本まで。casino/GamblerService）。見た目はプレイヤーと同じ形のスキン（11月23日に決定。tools/artgen/make_town_npcs.py）。tools/datagen/build_town_npcs.py で作る",
+  "name": "酒に飲まれたギャンブラー",
+  "title": "カジノの前の常連",
+  "skin": "amemaru:textures/entity/npc/gambler.png",
+  "slim": false,
+  "portrait_y": 1.34,
+  "expressions": [
+    "drunk"
+  ],
+  "home": {
+    "place": "conelia",
+    "pos": [
+      10.5,
+      1,
+      88.5
+    ],
+    "yaw": 90
+  },
+  "roles": [
+    "casino_front"
+  ],
+  "talk_range": 5
+}

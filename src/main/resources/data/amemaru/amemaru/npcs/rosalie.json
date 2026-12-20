@@ -1,0 +1,22 @@
+{
+  "_comment": "ロザリー（商店街の薬屋の主。名前・人物は【補完】：30代。几帳面で落ち着いた薬師。療養所へ薬を届けている。口ぐせ「お大事に」）。Phase 0-A 7章「商店街：雑貨屋マルタ・ポムほか」と、docs/map_style.md「商店街の店の人（マルタ・ペトラと、ほかの12軒）は構造物に入っていない。立つ所（カウンターの内側の真ん中、b=5）は決めてある」の店の人。12月21日に置いた。通りを向く。話しかけると店の画面（amemaru:open_shop。カウンターの呼び鈴からも開く）。見た目はプレイヤーと同じ形のスキン（11月23日に決定。tools/artgen/make_town_npcs.py）。tools/datagen/build_town_npcs.py で作る",
+  "name": "ロザリー",
+  "title": "薬屋の主",
+  "skin": "amemaru:textures/entity/npc/rosalie.png",
+  "slim": true,
+  "portrait_y": 1.34,
+  "expressions": [],
+  "home": {
+    "place": "conelia",
+    "pos": [
+      -9.5,
+      2,
+      50.5
+    ],
+    "yaw": -90
+  },
+  "roles": [
+    "shop"
+  ],
+  "talk_range": 5
+}

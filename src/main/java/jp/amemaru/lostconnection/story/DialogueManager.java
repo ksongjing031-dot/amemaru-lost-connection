@@ -195,7 +195,9 @@ public final class DialogueManager {
         // 12月7日：{battle_role}・{battle_gate}（決戦の役割・四門の担当。ガルドの会話）
         // 12月14日：{rematch_state}（2回目からの最終決戦のいまの様子。ガルドの会話）
         // 12月20日：{job_change_knots}・{production_change_knots}（4日目からの転職に払うノット。config の額。リリアの会話）
+        // 12月21日：{gambler_hint}・{gambler_more}・{gambler_recap}（カジノの前の「酒に飲まれたギャンブラー」の当たり台のヒント）
         String filled = fillFees(text.replace("{player}", player.getGameProfile().getName()));
+        filled = jp.amemaru.lostconnection.casino.GamblerService.fill(player, filled);
         return jp.amemaru.lostconnection.tower.finale.FinaleRematch.fill(player, jp.amemaru.lostconnection.town.FestivalService.fill(player,
                 jp.amemaru.lostconnection.town.TwinForgeService.fill(player.server, filled)));
     }

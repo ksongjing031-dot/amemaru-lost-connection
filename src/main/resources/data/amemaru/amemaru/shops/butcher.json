@@ -1,5 +1,7 @@
 {
   "name": "肉と燻製",
+  "keeper": "ボリス",
+  "npc": "amemaru:boris",
   "sells": [
     {
       "item": "minecraft:cooked_beef",

@@ -1,5 +1,7 @@
 {
   "name": "ろうそくと灯り",
+  "keeper": "ルカ",
+  "npc": "amemaru:luca",
   "sells": [
     {
       "item": "amemaru:hand_lantern",

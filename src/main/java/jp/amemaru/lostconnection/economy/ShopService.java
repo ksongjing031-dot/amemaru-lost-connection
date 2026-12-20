@@ -49,8 +49,8 @@ public final class ShopService {
     public static final double NPC_REACH = 8.0;
 
     /**
-     * NPC との会話から店の画面を開く（12月14日。ギルドの窓口のリリア・ポッカの釣り具屋）。店の定義に {@code npc} があり、
-     * その NPC が近くにいるときだけ開く。画面には、その NPC の足もとの位置を店の位置として渡す。
+     * NPC との会話から店の画面を開く（12月14日。ギルドの窓口のリリア・ポッカの釣り具屋。12月21日から、商店街の13軒の店の人も）。
+     * 店の定義に {@code npc} があり、その NPC が近くにいるときだけ開く。画面には、その NPC の足もとの位置を店の位置として渡す。
      */
     public static boolean openFromNpc(ServerPlayer player, ResourceLocation shopId) {
         ShopDef def = ShopDefs.get(shopId);
@@ -234,12 +234,32 @@ public final class ShopService {
         return Result.OK;
     }
 
-    /** 店のカウンターの近くか、そのカウンターの店か（NPC の店は、その NPC が近くにいるか）。 */
+    /**
+     * 買う・売るができるか。12月21日：店の人のいる商店街の店（雑貨屋のマルタ・ほかの12軒の店の人）は、カウンターの呼び鈴からも、
+     * 店の人との会話からも開くので、カウンターの近くか、店の人の近くのどちらかならよい。NPC だけの店（ギルドの窓口・釣り具屋）は、
+     * これまでどおり NPC の近く。
+     */
     private static Result check(ServerPlayer player, BlockPos pos, ResourceLocation shopId) {
-        ShopDef npcShop = ShopDefs.get(shopId);
-        if (npcShop != null && npcShop.npc() != null) {
-            return nearNpc(player, npcShop.npc()) != null ? Result.OK : Result.TOO_FAR;
+        ShopDef def = ShopDefs.get(shopId);
+        if (def == null) {
+            return Result.NO_SHOP;
         }
+        Result atCounter = checkCounter(player, pos, shopId);
+        if (atCounter == Result.OK || def.npc() == null) {
+            return atCounter;
+        }
+        if (nearNpc(player, def.npc()) != null) {
+            return Result.OK;
+        }
+        // 店の人との会話から開いた画面（カウンターのない所）なら「遠い」
+        if (!player.level().isLoaded(pos) || !(player.level().getBlockEntity(pos) instanceof ShopCounterBlockEntity)) {
+            return Result.TOO_FAR;
+        }
+        return atCounter;
+    }
+
+    /** カウンターの呼び鈴から開いた店の画面で、買う・売るができるか（呼び鈴の近くで、その呼び鈴がこの店のもの）。 */
+    private static Result checkCounter(ServerPlayer player, BlockPos pos, ResourceLocation shopId) {
         double reach = ServerConfig.SHOP_REACH.get();
         if (player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > reach * reach) {
             return Result.TOO_FAR;

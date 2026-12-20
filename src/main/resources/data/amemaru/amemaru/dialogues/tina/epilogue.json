@@ -1,0 +1,37 @@
+{
+  "_comment": "決戦のあとのエピローグのティナ（0-A 17章「NPCがエピローグの台詞に変わり」。ほかのNPCのエピローグと同じく、コネリアの場面が終わると〈サーバー全体の印 ch4/epilogue〉、最初に話しかけたときに一度だけ。そのあとは、いつもの会話）。12月21日。台詞は【補完】",
+  "npc": "amemaru:tina",
+  "priority": 30,
+  "conditions": {
+    "opening": 2,
+    "flags_any": [
+      "amemaru:ch4/epilogue"
+    ],
+    "flags_none": [
+      "amemaru:story/epilogue_tina"
+    ]
+  },
+  "start": "e1",
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/epilogue_tina"
+      ]
+    }
+  ],
+  "nodes": {
+    "e1": {
+      "text": "あ、あの……おかえりなさい",
+      "next": "e2"
+    },
+    "e2": {
+      "text": "「これまでの記録」に、新しい一頁が増えました",
+      "next": "e3"
+    },
+    "e3": {
+      "expression": "smile",
+      "text": "セレナさまの鐘、とてもきれいでした。……わたしも、いつか鳴らしたいです"
+    }
+  }
+}

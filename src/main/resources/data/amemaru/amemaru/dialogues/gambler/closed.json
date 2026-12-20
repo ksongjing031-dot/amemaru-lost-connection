@@ -1,0 +1,20 @@
+{
+  "_comment": "酒に飲まれたギャンブラー：カジノが開く前・遊べる台がないとき（12月21日）。お酒は受け取らない。台詞は【補完】",
+  "npc": "amemaru:gambler",
+  "priority": 14,
+  "conditions": {
+    "flags_all": [
+      "amemaru:gambler/closed"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "……ヒック。カジノが開くのを待ってるんだ",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "開いたら、また来な。当たり台なら、この鼻がかぎつけるぜ"
+    }
+  }
+}

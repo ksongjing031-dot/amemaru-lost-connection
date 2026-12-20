@@ -1,0 +1,24 @@
+{
+  "_comment": "マルタ・ポム（Phase 0-A 7章：商店街の担当NPC「雑貨屋マルタ・ポムほか」・8章「補完したNPC」：雑貨屋の店主。50代。世話好きで街の噂に詳しい。「〜だよ！」。口ぐせ「ちゃんと食べてるかい？」。リリアの食事の世話をする母代わり。ペトラの母）。12月21日に置いた。立つ所は雑貨屋のカウンターの内側の真ん中（tools/mapgen/build_market.py の店の人の立ち位置。通りを向く）。話しかけると雑貨屋の画面（amemaru:open_shop。カウンターの呼び鈴からも開く）。見た目はプレイヤーと同じ形のスキン（11月23日に決定。tools/artgen/make_town_npcs.py）。tools/datagen/build_town_npcs.py で作る",
+  "name": "マルタ",
+  "title": "雑貨屋の店主",
+  "skin": "amemaru:textures/entity/npc/marta.png",
+  "slim": true,
+  "portrait_y": 1.34,
+  "expressions": [
+    "laugh"
+  ],
+  "home": {
+    "place": "conelia",
+    "pos": [
+      10.5,
+      2,
+      28.5
+    ],
+    "yaw": 90
+  },
+  "roles": [
+    "shop"
+  ],
+  "talk_range": 5
+}

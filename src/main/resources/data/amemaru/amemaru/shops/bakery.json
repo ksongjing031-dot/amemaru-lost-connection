@@ -1,5 +1,7 @@
 {
   "name": "パン屋",
+  "keeper": "ハンナ",
+  "npc": "amemaru:hanna",
   "sells": [
     {
       "item": "minecraft:bread",

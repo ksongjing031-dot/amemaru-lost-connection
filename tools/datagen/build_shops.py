@@ -269,34 +269,37 @@ SHOPS = [
         ("amemaru:healing_potion_small", 100), ("amemaru:mana_water_small", 120), ("amemaru:return_feather", 150),
         ("amemaru:repair_kit", 200), ("bread", 12), ("apple", 8)], TOWER_MATERIALS),
     # 11月29日：キャンディー（食べると3分、ステータスが1つ上がる）
-    ("bakery", "パン屋", "", [("bread", 12), ("cookie", 4), ("pumpkin_pie", 18), ("amemaru:candy_strength", 150),
+    ("bakery", "パン屋", "ハンナ", [("bread", 12), ("cookie", 4), ("pumpkin_pie", 18), ("amemaru:candy_strength", 150),
                              ("amemaru:candy_wisdom", 150), ("amemaru:candy_iron", 150), ("amemaru:candy_gale", 150),
                              ("amemaru:candy_keen", 150), ("amemaru:candy_vigor", 150), ("amemaru:candy_mercy", 150)], None),
-    ("greengrocer", "八百屋", "", [("potato", 5), ("carrot", 5), ("beetroot", 4), ("apple", 8), ("sweet_berries", 4),
+    ("greengrocer", "八百屋", "トマス", [("potato", 5), ("carrot", 5), ("beetroot", 4), ("apple", 8), ("sweet_berries", 4),
                                   ("melon_slice", 3)], None),
-    ("apothecary", "薬屋", "", [("amemaru:healing_potion_small", 100), ("amemaru:healing_potion_medium", 260),
+    ("apothecary", "薬屋", "ロザリー", [("amemaru:healing_potion_small", 100), ("amemaru:healing_potion_medium", 260),
                                ("amemaru:mana_water_small", 120), ("amemaru:mana_water_medium", 300), ("amemaru:antidote", 60),
                                ("amemaru:knot_cord", 150), ("honey_bottle", 24), ("glow_berries", 8)], None),
-    ("tools", "道具屋", "", [("amemaru:return_feather", 150), ("amemaru:repair_kit", 200), ("spyglass", 120)], None),
-    ("lights", "ろうそくと灯り", "", [("amemaru:hand_lantern", 300), ("amemaru:lantern_vial", 40)], None),
-    ("cloth", "布と仕立て", "", [
+    ("tools", "道具屋", "ゴードン", [("amemaru:return_feather", 150), ("amemaru:repair_kit", 200), ("spyglass", 120)], None),
+    ("lights", "ろうそくと灯り", "ルカ", [("amemaru:hand_lantern", 300), ("amemaru:lantern_vial", 40)], None),
+    ("cloth", "布と仕立て", "ソフィ", [
         ("leather_helmet", 80, "tailor_hat_indigo", TAILOR_INDIGO), ("leather_chestplate", 120, "tailor_coat_indigo", TAILOR_INDIGO),
         ("leather_leggings", 100, "tailor_trousers_indigo", TAILOR_INDIGO), ("leather_boots", 70, "tailor_boots_indigo", TAILOR_INDIGO),
         ("leather_helmet", 80, "tailor_hat_natural", TAILOR_NATURAL),
         ("leather_chestplate", 120, "tailor_coat_natural", TAILOR_NATURAL),
         ("leather_leggings", 100, "tailor_trousers_natural", TAILOR_NATURAL),
         ("leather_boots", 70, "tailor_boots_natural", TAILOR_NATURAL)], None),
-    ("butcher", "肉と燻製", "", [("cooked_beef", 20), ("cooked_porkchop", 20), ("cooked_mutton", 16), ("cooked_chicken", 14)], None),
-    ("books", "本と地図", "", [("book", 30), ("paper", 6), ("map", 40)], None),
-    ("leather", "革と鞄", "", [
+    ("butcher", "肉と燻製", "ボリス", [("cooked_beef", 20), ("cooked_porkchop", 20), ("cooked_mutton", 16), ("cooked_chicken", 14)], None),
+    ("books", "本と地図", "ヘルマン", [("book", 30), ("paper", 6), ("map", 40)], None),
+    ("leather", "革と鞄", "ニコ", [
         ("amemaru:repair_kit", 200),
         ("leather_helmet", 60, "leather_hat_brown", LEATHER_BROWN), ("leather_chestplate", 100, "leather_coat_brown", LEATHER_BROWN),
         ("leather_leggings", 80, "leather_trousers_brown", LEATHER_BROWN), ("leather_boots", 60, "leather_boots_brown", LEATHER_BROWN)],
      None),
-    ("flowers", "花と種", "", [("poppy", 4), ("dandelion", 4), ("cornflower", 4), ("allium", 6)], None),
-    ("hardware", "金物屋", "", [("amemaru:repair_kit", 200), ("amemaru:moss_iron", 80), ("amemaru:ancient_stone", 25),
+    ("flowers", "花と種", "リーネ", [("poppy", 4), ("dandelion", 4), ("cornflower", 4), ("allium", 6)], None),
+    ("hardware", "金物屋", "オスカー", [("amemaru:repair_kit", 200), ("amemaru:moss_iron", 80), ("amemaru:ancient_stone", 25),
                                ("amemaru:crystal_shard", 220)], None),
-    ("tea", "茶と香辛料", "", [("amemaru:herb_tea", 30), ("sugar", 4), ("honey_bottle", 24), ("sweet_berries", 4)], None),
+    # 12月21日：度数の高いお酒（ご指示「「度数の高いお酒」は茶と香辛料で買えるようにする」。値段は【補完】。カジノの前の「酒に飲まれた
+    # ギャンブラー」に1本渡すと、その日の当たり台のヒントが1つ。1日3本までで台まで決まるので、1本 500（第1章の15分ほどの稼ぎ））
+    ("tea", "茶と香辛料", "ヤスミナ", [("amemaru:herb_tea", 30), ("sugar", 4), ("honey_bottle", 24), ("sweet_berries", 4),
+                                    ("amemaru:strong_liquor", 500)], None),
     # 12月14日：NPC の会話から開く店（NPC_SHOPS。カウンターの呼び鈴はない）。買い取りはしない
     # ギルドの窓口（リリア）：転職の証（ご指示「買えないのであれば、リリアから購入できるようにする」）・やり直しの品と冒険の基本の品
     # （ご判断）。転職の証・忘れ水・白紙の誓約書の値段は【補完】。冒険の基本の品は雑貨屋と同じ値段
@@ -308,7 +311,12 @@ SHOPS = [
         ("amemaru:plain_rod", 300), ("amemaru:good_rod", 1500), ("amemaru:great_rod", 6000)], []),
 ]
 # 12月14日：NPC の会話から開く店（店の定義の npc。ShopService.openFromNpc）
-NPC_SHOPS = {"guild_counter": "amemaru:lilia", "pokka_tackle": "amemaru:pokka"}
+# 12月21日：商店街の13軒にも店の人を置いた（雑貨屋のマルタ・ポムと、ほかの12軒の店の人。名前は【補完】。tools/datagen/build_town_npcs.py）。
+# 店の人との会話からも、カウンターの呼び鈴からも開く（ShopService.check はどちらの近くでもよい）
+NPC_SHOPS = {"guild_counter": "amemaru:lilia", "pokka_tackle": "amemaru:pokka", "general": "amemaru:marta",
+             "bakery": "amemaru:hanna", "greengrocer": "amemaru:tomas", "apothecary": "amemaru:rosalie", "tools": "amemaru:gordon",
+             "lights": "amemaru:luca", "cloth": "amemaru:sophie", "butcher": "amemaru:boris", "books": "amemaru:hermann",
+             "leather": "amemaru:nico", "flowers": "amemaru:lene", "hardware": "amemaru:oscar", "tea": "amemaru:yasmina"}
 
 # 12月14日の2回目（ご指示「ノットの入手量が増えるため、買える回復アイテムなどの値段を全体的に上げる」・ご判断「プレイヤーは
 # レベル上げも含めて周回することがほぼ確定しているため、それから予想を立てて組み立てて」）【補完】：
@@ -376,6 +384,8 @@ USES = {
     # 11月25日：7階からのロスト状態（Phase 0-A 11章「消耗品『結び紐』でも解除」）
     "amemaru:knot_cord": "自分とまわりの仲間のロスト状態（薄れなど）をほどく（7階から）",
     "amemaru:return_feather": "塔の中で3秒持つと、街の塔の門へ帰る",
+    # 12月21日：茶と香辛料の度数の高いお酒
+    "amemaru:strong_liquor": "カジノの前の「酒に飲まれたギャンブラー」に渡すと、その日の当たり台のヒントをくれる（1日3本まで）",
     # 12月14日：ギルドの窓口（リリア）とポッカの釣り具屋
     "amemaru:job_change_token": "4日目からの転職に1つ使う（ノットも要る。お試しの3日目までは要らない）",
     "amemaru:forget_water": "使うと、スキルツリーをすべて戻す（ポイントは返る。3秒以内に2回使う）",

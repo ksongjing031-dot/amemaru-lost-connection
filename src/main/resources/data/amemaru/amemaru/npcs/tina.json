@@ -1,0 +1,24 @@
+{
+  "_comment": "ティナ（Phase 0-A 7章：教会の担当NPC「セレナ、見習いティナ」・8章「補完したNPC」：教会の見習い。15歳。人見知りだが勤勉。「あ、あの……」から話し始める。セレナを尊敬している）。12月21日に置いた。立つ所はこれまでの記録の書見台の前（docs/map_style.md「ティナはこれまでの記録の書見台の前」。北の身廊を向く）。話しかけると「これまでの記録」（7章の教会の役割「これまでの記録（物語の振り返り）」。amemaru:open_replay。大結晶の記憶の石と同じ、記憶の再生の一覧）。見た目はプレイヤーと同じ形のスキン（11月23日に決定。tools/artgen/make_town_npcs.py）。tools/datagen/build_town_npcs.py で作る",
+  "name": "ティナ",
+  "title": "教会の見習い",
+  "skin": "amemaru:textures/entity/npc/tina.png",
+  "slim": true,
+  "portrait_y": 1.34,
+  "expressions": [
+    "smile"
+  ],
+  "home": {
+    "place": "conelia",
+    "pos": [
+      -73.5,
+      3,
+      7.5
+    ],
+    "yaw": 180
+  },
+  "roles": [
+    "church_apprentice"
+  ],
+  "talk_range": 5
+}

@@ -1,5 +1,7 @@
 {
   "name": "本と地図",
+  "keeper": "ヘルマン",
+  "npc": "amemaru:hermann",
   "sells": [
     {
       "item": "minecraft:book",

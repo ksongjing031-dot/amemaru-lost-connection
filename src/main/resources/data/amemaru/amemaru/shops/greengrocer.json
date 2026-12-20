@@ -1,5 +1,7 @@
 {
   "name": "八百屋",
+  "keeper": "トマス",
+  "npc": "amemaru:tomas",
   "sells": [
     {
       "item": "minecraft:potato",

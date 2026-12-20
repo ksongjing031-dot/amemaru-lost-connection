@@ -1,0 +1,22 @@
+{
+  "_comment": "ヤスミナ（商店街の茶と香辛料の店主。名前・人物は【補完】：40代。南の町から香辛料を運んでいた商人で、交易が細って帰れず、この街に店を開いた。口ぐせ「香りは旅の記憶よ」）。12月21日に置いた。立つ所はカウンターの内側の真ん中（通りを向く）。話しかけると店の画面。12月21日のご指示で、度数の高いお酒（カジノの前の「酒に飲まれたギャンブラー」に渡す）も売る。見た目はプレイヤーと同じ形のスキン（11月23日に決定。tools/artgen/make_town_npcs.py）。tools/datagen/build_town_npcs.py で作る",
+  "name": "ヤスミナ",
+  "title": "茶と香辛料の店主",
+  "skin": "amemaru:textures/entity/npc/yasmina.png",
+  "slim": true,
+  "portrait_y": 1.34,
+  "expressions": [],
+  "home": {
+    "place": "conelia",
+    "pos": [
+      10.5,
+      2,
+      64.5
+    ],
+    "yaw": 90
+  },
+  "roles": [
+    "shop"
+  ],
+  "talk_range": 5
+}

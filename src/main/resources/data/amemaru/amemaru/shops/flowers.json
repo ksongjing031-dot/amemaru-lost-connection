@@ -1,5 +1,7 @@
 {
   "name": "花と種",
+  "keeper": "リーネ",
+  "npc": "amemaru:lene",
   "sells": [
     {
       "item": "minecraft:poppy",
