@@ -58,6 +58,8 @@ import java.util.Set;
  *   <li>12月14日：{@code amemaru:finale_rematch}（ガルドの会話。2回目からの最終決戦。{@code do}：start〈呼びかける。{@code minutes} 分後に
  *       出陣式〉・join〈加わる〉・leave〈加わるのをやめる〉・cancel〈呼びかけを取りやめる〉。
  *       {@link jp.amemaru.lostconnection.tower.finale.FinaleRematch}）</li>
+ *   <li>12月20日：{@code amemaru:open_workshop}（工房の店主に作業を頼む画面。{@code workshop}：weapon・armor・accessory。
+ *       {@link jp.amemaru.lostconnection.workshop.WorkshopKeeperService}）</li>
  * </ul>
  * 大結晶の「記憶の再生」で見返すときは、処理を行わない（見るだけ）。
  */
@@ -69,7 +71,7 @@ public record StoryAction(String type, JsonObject params) {
             "amemaru:open_connections", "amemaru:open_donation", "amemaru:open_fishing", "amemaru:rent_rod",
             "amemaru:open_casino", "amemaru:open_restaurant", "amemaru:greet_lilia", "amemaru:open_gacha", "amemaru:twin_forge",
             "amemaru:forgive_bell", "amemaru:battle_roster", "amemaru:noa_feather", "amemaru:knight_names", "amemaru:ember_oath",
-            "amemaru:unique_gift", "amemaru:battle_repair", "amemaru:open_shop", "amemaru:finale_rematch");
+            "amemaru:unique_gift", "amemaru:battle_repair", "amemaru:open_shop", "amemaru:finale_rematch", "amemaru:open_workshop");
     /** 12月14日：{@code amemaru:finale_rematch} の {@code do}。 */
     private static final Set<String> REMATCH_DOS = Set.of("start", "join", "leave", "cancel");
 
@@ -83,6 +85,12 @@ public record StoryAction(String type, JsonObject params) {
             }
             if (type.equals("amemaru:open_shop")) {
                 Json.id(json, "shop");   // 12月14日：NPC の店。shop（店の定義の ID）がなければ定義の誤り
+            }
+            if (type.equals("amemaru:open_workshop")
+                    && jp.amemaru.lostconnection.workshop.WorkshopType.byId(Json.string(json, "workshop")) == null) {
+                // 12月20日：工房の店主に頼む画面。workshop がなければ・知らなければ定義の誤り
+                throw new DefinitionException("「amemaru:open_workshop」の「workshop」は weapon・armor・accessory のどれかです（「"
+                        + Json.string(json, "workshop") + "」）");
             }
             if (type.equals("amemaru:set_flags")) {
                 Json.idList(json, "add");
@@ -220,6 +228,9 @@ public record StoryAction(String type, JsonObject params) {
             case "amemaru:ember_oath" -> jp.amemaru.lostconnection.town.KnightOathService.oath(player);
             // 12月8日：20日目、最終決戦の間のドランの修理（身につけている装備を、ただで直す。ひとり10分に1回）
             case "amemaru:battle_repair" -> jp.amemaru.lostconnection.town.BattleDayService.repairByDoran(player);
+            // 12月20日：工房の店主（ドラン・ベルタ・オーレリアン）に作業を頼む画面
+            case "amemaru:open_workshop" -> jp.amemaru.lostconnection.workshop.WorkshopKeeperService.open(player, npc,
+                    jp.amemaru.lostconnection.workshop.WorkshopType.byId(Json.optionalString(params, "workshop", "")));
             // 12月14日：2回目からの最終決戦（ガルドの会話）
             case "amemaru:finale_rematch" -> {
                 switch (Json.optionalString(params, "do", "")) {

@@ -54,6 +54,7 @@ public final class ServerConfig {
     // 職業
     public static final ForgeConfigSpec.IntValue JOB_CHANGE_FREE_UNTIL_DAY;
     public static final ForgeConfigSpec.IntValue JOB_CHANGE_TOKENS;
+    public static final ForgeConfigSpec.IntValue PRODUCTION_CHANGE_KNOTS;
     public static final ForgeConfigSpec.DoubleValue OATH_CRYSTAL_REACH;
 
     // ---- 難易度・ドロップ・装備（Phase 3。Phase 0-B 7章）
@@ -268,6 +269,10 @@ public final class ServerConfig {
                 .comment("お試し期間の後に戦闘職を変えるとき、使う「転職の証」の数",
                         "（ノットの費用は、ノットの仕組みを作るPhase 6で足す）")
                 .defineInRange("jobChangeTokens", 1, 0, 64);
+        PRODUCTION_CHANGE_KNOTS = b
+                .comment("お試し期間（jobChangeFreeUntilDay）の後に生産職を変えるときに払うノット",
+                        "（12月20日に決定。最初に生産職を選ぶときは、いつでも無料。戦闘職の「転職の証」の値段と同じ3,000）")
+                .defineInRange("productionChangeKnots", 3000, 0, 10_000_000);
         OATH_CRYSTAL_REACH = b
                 .comment("職業を選ぶとき、誓約の結晶から何ブロック以内にいる必要があるか")
                 .defineInRange("oathCrystalReach", 8.0, 2.0, 64.0);

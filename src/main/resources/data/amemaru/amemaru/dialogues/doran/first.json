@@ -1,0 +1,53 @@
+{
+  "_comment": "ドランとの最初の会話（12月20日、いつもの会話 default から分けた。台詞は前の default のまま。Phase 0-A 8章：1〜10日目は古代素材に興奮し、持ってこいと催促。口ぐせ「鉄は嘘をつかねぇ」）。一人一度（本人の印 amemaru:story/doran_first_seen）。最後に作業を頼める",
+  "npc": "amemaru:doran",
+  "priority": 12,
+  "conditions": {
+    "flags_none": [
+      "amemaru:story/doran_first_seen"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "なんだ、てめぇ。見ねぇ顔だな",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "迷い人か。武器なら、はじめは見習いのやつで十分だろうが",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "grin",
+      "text": "塔で古い石や結晶を拾ったら、オレのとこへ持ってこい",
+      "next": "s4"
+    },
+    "s4": {
+      "text": "鉄は嘘をつかねぇ。腕もな",
+      "choices": [
+        {
+          "text": "作業を頼みたい",
+          "next": "end",
+          "actions": [
+            {
+              "type": "amemaru:open_workshop",
+              "workshop": "weapon"
+            }
+          ]
+        },
+        {
+          "text": "またな",
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/doran_first_seen"
+      ]
+    }
+  ]
+}

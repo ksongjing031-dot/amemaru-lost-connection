@@ -279,6 +279,15 @@ public final class AccessoryData {
         return tag != null && tag.contains("crafter") ? tag.getString("crafter") : null;
     }
 
+    /** 作り手の名前だけを書く（12月20日：装飾工房の店主が作った品。UUID は書かない）。抽選の後に呼ぶ。 */
+    public static void setCrafterName(ItemStack stack, String name) {
+        CompoundTag tag = stack.getTagElement(TAG);
+        if (tag != null && name != null && !name.isEmpty()) {
+            tag.putString("crafter", name);
+            tag.remove("crafterId");
+        }
+    }
+
     /** すべての行の割合の平均（品質の元）。抽選していなければ0。 */
     public static double averageRatio(ItemStack stack) {
         List<StatLine> lines = allLines(stack);

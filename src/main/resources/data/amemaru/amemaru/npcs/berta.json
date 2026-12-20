@@ -1,0 +1,24 @@
+{
+  "_comment": "ベルタ・オークス（Phase 0-A 8章「補完したNPC」：防具工房の親方。40代。寡黙で几帳面な甲冑師。寸法に厳しい。一人称「あたし」。口ぐせ「寸法、測らせて」。ドランの元弟子でライバル。騎士団の鎧を打っていた）。12月20日のご指示「ドランのように防具工房と装飾工房にもお店の人を追加する」で置いた。立つ所は防具工房のカウンターの内側、入口からの床の軸の先（入口の北を向く。tools/mapgen/build_armor.py の (u 7, v 9)。docs/map_style.md「ベルタは構造物に入っていない」の立つ所）。話しかけると、防具の制作・強化・修理を手間賃で頼める（amemaru:open_workshop。workshop/WorkshopKeeperService）。見た目はプレイヤーと同じ形のスキン（11月23日に決定。tools/artgen/make_facility_npcs.py）。tools/datagen/build_workshop_keepers.py で作る",
+  "name": "ベルタ",
+  "title": "防具工房の親方",
+  "skin": "amemaru:textures/entity/npc/berta.png",
+  "slim": true,
+  "portrait_y": 1.34,
+  "expressions": [
+    "smile"
+  ],
+  "home": {
+    "place": "conelia",
+    "pos": [
+      71.5,
+      2,
+      16.5
+    ],
+    "yaw": 180
+  },
+  "roles": [
+    "armor_workshop"
+  ],
+  "talk_range": 5
+}

@@ -69,12 +69,12 @@ public class WorkshopBlock extends HorizontalDirectionalBlock {
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
+            // 12月20日：生産職を選ぶ・変える費用（4日目からはノット）を、画面に出すために送る
+            long changeFee = jp.amemaru.lostconnection.player.PlayerDataCapability.get(serverPlayer)
+                    .map(data -> WorkshopService.changeRule(serverPlayer, data).fee()).orElse(0L);
             NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider(
-                    (id, inventory, opener) -> new WorkshopMenu(id, inventory, type, pos),
-                    Component.translatable(type.translationKey())), buf -> {
-                buf.writeByte(type.ordinal());
-                buf.writeBlockPos(pos);
-            });
+                    (id, inventory, opener) -> new WorkshopMenu(id, inventory, type, pos, -1, "", changeFee),
+                    Component.translatable(type.translationKey())), buf -> WorkshopMenu.writeOpenData(buf, type, pos, -1, "", changeFee));
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }

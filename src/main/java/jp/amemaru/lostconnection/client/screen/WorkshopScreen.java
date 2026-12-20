@@ -5,6 +5,7 @@ import jp.amemaru.lostconnection.accessory.AccessoryItem;
 import jp.amemaru.lostconnection.client.ClientAdventure;
 import jp.amemaru.lostconnection.client.ClientContent;
 import jp.amemaru.lostconnection.client.ClientDefinitions;
+import jp.amemaru.lostconnection.client.ClientKeeper;
 import jp.amemaru.lostconnection.client.ClientPlayerState;
 import jp.amemaru.lostconnection.client.ClientRefine;
 import jp.amemaru.lostconnection.client.GearTooltips;
@@ -63,7 +64,11 @@ import java.util.Locale;
  * </ul>
  *
  * <p>まだその工房の生産職でない人には、職業の説明と「〇〇になる」ボタンを出す。操作はサーバーが確かめてから行う。
- * 厳選の費用は、サーバーが計算した見積もり（{@link ClientRefine}）を出す。</p>
+ * 厳選の費用は、サーバーが計算した見積もり（{@link ClientRefine}）を出す。12月20日：生産職を変えるのにノットがかかるとき
+ * （4日目から）は、ボタンに費用を出し、2回押して確かめる。</p>
+ *
+ * <p>12月20日：工房の店主（ドラン・ベルタ・オーレリアン）に頼む画面（{@link WorkshopMenu#keeper()}）も、この画面で出す。生産職の
+ * ボタンと依頼のタブはなく、どのレシピも（店主が作れる熟練度まで）選べる。手間賃はサーバーの見積もり（{@link ClientKeeper}）。</p>
  */
 public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
     // 11月23日：画面の並びを見直した（340×234）。上：題・生産職の行・タブ。左の列（幅114）：台 → 作る品の一覧・厳選の
@@ -121,6 +126,8 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
     private boolean hasJobGear;
     private final List<Button> tabButtons = new ArrayList<>();
     private long confirmUntil;
+    /** 生産職を変える（ノットを払う）ボタンの確かめ（2回目を押せる時間）。 */
+    private long joinConfirmUntil;
     /** 振り直す前の行（変わった行を光らせる）。 */
     private String lastLines = "";
     private final List<String> beforeLines = new ArrayList<>();
@@ -132,13 +139,20 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
         imageHeight = HEIGHT;
         inventoryLabelX = WorkshopMenu.INVENTORY_X;
         inventoryLabelY = WorkshopMenu.INVENTORY_Y - 11;
+        // 店主に頼む画面には、依頼台（ほかの人への頼み）のタブはない
         tabs = menu.type() == WorkshopType.ACCESSORY
-                ? List.of(Tab.CRAFT, Tab.REFINE, Tab.ENHANCE, Tab.DISMANTLE, Tab.COMMISSION)
+                ? (menu.keeper() ? List.of(Tab.CRAFT, Tab.REFINE, Tab.ENHANCE, Tab.DISMANTLE)
+                : List.of(Tab.CRAFT, Tab.REFINE, Tab.ENHANCE, Tab.DISMANTLE, Tab.COMMISSION))
                 : List.of(Tab.CRAFT, Tab.ENHANCE, Tab.REPAIR);
     }
 
     private boolean accessory() {
         return menu.type() == WorkshopType.ACCESSORY;
+    }
+
+    /** 店主に頼む画面か（12月20日）。 */
+    private boolean keeper() {
+        return menu.keeper();
     }
 
     @Override
@@ -162,8 +176,7 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
         actionButton = addRenderableWidget(new CrystalButton(leftPos + ACTION_X, topPos + ACTION_Y, 66, 16,
                 Component.translatable("screen.amemaru.workshop.craft"), pressed -> act()));
         joinButton = addRenderableWidget(new CrystalButton(leftPos + RIGHT_X, topPos + ACTION_Y, 120, 16,
-                Component.translatable("screen.amemaru.workshop.join"), pressed ->
-                ModNetwork.sendToServer(WorkshopActionC2S.of(WorkshopActionC2S.Action.JOIN))));
+                Component.translatable("screen.amemaru.workshop.join"), pressed -> join()));
         valuesButton = addRenderableWidget(new CrystalButton(leftPos + 8, topPos + LIST_Y, LEFT_W, 14,
                 Component.translatable("screen.amemaru.refine.values"), pressed ->
                 ModNetwork.sendToServer(new AccessoryOperationC2S(AccessoryOperationC2S.Action.REROLL_VALUES, 0))));
@@ -287,24 +300,39 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
             tabButtons.get(i).active = tabs.get(i) != tab;
         }
         boolean job = isMyJob();
-        // 装飾工房の強化は、厳選の一つで誰でもできる（Phase 6 その4）。武器・防具の強化は、その系統の生産職だけ
-        joinButton.visible = !job && (tab == Tab.CRAFT || (tab == Tab.ENHANCE && !accessory()));
+        // 装飾工房の強化は、厳選の一つで誰でもできる（Phase 6 その4）。武器・防具の強化は、その系統の生産職だけ。
+        // 店主に頼む画面では、生産職を選ばない（12月20日）
+        joinButton.visible = !keeper() && !job && (tab == Tab.CRAFT || (tab == Tab.ENHANCE && !accessory()));
         if (joinButton.visible) {
             SyncContentS2C.ProductionJobInfo info = ClientContent.jobFor(menu.type().id());
-            joinButton.setMessage(Component.translatable("screen.amemaru.workshop.join", info == null ? "?" : info.name()));
+            String name = info == null ? "?" : info.name();
+            long fee = menu.changeFee();
+            if (fee > 0) {
+                // 12月20日：4日目からは、生産職を変えるのにノットがかかる（2回押して確かめる）
+                joinButton.setWidth(196);
+                String amount = jp.amemaru.lostconnection.economy.KnotTransfer.format(fee);
+                joinButton.setMessage(Util.getMillis() < joinConfirmUntil
+                        ? Component.translatable("screen.amemaru.workshop.join_confirm", amount)
+                        : Component.translatable("screen.amemaru.workshop.join_paid", name, amount));
+            } else {
+                joinButton.setWidth(120);
+                joinButton.setMessage(Component.translatable("screen.amemaru.workshop.join", name));
+            }
         }
         boolean actionTab = tab == Tab.CRAFT || tab == Tab.ENHANCE || tab == Tab.REPAIR || tab == Tab.DISMANTLE;
         actionButton.visible = actionTab && !joinButton.visible;
         boolean confirming = tab == Tab.DISMANTLE && Util.getMillis() < confirmUntil;
         actionButton.setMessage(Component.translatable(switch (tab) {
-            case CRAFT -> "screen.amemaru.workshop.craft";
-            case ENHANCE -> "screen.amemaru.workshop.enhance";
-            case REPAIR -> "screen.amemaru.workshop.repair";
+            case CRAFT -> keeper() ? "screen.amemaru.keeper.ask_craft" : "screen.amemaru.workshop.craft";
+            case ENHANCE -> keeper() ? "screen.amemaru.keeper.ask" : "screen.amemaru.workshop.enhance";
+            case REPAIR -> keeper() ? "screen.amemaru.keeper.ask" : "screen.amemaru.workshop.repair";
             case DISMANTLE -> confirming ? "screen.amemaru.refine.dismantle_confirm" : "screen.amemaru.refine.dismantle";
             default -> "screen.amemaru.workshop.craft";
         }));
         actionButton.active = switch (tab) {
-            case CRAFT -> !recipes.isEmpty() && mastery() >= recipes.get(selected).mastery();
+            case CRAFT -> !recipes.isEmpty() && (keeper()
+                    ? recipes.get(selected).mastery() <= ClientKeeper.cap() && ClientKeeper.craftFee(recipes.get(selected).getId()) >= 0
+                    : mastery() >= recipes.get(selected).mastery());
             case ENHANCE -> accessory() ? hasAccessory() && ClientRefine.quote().contains("enhance") : !menu.workStack().isEmpty();
             case REPAIR -> !menu.workStack().isEmpty();
             case DISMANTLE -> hasAccessory();
@@ -318,6 +346,17 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
         typesButton.active = canReroll;
         commissionButton.visible = tab == Tab.COMMISSION;
         filterButton.visible = tab == Tab.CRAFT && hasJobGear && 8 + tabs.size() * 64 <= FILTER_X;
+    }
+
+    /** 「〇〇になる」：ノットがかかるときは、2回押して確かめる（12月20日）。 */
+    private void join() {
+        if (menu.changeFee() > 0 && Util.getMillis() >= joinConfirmUntil) {
+            joinConfirmUntil = Util.getMillis() + CONFIRM_MILLIS;
+        } else {
+            joinConfirmUntil = 0;
+            ModNetwork.sendToServer(WorkshopActionC2S.of(WorkshopActionC2S.Action.JOIN));
+        }
+        updateButtons();
     }
 
     private void act() {
@@ -453,12 +492,20 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
     }
 
     private Component jobLine() {
+        if (keeper()) {
+            Object cap = ClientKeeper.cap() <= 0 ? "?" : ClientKeeper.cap();
+            return Component.translatable("screen.amemaru.keeper.line", menu.keeperName(), cap,
+                    jp.amemaru.lostconnection.economy.KnotTransfer.format(ClientPlayerState.get().knots()));
+        }
         SyncContentS2C.ProductionJobInfo job = ClientContent.jobFor(menu.type().id());
         if (job == null) {
             return Component.translatable("screen.amemaru.workshop.no_job_def");
         }
         if (!isMyJob()) {
-            return Component.translatable("screen.amemaru.workshop.not_job", job.name());
+            // 12月20日：ほかの生産職を持っているなら、その名前を出す（前は「なし」と出ていた）
+            SyncContentS2C.ProductionJobInfo mine = ClientContent.job(ClientAdventure.productionJob());
+            return mine == null ? Component.translatable("screen.amemaru.workshop.not_job", job.name())
+                    : Component.translatable("screen.amemaru.workshop.other_job", mine.name(), job.name());
         }
         int exp = ClientAdventure.masteryExp(job.id());
         ProductionRules rules = ProductionRules.client();
@@ -471,10 +518,16 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
     }
 
     private void renderCraft(GuiGraphics graphics, int mouseX, int mouseY) {
-        if (!isMyJob()) {
+        if (!keeper() && !isMyJob()) {
             SyncContentS2C.ProductionJobInfo job = ClientContent.jobFor(menu.type().id());
             String text = job == null ? "" : job.description();
-            UiStyle.wrapped(graphics, font, text, RIGHT_X + 2, RIGHT_Y + 2, imageWidth - RIGHT_X - 12, UiStyle.TEXT, 6);
+            Component note = changeNote();
+            UiStyle.wrapped(graphics, font, text, RIGHT_X + 2, RIGHT_Y + 2, imageWidth - RIGHT_X - 12, UiStyle.TEXT, note == null ? 6 : 4);
+            if (note != null) {
+                // 12月20日：生産職を変える費用（ボタンのすぐ上に2行まで）
+                UiStyle.wrapped(graphics, font, note.getString(), RIGHT_X + 2, ACTION_Y - 22, imageWidth - RIGHT_X - 12,
+                        menu.changeFee() > 0 ? UiStyle.TEXT_GOLD : UiStyle.TEXT_DIM, 2);
+            }
         }
         if (recipes.isEmpty()) {
             Component none = hasJobGear && jobFilter != null
@@ -483,7 +536,8 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
             graphics.drawString(font, none, LIST_X, LIST_Y, UiStyle.TEXT_DIM, true);
             return;
         }
-        int mastery = mastery();
+        // 店主に頼む画面：店主が作れる熟練度（見積もりが届くまでは、どれも作れるものとして色をつける）
+        int mastery = keeper() ? (ClientKeeper.cap() <= 0 ? Integer.MAX_VALUE : ClientKeeper.cap()) : mastery();
         for (int i = 0; i < ROWS && scroll + i < recipes.size(); i++) {
             int index = scroll + i;
             WorkshopRecipe recipe = recipes.get(index);
@@ -504,22 +558,70 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
                             Math.min(recipes.size(), scroll + ROWS), recipes.size()),
                     LIST_X, LIST_Y + ROWS * ROW_HEIGHT + 2, UiStyle.TEXT_DIM, false);
         }
-        if (!isMyJob()) {
+        if (!keeper() && !isMyJob()) {
             return;
         }
         WorkshopRecipe recipe = recipes.get(selected);
         ItemStack result = recipe.result();
         graphics.renderItem(result, RIGHT_X, RIGHT_Y);
-        graphics.drawString(font, result.getHoverName(), RIGHT_X + 20, RIGHT_Y + 4, UiStyle.TEXT, true);
+        graphics.drawString(font, UiStyle.clip(font, result.getHoverName().getString(), imageWidth - RIGHT_X - 30), RIGHT_X + 20,
+                RIGHT_Y + 4, UiStyle.TEXT, true);
         int y = RIGHT_Y + 20;
-        graphics.drawString(font, Component.translatable("screen.amemaru.workshop.need_mastery", recipe.mastery()),
-                RIGHT_X, y, mastery >= recipe.mastery() ? UiStyle.TEXT_DIM : UiStyle.TEXT_BAD, true);
+        Component need = !keeper() ? Component.translatable("screen.amemaru.workshop.need_mastery", recipe.mastery())
+                : mastery < recipe.mastery() ? Component.translatable("screen.amemaru.keeper.over_cap", ClientKeeper.cap())
+                : Component.translatable("screen.amemaru.keeper.recipe_mastery", recipe.mastery());
+        graphics.drawString(font, need, RIGHT_X, y, mastery >= recipe.mastery() ? UiStyle.TEXT_DIM : UiStyle.TEXT_BAD, true);
         y += 11;
         y = renderCosts(graphics, recipe.ingredients(), RIGHT_X, y);
-        double chance = ProductionRules.client().greatChance(mastery, recipe.mastery());
         int chanceY = Math.max(y + 2, 100);
+        if (keeper()) {
+            // 店主に頼む：大成功の確率の代わりに、手間賃（持っているノットで足りなければ赤）
+            graphics.drawString(font, UiStyle.clip(font, feeText(ClientKeeper.craftFee(recipe.getId())).getString(),
+                    textWidth(RIGHT_X, chanceY)), RIGHT_X, chanceY, feeColor(ClientKeeper.craftFee(recipe.getId())), true);
+            return;
+        }
+        double chance = ProductionRules.client().greatChance(mastery, recipe.mastery());
         graphics.drawString(font, UiStyle.clip(font, Component.translatable("screen.amemaru.workshop.great_chance",
                 String.format(Locale.ROOT, "%.0f", chance)).getString(), textWidth(RIGHT_X, chanceY)), RIGHT_X, chanceY, UiStyle.TEXT_GOLD, true);
+    }
+
+    /**
+     * 生産職を変えるときの案内（12月20日）。ほかの生産職を持っているときだけ：費用がかかるならその額、今は無料なら
+     * 「4日目からはノットがかかる」。まだ生産職がなければ（最初の1回はいつでも無料）null。
+     */
+    @javax.annotation.Nullable
+    private Component changeNote() {
+        if (ClientAdventure.productionJob() == null) {
+            return null;
+        }
+        long fee = menu.changeFee();
+        return fee > 0 ? Component.translatable("screen.amemaru.workshop.change_fee", jp.amemaru.lostconnection.economy.KnotTransfer.format(fee))
+                : Component.translatable("screen.amemaru.workshop.change_free");
+    }
+
+    /** 手間賃の文（まだ見積もりが届いていなければ「見積もり中」）。 */
+    private static Component feeText(long fee) {
+        return fee < 0 ? Component.translatable("screen.amemaru.keeper.waiting")
+                : Component.translatable("screen.amemaru.keeper.fee", jp.amemaru.lostconnection.economy.KnotTransfer.format(fee));
+    }
+
+    private static int feeColor(long fee) {
+        return fee < 0 ? UiStyle.TEXT_DIM : ClientPlayerState.get().knots() >= fee ? UiStyle.TEXT_GOLD : UiStyle.TEXT_BAD;
+    }
+
+    /**
+     * 店主に頼む画面の左の列（強化・修理・分解）：手間賃と、持っているノット（12月20日）。書いた次の行の高さを返す。
+     * 頼めないとき（台に品がない・もう上げられない）は何も書かず、そのままの高さを返す。
+     */
+    private int renderKeeperFee(GuiGraphics graphics, long fee, int y) {
+        if (fee < 0) {
+            return y;
+        }
+        graphics.drawString(font, UiStyle.clip(font, feeText(fee).getString(), LEFT_W), 8, y, feeColor(fee), true);
+        graphics.drawString(font, UiStyle.clip(font, Component.translatable("screen.amemaru.keeper.have",
+                jp.amemaru.lostconnection.economy.KnotTransfer.format(ClientPlayerState.get().knots())).getString(), LEFT_W), 8, y + 10,
+                UiStyle.TEXT_DIM, true);
+        return y + 24;
     }
 
     private void renderEnhance(GuiGraphics graphics) {
@@ -585,9 +687,9 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
         int durability = GearData.durability(stack, def);
         graphics.drawString(font, Component.translatable("tooltip.amemaru.durability", durability, def.durability()), RIGHT_X,
                 RIGHT_Y + 20, durability <= 0 ? UiStyle.TEXT_BAD : UiStyle.TEXT, true);
-        boolean crafter = isMyJob();
+        boolean crafter = keeper() || isMyJob();
         double multiplier = crafter ? 1.0 : snapshot.rules().nonCrafterRepair();
-        graphics.drawString(font, Component.translatable(crafter ? "screen.amemaru.workshop.repair_crafter"
+        graphics.drawString(font, Component.translatable(keeper() ? "screen.amemaru.keeper.repair_line" : crafter ? "screen.amemaru.workshop.repair_crafter"
                         : "screen.amemaru.workshop.repair_other", String.format(Locale.ROOT, "%.0f", multiplier)), RIGHT_X, RIGHT_Y + 31,
                 UiStyle.TEXT_DIM, true);
         renderCosts(graphics, WorkshopService.repairCost(stack, def, multiplier), RIGHT_X, RIGHT_Y + 44);
@@ -620,8 +722,9 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
     private void renderRefine(GuiGraphics graphics, int mouseX, int mouseY) {
         boolean has = accessoryHeader(graphics, "screen.amemaru.refine.put");
         if (!has) {
-            UiStyle.wrapped(graphics, font, Component.translatable("screen.amemaru.refine.help").getString(), 8, LIST_Y + 36,
-                    LEFT_W, UiStyle.TEXT_DIM, 11);
+            String help = keeper() ? Component.translatable("screen.amemaru.keeper.help_refine", menu.keeperName()).getString()
+                    : Component.translatable("screen.amemaru.refine.help").getString();
+            UiStyle.wrapped(graphics, font, help, 8, LIST_Y + 36, LEFT_W, UiStyle.TEXT_DIM, 11);
             return;
         }
         ItemStack stack = menu.workStack();
@@ -656,7 +759,11 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
         // 左：割引と費用（数値だけ・種類ごと）。ボタン2つの下から
         int cy = LIST_Y + 36;
         int discount = quote.getInt("discount");
-        if (discount > 0) {
+        if (quote.getBoolean("keeper")) {
+            graphics.drawString(font, UiStyle.clip(font, Component.translatable("screen.amemaru.keeper.fee_included").getString(), LEFT_W),
+                    8, cy, UiStyle.TEXT_GOLD, true);
+            cy += 12;
+        } else if (discount > 0) {
             graphics.drawString(font, Component.translatable("screen.amemaru.refine.discount", discount), 8, cy, UiStyle.TEXT_GOOD, true);
             cy += 12;
         }
@@ -856,7 +963,14 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
     }
 
     private void renderHelp(GuiGraphics graphics) {
-        String key = switch (tab) {
+        String key = keeper() ? switch (tab) {
+            case CRAFT -> "screen.amemaru.keeper.help_craft";
+            case ENHANCE -> accessory() ? "screen.amemaru.keeper.help_accessory_enhance" : "screen.amemaru.keeper.help_enhance";
+            case REPAIR -> "screen.amemaru.keeper.help_repair";
+            case DISMANTLE -> "screen.amemaru.keeper.help_dismantle";
+            case COMMISSION -> "screen.amemaru.commission.help";
+            case REFINE -> "screen.amemaru.keeper.help_refine";
+        } : switch (tab) {
             case CRAFT -> "screen.amemaru.workshop.help_craft";
             case ENHANCE -> accessory() ? "screen.amemaru.refine.help_enhance" : "screen.amemaru.workshop.help_enhance";
             case REPAIR -> "screen.amemaru.workshop.help_repair";
@@ -864,13 +978,26 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
             case COMMISSION -> "screen.amemaru.commission.help";
             case REFINE -> "screen.amemaru.refine.help";
         };
-        String text = Component.translatable(key, Component.translatable(menu.type().translationKey())).getString();
+        Object arg = keeper() ? menu.keeperName() : Component.translatable(menu.type().translationKey());
+        String text = Component.translatable(key, arg).getString();
         if (tab == Tab.CRAFT) {
             // 作る：一覧（と「1-4/7」）の下。持ち物の左まで使える
             int y = LIST_Y + ROWS * ROW_HEIGHT + 14;
             UiStyle.wrapped(graphics, font, text, 8, y, WorkshopMenu.INVENTORY_X - 14, UiStyle.TEXT_DIM, (HEIGHT - 6 - y) / 10);
         } else {
-            UiStyle.wrapped(graphics, font, text, 8, LIST_Y, LEFT_W, UiStyle.TEXT_DIM, (HEIGHT - 6 - LIST_Y) / 10);
+            int y = LIST_Y;
+            if (keeper()) {
+                // 店主に頼む：左の列の上に手間賃（12月20日）
+                long fee = switch (tab) {
+                    case ENHANCE -> accessory() ? -1L : menu.workStack().isEmpty() ? -1L : ClientKeeper.enhanceFee();
+                    case REPAIR -> menu.workStack().isEmpty() ? -1L : ClientKeeper.repairFee();
+                    case DISMANTLE -> hasAccessory() && ClientRefine.quote().contains("dismantleFee")
+                            ? ClientRefine.quote().getLong("dismantleFee") : -1L;
+                    default -> -1L;
+                };
+                y = renderKeeperFee(graphics, fee, y);
+            }
+            UiStyle.wrapped(graphics, font, text, 8, y, LEFT_W, UiStyle.TEXT_DIM, (HEIGHT - 6 - y) / 10);
         }
     }
 
@@ -951,6 +1078,7 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
     public void removed() {
         super.removed();
         ClientRefine.clear();
+        ClientKeeper.clear();
     }
 
     /** 画面のタブを外から選ぶ（CIの撮影用。番号はその工房のタブの順）。 */

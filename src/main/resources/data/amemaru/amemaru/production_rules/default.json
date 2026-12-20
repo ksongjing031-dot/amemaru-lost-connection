@@ -22,5 +22,17 @@
     "base": 5,
     "per_level": 4,
     "max": 40
+  },
+  "keeper": {
+    "_comment": "工房の店主（ドラン・ベルタ・オーレリアン）に作業を頼むときの手間賃（12月20日。数は【提案】）。基準価格は market_prices の相場。作る＝基準価格×craft_rate（最低 craft_min）、強化＝基準価格×enhance_rate×次の段（最低 enhance_min）、修理＝基準価格×repair_rate×減った耐久の割合（最低 repair_min）、アクセサリーの厳選・強化＝ふだんのノット×refine_rate（少なくとも refine_extra_min を足す。装飾師の値引きはない）、分解＝dismantle_fee",
+    "craft_rate": 1.5,
+    "craft_min": 500,
+    "enhance_rate": 0.1,
+    "enhance_min": 200,
+    "repair_rate": 0.5,
+    "repair_min": 100,
+    "refine_rate": 1.5,
+    "refine_extra_min": 200,
+    "dismantle_fee": 300
   }
 }
