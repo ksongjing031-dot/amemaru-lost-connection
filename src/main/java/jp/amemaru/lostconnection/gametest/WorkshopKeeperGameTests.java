@@ -9,6 +9,7 @@ import jp.amemaru.lostconnection.accessory.AccessoryRules;
 import jp.amemaru.lostconnection.accessory.RefineService;
 import jp.amemaru.lostconnection.core.config.ServerConfig;
 import jp.amemaru.lostconnection.core.registry.ModEntities;
+import jp.amemaru.lostconnection.economy.KnotTransfer;
 import jp.amemaru.lostconnection.economy.MarketPrices;
 import jp.amemaru.lostconnection.economy.Wallet;
 import jp.amemaru.lostconnection.equipment.EquipmentDef;
@@ -24,6 +25,7 @@ import jp.amemaru.lostconnection.player.PlayerDataCapability;
 import jp.amemaru.lostconnection.progression.ProgressionData;
 import jp.amemaru.lostconnection.story.DialogueDef;
 import jp.amemaru.lostconnection.story.DialogueDefs;
+import jp.amemaru.lostconnection.story.DialogueManager;
 import jp.amemaru.lostconnection.story.StoryAction;
 import jp.amemaru.lostconnection.workshop.ProductionRules;
 import jp.amemaru.lostconnection.workshop.WorkshopKeeperService;
@@ -51,6 +53,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -68,7 +71,7 @@ public final class WorkshopKeeperGameTests {
 
     // ================================================================ 生産職の変更
 
-    /** 最初の1回はいつでも無料。3日目までは変えるのも無料。4日目からは config のノット（3,000）を払う。足りなければ変わらない。 */
+    /** 最初の1回はいつでも無料。3日目までは変えるのも無料。4日目からは config のノット（10,000）を払う。足りなければ変わらない。 */
     @GameTest(template = EMPTY)
     public static void productionChangeCostsKnotsFromDay4(GameTestHelper helper) {
         FakePlayer maker = fake(helper, "pc_maker");
@@ -106,6 +109,24 @@ public final class WorkshopKeeperGameTests {
             check(helper, !WorkshopService.chooseJob(maker, WorkshopType.ACCESSORY) && data.getKnots() == 7, "同じ生産職を選んで、ノットが減りました");
         } finally {
             progression.setDay(originalDay);
+        }
+        helper.succeed();
+    }
+
+    /** 12月20日の2回目：リリアの「職業を変えたい」で、4日目からの「転職の証」とノット（config の額）を言う。 */
+    @GameTest(template = EMPTY)
+    public static void liliaTellsTheJobChangeFee(GameTestHelper helper) {
+        String fee = KnotTransfer.format(ServerConfig.JOB_CHANGE_KNOTS.get());
+        check(helper, DialogueManager.fillFees("{job_change_knots}ノット").equals(fee + "ノット")
+                && DialogueManager.fillFees("{production_change_knots}").equals(KnotTransfer.format(ServerConfig.PRODUCTION_CHANGE_KNOTS.get())),
+                "台詞の {job_change_knots}・{production_change_knots} に、config の額が入りません");
+        for (String id : List.of("lilia/welcome", "lilia/forgot", "lilia/forgot_name", "lilia/forgot_face", "lilia/forgot_more")) {
+            DialogueDef talk = DialogueDefs.get(AmemaruMod.id(id));
+            DialogueDef.Node ask = talk == null ? null : talk.node("j1");
+            DialogueDef.Node cost = talk == null ? null : talk.node("j2");
+            check(helper, ask != null && "j2".equals(ask.next()) && cost != null && cost.text().contains("転職の証")
+                    && cost.text().contains("{job_change_knots}") && !DialogueManager.fillFees(cost.text()).contains("{") && cost.hasChoices(),
+                    id + " で、リリアが4日目からの転職の証とノットを言いません");
         }
         helper.succeed();
     }

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""12月20日の直し（生産職の変更は4日目からノットがかかる・工房の店主に作業を頼む）：画面の言葉を、ja_jp.json と en_us.json に入れる。
+"""12月20日の直し（生産職の変更は4日目からノットがかかる・工房の店主に作業を頼む。2回目：戦闘職の転職にもノット）：画面の言葉を、
+ja_jp.json と en_us.json に入れる。
 
   python3 tools/datagen/build_1220_keeper_lang.py
 
@@ -58,8 +59,21 @@ def screens():
     return e
 
 
+def job_change():
+    """12月20日の2回目：戦闘職の転職（4日目から）は「転職の証」のほかに、ノットも要る（config jobChangeKnots）。"""
+    need = OrderedDict([("message.amemaru.job.need_knots", "転職には、「転職の証」のほかに%sノット要ります")])
+    rule = OrderedDict([("screen.amemaru.job.rule.token_knots", "転職には「転職の証」%s個と%sノット（持っている：%s個・%sノット）")])
+    confirm = OrderedDict([("screen.amemaru.job.confirm_change_token_knots", "「転職の証」%s個と%sノットを払う（ポイントは全部戻る）")])
+    return need, rule, confirm
+
+
+NEED, RULE, CONFIRM = job_change()
+# 今あるキーの言葉を置きかえる（12月20日の2回目：転職の証の説明）
+OVERRIDES = OrderedDict([("itemuse.amemaru.job_change_token", "4日目からの転職に1つ使う（ノットも要る。お試しの3日目までは要らない）")])
 # 目じるしのキー → その後ろに並べる新しいキー
-GROUPS = [("message.amemaru.workshop.repaired", messages()), ("screen.amemaru.workshop.help_repair", screens())]
+GROUPS = [("message.amemaru.workshop.repaired", messages()), ("screen.amemaru.workshop.help_repair", screens()),
+          ("message.amemaru.job.need_token", NEED), ("screen.amemaru.job.rule.token", RULE),
+          ("screen.amemaru.job.confirm_change_token", CONFIRM), ("itemuse.amemaru.job_change_token", OVERRIDES)]
 
 
 def apply(path):

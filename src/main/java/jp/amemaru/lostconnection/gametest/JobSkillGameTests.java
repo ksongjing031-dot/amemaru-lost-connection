@@ -166,7 +166,7 @@ public final class JobSkillGameTests {
         helper.succeed();
     }
 
-    /** 3日目までは無料で変えられ、その後は「転職の証」が要る。 */
+    /** 3日目までは無料で変えられ、その後は「転職の証」とノット（12月20日：config jobChangeKnots。10,000）が要る。 */
     @GameTest(template = EMPTY)
     public static void jobChangeCostsTokenAfterFreeDays(GameTestHelper helper) {
         FakePlayer player = fake(helper, "job_change");
@@ -186,15 +186,26 @@ public final class JobSkillGameTests {
             check(helper, !JobService.changeJob(player, data, wizard), "同じ職業への転職が通りました");
 
             progression.setDay(ServerConfig.JOB_CHANGE_FREE_UNTIL_DAY.get() + 1);
+            long knots = ServerConfig.JOB_CHANGE_KNOTS.get();
+            jp.amemaru.lostconnection.economy.Wallet.set(player, data, knots + 5, "gametest");
             JobService.ChangeRule rule = JobService.changeRule(player, data);
-            check(helper, !rule.free() && rule.tokensNeeded() == ServerConfig.JOB_CHANGE_TOKENS.get() && !rule.allowed(),
-                    "無料の期間の後なのに、証なしで転職できる決まりになっています：" + rule);
+            check(helper, !rule.free() && rule.tokensNeeded() == ServerConfig.JOB_CHANGE_TOKENS.get() && rule.knotsNeeded() == knots
+                    && knots > 0 && !rule.allowed(), "無料の期間の後なのに、証なしで転職できる決まりになっています：" + rule);
             check(helper, !JobService.changeJob(player, data, knight), "証を持たずに転職できました");
-            check(helper, wizard.id().equals(data.getCombatJob()), "転職できなかったのに職業が変わっています");
+            check(helper, wizard.id().equals(data.getCombatJob()) && data.getKnots() == knots + 5, "転職できなかったのに職業かノットが変わっています");
 
+            // 12月20日：証があっても、ノットが足りなければ変えられない（証もノットも減らない）
             player.getInventory().add(new ItemStack(ModItems.JOB_CHANGE_TOKEN.get(), 2));
-            check(helper, JobService.changeJob(player, data, knight), "証を持っているのに転職できません");
+            jp.amemaru.lostconnection.economy.Wallet.set(player, data, knots - 1, "gametest");
+            check(helper, !JobService.changeRule(player, data).allowed() && !JobService.changeJob(player, data, knight),
+                    "ノットが足りないのに転職できました");
+            expectCount(helper, player, ModItems.JOB_CHANGE_TOKEN.get(), 2);
+            check(helper, wizard.id().equals(data.getCombatJob()) && data.getKnots() == knots - 1, "転職できなかったのに、職業かノットが変わっています");
+
+            jp.amemaru.lostconnection.economy.Wallet.set(player, data, knots + 5, "gametest");
+            check(helper, JobService.changeJob(player, data, knight), "証とノットを持っているのに転職できません");
             expectCount(helper, player, ModItems.JOB_CHANGE_TOKEN.get(), 2 - ServerConfig.JOB_CHANGE_TOKENS.get());
+            check(helper, data.getKnots() == 5, "転職のノット（" + knots + "）が払われていません：" + data.getKnots());
             check(helper, data.getJobChanges() == 2, "転職の回数が2ではありません：" + data.getJobChanges());
         } finally {
             progression.setDay(originalDay);

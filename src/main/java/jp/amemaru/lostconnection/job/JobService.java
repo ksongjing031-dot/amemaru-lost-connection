@@ -30,8 +30,9 @@ import net.minecraftforge.registries.ForgeRegistries;
  * 職業の選択・転職・上位職（Phase 0-A 19章「上位職と転職のルール」）。
  *
  * <ul>
- *   <li>戦闘職の変更：お試し期間（初期値：3日目まで）は誓約の結晶で無料で何度でも変えられる。その後は「転職の証」を使う
- *       （ノットの費用はPhase 6で足す）。レベルはそのままで、スキルツリー（ステータスの節も）はすべて戻る。</li>
+ *   <li>戦闘職の変更：お試し期間（初期値：3日目まで）は誓約の結晶で無料で何度でも変えられる。その後は「転職の証」を使い、
+ *       ノットも払う（12月20日に決定：どの章も10,000。config {@code jobChangeKnots}）。レベルはそのままで、スキルツリー
+ *       （ステータスの節も）はすべて戻る。</li>
  *   <li>上位職：11日目から、Lv60以上（11月24日の2回目に30から変えた。職業のデータの {@code upper.min_level}）で
  *       ギルドの昇格クエストを終えると昇格する。
  *       一度昇格した人は、転職しても昇格クエストなしで昇格できる。</li>
@@ -42,10 +43,10 @@ public final class JobService {
     /** 画面を開いてから選ぶまでの猶予（5分）。 */
     private static final int SCREEN_TICKS = 20 * 60 * 5;
 
-    /** 転職の判定の結果。 */
-    public record ChangeRule(boolean free, int tokensNeeded, int tokensHeld, int day, int freeUntilDay) {
+    /** 転職の判定の結果（12月20日：「転職の証」のほかに、ノットも要る）。 */
+    public record ChangeRule(boolean free, int tokensNeeded, int tokensHeld, long knotsNeeded, long knotsHeld, int day, int freeUntilDay) {
         public boolean allowed() {
-            return free || tokensHeld >= tokensNeeded;
+            return free || (tokensHeld >= tokensNeeded && knotsHeld >= knotsNeeded);
         }
     }
 
@@ -70,6 +71,7 @@ public final class JobService {
                     rule.free(),
                     rule.tokensNeeded(),
                     rule.tokensHeld(),
+                    rule.knotsNeeded(),
                     rule.day(),
                     rule.freeUntilDay(),
                     data.isPromoted(),
@@ -139,7 +141,8 @@ public final class JobService {
         boolean free = !data.hasCombatJob() || day <= freeUntil;
         int needed = free ? 0 : ServerConfig.JOB_CHANGE_TOKENS.get();
         int held = countTokens(player);
-        return new ChangeRule(free, needed, held, day, freeUntil);
+        long knots = free ? 0L : ServerConfig.JOB_CHANGE_KNOTS.get();
+        return new ChangeRule(free, needed, held, knots, jp.amemaru.lostconnection.economy.Wallet.balance(data), day, freeUntil);
     }
 
     /**
@@ -154,7 +157,16 @@ public final class JobService {
         }
         ChangeRule rule = changeRule(player, data);
         if (!rule.allowed()) {
-            SkillTreeService.tell(player, Component.translatable("message.amemaru.job.need_token", rule.tokensNeeded()));
+            SkillTreeService.tell(player, rule.tokensHeld() < rule.tokensNeeded()
+                    ? Component.translatable("message.amemaru.job.need_token", rule.tokensNeeded())
+                    : Component.translatable("message.amemaru.job.need_knots",
+                    jp.amemaru.lostconnection.economy.KnotTransfer.format(rule.knotsNeeded())));
+            return false;
+        }
+        if (!rule.free() && rule.knotsNeeded() > 0
+                && !jp.amemaru.lostconnection.economy.Wallet.pay(player, data, rule.knotsNeeded(), "job_change")) {
+            SkillTreeService.tell(player, Component.translatable("message.amemaru.job.need_knots",
+                    jp.amemaru.lostconnection.economy.KnotTransfer.format(rule.knotsNeeded())));
             return false;
         }
         if (!rule.free() && rule.tokensNeeded() > 0) {
@@ -165,8 +177,8 @@ public final class JobService {
         if (!first) {
             data.countJobChange();
         }
-        AmemaruMod.LOGGER.info("[amemaru] {} chose job {} (day {}, free={}, tokens={})",
-                player.getGameProfile().getName(), job.id(), rule.day(), rule.free(), rule.tokensNeeded());
+        AmemaruMod.LOGGER.info("[amemaru] {} chose job {} (day {}, free={}, tokens={}, knots={})",
+                player.getGameProfile().getName(), job.id(), rule.day(), rule.free(), rule.tokensNeeded(), rule.knotsNeeded());
         return true;
     }
 

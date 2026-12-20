@@ -34,8 +34,8 @@ import net.minecraftforge.network.simple.SimpleChannel;
 public final class ModNetwork {
     // 12月7日（その19の3の7）：世界の様子（イベント期間）と会話（テストモードの「公開前」）の形を変えたので 9
     // 12月15日：街の場所と城壁の外（CityInfoS2C）を足したので 10
-    // 12月20日：足どめ（CastMoveS2C）・工房の店主の見積もり（KeeperQuoteS2C）を足し、生産の決まりと工房の画面を開く知らせの形を
-    // 変えたので 11
+    // 12月20日：足どめ（CastMoveS2C）・工房の店主の見積もり（KeeperQuoteS2C）を足し、生産の決まりと工房の画面・職業の画面
+    // （転職のノット）を開く知らせの形を変えたので 11
     public static final String PROTOCOL_VERSION = "11";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
