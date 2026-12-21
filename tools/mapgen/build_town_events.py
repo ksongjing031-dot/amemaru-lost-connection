@@ -88,7 +88,7 @@ def great_forge():
     put(103, -1, 3, block("spruce_wall_sign", facing="west", waterlogged=False),
         sign_nbt(["大炉", "職人と記憶の週", "霜銀と灼鋼", "各2,500"]))
     put(103, 1, 3, block("spruce_wall_sign", facing="west", waterlogged=False),
-        sign_nbt(["集めた冒険者に", "感謝をこめて", "", "コネリアの職人より"]))
+        sign_nbt(["集めてくれた", "みんなに", "感謝をこめて", "コネリアの職人より"]))
     # 炉の両肩の旗（工房街の色：赤と黒、白い縁）
     pat = [("bo", "white"), ("mc", "orange")]
     put(106, -3, 4, block("red_wall_banner", facing="north"), banner_nbt(pat))

@@ -34,7 +34,7 @@ public class TownEventScreen extends Screen {
     private static final String[] TABS = {"delivery", "contest", "program", "today"};
     private static final String[] CATEGORIES = {"weapon", "armor", "accessory"};
     private static final int ENTRY_ROW = 22;
-    private static final int ENTRY_ROWS = 5;
+    private static final int ENTRY_ROWS = 4;
     private static final int PROGRAM_ROW = 12;
     private static final int PROGRAM_ROWS = 8;
     private static final int TODAY_ROW = 36;
@@ -174,7 +174,7 @@ public class TownEventScreen extends Screen {
         CompoundTag program = data.getCompound("program");
         boolean open = "open".equals(program.getString("phase"));
         int max = Math.max(1, program.getInt("max"));
-        field = new EditBox(font, left + 14, top + 62, W - 150, 14, Component.translatable("screen.amemaru.town_events.tab.program"));
+        field = new EditBox(font, left + 14, top + 64, W - 150, 14, Component.translatable("screen.amemaru.town_events.tab.program"));
         field.setMaxLength(max);
         field.setValue(draft);
         field.setResponder(text -> {
@@ -186,7 +186,7 @@ public class TownEventScreen extends Screen {
         field.active = open;
         field.setEditable(open);
         addRenderableWidget(field);
-        write = addRenderableWidget(new CrystalButton(left + W - 130, top + 61, 54, 16,
+        write = addRenderableWidget(new CrystalButton(left + W - 130, top + 63, 54, 16,
                 Component.translatable("screen.amemaru.town_events.program.write"), b -> {
                     String text = draft.strip();
                     if (!text.isEmpty()) {
@@ -200,7 +200,7 @@ public class TownEventScreen extends Screen {
                     }
                 }));
         write.active = open && !draft.isBlank();
-        Button clear = addRenderableWidget(new CrystalButton(left + W - 70, top + 61, 56, 16,
+        Button clear = addRenderableWidget(new CrystalButton(left + W - 70, top + 63, 56, 16,
                 Component.translatable("screen.amemaru.town_events.program.clear"), b -> send("te_program_clear")));
         clear.active = open && !program.getString("mine").isEmpty();
     }
@@ -488,7 +488,7 @@ public class TownEventScreen extends Screen {
         if ("entry".equals(phase) || "voting".equals(phase)) {
             String hint = Component.translatable("entry".equals(phase) ? "screen.amemaru.town_events.contest.enter_hint"
                     : "screen.amemaru.town_events.contest.vote_hint").getString();
-            graphics.drawString(font, UiStyle.clip(font, hint, W - 32), x, top + H - 40, UiStyle.TEXT_DIM, false);
+            graphics.drawString(font, UiStyle.clip(font, hint, W - 32), x, top + H - 42, UiStyle.TEXT_DIM, false);
         }
         return hovered;
     }
@@ -506,11 +506,11 @@ public class TownEventScreen extends Screen {
         };
         UiStyle.wrapped(graphics, font, line.getString(), x, y, W - 32, "open".equals(phase) ? UiStyle.TEXT : UiStyle.TEXT_DIM, 2);
         String count = Math.max(0, max - draft.codePointCount(0, draft.length())) + "";
-        graphics.drawString(font, count, left + W - 136 - font.width(count), top + 80, UiStyle.TEXT_DIM, false);
+        graphics.drawString(font, count, left + 14 + W - 150 - font.width(count), top + 82, UiStyle.TEXT_DIM, false);
         String mine = program.getString("mine");
         Component mineLine = mine.isEmpty() ? Component.translatable("screen.amemaru.town_events.program.mine_none")
                 : Component.translatable("screen.amemaru.town_events.program.mine", mine);
-        graphics.drawString(font, UiStyle.clip(font, mineLine.getString(), W - 32), x, top + 82, mine.isEmpty() ? UiStyle.TEXT_DIM : UiStyle.TEXT_GOLD,
+        graphics.drawString(font, UiStyle.clip(font, mineLine.getString(), W - 190), x, top + 82, mine.isEmpty() ? UiStyle.TEXT_DIM : UiStyle.TEXT_GOLD,
                 false);
         UiStyle.divider(graphics, left + 8, left + W - 8, top + 95);
         ListTag list = program.getList("list", Tag.TAG_COMPOUND);
@@ -553,7 +553,7 @@ public class TownEventScreen extends Screen {
             String day = Component.translatable("screen.amemaru.guild.day", row.getInt("day")).getString();
             String state = Component.translatable(on ? "screen.amemaru.town_events.today.on"
                     : row.getBoolean("held") ? "screen.amemaru.town_events.today.held" : "screen.amemaru.town_events.today.not_yet").getString();
-            graphics.drawString(font, day + "　" + state, x + 150, y + 3, on ? UiStyle.TEXT_GOOD : UiStyle.TEXT_DIM, false);
+            graphics.drawString(font, day + "　" + state, x + 120, y + 3, on ? UiStyle.TEXT_GOOD : UiStyle.TEXT_DIM, false);
             String desc = Component.translatable("screen.amemaru.town_events.today." + id).getString();
             if ("crystal_night".equals(id) && row.getInt("answer") > 0) {
                 desc = Component.translatable("screen.amemaru.town_events.today.answered",
