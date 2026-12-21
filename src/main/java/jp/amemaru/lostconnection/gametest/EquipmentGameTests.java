@@ -174,7 +174,7 @@ public final class EquipmentGameTests {
         // 12月1日：14階のアクセサリー（作る6つと、名のある魔物2体が落とすレアのお守り2つ）の8で125。
         // 14階の祈願の★4、ガチャ限のアクセサリー（斉唱の指輪と名書きの白札）の2で127
         // 12月1日：15階のアクセサリー（作る6つと、名のある魔物2体が落とすレアのお守り2つ）の8で135。
-        // 15階の祈願の★4、ガチャ限のアクセサリー（結び手の指輪とひとつ星のお守り）の2で137
+        // 15階の祈願の★4、ガチャ限のアクセサリー（結び人の指輪とひとつ星のお守り）の2で137
         // 12月6日：16階のアクセサリー（作る6つ〈第4章の一覧〉と、名のある魔物2体が落とすレアのお守り2つ）の8で145。
         // 16階の祈願の★4、ガチャ限のアクセサリー（比翼の指輪と綿雲のお守り）の2で147
         // 12月7日：17階の祈願の★4、ガチャ限のアクセサリー（押し花の指輪と忘れな草のお守り）の2で149（17階で作るアクセサリーはない。
@@ -898,7 +898,7 @@ public final class EquipmentGameTests {
     }
 
     /**
-     * 12月1日：特殊効果「結び手の刃」（執行者シリーズの武器。retie_edge）：結び直してから10秒のあいだ、与えるダメージ +15%（近接も
+     * 12月1日：特殊効果「結び人の刃」（執行者シリーズの武器。retie_edge）：結び直してから10秒のあいだ、与えるダメージ +15%（近接も
      * スキルも）。10秒より前の結び直しは数えない。ロスト状態の結び直しで、ふたりとも結び直したことになる。レベルが足りない・壊れると効かない。
      */
     @GameTest(template = EMPTY)
@@ -913,7 +913,7 @@ public final class EquipmentGameTests {
                 "執行者の断ち大剣が、エピック・第3世代・Lv64・ナイトの武器ではありません");
         SpecialEffect edge = def.effects().stream().filter(e -> e.type() == SpecialEffect.Type.RETIE_EDGE).findFirst().orElse(null);
         check(helper, edge != null && edge.percent() == 15.0 && Math.abs(edge.threshold() - 10.0) < EPSILON,
-                "執行者の断ち大剣の「結び手の刃」が、10秒・+15% ではありません");
+                "執行者の断ち大剣の「結び人の刃」が、10秒・+15% ではありません");
         check(helper, edge.describe().getString().contains("結び直してから10秒のあいだ、与えるダメージ +15%"),
                 "説明文がありません：" + edge.describe().getString());
         ItemStack sword = rolled("executor_greatsword", Rarity.EPIC, 1.0, 0);
@@ -922,12 +922,12 @@ public final class EquipmentGameTests {
         GearEffects.resetRetied();
         try {
             long now = helper.getLevel().getGameTime();
-            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.0) < EPSILON, "結び直していないのに、結び手の刃が効いています");
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.0) < EPSILON, "結び直していないのに、結び人の刃が効いています");
             GearEffects.testRetied(player, now - 199);
             check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.15) < EPSILON, "結び直して10秒のうちなのに、+15% になりません");
-            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, true) - 1.15) < EPSILON, "スキルの攻撃に、結び手の刃が効いていません");
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, true) - 1.15) < EPSILON, "スキルの攻撃に、結び人の刃が効いていません");
             GearEffects.testRetied(player, now - 201);
-            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.0) < EPSILON, "10秒より前の結び直しで、結び手の刃が効いています");
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.0) < EPSILON, "10秒より前の結び直しで、結び人の刃が効いています");
             // ロスト状態の結び直し：そばでしゃがみ続けて3秒。ふたりとも、結び直したことになる
             GearEffects.resetRetied();
             partner.setPos(player.getX() + 1.0, player.getY(), player.getZ());
@@ -943,12 +943,12 @@ public final class EquipmentGameTests {
             check(helper, done, "ロスト状態の結び直しが終わりません");
             check(helper, GearEffects.retiedWithin(player, 1.0) && GearEffects.retiedWithin(partner, 1.0),
                     "ロスト状態の結び直しのあと、ふたりとも結び直したことになっていません");
-            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.15) < EPSILON, "結び直したあと、結び手の刃が効きません");
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.15) < EPSILON, "結び直したあと、結び人の刃が効きません");
             LevelService.setLevel(player, data, 63);
-            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.0) < EPSILON, "レベルが足りないのに、結び手の刃が効いています");
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.0) < EPSILON, "レベルが足りないのに、結び人の刃が効いています");
             LevelService.setLevel(player, data, 64);
             GearData.setDurability(sword, def, 0);
-            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.0) < EPSILON, "壊れた断ち大剣で、結び手の刃が効いています");
+            check(helper, Math.abs(GearEffects.outgoingMultiplier(player, mob, false) - 1.0) < EPSILON, "壊れた断ち大剣で、結び人の刃が効いています");
         } finally {
             mob.discard();
             GearEffects.resetRetied();

@@ -60,7 +60,7 @@ public final class UniqueSkillFx {
     private static final int CONCENTRIC_BEAT = 20;
     /** 星の金（12月1日：星結びの弓。矢と星の光は武器の色の白。星はこの金）。 */
     private static final int STAR_GOLD = 0xFFE9A0;
-    /** 結び直しの青緑（星結びの弓の、星と星を結ぶ糸。装備の特殊効果「結び手の刃」の光と同じ色）。 */
+    /** 結び直しの青緑（星結びの弓の、星と星を結ぶ糸。装備の特殊効果「結び人の刃」の光と同じ色）。 */
     private static final int RETIE_TEAL = 0x5FE8D0;
     /** 七星結びの矢が、次の敵へ跳ぶ間（tick。跳ね矢と同じ）。 */
     private static final int STAR_TIE_STEP = 2;

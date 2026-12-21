@@ -63,7 +63,7 @@ import java.util.Locale;
  *       持っていれば効く。いくつあっても 50% まで。15階のボスのレア「結び直しの外套」。Phase 0-A 20章「防具：結び直しの時間が半分」。
  *       12月1日。働きは {@code combat.CutService#retieTicks}・{@code combat.LostService#retieNeedTicks}）</li>
  *   <li>{@code retie_edge}：結び直してから {@code threshold} 秒のあいだ、与えるダメージ +{@code percent}%（ロスト状態の結び直しと、15階の
- *       断ち切りの結び直し。ひとりの結び直しも。15階のボスのレアのシリーズ「執行者シリーズ」の武器「結び手の刃」【補完】。12月1日。
+ *       断ち切りの結び直し。ひとりの結び直しも。15階のボスのレアのシリーズ「執行者シリーズ」の武器「結び人の刃」【補完】。12月1日。
  *       働きは {@link GearEffects#outgoingMultiplier}・{@link GearEffects#onRetied}）</li>
  *   <li>{@code lone_guard}：まわり {@code threshold} ブロックに味方（ほかのプレイヤー）がいないとき、受けるダメージ −{@code percent}%
  *       （いくつあっても1つ分。執行者シリーズの糸衣（胴）「孤の守り」【補完】。15階の「孤立」に抗う。12月1日。働きは

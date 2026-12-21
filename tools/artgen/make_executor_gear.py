@@ -776,7 +776,7 @@ def main():
     sheet = os.path.join(repo, "docs", "gear", PREFIX + "_sheet.png")
     make_set_sheet(sheet, "執行者シリーズの武器（15階のボスのレア）",
                    "エピック・Lv%d｜12月1日【補完】：11階からの武器は職業ごとに一段豪華な形（回る・浮かぶ部品と光る筋）・"
-                   "結び手の刃（結び直してから10秒、与えるダメージ +15%%）" % LEVEL,
+                   "結び人の刃（結び直してから10秒、与えるダメージ +15%%）" % LEVEL,
                    rows, palette=palette())
     import shutil
     for name in (PREFIX + "_sheet.png", PREFIX + "_hold_sheet.png"):

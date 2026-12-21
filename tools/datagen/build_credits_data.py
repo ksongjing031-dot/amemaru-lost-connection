@@ -57,7 +57,7 @@ CREATORS = OrderedDict([
     ("_comment", "エンディングのスタッフロールの「制作」（Phase 0-A 17章「スタッフロール：…制作者」）。運営がデータパックで書きかえられる"
                  "（role：役目、names：名前。上から順に流れる）。いまの中身は【補完】の仮のもの（docs/phase8_finale.md）"),
     ("lines", [
-        OrderedDict([("role", "企画・運営"), ("names", ["あめまるさん運営"])]),
+        OrderedDict([("role", "企画・運営"), ("names", ["あめまる運営"])]),
         OrderedDict([("role", "Mod の制作"), ("names", ["Claude（Anthropic）"])]),
     ]),
 ])

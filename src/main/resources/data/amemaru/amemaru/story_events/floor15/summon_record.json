@@ -1,5 +1,5 @@
 {
-  "_comment": "異界観測所の奥の台座で「召喚記録」を読んだとき（階の定義の relics の summoning。TempleService.takeRelic が記録帳を受けもち、tower/nexus/NexusService.onRelicTaken が、サーバーにいるほかの人の画面にも流す。0-A 4章「リンク・コアの声で、字幕をつけてサーバー全体に流します。一行が一吹き出しです」）。召喚記録の文面（0-A 4章の案）・画面中央の確定文・大結晶の前のNPCの反応・星空を見上げるノア（0-A 4章「15日目の演出の流れ」）。物語フラグ ch3/summon_truth（0-A 11章のsummon_truth。サーバー全体）。見届けた人に称号「結び手」（NexusService.onSceneFinished。見逃した人は、記憶の再生で）。クエスト summon_record を始める",
+  "_comment": "異界観測所の奥の台座で「召喚記録」を読んだとき（階の定義の relics の summoning。TempleService.takeRelic が記録帳を受けもち、tower/nexus/NexusService.onRelicTaken が、サーバーにいるほかの人の画面にも流す。0-A 4章「リンク・コアの声で、字幕をつけてサーバー全体に流します。一行が一吹き出しです」）。召喚記録の文面（0-A 4章の案）・画面中央の確定文・大結晶の前のNPCの反応・星空を見上げるノア（0-A 4章「15日目の演出の流れ」）。物語フラグ ch3/summon_truth（0-A 11章のsummon_truth。サーバー全体）。見届けた人に称号「結び人」（NexusService.onSceneFinished。見逃した人は、記憶の再生で）。クエスト summon_record を始める",
   "title": "召喚記録",
   "trigger": {
     "type": "amemaru:admin"
@@ -44,7 +44,7 @@
     },
     {
       "type": "amemaru:subtitle",
-      "text": "接続先を確認。「あめまるさん」と呼ばれる集い。",
+      "text": "接続先を確認。「あめまる」と呼ばれる集い。",
       "ticks": 130,
       "wait": true,
       "style": "core"
@@ -152,7 +152,7 @@
     },
     {
       "type": "amemaru:subtitle",
-      "text": "この日から、街の人は、あなたたちを「結び手」と呼ぶ。",
+      "text": "この日から、街の人は、あなたたちを「結び人」と呼ぶ。",
       "ticks": 120,
       "wait": false
     },
