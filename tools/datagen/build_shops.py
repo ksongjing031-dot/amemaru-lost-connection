@@ -296,10 +296,9 @@ SHOPS = [
     ("flowers", "花と種", "リーネ", [("poppy", 4), ("dandelion", 4), ("cornflower", 4), ("allium", 6)], None),
     ("hardware", "金物屋", "オスカー", [("amemaru:repair_kit", 200), ("amemaru:moss_iron", 80), ("amemaru:ancient_stone", 25),
                                ("amemaru:crystal_shard", 220)], None),
-    # 12月21日：度数の高いお酒（ご指示「「度数の高いお酒」は茶と香辛料で買えるようにする」。値段は【補完】。カジノの前の「酒に飲まれた
-    # ギャンブラー」に1本渡すと、その日の当たり台のヒントが1つ。1日3本までで台まで決まるので、1本 500（第1章の15分ほどの稼ぎ））
-    ("tea", "茶と香辛料", "ヤスミナ", [("amemaru:herb_tea", 30), ("sugar", 4), ("honey_bottle", 24), ("sweet_berries", 4),
-                                    ("amemaru:strong_liquor", 500)], None),
+    # 12月21日：度数の高いお酒は、はじめ茶と香辛料で売ったが、同じ日の2回目のご指示「度数の高いお酒はグスタフからの購入に変更する」で、
+    # ギルドの酒場（下の guild_tavern）へ移した
+    ("tea", "茶と香辛料", "ヤスミナ", [("amemaru:herb_tea", 30), ("sugar", 4), ("honey_bottle", 24), ("sweet_berries", 4)], None),
     # 12月14日：NPC の会話から開く店（NPC_SHOPS。カウンターの呼び鈴はない）。買い取りはしない
     # ギルドの窓口（リリア）：転職の証（ご指示「買えないのであれば、リリアから購入できるようにする」）・やり直しの品と冒険の基本の品
     # （ご判断）。転職の証・忘れ水・白紙の誓約書の値段は【補完】。冒険の基本の品は雑貨屋と同じ値段
@@ -309,6 +308,10 @@ SHOPS = [
     # ポッカの釣り具屋：釣り竿・いい釣り竿・すごい釣り竿（ご指示。値段は【補完】）
     ("pokka_tackle", "ポッカの釣り具屋", "ポッカ", [
         ("amemaru:plain_rod", 300), ("amemaru:good_rod", 1500), ("amemaru:great_rod", 6000)], []),
+    # 12月21日の2回目：ギルドの酒場（グスタフ）：度数の高いお酒（ご指示「度数の高いお酒はグスタフからの購入に変更する」）。値段は【補完】の
+    # まま 500（カジノの前の「酒に飲まれたギャンブラー」に1本渡すと、その日の当たり台のヒントが1つ。1日3本までで台まで決まる。
+    # 第1章の15分ほどの稼ぎ）。カウンターの呼び鈴はなく、グスタフとの会話から開く
+    ("guild_tavern", "ギルドの酒場", "グスタフ", [("amemaru:strong_liquor", 500)], []),
 ]
 # 12月14日：NPC の会話から開く店（店の定義の npc。ShopService.openFromNpc）
 # 12月21日：商店街の13軒にも店の人を置いた（雑貨屋のマルタ・ポムと、ほかの12軒の店の人。名前は【補完】。tools/datagen/build_town_npcs.py）。
@@ -316,7 +319,8 @@ SHOPS = [
 NPC_SHOPS = {"guild_counter": "amemaru:lilia", "pokka_tackle": "amemaru:pokka", "general": "amemaru:marta",
              "bakery": "amemaru:hanna", "greengrocer": "amemaru:tomas", "apothecary": "amemaru:rosalie", "tools": "amemaru:gordon",
              "lights": "amemaru:luca", "cloth": "amemaru:sophie", "butcher": "amemaru:boris", "books": "amemaru:hermann",
-             "leather": "amemaru:nico", "flowers": "amemaru:lene", "hardware": "amemaru:oscar", "tea": "amemaru:yasmina"}
+             "leather": "amemaru:nico", "flowers": "amemaru:lene", "hardware": "amemaru:oscar", "tea": "amemaru:yasmina",
+             "guild_tavern": "amemaru:gustav"}
 
 # 12月14日の2回目（ご指示「ノットの入手量が増えるため、買える回復アイテムなどの値段を全体的に上げる」・ご判断「プレイヤーは
 # レベル上げも含めて周回することがほぼ確定しているため、それから予想を立てて組み立てて」）【補完】：
@@ -384,7 +388,7 @@ USES = {
     # 11月25日：7階からのロスト状態（Phase 0-A 11章「消耗品『結び紐』でも解除」）
     "amemaru:knot_cord": "自分とまわりの仲間のロスト状態（薄れなど）をほどく（7階から）",
     "amemaru:return_feather": "塔の中で3秒持つと、街の塔の門へ帰る",
-    # 12月21日：茶と香辛料の度数の高いお酒
+    # 12月21日：度数の高いお酒（ギルドの酒場のグスタフが売る）
     "amemaru:strong_liquor": "カジノの前の「酒に飲まれたギャンブラー」に渡すと、その日の当たり台のヒントをくれる（1日3本まで）",
     # 12月14日：ギルドの窓口（リリア）とポッカの釣り具屋
     "amemaru:job_change_token": "4日目からの転職に1つ使う（ノットも要る。お試しの3日目までは要らない）",

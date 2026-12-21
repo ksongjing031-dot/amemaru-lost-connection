@@ -202,18 +202,24 @@ public final class TownNpcGameTests {
 
     // ================================================================ 酒に飲まれたギャンブラー
 
-    /** 度数の高いお酒：茶と香辛料で 500 ノットで売る（使い道の言葉・相場の基準価格もある）。 */
+    /**
+     * 度数の高いお酒：ギルドの酒場の主人グスタフが 500 ノットで売る（12月21日の2回目のご指示「度数の高いお酒はグスタフからの購入に
+     * 変更する」）。グスタフとの会話から店が開く。茶と香辛料ほか、ほかの店では売らない。相場の基準価格は売値の80%。
+     */
     @GameTest(template = EMPTY)
-    public static void strongLiquorSoldAtTeaShop(GameTestHelper helper) {
-        ShopDef tea = ShopDefs.get(AmemaruMod.id("tea"));
-        check(helper, tea != null && "茶と香辛料".equals(tea.name()), "茶と香辛料の店がありません");
-        ShopDef.Entry liquor = tea.sells().stream().filter(e -> e.item().equals(AmemaruMod.id("strong_liquor"))).findFirst().orElse(null);
-        check(helper, liquor != null && liquor.price() == 500, "茶と香辛料で、度数の高いお酒を500ノットで売っていません");
+    public static void strongLiquorSoldByGustav(GameTestHelper helper) {
+        ShopDef tavern = ShopDefs.get(AmemaruMod.id("guild_tavern"));
+        check(helper, tavern != null && "ギルドの酒場".equals(tavern.name()) && "グスタフ".equals(tavern.keeper())
+                && AmemaruMod.id("gustav").equals(tavern.npc()) && tavern.buys().isEmpty(), "ギルドの酒場の店がありません");
+        ShopDef.Entry liquor = tavern.sells().stream().filter(e -> e.item().equals(AmemaruMod.id("strong_liquor"))).findFirst().orElse(null);
+        check(helper, liquor != null && liquor.price() == 500, "グスタフが、度数の高いお酒を500ノットで売っていません");
+        check(helper, opens(helper, "gustav/default", "amemaru:open_shop", "shop", "amemaru:guild_tavern"),
+                "グスタフの会話から、ギルドの酒場の店を開けません");
         check(helper, MarketPrices.base(new ItemStack(ModItems.STRONG_LIQUOR.get())) == 400, "度数の高いお酒の基準価格が、売値の80%ではありません");
         for (ShopDef def : ShopDefs.all().values()) {
-            if (def != tea) {
+            if (def != tavern) {
                 check(helper, def.sells().stream().noneMatch(e -> e.item().equals(AmemaruMod.id("strong_liquor"))),
-                        "茶と香辛料のほかの店で、度数の高いお酒を売っています：" + def.id());
+                        "グスタフのほかの店で、度数の高いお酒を売っています：" + def.id());
             }
         }
         helper.succeed();
