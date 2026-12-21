@@ -2384,7 +2384,7 @@ public final class CiScreenshots {
             {"cmd", null, "5", "amemaru admin gacha tokens @p lab 10"},
             {"cmd", null, "20", "amemaru admin gacha open @p lab"},
             {"snap", null, "30", "p8g_banner_lab"},
-            // 12月1日：15階の祈願（左の祈願の札が15になっても枠に収まるか・★5の星結びの弓・★4の結び手の指輪とひとつ星のお守り）
+            // 12月1日：15階の祈願（左の祈願の札が15になっても枠に収まるか・★5の星結びの弓・★4の結び人の指輪とひとつ星のお守り）
             {"screen", null, "10", "hold"},
             {"cmd", null, "5", "amemaru admin gacha tokens @p nexus 10"},
             {"cmd", null, "20", "amemaru admin gacha open @p nexus"},

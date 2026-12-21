@@ -77,7 +77,7 @@ TITLES = [
     # ---- 交流
     ("helper_1", "手を差し伸べる者", "social", "normal", "helper", 1, 3, counter("revives", 10), "仲間を10回起こした", "", None),
     ("helper_2", "救いの手", "social", "normal", "helper", 2, 3, counter("revives", 50), "仲間を50回起こした", "", None),
-    ("helper_3", "不屈の結び手", "social", "normal", "helper", 3, 3, counter("revives", 200), "仲間を200回起こした", "", None),
+    ("helper_3", "不屈の結び人", "social", "normal", "helper", 3, 3, counter("revives", 200), "仲間を200回起こした", "", None),
     ("hello_1", "はじめまして", "social", "normal", "hello", 1, 3, counter("partners", 5), "5人とパーティを組んだ（25人のとき）", "", None),
     ("hello_2", "顔の広い冒険者", "social", "normal", "hello", 2, 3, counter("partners", 12), "12人とパーティを組んだ（25人のとき）", "",
      None),
@@ -112,7 +112,7 @@ TITLES = [
      "エルネストと「かけがえのない人」になった", "", None),
     ("conelia_adventurer", "コネリアの冒険者", "story", "normal", "", 1, 1, event("promotion_ceremony"),
      "5日目の昇格式に立ち会った（あとから来た人は、ガルドと話す）", "", None),
-    ("knot_bearer", "結び手", "story", "normal", "", 1, 1, event("truth_witnessed"), "15日目の真相を見届けた（見逃した人は、記憶の再生で）",
+    ("knot_bearer", "結び人", "story", "normal", "", 1, 1, event("truth_witnessed"), "15日目の真相を見届けた（見逃した人は、記憶の再生で）",
      "", None),
     ("core_reacher", "中枢に至りし者", "story", "normal", "", 1, 1, event("final_battle_joined"), "最終決戦に加わった", "", None),
     # ---- 隠し（手に入れるまで「？？？」。ヒントは古代記録とNPCの台詞）

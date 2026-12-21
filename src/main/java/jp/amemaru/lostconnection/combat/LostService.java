@@ -310,7 +310,7 @@ public final class LostService {
         jp.amemaru.lostconnection.tower.garden.GardenService.onHelp(player, partner, jp.amemaru.lostconnection.tower.garden.GardenService.RETIE);
         // 11月30日：鏡像獣リフレクタとの戦いの間なら、そばの写し身の正体が見える（7階）
         jp.amemaru.lostconnection.enemy.boss.Reflecta.onRetied(level, player, partner);
-        // 12月1日：結び直した覚え（執行者シリーズの武器「結び手の刃」。ふたりとも）
+        // 12月1日：結び直した覚え（執行者シリーズの武器「結び人の刃」。ふたりとも）
         jp.amemaru.lostconnection.equipment.GearEffects.onRetied(player);
         jp.amemaru.lostconnection.equipment.GearEffects.onRetied(partner);
         // 12月7日（その19の3の5）：執行者（15階）との戦いの、結び直しの数（初撃破で「断ち切れぬ糸巻き」）
