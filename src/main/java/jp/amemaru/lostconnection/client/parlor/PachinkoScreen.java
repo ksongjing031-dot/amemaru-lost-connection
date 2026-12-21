@@ -140,6 +140,12 @@ public class PachinkoScreen extends MachineScreen {
         return Component.translatable("screen.amemaru.parlor.balls", num(state.getLong("balls"))).getString();
     }
 
+    /** 12月22日：大当たり中（ラウンドの間）は「結晶の大当たり」を流す。 */
+    @Override
+    protected String musicKey() {
+        return state.contains("round") ? CasinoMusic.PACHINKO_JACKPOT : "";
+    }
+
     @Override
     protected void initMachine() {
         lastFrame = System.currentTimeMillis();
@@ -330,6 +336,8 @@ public class PachinkoScreen extends MachineScreen {
                 case "OPENING" -> {
                     ParlorDraw.play(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.7F, 1.0F);
                     ParlorDraw.play(SoundEvents.FIREWORK_ROCKET_BLAST, 0.6F, 1.0F);
+                    // 12月22日：「大当たり！」の曲のあと、大当たり中のBGM（CasinoMusic）
+                    CasinoMusic.fanfare();
                     promotedShown = false;
                     roundShown = -1;
                 }

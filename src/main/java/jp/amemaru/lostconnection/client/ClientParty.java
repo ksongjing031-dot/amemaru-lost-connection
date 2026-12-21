@@ -8,7 +8,7 @@ import java.util.UUID;
 
 /** パーティの様子（クライアント。Phase 4）。サーバーから {@link PartyStateS2C} で受け取る（変わったときと1秒ごと）。 */
 public final class ClientParty {
-    private static final PartyStateS2C EMPTY = new PartyStateS2C(false, List.of(), List.of());
+    private static final PartyStateS2C EMPTY = new PartyStateS2C(false, List.of(), List.of(), "");
     private static PartyStateS2C state = EMPTY;
     private static long receivedAt;
     /** 受け取るたびに増える（画面がボタンを作り直すのに使う） */

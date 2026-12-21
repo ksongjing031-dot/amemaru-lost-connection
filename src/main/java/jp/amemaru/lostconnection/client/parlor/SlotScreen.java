@@ -70,7 +70,6 @@ public class SlotScreen extends MachineScreen {
     private long bannerUntil;
     private final List<Popup> popups = new ArrayList<>();
     private final List<float[]> coins = new ArrayList<>();
-    private long nextFanfare;
     private String error = "";
     private long errorUntil;
 
@@ -212,6 +211,12 @@ public class SlotScreen extends MachineScreen {
     @Override
     protected String holdingText() {
         return Component.translatable("screen.amemaru.parlor.medals", num(state.getLong("medals"))).getString();
+    }
+
+    /** 12月22日：ボーナス中（BIG・REG）は「七つ星のボーナス」を流す。 */
+    @Override
+    protected String musicKey() {
+        return state.getString("bonus").isEmpty() ? "" : CasinoMusic.SLOT_BONUS;
     }
 
     @Override
@@ -569,6 +574,8 @@ public class SlotScreen extends MachineScreen {
             bannerCount = -1;
             ParlorDraw.play(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1.0F);
             ParlorDraw.play(SoundEvents.PLAYER_LEVELUP, 0.5F, 1.2F);
+            // 12月22日：「大当たり！」の曲のあと、ボーナス中のBGM（CasinoMusic）
+            CasinoMusic.fanfare();
             // 11月28日：光と紙吹雪（BIG は虹、REG は青）
             fx.flash(0xFFFFFFFF, 260);
             fx.confetti(cabX() + 6, cabX() + 238, top + 8, "big".equals(started) ? 90 : 50,
@@ -682,11 +689,7 @@ public class SlotScreen extends MachineScreen {
             }
             r.pos = ((r.pos % n) + n) % n;
         }
-        if (!state.getString("bonus").isEmpty() && now >= nextFanfare) {
-            nextFanfare = now + 640;
-            float[] notes = {1.0F, 1.26F, 1.5F, 2.0F};
-            ParlorDraw.play(SoundEvents.NOTE_BLOCK_PLING.get(), 0.18F, notes[(int) (now / 640 % 4)]);
-        }
+        // 12月22日：ボーナス中の音は、BGM（CasinoMusic「七つ星のボーナス」）に替えた（前の、640ミリ秒ごとの小さな音はやめる）
     }
 
     @Override

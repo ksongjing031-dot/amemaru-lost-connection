@@ -85,7 +85,13 @@ public final class PartyCommands {
                                 .executes(ctx -> byName(ctx, false))))
                 .then(Commands.literal("leader")
                         .then(Commands.argument("name", StringArgumentType.word()).suggests(MEMBERS)
-                                .executes(ctx -> byName(ctx, true))));
+                                .executes(ctx -> byName(ctx, true))))
+                // 12月22日：パーティの名前（リーダーだけ。名前を付けずに打つと、名前を消す）
+                .then(Commands.literal("name")
+                        .executes(ctx -> PartyService.rename(ctx.getSource().getPlayerOrException(), "") == PartyService.RenameResult.OK ? 1 : 0)
+                        .then(Commands.argument("text", StringArgumentType.greedyString())
+                                .executes(ctx -> PartyService.rename(ctx.getSource().getPlayerOrException(),
+                                        StringArgumentType.getString(ctx, "text")) == PartyService.RenameResult.OK ? 1 : 0)));
     }
 
     /** 外す・リーダーを渡す（名前は、いない人でもよい）。 */
@@ -125,6 +131,9 @@ public final class PartyCommands {
                 boolean online = player.server.getPlayerList().getPlayer(member) != null;
                 MutableComponent one = Component.literal((party.isLeader(member) ? "★" : "") + party.name(member));
                 list.append(one.withStyle(online ? ChatFormatting.WHITE : ChatFormatting.DARK_GRAY));
+            }
+            if (!party.partyName().isEmpty()) {
+                player.sendSystemMessage(Component.translatable("message.amemaru.party.list_name", party.partyName()).withStyle(ChatFormatting.AQUA));
             }
             player.sendSystemMessage(Component.translatable("message.amemaru.party.list", party.size(), list).withStyle(ChatFormatting.AQUA));
         }

@@ -85,6 +85,13 @@ public final class PartyHud {
             if (disorder && rows.size() > 1 && minecraft.level != null) {
                 java.util.Collections.shuffle(rows, new java.util.Random(minecraft.level.getGameTime() / 30L * 31L + 7L));
             }
+            // 12月22日：パーティの名前（付けていれば、メンバーの欄の上に1行）
+            if (!state.partyName().isEmpty() && !rows.isEmpty()) {
+                graphics.fill(X - 2, y - 2, X - 2 + WIDTH, y + 9, PANEL);
+                graphics.fill(X - 2, y - 2, X - 1, y + 9, LEADER);
+                graphics.drawString(font, font.plainSubstrByWidth(state.partyName(), WIDTH - 6), X + 2, y, LEADER, true);
+                y += 13;
+            }
             for (PartyStateS2C.Member member : rows) {
                 drawMember(graphics, font, member, y);
                 if (disorder) {

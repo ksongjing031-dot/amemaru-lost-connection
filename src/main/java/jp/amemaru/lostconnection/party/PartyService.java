@@ -120,7 +120,9 @@ public final class PartyService {
         manager.invite(target.getUUID(), inviter.getUUID(), inviter.getGameProfile().getName(), now + seconds * 20L);
         tell(inviter, Component.translatable("message.amemaru.party.invite.sent", name, seconds), false);
         String inviterName = inviter.getGameProfile().getName();
-        MutableComponent message = Component.translatable("message.amemaru.party.invite.received", inviter.getDisplayName())
+        MutableComponent message = (mine != null && !mine.partyName().isEmpty()
+                ? Component.translatable("message.amemaru.party.invite.received_named", inviter.getDisplayName(), mine.partyName())
+                : Component.translatable("message.amemaru.party.invite.received", inviter.getDisplayName()))
                 .withStyle(ChatFormatting.AQUA)
                 .append(" ")
                 .append(button("message.amemaru.party.invite.button_accept", "/amemaru party accept " + inviterName, ChatFormatting.GREEN))
@@ -173,7 +175,9 @@ public final class PartyService {
         Component name = target.getDisplayName();
         for (ServerPlayer member : online(target.server, party)) {
             if (member == target) {
-                tell(member, Component.translatable("message.amemaru.party.joined_you", party.name(party.leader())), false);
+                tell(member, party.partyName().isEmpty()
+                        ? Component.translatable("message.amemaru.party.joined_you", party.name(party.leader()))
+                        : Component.translatable("message.amemaru.party.joined_you_named", party.partyName(), party.name(party.leader())), false);
             } else {
                 tell(member, Component.translatable("message.amemaru.party.joined", name), false);
             }
@@ -284,6 +288,48 @@ public final class PartyService {
         syncNow(leader.server, party);
     }
 
+    /** パーティの名前の字数の上限（全角も半角も1字） */
+    public static final int NAME_MAX = PartyStateS2C.NAME_MAX;
+
+    /** パーティの名前を付けた結果。 */
+    public enum RenameResult { OK, NONE, NOT_LEADER, TOO_LONG, SAME }
+
+    /**
+     * 12月22日のご指示「パーティー名を付けれるようにする」：リーダーがパーティの名前を付ける（空にすると名前を消す）。
+     * 字数は {@link #NAME_MAX} まで。色の飾りの記号や制御文字は落とし、NGワードは＊で伏せる（露店の店名・寄せ書きと同じ決まり）。
+     * 名前はパーティの画面・パーティの体力の欄・誘い・参加の知らせに出る。解散すると名前も消える。
+     */
+    public static RenameResult rename(ServerPlayer leader, @Nullable String raw) {
+        PartyManager manager = PartyManager.get(leader.server);
+        Party party = manager.partyOf(leader.getUUID());
+        if (party == null) {
+            tell(leader, Component.translatable("message.amemaru.party.none"), true);
+            return RenameResult.NONE;
+        }
+        if (!party.isLeader(leader.getUUID())) {
+            tell(leader, Component.translatable("message.amemaru.party.rename.not_leader"), true);
+            return RenameResult.NOT_LEADER;
+        }
+        String name = jp.amemaru.lostconnection.town.MessageBoardService.clean(raw);
+        if (name.codePointCount(0, name.length()) > NAME_MAX) {
+            tell(leader, Component.translatable("message.amemaru.party.rename.too_long", NAME_MAX), true);
+            return RenameResult.TOO_LONG;
+        }
+        name = jp.amemaru.lostconnection.town.MessageBoardService.mask(name);
+        if (name.equals(party.partyName())) {
+            return RenameResult.SAME;
+        }
+        manager.rename(party, name);
+        Component by = Component.literal(leader.getGameProfile().getName());
+        for (ServerPlayer member : online(leader.server, party)) {
+            tell(member, name.isEmpty() ? Component.translatable("message.amemaru.party.rename.cleared", by)
+                    : Component.translatable("message.amemaru.party.rename.done", by, name), false);
+        }
+        AmemaruMod.LOGGER.info("[amemaru][party] {} named {} \"{}\"", leader.getGameProfile().getName(), party, name);
+        syncNow(leader.server, party);
+        return RenameResult.OK;
+    }
+
     /** 抜けた・外したあと：残りのメンバーに知らせる（リーダーが変わった・解散した）。 */
     private static void afterRemoval(MinecraftServer server, Party party, List<ServerPlayer> others, Component name, String key,
                                      UUID leaderBefore, boolean disbanded) {
@@ -296,6 +342,8 @@ public final class PartyService {
             }
         }
         if (disbanded) {
+            // 12月22日：ギルドスタッシュの品を、最後に残った人の受け取り箱へ（解散の知らせのあとに）
+            GuildStashService.onDisband(server, party);
             for (ServerPlayer member : others) {
                 sendState(member);
             }
@@ -358,7 +406,7 @@ public final class PartyService {
         for (PartyManager.Invite invite : manager.invitesFor(player.getUUID(), now)) {
             invites.add(new PartyStateS2C.Invite(invite.inviter(), invite.inviterName(), (int) Math.max(0, invite.expires() - now)));
         }
-        return new PartyStateS2C(party != null, members, invites);
+        return new PartyStateS2C(party != null, members, invites, party == null ? "" : party.partyName());
     }
 
     private static List<ServerPlayer> online(MinecraftServer server, Party party) {

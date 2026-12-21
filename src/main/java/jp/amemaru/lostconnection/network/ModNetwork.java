@@ -36,7 +36,8 @@ public final class ModNetwork {
     // 12月15日：街の場所と城壁の外（CityInfoS2C）を足したので 10
     // 12月20日：足どめ（CastMoveS2C）・工房の店主の見積もり（KeeperQuoteS2C）を足し、生産の決まりと工房の画面・職業の画面
     // （転職のノット）を開く知らせの形を変えたので 11
-    public static final String PROTOCOL_VERSION = "11";
+    // 12月22日：パーティの名前（PartyStateS2C に名前・PartyRenameC2S）とギルドスタッシュ（GuildStash*）を足したので 12
+    public static final String PROTOCOL_VERSION = "12";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             AmemaruMod.id("main"),
@@ -600,6 +601,18 @@ public final class ModNetwork {
                 .encoder(jp.amemaru.lostconnection.core.perf.NetStats.counted(jp.amemaru.lostconnection.network.s2c.KeeperQuoteS2C::encode))
                 .decoder(jp.amemaru.lostconnection.network.s2c.KeeperQuoteS2C::decode)
                 .consumerMainThread(jp.amemaru.lostconnection.network.s2c.KeeperQuoteS2C::handle)
+                .add();
+        // 12月22日：パーティの名前
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.c2s.PartyRenameC2S.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(jp.amemaru.lostconnection.network.c2s.PartyRenameC2S::encode)
+                .decoder(jp.amemaru.lostconnection.network.c2s.PartyRenameC2S::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.c2s.PartyRenameC2S::handle)
+                .add();
+        // 12月22日：ギルドスタッシュの一覧（さがす・記録）
+        CHANNEL.messageBuilder(jp.amemaru.lostconnection.network.s2c.GuildStashS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(jp.amemaru.lostconnection.core.perf.NetStats.counted(jp.amemaru.lostconnection.network.s2c.GuildStashS2C::encode))
+                .decoder(jp.amemaru.lostconnection.network.s2c.GuildStashS2C::decode)
+                .consumerMainThread(jp.amemaru.lostconnection.network.s2c.GuildStashS2C::handle)
                 .add();
     }
 

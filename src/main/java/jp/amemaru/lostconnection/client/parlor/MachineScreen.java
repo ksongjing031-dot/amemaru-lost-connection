@@ -218,6 +218,18 @@ public abstract class MachineScreen extends Screen {
         return false;
     }
 
+    /** 12月22日：大当たり中のBGM（台の画面を開いている間、毎 tick 知らせる。{@link CasinoMusic}）。 */
+    @Override
+    public void tick() {
+        super.tick();
+        CasinoMusic.want(musicKey());
+    }
+
+    /** いま流したいBGM（{@link CasinoMusic#SLOT_BONUS} など。なければ空）。 */
+    protected String musicKey() {
+        return "";
+    }
+
     /** 画面を閉じた・ほかの画面に替わった：サーバーに知らせる（しばらくはその人の台のまま）。 */
     @Override
     public void removed() {
