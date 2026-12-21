@@ -53,6 +53,27 @@ public final class SwordFinishGameTests {
     private SwordFinishGameTests() {
     }
 
+    /**
+     * 12月21日（設計書との突き合わせ）：6つの形の品の名前は、それぞれの形の名前（前はどの形も「結び打ちの剣「ふたつ名」」だった）。
+     * 図鑑の名前と、贈る前の剣は「結び打ちの剣」のまま。
+     */
+    @GameTest(template = EMPTY)
+    public static void futatsunaFormNames(GameTestHelper helper) {
+        com.google.gson.JsonObject lang = AdminFinishGameTests.lang();
+        java.util.Map<String, String> expected = java.util.Map.of(
+                "knight", "結び打ちの剣「ふたつ名」", "wizard", "結び打ちの魔導書「ふたつ名」", "healer", "結び打ちの鈴杖「ふたつ名」",
+                "archer", "結び打ちの弓「ふたつ名」", "rogue", "結び打ちの双刃「ふたつ名」", "monk", "結び打ちの籠手「ふたつ名」");
+        for (String job : JOBS) {
+            ResourceLocation formId = TwinForgeService.FORMS.get(AmemaruMod.id(job));
+            String key = "item." + formId.getNamespace() + "." + formId.getPath();
+            String name = lang.has(key) ? lang.get(key).getAsString() : "";
+            check(helper, expected.get(job).equals(name), job + " の形の名前が違います：" + name);
+        }
+        check(helper, lang.get("unique.amemaru.futatsuna").getAsString().equals("結び打ちの剣「ふたつ名」"), "図鑑の名前が変わっています");
+        check(helper, lang.get("item.amemaru.futatsuna_blade").getAsString().startsWith("結び打ちの剣「ふたつ名」"), "贈る前の剣の名前が変わっています");
+        helper.succeed();
+    }
+
     /** 6つの形：ユニーク・Lv56・数値は決まった値・取引できない・その職業の武器・固有スキル「双打」（1秒・60%）。品と会話と場面。 */
     @GameTest(template = EMPTY)
     public static void futatsunaDefinitions(GameTestHelper helper) {
