@@ -1,0 +1,19 @@
+{
+  "_comment": "3週目の全員納品（Phase 0-A 15章：3週目（16〜20日）結びの週。光の糸1,500本 → 前夜祭の大きな飾り。11章の16日目「第3週の全員納品『光の糸』開始」）。飾りは19日目の前夜祭のためのものなので、締め切りは19日目【補完】。目標は25人基準。飾りの形と、記念品と称号の名前は【補完】",
+  "order": 3,
+  "name": "結びの週の全員納品",
+  "theme": "結びの週",
+  "start_day": 16,
+  "end_day": 19,
+  "items": [
+    {
+      "item": "amemaru:light_thread",
+      "goal": 1500
+    }
+  ],
+  "memento": "amemaru:memento_garland",
+  "title": "amemaru:delivery_garland",
+  "flag": "amemaru:delivery/garland",
+  "overlay": "plaza_festival_garland",
+  "result": "中央広場の4つの入口に、光の糸の飾り門がかかる"
+}

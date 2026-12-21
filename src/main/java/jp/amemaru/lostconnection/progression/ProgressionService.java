@@ -170,6 +170,8 @@ public final class ProgressionService {
         jp.amemaru.lostconnection.tower.core.CoreService.onDayChanged(server);
         // 12月7日（その19の3の7）：イベント期間の始まり・加護の自動強化（設定）
         EpilogueService.onDayChanged(server, before, now);
+        // 12月21日：日程表の催し（週ごとの全員納品・職人週間と生産品評会・出し物募集。一日の催しは日が変わるとおひらき）
+        jp.amemaru.lostconnection.town.events.TownEvents.onDayChanged(server, before, now);
         broadcastWorldState(server);
         TowerHall.update(server);
         return now;

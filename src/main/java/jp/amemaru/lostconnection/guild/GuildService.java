@@ -421,8 +421,8 @@ public final class GuildService {
                 }
             }
             case "donation_open" -> StallDonation.open(player);
-            default -> {
-            }
+            // 12月21日：日程表の催しの受付の画面（town_events・te_*）
+            default -> jp.amemaru.lostconnection.town.events.TownEvents.onAction(player, action, args);
         }
     }
 

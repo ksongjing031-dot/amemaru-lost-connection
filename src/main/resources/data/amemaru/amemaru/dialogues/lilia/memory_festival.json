@@ -1,0 +1,74 @@
+{
+  "_comment": "12月21日：10日目「記憶の帰還祭」（Phase 0-A 11章・15章「戻ってきた記憶を祝う祭り。NPCが思い出話をする」）。管理者が event start memory_festival でひらいている間（サーバーの印 event/memory_festival）、話しかけると思い出話を聞ける（一人一度。聞いた人に13章「イベント参加」のCPと、親密度を少し）。ふつうの物語の会話（優先度36〜）が先。リリアは7日目に名簿が白紙になり、プレイヤーを忘れていた（0-A 11章の7日目）。台詞は【補完】",
+  "npc": "amemaru:lilia",
+  "priority": 34,
+  "conditions": {
+    "opening": 2,
+    "flags_all": [
+      "amemaru:event/memory_festival"
+    ],
+    "flags_none": [
+      "amemaru:story/memory_talk_lilia"
+    ],
+    "has_job": true
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "smile",
+      "text": "{player}さん、帰還祭へようこそ。……思い出話、聞いてくれますか？",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "わたしがいちばん怖かったのは、名簿の名前が読めなくなったことでした",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "sad",
+      "text": "書いたのは自分なのに、知らない人の字みたいで",
+      "next": "s4"
+    },
+    "s4": {
+      "expression": "smile",
+      "text": "でも今朝、名簿を開いたら、ぜんぶの名前に顔が浮かんだんです",
+      "next": "s5"
+    },
+    "s5": {
+      "text": "最初に書いた名前も、毎日『ただいま』をくれた人の名前も",
+      "choices": [
+        {
+          "text": "名簿、また見せて",
+          "next": "a1"
+        },
+        {
+          "text": "おかえりなさい、リリアさん",
+          "next": "a2"
+        }
+      ]
+    },
+    "a1": {
+      "expression": "smile",
+      "text": "はい。今度は、わたしが毎朝読み上げますね"
+    },
+    "a2": {
+      "expression": "laugh",
+      "text": "……ふふ。それ、わたしの言葉ですよ。でも……ただいま"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/memory_talk_lilia"
+      ]
+    },
+    {
+      "type": "amemaru:town_event",
+      "do": "memory_talk"
+    },
+    {
+      "type": "amemaru:bond",
+      "amount": 3
+    }
+  ]
+}

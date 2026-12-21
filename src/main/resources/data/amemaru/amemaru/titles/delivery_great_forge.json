@@ -1,0 +1,12 @@
+{
+  "_comment": "12月21日：週ごとの全員納品。2週目：工房街の大炉。名前は【補完】",
+  "name": "大炉に火を入れた者",
+  "field": "story",
+  "kind": "normal",
+  "condition": {
+    "type": "event",
+    "event": "delivery_great_forge"
+  },
+  "description": "職人と記憶の週の全員納品（霜銀と灼鋼）がサーバーで達せられた（その場にいなかった人にも贈る）",
+  "order": 471
+}

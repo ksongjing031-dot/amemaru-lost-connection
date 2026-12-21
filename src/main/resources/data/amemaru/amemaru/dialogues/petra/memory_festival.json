@@ -1,0 +1,69 @@
+{
+  "_comment": "12月21日：10日目「記憶の帰還祭」（Phase 0-A 11章・15章「戻ってきた記憶を祝う祭り。NPCが思い出話をする」）。管理者が event start memory_festival でひらいている間（サーバーの印 event/memory_festival）、話しかけると思い出話を聞ける（一人一度。聞いた人に13章「イベント参加」のCPと、親密度を少し）。ふつうの物語の会話（優先度36〜）が先。ペトラは6日目からプレイヤーを忘れていた街の人のひとり（FORGET_DAY6）。マルタの娘で魚料理が得意（0-A 8章）。台詞は【補完】",
+  "npc": "amemaru:petra",
+  "priority": 34,
+  "conditions": {
+    "opening": 2,
+    "flags_all": [
+      "amemaru:event/memory_festival"
+    ],
+    "flags_none": [
+      "amemaru:story/memory_talk_petra"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "laugh",
+      "text": "帰還祭ですね！ 厨房も、朝から大忙しなんです",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "お客さんの名前を忘れていたあいだも、料理だけは覚えていて",
+      "next": "s3"
+    },
+    "s3": {
+      "expression": "sad",
+      "text": "だれに作っているのか、わからないまま鍋をふるうのは、さびしかったですね",
+      "next": "s4"
+    },
+    "s4": {
+      "expression": "smile",
+      "text": "今日は、ちゃんと名前を呼んで出せます。……{player}さん、いらっしゃいませ",
+      "choices": [
+        {
+          "text": "おすすめは？",
+          "next": "a1"
+        },
+        {
+          "text": "覚えててくれて、うれしい",
+          "next": "a2"
+        }
+      ]
+    },
+    "a1": {
+      "expression": "laugh",
+      "text": "母さん直伝の、魚の香草焼きですね。魚はもちろん、ポッカさんのところのです"
+    },
+    "a2": {
+      "expression": "smile",
+      "text": "わたしもです。もう忘れないように、お名前を帳面に書いておきますね"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/memory_talk_petra"
+      ]
+    },
+    {
+      "type": "amemaru:town_event",
+      "do": "memory_talk"
+    },
+    {
+      "type": "amemaru:bond",
+      "amount": 3
+    }
+  ]
+}

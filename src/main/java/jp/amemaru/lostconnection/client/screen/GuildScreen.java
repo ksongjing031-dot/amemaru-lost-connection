@@ -110,6 +110,12 @@ public class GuildScreen extends Screen {
         left = (width - W) / 2;
         top = Math.max(4, (height - H) / 2);
         addRenderableWidget(new CrystalButton(left + W - 20, top + 5, 14, 12, Component.literal("×"), b -> onClose()));
+        // 12月21日：催しの受付（週ごとの全員納品・品評会・出し物・今日の催し）
+        addRenderableWidget(new CrystalButton(left + 6, top + 4, 64, 13, Component.translatable("screen.amemaru.guild.town_events"), b -> {
+            CompoundTag args = new CompoundTag();
+            args.putString("tab", "delivery");
+            ClientGuild.send("town_events", args);
+        }));
         switch (tab) {
             case "quests" -> initQuests();
             case "party" -> initParty();
