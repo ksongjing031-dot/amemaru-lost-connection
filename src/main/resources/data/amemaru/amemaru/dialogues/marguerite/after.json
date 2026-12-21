@@ -1,0 +1,26 @@
+{
+  "_comment": "エンディングのあとのマルグリット（コネリアの場面「……リリア？　おかえり」のあと。いつもの会話）。12月21日。台詞は【補完】",
+  "npc": "amemaru:marguerite",
+  "priority": 20,
+  "conditions": {
+    "flags_any": [
+      "amemaru:ch4/epilogue"
+    ]
+  },
+  "start": "a1",
+  "nodes": {
+    "a1": {
+      "expression": "smile",
+      "text": "あら、こんにちは。今朝もリリアが、花に水をくれたのよ",
+      "next": "a2"
+    },
+    "a2": {
+      "text": "あの子ったら、毎朝「ただいま」って言うの。……ふふ",
+      "next": "a3"
+    },
+    "a3": {
+      "expression": "smile",
+      "text": "わたしも毎朝、「おかえり」って言うのよ"
+    }
+  }
+}

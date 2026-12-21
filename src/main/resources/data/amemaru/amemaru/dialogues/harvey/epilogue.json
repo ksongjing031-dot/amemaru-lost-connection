@@ -1,0 +1,41 @@
+{
+  "_comment": "決戦のあとのエピローグのハーヴィ（0-A 17章「NPCがエピローグの台詞に変わり」。ほかのNPCのエピローグと同じく、コネリアの場面が終わると〈サーバー全体の印 ch4/epilogue〉、最初に話しかけたときに一度だけ。そのあとは、いつもの会話）。12月21日。台詞は【補完】",
+  "npc": "amemaru:harvey",
+  "priority": 30,
+  "conditions": {
+    "opening": 2,
+    "flags_any": [
+      "amemaru:ch4/epilogue"
+    ],
+    "flags_none": [
+      "amemaru:story/epilogue_harvey"
+    ]
+  },
+  "start": "e1",
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/epilogue_harvey"
+      ]
+    }
+  ],
+  "nodes": {
+    "e1": {
+      "text": "おかえりなさいませ。皆さまの品は、ひとつ残らず無事でございます",
+      "next": "e2"
+    },
+    "e2": {
+      "text": "ガルド様が、団員のお名前をおひとりずつ呼んでおられましたね",
+      "next": "e3"
+    },
+    "e3": {
+      "text": "わたくしも騎士団の帳簿で、あの方々のお名前をお預かりしておりました",
+      "next": "e4"
+    },
+    "e4": {
+      "expression": "smile",
+      "text": "お預かりいたしました。……皆さまの、これからの日々も"
+    }
+  }
+}

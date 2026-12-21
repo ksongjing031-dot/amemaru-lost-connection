@@ -1,0 +1,42 @@
+{
+  "_comment": "商店街の茶と香辛料の店主ヤスミナ（12月21日。名前・人物・台詞は【補完】）。店の画面を開く（amemaru:open_shop）",
+  "npc": "amemaru:yasmina",
+  "priority": 10,
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "いらっしゃい。香りは旅の記憶よ",
+      "choices": [
+        {
+          "text": "店を見る",
+          "next": "end",
+          "actions": [
+            {
+              "type": "amemaru:open_shop",
+              "shop": "amemaru:tea"
+            }
+          ]
+        },
+        {
+          "text": "話を聞く",
+          "next": "t1"
+        },
+        {
+          "text": "またね",
+          "next": "end"
+        }
+      ]
+    },
+    "t1": {
+      "text": "南の町から香辛料を運んでいたの。交易が細って、ここに根をおろしたのよ",
+      "next": "t2"
+    },
+    "t2": {
+      "text": "香草茶を飲めば、MPが少し戻るわ。塔のおともにどうぞ",
+      "next": "t3"
+    },
+    "t3": {
+      "text": "どの茶葉にもね、生まれた土地の香りが残っているのよ"
+    }
+  }
+}

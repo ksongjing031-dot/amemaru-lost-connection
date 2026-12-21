@@ -1,0 +1,24 @@
+{
+  "_comment": "フィン・ロッソ（Phase 0-A 7章：フリーマーケット区画の担当NPC「市場監督フィン・ロッソ」・8章「補完したNPC」：市場監督。20代。数字が好きな若い商人。相場表を自分で作っている。口ぐせ「相場は生き物なんだ」。ギルドの依頼で市場を仕切る。7章「寄付で露店の数が増える（フィンが寄付を募り）」）。12月21日に置いた。立つ所は市場監督の小屋の台の内側（docs/map_style.md の立つ所。南の台を向く）。話しかけると取引所（amemaru:open_market。小屋の近くなので露店も借りられる）と、露店を増やす寄付。見た目はプレイヤーと同じ形のスキン（11月23日に決定。tools/artgen/make_town_npcs.py）。tools/datagen/build_town_npcs.py で作る",
+  "name": "フィン",
+  "title": "市場監督",
+  "skin": "amemaru:textures/entity/npc/fin.png",
+  "slim": false,
+  "portrait_y": 1.34,
+  "expressions": [
+    "grin"
+  ],
+  "home": {
+    "place": "conelia",
+    "pos": [
+      -27.5,
+      1,
+      64.5
+    ],
+    "yaw": 0
+  },
+  "roles": [
+    "free_market"
+  ],
+  "talk_range": 5
+}

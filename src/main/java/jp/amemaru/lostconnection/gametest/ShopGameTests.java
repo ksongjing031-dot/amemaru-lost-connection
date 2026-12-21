@@ -63,7 +63,8 @@ public final class ShopGameTests {
         check(helper, MarketPrices.loader().errors().isEmpty(), "相場の表に問題があります：" + MarketPrices.loader().errors());
         check(helper, ConsumableDefs.loader().errors().isEmpty(), "消耗品の定義に問題があります：" + ConsumableDefs.loader().errors());
         // 12月14日：NPC の会話から開く店（ギルドの窓口・ポッカの釣り具屋）で15軒
-        check(helper, ShopDefs.all().size() == 15, "店の定義が15軒ではありません：" + ShopDefs.all().keySet());
+        // 12月21日：ギルドの酒場（グスタフ。度数の高いお酒）で16軒
+        check(helper, ShopDefs.all().size() == 16, "店の定義が16軒ではありません：" + ShopDefs.all().keySet());
         // 消耗品：回復薬（小・中）・マナ水（小・中）・香草茶と、11月23日の直しで数値を付けたバニラの食べ物15種。
         // 11月29日：キャンディー7つで27。12月14日：カジノの景品（七色のキャンディー・強運のお香・大当たりの霊薬）で30
         check(helper, ConsumableDefs.server().size() == 30, "消耗品の定義が30ではありません：" + ConsumableDefs.server().size());

@@ -1,0 +1,24 @@
+{
+  "_comment": "ハーヴィ・クロウ（Phase 0-A 7章：個人倉庫の担当NPC「倉庫番ハーヴィ・クロウ」・8章「補完したNPC」：倉庫番。60代。几帳面な金庫番。預かった物を決して間違えない。「〜でございます」。口ぐせ「お預かりいたしました」。ガルドの騎士団時代の会計係）。12月21日のご指示「もともとの設計書にいたはずのNPCが足りないです」で置いた。立つ所は個人倉庫の受付棟のカウンターの内側の真ん中、契約・拡張の窓口の後ろ（docs/map_style.md「ハーヴィ・クロウは構造物に入っていない」の立つ所。南を向く）。話しかけると個人倉庫の画面（amemaru:open_storage。預けた品・契約と拡張・受け取り箱のどれも開ける。11月20日に決定「ハーヴィの窓口と、地下1層の小部屋の呼び出しの封印箱の両方で開ける」）。見た目はプレイヤーと同じ形のスキン（11月23日に決定。tools/artgen/make_town_npcs.py）。tools/datagen/build_town_npcs.py で作る",
+  "name": "ハーヴィ",
+  "title": "倉庫番",
+  "skin": "amemaru:textures/entity/npc/harvey.png",
+  "slim": false,
+  "portrait_y": 1.34,
+  "expressions": [
+    "smile"
+  ],
+  "home": {
+    "place": "conelia",
+    "pos": [
+      49.5,
+      3,
+      -70.5
+    ],
+    "yaw": 0
+  },
+  "roles": [
+    "storage"
+  ],
+  "talk_range": 5
+}

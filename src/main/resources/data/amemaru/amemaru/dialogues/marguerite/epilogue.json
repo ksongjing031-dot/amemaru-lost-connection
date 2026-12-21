@@ -1,0 +1,42 @@
+{
+  "_comment": "決戦のあとのエピローグのマルグリット（0-A 17章「NPCがエピローグの台詞に変わり」。ほかのNPCのエピローグと同じく、コネリアの場面が終わると〈サーバー全体の印 ch4/epilogue〉、最初に話しかけたときに一度だけ。そのあとは、いつもの会話）。12月21日。台詞は【補完】",
+  "npc": "amemaru:marguerite",
+  "priority": 30,
+  "conditions": {
+    "opening": 2,
+    "flags_any": [
+      "amemaru:ch4/epilogue"
+    ],
+    "flags_none": [
+      "amemaru:story/epilogue_marguerite"
+    ]
+  },
+  "start": "e1",
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/epilogue_marguerite"
+      ]
+    }
+  ],
+  "nodes": {
+    "e1": {
+      "expression": "tears",
+      "text": "……あら、あなた。少し、聞いてくださる？",
+      "next": "e2"
+    },
+    "e2": {
+      "text": "娘がね、帰ってきたの。……ずっと、そばにいてくれたのに",
+      "next": "e3"
+    },
+    "e3": {
+      "text": "十四年も、待たせてしまったわ",
+      "next": "e4"
+    },
+    "e4": {
+      "expression": "smile",
+      "text": "これからは毎朝、「おかえり」って言えるの"
+    }
+  }
+}

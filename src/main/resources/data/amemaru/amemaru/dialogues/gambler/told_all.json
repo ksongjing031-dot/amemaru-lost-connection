@@ -1,0 +1,34 @@
+{
+  "_comment": "酒に飲まれたギャンブラー：今日のヒントを3つとも聞いたあと（12月21日）。台詞は【補完】",
+  "npc": "amemaru:gambler",
+  "priority": 12,
+  "conditions": {
+    "flags_all": [
+      "amemaru:gambler/told_all"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "drunk",
+      "text": "……もう全部しゃべっちまったよ。続きは明日だ。ヒック",
+      "choices": [
+        {
+          "text": "今日聞いた話をもう一度",
+          "next": "r1"
+        },
+        {
+          "text": "またね",
+          "next": "end"
+        }
+      ]
+    },
+    "r1": {
+      "text": "{gambler_recap}",
+      "next": "r2"
+    },
+    "r2": {
+      "text": "……あとは自分の目で確かめな"
+    }
+  }
+}

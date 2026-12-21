@@ -1104,6 +1104,15 @@ public final class ParlorService {
         return true;
     }
 
+    /** 自動テスト：管理者が決めた今日の設定と釘を取り消して、毎朝の決め方の値に戻す（12月21日。当たり台のヒントのテスト）。 */
+    public static void unforceForTest(MinecraftServer server, int no) {
+        ParlorData data = ParlorData.get(server);
+        data.forcedSettings.remove(no);
+        data.forcedNails.remove(no);
+        data.setDirty();
+        rollDay(server, true);
+    }
+
     /** 台を初めの状態に戻す（管理者のコマンド）。 */
     public static boolean reset(MinecraftServer server, int no) {
         Live l = live(server, no);

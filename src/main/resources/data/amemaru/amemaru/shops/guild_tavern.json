@@ -1,0 +1,12 @@
+{
+  "name": "ギルドの酒場",
+  "keeper": "グスタフ",
+  "npc": "amemaru:gustav",
+  "sells": [
+    {
+      "item": "amemaru:strong_liquor",
+      "price": 500
+    }
+  ],
+  "buys": []
+}

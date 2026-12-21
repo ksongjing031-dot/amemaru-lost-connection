@@ -75,9 +75,12 @@ public final class CreditsService {
     public static final ResourceLocation CREATORS = AmemaruMod.id("amemaru/credits/creators.json");
     /** 台帳を写す間（tick。5分）。 */
     public static final int SNAPSHOT_TICKS = 6000;
-    /** 主な人（NPC の並びのはじめ）。 */
+    /**
+     * 主な人（NPC の並びのはじめ）。12月21日：設計書（Phase 0-A 8章「補完したNPC」）の施設の担当（ベルタ・オーレリアン・ハーヴィ・
+     * マルタ・フィン・ティナ）も、商店街の店の人より先に並べる。
+     */
     static final List<String> MAIN_CAST = List.of("lilia", "gard", "doran", "serena", "ernesto", "noa", "marguerite", "bard", "pokka",
-            "gisele", "petra", "yuno");
+            "gisele", "petra", "yuno", "berta", "aurelian", "harvey", "marta", "fin", "tina");
     /** 同じ順位のとき、先に選ぶ分野（戦闘以外が先。0-A 13章「並んだら戦闘以外の分野を優先する」）。 */
     static final List<ConnectionCategory> PREFER = List.of(ConnectionCategory.PRODUCTION, ConnectionCategory.TRADE,
             ConnectionCategory.SOCIAL, ConnectionCategory.PLAY, ConnectionCategory.TOWN, ConnectionCategory.STORY, ConnectionCategory.COMBAT);

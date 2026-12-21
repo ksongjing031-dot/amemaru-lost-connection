@@ -60,6 +60,11 @@ import java.util.Set;
  *       {@link jp.amemaru.lostconnection.tower.finale.FinaleRematch}）</li>
  *   <li>12月20日：{@code amemaru:open_workshop}（工房の店主に作業を頼む画面。{@code workshop}：weapon・armor・accessory。
  *       {@link jp.amemaru.lostconnection.workshop.WorkshopKeeperService}）</li>
+ *   <li>12月21日（設計書の施設の担当NPCを街に置いた）：{@code amemaru:open_storage}（倉庫番ハーヴィの窓口から個人倉庫の画面。
+ *       {@code access}：box〈預けた品〉・contract〈契約・広げる〉・receive〈届いた品〉）・{@code amemaru:open_market}（市場監督フィンの
+ *       小屋から取引所。露店も借りられる）・{@code amemaru:open_replay}（教会の見習いティナから「これまでの記録」＝記憶の再生の一覧）・
+ *       {@code amemaru:gambler_drink}（カジノの前の「酒に飲まれたギャンブラー」に度数の高いお酒を1本渡す。その日の当たり台のヒントが
+ *       1つ進む。{@link jp.amemaru.lostconnection.casino.GamblerService}）</li>
  * </ul>
  * 大結晶の「記憶の再生」で見返すときは、処理を行わない（見るだけ）。
  */
@@ -71,9 +76,12 @@ public record StoryAction(String type, JsonObject params) {
             "amemaru:open_connections", "amemaru:open_donation", "amemaru:open_fishing", "amemaru:rent_rod",
             "amemaru:open_casino", "amemaru:open_restaurant", "amemaru:greet_lilia", "amemaru:open_gacha", "amemaru:twin_forge",
             "amemaru:forgive_bell", "amemaru:battle_roster", "amemaru:noa_feather", "amemaru:knight_names", "amemaru:ember_oath",
-            "amemaru:unique_gift", "amemaru:battle_repair", "amemaru:open_shop", "amemaru:finale_rematch", "amemaru:open_workshop");
+            "amemaru:unique_gift", "amemaru:battle_repair", "amemaru:open_shop", "amemaru:finale_rematch", "amemaru:open_workshop",
+            "amemaru:open_storage", "amemaru:open_market", "amemaru:open_replay", "amemaru:gambler_drink");
     /** 12月14日：{@code amemaru:finale_rematch} の {@code do}。 */
     private static final Set<String> REMATCH_DOS = Set.of("start", "join", "leave", "cancel");
+    /** 12月21日：{@code amemaru:open_storage} の {@code access}（倉庫番の窓口から開く倉庫の画面）。 */
+    private static final Set<String> STORAGE_ACCESS = Set.of("box", "contract", "receive");
 
     public static List<StoryAction> parseList(JsonArray array) {
         List<StoryAction> list = new ArrayList<>();
@@ -91,6 +99,11 @@ public record StoryAction(String type, JsonObject params) {
                 // 12月20日：工房の店主に頼む画面。workshop がなければ・知らなければ定義の誤り
                 throw new DefinitionException("「amemaru:open_workshop」の「workshop」は weapon・armor・accessory のどれかです（「"
                         + Json.string(json, "workshop") + "」）");
+            }
+            if (type.equals("amemaru:open_storage") && !STORAGE_ACCESS.contains(Json.optionalString(json, "access", "box"))) {
+                // 12月21日：倉庫番の窓口から開く倉庫の画面。access を知らなければ定義の誤り
+                throw new DefinitionException("「amemaru:open_storage」の「access」は box・contract・receive のどれかです（「"
+                        + Json.optionalString(json, "access", "box") + "」）");
             }
             if (type.equals("amemaru:set_flags")) {
                 Json.idList(json, "add");
@@ -231,6 +244,24 @@ public record StoryAction(String type, JsonObject params) {
             // 12月20日：工房の店主（ドラン・ベルタ・オーレリアン）に作業を頼む画面
             case "amemaru:open_workshop" -> jp.amemaru.lostconnection.workshop.WorkshopKeeperService.open(player, npc,
                     jp.amemaru.lostconnection.workshop.WorkshopType.byId(Json.optionalString(params, "workshop", "")));
+            // 12月21日：倉庫番ハーヴィの窓口（倉庫の画面は、ハーヴィの足もとから離れすぎると閉じる。NPC がいなければ開かない）
+            case "amemaru:open_storage" -> {
+                if (npc != null) {
+                    jp.amemaru.lostconnection.economy.StorageService.open(player, npc.blockPosition(),
+                            switch (Json.optionalString(params, "access", "box")) {
+                                case "contract" -> jp.amemaru.lostconnection.economy.StorageService.Access.CONTRACT;
+                                case "receive" -> jp.amemaru.lostconnection.economy.StorageService.Access.RECEIVE;
+                                default -> jp.amemaru.lostconnection.economy.StorageService.Access.BOX;
+                            });
+                }
+            }
+            // 12月21日：市場監督フィンの小屋（小屋の近くなので、露店を借りる・露店で安く買うこともできる）
+            case "amemaru:open_market" -> jp.amemaru.lostconnection.economy.MarketService.open(player,
+                    jp.amemaru.lostconnection.economy.MarketService.Mode.BOOTH, 0);
+            // 12月21日：教会の見習いティナの「これまでの記録」（大結晶の記憶の石と同じ、記憶の再生の一覧）
+            case "amemaru:open_replay" -> StoryEventManager.openReplayList(player);
+            // 12月21日：カジノの前の「酒に飲まれたギャンブラー」に、度数の高いお酒を渡す
+            case "amemaru:gambler_drink" -> jp.amemaru.lostconnection.casino.GamblerService.drink(player, npc);
             // 12月14日：2回目からの最終決戦（ガルドの会話）
             case "amemaru:finale_rematch" -> {
                 switch (Json.optionalString(params, "do", "")) {

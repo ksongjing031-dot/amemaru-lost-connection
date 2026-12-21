@@ -1,0 +1,22 @@
+{
+  "_comment": "グスタフ（ギルドの酒場の主人。名前・人物は【補完】：50代。寡黙だが面倒見のいい元冒険者。口ぐせ「生きて帰る奴が、いちばん強い」）。docs/map_style.md「NPC（リリア・ガルド・酒場の主人）は構造物に入っていない」の酒場の主人。12月21日に置いた。立つ所はギルドの1階の酒場のカウンターの裏（tools/mapgen/build_guild.py の (u 4, v 16)。西の腰かけを向く）。街の店と施設の場所を教える。12月21日の2回目のご指示「度数の高いお酒はグスタフからの購入に変更する」で、度数の高いお酒（カジノの前の「酒に飲まれたギャンブラー」に渡す）を売る（ギルドの酒場の店。amemaru:open_shop。カウンターの呼び鈴はない）。見た目はプレイヤーと同じ形のスキン（11月23日に決定。tools/artgen/make_town_npcs.py）。tools/datagen/build_town_npcs.py で作る",
+  "name": "グスタフ",
+  "title": "ギルドの酒場の主人",
+  "skin": "amemaru:textures/entity/npc/gustav.png",
+  "slim": false,
+  "portrait_y": 1.34,
+  "expressions": [],
+  "home": {
+    "place": "conelia",
+    "pos": [
+      30.5,
+      3,
+      -90.5
+    ],
+    "yaw": 90
+  },
+  "roles": [
+    "guild_tavern"
+  ],
+  "talk_range": 5
+}

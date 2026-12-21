@@ -1,5 +1,7 @@
 {
   "name": "道具屋",
+  "keeper": "ゴードン",
+  "npc": "amemaru:gordon",
   "sells": [
     {
       "item": "amemaru:return_feather",

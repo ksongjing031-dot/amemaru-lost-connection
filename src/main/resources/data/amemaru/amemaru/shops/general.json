@@ -1,6 +1,7 @@
 {
   "name": "雑貨屋",
   "keeper": "マルタ・ポム",
+  "npc": "amemaru:marta",
   "sells": [
     {
       "item": "amemaru:healing_potion_small",

@@ -1,0 +1,42 @@
+{
+  "_comment": "商店街の革職人・ニコ（12月21日。名前・人物・台詞は【補完】：20代。無口な革職人。防具工房のベルタに縫い方を習った。口ぐせ「……縫い目、見て」）。店の画面を開く（amemaru:open_shop）",
+  "npc": "amemaru:nico",
+  "priority": 10,
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "text": "……いらっしゃい",
+      "choices": [
+        {
+          "text": "店を見る",
+          "next": "end",
+          "actions": [
+            {
+              "type": "amemaru:open_shop",
+              "shop": "amemaru:leather"
+            }
+          ]
+        },
+        {
+          "text": "話を聞く",
+          "next": "t1"
+        },
+        {
+          "text": "またね",
+          "next": "end"
+        }
+      ]
+    },
+    "t1": {
+      "text": "……縫い目、見て。ひと針ずつ、まっすぐ",
+      "next": "t2"
+    },
+    "t2": {
+      "text": "……修理具もある。旅の前に",
+      "next": "t3"
+    },
+    "t3": {
+      "text": "……ベルタさんに、縫い方を習った。鎧の裏の革"
+    }
+  }
+}

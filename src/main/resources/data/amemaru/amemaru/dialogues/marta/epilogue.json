@@ -1,0 +1,38 @@
+{
+  "_comment": "決戦のあとのエピローグのマルタ（0-A 17章「NPCがエピローグの台詞に変わり」。ほかのNPCのエピローグと同じく、コネリアの場面が終わると〈サーバー全体の印 ch4/epilogue〉、最初に話しかけたときに一度だけ。そのあとは、いつもの会話）。12月21日。台詞は【補完】",
+  "npc": "amemaru:marta",
+  "priority": 30,
+  "conditions": {
+    "opening": 2,
+    "flags_any": [
+      "amemaru:ch4/epilogue"
+    ],
+    "flags_none": [
+      "amemaru:story/epilogue_marta"
+    ]
+  },
+  "start": "e1",
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/epilogue_marta"
+      ]
+    }
+  ],
+  "nodes": {
+    "e1": {
+      "expression": "laugh",
+      "text": "おかえり！　よく帰ってきたね！",
+      "next": "e2"
+    },
+    "e2": {
+      "text": "リリアちゃんがね、今朝は泣きながら、朝ごはんを三杯もおかわりしたんだよ",
+      "next": "e3"
+    },
+    "e3": {
+      "expression": "laugh",
+      "text": "あんたも、ちゃんと食べるんだよ！"
+    }
+  }
+}

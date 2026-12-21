@@ -26,6 +26,9 @@ import java.util.List;
  *   <li>{@code production_job}：その生産職か（12月1日：14日目の剣の仕上げは、武器職人だけ）</li>
  *   <li>12月14日：物語フラグのうち {@code amemaru:finale/rematch_*} は、立てる印ではなく、2回目からの最終決戦のいまの様子から決める
  *       （{@link jp.amemaru.lostconnection.tower.finale.FinaleRematch#flag}。呼びかけられるか・加われるか・加わっているかなど）</li>
+ *   <li>12月21日：{@code amemaru:gambler/*} も、立てる印ではなく、カジノの前の「酒に飲まれたギャンブラー」との様子から決める
+ *       （{@link jp.amemaru.lostconnection.casino.GamblerService#flag}。度数の高いお酒を持っている・今日のヒントを聞いた・聞き終えた・
+ *       カジノが開いていない）</li>
  * </ul>
  */
 public record Conditions(List<ResourceLocation> flagsAll, List<ResourceLocation> flagsAny, List<ResourceLocation> flagsNone,
@@ -171,11 +174,20 @@ public record Conditions(List<ResourceLocation> flagsAll, List<ResourceLocation>
         if (rematch != null) {
             return rematch;
         }
+        // 12月21日：カジノの前の「酒に飲まれたギャンブラー」の様子（お酒を持っている・今日のヒントを聞き終えた など。立てる印ではない）
+        Boolean gambler = jp.amemaru.lostconnection.casino.GamblerService.flag(player.server, player, flag);
+        if (gambler != null) {
+            return gambler;
+        }
         return state.has(flag) || (data != null && data.getStory().has(flag));
     }
 
     private static boolean serverFlag(net.minecraft.server.MinecraftServer server, StoryState state, ResourceLocation flag) {
         Boolean rematch = jp.amemaru.lostconnection.tower.finale.FinaleRematch.flag(server, null, flag);
-        return rematch != null ? rematch : state.has(flag);
+        if (rematch != null) {
+            return rematch;
+        }
+        Boolean gambler = jp.amemaru.lostconnection.casino.GamblerService.flag(server, null, flag);
+        return gambler != null ? gambler : state.has(flag);
     }
 }

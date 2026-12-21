@@ -1,5 +1,7 @@
 {
   "name": "革と鞄",
+  "keeper": "ニコ",
+  "npc": "amemaru:nico",
   "sells": [
     {
       "item": "amemaru:repair_kit",

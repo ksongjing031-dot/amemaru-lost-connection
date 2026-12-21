@@ -48,8 +48,9 @@ public final class EndingGameTests {
             "……ですが、あなたたちがここへ来た理由は、本当にそれだけだったのでしょうか。");
     private static final List<String> KNIGHTS = List.of("オスヴァルト", "イルゼ", "クラウス", "ディルク", "ヨナス", "ベルント", "ハロルド",
             "エーリク", "マティアス", "セドリック", "アンセルム");
+    // 12月21日：設計書の施設の担当を街に置いたので、ハーヴィ・マルタ・フィン・ティナ・マルグリットのエピローグを足して15人
     private static final List<String> EPILOGUE_NPCS = List.of("lilia", "gard", "doran", "serena", "ernesto", "bard", "pokka", "gisele",
-            "petra", "yuno");
+            "petra", "yuno", "harvey", "marta", "fin", "tina", "marguerite");
     /** 出さない言葉（ノアの正体・伏線の意味・帰るかどうか）。 */
     private static final List<String> NG = List.of("NULLの心", "切り離された", "NULLの一部", "ノアの正体", "元の世界", "帰れる", "帰れない",
             "帰らない", "現実", "管理者権限");
@@ -129,16 +130,17 @@ public final class EndingGameTests {
                 && s.json().has("pos")), "20階の再起動で、カメラがリンク・コアのまわりを回りません");
         check(helper, scene(helper, EndingService.REBOOT_CITY_EVENT).steps().stream().anyMatch(s -> s.type().equals("amemaru:fx")
                 && s.json().get("name").getAsString().equals("sky_pillar")), "20階の外で、北の空の光の柱が出ません");
-        // 扉の言葉（確定）・マルグリット（場面の役者だけ。街には立たない）
+        // 扉の言葉（確定）・マルグリット（場面の役者。12月21日から、療養所の2階の自分の部屋にも立つ）
         check(helper, Component.translatable("finale.amemaru.ending.door_touch").getString().equals("この先は、まだ誰も知らない"),
                 "光の扉に触れたときの言葉が、確定と違います");
         NpcDef marguerite = NpcDefs.get(AmemaruMod.id("marguerite"));
-        check(helper, marguerite != null && marguerite.home() == null && marguerite.expressions().contains("tears"),
-                "マルグリットの定義がないか、街に立つようになっています");
+        check(helper, marguerite != null && marguerite.home() != null && "conelia".equals(marguerite.home().place())
+                        && marguerite.hasRole("sanatorium") && marguerite.expressions().contains("tears"),
+                "マルグリットの定義がないか、療養所の2階に立っていません");
         helper.succeed();
     }
 
-    /** エピローグの台詞：10人。コネリアの場面のあと（ch4/epilogue）、一人一度。店や窓口（いつもの会話）をふさがない。 */
+    /** エピローグの台詞：15人（12月21日に5人足した）。コネリアの場面のあと（ch4/epilogue）、一人一度。店や窓口（いつもの会話）をふさがない。 */
     @GameTest(template = EMPTY, batch = "ending_layout")
     public static void epilogueDialogues(GameTestHelper helper) {
         for (String npc : EPILOGUE_NPCS) {

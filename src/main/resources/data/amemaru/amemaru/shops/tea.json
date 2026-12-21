@@ -1,5 +1,7 @@
 {
   "name": "茶と香辛料",
+  "keeper": "ヤスミナ",
+  "npc": "amemaru:yasmina",
   "sells": [
     {
       "item": "amemaru:herb_tea",

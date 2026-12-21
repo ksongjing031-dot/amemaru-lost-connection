@@ -41,6 +41,9 @@ public final class ModItems {
             new ResetItem(ResetItem.Kind.SKILLS, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> JOB_CHANGE_TOKEN = ITEMS.register("job_change_token", () ->
             new Item(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
+    // 12月21日：度数の高いお酒（ギルドの酒場の主人グスタフが売る。カジノの前の「酒に飲まれたギャンブラー」に渡すと、その日の当たり台のヒント）
+    public static final RegistryObject<Item> STRONG_LIQUOR = ITEMS.register("strong_liquor", () ->
+            new jp.amemaru.lostconnection.item.StrongLiquorItem(new Item.Properties().stacksTo(16)));
 
     // ---- 訓練と施設
     public static final RegistryObject<Item> TRAINING_DUMMY = ITEMS.register("training_dummy", () ->
