@@ -82,6 +82,8 @@ public final class ServerEvents {
         event.addListener(jp.amemaru.lostconnection.gacha.GachaRules.loader());
         // Phase 7 その4：共同事業
         event.addListener(jp.amemaru.lostconnection.town.ProjectDefs.loader());
+        // 12月21日：週ごとの全員納品（Phase 0-A 15章）
+        event.addListener(jp.amemaru.lostconnection.town.events.DeliveryDefs.loader());
         event.addListener(jp.amemaru.lostconnection.town.RestaurantRules.loader());
         // 11月30日：街の襲撃（events/ と、街の場所 raid_city/）
         event.addListener(jp.amemaru.lostconnection.raid.RaidDefs.loader());

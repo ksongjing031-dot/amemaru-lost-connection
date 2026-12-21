@@ -169,6 +169,11 @@ public record Conditions(List<ResourceLocation> flagsAll, List<ResourceLocation>
     }
 
     private static boolean flag(ServerPlayer player, StoryState state, @Nullable PlayerData data, ResourceLocation flag) {
+        // 12月21日：日程表の催しの様子（上位職になっている・お披露目した・大結晶前の問いに答えた。立てる印ではない）
+        Boolean townEvent = jp.amemaru.lostconnection.town.events.TownEvents.flag(player.server, player, flag);
+        if (townEvent != null) {
+            return townEvent;
+        }
         // 12月14日：2回目からの最終決戦の様子（立てる印ではない）
         Boolean rematch = jp.amemaru.lostconnection.tower.finale.FinaleRematch.flag(player.server, player, flag);
         if (rematch != null) {
@@ -183,6 +188,10 @@ public record Conditions(List<ResourceLocation> flagsAll, List<ResourceLocation>
     }
 
     private static boolean serverFlag(net.minecraft.server.MinecraftServer server, StoryState state, ResourceLocation flag) {
+        Boolean townEvent = jp.amemaru.lostconnection.town.events.TownEvents.flag(server, null, flag);
+        if (townEvent != null) {
+            return townEvent;
+        }
         Boolean rematch = jp.amemaru.lostconnection.tower.finale.FinaleRematch.flag(server, null, flag);
         if (rematch != null) {
             return rematch;

@@ -1,0 +1,71 @@
+{
+  "_comment": "12月21日：10日目「記憶の帰還祭」（Phase 0-A 11章・15章「戻ってきた記憶を祝う祭り。NPCが思い出話をする」）。管理者が event start memory_festival でひらいている間（サーバーの印 event/memory_festival）、話しかけると思い出話を聞ける（一人一度。聞いた人に13章「イベント参加」のCPと、親密度を少し）。ふつうの物語の会話（優先度36〜）が先。ガルドは9日目に団員の名前を思い出せなくなり、10日目に戻る（gard/names_back が先）。遠征の中身・団員の最期は言わない。台詞は【補完】",
+  "npc": "amemaru:gard",
+  "priority": 34,
+  "conditions": {
+    "opening": 2,
+    "flags_all": [
+      "amemaru:event/memory_festival"
+    ],
+    "flags_none": [
+      "amemaru:story/memory_talk_gard"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "stern",
+      "text": "帰還祭か。……騒ぐのは好かんが、今夜くらいはいい",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "ひとつ、思い出したことがある。十五年前、遠征の前の晩のことだ",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "団員みんなで、この広場で飯を食った。だれかが歌って、だれかが笑った",
+      "next": "s4"
+    },
+    "s4": {
+      "expression": "smile",
+      "text": "忘れていたのは、名前だけじゃなかった。あの晩の飯の味もだ",
+      "next": "s5"
+    },
+    "s5": {
+      "text": "……お前たちも、今夜はうまいものを食え。それも、覚えておく価値がある",
+      "choices": [
+        {
+          "text": "一緒に食べよう",
+          "next": "a1"
+        },
+        {
+          "text": "その歌、覚えてる？",
+          "next": "a2"
+        }
+      ]
+    },
+    "a1": {
+      "expression": "smile",
+      "text": "……ああ。一杯だけだぞ"
+    },
+    "a2": {
+      "text": "歌えとは言うなよ。……節だけなら、口ずさめる"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/memory_talk_gard"
+      ]
+    },
+    {
+      "type": "amemaru:town_event",
+      "do": "memory_talk"
+    },
+    {
+      "type": "amemaru:bond",
+      "amount": 3
+    }
+  ]
+}

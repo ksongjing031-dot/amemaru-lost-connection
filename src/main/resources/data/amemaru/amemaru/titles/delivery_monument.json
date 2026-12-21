@@ -1,0 +1,12 @@
+{
+  "_comment": "12月21日：週ごとの全員納品（Phase 0-A 15章「達成すると全員に記念品と称号を配ります」）。1週目：塔前広場の記念碑。名前は【補完】",
+  "name": "礎を積んだ者",
+  "field": "story",
+  "kind": "normal",
+  "condition": {
+    "type": "event",
+    "event": "delivery_monument"
+  },
+  "description": "はじまりの週の全員納品（古代石）がサーバーで達せられた（その場にいなかった人にも贈る）",
+  "order": 470
+}

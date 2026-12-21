@@ -104,6 +104,14 @@ public final class ClientGuild {
                     minecraft.setScreen(new DonationScreen(data));
                 }
             }
+            // 12月21日：催しの受付（週ごとの全員納品・品評会・出し物・今日の催し）
+            case "town_events" -> {
+                if (current instanceof jp.amemaru.lostconnection.client.screen.TownEventScreen events) {
+                    events.update(data);
+                } else {
+                    minecraft.setScreen(new jp.amemaru.lostconnection.client.screen.TownEventScreen(data));
+                }
+            }
             default -> {
             }
         }

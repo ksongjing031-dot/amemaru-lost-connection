@@ -1,0 +1,12 @@
+{
+  "_comment": "12月21日：生産品評会。部門ごとに一人。名前は【補完】",
+  "name": "品評会・防具の部の名工",
+  "field": "craft",
+  "kind": "limited",
+  "condition": {
+    "type": "first",
+    "event": "contest_armor"
+  },
+  "description": "12日目の生産品評会で、防具の部の一等になった",
+  "order": 596
+}

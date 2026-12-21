@@ -184,6 +184,8 @@ public final class StoryEventManager {
         jp.amemaru.lostconnection.tower.sky.SkyService.onSceneFinished(player, def.id(), playing.replay());
         // 12月7日：前夜祭のガルドの演説を見終えた人に、役割の発表
         jp.amemaru.lostconnection.town.FestivalService.onSceneFinished(player, def.id(), playing.replay());
+        // 12月21日：エルネストの講義を最後まで聞いた人に、イベント参加のCP
+        jp.amemaru.lostconnection.town.events.TownEvents.onSceneFinished(player, def.id(), playing.replay());
     }
 
     /**

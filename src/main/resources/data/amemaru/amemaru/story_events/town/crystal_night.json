@@ -1,0 +1,113 @@
+{
+  "_comment": "12月21日：15日目の夜「大結晶前で全員参加の会話イベント」（Phase 0-A 11章の15日目の交流・イベント）。15階の観測所で召喚の真相が明かされたあと（物語フラグ ch3/summon_truth）、管理者の /amemaru admin event start crystal_night で、街にいる人の画面で流す（ひらいている間は、ギルドの「催し」の画面からも加われる。town/events/TownEvents）。街の人の言葉のあと、ガルドの問い「これから、どうする？」（会話 gard/crystal_night）に一人ひとりが答える。おひらき（event stop crystal_night・日が変わる）で、答えの数をみんなに知らせる。15日目までに明かされたことだけ（召喚されたこと・呼んだのがリンク・コア・理由はつながり）。最終断絶・セレナの過去・ノアの正体には触れない。帰れると言い切らない。字幕だけの場面（大結晶の光は、近くにいる人に見える）。台詞は【補完】",
+  "title": "大結晶前の夜",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.bell.use",
+      "volume": 0.7,
+      "pitch": 0.8
+    },
+    {
+      "type": "amemaru:particles",
+      "particle": "minecraft:end_rod",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          0,
+          10,
+          0
+        ]
+      },
+      "count": 50,
+      "spread": 4.0
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "夜の大結晶の前に、街の人たちが集まってきた。だれも、すぐには口をひらかない。",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルド「……来たか。今夜は、ゆっくり話そう」",
+      "ticks": 90,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "エルネスト「おぬしらは、リンク・コアに呼ばれて、ここへ来た。……それが、記録の答えじゃ」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "リリア「呼ばれた理由が、つながりつづけてきたから、なんて。……少し、うれしかったです」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "セレナ「理由がわかっても、ここで過ごした日々は、本物です。祈りも、笑い声も」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ドラン「ああ。打った剣も、交わした言葉もな。……鉄は嘘をつかねぇ」",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ポッカ「魚は、待てる人のとこに来るんだなぁ。……人も、同じかもしれんのう」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.chime",
+      "volume": 0.8,
+      "pitch": 0.9
+    },
+    {
+      "type": "amemaru:particles",
+      "particle": "minecraft:end_rod",
+      "shape": "ring",
+      "pos": {
+        "anchor": "crystal",
+        "offset": [
+          0,
+          6,
+          0
+        ]
+      },
+      "radius": 6.0,
+      "count": 60
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ガルド「答えは、ひとりずつ違っていい。……だから、聞かせてくれ」",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    },
+    {
+      "type": "amemaru:open_dialogue",
+      "npc": "amemaru:gard",
+      "dialogue": "amemaru:gard/crystal_night"
+    }
+  ]
+}

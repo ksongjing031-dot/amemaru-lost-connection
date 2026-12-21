@@ -44,7 +44,7 @@ public final class AdminHelp {
         Map<String, List<String>> map = new LinkedHashMap<>();
         map.put("progress", List.of("day", "floor", "announce", "schedule", "blessing", "map", "epilogue"));
         map.put("finale", List.of("finale"));
-        map.put("events", List.of("event", "raid", "fishing", "casino", "festival", "bell", "board", "project", "donation"));
+        map.put("events", List.of("event", "townevent", "raid", "fishing", "casino", "festival", "bell", "board", "project", "donation"));
         map.put("story", List.of("story", "flag", "npc", "quest", "record", "bond", "chronicle"));
         map.put("players", List.of("level", "job", "skill", "money", "title", "unique", "connection", "down", "church", "party", "gacha",
                 "gear", "accessory", "production", "fruit", "adventure", "duel", "commission"));

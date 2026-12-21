@@ -1,0 +1,72 @@
+{
+  "_comment": "12月21日：10日目「記憶の帰還祭」（Phase 0-A 11章・15章「戻ってきた記憶を祝う祭り。NPCが思い出話をする」）。管理者が event start memory_festival でひらいている間（サーバーの印 event/memory_festival）、話しかけると思い出話を聞ける（一人一度。聞いた人に13章「イベント参加」のCPと、親密度を少し）。ふつうの物語の会話（優先度36〜）が先。ポッカ爺は6〜9日目に魚の名前を忘れていた（npc/NpcMemoryService）。台詞は【補完】",
+  "npc": "amemaru:pokka",
+  "priority": 34,
+  "conditions": {
+    "opening": 2,
+    "flags_all": [
+      "amemaru:event/memory_festival"
+    ],
+    "flags_none": [
+      "amemaru:story/memory_talk_pokka"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "smile",
+      "text": "おお、帰還祭じゃのう。わしの思い出話も、聞いていくか？",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "若いころ、この釣り堀の大物を、釣りそこねたことがあってのう",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "三日三晩、待ったんじゃ。結局、糸を切られて、おしまいじゃった",
+      "next": "s4"
+    },
+    "s4": {
+      "expression": "laugh",
+      "text": "悔しかったが、あの晩の星はきれいじゃった。それも忘れておったわ",
+      "next": "s5"
+    },
+    "s5": {
+      "text": "魚の名前と一緒に、星の名前まで戻ってきおった。ありがたいのう",
+      "choices": [
+        {
+          "text": "その大物、まだいる？",
+          "next": "a1"
+        },
+        {
+          "text": "いい話だね",
+          "next": "a2"
+        }
+      ]
+    },
+    "a1": {
+      "expression": "laugh",
+      "text": "さあのう。魚は、待てる人のとこに来るんだなぁ"
+    },
+    "a2": {
+      "expression": "smile",
+      "text": "ほっほ。お前さんも、いい思い出をこさえるんじゃぞ"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/memory_talk_pokka"
+      ]
+    },
+    {
+      "type": "amemaru:town_event",
+      "do": "memory_talk"
+    },
+    {
+      "type": "amemaru:bond",
+      "amount": 3
+    }
+  ]
+}

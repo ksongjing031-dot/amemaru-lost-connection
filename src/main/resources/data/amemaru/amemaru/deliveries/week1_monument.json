@@ -1,0 +1,19 @@
+{
+  "_comment": "1週目の全員納品（Phase 0-A 15章「週替わりのイベント」：1週目（1〜7日）はじまりの週。古代石5,000個 → 塔前広場に記念碑。11章の6日目「第1週の全員納品の追い込み（7日目が締め切り。達成すると記念碑の除幕）」）。目標は25人基準（13章の人数補正で増減）。記念品と称号の名前は【補完】",
+  "order": 1,
+  "name": "はじまりの週の全員納品",
+  "theme": "はじまりの週",
+  "start_day": 1,
+  "end_day": 7,
+  "items": [
+    {
+      "item": "amemaru:ancient_stone",
+      "goal": 5000
+    }
+  ],
+  "memento": "amemaru:memento_monument",
+  "title": "amemaru:delivery_monument",
+  "flag": "amemaru:delivery/monument",
+  "overlay": "tower_plaza_monument",
+  "result": "塔前広場に記念碑が建つ"
+}

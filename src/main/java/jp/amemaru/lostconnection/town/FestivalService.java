@@ -440,6 +440,8 @@ public final class FestivalService {
         }
         fireworks(server, 6);
         syncAll(server);
+        // 12月21日：16日目から募った「結びの祭り」の出し物の一覧
+        jp.amemaru.lostconnection.town.events.ProgramService.onFestivalStart(server);
         AmemaruMod.LOGGER.info("[amemaru][festival] started (#{}, {} minutes)", data.held, minutes);
         return true;
     }
