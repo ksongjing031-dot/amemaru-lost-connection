@@ -116,6 +116,13 @@ public class GuildScreen extends Screen {
             args.putString("tab", "delivery");
             ClientGuild.send("town_events", args);
         }));
+        // 12月22日：ギルドスタッシュ（パーティで使う共有の倉庫。パーティに入っていて、ギルドの中にいるとき）
+        Button stash = addRenderableWidget(new CrystalButton(left + 74, top + 4, 64, 13, Component.translatable("screen.amemaru.guild.stash"),
+                b -> ClientGuild.send("stash_open")));
+        stash.active = inGuild() && jp.amemaru.lostconnection.client.ClientParty.state().inParty();
+        stash.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(
+                jp.amemaru.lostconnection.client.ClientParty.state().inParty() ? "screen.amemaru.guild.stash_tip"
+                        : "screen.amemaru.guild.stash_tip_no_party")));
         switch (tab) {
             case "quests" -> initQuests();
             case "party" -> initParty();

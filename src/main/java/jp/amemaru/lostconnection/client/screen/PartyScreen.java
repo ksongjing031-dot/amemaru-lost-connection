@@ -3,9 +3,11 @@ package jp.amemaru.lostconnection.client.screen;
 import jp.amemaru.lostconnection.client.ClientParty;
 import jp.amemaru.lostconnection.network.ModNetwork;
 import jp.amemaru.lostconnection.network.c2s.PartyActionC2S;
+import jp.amemaru.lostconnection.network.c2s.PartyRenameC2S;
 import jp.amemaru.lostconnection.network.s2c.PartyStateS2C;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
@@ -22,6 +24,7 @@ import java.util.UUID;
  * <ul>
  *   <li>リーダーは、メンバーを外す・リーダーを渡す、ができる。だれでも抜けられる。</li>
  *   <li>誘えるのは、パーティに入っていない人か、リーダー（6人まで。サーバーで確かめる）。</li>
+ *   <li>12月22日：パーティの名前を、題の下に出す。リーダーは「名前を付ける」で名前を付けられる（16字まで。空で決めると消す）。</li>
  * </ul>
  */
 public class PartyScreen extends Screen {
@@ -42,6 +45,10 @@ public class PartyScreen extends Screen {
     private int membersTop;
     private int invitesTop;
     private int playersTop;
+    /** 12月22日：リーダーが名前を書いているところか（作り直しても、書きかけを残す） */
+    private boolean naming;
+    private String draft = "";
+    private EditBox nameBox;
 
     public PartyScreen() {
         super(Component.translatable("screen.amemaru.party.title"));
@@ -69,12 +76,36 @@ public class PartyScreen extends Screen {
         int memberRows = state.inParty() ? Math.min(state.members().size(), MAX_MEMBERS_SHOWN) : 1;
         int inviteRows = state.invites().isEmpty() ? 1 : Math.min(state.invites().size(), 3);
         int playerRows = candidates.isEmpty() ? 1 : pages > 1 ? PLAYERS_PER_PAGE : candidates.size();
-        panelHeight = 34 + memberRows * ROW + 14 + inviteRows * ROW + 14 + playerRows * ROW + (pages > 1 ? 62 : 46);
+        panelHeight = 48 + memberRows * ROW + 14 + inviteRows * ROW + 14 + playerRows * ROW + (pages > 1 ? 62 : 46);
         left = (width - PANEL_WIDTH) / 2;
         top = Math.max(4, (height - panelHeight) / 2);
 
+        // 12月22日：パーティの名前（リーダーだけ付けられる）
+        nameBox = null;
+        if (!state.inParty() || !leader) {
+            naming = false;
+        }
+        int nameRowY = top + 21;
+        if (naming) {
+            nameBox = new EditBox(font, left + 96, nameRowY, 140, 12, Component.translatable("screen.amemaru.party.name"));
+            nameBox.setMaxLength(PartyStateS2C.NAME_MAX);
+            nameBox.setValue(draft);
+            nameBox.setResponder(text -> draft = text);
+            nameBox.setHint(Component.translatable("screen.amemaru.party.name_hint").withStyle(st -> st.withColor(0x6E7891)));
+            addRenderableWidget(nameBox);
+            setInitialFocus(nameBox);
+            addRenderableWidget(small(left + PANEL_WIDTH - 52, nameRowY, 40, "screen.amemaru.party.name_set", b -> submitName()));
+        } else if (state.inParty() && leader) {
+            addRenderableWidget(small(left + PANEL_WIDTH - 104, nameRowY, 92,
+                    state.partyName().isEmpty() ? "screen.amemaru.party.name_add" : "screen.amemaru.party.name_change", b -> {
+                        naming = true;
+                        draft = ClientParty.state().partyName();
+                        rebuildWidgets();
+                    }));
+        }
+
         // メンバー
-        membersTop = top + 34;
+        membersTop = top + 48;
         int y = membersTop;
         int shown = 0;
         for (PartyStateS2C.Member member : state.members()) {
@@ -154,6 +185,36 @@ public class PartyScreen extends Screen {
         ModNetwork.sendToServer(new PartyActionC2S(action, target));
     }
 
+    /** 書いた名前を決める（空なら名前を消す。字数・NGワードはサーバーで確かめる）。 */
+    private void submitName() {
+        ModNetwork.sendToServer(new PartyRenameC2S(draft.strip()));
+        naming = false;
+        rebuildWidgets();
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (naming && nameBox != null) {
+            if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER) {
+                submitName();
+                return true;
+            }
+            if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
+                naming = false;
+                rebuildWidgets();
+                return true;
+            }
+            // 書いている間は、Uキーなどで画面が閉じないように、文字の入力を先に渡す
+            if (nameBox.isFocused() && nameBox.keyPressed(keyCode, scanCode, modifiers)) {
+                return true;
+            }
+            if (nameBox.isFocused() && nameBox.canConsumeInput()) {
+                return true;
+            }
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
     private void turn(int delta) {
         page += delta;
         rebuildWidgets();
@@ -180,6 +241,15 @@ public class PartyScreen extends Screen {
         graphics.drawCenteredString(font, title, width / 2, top + 7, UiStyle.TEXT_HEADER);
         UiStyle.divider(graphics, left + 12, left + PANEL_WIDTH - 12, top + 19);
         PartyStateS2C state = ClientParty.state();
+        // 12月22日：パーティの名前
+        if (naming) {
+            graphics.drawString(font, Component.translatable("screen.amemaru.party.name"), left + 12, top + 23, UiStyle.TEXT_HEADER, true);
+        } else if (state.inParty()) {
+            Component name = state.partyName().isEmpty()
+                    ? Component.translatable("screen.amemaru.party.name_none")
+                    : Component.translatable("screen.amemaru.party.name_shown", state.partyName());
+            graphics.drawString(font, name, left + 12, top + 23, state.partyName().isEmpty() ? UiStyle.TEXT_DIM : UiStyle.TEXT_GOLD, true);
+        }
 
         // メンバー
         int x = left + 14;

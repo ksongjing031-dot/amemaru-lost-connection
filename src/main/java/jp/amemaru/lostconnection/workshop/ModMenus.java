@@ -19,6 +19,9 @@ public final class ModMenus {
     /** 個人倉庫（Phase 6） */
     public static final RegistryObject<MenuType<jp.amemaru.lostconnection.economy.StorageMenu>> STORAGE = MENUS.register("storage", () ->
             IForgeMenuType.create(jp.amemaru.lostconnection.economy.StorageMenu::fromNetwork));
+    /** ギルドスタッシュ（12月22日。パーティで使う共有の倉庫） */
+    public static final RegistryObject<MenuType<jp.amemaru.lostconnection.party.GuildStashMenu>> GUILD_STASH = MENUS.register("guild_stash", () ->
+            IForgeMenuType.create(jp.amemaru.lostconnection.party.GuildStashMenu::fromNetwork));
 
     private ModMenus() {
     }

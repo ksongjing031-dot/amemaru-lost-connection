@@ -184,6 +184,11 @@ public final class ClientPacketHandler {
         ClientStorage.set(message.containerId(), message.items(), message.received(), message.nextPrice(), message.maxPages());
     }
 
+    /** 12月22日：ギルドスタッシュの一覧（さがす・記録）。 */
+    public static void handleGuildStash(jp.amemaru.lostconnection.network.s2c.GuildStashS2C message) {
+        ClientGuildStash.set(message);
+    }
+
     public static void handleOpenShop(jp.amemaru.lostconnection.network.s2c.OpenShopS2C message) {
         net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
         if (minecraft.player != null) {

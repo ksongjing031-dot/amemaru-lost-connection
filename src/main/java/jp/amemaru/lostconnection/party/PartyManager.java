@@ -93,6 +93,11 @@ public final class PartyManager extends SavedData {
         setDirty();
     }
 
+    void rename(Party party, String name) {
+        party.setPartyName(name);
+        setDirty();
+    }
+
     void setLeader(Party party, UUID player) {
         party.setLeader(player);
         setDirty();

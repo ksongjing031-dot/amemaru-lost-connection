@@ -52,6 +52,33 @@ public final class ParlorGameTests {
     private ParlorGameTests() {
     }
 
+    /**
+     * 12月22日：カジノの当たりの曲（大当たり中のBGM2曲と、当たりの曲2つ）が登録され、Mod に Ogg のファイルが入っている
+     * （BGMはくり返すので長め、当たりの曲は短め）。
+     */
+    @GameTest(template = EMPTY)
+    public static void casinoMusicRegistered(GameTestHelper helper) {
+        String[][] sounds = {
+                {"music.casino.slot_bonus", "music/casino_slot_bonus", "200000"},
+                {"music.casino.pachinko_jackpot", "music/casino_pachinko_jackpot", "200000"},
+                {"casino.win", "casino/win", "8000"},
+                {"casino.win_big", "casino/win_big", "8000"}};
+        for (String[] one : sounds) {
+            net.minecraft.resources.ResourceLocation id = AmemaruMod.id(one[0]);
+            check(helper, net.minecraftforge.registries.ForgeRegistries.SOUND_EVENTS.containsKey(id), "カジノの曲（" + id + "）が登録されていません");
+            try (java.io.InputStream in = AmemaruMod.class.getResourceAsStream("/assets/amemaru/sounds/" + one[1] + ".ogg")) {
+                check(helper, in != null, "カジノの曲のファイル（" + one[1] + ".ogg）がありません");
+                byte[] head = in.readNBytes(4);
+                long size = head.length + in.transferTo(java.io.OutputStream.nullOutputStream());
+                check(helper, "OggS".equals(new String(head, StandardCharsets.US_ASCII)) && size > Long.parseLong(one[2]),
+                        "カジノの曲（" + one[1] + "）が Ogg でないか、短すぎます（" + size + " バイト）");
+            } catch (java.io.IOException e) {
+                helper.fail("カジノの曲を読めません：" + e);
+            }
+        }
+        helper.succeed();
+    }
+
     /** 6機種（パチンコ3・スロット3）が読める。スロットは3つのリールが同じ長さ、パチンコは大当たりの表と釘の幅がある。 */
     @GameTest(template = EMPTY)
     public static void machineModelsLoad(GameTestHelper helper) {

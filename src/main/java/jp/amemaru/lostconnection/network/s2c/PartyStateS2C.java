@@ -13,9 +13,11 @@ import java.util.function.Supplier;
 
 /**
  * パーティの様子（Phase 0-B 5章 {@code PartyState}。送り先はパーティのメンバーだけ）：メンバー（名前・リーダーか・いるか・
- * レベル・HPの割合・ダウンの残り・同じディメンションか）と、本人に届いている誘い。
+ * レベル・HPの割合・ダウンの残り・同じディメンションか）と、本人に届いている誘い。12月22日から、パーティの名前（なければ空）。
  */
-public record PartyStateS2C(boolean inParty, List<Member> members, List<Invite> invites) {
+public record PartyStateS2C(boolean inParty, List<Member> members, List<Invite> invites, String partyName) {
+    /** パーティの名前の字数の上限（{@code PartyService.NAME_MAX} と同じ） */
+    public static final int NAME_MAX = 16;
     private static final int MAX_MEMBERS = 16;
     private static final int MAX_INVITES = 32;
 
@@ -49,6 +51,7 @@ public record PartyStateS2C(boolean inParty, List<Member> members, List<Invite> 
             buf.writeUtf(invite.name(), 32);
             buf.writeVarInt(Math.max(0, invite.ticksLeft()));
         }
+        buf.writeUtf(partyName == null ? "" : partyName, NAME_MAX * 4);
     }
 
     public static PartyStateS2C decode(FriendlyByteBuf buf) {
@@ -70,7 +73,8 @@ public record PartyStateS2C(boolean inParty, List<Member> members, List<Invite> 
         for (int i = 0; i < inviteCount; i++) {
             invites.add(new Invite(buf.readUUID(), buf.readUtf(32), buf.readVarInt()));
         }
-        return new PartyStateS2C(inParty, members, invites);
+        String partyName = buf.readUtf(NAME_MAX * 4);
+        return new PartyStateS2C(inParty, members, invites, partyName);
     }
 
     public void handle(Supplier<NetworkEvent.Context> context) {

@@ -78,6 +78,8 @@ public final class CiScreenshots {
      * 空のカメラだけを撮る（{@link #townShots}。数十分で終わる）。ほかは、これまでどおりすべて（20階までで数時間）。
      */
     private static final boolean TOWN_SCOPE = "town".equalsIgnoreCase(System.getProperty("amemaru.ci.photos.scope", "all"));
+    /** 12月22日：写真の範囲 ui（個人倉庫・パーティの名前・ギルドスタッシュの画面だけ。数分。{@link #UI_SHOTS}） */
+    private static final boolean UI_SCOPE = "ui".equalsIgnoreCase(System.getProperty("amemaru.ci.photos.scope", "all"));
     private static final int CHUNK = 4000;
     /**
      * 次の段階に進むまでに、少なくとも描くフレームの数。写真を撮った直後はゲームが遅れを取り戻すために1フレームで何tickも進むため、
@@ -442,6 +444,37 @@ public final class CiScreenshots {
 
     /** 12月15日：写真の範囲が town のときの台本（{@link #TOWN_SCOPE}）。 */
     private static final String[][] TOWN_SHOTS = townShots();
+
+    /**
+     * 12月22日：写真の範囲が ui のときの台本（{@link #UI_SCOPE}）。街は建てない。個人倉庫（1ページ54枠・10ページ。1ページ目・
+     * 3ページ目・契約の案内・受け取り箱）、本物のパーティ（見本の仲間 Aoi と組み、名前「雨宿り隊」を付ける。パーティの画面と体力の欄）、
+     * ギルドスタッシュ（入れた・出した記録のある見本。ページと記録）。
+     */
+    private static final String[][] UI_SHOTS = {
+            {"hud", null, "5", "on"},
+            {"cmd", null, "10", "gamemode creative @p"},
+            {"cmd", null, "5", "time set noon"},
+            {"p22_storage", null, "40"},
+            {"snap", null, "10", "p22_storage_page1"},
+            {"p22_button", null, "20", "2"},
+            {"snap", null, "10", "p22_storage_page3"},
+            {"p22_button", null, "20", "44"},
+            {"snap", null, "10", "p22_storage_contract"},
+            {"p22_button", null, "20", "20"},
+            {"snap", null, "10", "p22_storage_receive"},
+            {"p22_close", null, "20"},
+            {"p22_party", null, "20"},
+            {"screen", null, "20", "party"},
+            {"snap", null, "10", "p22_party_screen"},
+            {"screen", null, "10", "hold"},
+            {"snap", null, "10", "p22_party_hud"},
+            {"p22_stash", null, "40"},
+            {"snap", null, "10", "p22_stash"},
+            {"p22_button", null, "20", "44"},
+            {"snap", null, "10", "p22_stash_log"},
+            {"p22_close", null, "20"},
+            {"p22_party_end", null, "20"},
+            {"screen", null, "10", "hold"}};
 
     /**
      * 12月15日（最後の確かめ）：街を空に建て、城壁の外（門の外へ続く道・森と山・湖・昔の人の跡）も建てて、上から・門の上から撮る。
@@ -7060,6 +7093,19 @@ public final class CiScreenshots {
                     next(CITY, 40);
                     return;
                 }
+                if (UI_SCOPE) {
+                    // 12月22日：画面だけ（街は建てない）。閉じた画面のあとは、何も描かない画面を開き直す（自動テストを待たせる）
+                    command(minecraft, "time set noon");
+                    command(minecraft, "weather clear");
+                    if (minecraft.gameMode != null) {
+                        returnMode = minecraft.gameMode.getPlayerMode().getName();
+                    }
+                    returnPos = minecraft.player.blockPosition();
+                    keepHold = true;
+                    AmemaruMod.LOGGER.info("[amemaru] CI: photo scope ui (storage, party name and guild stash screens only)");
+                    next(CITY + 3, 40);
+                    return;
+                }
                 // 見本の状態：レベル12、経験値を半分ほど（11月24日からステータスもスキルツリーで振るため、振り分けはしない。
                 // ツリーのポイントが残っているので結晶が光る）
                 command(minecraft, "amemaru admin level set @a 12");
@@ -8296,7 +8342,7 @@ public final class CiScreenshots {
             return;
         }
         int j = k - 3;
-        String[][] script = TOWN_SCOPE ? TOWN_SHOTS : CITY_SHOTS;
+        String[][] script = TOWN_SCOPE ? TOWN_SHOTS : UI_SCOPE ? UI_SHOTS : CITY_SHOTS;
         if (j >= script.length * 2) {
             if (!cityDone) {
                 cityDone = true;
@@ -8406,6 +8452,8 @@ public final class CiScreenshots {
         } else if (phase5Action(minecraft, shot, first)) {
             next(stage + 1, first ? waitTicks : 0);
         } else if (phase4Action(minecraft, shot, first)) {
+            next(stage + 1, first ? waitTicks : 0);
+        } else if (phase22Action(minecraft, shot, first)) {
             next(stage + 1, first ? waitTicks : 0);
         } else if (first) {
             // 建て直す：grown は育ったあとの形（はじめから建て直して、重ねる形も置く）、rebuild ははじめの形（書き出した直しを重ねる）
@@ -8615,6 +8663,97 @@ public final class CiScreenshots {
         return true;
     }
 
+    /**
+     * 12月22日の写真の段取り（{@link #UI_SHOTS}）：個人倉庫を10ページにして見本の品を入れて開く・画面のボタン・閉じる・見本の仲間と
+     * 本物のパーティを組んで名前を付ける・ギルドスタッシュに見本の品と記録を入れて開く・パーティを解く。その種類の行なら true。
+     */
+    private static boolean phase22Action(Minecraft minecraft, String[] shot, boolean first) {
+        String kind = shot[0];
+        if (!kind.startsWith("p22_")) {
+            return false;
+        }
+        if (!first) {
+            return true;
+        }
+        switch (kind) {
+            case "p22_storage" -> CiPhase3.onServer(minecraft, player -> {
+                jp.amemaru.lostconnection.economy.StorageData storage = jp.amemaru.lostconnection.economy.StorageData.get(player.server);
+                jp.amemaru.lostconnection.economy.StorageData.Box box = storage.box(player.getUUID());
+                box.setPages(jp.amemaru.lostconnection.economy.StorageService.maxPages());
+                box.set(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 32));
+                box.set(1, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 48));
+                box.set(5, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 7));
+                box.set(40, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_LOG, 64));
+                box.set(53, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, 3));
+                box.set(54 * 2 + 10, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 20));
+                box.received().clear();
+                box.received().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.APPLE, 5));
+                box.received().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW, 64));
+                storage.setDirty();
+                jp.amemaru.lostconnection.economy.StorageService.open(player, player.blockPosition(),
+                        jp.amemaru.lostconnection.economy.StorageService.Access.BOX);
+            });
+            case "p22_button" -> CiPhase3.onServer(minecraft, player -> {
+                player.containerMenu.clickMenuButton(player, Integer.parseInt(shot[3]));
+                player.containerMenu.broadcastChanges();
+            });
+            case "p22_close" -> {
+                if (minecraft.player != null) {
+                    minecraft.player.closeContainer();
+                }
+                minecraft.setScreen(new HoldScreen());
+            }
+            case "p22_party" -> CiPhase3.onServer(minecraft, player -> {
+                net.minecraftforge.common.util.FakePlayer mate = ciMate(player);
+                jp.amemaru.lostconnection.party.PartyService.invite(player, mate);
+                jp.amemaru.lostconnection.party.PartyService.accept(mate, player.getUUID());
+                jp.amemaru.lostconnection.party.PartyService.rename(player, "雨宿り隊");
+            });
+            case "p22_stash" -> CiPhase3.onServer(minecraft, player -> {
+                jp.amemaru.lostconnection.party.Party party = jp.amemaru.lostconnection.party.PartyService.partyOf(player);
+                if (party == null) {
+                    return;
+                }
+                jp.amemaru.lostconnection.party.GuildStashData data = jp.amemaru.lostconnection.party.GuildStashData.get(player.server);
+                jp.amemaru.lostconnection.party.GuildStashData.Stash stash = data.stash(party.id());
+                stash.set(1, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_LOG, 64));
+                stash.set(2, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COOKED_BEEF, 16));
+                stash.set(9, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 3));
+                // 記録の見本：仲間が銅を入れ、この人がパンを入れて、オークの原木を少し出す（ふつうの画面と同じ決まりで）
+                net.minecraftforge.common.util.FakePlayer mate = ciMate(player);
+                mate.getInventory().clearContent();
+                mate.getInventory().setItem(9, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COPPER_INGOT, 24));
+                jp.amemaru.lostconnection.party.GuildStashMenu mateMenu = new jp.amemaru.lostconnection.party.GuildStashMenu(0,
+                        mate.getInventory(), data, stash, party.id(), 0);
+                mateMenu.clicked(27, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, mate);
+                mateMenu.removed(mate);
+                player.getInventory().setItem(9, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 12));
+                jp.amemaru.lostconnection.party.GuildStashMenu own = new jp.amemaru.lostconnection.party.GuildStashMenu(0,
+                        player.getInventory(), data, stash, party.id(), 0);
+                own.clicked(27, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, player);
+                own.clicked(1, 1, net.minecraft.world.inventory.ClickType.PICKUP, player);
+                player.getInventory().add(own.getCarried().copy());
+                own.setCarried(net.minecraft.world.item.ItemStack.EMPTY);
+                own.removed(player);
+                jp.amemaru.lostconnection.party.GuildStashService.open(player);
+            });
+            case "p22_party_end" -> CiPhase3.onServer(minecraft, player -> {
+                for (int i = 0; i < 4 && jp.amemaru.lostconnection.party.PartyService.partyOf(player) != null; i++) {
+                    jp.amemaru.lostconnection.party.PartyService.leave(player);
+                }
+            });
+            default -> {
+            }
+        }
+        return true;
+    }
+
+    /** 12月22日の写真の、見本の仲間（Aoi。サーバーの人の一覧にはいない）。 */
+    private static net.minecraftforge.common.util.FakePlayer ciMate(net.minecraft.server.level.ServerPlayer player) {
+        java.util.UUID id = java.util.UUID.nameUUIDFromBytes("amemaru-ci:aoi".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        return net.minecraftforge.common.util.FakePlayerFactory.get(player.serverLevel(), new com.mojang.authlib.GameProfile(id, "Aoi"));
+    }
+
     /** 見本のパーティ：自分（リーダー）・HPが減った人・ダウンした人・いない人と、届いている誘い。 */
     private static jp.amemaru.lostconnection.network.s2c.PartyStateS2C samplePartyState(Minecraft minecraft) {
         java.util.UUID self = minecraft.player.getUUID();
@@ -8631,7 +8770,8 @@ public final class CiScreenshots {
                         0, 0, false));
         List<jp.amemaru.lostconnection.network.s2c.PartyStateS2C.Invite> invites = List.of(
                 new jp.amemaru.lostconnection.network.s2c.PartyStateS2C.Invite(id.apply("kotone"), "Kotone", 900));
-        return new jp.amemaru.lostconnection.network.s2c.PartyStateS2C(true, members, invites);
+        // 12月22日：パーティの名前も見本に出す（パーティの画面と体力の欄）
+        return new jp.amemaru.lostconnection.network.s2c.PartyStateS2C(true, members, invites, "雨宿り隊");
     }
 
     /** 近くの「Ren」という名前の防具立てを、ダウンしている人に見せる（reviving なら、自分が起こしている途中）。 */

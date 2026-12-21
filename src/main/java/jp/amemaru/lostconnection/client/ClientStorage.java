@@ -14,7 +14,7 @@ public final class ClientStorage {
     private static List<ItemStack> received = List.of();
     private static int version;
     private static long nextPrice = -1L;
-    private static int maxPages = 5;
+    private static int maxPages = 10;
 
     private ClientStorage() {
     }

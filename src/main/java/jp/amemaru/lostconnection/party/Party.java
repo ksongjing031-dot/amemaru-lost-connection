@@ -21,6 +21,8 @@ public final class Party {
     private UUID leader;
     private final List<UUID> members = new ArrayList<>();
     private final Map<UUID, String> names = new HashMap<>();
+    /** 12月22日：パーティの名前（リーダーが付ける。空なら名前なし。{@link PartyService#rename}） */
+    private String partyName = "";
 
     Party(UUID id, UUID leader, String leaderName) {
         this.id = id;
@@ -55,6 +57,15 @@ public final class Party {
 
     public boolean contains(UUID player) {
         return members.contains(player);
+    }
+
+    /** パーティの名前（付けていなければ空）。 */
+    public String partyName() {
+        return partyName;
+    }
+
+    void setPartyName(String value) {
+        partyName = value == null ? "" : value;
     }
 
     /** 覚えている名前（知らなければ空）。 */
@@ -113,6 +124,9 @@ public final class Party {
             list.add(one);
         }
         tag.put("members", list);
+        if (!partyName.isEmpty()) {
+            tag.putString("partyName", partyName);
+        }
         return tag;
     }
 
@@ -122,6 +136,7 @@ public final class Party {
             return null;
         }
         Party party = new Party(tag.getUUID("id"), tag.getUUID("leader"));
+        party.partyName = tag.getString("partyName");
         ListTag list = tag.getList("members", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             CompoundTag one = list.getCompound(i);

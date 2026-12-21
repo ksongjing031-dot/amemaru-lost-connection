@@ -154,6 +154,14 @@ public final class StorageService {
      * 持ち主がオフラインでも届く。
      */
     public static boolean deliver(MinecraftServer server, UUID owner, String ownerName, ItemStack stack) {
+        return deliver(server, owner, ownerName, stack, false);
+    }
+
+    /**
+     * 受け取り箱に届ける。{@code ignoreLimit} なら、いっぱいでも届ける（12月22日：ギルドスタッシュの解散のとき。品をなくさない。
+     * いっぱいの間は、市場の品などは届かないが、取り出せば空く）。
+     */
+    public static boolean deliver(MinecraftServer server, UUID owner, String ownerName, ItemStack stack, boolean ignoreLimit) {
         if (stack.isEmpty()) {
             return true;
         }
@@ -166,7 +174,7 @@ public final class StorageService {
             // 画面を開いていなければ、取り出した後の空いた所を詰める（開いている間は、枠の並びを変えない）
             box.compactReceived();
         }
-        if (box.receivedCount() >= ServerConfig.value(ServerConfig.STORAGE_RECEIVED_MAX)) {
+        if (!ignoreLimit && box.receivedCount() >= ServerConfig.value(ServerConfig.STORAGE_RECEIVED_MAX)) {
             return false;
         }
         box.received().add(stack.copy());
@@ -211,8 +219,18 @@ public final class StorageService {
 
     /** 倉庫の中身を並べ替える：同じ品をまとめ、種類（アイテムのID）と名前の順に前から詰める。 */
     public static void sort(StorageData.Box box) {
+        List<ItemStack> merged = mergeAndSort(box.items());
+        for (int i = 0; i < box.capacity(); i++) {
+            box.set(i, i < merged.size() ? merged.get(i) : ItemStack.EMPTY);
+        }
+    }
+
+    /**
+     * 同じ品をまとめ（スタックの上限まで）、IDの順・名前の順・多い順に並べた写しを返す（個人倉庫とギルドスタッシュの並べ替え）。
+     */
+    public static List<ItemStack> mergeAndSort(List<ItemStack> items) {
         List<ItemStack> merged = new ArrayList<>();
-        for (ItemStack stack : box.items()) {
+        for (ItemStack stack : items) {
             if (stack.isEmpty()) {
                 continue;
             }
@@ -234,8 +252,6 @@ public final class StorageService {
         merged.sort(Comparator.comparing((ItemStack stack) -> BuiltInRegistries.ITEM.getKey(stack.getItem()).toString())
                 .thenComparing(stack -> stack.getHoverName().getString())
                 .thenComparing(Comparator.comparingInt(ItemStack::getCount).reversed()));
-        for (int i = 0; i < box.capacity(); i++) {
-            box.set(i, i < merged.size() ? merged.get(i) : ItemStack.EMPTY);
-        }
+        return merged;
     }
 }

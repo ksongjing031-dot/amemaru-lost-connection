@@ -87,7 +87,18 @@ public class CasinoScreen extends Screen {
     /** 卓の様子が変わった（サーバーから）。 */
     public void setState(CompoundTag next) {
         String before = signature(state);
+        CompoundTag previous = state;
         state = next;
+        // 12月22日：当たりの曲（結果が出て、自分に払い戻しがあった。賭けた額の10倍以上なら「大当たり！」）
+        if ("result".equals(next.getString("phase")) && next.getLong("myBack") > 0
+                && !("result".equals(previous.getString("phase")) && previous.contains("myBack")
+                && previous.getString("table").equals(next.getString("table")))) {
+            long stake = 0;
+            for (Tag t : next.getList("mine", Tag.TAG_COMPOUND)) {
+                stake += ((CompoundTag) t).getLong("chips");
+            }
+            jp.amemaru.lostconnection.client.parlor.CasinoMusic.jingle(stake > 0 && next.getLong("myBack") >= stake * 10);
+        }
         if (next.contains("chips")) {
             // 払い戻しのあとのチップ（卓の知らせに入っている）
             data.putLong("chips", next.getLong("chips"));

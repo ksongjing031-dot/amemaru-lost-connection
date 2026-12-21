@@ -1697,5 +1697,37 @@
         "stream": true
       }
     ]
+  },
+  "music.casino.slot_bonus": {
+    "sounds": [
+      {
+        "name": "amemaru:music/casino_slot_bonus",
+        "stream": true
+      }
+    ]
+  },
+  "music.casino.pachinko_jackpot": {
+    "sounds": [
+      {
+        "name": "amemaru:music/casino_pachinko_jackpot",
+        "stream": true
+      }
+    ]
+  },
+  "casino.win": {
+    "sounds": [
+      {
+        "name": "amemaru:casino/win"
+      }
+    ],
+    "subtitle": "subtitles.amemaru.casino.win"
+  },
+  "casino.win_big": {
+    "sounds": [
+      {
+        "name": "amemaru:casino/win_big"
+      }
+    ],
+    "subtitle": "subtitles.amemaru.casino.win_big"
   }
 }

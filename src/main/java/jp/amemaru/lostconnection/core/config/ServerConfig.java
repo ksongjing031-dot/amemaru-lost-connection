@@ -101,6 +101,9 @@ public final class ServerConfig {
     public static final ForgeConfigSpec.IntValue STORAGE_MAX_PAGES;
     public static final ForgeConfigSpec.DoubleValue STORAGE_REACH;
     public static final ForgeConfigSpec.IntValue STORAGE_RECEIVED_MAX;
+    // ---- 12月22日：ギルドスタッシュ（パーティで使う共有の倉庫）
+    public static final ForgeConfigSpec.ConfigValue<java.util.List<? extends Number>> GUILD_STASH_PAGE_PRICES;
+    public static final ForgeConfigSpec.IntValue GUILD_STASH_MAX_PAGES;
     public static final ForgeConfigSpec.IntValue MARKET_OPEN_DAY;
     public static final ForgeConfigSpec.IntValue MARKET_PRICE_MIN_PERCENT;
     public static final ForgeConfigSpec.IntValue MARKET_PRICE_MAX_PERCENT;
@@ -408,17 +411,32 @@ public final class ServerConfig {
                 .comment("契約の値段（1ページ目）")
                 .defineInRange("contractPrice", 500L, 0L, Long.MAX_VALUE);
         STORAGE_PAGE_PRICES = b
-                .comment("2ページ目から順に、ページを増やす値段（Phase 0-A 20章：5,000／20,000／60,000／150,000）")
-                .defineList("pagePrices", java.util.List.<Number>of(5_000L, 20_000L, 60_000L, 150_000L), o -> o instanceof Number n && n.longValue() >= 0);
+                .comment("2ページ目から順に、ページを増やす値段（Phase 0-A 20章：5,000／20,000／60,000／150,000。12月22日、上限を10ページに"
+                        + "したので、6〜10ページ目を200,000／250,000／300,000／400,000／500,000【補完】）")
+                .defineList("pagePrices", jp.amemaru.lostconnection.economy.StorageConfigMigration.PAGE_PRICES,
+                        o -> o instanceof Number n && n.longValue() >= 0);
         STORAGE_MAX_PAGES = b
-                .comment("ページ数の上限（Phase 0-A 20章：5ページ＝135枠）。増やす値段の数＋1までしか増やせない")
-                .defineInRange("maxPages", 5, 1, 20);
+                .comment("ページ数の上限（12月22日に決定：1ページ54枠・上限10ページ＝540枠。前はPhase 0-A 20章の27枠・5ページ＝135枠）。"
+                        + "増やす値段の数＋1までしか増やせない")
+                .defineInRange("maxPages", jp.amemaru.lostconnection.economy.StorageConfigMigration.MAX_PAGES, 1, 20);
         STORAGE_REACH = b
                 .comment("倉庫の窓口（封印箱・カウンター）から何ブロック以内で使えるか")
                 .defineInRange("reach", 6.0, 2.0, 32.0);
         STORAGE_RECEIVED_MAX = b
                 .comment("受け取り箱に入る品の数（市場で買った品などが届く）。いっぱいのときは、届く品を受け付けない")
                 .defineInRange("receivedMax", 270, 27, 2700);
+        b.pop();
+
+        b.comment("ギルドスタッシュ（12月22日のご指示「パーティー共有のスタッシュ」。ご回答：ギルドで開く・27枠から広げる）。"
+                        + "パーティを組むと、ギルドの画面から1ページ（27枠）を無料で使える。メンバーのだれでも、ノットでページを増やせる")
+                .push("guildStash");
+        GUILD_STASH_PAGE_PRICES = b
+                .comment("2ページ目から順に、ページを増やす値段【補完】（10,000／30,000／60,000／100,000／150,000）")
+                .defineList("pagePrices", java.util.List.<Number>of(10_000L, 30_000L, 60_000L, 100_000L, 150_000L),
+                        o -> o instanceof Number n && n.longValue() >= 0);
+        GUILD_STASH_MAX_PAGES = b
+                .comment("ページ数の上限【補完】（6ページ＝162枠。6人のパーティで1人1ページ分）。増やす値段の数＋1までしか増やせない")
+                .defineInRange("maxPages", 6, 1, 20);
         b.pop();
 
         b.comment("フリーマーケット（Phase 6。Phase 0-A 20章。【確定】は値段の幅をconfigで変えられること、相場の変動をオン・オフできること）")

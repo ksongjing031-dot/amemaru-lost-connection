@@ -20,15 +20,17 @@ import java.util.UUID;
  * {@code amemaru_storage.dat}）。本人がオフラインでも、管理者が確かめられる。
  *
  * <ul>
- *   <li>契約したページ数（0なら契約していない。1ページ＝27枠、上限は config。Phase 0-A 20章「上限5ページ（135枠）」）</li>
- *   <li>中身（ページ数×27枠）</li>
+ *   <li>契約したページ数（0なら契約していない。上限は config）。12月22日に決定：1ページ＝54枠・上限10ページ（540枠）。
+ *       前は Phase 0-A 20章「1ページ27枠・上限5ページ（135枠）」。前に預けた品は、同じ番号の枠のまま（前の1・2ページ目が
+ *       いまの1ページ目にまとまる）</li>
+ *   <li>中身（ページ数×54枠）</li>
  *   <li>受け取り箱（フリマで買った品などが届く。契約していなくても使える）</li>
  * </ul>
  */
 public final class StorageData extends SavedData {
     private static final String NAME = "amemaru_storage";
-    /** 1ページの枠の数 */
-    public static final int PAGE_SIZE = 27;
+    /** 1ページの枠の数（12月22日に27から54へ） */
+    public static final int PAGE_SIZE = 54;
 
     /** 1人の倉庫 */
     public static final class Box {
@@ -132,6 +134,17 @@ public final class StorageData extends SavedData {
     }
 
     private final Map<UUID, Box> boxes = new HashMap<>();
+    /** 設定を書き換えた版（{@link StorageConfigMigration}） */
+    private int settingsVersion;
+
+    int settingsVersion() {
+        return settingsVersion;
+    }
+
+    void setSettingsVersion(int value) {
+        settingsVersion = value;
+        setDirty();
+    }
 
     public static StorageData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(StorageData::load, StorageData::new, NAME);
@@ -172,6 +185,7 @@ public final class StorageData extends SavedData {
 
     static StorageData load(CompoundTag tag) {
         StorageData data = new StorageData();
+        data.settingsVersion = tag.getInt("settingsVersion");
         ListTag list = tag.getList("boxes", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompound(i);
@@ -230,6 +244,7 @@ public final class StorageData extends SavedData {
             list.add(entry);
         }
         tag.put("boxes", list);
+        tag.putInt("settingsVersion", settingsVersion);
         return tag;
     }
 }

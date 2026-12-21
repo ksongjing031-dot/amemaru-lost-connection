@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 個人倉庫の画面の中身（サーバーとクライアントで同じ形。Phase 6）。27枠（いま見ているページ）と持ち物。
+ * 個人倉庫の画面の中身（サーバーとクライアントで同じ形。Phase 6）。54枠（いま見ているページ。12月22日に27枠から）と持ち物。
  *
  * <p>ページの切り替え・並べ替え・契約・拡張・受け取り箱の品を全部取る、は画面のボタン（{@link #clickMenuButton}）で
  * サーバーに頼む。品の出し入れは、ふつうの箱と同じく、サーバーが1つずつ確かめて行う（Phase 0-B 9章 {@code StorageMove}）。</p>
@@ -45,11 +45,13 @@ public class StorageMenu extends AbstractContainerMenu {
     public static final int BUTTON_TAKE_ALL = 43;
     public static final int BUTTON_CONTRACT_INFO = 44;
 
-    /** 枠の場所（画面の中の座標。画面の絵と合わせる） */
-    public static final int GRID_X = 38;
-    public static final int GRID_Y = 42;
-    public static final int INVENTORY_X = 38;
-    public static final int INVENTORY_Y = 140;
+    /** 枠の場所（画面の中の座標。画面の絵と合わせる。12月22日：1ページ6段になったので、ボタンは枠の右に並べる） */
+    public static final int GRID_X = 10;
+    public static final int GRID_Y = 37;
+    public static final int INVENTORY_X = 10;
+    public static final int INVENTORY_Y = 158;
+    /** 1ページの段の数 */
+    public static final int ROWS = StorageData.PAGE_SIZE / 9;
 
     private static final int DATA_PAGES = 0;
     private static final int DATA_PAGE = 1;
@@ -123,7 +125,7 @@ public class StorageMenu extends AbstractContainerMenu {
     }
 
     private void addSlots(Inventory inventory) {
-        for (int row = 0; row < 3; row++) {
+        for (int row = 0; row < ROWS; row++) {
             for (int column = 0; column < 9; column++) {
                 addSlot(new StorageSlot(view, column + row * 9, GRID_X + column * 18, GRID_Y + row * 18));
             }
@@ -334,7 +336,7 @@ public class StorageMenu extends AbstractContainerMenu {
         }
     }
 
-    /** サーバーの、いま見ているページ（倉庫の27枠か、受け取り箱の27個）。 */
+    /** サーバーの、いま見ているページ（倉庫の54枠か、受け取り箱の54個）。 */
     private final class PageView implements Container {
         private int storageIndex(int slot) {
             return page * StorageData.PAGE_SIZE + slot;

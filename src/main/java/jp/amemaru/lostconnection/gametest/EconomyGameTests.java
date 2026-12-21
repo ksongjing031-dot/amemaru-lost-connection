@@ -124,8 +124,9 @@ public final class EconomyGameTests {
     }
 
     /**
-     * 個人倉庫の契約と拡張：値段（500・5,000・20,000・60,000・150,000）と上限5ページ、足りなければ契約できない、
-     * 減らすと外に出る品は受け取り箱へ（なくさない）、受け取り箱の上限。
+     * 個人倉庫の契約と拡張：値段（500・5,000・20,000・60,000・150,000、12月22日から6〜10ページ目の200,000・250,000・300,000・
+     * 400,000・500,000）と上限10ページ（1ページ54枠＝540枠）、足りなければ契約できない、減らすと外に出る品は受け取り箱へ
+     * （なくさない）、受け取り箱の上限。前の決まり（27枠のページ）で預けた品は、同じ番号の枠のまま読める。
      */
     @GameTest(template = EMPTY)
     public static void storageContractAndPages(GameTestHelper helper) {
@@ -142,26 +143,28 @@ public final class EconomyGameTests {
                 "足りないのに契約できました");
         check(helper, StorageService.expand(p, box) == StorageService.Result.NOT_CONTRACTED, "契約していないのにページを増やせました");
         Wallet.set(p, d, 5_500, "gametest");
-        check(helper, StorageService.contract(p, box) == StorageService.Result.OK && box.pages() == 1 && box.capacity() == 27
+        check(helper, StorageService.contract(p, box) == StorageService.Result.OK && box.pages() == 1 && box.capacity() == 54
                 && d.getKnots() == 5_000, "契約できないか、値段・ページが違います：" + box.pages() + "・" + d.getKnots());
         check(helper, StorageService.contract(p, box) == StorageService.Result.ALREADY, "2度契約できました");
         check(helper, StorageService.expand(p, box) == StorageService.Result.OK && box.pages() == 2 && d.getKnots() == 0,
                 "2ページ目が5,000ノットで増えません");
         check(helper, StorageService.nextPrice(0) == 500 && StorageService.nextPrice(2) == 20_000 && StorageService.nextPrice(3) == 60_000
-                && StorageService.nextPrice(4) == 150_000 && StorageService.nextPrice(5) == -1 && StorageService.maxPages() == 5,
-                "倉庫の値段か上限が設計書と違います");
-        Wallet.set(p, d, 1_000_000, "gametest");
-        for (int i = 0; i < 3; i++) {
+                && StorageService.nextPrice(4) == 150_000 && StorageService.nextPrice(5) == 200_000 && StorageService.nextPrice(6) == 250_000
+                && StorageService.nextPrice(7) == 300_000 && StorageService.nextPrice(8) == 400_000 && StorageService.nextPrice(9) == 500_000
+                && StorageService.nextPrice(10) == -1 && StorageService.maxPages() == 10,
+                "倉庫の値段か上限が、12月22日の決まりと違います");
+        Wallet.set(p, d, 3_000_000, "gametest");
+        for (int i = 0; i < 8; i++) {
             StorageService.expand(p, box);
         }
-        check(helper, box.pages() == 5 && box.capacity() == 135 && d.getKnots() == 1_000_000 - 230_000,
-                "5ページ（135枠）にならないか、値段が違います：" + box.pages() + "・" + d.getKnots());
-        check(helper, StorageService.expand(p, box) == StorageService.Result.MAX && box.pages() == 5, "上限をこえて増やせました");
+        check(helper, box.pages() == 10 && box.capacity() == 540 && d.getKnots() == 3_000_000 - 1_880_000,
+                "10ページ（540枠）にならないか、値段が違います：" + box.pages() + "・" + d.getKnots());
+        check(helper, StorageService.expand(p, box) == StorageService.Result.MAX && box.pages() == 10, "上限をこえて増やせました");
 
         // 減らすと、外に出る枠の品は受け取り箱へ
-        box.set(27 * 4 + 3, new ItemStack(Items.DIAMOND, 5));
-        box.setPages(4);
-        check(helper, box.capacity() == 108 && box.receivedCount() == 1 && box.received().get(0).is(Items.DIAMOND)
+        box.set(54 * 9 + 3, new ItemStack(Items.DIAMOND, 5));
+        box.setPages(9);
+        check(helper, box.capacity() == 486 && box.receivedCount() == 1 && box.received().get(0).is(Items.DIAMOND)
                 && box.received().get(0).getCount() == 5, "ページを減らしたときに、外に出た品が受け取り箱に移りません");
 
         // 受け取り箱に届ける（上限まで）
@@ -182,8 +185,34 @@ public final class EconomyGameTests {
         // 保存して読み直す
         StorageData loaded = StorageData.fromTag(storage.save(new CompoundTag()));
         StorageData.Box copy = loaded.peek(p.getUUID());
-        check(helper, copy != null && copy.pages() == 4 && copy.receivedCount() == 27 && copy.received().get(0).is(Items.DIAMOND),
+        check(helper, copy != null && copy.pages() == 9 && copy.receivedCount() == 27 && copy.received().get(0).is(Items.DIAMOND),
                 "倉庫を保存して読み直すと、中身が変わります");
+
+        // 前の決まり（1ページ27枠・5ページ）で保存した倉庫：同じ番号の枠のまま読め、5ページで270枠になる
+        CompoundTag oldTag = new CompoundTag();
+        net.minecraft.nbt.ListTag oldBoxes = new net.minecraft.nbt.ListTag();
+        CompoundTag oldBox = new CompoundTag();
+        oldBox.putUUID("owner", p.getUUID());
+        oldBox.putInt("pages", 5);
+        net.minecraft.nbt.ListTag oldItems = new net.minecraft.nbt.ListTag();
+        CompoundTag oldItem = new ItemStack(Items.EMERALD, 7).save(new CompoundTag());
+        oldItem.putInt("Slot", 134);
+        oldItems.add(oldItem);
+        oldBox.put("items", oldItems);
+        oldBoxes.add(oldBox);
+        oldTag.put("boxes", oldBoxes);
+        StorageData.Box oldCopy = StorageData.fromTag(oldTag).peek(p.getUUID());
+        check(helper, oldCopy != null && oldCopy.pages() == 5 && oldCopy.capacity() == 270 && oldCopy.get(134).is(Items.EMERALD)
+                && oldCopy.get(134).getCount() == 7, "前の決まりで預けた品が、読み直すと消えるか、場所が変わります");
+
+        // 前の決まりのままの設定だけを、新しい決まりに書き換える（手で変えた設定は書き換えない）
+        check(helper, jp.amemaru.lostconnection.economy.StorageConfigMigration.isOld(5, java.util.List.of(5_000L, 20_000L, 60_000L, 150_000L))
+                && jp.amemaru.lostconnection.economy.StorageConfigMigration.isOld(5, java.util.List.of(5_000, 20_000, 60_000, 150_000))
+                && !jp.amemaru.lostconnection.economy.StorageConfigMigration.isOld(10,
+                        jp.amemaru.lostconnection.economy.StorageConfigMigration.PAGE_PRICES)
+                && !jp.amemaru.lostconnection.economy.StorageConfigMigration.isOld(6, java.util.List.of(5_000L, 20_000L, 60_000L, 150_000L))
+                && !jp.amemaru.lostconnection.economy.StorageConfigMigration.isOld(5, java.util.List.of(5_000L, 20_000L, 60_000L, 100_000L)),
+                "前の決まりの設定の見分けが違います");
         box.setPages(0);
         box.received().clear();
         Wallet.set(p, d, 0, "gametest");
@@ -217,7 +246,7 @@ public final class EconomyGameTests {
         menu.clickMenuButton(p, StorageMenu.BUTTON_PAGE + 1);
         check(helper, menu.page() == 1 && menu.getSlot(10).getItem().isEmpty(), "2ページ目に切り替わりません");
         menu.getSlot(0).set(new ItemStack(Items.EMERALD));
-        check(helper, box.get(27).is(Items.EMERALD), "2ページ目の枠が、倉庫の28番に対応していません");
+        check(helper, box.get(54).is(Items.EMERALD), "2ページ目の枠が、倉庫の55番に対応していません");
         StorageService.deliver(server, p.getUUID(), "amt_store_b", new ItemStack(Items.GOLD_INGOT, 4));
         menu.clickMenuButton(p, StorageMenu.BUTTON_RECEIVE);
         check(helper, menu.onReceivePage() && menu.getSlot(0).getItem().is(Items.GOLD_INGOT), "受け取り箱の品が出ません");
