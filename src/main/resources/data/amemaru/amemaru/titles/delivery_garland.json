@@ -1,0 +1,12 @@
+{
+  "_comment": "12月21日：週ごとの全員納品。3週目：前夜祭の大きな飾り（中央広場の飾り門）。名前は【補完】",
+  "name": "結びの灯をかけた者",
+  "field": "story",
+  "kind": "normal",
+  "condition": {
+    "type": "event",
+    "event": "delivery_garland"
+  },
+  "description": "結びの週の全員納品（光の糸）がサーバーで達せられた（その場にいなかった人にも贈る）",
+  "order": 472
+}

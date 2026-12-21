@@ -110,7 +110,9 @@ public final class StoryTowerGameTests {
         // 12月20日：工房の店主（ベルタ・オーレリアンのいつもの会話と、ドランの最初の会話）で140
         // 12月21日：街に置いたNPCの会話（ハーヴィ・マルタ・フィン・ティナのいつもとエピローグ8・マルグリットのいつも・エンディングの
         // あと・エピローグ3・店の人12・グスタフ1・ギャンブラーのいつも・聞き終えたあと・開く前の3）で167
-        check(helper, DialogueDefs.all().size() == 167, "会話の数が167ではありません：" + DialogueDefs.all().size() + " " + DialogueDefs.all().keySet());
+        // 12月21日（日程表の催し）：記憶の帰還祭の思い出話6（リリア・ガルド・ポッカ・ペトラ・ジゼル・バルド）・転職のお披露目（ガルド）・
+        // 大結晶前の問い（ガルド）で175
+        check(helper, DialogueDefs.all().size() == 175, "会話の数が175ではありません：" + DialogueDefs.all().size() + " " + DialogueDefs.all().keySet());
         // Phase 8 その1：2階に入る・2階の初撃破・霧の奥の少女（ノアの初目撃）。その2：3階に入る・3階の初撃破・白い流れ。
         // 11月24日：4階に入る・初撃破・騎士団の野営の跡・遺品・白い壁画、5階に入る・初撃破・奈落のふち・格子の空で19
         // 11月25日：6階に入る・村の入口・凍った市場・オーロラの見晴らし・記憶の氷像4つ・初撃破で28
@@ -140,7 +142,8 @@ public final class StoryTowerGameTests {
         // 12月7日（19日目の街）：前夜祭のガルドの演説で246。12月7日（20階）：20階に入る・出陣式・コアの間・四つの環の始まり4つで253。
         // 最終決戦の段階2「白の侵攻」で254。段階3〜5（問い・NULLとの対話・最終断絶・NULLの核・結び）で259
         // エンディング（リンク・コアの再起動〈20階・ほかの所〉・コネリアの場面）で262
-        check(helper, StoryEventManager.all().size() == 262, "ストーリーイベントの数が262ではありません：" + StoryEventManager.all().size());
+        // 12月21日（日程表の催し）：エルネストの講義・15日目の夜の大結晶前の会話で264
+        check(helper, StoryEventManager.all().size() == 264, "ストーリーイベントの数が264ではありません：" + StoryEventManager.all().size());
         for (DialogueDef dialogue : DialogueDefs.all().values()) {
             check(helper, NpcDefs.get(dialogue.npc()) != null, "会話 " + dialogue.id() + " のNPC " + dialogue.npc() + " の定義がありません");
         }

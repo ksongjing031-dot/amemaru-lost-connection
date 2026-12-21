@@ -178,7 +178,7 @@ python3 tools/audio/boss_music.py ordo          # オルドの曲
 
 - 7〜10階（第2章の残り）
 - （11月26日にできた）霜銀シリーズ・守護者シリーズ・村長の毛皮の見た目を、塗り直しから形の作り直しに（霜銀＝雪の村の冬の装い、守護者＝白い石と翠の核、村長の毛皮＝オルドの冬の装い。[`docs/gear/frost_silver.md`](gear/frost_silver.md)・[`docs/gear/guardian.md`](gear/guardian.md)）
-- 職人週間（第2週の全員納品「霜銀と灼鋼」）
+- ~~職人週間（第2週の全員納品「霜銀と灼鋼」）~~ 12月21日に作った（[`docs/phase9_1221_events.md`](phase9_1221_events.md)）
 
 ## 11月30日の改善（ゲーム体験改善の追加指示書）
 

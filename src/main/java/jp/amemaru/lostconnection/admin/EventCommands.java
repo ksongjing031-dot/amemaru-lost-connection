@@ -125,6 +125,8 @@ public final class EventCommands {
                 return jp.amemaru.lostconnection.town.FestivalService.stop(server);
             }
         });
+        // 12月21日：日程表の催し（生産品評会の投票・記憶の帰還祭・転職のお披露目・エルネストの講義・15日目の夜の大結晶前の会話）
+        jp.amemaru.lostconnection.town.events.TownEvents.registerAdminEvents();
     }
 
     private static final SuggestionProvider<CommandSourceStack> IDS = (ctx, builder) ->

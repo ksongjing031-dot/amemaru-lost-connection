@@ -1,0 +1,23 @@
+{
+  "_comment": "2週目の全員納品（Phase 0-A 15章：2週目（8〜15日）職人と記憶の週。霜銀と灼鋼 各2,500個 → 工房街に大炉。11章の8日目「第2週の全員納品『霜銀と灼鋼』開始」）。灼鋼は、品としては「灼鋼の原石」（11階から）。目標は25人基準。大炉の形と、記念品と称号の名前は【補完】",
+  "order": 2,
+  "name": "職人と記憶の週の全員納品",
+  "theme": "職人と記憶の週",
+  "start_day": 8,
+  "end_day": 15,
+  "items": [
+    {
+      "item": "amemaru:frost_silver",
+      "goal": 2500
+    },
+    {
+      "item": "amemaru:scorch_ore",
+      "goal": 2500
+    }
+  ],
+  "memento": "amemaru:memento_great_forge",
+  "title": "amemaru:delivery_great_forge",
+  "flag": "amemaru:delivery/great_forge",
+  "overlay": "workshop_great_forge",
+  "result": "工房街に大炉がともる"
+}

@@ -65,11 +65,14 @@ import java.util.Set;
  *       小屋から取引所。露店も借りられる）・{@code amemaru:open_replay}（教会の見習いティナから「これまでの記録」＝記憶の再生の一覧）・
  *       {@code amemaru:gambler_drink}（カジノの前の「酒に飲まれたギャンブラー」に度数の高いお酒を1本渡す。その日の当たり台のヒントが
  *       1つ進む。{@link jp.amemaru.lostconnection.casino.GamblerService}）</li>
+ *   <li>12月21日：{@code amemaru:town_event}（日程表の催し。{@code do}：open〈催しの受付の画面。{@code tab}〉・memory_talk〈記憶の帰還祭の
+ *       思い出話を聞いた〉・showcase〈転職のお披露目〉・lecture〈エルネストの講義を聞く〉・crystal_answer〈大結晶前の問いの答え。
+ *       {@code answer}：1〜4〉。{@link jp.amemaru.lostconnection.town.events.TownEvents}）</li>
  * </ul>
  * 大結晶の「記憶の再生」で見返すときは、処理を行わない（見るだけ）。
  */
 public record StoryAction(String type, JsonObject params) {
-    private static final Set<String> TYPES = Set.of("amemaru:set_flags", "amemaru:roster", "amemaru:open_job_screen",
+    private static final Set<String> TYPES = Set.of("amemaru:town_event", "amemaru:set_flags", "amemaru:roster", "amemaru:open_job_screen",
             "amemaru:open_floor_select", "amemaru:guide", "amemaru:play_event", "amemaru:give_item", "amemaru:close",
             "amemaru:open_guild", "amemaru:start_quest", "amemaru:report_quest", "amemaru:bond", "amemaru:give_record_book",
             "amemaru:decipher_records", "amemaru:grant_title", "amemaru:open_titles", "amemaru:open_record_book",
@@ -90,6 +93,10 @@ public record StoryAction(String type, JsonObject params) {
             String type = Json.parseId(Json.string(json, "type"), "actions.type").toString();
             if (!TYPES.contains(type)) {
                 throw new DefinitionException("「actions」の「" + type + "」は知らない処理です（使えるのは " + String.join("・", TYPES) + "）");
+            }
+            if (type.equals("amemaru:town_event")) {
+                // 12月21日：日程表の催し。do がなければ・知らなければ定義の誤り
+                jp.amemaru.lostconnection.town.events.TownEvents.checkAction(json);
             }
             if (type.equals("amemaru:open_shop")) {
                 Json.id(json, "shop");   // 12月14日：NPC の店。shop（店の定義の ID）がなければ定義の誤り
@@ -183,6 +190,8 @@ public record StoryAction(String type, JsonObject params) {
                     jp.amemaru.lostconnection.guild.QuestService.accept(player, quest, npc == null ? null : npc.npcId());
                 }
             }
+            // 12月21日：日程表の催し（受付の画面・記憶の帰還祭の思い出話・転職のお披露目・講義・大結晶前の問いの答え）
+            case "amemaru:town_event" -> jp.amemaru.lostconnection.town.events.TownEvents.runAction(player, params);
             case "amemaru:report_quest" -> {
                 ResourceLocation quest = Json.optionalId(params, "quest");
                 jp.amemaru.lostconnection.guild.QuestService.report(player, quest, npc == null ? null : npc.npcId());

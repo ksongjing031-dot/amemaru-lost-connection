@@ -1,0 +1,50 @@
+{
+  "_comment": "12月21日：11日目「転職のお披露目」（Phase 0-A 11章）。管理者が event start job_showcase でひらいている間（サーバーの印 event/job_showcase）、上位職になった人（town_event/promoted。立てる印ではない）がガルドに話すと、お披露目できる（サーバー全体に知らせ、本人のまわりに光。town/events/TownEvents）。お披露目は一人一度（town_event/showcased）。ギルドの「催し」の画面からもできる。ふつうの物語の会話（優先度36〜）が先。台詞は【補完】",
+  "npc": "amemaru:gard",
+  "priority": 33,
+  "conditions": {
+    "opening": 2,
+    "flags_all": [
+      "amemaru:event/job_showcase",
+      "amemaru:town_event/promoted"
+    ],
+    "flags_none": [
+      "amemaru:town_event/showcased"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "smile",
+      "text": "おう、{player}。上位職になったそうだな",
+      "next": "s2"
+    },
+    "s2": {
+      "expression": "stern",
+      "text": "ギルドの皆に、見せてやれ。……胸を張れ",
+      "choices": [
+        {
+          "text": "お披露目する",
+          "actions": [
+            {
+              "type": "amemaru:town_event",
+              "do": "showcase"
+            }
+          ],
+          "next": "a1"
+        },
+        {
+          "text": "あとにする",
+          "next": "a2"
+        }
+      ]
+    },
+    "a1": {
+      "expression": "smile",
+      "text": "いい面構えだ。……お前の名は、俺が覚えた"
+    },
+    "a2": {
+      "text": "好きにしろ。ただし、今日のうちにな"
+    }
+  }
+}

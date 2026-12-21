@@ -1,0 +1,115 @@
+{
+  "_comment": "12月21日：13日目「エルネストの講義（これまでの振り返り。途中参加者向け）」（Phase 0-A 11章・15章「これまでの物語を振り返る講義。途中参加者が追いつける。戦闘が苦手な人の役割：参加するだけでよい」）。管理者の /amemaru admin event start ernesto_lecture で、街にいる人の画面で流す（塔の中・遠くの人には知らせだけ。ひらいている間は、ギルドの「催し」の画面から聞ける。town/events/TownEvents）。最後まで聞いた人に13章「イベント参加」のCP。大結晶の記憶の再生で、いつでも見返せる。12日目までに明かされたことだけを話す（12章の伏線の管理：召喚・呼ばれた・選ばれた・全域同期・最終断絶の言葉は使わない。ノアの正体には触れない）。字幕だけの場面なので、どこで見ても同じ。台詞は【補完】",
+  "title": "エルネストの講義",
+  "trigger": {
+    "type": "amemaru:admin"
+  },
+  "scope": "player",
+  "replayable": true,
+  "steps": [
+    {
+      "type": "amemaru:hud",
+      "hide": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.bell.use",
+      "volume": 0.6,
+      "pitch": 1.2
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "ギルドの2階の資料室。黒板の前に、エルネストが立った。",
+      "ticks": 100,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "エルネスト「さて、講義を始めるとしようかの。これまでの記録の、ふり返りじゃ」",
+      "ticks": 110,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "エルネスト「おぬしらは、大結晶のそばで目を覚ました。リリアが名簿に名を書き、ガルドが仮登録をした」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "エルネスト「3階の記録で、わしと出会い、記録帳ができた。見つけた記録は、ぜんぶそこに残っておる」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "エルネスト「5階で古代の守護者を倒し、古代文明が滅んだことと、リンク・コアの名がわかった」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:block.amethyst_block.chime",
+      "volume": 0.6,
+      "pitch": 0.8
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "エルネスト「6階から、ロストが街にも及んだ。人が人を忘れる。……つらい日々じゃったのう」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "エルネスト「それでも『ただいま』の声が重なって、リリアは思い出した。つながりは、忘却より強い」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "エルネスト「9階では白き声の書簡。その夜は街が襲われ、皆で大結晶を守った」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "エルネスト「10階で忘却の女王を倒し、街の記憶が戻った。そして記録に、NULLという名が現れた」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "エルネスト「11階からは坑道と工房じゃ。ドランの昔の相棒、エミルの刻印と残響が見つかった」",
+      "ticks": 130,
+      "wait": true
+    },
+    {
+      "type": "amemaru:sound",
+      "sound": "minecraft:item.book.page_turn",
+      "volume": 0.8,
+      "pitch": 1.0
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "エルネスト「途中から来た者も、ここから追いつける。記録帳と、大結晶の記憶の再生は、いつでも見返せる」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "エルネスト「わからぬことは、わしかリリアに聞くとよい。……講義は、ここまでじゃ」",
+      "ticks": 120,
+      "wait": true
+    },
+    {
+      "type": "amemaru:subtitle",
+      "text": "エルネスト「この塔は、まだ書き終わっておらん。続きを書くのは、おぬしらじゃ。実に、実に興味深い！」",
+      "ticks": 140,
+      "wait": true
+    },
+    {
+      "type": "amemaru:hud",
+      "hide": false
+    }
+  ]
+}

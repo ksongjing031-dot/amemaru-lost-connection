@@ -23,7 +23,7 @@ Phase 0-B 10章（管理者機能）と11章（不正対策）を、いまの作
 | 進行 | `floor unlock <階>`・`floor lock <階>` | ある（`floor unlock <階> in <分>`・`floor list`・`floor status <階>`・`floor tp <階>`） |
 | 進行 | `announce <文> <分>` | ある。並びは `announce <分> <文>`（文に空白を入れられるよう、文を後ろにした） |
 | 進行 | `blessing up <階>` | ある（`blessing <階>` で見る・`blessing set <階> <段>`） |
-| 催し | `event start <催し>`・`event stop <催し>` | ある（釣り大会・カジノナイト・街の襲撃・前夜祭。`event list`。品評会は催しとしては作っていない） |
+| 催し | `event start <催し>`・`event stop <催し>` | ある（釣り大会・カジノナイト・街の襲撃・前夜祭。12月21日から、生産品評会の投票 `contest`・記憶の帰還祭・転職のお披露目・エルネストの講義・大結晶前の夜も。`event list`。全員納品・品評会の出品・出し物のようすと手直しは `townevent`。[`docs/phase9_1221_events.md`](phase9_1221_events.md)） |
 | 決戦 | `finale prepare`・`finale start`・`finale stage <段階>` | ある（ほかに `finale status`・`finale stop`・段階ごとの操作。返事に「次：」） |
 | 決戦 | `epilogue start`・`epilogue end` | ある（`epilogue status`） |
 | 物語 | `story trigger <イベント>`・`story replay <イベント>` | ある（`story list`・`story opening`・`story status` など） |

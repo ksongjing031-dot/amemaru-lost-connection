@@ -1,0 +1,82 @@
+{
+  "_comment": "12月21日：15日目の夜「大結晶前で全員参加の会話イベント」の、ガルドの問い（Phase 0-A 11章）。場面 town/crystal_night の最後に開く。催しの間（サーバーの印 event/crystal_night）は、ガルドに話しかけても開く（まだ答えていない人。town_event/answered）。答えは4つ（どれを選んでも物語は進む。正解はない。0-A 14章）。おひらきで、答えの数をみんなに知らせる（town/events/TownEvents）。答えた人に13章「イベント参加」のCP。台詞は【補完】",
+  "npc": "amemaru:gard",
+  "priority": 55,
+  "conditions": {
+    "opening": 2,
+    "flags_all": [
+      "amemaru:event/crystal_night"
+    ],
+    "flags_none": [
+      "amemaru:town_event/answered"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "stern",
+      "text": "……聞かせてくれ。これから、どうする？",
+      "choices": [
+        {
+          "text": "塔の上を目指す",
+          "actions": [
+            {
+              "type": "amemaru:town_event",
+              "do": "crystal_answer",
+              "answer": 1
+            }
+          ],
+          "next": "a1"
+        },
+        {
+          "text": "この街を守る",
+          "actions": [
+            {
+              "type": "amemaru:town_event",
+              "do": "crystal_answer",
+              "answer": 2
+            }
+          ],
+          "next": "a2"
+        },
+        {
+          "text": "みんなと一緒にいる",
+          "actions": [
+            {
+              "type": "amemaru:town_event",
+              "do": "crystal_answer",
+              "answer": 3
+            }
+          ],
+          "next": "a3"
+        },
+        {
+          "text": "まだ、わからない",
+          "actions": [
+            {
+              "type": "amemaru:town_event",
+              "do": "crystal_answer",
+              "answer": 4
+            }
+          ],
+          "next": "a4"
+        }
+      ]
+    },
+    "a1": {
+      "expression": "smile",
+      "text": "ああ。上で待っているものを、確かめに行こう。……生きて戻れ"
+    },
+    "a2": {
+      "expression": "smile",
+      "text": "頼もしいな。戻る場所があるから、上へ行ける"
+    },
+    "a3": {
+      "expression": "smile",
+      "text": "それでいい。ひとりで抱えるな。それが、この街のやり方だ"
+    },
+    "a4": {
+      "text": "わからなくていい。わかるまで、ここにいろ"
+    }
+  }
+}

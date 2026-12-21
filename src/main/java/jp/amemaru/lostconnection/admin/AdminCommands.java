@@ -133,6 +133,8 @@ public final class AdminCommands {
                         .then(CasinoCommands.casinoCommand())
                         // Phase 7 その4：寄付と共同事業
                         .then(ProjectCommands.projectCommand())
+                        // 12月21日：日程表の催し（週ごとの全員納品・生産品評会・出し物募集）
+                        .then(TownEventCommands.townEventCommand())
                         // 11月26日：ひとり確認モード（ひとりで1〜8階のギミックとボスの仕掛けを確かめる）
                         .then(SoloCommands.soloCommand())
                         .then(RouteCommands.routeCommand())

@@ -139,7 +139,11 @@ public final class CityCommands {
             new Placement("casino_highlow", "casino", 5, -3, 68, true),
             // 11月27日：共同事業⑥は魚レースをやめて「カジノの新台入替」（2階の宴の間を新台の間に）
             new Placement("casino_new_machines", "casino", 5, -3, 68, true),
-            new Placement("tower_plaza_monument", "tower", -23, -1, -147, true));
+            new Placement("tower_plaza_monument", "tower", -23, -1, -147, true),
+            // 12月21日：週ごとの全員納品のごほうび（Phase 0-A 15章。2週目「工房街に大炉」・3週目「前夜祭の大きな飾り」）。
+            // tools/mapgen/build_town_events.py。town/events/DeliveryService が、達したときに重ねる
+            new Placement("workshop_great_forge", "weapon", 103, 1, -3, true),
+            new Placement("plaza_festival_garland", "town", -22, 1, -22, true));
 
     /** ゾーニングの図の道と広場（x0, z0, x1, z1。両端を含む）。中央広場と城壁沿いの道は丸いので別に見る。 */
     private static final int[][] ROADS = {
@@ -191,6 +195,9 @@ public final class CityCommands {
             new View("new_machines", 26.5, 10, 78.5, 0, 22),
             new View("monument", -5.5, 2, -127.5, 108, -5),
             new View("forge", 93.5, 1, -14.5, 180, -10),
+            // 12月21日：週ごとの全員納品のごほうび（工房街の突き当たりの大炉・中央広場の4つの入口の飾り門）
+            new View("great_forge", 96.5, 1, 0.5, -90, -10),
+            new View("garland", 0.5, 1, -12.5, 180, -12),
             // 12月15日：城壁の外（南の門の上から南の道と湖・東の城壁の上から東の草原・塔前広場の上から北の荒れ地・西の城壁の上から西の森・
             // 南東の空から街と南の森・エンディングの空のカメラの終わり（南の地平線を見る））
             new View("outskirts_south", 0.5, 26, 100.5, 0, 12),
@@ -293,7 +300,10 @@ public final class CityCommands {
         List<StructureTemplate> templates = new ArrayList<>();
         List<String> edited = new ArrayList<>();
         // Phase 7 その4：完成した共同事業の「育ったあと」の形は、建て直しても重ねる
-        java.util.Set<String> overlays = jp.amemaru.lostconnection.town.ProjectService.builtOverlays(level.getServer());
+        java.util.Set<String> overlays = new java.util.LinkedHashSet<>(
+                jp.amemaru.lostconnection.town.ProjectService.builtOverlays(level.getServer()));
+        // 12月21日：達成した週ごとの全員納品の形（記念碑・大炉・飾り門）も
+        overlays.addAll(jp.amemaru.lostconnection.town.events.DeliveryService.builtOverlays(level.getServer()));
         for (Placement placement : PLACEMENTS) {
             if (placement.grown() && !grown && !overlays.contains(placement.name())) {
                 tags.add(null);

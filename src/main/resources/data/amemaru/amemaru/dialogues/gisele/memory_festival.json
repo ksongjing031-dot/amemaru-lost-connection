@@ -1,0 +1,68 @@
+{
+  "_comment": "12月21日：10日目「記憶の帰還祭」（Phase 0-A 11章・15章「戻ってきた記憶を祝う祭り。NPCが思い出話をする」）。管理者が event start memory_festival でひらいている間（サーバーの印 event/memory_festival）、話しかけると思い出話を聞ける（一人一度。聞いた人に13章「イベント参加」のCPと、親密度を少し）。ふつうの物語の会話（優先度36〜）が先。ジゼルは6日目からプレイヤーを忘れていた街の人のひとり（FORGET_DAY6）。台詞は【補完】",
+  "npc": "amemaru:gisele",
+  "priority": 34,
+  "conditions": {
+    "opening": 2,
+    "flags_all": [
+      "amemaru:event/memory_festival"
+    ],
+    "flags_none": [
+      "amemaru:story/memory_talk_gisele"
+    ]
+  },
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "expression": "laugh",
+      "text": "あら、帰還祭の夜ね。今夜の運命の輪は、ご機嫌よ",
+      "next": "s2"
+    },
+    "s2": {
+      "text": "忘れていたあいだも、なぜか、笑う人のことだけは好きだったの",
+      "next": "s3"
+    },
+    "s3": {
+      "text": "顔も名前も出てこないのに、勝っても負けても笑う人がいた、って",
+      "next": "s4"
+    },
+    "s4": {
+      "expression": "smile",
+      "text": "……それ、あなただったのね。思い出せて、うれしいわ",
+      "choices": [
+        {
+          "text": "一回、回していこうかな",
+          "next": "a1"
+        },
+        {
+          "text": "次は、忘れないで",
+          "next": "a2"
+        }
+      ]
+    },
+    "a1": {
+      "expression": "laugh",
+      "text": "ええ、どうぞ。勝っても負けても、笑って帰ること。それがこの館のきまりよ"
+    },
+    "a2": {
+      "expression": "smile",
+      "text": "約束するわ。……なんなら、賭けてもいいわよ"
+    }
+  },
+  "end_actions": [
+    {
+      "type": "amemaru:set_flags",
+      "add": [
+        "amemaru:story/memory_talk_gisele"
+      ]
+    },
+    {
+      "type": "amemaru:town_event",
+      "do": "memory_talk"
+    },
+    {
+      "type": "amemaru:bond",
+      "amount": 3
+    }
+  ]
+}

@@ -98,6 +98,10 @@ public final class ModItems {
     public static final RegistryObject<Item> KEEPSAKE_SERENA = keepsake("keepsake_serena");
     public static final RegistryObject<Item> KEEPSAKE_ERNESTO = keepsake("keepsake_ernesto");
     public static final RegistryObject<Item> KEEPSAKE_NOA = keepsake("keepsake_noa");
+    /** 12月21日：週ごとの全員納品の記念品（Phase 0-A 15章。達すると全員に配る。見た目だけ） */
+    public static final RegistryObject<Item> MEMENTO_MONUMENT = memento("memento_monument");
+    public static final RegistryObject<Item> MEMENTO_GREAT_FORGE = memento("memento_great_forge");
+    public static final RegistryObject<Item> MEMENTO_GARLAND = memento("memento_garland");
     public static final RegistryObject<Item> LOST_BLANK = ITEMS.register("lost_blank", () ->
             new BlockItem(ModBlocks.LOST_BLANK.get(), new Item.Properties()));
     public static final RegistryObject<Item> MEMORY_STONE = ITEMS.register("memory_stone", () ->
@@ -522,6 +526,11 @@ public final class ModItems {
             new ForgeSpawnEggItem(ModEntities.NPC, 0x2E5E3A, 0xF3E6C8, new Item.Properties()));
 
     private ModItems() {
+    }
+
+    private static RegistryObject<Item> memento(String name) {
+        return ITEMS.register(name, () -> new jp.amemaru.lostconnection.item.MementoItem(name,
+                new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     }
 
     private static RegistryObject<Item> keepsake(String name) {
