@@ -72,7 +72,7 @@ public final class NexusService {
     public static final ResourceLocation TABLET_EVENT = AmemaruMod.id("floor15/tablet");
     /** 召喚記録の再生の場面（サーバー全体に流す）。 */
     public static final ResourceLocation SUMMON_EVENT = AmemaruMod.id("floor15/summon_record");
-    /** 召喚記録を見届けた人の称号のできごと（称号「結び手」）。 */
+    /** 召喚記録を見届けた人の称号のできごと（称号「結び人」）。 */
     public static final String TRUTH_WITNESSED = "truth_witnessed";
 
     /** 帳をくぐった人の、もう一度は切られない時（人 → tick）。 */

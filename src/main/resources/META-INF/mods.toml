@@ -8,7 +8,7 @@ version="${mod_version}"
 displayName="${mod_name}"
 authors="${mod_authors}"
 description='''
-Discordサーバー「あめまるさん」のためのRPG Mod。
+Discordサーバー「あめまる」のためのRPG Mod。
 大結晶の街コネリアと、20階の塔をめぐる物語。
 '''
 

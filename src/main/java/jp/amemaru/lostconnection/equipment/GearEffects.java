@@ -134,7 +134,7 @@ public final class GearEffects {
                 }
             }
             if (effect.type() == SpecialEffect.Type.RETIE_EDGE && effect.source().matches(skill) && retiedWithin(attacker, effect.threshold())) {
-                // 12月1日：結び直したばかり（執行者シリーズの武器「結び手の刃」）。刃に青緑の光
+                // 12月1日：結び直したばかり（執行者シリーズの武器「結び人の刃」）。刃に青緑の光
                 multiplier *= 1.0 + effect.percent() / 100.0;
                 if (shouldShow(RETIE_SHOWN, target, attacker.level().getGameTime())) {
                     fx(attacker, GearFxS2C.Kind.EXTRA, attacker, target, RETIE_COLOR);
@@ -751,7 +751,7 @@ public final class GearEffects {
 
     // ---------------------------------------------------------------- 12月1日：執行者シリーズ（15階のボスのレアのシリーズ）
 
-    /** 結び手の刃の光の色（結び直しの青緑）。 */
+    /** 結び人の刃の光の色（結び直しの青緑）。 */
     public static final int RETIE_COLOR = 0x5FE8D0;
     private static final java.util.Map<Integer, Long> RETIE_SHOWN = new java.util.HashMap<>();
     /** 人 → いちばん新しく結び直した tick（ロスト状態の結び直し・15階の断ち切りの結び直し）。 */

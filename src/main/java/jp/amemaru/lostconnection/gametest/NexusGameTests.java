@@ -395,7 +395,7 @@ public final class NexusGameTests {
                 floor15++;
             }
         }
-        // 15階の祈願の★4（結び手の指輪・ひとつ星のお守り）の2で10
+        // 15階の祈願の★4（結び人の指輪・ひとつ星のお守り）の2で10
         // 12月7日（その19の3の5）：23章のユニーク「断ち切れぬ糸巻き」（執行者の初撃破レイドの偉業。15階）で11
         check(helper, floor15 == 11, "15階のアクセサリーが11（作る6つ・レアのお守り2つ・祈願の★4の2つ・ユニークの糸巻き）ではありません：" + floor15);
         jp.amemaru.lostconnection.accessory.AccessoryDef knot = accessory("shear_knot_charm");
@@ -477,7 +477,7 @@ public final class NexusGameTests {
     /**
      * 15階の祈願（12月1日）：中枢の祈願と祈願札。★5は星結びの弓（アーチャー・Lv66・いつも上限・本人専用のユニーク・GeckoLib）で、
      * 10ブロック以内の違うパーティ（またはパーティなし）の味方1人ごとに与えるダメージ +4%・ロストの魔物に +15%。固有スキル「七星結び」は、敵から敵へ6回跳ぶ矢
-     * （つなぎ）で、足止めと星の印。★4は結び手の指輪（結び直し −25%）とひとつ星のお守り（ひとりのとき −5%）。★3に15階の素材。
+     * （つなぎ）で、足止めと星の印。★4は結び人の指輪（結び直し −25%）とひとつ星のお守り（ひとりのとき −5%）。★3に15階の素材。
      */
     @GameTest(template = EMPTY, batch = "nexus_gates")
     public static void floor15Wish(GameTestHelper helper) {
@@ -520,12 +520,12 @@ public final class NexusGameTests {
                         entry.item() + " が、15階のレジェンダリーではありません");
             }
         }
-        check(helper, accessories == 2, "15階の祈願の★4のアクセサリーが2つ（結び手の指輪とひとつ星のお守り）ではありません：" + accessories);
+        check(helper, accessories == 2, "15階の祈願の★4のアクセサリーが2つ（結び人の指輪とひとつ星のお守り）ではありません：" + accessories);
         jp.amemaru.lostconnection.accessory.AccessoryDef ring = accessory("retie_ring");
         check(helper, ring != null && ring.slot() == jp.amemaru.lostconnection.accessory.AccessorySlot.RING && ring.effects().stream()
                         .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.QUICK_RETIE
                                 && Math.abs(e.percent() - 25.0) < EPSILON),
-                "結び手の指輪の効き目が「結び直しにかかる時間 −25%」ではありません");
+                "結び人の指輪の効き目が「結び直しにかかる時間 −25%」ではありません");
         jp.amemaru.lostconnection.accessory.AccessoryDef charm = accessory("lone_star_charm");
         check(helper, charm != null && charm.slot() == jp.amemaru.lostconnection.accessory.AccessorySlot.CHARM && charm.effects().stream()
                         .anyMatch(e -> e.type() == jp.amemaru.lostconnection.equipment.SpecialEffect.Type.LONE_GUARD
@@ -534,7 +534,7 @@ public final class NexusGameTests {
         String ringText = net.minecraft.network.chat.Component.translatable("item.amemaru.retie_ring.effect").getString();
         String charmText = net.minecraft.network.chat.Component.translatable("item.amemaru.lone_star_charm.effect").getString();
         check(helper, ringText.contains("結び直しにかかる時間 −25%") && ringText.contains("合わせて −50%まで"),
-                "結び手の指輪の説明文がありません：" + ringText);
+                "結び人の指輪の説明文がありません：" + ringText);
         check(helper, charmText.contains("受けるダメージ −5%") && charmText.contains("いちばん大きいものが効く"),
                 "ひとつ星のお守りの説明文がありません：" + charmText);
         check(helper, banner.pool(3).stream().anyMatch(e -> e.item().equals(AmemaruMod.id("severed_thread"))),
@@ -543,7 +543,7 @@ public final class NexusGameTests {
     }
 
     /**
-     * 結び手の指輪（12月1日。15階の祈願の★4）：指輪の枠に付けると、結び直し（断ち切りとロスト状態）が 25% 早くなる（3秒が2.25秒・
+     * 結び人の指輪（12月1日。15階の祈願の★4）：指輪の枠に付けると、結び直し（断ち切りとロスト状態）が 25% 早くなる（3秒が2.25秒・
      * ひとりの断ち切りの6秒が4.5秒）。相手が付けていても早くなる。外すと、もとの早さに戻る。
      */
     @GameTest(template = EMPTY, batch = "nexus_boss")
@@ -557,7 +557,7 @@ public final class NexusGameTests {
                 handler.getCurios().get(jp.amemaru.lostconnection.accessory.AccessorySlot.RING.curiosId());
         check(helper, rings != null, "指輪の枠がありません");
         jp.amemaru.lostconnection.accessory.AccessoryDef def = accessory("retie_ring");
-        check(helper, def != null, "結び手の指輪の定義がありません");
+        check(helper, def != null, "結び人の指輪の定義がありません");
         try {
             for (int i = 0; i < rings.getStacks().getSlots(); i++) {
                 rings.getStacks().setStackInSlot(i, net.minecraft.world.item.ItemStack.EMPTY);
@@ -570,9 +570,9 @@ public final class NexusGameTests {
                     net.minecraft.util.RandomSource.create(15L), false, null, 1);
             rings.getStacks().setStackInSlot(0, stack);
             double quick = jp.amemaru.lostconnection.equipment.GearEffects.quickRetie(player, null);
-            check(helper, Math.abs(quick - 0.25) < EPSILON, "結び手の指輪で、結び直しが −25% になりません：" + quick);
+            check(helper, Math.abs(quick - 0.25) < EPSILON, "結び人の指輪で、結び直しが −25% になりません：" + quick);
             check(helper, CutService.retieTicks(player, partner, false) == 45 && LostService.retieNeedTicks(player, partner) == 45,
-                    "結び手の指輪を付けた結び直しが、2.25秒になりません：" + CutService.retieTicks(player, partner, false) + "・"
+                    "結び人の指輪を付けた結び直しが、2.25秒になりません：" + CutService.retieTicks(player, partner, false) + "・"
                             + LostService.retieNeedTicks(player, partner));
             check(helper, CutService.retieTicks(partner, player, false) == 45, "相手が付けているのに、結び直しが早くなりません");
             check(helper, CutService.retieTicks(player, null, true) == 90,
@@ -673,7 +673,7 @@ public final class NexusGameTests {
     }
 
     /**
-     * 執行者シリーズ（12月1日。0-A 21章「15階のレア」）：職業ごとに武器1（結び手の刃）と防具一式4（糸衣に孤の守り・一式の効果）。
+     * 執行者シリーズ（12月1日。0-A 21章「15階のレア」）：職業ごとに武器1（結び人の刃）と防具一式4（糸衣に孤の守り・一式の効果）。
      * 武器4%・防具3%。自分の職業の品だけを引く。武器は GeckoLib で描く武器。
      */
     @GameTest(template = EMPTY, batch = "nexus_boss")
@@ -714,7 +714,7 @@ public final class NexusGameTests {
                 }
             }
             check(helper, weapons == 1 && mantles == 1 && armor.size() == 4,
-                    job + " の執行者シリーズが、武器1（結び手の刃）と防具一式（頭・糸衣〈孤の守り〉・脚・足）ではありません");
+                    job + " の執行者シリーズが、武器1（結び人の刃）と防具一式（頭・糸衣〈孤の守り〉・脚・足）ではありません");
         }
         // 断ち鋏の双剣・結び直しの外套（20章）も、ひきつづき3%（職業を問わず引く）
         for (String rare : List.of("severing_shears", "retie_mantle")) {
@@ -902,7 +902,7 @@ public final class NexusGameTests {
         for (int i = 1; i <= 7; i++) {
             check(helper, RecordDefs.get(AmemaruMod.id("f15_observation_" + i)) != null, "観測記録「f15_observation_" + i + "」がありません");
         }
-        check(helper, jp.amemaru.lostconnection.guild.TitleDefs.get(AmemaruMod.id("knot_bearer")) != null, "称号「結び手」がありません");
+        check(helper, jp.amemaru.lostconnection.guild.TitleDefs.get(AmemaruMod.id("knot_bearer")) != null, "称号「結び人」がありません");
         check(helper, ForgeRegistries.SOUND_EVENTS.containsKey(AmemaruMod.id("music.boss.executor")), "断絶の執行者の曲がありません");
         for (String item : List.of("severed_thread", "sentry_prism", "observer_lens", "circuit_stone", "executor_shard", "knot_pedestal",
                 "tablet_recess", "summon_pedestal", "observation_plate")) {
