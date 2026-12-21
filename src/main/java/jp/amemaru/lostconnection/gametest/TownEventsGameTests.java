@@ -86,7 +86,7 @@ public final class TownEventsGameTests {
             TitleDef title = TitleDefs.get(def.title());
             check(title != null && "event".equals(title.condition().type()) && def.title().getPath().equals(title.condition().key()),
                     "全員納品の称号（できごと " + def.title().getPath() + "）がありません");
-            check(server.getStructureManager().get(new ResourceLocation(AmemaruMod.MOD_ID, "map/conelia/" + def.overlay())).isPresent(),
+            check(server.getStructureManager().get(AmemaruMod.id("map/conelia/" + def.overlay())).isPresent(),
                     "全員納品のあとの街の形がありません：" + def.overlay());
         }
         for (ContestService.Category c : ContestService.Category.values()) {
