@@ -153,11 +153,21 @@ public final class RecordService {
         ModNetwork.sendTo(player, new GuildS2C("screen", tag));
     }
 
-    /** 記録帳の中身（見つけていない記録は、階とヒントだけ。解読していない記録は、本文を送らない）。 */
+    /** まだ開いていない階の記録のヒントの代わりに出す文字（12月21日）。 */
+    public static final String LOCKED_HINT = "？？？";
+
+    /**
+     * 記録帳の中身（見つけていない記録は、階とヒントだけ。解読していない記録は、本文を送らない）。
+     *
+     * <p>12月21日（設計書との突き合わせ）：まだ開いていない階の記録は、ヒントも「？？？」にする。ヒントには階の名前や場所が入っていて、
+     * 3日目に記録帳をもらった時点で「15階：召喚装置の中枢」などが読めてしまい、Phase 0-A 12章の言葉の決まり（「召喚」は14日目まで、
+     * 「リンク・コア」は4日目まで、「管理者」は9日目まで使わない）に反していた。街の記録（階 0）は、そのまま出す。</p>
+     */
     public static CompoundTag bookTag(ServerPlayer player, PlayerData data) {
         CompoundTag tag = new CompoundTag();
         ListTag entries = new ListTag();
         boolean hints = TitleService.hasEffect(player, "record_hints");
+        ProgressionData progress = ProgressionData.get(player.server);
         int[] total = new int[21];
         int[] found = new int[21];
         for (RecordDef def : RecordDefs.sorted()) {
@@ -169,7 +179,7 @@ public final class RecordService {
             one.putInt("floor", def.floor());
             if (entry == null) {
                 one.putString("state", "missing");
-                one.putString("hint", def.hint());
+                one.putString("hint", hintShown(progress, def));
             } else {
                 found[floor]++;
                 one.putInt("day", entry.foundDay());
@@ -202,6 +212,11 @@ public final class RecordService {
         tag.putIntArray("found", found);
         tag.putLong("percent", percent(data));
         return tag;
+    }
+
+    /** 見つけていない記録のヒント（まだ開いていない階なら「？？？」。街の記録はそのまま）。 */
+    public static String hintShown(ProgressionData progress, RecordDef def) {
+        return def.floor() > 0 && !progress.isUnlocked(def.floor()) ? LOCKED_HINT : def.hint();
     }
 
     /** 見つけた記録の数（管理者の一覧など）。 */

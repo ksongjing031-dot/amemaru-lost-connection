@@ -16,6 +16,7 @@ import jp.amemaru.lostconnection.guild.PartyBoard;
 import jp.amemaru.lostconnection.guild.QuestDef;
 import jp.amemaru.lostconnection.guild.QuestDefs;
 import jp.amemaru.lostconnection.guild.QuestService;
+import jp.amemaru.lostconnection.guild.RecordDef;
 import jp.amemaru.lostconnection.guild.RecordDefs;
 import jp.amemaru.lostconnection.guild.RecordService;
 import jp.amemaru.lostconnection.guild.StallDonation;
@@ -26,6 +27,7 @@ import jp.amemaru.lostconnection.npc.NpcDef;
 import jp.amemaru.lostconnection.npc.NpcDefs;
 import jp.amemaru.lostconnection.player.PlayerData;
 import jp.amemaru.lostconnection.player.PlayerDataCapability;
+import jp.amemaru.lostconnection.progression.ProgressionData;
 import jp.amemaru.lostconnection.story.Conditions;
 import jp.amemaru.lostconnection.story.DialogueDefs;
 import jp.amemaru.lostconnection.story.PlayerStory;
@@ -262,6 +264,57 @@ public final class GuildGameTests {
             player.getInventory().clearContent();
         }
         helper.succeed();
+    }
+
+    /**
+     * 12月21日（設計書との突き合わせ）：記録帳は、まだ開いていない階の記録のヒントを「？？？」にする（3日目から「15階：召喚装置の中枢」
+     * などが読めて、Phase 0-A 12章の言葉の決まりに反していた）。開くと、ヒントが出る。街の記録（階 0）は、いつも出す。
+     */
+    @GameTest(template = EMPTY)
+    public static void recordBookHidesLockedFloorHints(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "gd_rec_hint");
+        PlayerData data = data(helper, player);
+        data.getGuild().load(new CompoundTag());
+        ProgressionData progress = ProgressionData.get(helper.getLevel().getServer());
+        boolean wasOpen = progress.isUnlocked(15);
+        ResourceLocation summoning = id("f15_summoning");
+        ResourceLocation townMemory = id("fish_memory_dawn");
+        try {
+            progress.lock(15);
+            CompoundTag book = RecordService.bookTag(player, data);
+            check(helper, RecordService.LOCKED_HINT.equals(hintOf(book, summoning)),
+                    "まだ開いていない15階の記録のヒントが見えます：" + hintOf(book, summoning));
+            for (Tag tag : book.getList("entries", Tag.TAG_COMPOUND)) {
+                CompoundTag one = (CompoundTag) tag;
+                if (one.getInt("floor") == 15 && one.getString("hint").contains("召喚")) {
+                    helper.fail("まだ開いていない階のヒントに「召喚」があります：" + one.getString("id"));
+                }
+            }
+            String town = hintOf(book, townMemory);
+            check(helper, !town.isEmpty() && !RecordService.LOCKED_HINT.equals(town), "街の記録のヒントが出ていません：" + town);
+            progress.unlock(15);
+            book = RecordService.bookTag(player, data);
+            RecordDef def = RecordDefs.get(summoning);
+            check(helper, def != null && def.hint().equals(hintOf(book, summoning)), "開いた15階の記録のヒントが出ていません：" + hintOf(book, summoning));
+        } finally {
+            if (wasOpen) {
+                progress.unlock(15);
+            } else {
+                progress.lock(15);
+            }
+            data.getGuild().load(new CompoundTag());
+        }
+        helper.succeed();
+    }
+
+    private static String hintOf(CompoundTag book, ResourceLocation record) {
+        for (Tag tag : book.getList("entries", Tag.TAG_COMPOUND)) {
+            CompoundTag one = (CompoundTag) tag;
+            if (one.getString("id").equals(record.toString())) {
+                return one.getString("hint");
+            }
+        }
+        return "";
     }
 
     /**

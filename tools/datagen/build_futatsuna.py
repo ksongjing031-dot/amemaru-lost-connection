@@ -217,9 +217,21 @@ def story():
 
 # ================================================================ 言葉
 
+#: 形ごとの品の名前（12月21日：前はどの形も「結び打ちの剣「ふたつ名」」だった。設計書との突き合わせで、弓・双刃・籠手・魔導書・鈴杖の
+#: 形は、それぞれの形の名前にした。剣が受け取る人の手に合わせて形を変える話なので、図鑑の名前〈unique.amemaru.futatsuna〉と、贈る前の
+#: 剣・贈ったときの知らせは「結び打ちの剣」のまま）
+FORM_NAMES = OrderedDict([
+    ("futatsuna_sword", "結び打ちの剣「ふたつ名」"),
+    ("futatsuna_tome", "結び打ちの魔導書「ふたつ名」"),
+    ("futatsuna_bell_staff", "結び打ちの鈴杖「ふたつ名」"),
+    ("futatsuna_bow", "結び打ちの弓「ふたつ名」"),
+    ("futatsuna_daggers", "結び打ちの双刃「ふたつ名」"),
+    ("futatsuna_gauntlets", "結び打ちの籠手「ふたつ名」"),
+])
+
 LANG_AFTER = OrderedDict()
 LANG_AFTER["item.amemaru.index_ring_tome"] = OrderedDict(
-    [("item.amemaru." + fid, "結び打ちの剣「ふたつ名」") for fid, *_ in FORMS])
+    [("item.amemaru." + fid, FORM_NAMES[fid]) for fid, *_ in FORMS])
 LANG_AFTER["item.amemaru.warmth_lantern.desc"] = OrderedDict([
     ("item.amemaru.futatsuna_blade", "結び打ちの剣「ふたつ名」（贈る前）"),
     ("item.amemaru.futatsuna_blade.desc", "ドランとの二人打ちで打ち上がった、黒鉄と銀の二色の鋼を編んだ剣。まだ持ち主がいない。"
