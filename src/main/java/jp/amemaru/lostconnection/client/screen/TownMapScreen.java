@@ -289,21 +289,48 @@ public class TownMapScreen extends Screen {
         graphics.drawString(font, text, x + (w - textW + 1) / 2, y + 1, lit ? (RED & 0xFFFFFF) : (INK & 0xFFFFFF), false);
     }
 
-    /** 門の名前（紙の色の小さな札） */
+    /**
+     * 門の名前（紙の色の小さな札）。門の上に置くと施設の印と重なるときは、上・下・左・右へずらす（地図が小さいとき、東門の札が
+     * 武器工房の印と重なったため）。どこも重なるなら門の上。
+     */
     private void label(GuiGraphics graphics, Component text, float cx, float cy) {
         int w = font.width(text) + 4;
         int h = 11;
+        int[][] tries = {{0, 0}, {0, -(h - 1)}, {0, h - 1}, {-(w / 2 + 6), 0}, {w / 2 + 6, 0}};
         int x = Mth.clamp(Math.round(cx - w / 2.0F), mapX, mapX + mapW - w);
         int y = Mth.clamp(Math.round(cy - h / 2.0F), mapY, mapY + mapH - h);
+        for (int[] t : tries) {
+            int tx = Mth.clamp(Math.round(cx - w / 2.0F) + t[0], mapX, mapX + mapW - w);
+            int ty = Mth.clamp(Math.round(cy - h / 2.0F) + t[1], mapY, mapY + mapH - h);
+            if (!overlapsMarker(tx, ty, w, h)) {
+                x = tx;
+                y = ty;
+                break;
+            }
+        }
         graphics.fill(x - 1, y - 1, x + w + 1, y + h + 1, INK);
         graphics.fill(x, y, x + w, y + h, PAPER);
         graphics.drawString(font, text, x + 2, y + 2, INK & 0xFFFFFF, false);
     }
 
+    /** 施設の印（ふちを入れた大きさ）と、その四角が重なるか */
+    private boolean overlapsMarker(int x, int y, int w, int h) {
+        for (Place place : places) {
+            float cx = screenX(place.x() + 0.5);
+            float cy = screenY(place.z() + 0.5);
+            float half = Math.max(9, font.width(Integer.toString(place.number())) + 3) / 2.0F + 1.0F;
+            if (x - 1 < cx + half && x + w + 1 > cx - half && y - 1 < cy + 5.5F && y + h + 1 > cy - 5.5F) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** いまいる所：向いている方を指す赤い印（バニラの地図の印。少し脈打つ） */
     private void you(GuiGraphics graphics, float cx, float cy) {
         float yaw = minecraft != null && minecraft.player != null ? minecraft.player.getYRot() : 0.0F;
-        float pulse = 1.7F + 0.25F * Mth.sin((Util.getMillis() % 1200L) / 1200.0F * ((float) Math.PI * 2.0F));
+        // 印は施設の番号より少し大きいくらい（大きいと、ギルドと個人倉庫の番号が隠れる）
+        float pulse = 1.3F + 0.15F * Mth.sin((Util.getMillis() % 1200L) / 1200.0F * ((float) Math.PI * 2.0F));
         int u = (RED_ICON % 16) * 8;
         int v = (RED_ICON / 16) * 8;
         graphics.pose().pushPose();
