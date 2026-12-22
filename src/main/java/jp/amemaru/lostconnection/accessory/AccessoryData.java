@@ -57,7 +57,8 @@ public final class AccessoryData {
             return new StatLine(type, value, min, max, newLocked, rolls);
         }
 
-        CompoundTag save() {
+        /** 保存の形（12月22日から、武器と防具のサブでも使う）。 */
+        public CompoundTag save() {
             CompoundTag tag = new CompoundTag();
             tag.putString("stat", type.id());
             tag.putDouble("value", value);
@@ -73,7 +74,7 @@ public final class AccessoryData {
         }
 
         @Nullable
-        static StatLine load(CompoundTag tag) {
+        public static StatLine load(CompoundTag tag) {
             StatType type = StatType.byId(tag.getString("stat")).orElse(null);
             if (type == null) {
                 return null;

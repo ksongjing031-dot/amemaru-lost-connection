@@ -360,7 +360,8 @@ public final class MarketService {
         if (stack.getItem() instanceof GearItem) {
             EquipmentDefs.Snapshot snapshot = EquipmentDefs.server();
             EquipmentDef def = snapshot.get(stack);
-            return def == null ? 0.0 : GearData.value(stack, type, def, snapshot.rules());
+            // 12月22日：サブステータスも足す（説明文と同じ数）
+            return def == null ? 0.0 : GearData.value(stack, type, def, snapshot.rules()) + GearData.subValue(stack, type);
         }
         if (stack.getItem() instanceof AccessoryItem) {
             double sum = 0.0;

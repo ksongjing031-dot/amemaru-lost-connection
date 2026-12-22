@@ -292,6 +292,84 @@ public final class EquipmentGameTests {
 
     // ================================================================ 装備の抽選・品質・数値
 
+    /**
+     * 12月22日：武器と防具のサブステータス。数は1〜4（大成功で一つ多い）、種類はメインと重ならずサブ同士も重ならない、数値は
+     * アクセサリーのサブと同じ章の幅（上限の半分〜上限）、決まった数値の品（見習い装備）にはつかない、着けるとステータスに足され、
+     * 相場の数値にも入る、保存の形（前に手に入れた品はサブなし）。
+     */
+    @GameTest(template = EMPTY)
+    public static void gearSubStatsRoll(GameTestHelper helper) {
+        EquipmentDefs.Snapshot snapshot = EquipmentDefs.server();
+        GearRules rules = snapshot.rules();
+        jp.amemaru.lostconnection.accessory.AccessoryRules subRules = jp.amemaru.lostconnection.accessory.AccessoryRules.current();
+        EquipmentDef sword = gearDef("ancient_stone_sword");
+        RandomSource random = RandomSource.create(20261222L);
+        int[] counts = new int[5];
+        int[] greatCounts = new int[5];
+        for (int i = 0; i < 400; i++) {
+            ItemStack stack = stack("ancient_stone_sword");
+            boolean great = i % 2 == 1;
+            GearData.roll(stack, sword, rules, random, null, great, null);
+            java.util.List<jp.amemaru.lostconnection.accessory.AccessoryData.StatLine> subs = GearData.subs(stack);
+            check(helper, subs.size() >= (great ? 2 : 1) && subs.size() <= 4, "サブの数が幅の外です：" + subs.size() + (great ? "（大成功）" : ""));
+            (great ? greatCounts : counts)[subs.size()]++;
+            java.util.Set<StatType> seen = java.util.EnumSet.noneOf(StatType.class);
+            for (jp.amemaru.lostconnection.accessory.AccessoryData.StatLine sub : subs) {
+                check(helper, !sword.stats().containsKey(sub.type()), "メインと同じ種類のサブが出ました：" + sub.type());
+                check(helper, seen.add(sub.type()), "同じ種類のサブが2つ出ました：" + sub.type());
+                // 上限は、アクセサリーのサブと同じ「その章の上限」を丸めた値（%は小数1けたで0.1以上、ほかは整数で1以上）
+                double cap = subRules.subCap(sub.type(), sword.generation());
+                double expected = sub.type().isPercent() ? Math.max(0.1, Math.round(cap * 10.0) / 10.0) : Math.max(1.0, Math.round(cap));
+                check(helper, Math.abs(sub.max() - expected) < 1.0E-6 && sub.min() <= sub.value() + 1.0E-6
+                        && sub.value() <= sub.max() + 1.0E-6, "サブの数値が幅の外です：" + sub + "（上限 " + expected + "）");
+            }
+        }
+        check(helper, counts[1] > 0 && counts[2] > 0 && counts[3] > 0 && counts[1] + counts[2] + counts[3] + counts[4] == 200,
+                "サブの数（1〜4）のばらつきがおかしいです：" + java.util.Arrays.toString(counts));
+        check(helper, greatCounts[1] == 0, "大成功なのにサブが1つです：" + java.util.Arrays.toString(greatCounts));
+
+        // 決まった数値の品（見習いの剣）にはつかない
+        ItemStack kit = stack("apprentice_sword");
+        GearData.roll(kit, gearDef("apprentice_sword"), rules, random, null, false, null);
+        check(helper, GearData.subs(kit).isEmpty(), "見習いの剣にサブがつきました");
+
+        // 数を決めて抽選・保存の形・前の品（サブなし）
+        ItemStack four = stack("ancient_stone_sword");
+        GearData.roll(four, sword, rules, random, null, false, null);
+        GearData.rollSubs(four, sword, subRules, random, false, 4);
+        check(helper, GearData.subs(four).size() == 4, "サブを4つにできません");
+        ItemStack copy = ItemStack.of(four.save(new net.minecraft.nbt.CompoundTag()));
+        check(helper, GearData.subs(copy).equals(GearData.subs(four)), "保存して読み直すと、サブが変わります");
+        ItemStack old = rolled("ancient_stone_sword", Rarity.COMMON, 1.0, 0);
+        check(helper, GearData.subs(old).isEmpty() && GearData.subValue(old, StatType.CRIT) == 0.0, "サブを消した品にサブが残っています");
+
+        // 着けるとステータスに足され、相場の数値にも入る
+        FakePlayer player = fake(helper, "gear_subs");
+        PlayerData data = knight(player, 30);
+        ItemStack blade = rolled("ancient_stone_sword", Rarity.COMMON, 1.0, 0);
+        GearData.setSubs(blade, java.util.List.of(
+                new jp.amemaru.lostconnection.accessory.AccessoryData.StatLine(StatType.HP, 40, 20, 40, false),
+                new jp.amemaru.lostconnection.accessory.AccessoryData.StatLine(StatType.CRIT, 1.5, 0.8, 1.5, false)));
+        try {
+            equip(player, data, rolled("ancient_stone_sword", Rarity.COMMON, 1.0, 0), ItemStack.EMPTY);
+            double hp = data.getStats().get(StatType.HP);
+            double crit = data.getStats().get(StatType.CRIT);
+            equip(player, data, blade, ItemStack.EMPTY);
+            // 職業などの%の伸びがかかることがあるので、少なくともサブの分だけ上がることを見る
+            double hpGain = data.getStats().get(StatType.HP) - hp;
+            double critGain = data.getStats().get(StatType.CRIT) - crit;
+            check(helper, hpGain >= 40.0 - 1.0 && hpGain <= 80.0 && critGain >= 1.5 - 0.011 && critGain <= 3.0,
+                    "サブのHP+40・会心+1.5%がステータスに足されません：" + hp + "→" + data.getStats().get(StatType.HP) + "・" + crit + "→"
+                            + data.getStats().get(StatType.CRIT));
+            check(helper, Math.abs(jp.amemaru.lostconnection.economy.MarketService.statValue(blade, StatType.HP) - 40.0) < EPSILON
+                    && Math.abs(jp.amemaru.lostconnection.economy.MarketService.statValue(blade, StatType.ATTACK) - 14.0) < EPSILON,
+                    "相場の数値に、サブが入っていないか、メインが変わりました");
+        } finally {
+            equip(player, data, ItemStack.EMPTY, ItemStack.EMPTY);
+        }
+        helper.succeed();
+    }
+
     /** 抽選は70〜100%（大成功は+10%）。品質の★、レアリティと強化の倍率、決まった数値の見習い装備、取引の印。 */
     @GameTest(template = EMPTY)
     public static void gearRollsQualityAndValues(GameTestHelper helper) {
@@ -1731,7 +1809,7 @@ public final class EquipmentGameTests {
         return def;
     }
 
-    /** レアリティ・割合・強化を決めた装備。 */
+    /** レアリティ・割合・強化を決めた装備（12月22日：数値を決めて確かめるので、サブステータスは消す）。 */
     private static ItemStack rolled(String path, Rarity rarity, double ratio, int enhance) {
         EquipmentDefs.Snapshot snapshot = EquipmentDefs.server();
         EquipmentDef def = gearDef(path);
@@ -1739,6 +1817,7 @@ public final class EquipmentGameTests {
         GearData.roll(stack, def, snapshot.rules(), RandomSource.create(1L), rarity, false, null);
         GearData.setAllRatios(stack, def, ratio);
         GearData.setEnhance(stack, enhance);
+        GearData.setSubs(stack, java.util.List.of());
         return stack;
     }
 

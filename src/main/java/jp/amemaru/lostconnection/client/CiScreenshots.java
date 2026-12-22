@@ -448,7 +448,8 @@ public final class CiScreenshots {
     /**
      * 12月22日：写真の範囲が ui のときの台本（{@link #UI_SCOPE}）。街は建てない。個人倉庫（1ページ54枠・10ページ。1ページ目・
      * 3ページ目・契約の案内・受け取り箱）、本物のパーティ（見本の仲間 Aoi と組み、名前「雨宿り隊」を付ける。パーティの画面と体力の欄）、
-     * ギルドスタッシュ（入れた・出した記録のある見本。ページと記録）。
+     * ギルドスタッシュ（入れた・出した記録のある見本。ページと記録）。12月22日（その2）：街の地図（ギルドの構造物だけを空に置き、
+     * 1階の右奥の街の地図の絵を撮る。絵を右クリックして、大きな地図の画面を撮る）。
      */
     private static final String[][] UI_SHOTS = {
             {"hud", null, "5", "on"},
@@ -474,6 +475,13 @@ public final class CiScreenshots {
             {"snap", null, "10", "p22_stash_log"},
             {"p22_close", null, "20"},
             {"p22_party_end", null, "20"},
+            {"hud", null, "5", "off"},
+            {"p22_townmap", null, "100"},
+            {"snap", null, "10", "p22_town_map_wall"},
+            {"hud", null, "5", "on"},
+            {"p22_townmap_click", null, "20"},
+            {"snap", null, "10", "p22_town_map_screen"},
+            {"p22_townmap_end", null, "20"},
             {"screen", null, "10", "hold"}};
 
     /**
@@ -7102,7 +7110,7 @@ public final class CiScreenshots {
                     }
                     returnPos = minecraft.player.blockPosition();
                     keepHold = true;
-                    AmemaruMod.LOGGER.info("[amemaru] CI: photo scope ui (storage, party name and guild stash screens only)");
+                    AmemaruMod.LOGGER.info("[amemaru] CI: photo scope ui (storage, party name, guild stash and town map screens only)");
                     next(CITY + 3, 40);
                     return;
                 }
@@ -8742,6 +8750,44 @@ public final class CiScreenshots {
                     jp.amemaru.lostconnection.party.PartyService.leave(player);
                 }
             });
+            // 12月22日（その2）：街の地図。ギルドの構造物だけを空に置き、街の地図の絵の前（4.5ブロック手前）に立って、東の絵を向く。
+            // 街は建てないので、クライアントには、置いたギルドに合わせた街の場所（ギルドは街の真ん中から (6, 0, −100)）を渡す
+            // （画面の「いまいる所」のため。撮り終えたら、本当の街の様子に戻す）
+            case "p22_townmap" -> CiPhase3.onServer(minecraft, player -> {
+                net.minecraft.server.level.ServerLevel level = player.serverLevel();
+                BlockPos at = new BlockPos(player.getBlockX() + 40, 160, player.getBlockZ() - 20);
+                level.getStructureManager().get(AmemaruMod.id("map/conelia/guild_hall")).ifPresent(template ->
+                        template.placeInWorld(level, at, at,
+                                new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), level.random,
+                                net.minecraft.world.level.block.Block.UPDATE_CLIENTS));
+                player.teleportTo(level, at.getX() + 26.5, at.getY() + 3, at.getZ() + 30.5, -90.0F, -8.0F);
+                BlockPos origin = at.offset(-6, 0, 100);
+                jp.amemaru.lostconnection.network.s2c.CityInfoS2C fake =
+                        new jp.amemaru.lostconnection.network.s2c.CityInfoS2C(true, origin.getX(), origin.getY(), origin.getZ(), 0);
+                minecraft.execute(() -> DistantView.onCityInfo(fake));
+            });
+            case "p22_townmap_click" -> {
+                // 本物の右クリックと同じ道（クライアントの「もの」を右クリック → TownMapClient が画面を開く）
+                if (minecraft.player != null && minecraft.level != null && minecraft.gameMode != null) {
+                    for (net.minecraft.world.entity.decoration.Painting painting : minecraft.level.getEntitiesOfClass(
+                            net.minecraft.world.entity.decoration.Painting.class, minecraft.player.getBoundingBox().inflate(12.0))) {
+                        if (TownMapClient.isTownMap(painting)) {
+                            minecraft.gameMode.interact(minecraft.player, painting, net.minecraft.world.InteractionHand.MAIN_HAND);
+                            break;
+                        }
+                    }
+                }
+                if (!(minecraft.screen instanceof jp.amemaru.lostconnection.client.screen.TownMapScreen)) {
+                    AmemaruMod.LOGGER.warn("[amemaru] CI: right-clicking the town map painting did not open the town map screen");
+                }
+            }
+            case "p22_townmap_end" -> {
+                minecraft.setScreen(new HoldScreen());
+                CiPhase3.onServer(minecraft, player -> {
+                    jp.amemaru.lostconnection.network.s2c.CityInfoS2C real = CityCommands.cityInfo(player.server);
+                    minecraft.execute(() -> DistantView.onCityInfo(real));
+                });
+            }
             default -> {
             }
         }

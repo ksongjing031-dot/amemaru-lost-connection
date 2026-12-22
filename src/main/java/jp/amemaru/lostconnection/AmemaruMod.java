@@ -56,6 +56,8 @@ public final class AmemaruMod {
         ModEffects.EFFECTS.register(modBus);
         ModSounds.SOUNDS.register(modBus);
         ModParticles.PARTICLES.register(modBus);
+        // 12月22日：絵（ギルドの街の地図）
+        jp.amemaru.lostconnection.core.registry.ModPaintings.PAINTINGS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         // Phase 3：ドロップ表の関数・工房のレシピ・画面の中身
         ModLootFunctions.FUNCTIONS.register(modBus);

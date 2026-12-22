@@ -208,6 +208,10 @@ public final class GearTooltips {
             }
             lines.add(line.withStyle(broken ? ChatFormatting.DARK_GRAY : ChatFormatting.BLUE));
         }
+        // 12月22日：サブステータス（アクセサリーのサブと同じ書き方。壊れているときは灰色）
+        for (AccessoryData.StatLine sub : GearData.subs(stack)) {
+            lines.add(statLine("tooltip.amemaru.accessory.sub", sub).withStyle(broken ? ChatFormatting.DARK_GRAY : ChatFormatting.DARK_AQUA));
+        }
         if (def.scales()) {
             lines.add(Component.translatable("tooltip.amemaru.gear.scaling", Math.max(1, viewer)).withStyle(ChatFormatting.DARK_AQUA));
         }
@@ -363,10 +367,17 @@ public final class GearTooltips {
         for (StatType type : def.stats().keySet()) {
             mine.put(type, GearData.value(stack, type, def, rules, viewer));
         }
+        // 12月22日：サブステータスも合わせて比べる
+        for (AccessoryData.StatLine sub : GearData.subs(stack)) {
+            mine.merge(sub.type(), sub.value(), Double::sum);
+        }
         Map<StatType, Double> theirs = new EnumMap<>(StatType.class);
         if (!GearData.isBroken(equipped, other)) {
             for (StatType type : other.stats().keySet()) {
                 theirs.put(type, GearData.value(equipped, type, other, rules, viewer));
+            }
+            for (AccessoryData.StatLine sub : GearData.subs(equipped)) {
+                theirs.merge(sub.type(), sub.value(), Double::sum);
             }
         }
         appendComparison(lines, mine, theirs, "tooltip.amemaru.compare_gear");

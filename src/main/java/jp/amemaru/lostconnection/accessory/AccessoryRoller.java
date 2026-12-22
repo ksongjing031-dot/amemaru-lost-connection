@@ -135,6 +135,13 @@ public final class AccessoryRoller {
                 round(line.type(), line.max() + max), line.locked(), line.rolls() + 1);
     }
 
+    /**
+     * サブの数を引く（1個30%・2個40%・3個25%・4個5%。大成功なら一つ多い。1〜4）。12月22日から、武器と防具のサブでも使う。
+     */
+    public static int pickSubCount(AccessoryRules rules, RandomSource random, boolean great) {
+        return Math.min(4, Math.max(1, pickCount(rules.subCountWeights(), random) + (great ? 1 : 0)));
+    }
+
     /** サブの種類を出やすさの重みで選ぶ（{@code used} にある種類は出ない。選べなければ null）。 */
     @Nullable
     public static StatType pickSubType(AccessoryRules rules, List<StatType> used, RandomSource random) {

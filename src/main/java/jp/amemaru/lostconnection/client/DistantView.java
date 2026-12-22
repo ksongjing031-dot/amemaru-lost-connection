@@ -142,6 +142,16 @@ public final class DistantView {
         vertices = 0;
     }
 
+    /**
+     * 12月22日：街の真ん中（中央広場の真ん中。大結晶の場所の道の高さ）。街を建てていない・まだ届いていないなら null
+     * （ギルドの街の地図の画面の「いまいる所」に使う。{@code client.screen.TownMapScreen}）。
+     */
+    @Nullable
+    public static net.minecraft.core.BlockPos cityOrigin() {
+        CityInfoS2C i = info;
+        return i != null && i.built() ? new net.minecraft.core.BlockPos(i.x(), i.y(), i.z()) : null;
+    }
+
     /** 城壁の外の形を描ける（街の城壁の外を建てた、オーバーワールド）。 */
     public static boolean available() {
         CityInfoS2C i = info;

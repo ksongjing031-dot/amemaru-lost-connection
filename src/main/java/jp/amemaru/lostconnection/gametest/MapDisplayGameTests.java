@@ -18,6 +18,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.decoration.Painting;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -54,6 +55,9 @@ import java.util.UUID;
  * 額縁と防具立てを壊せる（建物を直すため）。</p>
  *
  * <p>額縁か防具立てのある建物を足したら、ここにテストを1つ足す（額縁と防具立ての数も書く）。</p>
+ *
+ * <p>12月22日：絵（ギルドの街の地図）も同じように試す。絵は「壊れない（Invulnerable）」にしてある（{@code tools/mapgen/mapgen/world.py}
+ * の painting）。中身のない絵は取る物がないので、壊れない・落ちない・絵柄と向きが変わらないことを見る。</p>
  */
 @GameTestHolder(AmemaruMod.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -86,10 +90,10 @@ public final class MapDisplayGameTests {
     private MapDisplayGameTests() {
     }
 
-    /** 冒険者ギルド：額縁1（地図）。 */
+    /** 冒険者ギルド：額縁1（地図）、絵1（12月22日。1階の右奥の街の地図）。 */
     @GameTest(template = EMPTY)
     public static void guildHallDisplaysCannotBeTaken(GameTestHelper helper) {
-        checkBuilding(helper, GUILD, "guild", 1, 0);
+        checkBuilding(helper, GUILD, "guild", 1, 0, 1);
     }
 
     /** 武器工房：額縁30（剣・斧・弓など）、防具立て2。 */
@@ -233,24 +237,34 @@ public final class MapDisplayGameTests {
     // ================================================================ 建物の確かめ
 
     private static void checkBuilding(GameTestHelper helper, String template, String key, int frameCount, int standCount) {
+        checkBuilding(helper, template, key, frameCount, standCount, 0);
+    }
+
+    private static void checkBuilding(GameTestHelper helper, String template, String key, int frameCount, int standCount,
+                                      int paintingCount) {
         ServerLevel level = helper.getLevel();
         AABB area = area(helper);
         List<Entity> made = spawnDisplays(helper, template);
         List<ItemFrame> frames = new ArrayList<>();
         List<ArmorStand> stands = new ArrayList<>();
+        List<Painting> paintings = new ArrayList<>();
         for (Entity entity : made) {
             if (entity instanceof ItemFrame frame) {
                 frames.add(frame);
             } else if (entity instanceof ArmorStand stand) {
                 stands.add(stand);
+            } else if (entity instanceof Painting painting) {
+                paintings.add(painting);
             }
         }
-        helper.assertTrue(frames.size() + stands.size() == made.size(),
-                template + "：額縁と防具立てのほかの「もの」があります（このテストに足す）");
+        helper.assertTrue(frames.size() + stands.size() + paintings.size() == made.size(),
+                template + "：額縁・防具立て・絵のほかの「もの」があります（このテストに足す）");
         helper.assertTrue(frames.size() == frameCount,
                 template + "：額縁の数が " + frameCount + " ではありません：" + frames.size());
         helper.assertTrue(stands.size() == standCount,
                 template + "：防具立ての数が " + standCount + " ではありません：" + stands.size());
+        helper.assertTrue(paintings.size() == paintingCount,
+                template + "：絵の数が " + paintingCount + " ではありません：" + paintings.size());
 
         List<ItemStack> frameItems = new ArrayList<>();
         List<Integer> frameTurns = new ArrayList<>();
@@ -274,6 +288,9 @@ public final class MapDisplayGameTests {
             for (int i = 0; i < stands.size(); i++) {
                 tryStand(helper, level, player, stands.get(i), standItems.get(i),
                         template + " の防具立て " + (i + 1) + "（" + mode.getName() + "）");
+            }
+            for (int i = 0; i < paintings.size(); i++) {
+                tryPainting(helper, level, player, paintings.get(i), template + " の絵 " + (i + 1) + "（" + mode.getName() + "）");
             }
             hold(player, ItemStack.EMPTY);
         }
@@ -374,6 +391,41 @@ public final class MapDisplayGameTests {
         sameStand(helper, stand, items, where + "：投げた物が当たる");
         stand.hurt(level.damageSources().explosion(null, null), 20.0F);
         sameStand(helper, stand, items, where + "：爆発");
+    }
+
+    /** 12月22日：絵に、壊す・右クリックする・投げた物・爆発を試す。1つ試すたびに、掛けたときのままかを見る。 */
+    private static void tryPainting(GameTestHelper helper, ServerLevel level, FakePlayer player, Painting painting, String where) {
+        net.minecraft.core.Holder<net.minecraft.world.entity.decoration.PaintingVariant> variant = painting.getVariant();
+        Direction facing = painting.getDirection();
+        hold(player, ItemStack.EMPTY);
+        player.attack(painting);
+        samePainting(helper, painting, variant, facing, where + "：左クリック");
+        expectHand(helper, player, Items.AIR, where + "：左クリック");
+
+        player.interactOn(painting, InteractionHand.MAIN_HAND);
+        samePainting(helper, painting, variant, facing, where + "：素手で右クリック");
+        expectHand(helper, player, Items.AIR, where + "：素手で右クリック");
+
+        hold(player, new ItemStack(Items.FEATHER));
+        player.interactOn(painting, InteractionHand.MAIN_HAND);
+        samePainting(helper, painting, variant, facing, where + "：羽根を持って右クリック");
+        expectHand(helper, player, Items.FEATHER, where + "：羽根を持って右クリック");
+        player.attack(painting);
+        samePainting(helper, painting, variant, facing, where + "：羽根を持って左クリック");
+
+        hold(player, ItemStack.EMPTY);
+        painting.hurt(level.damageSources().thrown(player, player), 1.0F);
+        samePainting(helper, painting, variant, facing, where + "：投げた物が当たる");
+        painting.hurt(level.damageSources().explosion(null, null), 20.0F);
+        samePainting(helper, painting, variant, facing, where + "：爆発");
+    }
+
+    private static void samePainting(GameTestHelper helper, Painting painting,
+                                     net.minecraft.core.Holder<net.minecraft.world.entity.decoration.PaintingVariant> variant,
+                                     Direction facing, String what) {
+        helper.assertTrue(painting.isAlive(), what + "で、絵が壊れました");
+        helper.assertTrue(painting.getVariant().equals(variant), what + "で、絵柄が変わりました");
+        helper.assertTrue(painting.getDirection() == facing, what + "で、絵の向きが変わりました");
     }
 
     // ================================================================ 共通

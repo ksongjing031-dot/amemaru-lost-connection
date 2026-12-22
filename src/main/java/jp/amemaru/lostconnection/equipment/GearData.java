@@ -1,12 +1,20 @@
 package jp.amemaru.lostconnection.equipment;
 
+import jp.amemaru.lostconnection.accessory.AccessoryData;
+import jp.amemaru.lostconnection.accessory.AccessoryRoller;
+import jp.amemaru.lostconnection.accessory.AccessoryRules;
 import jp.amemaru.lostconnection.player.StatType;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -23,6 +31,8 @@ import java.util.UUID;
  *   <li>{@code crafter}・{@code crafterId}：作り手（名前とUUID。説明文の「〇〇作」）</li>
  *   <li>{@code dur}：今の耐久（ないときは最大）</li>
  *   <li>{@code rareDrop}：レアドロップで手に入れた品か</li>
+ *   <li>{@code subs}：12月22日から、サブステータス（1〜4個。種類・数値・幅の下限と上限。アクセサリーのサブと同じ形）。
+ *       それより前に手に入れた品にはない</li>
  * </ul>
  *
  * <p>取引の決まりはアイテムのNBTの一番上に置く（{@code AmemaruBound}：取引できない、{@code AmemaruBindOnEquip}：
@@ -82,6 +92,88 @@ public final class GearData {
         }
         stack.getOrCreateTag().put(TAG, tag);
         applyBinding(stack, def);
+        // 12月22日：サブステータス（決まった数値の品にはつけない）
+        if (!def.fixed()) {
+            rollSubs(stack, def, AccessoryRules.current(), random, great, 0);
+        }
+    }
+
+    // ---------------------------------------------------------------- サブステータス（12月22日）
+
+    /**
+     * 12月22日のご指示「武器と装備にもサブステータスを追加する」（ご回答：アクセサリーと同じ・まずは厳選なし・これから手に入る品だけ）。
+     * サブを抽選して書き込む（前のサブは消す）。
+     *
+     * <ul>
+     *   <li>数：1個30%・2個40%・3個25%・4個5%（工房の「大成功」なら一つ多い。最大4）</li>
+     *   <li>種類：アクセサリーのサブの抽選表の重みで選ぶ。その品のメインのステータス（定義の stats）と同じ種類は出ない。
+     *       サブ同士も重ならない</li>
+     *   <li>数値：アクセサリーのサブと同じ「その章（品の世代）の上限」の半分〜上限（%の能力は小数1けた、ほかは整数）。
+     *       レアリティ・強化・抽選の割合では変わらない</li>
+     * </ul>
+     *
+     * @param count サブの数を決めて抽選する（テスト用。0以下なら抽選で決める）
+     */
+    public static void rollSubs(ItemStack stack, EquipmentDef def, AccessoryRules rules, RandomSource random, boolean great, int count) {
+        CompoundTag tag = stack.getOrCreateTagElement(TAG);
+        int n = count > 0 ? Math.min(4, count) : AccessoryRoller.pickSubCount(rules, random, great);
+        List<StatType> used = new ArrayList<>(def.stats().keySet());
+        ListTag list = new ListTag();
+        for (int i = 0; i < n; i++) {
+            StatType type = AccessoryRoller.pickSubType(rules, used, random);
+            if (type == null) {
+                break;
+            }
+            used.add(type);
+            list.add(AccessoryRoller.rollSub(type, rules, def.generation(), 1, random).save());
+        }
+        if (list.isEmpty()) {
+            tag.remove("subs");
+        } else {
+            tag.put("subs", list);
+        }
+    }
+
+    /** サブの一覧（ないときは空）。 */
+    public static List<AccessoryData.StatLine> subs(ItemStack stack) {
+        CompoundTag tag = stack.getTagElement(TAG);
+        if (tag == null || !tag.contains("subs", Tag.TAG_LIST)) {
+            return List.of();
+        }
+        ListTag list = tag.getList("subs", Tag.TAG_COMPOUND);
+        List<AccessoryData.StatLine> lines = new ArrayList<>(list.size());
+        for (int i = 0; i < list.size(); i++) {
+            AccessoryData.StatLine line = AccessoryData.StatLine.load(list.getCompound(i));
+            if (line != null) {
+                lines.add(line);
+            }
+        }
+        return Collections.unmodifiableList(lines);
+    }
+
+    /** サブのうち、その種類の値の合計（なければ0）。 */
+    public static double subValue(ItemStack stack, StatType type) {
+        double sum = 0.0;
+        for (AccessoryData.StatLine line : subs(stack)) {
+            if (line.type() == type) {
+                sum += line.value();
+            }
+        }
+        return sum;
+    }
+
+    /** サブを決まった形にする（空ならサブを消す。管理者のコマンドとテスト用）。 */
+    public static void setSubs(ItemStack stack, List<AccessoryData.StatLine> lines) {
+        CompoundTag tag = stack.getOrCreateTagElement(TAG);
+        if (lines.isEmpty()) {
+            tag.remove("subs");
+            return;
+        }
+        ListTag list = new ListTag();
+        for (AccessoryData.StatLine line : lines) {
+            list.add(line.save());
+        }
+        tag.put("subs", list);
     }
 
     /** まだ抽選していなければ抽選する（コマンドで出した品・古い品など）。 */

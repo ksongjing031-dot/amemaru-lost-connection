@@ -58,6 +58,10 @@ public final class GearService {
                     // 12月14日：レベルに合わせて伸びる装備（ギャンブラー装備）は、着けている人のレベルの値
                     event.addFlat(type, GearData.value(stack, type, def, snapshot.rules(), data.getLevel()));
                 }
+                // 12月22日：サブステータス（数値のまま足す）
+                for (jp.amemaru.lostconnection.accessory.AccessoryData.StatLine sub : GearData.subs(stack)) {
+                    event.addFlat(sub.type(), sub.value());
+                }
             }
         }
         // 結晶果（1つで、ステータスポイント1つ分）

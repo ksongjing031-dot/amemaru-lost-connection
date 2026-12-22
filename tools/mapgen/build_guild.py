@@ -919,7 +919,9 @@ def interior_ground():
         for yy in range(F1, y + 1):
             put(u, 20, yy, block("spruce_planks"))
         put(u, 20, y + 1, fence(pal.trim))
-    # 右奥：塔の地図の壁と、倉庫へ行く人の長椅子
+    # 右奥：街の地図の壁と、倉庫へ行く人の長椅子。12月22日：「塔の地図」から「街の地図」に（ご指示「ギルドにある塔の地図を
+    # 街の地図に変更して街の地図を載せる」。ご回答：壁に大きな絵で飾る）。白樺の板の壁（7×3）いっぱいに、街の地図の絵
+    # amemaru:town_map を掛ける（絵は tools/mapgen/build_town_map.py が描く。右クリックで大きな地図の画面）
     for u in range(22, 29):
         put(u, 23, F1, block("spruce_planks"))
         for y in range(F1 + 1, F1 + 4):
@@ -927,7 +929,12 @@ def interior_ground():
         put(u, 23, F1 + 4, block("spruce_planks"))
     for u in (22, 28):
         put(u, 22, F1, block("cartography_table"))
-    put(25, 22, F1 + 4, block("spruce_wall_sign", facing="west", waterlogged=False), sign_nbt(["", "塔の地図", "", ""]))
+    put(25, 22, F1 + 4, block("spruce_wall_sign", facing="west", waterlogged=False), sign_nbt(["", "街の地図", "", ""]))
+    mx, mz = XZ(25, 22)
+    w.painting(mx, F1 + 2, mz, "west", "amemaru:town_map", 7, 3)
+    for cell, wall in w.painting_cells(mx, F1 + 2, mz, "west", 7, 3):
+        assert w.name_at(*cell) == "air", ("街の地図の絵のかかる所がふさがっています", cell, w.name_at(*cell))
+        assert w.name_at(*wall) == "birch_planks", ("街の地図の絵の支えが白樺の板ではありません", wall, w.name_at(*wall))
     for u in (29, 30, 31):
         put(u, 20, F1, stairs("spruce", "east"))
     w.put(31, 6, 35, block("spruce_wall_sign", facing="west", waterlogged=False), sign_nbt(["", "個人倉庫", "→", ""]))
@@ -1120,6 +1127,12 @@ def build():
     interior_attic()
     surroundings()
     w.finalize()
+    # 12月22日：街の地図の絵が、仕上げのあとも、空いた所に掛かり、白樺の板の壁に支えられている
+    for e in w.entities:
+        if e.kind == "painting":
+            for cell, wall in w.painting_cells(*e.cell, e.facing, 7, 3):
+                assert w.name_at(*cell) == "air", ("街の地図の絵のかかる所がふさがっています", cell, w.name_at(*cell))
+                assert w.name_at(*wall) == "birch_planks", ("街の地図の絵の支えが白樺の板ではありません", wall, w.name_at(*wall))
 
 
 build()
