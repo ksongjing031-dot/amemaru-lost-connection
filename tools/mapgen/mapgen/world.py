@@ -133,6 +133,8 @@ FACING_ID = {"down": 0, "up": 1, "north": 2, "south": 3, "west": 4, "east": 5}
 STEP = {"down": (0, -1, 0), "up": (0, 1, 0), "north": (0, 0, -1), "south": (0, 0, 1), "west": (-1, 0, 0), "east": (1, 0, 0)}
 # 防具立ての向き（体の正面の向き → ゲームの Rotation の角度。0 が南、90 が西、180 が北、-90 が東）
 YAW = {"south": 0.0, "west": 90.0, "north": 180.0, "east": -90.0}
+# 絵の向き（ゲームの保存の形 facing。横の4方向だけ）
+FACING_2D = {"south": 0, "west": 1, "north": 2, "east": 3}
 
 
 def item_stack(item, count=1, name=None, color=None, base=None, patterns=None):
@@ -295,6 +297,34 @@ class World:
         if item:
             nbt["Item"] = item_stack(item, name=name)
         self.entities.append(Entity("item_frame", pos, (x, y, z), nbt, facing=facing, item=item_id(item) if item else None))
+
+    def painting(self, x, y, z, facing, variant, width, height):
+        """絵（12月22日。ギルドの街の地図）。(x, y, z) は絵の真ん中のマス（支えるブロックの手前の空いたマス）。facing は絵の表が
+        向く方。width・height は絵のブロックの数で、奇数だけ（偶数の絵は真ん中がマスの境になり、ゲームのずらし方が違うため）。
+        壊れない（Invulnerable。クリエイティブの人だけ壊せる）。支え（facing の反対のとなりの width×height のマス）は、ふつうの
+        ブロックにしておく（ないと、ゲームが5秒ごとの確かめで絵を落とす）。"""
+        assert width % 2 == 1 and height % 2 == 1, "絵の幅と高さは奇数だけ"
+        sx, sy, sz = STEP[facing]
+        pos = (x + 0.5 - sx * 0.46875, y + 0.5, z + 0.5 - sz * 0.46875)
+        nbt = Compound({
+            "id": String("minecraft:painting"),
+            "variant": String(variant),
+            "facing": Byte(FACING_2D[facing]),
+            "Invulnerable": Byte(1),
+            "TileX": Int(x), "TileY": Int(y), "TileZ": Int(z),
+        })
+        self.entities.append(Entity("painting", pos, (x, y, z), nbt, facing=facing))
+
+    def painting_cells(self, x, y, z, facing, width, height):
+        """絵のかかるマスと、支えるマスの組の並び（絵の真ん中のマスから。左右は facing から見て）。"""
+        sx, _, sz = STEP[facing]
+        side = {"north": (1, 0), "south": (-1, 0), "west": (0, -1), "east": (0, 1)}[facing]
+        out = []
+        for k in range(-(width // 2), width // 2 + 1):
+            for l in range(-(height // 2), height // 2 + 1):
+                cell = (x + side[0] * k, y + l, z + side[1] * k)
+                out.append((cell, (cell[0] - sx, cell[1], cell[2] - sz)))
+        return out
 
     def armor_stand(self, x, y, z, facing="south", hand=None, offhand=None, head=None, chest=None, legs=None,
                     feet=None, small=False, invisible=False, base=True, pose=None, name=None):

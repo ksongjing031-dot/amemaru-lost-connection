@@ -1,0 +1,102 @@
+{
+  "_comment": "tools/mapgen/build_town_map.py が書く。地図の範囲（世界の x・z。大結晶が 0, 0。両端を含む）と、施設の番号と位置",
+  "x0": -138,
+  "z0": -182,
+  "x1": 124,
+  "z1": 121,
+  "here": "guild",
+  "places": [
+    {
+      "id": "guild",
+      "key": "screen.amemaru.town_map.place.guild",
+      "x": 24,
+      "z": -80
+    },
+    {
+      "id": "storage",
+      "key": "screen.amemaru.town_map.place.storage",
+      "x": 50,
+      "z": -71
+    },
+    {
+      "id": "tower",
+      "key": "screen.amemaru.town_map.place.tower",
+      "x": 0,
+      "z": -166
+    },
+    {
+      "id": "weapon",
+      "key": "screen.amemaru.town_map.place.weapon",
+      "x": 92,
+      "z": -14
+    },
+    {
+      "id": "armor",
+      "key": "screen.amemaru.town_map.place.armor",
+      "x": 70,
+      "z": 15
+    },
+    {
+      "id": "accessory",
+      "key": "screen.amemaru.town_map.place.accessory",
+      "x": 31,
+      "z": -16
+    },
+    {
+      "id": "plaza",
+      "key": "screen.amemaru.town_map.place.plaza",
+      "x": 0,
+      "z": 0
+    },
+    {
+      "id": "market",
+      "key": "screen.amemaru.town_map.place.market",
+      "x": 10,
+      "z": 38
+    },
+    {
+      "id": "casino",
+      "key": "screen.amemaru.town_map.place.casino",
+      "x": 30,
+      "z": 86
+    },
+    {
+      "id": "free_market",
+      "key": "screen.amemaru.town_map.place.free_market",
+      "x": -33,
+      "z": 76
+    },
+    {
+      "id": "fishing",
+      "key": "screen.amemaru.town_map.place.fishing",
+      "x": -79,
+      "z": 49
+    },
+    {
+      "id": "church",
+      "key": "screen.amemaru.town_map.place.church",
+      "x": -88,
+      "z": -4
+    }
+  ],
+  "gates": [
+    {
+      "id": "gate_north",
+      "key": "screen.amemaru.town_map.place.gate_north",
+      "x": 0,
+      "z": -114
+    },
+    {
+      "id": "gate_east",
+      "key": "screen.amemaru.town_map.place.gate_east",
+      "x": 114,
+      "z": 0
+    },
+    {
+      "id": "gate_south",
+      "key": "screen.amemaru.town_map.place.gate_south",
+      "x": 0,
+      "z": 114
+    }
+  ]
+}
