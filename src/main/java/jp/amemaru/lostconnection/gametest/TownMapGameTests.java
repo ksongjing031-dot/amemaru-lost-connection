@@ -25,6 +25,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.Painting;
 import net.minecraft.world.entity.decoration.PaintingVariant;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -214,13 +215,14 @@ public final class TownMapGameTests {
                 "掛けた絵が、7×3 の壁にぴったり重なりません：" + box);
         check(painting.survives(), "街の地図の絵が、白樺の板の壁に掛かっていられません");
         level.addFreshEntity(painting);
-        AABB area = new AABB(center).inflate(6.0);
-        int droppedBefore = level.getEntitiesOfClass(ItemEntity.class, area).size();
+        // 落ちた絵のアイテムだけを数える（となりのテストの場所の品が転がってくることがあるため。12月22日の CI で、露店のテストの品を数えた）
+        AABB area = box.inflate(2.0);
+        int droppedBefore = paintingItems(level, area);
         helper.startSequence()
                 .thenIdle(110)
                 .thenExecute(() -> {
                     check(painting.isAlive(), "街の地図の絵が、5秒ごとの確かめのあとで落ちました");
-                    check(level.getEntitiesOfClass(ItemEntity.class, area).size() == droppedBefore, "街の地図の絵のアイテムが落ちました");
+                    check(paintingItems(level, area) == droppedBefore, "街の地図の絵のアイテムが落ちました");
                     painting.discard();
                     for (int dz = -3; dz <= 3; dz++) {
                         for (int dy = -1; dy <= 1; dy++) {
@@ -232,6 +234,11 @@ public final class TownMapGameTests {
     }
 
     // ================================================================ 共通
+
+    /** その範囲に落ちている「絵」のアイテムの数 */
+    private static int paintingItems(ServerLevel level, AABB area) {
+        return level.getEntitiesOfClass(ItemEntity.class, area, item -> item.getItem().is(Items.PAINTING)).size();
+    }
 
     private static StructureTemplate guild(GameTestHelper helper) {
         return helper.getLevel().getStructureManager().get(AmemaruMod.id(GUILD))
