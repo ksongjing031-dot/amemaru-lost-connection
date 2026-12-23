@@ -12,7 +12,7 @@
     "follow_range": 64,
     "aggro_range": 48
   },
-  "exp": 3800,
+  "exp": 1900,
   "skills": {
     "drill": {
       "power": 1.2,

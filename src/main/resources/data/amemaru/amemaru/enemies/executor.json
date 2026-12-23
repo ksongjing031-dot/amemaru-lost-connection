@@ -12,7 +12,7 @@
     "follow_range": 64,
     "aggro_range": 48
   },
-  "exp": 7500,
+  "exp": 3750,
   "skills": {
     "shears": {
       "power": 1.3,

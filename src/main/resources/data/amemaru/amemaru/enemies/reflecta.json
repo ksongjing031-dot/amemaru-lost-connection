@@ -12,7 +12,7 @@
     "follow_range": 64,
     "aggro_range": 30
   },
-  "exp": 2600,
+  "exp": 1300,
   "skills": {
     "claw": {
       "power": 1.7,
