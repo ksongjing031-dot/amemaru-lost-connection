@@ -1441,7 +1441,11 @@ public final class EquipmentGameTests {
 
     // ================================================================ 成長（章の上限・結晶の欠片・追いつき補正）
 
-    /** 第1章はLv30で止まり、あふれた経験値は200ごとに結晶の欠片になる。6日目からLv55まで（11月24日）。中央値と追いつき補正。 */
+    /**
+     * 章の上限（11月24日：30・55・80・100）と、12月24日（ご回答「日ごとの上限にする」）からの日ごとの上限（その日に開く階の
+     * おすすめのレベルの上限。1日目Lv8・2日目Lv13…20日目Lv86。エピローグの間は章の上限）。あふれた経験値は200ごとに結晶の欠片に
+     * なる。中央値と追いつき補正。
+     */
     @GameTest(template = EMPTY)
     public static void levelCapShardsAndCatchUp(GameTestHelper helper) {
         GrowthDef growth = GrowthRules.current();
@@ -1449,6 +1453,15 @@ public final class EquipmentGameTests {
                 && growth.chapterForDay(11) == 3 && growth.chapterForDay(16) == 4 && growth.chapterForDay(20) == 4, "日と章の対応が違います");
         check(helper, growth.levelCap(1) == 30 && growth.levelCap(2) == 55 && growth.levelCap(3) == 80 && growth.levelCap(4) == 100,
                 "章のレベルの上限が30・55・80・100ではありません");
+        check(helper, growth.dayCapCount() == 20 && growth.dayCap(1) == 8 && growth.dayCap(2) == 13 && growth.dayCap(5) == 26
+                        && growth.dayCap(6) == 31 && growth.dayCap(19) == 83 && growth.dayCap(20) == 86 && growth.dayCap(21) == 86,
+                "日ごとのレベルの上限が、1日目8・2日目13・5日目26・6日目31・19日目83・20日目86ではありません");
+        for (int day = 1; day <= 20; day++) {
+            jp.amemaru.lostconnection.tower.FloorDef floorDef = jp.amemaru.lostconnection.tower.FloorDefs.byNumber(day);
+            check(helper, floorDef != null && floorDef.recommendedMax() == growth.dayCap(day),
+                    day + "日目のレベルの上限が、" + day + "階のおすすめのレベルの上限と違います：" + growth.dayCap(day));
+            check(helper, growth.dayCap(day) <= growth.levelCap(growth.chapterForDay(day)), day + "日目の上限が章の上限を超えています");
+        }
         // 11月24日：レベルの幅が倍になったので、追いつき補正のレベル差も倍に
         check(helper, growth.catchUpBonus(9) == 0 && growth.catchUpBonus(10) == 50 && growth.catchUpBonus(19) == 50
                 && growth.catchUpBonus(20) == 100, "追いつき補正が「10以上低い+50%・20以上低い+100%」ではありません");
@@ -1467,26 +1480,47 @@ public final class EquipmentGameTests {
         player.getInventory().clearContent();
         data.getAdventure().setOverflowExp(0);
         ProgressionData progression = ProgressionData.get(helper.getLevel().getServer());
+        net.minecraft.server.MinecraftServer server = helper.getLevel().getServer();
         int originalDay = progression.day();
+        boolean originalEpilogue = progression.epilogue();
+        long originalSince = progression.epilogueSince();
         try {
-            // 11月24日：章ごとのレベルの上限は 30・55・80・100
+            // 12月24日：1日目はLv8（1階のおすすめの上限）で止まる
+            progression.setEpilogue(false, 0L);
             progression.setDay(1);
-            LevelService.setLevel(player, data, 30);
+            check(helper, ProgressionData.currentLevelCap(server) == 8, "1日目のレベルの上限が8ではありません：" + ProgressionData.currentLevelCap(server));
+            LevelService.setLevel(player, data, 8);
             LevelService.addExp(player, data, 450, LevelService.ExpSource.ADMIN);
-            check(helper, data.getLevel() == 30 && data.getExp() == 0, "第1章でLv30を超えました：Lv" + data.getLevel());
+            check(helper, data.getLevel() == 8 && data.getExp() == 0, "1日目にLv8を超えました：Lv" + data.getLevel());
             check(helper, count(player, ModItems.CRYSTAL_SHARD.get()) == 2 && data.getAdventure().overflowExp() == 50,
                     "あふれた経験値450が、結晶の欠片2つと残り50になっていません：" + count(player, ModItems.CRYSTAL_SHARD.get())
                             + "・" + data.getAdventure().overflowExp());
-            LevelService.setLevel(player, data, 29);
-            LevelService.addExp(player, data, growth.expToNext(29) + 300L, LevelService.ExpSource.ADMIN);
-            check(helper, data.getLevel() == 30 && data.getAdventure().overflowExp() == 150,
+            LevelService.setLevel(player, data, 7);
+            LevelService.addExp(player, data, growth.expToNext(7) + 300L, LevelService.ExpSource.ADMIN);
+            check(helper, data.getLevel() == 8 && data.getAdventure().overflowExp() == 150,
                     "上限に届いた残りの経験値が結晶の欠片の分に回っていません：Lv" + data.getLevel() + "・" + data.getAdventure().overflowExp());
 
+            // 2日目はLv13まで
+            progression.setDay(2);
+            LevelService.setLevel(player, data, 8);
+            LevelService.addExp(player, data, growth.expToNext(8), LevelService.ExpSource.ADMIN);
+            check(helper, data.getLevel() == 9, "2日目にLv9へ上がりません：Lv" + data.getLevel());
+            check(helper, ProgressionData.currentLevelCap(server) == 13, "2日目のレベルの上限が13ではありません");
+
+            // 6日目は第2章でも、日ごとの上限のLv31まで
             progression.setDay(6);
             LevelService.setLevel(player, data, 30);
             LevelService.addExp(player, data, growth.expToNext(30), LevelService.ExpSource.ADMIN);
-            check(helper, data.getLevel() == 31, "6日目（第2章）にLv31へ上がりません：Lv" + data.getLevel());
+            check(helper, data.getLevel() == 31 && ProgressionData.currentLevelCap(server) == 31,
+                    "6日目にLv31まで上がらないか、上限が31ではありません：Lv" + data.getLevel());
+
+            // 20日目はLv86。エピローグの間は章の上限（Lv100）まで【補完】
+            progression.setDay(20);
+            check(helper, ProgressionData.currentLevelCap(server) == 86, "20日目のレベルの上限が86ではありません");
+            progression.setEpilogue(true, System.currentTimeMillis());
+            check(helper, ProgressionData.currentLevelCap(server) == 100, "エピローグの間のレベルの上限が100ではありません");
         } finally {
+            progression.setEpilogue(originalEpilogue, originalSince);
             progression.setDay(originalDay);
             data.getAdventure().setOverflowExp(0);
         }

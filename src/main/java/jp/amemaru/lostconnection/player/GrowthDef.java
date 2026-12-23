@@ -24,6 +24,10 @@ import java.util.Map;
  * <p>Phase 3で、章ごとのレベルの上限（{@code chapters}：第1章1〜5日はLv15、第2章6〜10日はLv28、第3章11〜15日はLv40、
  * 第4章16〜20日はLv50）、上限に届いている間に経験値の代わりにたまる「結晶の欠片」（{@code overflow}）、
  * 追いつき補正（{@code catch_up}：サーバーのレベルの中央値より5以上低い人は+50%、10以上低い人は+100%）を足した。</p>
+ *
+ * <p>12月24日（ご回答「日ごとの上限にする」）：進行日ごとのレベルの上限（{@code day_caps}。その日に開く階のおすすめのレベルの上限）。
+ * 今の上限は、章の上限と、その日の上限の低い方（{@code ProgressionData#currentLevelCap}。エピローグの間は章の上限）。数は
+ * {@code growth/default.json} を見る（章の上限は第1章30・第2章55・第3章80・第4章100。日ごとは1日目8〜20日目86）。</p>
  */
 public final class GrowthDef {
     /** 使う定義のID。 */
@@ -47,6 +51,8 @@ public final class GrowthDef {
     private final double[] perLevel;
     private final double[] perPoint;
     private final List<Chapter> chapters;
+    /** 12月24日：進行日ごとのレベルの上限（1日目から。空なら日ごとの上限なし） */
+    private final int[] dayCaps;
     private final int expPerShard;
     @Nullable
     private final ResourceLocation overflowItem;
@@ -74,7 +80,7 @@ public final class GrowthDef {
                       int statPointsPerLevel, int skillPointsPerLevel, int skillBonusEvery, int skillBonus,
                       int passivePointsPerLevel, int passiveBonusEvery, int passiveBonus,
                       double[] base, double[] perLevel, double[] perPoint, List<Chapter> chapters, int expPerShard,
-                      @Nullable ResourceLocation overflowItem, List<CatchUp> catchUp, SpeedEffects speedEffects) {
+                      @Nullable ResourceLocation overflowItem, List<CatchUp> catchUp, SpeedEffects speedEffects, int[] dayCaps) {
         this.maxLevel = maxLevel;
         this.expBase = expBase;
         this.expGrowth = expGrowth;
@@ -93,6 +99,7 @@ public final class GrowthDef {
         this.overflowItem = overflowItem;
         this.catchUp = catchUp;
         this.speedEffects = speedEffects;
+        this.dayCaps = dayCaps;
     }
 
     public int maxLevel() {
@@ -113,6 +120,23 @@ public final class GrowthDef {
             }
         }
         return chapter;
+    }
+
+    /**
+     * 12月24日：その進行日のレベルの上限（{@code day_caps}。最大レベルを超えない。リストより後の日は最後の数。リストがなければ
+     * 最大レベル＝日ごとの上限なし）。
+     */
+    public int dayCap(int day) {
+        if (dayCaps.length == 0) {
+            return maxLevel;
+        }
+        int index = Math.max(0, Math.min(dayCaps.length, day) - 1);
+        return Math.min(maxLevel, dayCaps[index]);
+    }
+
+    /** 12月24日：日ごとの上限の数（テストと表示用） */
+    public int dayCapCount() {
+        return dayCaps.length;
     }
 
     /** その章のレベルの上限（最大レベルを超えない。章の定義がなければ最大レベル）。 */
@@ -250,6 +274,19 @@ public final class GrowthDef {
         if (!chapters.isEmpty() && chapters.get(0).fromDay() != 1) {
             throw new DefinitionException("「chapters」の最初の章は「from_day」を1にしてください");
         }
+        // 12月24日：日ごとの上限（1日目から。前の日より下げない）
+        JsonArray dayArray = Json.optionalArray(json, "day_caps");
+        int[] dayCaps = new int[dayArray.size()];
+        for (int i = 0; i < dayArray.size(); i++) {
+            double value = Json.asNumber(dayArray.get(i), "day_caps[" + i + "]");
+            if (value != Math.rint(value) || value < 1 || value > maxLevel) {
+                throw new DefinitionException("「day_caps」は 1〜" + maxLevel + " の整数にしてください（" + (i + 1) + "日目）");
+            }
+            dayCaps[i] = (int) value;
+            if (i > 0 && dayCaps[i] < dayCaps[i - 1]) {
+                throw new DefinitionException("「day_caps」は、前の日より下げないでください（" + (i + 1) + "日目）");
+            }
+        }
 
         int expPerShard = 0;
         ResourceLocation overflowItem = null;
@@ -279,7 +316,8 @@ public final class GrowthDef {
                     Json.optionalDouble(speedJson, "dodge_cap", d.dodgeCap(), 0.0, 100.0));
         }
         return new GrowthDef(maxLevel, expBase, expGrowth, statPerLevel, skillPerLevel, bonusEvery, bonus,
-                passivePerLevel, passiveBonusEvery, passiveBonus, base, perLevel, perPoint, List.copyOf(chapters), expPerShard, overflowItem, List.copyOf(catchUp), speed);
+                passivePerLevel, passiveBonusEvery, passiveBonus, base, perLevel, perPoint, List.copyOf(chapters), expPerShard, overflowItem, List.copyOf(catchUp), speed,
+                dayCaps);
     }
 
     private static double[] readStats(@Nullable JsonObject object, String where, boolean allocatableOnly) {
@@ -333,6 +371,6 @@ public final class GrowthDef {
         List<Chapter> chapters = List.of(new Chapter(1, 15), new Chapter(6, 28), new Chapter(11, 40), new Chapter(16, 50));
         List<CatchUp> catchUp = List.of(new CatchUp(5, 50.0), new CatchUp(10, 100.0));
         return new GrowthDef(50, 120, 1.09, 3, 1, 5, 1, 1, 2, 1, base, perLevel, perPoint, chapters, 200,
-                AmemaruMod.id("crystal_shard"), catchUp, SpeedEffects.DEFAULT);
+                AmemaruMod.id("crystal_shard"), catchUp, SpeedEffects.DEFAULT, new int[0]);
     }
 }

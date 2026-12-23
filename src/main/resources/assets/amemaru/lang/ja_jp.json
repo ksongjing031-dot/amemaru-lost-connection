@@ -9,7 +9,7 @@
   "screen.amemaru.status.level_max": "レベル %s（最大）",
   "screen.amemaru.status.skill_points": "スキル %s・パッシブ %s",
   "screen.amemaru.status.exp": "経験値 %s / %s",
-  "screen.amemaru.status.exp_max": "経験値 ―（今の章のレベルの上限。経験値は結晶の欠片になる）",
+  "screen.amemaru.status.exp_max": "経験値 ―（今日のレベルの上限。経験値は結晶の欠片になる）",
   "screen.amemaru.status.base_section": "基本ステータス",
   "screen.amemaru.status.points": "スキルポイント %s・パッシブポイント %s（Jで振る）",
   "screen.amemaru.status.allocated": "（+%s）",

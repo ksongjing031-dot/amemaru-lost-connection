@@ -77,7 +77,7 @@
   ],
   "rewards": {
     "knots": 300,
-    "exp": 150,
+    "exp": 75,
     "items": [
       {
         "item": "amemaru:healing_potion_small",

@@ -295,20 +295,29 @@ public final class PlayerDataGameTests {
     public static void expRaisesLevel(GameTestHelper helper) {
         ServerPlayer player = fake(helper, "expRaisesLevel");
         PlayerData data = data(helper, player);
-        LevelService.setLevel(player, data, 10);
-        // 11月24日：次のレベルまでの経験値は 55×1.038^レベル。12月13日（ご判断「レベルに要る経験値を4倍」）：220×1.038^レベル
-        // （レベル10→11で319、19→20で447。10→20で合わせて3801）
-        int gained = LevelService.addExp(player, data, 4000, LevelService.ExpSource.ADMIN);
-        helper.assertTrue(gained == 10, "上がったレベルが10ではありません：" + gained);
-        helper.assertTrue(data.getLevel() == 20 && data.getExp() == 199,
-                "レベル20・経験値199になっていません：レベル" + data.getLevel() + "・経験値" + data.getExp());
+        // 12月24日：日ごとのレベルの上限ができたので、上限がLv20より上の日（5日目：Lv26）にして試す
+        jp.amemaru.lostconnection.progression.ProgressionData progression =
+                jp.amemaru.lostconnection.progression.ProgressionData.get(helper.getLevel().getServer());
+        int originalDay = progression.day();
+        try {
+            progression.setDay(5);
+            LevelService.setLevel(player, data, 10);
+            // 11月24日：次のレベルまでの経験値は 55×1.038^レベル。12月13日（ご判断「レベルに要る経験値を4倍」）：220×1.038^レベル。
+            // 12月24日（ご回答「必要経験値を増やす」）：440×1.038^レベル（レベル10→11で639、19→20で894。10→20で合わせて7600）
+            int gained = LevelService.addExp(player, data, 8000, LevelService.ExpSource.ADMIN);
+            helper.assertTrue(gained == 10, "上がったレベルが10ではありません：" + gained);
+            helper.assertTrue(data.getLevel() == 20 && data.getExp() == 400,
+                    "レベル20・経験値400になっていません：レベル" + data.getLevel() + "・経験値" + data.getExp());
 
-        int max = GrowthRules.current().maxLevel();
-        helper.assertTrue(max == 100, "最大レベルが100ではありません：" + max);
-        LevelService.setLevel(player, data, max);
-        LevelService.addExp(player, data, 5000, LevelService.ExpSource.ADMIN);
-        helper.assertTrue(data.getLevel() == max && data.getExp() == 0,
-                "最大レベルで経験値がたまっています：経験値" + data.getExp());
+            int max = GrowthRules.current().maxLevel();
+            helper.assertTrue(max == 100, "最大レベルが100ではありません：" + max);
+            LevelService.setLevel(player, data, max);
+            LevelService.addExp(player, data, 5000, LevelService.ExpSource.ADMIN);
+            helper.assertTrue(data.getLevel() == max && data.getExp() == 0,
+                    "最大レベルで経験値がたまっています：経験値" + data.getExp());
+        } finally {
+            progression.setDay(originalDay);
+        }
         helper.succeed();
     }
 
