@@ -72,7 +72,7 @@ JOB_NAME = {j: JP.job_def(j)["name"] for j in JOBS}
 ENEMY_HP = 1.0
 FIELD_HP = 0.7
 BOSS_HP = 1.15
-PARTY_EXP_BONUS = 0.2
+PARTY_EXP_BONUS = 0.1  # 12月24日：0.2 → 0.1（設定 party.expBonusPerMember）
 BOSS_PIERCE = 0.25
 BOSS_FLOOR = 0.05
 SHOP_BUYBACK = 0.5
@@ -626,10 +626,14 @@ def progression(laps, need_scale=1.0):
     """1階から順に、どの階も「雑魚と名のある魔物を laps 周＋ボス1回」で進むと、着いたときのレベル（日にちの上限つき。
     n 階は n 日目に開くとする）。need_scale：レベルに要る経験値の倍率（決めていただくときの見比べ用）。クエストの経験値は入れない。"""
     caps = sorted((c["from_day"], c["level_cap"]) for c in G.get("chapters", []))
+    day_caps = G.get("day_caps", [])
     out = {}
     lv = 1.0
     for floor in sorted(f for f in FL if f <= 19 and FL[f].get("boss_room")):
         cap = max([c for d, c in caps if d <= floor] or [G["max_level"]])
+        if day_caps:
+            # 12月24日：日ごとの上限（n 階は n 日目）
+            cap = min(cap, day_caps[min(floor, len(day_caps)) - 1])
         lv = min(lv, cap)
         out[floor] = lv
         exp_lap = sum(exp_share(EN[n]["exp"]) * c for n, c in field_enemies(floor).items()) \
@@ -737,7 +741,11 @@ def print_tables(reports):
             mark = "（上）" if lv > r["hi"] + 0.5 else "（下）" if lv < r["lo"] - 0.5 else ""
             cells.append("%s%s" % (fmt(lv), mark))
         print("| %d | %d〜%d | %s |" % (f, r["lo"], r["hi"], " | ".join(cells)))
-    print("\n（日にちの上限：" + "・".join("%d日目から %d" % (c["from_day"], c["level_cap"]) for c in G.get("chapters", []))
+    if G.get("day_caps"):
+        caps_text = "日ごとの上限：" + "・".join("%d日目 %d" % (i + 1, c) for i, c in enumerate(G["day_caps"]))
+    else:
+        caps_text = "日にちの上限：" + "・".join("%d日目から %d" % (c["from_day"], c["level_cap"]) for c in G.get("chapters", []))
+    print("\n（" + caps_text
           + "。n 階は n 日目に開くとする。「上」はおすすめの上限より上、「下」は下限より下。クエストの経験値は入れていない）\n")
 
     print("### 8. 目標から外れたもの\n")

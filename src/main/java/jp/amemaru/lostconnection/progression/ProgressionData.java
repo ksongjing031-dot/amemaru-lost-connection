@@ -355,9 +355,15 @@ public final class ProgressionData extends SavedData {
         return get(server).chapter();
     }
 
-    /** サーバーの今のレベルの上限（章の上限）。 */
+    /**
+     * サーバーの今のレベルの上限。章の上限と、12月24日（ご回答「日ごとの上限にする」）からは進行日ごとの上限（その日に開く階の
+     * おすすめのレベルの上限。{@code growth} の {@code day_caps}）の、低い方。エピローグの間は章の上限（Lv100）まで【補完】。
+     */
     public static int currentLevelCap(MinecraftServer server) {
-        return GrowthRules.current().levelCap(currentChapter(server));
+        ProgressionData data = get(server);
+        jp.amemaru.lostconnection.player.GrowthDef growth = GrowthRules.current();
+        int cap = growth.levelCap(data.chapter());
+        return data.epilogue() ? cap : Math.min(cap, growth.dayCap(data.day()));
     }
 
     // ---------------------------------------------------------------- 階層の解放（Phase 5）

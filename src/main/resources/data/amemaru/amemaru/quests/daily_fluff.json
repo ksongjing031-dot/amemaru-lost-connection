@@ -13,7 +13,7 @@
   ],
   "rewards": {
     "knots": 140,
-    "exp": 100,
+    "exp": 50,
     "items": [
       {
         "item": "amemaru:binding_thread",

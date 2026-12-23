@@ -356,7 +356,7 @@ public final class ServerConfig {
                 .defineInRange("churchScatter", 3.0, 0.0, 16.0);
         b.pop();
 
-        b.comment("パーティ（Phase 4。Phase 0-A 20章：経験値は近くのメンバーで均等に分け、合計が「1＋0.2×（人数−1）」倍）")
+        b.comment("パーティ（Phase 4。Phase 0-A 20章：経験値は近くのメンバーで均等に分け、合計が「1＋0.1×（人数−1）」倍。12月24日に0.2から0.1へ）")
                 .push("party");
         PARTY_MAX_MEMBERS = b
                 .comment("パーティの人数の上限")
@@ -365,8 +365,9 @@ public final class ServerConfig {
                 .comment("敵が倒れたとき、この距離（ブロック）以内のパーティのメンバーが、経験値とドロップを受け取る")
                 .defineInRange("expShareRange", 32.0, 4.0, 256.0);
         PARTY_EXP_BONUS = b
-                .comment("パーティの経験値のボーナス：1人増えるごとに、合計がこの割合だけ増える（0.2なら3人で1.4倍を3人で分ける）")
-                .defineInRange("expBonusPerMember", 0.2, 0.0, 2.0);
+                .comment("パーティの経験値のボーナス：1人増えるごとに、合計がこの割合だけ増える（0.1なら3人で1.2倍を3人で分ける。"
+                        + "12月24日〈ご回答「パーティのボーナスを減らす」〉に0.2から0.1へ。前からある設定ファイルは書き換わらないので、手で直す）")
+                .defineInRange("expBonusPerMember", 0.1, 0.0, 2.0);
         PARTY_INVITE_SECONDS = b
                 .comment("パーティの招待が、何秒で消えるか")
                 .defineInRange("inviteSeconds", 60, 10, 3600);

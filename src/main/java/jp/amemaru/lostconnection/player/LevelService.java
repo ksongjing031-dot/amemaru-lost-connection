@@ -32,8 +32,9 @@ public final class LevelService {
      * <ul>
      *   <li>遊んで得た経験値には、config の倍率と、追いつき補正（サーバーのレベルの中央値より5以上低い人は+50%、
      *       10以上低い人は+100%。Phase 0-A 19章）をかける</li>
-     *   <li>レベルは今の章の上限（第1章Lv15・第2章Lv28・第3章Lv40・第4章Lv50）で止まる。上限に届いている間は、
-     *       経験値の代わりに交換用の「結晶の欠片」がたまる（{@code growth} の {@code overflow}。無駄にならない）</li>
+     *   <li>レベルは今の上限（{@code ProgressionData#currentLevelCap}：章の上限と、12月24日からは進行日ごとの上限〈1日目Lv8〜
+     *       20日目Lv86〉の低い方）で止まる。上限に届いている間は、経験値の代わりに交換用の「結晶の欠片」がたまる
+     *       （{@code growth} の {@code overflow}。無駄にならない）</li>
      * </ul>
      *
      * @return 上がったレベルの数
