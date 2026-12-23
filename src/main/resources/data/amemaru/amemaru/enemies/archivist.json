@@ -12,7 +12,7 @@
     "follow_range": 64,
     "aggro_range": 48
   },
-  "exp": 4600,
+  "exp": 2300,
   "skills": {
     "slam": {
       "power": 1.2,

@@ -12,7 +12,7 @@
     "follow_range": 64,
     "aggro_range": 26
   },
-  "exp": 1200,
+  "exp": 600,
   "skills": {
     "cannon": {
       "power": 2.1,

@@ -12,7 +12,7 @@
     "follow_range": 64,
     "aggro_range": 30
   },
-  "exp": 2200,
+  "exp": 1100,
   "skills": {
     "sweep": {
       "power": 1.6,
