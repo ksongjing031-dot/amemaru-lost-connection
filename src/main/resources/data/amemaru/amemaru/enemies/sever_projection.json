@@ -12,7 +12,7 @@
     "follow_range": 56,
     "aggro_range": 40
   },
-  "exp": 8000,
+  "exp": 4000,
   "skills": {
     "strike": {
       "power": 1.26,

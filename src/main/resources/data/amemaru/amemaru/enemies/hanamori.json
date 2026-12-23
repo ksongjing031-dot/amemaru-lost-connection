@@ -12,7 +12,7 @@
     "follow_range": 64,
     "aggro_range": 48
   },
-  "exp": 6000,
+  "exp": 3000,
   "skills": {
     "snip": {
       "power": 1.1,

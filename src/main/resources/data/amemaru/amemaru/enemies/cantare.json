@@ -12,7 +12,7 @@
     "follow_range": 64,
     "aggro_range": 28
   },
-  "exp": 1500,
+  "exp": 750,
   "skills": {
     "wave": {
       "power": 1.6,

@@ -12,7 +12,7 @@
     "follow_range": 64,
     "aggro_range": 48
   },
-  "exp": 5600,
+  "exp": 2800,
   "skills": {
     "pact": {
       "power": 2.6,

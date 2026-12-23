@@ -12,7 +12,7 @@
     "follow_range": 64,
     "aggro_range": 48
   },
-  "exp": 3400,
+  "exp": 1700,
   "skills": {
     "thrust": {
       "power": 1.5,

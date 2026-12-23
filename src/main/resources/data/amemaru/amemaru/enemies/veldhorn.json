@@ -17,7 +17,7 @@
     "back_bonus": 1.15,
     "back_angle": 60.0
   },
-  "exp": 600,
+  "exp": 300,
   "skills": {
     "sweep": {
       "power": 1.5,
