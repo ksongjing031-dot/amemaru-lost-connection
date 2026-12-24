@@ -7502,16 +7502,17 @@
   "itemuse.amemaru.strong_liquor": "カジノの前の「酒に飲まれたギャンブラー」に渡すと、その日の当たり台のヒントをくれる（1日3本まで）",
   "message.amemaru.down.fruit_lost": "呼び戻しの儀で、結晶果の力がひとつ薄れました：%s −%s（%s / %s）",
   "tooltip.amemaru.fruit_death": "倒れて教会に戻ると、食べた結晶果の力がひとつ薄れることがある",
-  "screen.amemaru.workshop.put_dismantle_weapon": "分解する武器を、左の「台」に置いてください。作るときの素材の半分（強化した品は、強化の素材の半分も）が戻ります。ユニーク装備は分解できません。",
+  "screen.amemaru.workshop.put_dismantle_weapon": "分解する武器を、左の「台」に置いてください。作るときの素材の半分（強化した品は、強化の素材の半分も）が戻ります。祈願の★5は上等の素材に戻ります。ほかのユニーク装備は分解できません。",
   "screen.amemaru.workshop.put_dismantle_armor": "分解する防具・盾を、左の「台」に置いてください。作るときの素材の半分（強化した品は、強化の素材の半分も）が戻ります。ユニーク装備は分解できません。",
   "screen.amemaru.workshop.dismantle_yield_enhance": "戻る素材（強化 +%s の分も）",
   "screen.amemaru.workshop.dismantle_more": "ほか%s種類",
   "screen.amemaru.workshop.dismantle_warn_now": "もう一度押すと分解します",
-  "screen.amemaru.workshop.help_dismantle": "いらない装備を素材に戻します。誰でもできます。レシピのない品（ボスの品など）は、修理の素材が戻ります。",
+  "screen.amemaru.workshop.help_dismantle": "いらない装備を素材に戻します。誰でもできます。レシピのない品（ボスの品など）は修理の素材が、祈願の★5は上等の素材が戻ります。",
   "screen.amemaru.keeper.help_dismantle_gear": "%sが素材に戻してくれます。戻る素材は作業台と同じで、そのほかに手間賃がかかります。",
-  "message.amemaru.workshop.dismantle_unique": "ユニーク装備は分解できません",
+  "message.amemaru.workshop.dismantle_unique": "このユニーク装備は分解できません（分解できるのは、祈願の★5だけです）",
   "message.amemaru.workshop.dismantle_cosmetic": "見た目の装備は、分解できません",
   "message.amemaru.workshop.dismantle_nothing": "この品は、分解しても素材になりません",
   "message.amemaru.workshop.dismantled": "%sを分解して、素材に戻しました",
-  "message.amemaru.keeper.dismantled": "%1$sが%2$sを分解してくれました（手間賃 %3$s ノット）"
+  "message.amemaru.keeper.dismantled": "%1$sが%2$sを分解してくれました（手間賃 %3$s ノット）",
+  "tooltip.amemaru.gacha_unique_use": "使わないときは、武器工房で分解するか、雑貨屋で売れる"
 }

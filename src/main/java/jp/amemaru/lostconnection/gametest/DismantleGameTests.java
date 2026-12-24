@@ -83,12 +83,15 @@ public final class DismantleGameTests {
         helper.succeed();
     }
 
-    /** 分解できない品：ユニーク装備（祈願の★5）・見た目の装備（零の残光）・何も戻らない品（ギルドの見習いの剣）。 */
+    /**
+     * 分解できない品：祈願の★5のほかのユニーク装備（誓いの残り火・呼び戻しの鐘）・見た目の装備（零の残光）・何も戻らない品
+     * （ギルドの見習いの剣）。
+     */
     @GameTest(template = EMPTY)
     public static void someGearCannotBeDismantled(GameTestHelper helper) {
         GearRules rules = EquipmentDefs.server().rules();
-        for (Object[] one : new Object[][]{{"earth_horn_greatsword", GearDismantle.Check.UNIQUE}, {"zero_afterglow", GearDismantle.Check.COSMETIC},
-                {"apprentice_sword", GearDismantle.Check.NOTHING}}) {
+        for (Object[] one : new Object[][]{{"ember_oath_sword", GearDismantle.Check.UNIQUE}, {"recall_bell", GearDismantle.Check.UNIQUE},
+                {"zero_afterglow", GearDismantle.Check.COSMETIC}, {"apprentice_sword", GearDismantle.Check.NOTHING}}) {
             ItemStack stack = gear(helper, (String) one[0], 0);
             EquipmentDef def = def(helper, stack);
             List<ItemStack> yield = GearDismantle.yield(stack, def, rules,
@@ -98,6 +101,100 @@ public final class DismantleGameTests {
         }
         check(helper, GearDismantle.check(new ItemStack(Items.IRON_SWORD), null, List.of()) == GearDismantle.Check.NOT_GEAR,
                 "バニラの剣が、分解できない品になっていません");
+        helper.succeed();
+    }
+
+    /**
+     * 12月24日のご回答（「ガチャで出るユニーク武器が自分の役職では使い道がない」へ「工房で分解できるようにする」）：祈願の★5は
+     * 分解でき、世代ごとの上等の素材が戻る。1階の大地角の大剣（第1章）は、結晶の欠片20・残響の欠片6・揺らぎの結晶1・留め糸1。
+     * 20階の虹環の誓剣（第4章）は、50・15・4・4。20の祈願の★5は、みな祈願の★5と見分けられ、その階の数も合う。ほかのユニークは
+     * 祈願の★5と見分けられない。
+     */
+    @GameTest(template = EMPTY)
+    public static void gachaUniqueDismantles(GameTestHelper helper) {
+        EquipmentDefs.Snapshot snapshot = EquipmentDefs.server();
+        GearRules rules = snapshot.rules();
+        net.minecraft.world.item.crafting.RecipeManager recipes = helper.getLevel().getServer().getRecipeManager();
+        ItemStack first = gear(helper, "earth_horn_greatsword", 0);
+        List<ItemStack> firstYield = GearDismantle.yield(first, def(helper, first), rules, GearDismantle.recipeFor(recipes, first));
+        check(helper, GearDismantle.check(first, def(helper, first), firstYield) == GearDismantle.Check.OK, "祈願の★5を分解できません");
+        check(helper, counts(firstYield).equals(Map.of("crystal_shard", 20, "echo_fragment", 6, "wavering_crystal", 1, "binding_thread", 1)),
+                "1階の祈願の★5の分解で、結晶の欠片20・残響の欠片6・揺らぎの結晶1・留め糸1になりません：" + counts(firstYield));
+        ItemStack last = gear(helper, "rainbow_ring_oath_sword", 0);
+        Map<String, Integer> lastYield = counts(GearDismantle.yield(last, def(helper, last), rules, null));
+        check(helper, lastYield.equals(Map.of("crystal_shard", 50, "echo_fragment", 15, "wavering_crystal", 4, "binding_thread", 4)),
+                "20階の祈願の★5の分解で、50・15・4・4になりません：" + lastYield);
+        java.util.Set<ResourceLocation> fives = new java.util.HashSet<>();
+        for (jp.amemaru.lostconnection.gacha.GachaRules.Banner banner : jp.amemaru.lostconnection.gacha.GachaRules.current().banners()) {
+            ResourceLocation five = banner.pool(5).get(0).item();
+            fives.add(five);
+            EquipmentDef def = snapshot.get(five);
+            check(helper, GearDismantle.gachaFloor(def) == banner.floor(), five + " が、" + banner.floor() + "階の祈願の★5と見分けられません："
+                    + GearDismantle.gachaFloor(def));
+        }
+        check(helper, fives.size() >= 20, "祈願の★5が20本ありません：" + fives.size());
+        for (EquipmentDef def : snapshot.equipment().values()) {
+            if (GearDismantle.isGachaUnique(def)) {
+                check(helper, fives.contains(def.id()), def.id() + " は祈願の★5ではないのに、祈願の★5と見分けられました");
+            }
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 12月24日のご回答「店で売れるようにする」：雑貨屋が、20の祈願の★5を買い取る（値段は基準価格の25%。1階の★5は6,400ノット、
+     * 階が上がるほど高い）。持っている★5を売ると、ノットが入って持ち物から消える。ほかのユニーク装備は買い取らない。
+     */
+    @GameTest(template = EMPTY)
+    public static void gachaUniqueSellsAtGeneralStore(GameTestHelper helper) {
+        BlockPos rel = new BlockPos(1, 2, 1);
+        helper.setBlock(rel, jp.amemaru.lostconnection.core.registry.ModBlocks.SHOP_COUNTER.get().defaultBlockState());
+        BlockPos pos = helper.absolutePos(rel);
+        check(helper, helper.getLevel().getBlockEntity(pos) instanceof jp.amemaru.lostconnection.block.ShopCounterBlockEntity,
+                "呼び鈴にブロックエンティティがありません");
+        ResourceLocation generalId = AmemaruMod.id("general");
+        ((jp.amemaru.lostconnection.block.ShopCounterBlockEntity) helper.getLevel().getBlockEntity(pos)).setShop(generalId);
+        jp.amemaru.lostconnection.economy.ShopDef general = jp.amemaru.lostconnection.economy.ShopDefs.get(generalId);
+        check(helper, general != null, "雑貨屋の定義がありません");
+        long previous = 0;
+        int firstIndex = -1;
+        for (jp.amemaru.lostconnection.gacha.GachaRules.Banner banner : jp.amemaru.lostconnection.gacha.GachaRules.current().banners()) {
+            ResourceLocation five = banner.pool(5).get(0).item();
+            int index = -1;
+            for (int i = 0; i < general.buys().size(); i++) {
+                if (general.buys().get(i).item().equals(five)) {
+                    index = i;
+                }
+            }
+            check(helper, index >= 0, "雑貨屋が、" + banner.floor() + "階の祈願の★5を買い取りません：" + five);
+            long price = general.buys().get(index).resolvedPrice();
+            check(helper, price > previous, banner.floor() + "階の祈願の★5の買い取り値が、下の階より高くありません：" + price);
+            previous = price;
+            if (banner.floor() == 1) {
+                firstIndex = index;
+                check(helper, price == 6400, "1階の祈願の★5の買い取り値が6,400ノットではありません：" + price);
+            }
+        }
+        for (jp.amemaru.lostconnection.economy.ShopDef.Entry entry : general.buys()) {
+            EquipmentDef def = EquipmentDefs.server().get(entry.item());
+            check(helper, def == null || def.rarity() != jp.amemaru.lostconnection.equipment.Rarity.UNIQUE || GearDismantle.isGachaUnique(def),
+                    "雑貨屋が、祈願の★5ではないユニーク装備を買い取ります：" + entry.item());
+        }
+        FakePlayer player = fake(helper, "sell_gacha_five");
+        PlayerData data = PlayerDataCapability.get(player).orElseThrow();
+        player.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 2.5);
+        player.getInventory().clearContent();
+        try {
+            Wallet.set(player, data, 0, "gametest");
+            player.getInventory().add(gear(helper, "earth_horn_greatsword", 0));
+            check(helper, jp.amemaru.lostconnection.economy.ShopService.sell(player, pos, generalId, firstIndex, 1)
+                    == jp.amemaru.lostconnection.economy.ShopService.Result.OK, "雑貨屋で祈願の★5を売れません");
+            check(helper, data.getKnots() == 6400 && count(player, "earth_horn_greatsword") == 0,
+                    "祈願の★5を売ったあとの所持金か持ち物が違います：" + data.getKnots());
+        } finally {
+            player.getInventory().clearContent();
+            Wallet.set(player, data, 0, "gametest");
+        }
         helper.succeed();
     }
 
@@ -157,10 +254,16 @@ public final class DismantleGameTests {
         check(helper, menu.workStack().isEmpty(), "分解したのに、台に品が残っています");
         check(helper, count(player, "moss_iron") == 12 && count(player, "crystal_shard") == 4,
                 "分解した素材が持ち物に入っていません：苔鉄" + count(player, "moss_iron") + "・結晶の欠片" + count(player, "crystal_shard"));
-        ItemStack unique = gear(helper, "earth_horn_greatsword", 0);
+        ItemStack unique = gear(helper, "ember_oath_sword", 0);
         menu.getSlot(0).set(unique);
-        check(helper, !WorkshopService.dismantle(player, WorkshopType.WEAPON, menu), "ユニーク装備を分解できてしまいました");
+        check(helper, !WorkshopService.dismantle(player, WorkshopType.WEAPON, menu), "祈願の★5ではないユニーク装備を分解できてしまいました");
         check(helper, !menu.workStack().isEmpty() && menu.workStack().is(unique.getItem()), "分解できないユニーク装備が、台から消えました");
+        // 12月24日：祈願の★5は分解できる
+        player.getInventory().clearContent();
+        menu.getSlot(0).set(gear(helper, "earth_horn_greatsword", 0));
+        check(helper, WorkshopService.dismantle(player, WorkshopType.WEAPON, menu), "作業台で祈願の★5を分解できません");
+        check(helper, menu.workStack().isEmpty() && count(player, "crystal_shard") == 20 && count(player, "binding_thread") == 1,
+                "祈願の★5の分解で、台が空にならないか、素材が持ち物に入っていません");
         menu.getSlot(0).set(ItemStack.EMPTY);
         check(helper, WorkshopService.dismantlePlan(player, WorkshopType.WEAPON, gear(helper, "ancient_stone_cuirass", 0)).check()
                 == GearDismantle.Check.NOT_GEAR, "武器工房で防具を分解できることになっています");

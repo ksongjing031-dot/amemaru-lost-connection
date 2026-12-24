@@ -317,6 +317,10 @@ public final class GearTooltips {
         }
         if (GearData.isBound(stack)) {
             lines.add(Component.translatable("tooltip.amemaru.bound").withStyle(ChatFormatting.DARK_RED));
+            // 12月24日：祈願の★5は、使わなければ武器工房で分解するか、雑貨屋で売れる（ご回答「工房で分解」「店で売れる」）
+            if (jp.amemaru.lostconnection.equipment.GearDismantle.isGachaUnique(def)) {
+                lines.add(Component.translatable("tooltip.amemaru.gacha_unique_use").withStyle(ChatFormatting.GRAY));
+            }
         } else if (GearData.bindsOnEquip(stack)) {
             lines.add(Component.translatable("tooltip.amemaru.binds_on_equip").withStyle(ChatFormatting.GRAY));
         }

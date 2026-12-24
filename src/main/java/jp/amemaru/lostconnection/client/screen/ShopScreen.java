@@ -442,4 +442,14 @@ public class ShopScreen extends Screen {
             graphics.renderTooltip(font, hovered, mouseX, mouseY);
         }
     }
+
+    /** 自動の写真用（12月24日）：「売る」のタブにして、いちばん上の品を選ぶ。 */
+    public void ciSellFirst() {
+        switchTab(true);
+        if (rows.length > 0) {
+            selected = rows[0];
+            count = 1;
+        }
+        updateButtons();
+    }
 }

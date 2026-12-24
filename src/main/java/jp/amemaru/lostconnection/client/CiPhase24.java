@@ -19,7 +19,8 @@ import java.util.UUID;
 
 /**
  * 12月24日の写真の段取り（{@code CiScreenshots} の UI の写真）：6人のパーティの見本（パーティの画面のスクロール）・武器工房と
- * 防具工房の作業台を置いて開く・持ち物の装備を台に置く・タブを変える・分解の確かめ・分解する・画面を閉じる。
+ * 防具工房の作業台を置いて開く・持ち物の装備を台に置く・タブを変える・分解の確かめ・分解する・画面を閉じる・雑貨屋の画面を開いて
+ * 「売る」のタブにする（祈願の★5の買い取り）。
  */
 final class CiPhase24 {
     private static BlockPos bench;
@@ -67,6 +68,14 @@ final class CiPhase24 {
                 }
             }
             case "p24_dismantle" -> ModNetwork.sendToServer(WorkshopActionC2S.of(WorkshopActionC2S.Action.DISMANTLE));
+            // 12月24日（その2）：雑貨屋の画面を開いて、「売る」のタブの、いちばん上の品（祈願の★5）を選ぶ
+            case "p24_shop" -> CiPhase3.onServer(minecraft, player -> jp.amemaru.lostconnection.economy.ShopService.open(player,
+                    player.blockPosition(), jp.amemaru.lostconnection.AmemaruMod.id("general")));
+            case "p24_shop_sell" -> {
+                if (minecraft.screen instanceof jp.amemaru.lostconnection.client.screen.ShopScreen screen) {
+                    screen.ciSellFirst();
+                }
+            }
             case "p24_close" -> {
                 if (minecraft.player != null) {
                     minecraft.player.closeContainer();

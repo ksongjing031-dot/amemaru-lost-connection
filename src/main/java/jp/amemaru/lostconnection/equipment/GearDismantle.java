@@ -14,6 +14,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * 武器・防具・盾の分解（12月24日のご指示「武器と防具の分解を可能にする」）。武器工房（武器）・防具工房（防具と盾）の「分解」のタブで、
@@ -25,13 +27,43 @@ import java.util.Map;
  *   <li>工房のレシピで作れる品：そのレシピの素材の {@code recipe_percent}%（初期値50%。端数は切り捨て。いちばん多い素材は少なくとも1つ）</li>
  *   <li>レシピのない品（ボスのレア装備・カジノの景品など）：修理の素材の {@code drop_repair_times} 倍（初期値2倍）</li>
  *   <li>強化した品：強化に使った素材（+1から今の段まで）の {@code enhance_percent}%（初期値50%。切り捨て）を足す</li>
- *   <li>分解できない品：ユニーク装備（ワールドで一つの品・祈願の★5など）、見た目の装備（20階の記念品「零の残光」）、
+ *   <li>12月24日のご回答（「ガチャで出るユニーク武器が自分の役職では使い道がない」へ「工房で分解できるようにする」）：祈願の★5
+ *       （ガチャ限のユニーク武器。{@link #gachaFloor}）は分解でき、{@code gacha_unique} の素材（結晶の欠片・残響の欠片・揺らぎの結晶・
+ *       留め糸。世代ごとに増える）が戻る</li>
+ *   <li>分解できない品：ほかのユニーク装備（ワールドで一つの品・物語の品など）、見た目の装備（20階の記念品「零の残光」）、
  *       何も戻らない品（ギルドが貸す見習い装備など。レシピも修理の素材もない）</li>
  * </ul>
  * <p>作るときより多くの素材が戻ることはない（どれも半分以下。店で売っている装備もない）。</p>
  */
 public final class GearDismantle {
+    /** 祈願の★5のシリーズの名前（「1階の祈願」〜「20階の祈願」。tools/datagen/build_gacha.py が書く）。 */
+    private static final Pattern GACHA_SERIES = Pattern.compile("^(\\d+)階の祈願$");
+
     private GearDismantle() {
+    }
+
+    /**
+     * 祈願の★5（ガチャ限のユニーク武器）なら、その祈願の階（1〜）。ほかの品なら0。ユニークで、シリーズが「N階の祈願」の品
+     * （シリーズはクライアントにも届くので、画面でも同じに見分けられる）。
+     */
+    public static int gachaFloor(@Nullable EquipmentDef def) {
+        if (def == null || def.rarity() != Rarity.UNIQUE || def.series() == null) {
+            return 0;
+        }
+        Matcher matcher = GACHA_SERIES.matcher(def.series());
+        if (!matcher.matches()) {
+            return 0;
+        }
+        try {
+            return Math.max(0, Integer.parseInt(matcher.group(1)));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    /** 祈願の★5（ガチャ限のユニーク武器）か。 */
+    public static boolean isGachaUnique(@Nullable EquipmentDef def) {
+        return gachaFloor(def) > 0;
     }
 
     /** 分解できるか（できないなら、その訳）。 */
@@ -72,7 +104,12 @@ public final class GearDismantle {
     /** 分解で戻る素材（重ねられる数ごとに分けた品の一覧。何も戻らなければ空）。 */
     public static List<ItemStack> yield(ItemStack stack, EquipmentDef def, GearRules rules, @Nullable WorkshopRecipe recipe) {
         Map<ResourceLocation, Integer> counts = new LinkedHashMap<>();
-        if (recipe != null) {
+        if (isGachaUnique(def)) {
+            // 12月24日：祈願の★5は、世代ごとに決まった上等の素材（レシピも修理の素材も見ない）
+            for (GearRules.GachaYield one : rules.dismantleGachaUnique()) {
+                add(counts, one.item(), one.countFor(def.generation()));
+            }
+        } else if (recipe != null) {
             int percent = rules.dismantleRecipePercent();
             EquipmentDef.Cost most = null;
             for (EquipmentDef.Cost cost : recipe.ingredients()) {
@@ -124,7 +161,8 @@ public final class GearDismantle {
         if (def.cosmetic()) {
             return Check.COSMETIC;
         }
-        if (def.rarity() == Rarity.UNIQUE || GearData.rarity(stack, def) == Rarity.UNIQUE) {
+        // 12月24日：ユニークのうち、祈願の★5だけは分解できる
+        if (!isGachaUnique(def) && (def.rarity() == Rarity.UNIQUE || GearData.rarity(stack, def) == Rarity.UNIQUE)) {
             return Check.UNIQUE;
         }
         return yield.isEmpty() ? Check.NOTHING : Check.OK;
