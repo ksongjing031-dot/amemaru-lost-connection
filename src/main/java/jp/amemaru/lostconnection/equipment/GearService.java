@@ -160,11 +160,72 @@ public final class GearService {
 
     // ---------------------------------------------------------------- 耐久
 
-    /** 武器の耐久を減らす（攻撃が当たったとき・スキルを使ったとき）。動く武器は「使った」のアニメーションも流す。 */
-    public static void wearWeapon(ServerPlayer player, boolean skill) {
+    /** 12月25日：1回の振りで何体に当たっても、耐久は1回分（人ごとに、最後に減らした tick）。 */
+    private static final java.util.Map<java.util.UUID, Long> LAST_HIT_WEAR = new java.util.HashMap<>();
+
+    /**
+     * 攻撃が当たったとき・矢を射たときに、武器の耐久を減らす。動く武器は「使った」のアニメーションも流す。
+     *
+     * <p>12月25日のご指示「武器の耐久値の減りが早い」：当たるたびに1ではなく、攻撃した時間で減らす（{@code weapon_seconds_per_point}
+     * 秒ごとに {@code weapon_hit}。端数は確率で）。1回の攻撃の時間は、振りの長さ（tick）×溜まり具合なので、速い武器でも、連打しても、
+     * 1秒あたりの減り方は同じ。同じ tick に何体に当たっても1回分。</p>
+     *
+     * @param attackTicks その一撃にかかった tick（近接：振りの長さ×溜まり具合。矢：射る間隔）
+     */
+    public static void wearWeaponHit(ServerPlayer player, double attackTicks) {
+        long now = player.level().getGameTime();
+        Long last = LAST_HIT_WEAR.put(player.getUUID(), now);
+        if (last != null && last == now) {
+            return;
+        }
         GeoWeaponItem.playUse(player);
+        int amount = weaponHitLoss(EquipmentDefs.server().rules(), attackTicks, player.getRandom().nextDouble());
+        if (amount > 0) {
+            wearWeapon(player, amount);
+        }
+    }
+
+    /** スキルを使ったときに、武器の耐久を減らす（12月25日：{@code skills_per_point} 回ごとに {@code skill_use}。端数は確率で）。 */
+    public static void wearWeaponSkill(ServerPlayer player) {
+        GeoWeaponItem.playUse(player);
+        int amount = skillLoss(EquipmentDefs.server().rules(), player.getRandom().nextDouble());
+        if (amount > 0) {
+            wearWeapon(player, amount);
+        }
+    }
+
+    /**
+     * 1回の攻撃で、武器の耐久がいくつ減るか（12月25日）。{@code weapon_seconds_per_point} が0なら、いつも {@code weapon_hit}（前の形）。
+     *
+     * @param attackTicks その一撃にかかった tick
+     * @param roll        端数を切り上げるかを決める、0以上1未満の数
+     */
+    public static int weaponHitLoss(GearRules rules, double attackTicks, double roll) {
+        if (rules.weaponSecondsPerPoint() <= 0.0) {
+            return rules.weaponHitLoss();
+        }
+        double exact = rules.weaponHitLoss() * Math.max(0.0, attackTicks) / 20.0 / rules.weaponSecondsPerPoint();
+        int whole = (int) Math.floor(exact);
+        return whole + (roll < exact - whole ? 1 : 0);
+    }
+
+    /** スキル1回で、武器の耐久がいくつ減るか（12月25日）。{@code skills_per_point} が1以下なら、いつも {@code skill_use}（前の形）。 */
+    public static int skillLoss(GearRules rules, double roll) {
+        if (rules.skillsPerPoint() <= 1.0) {
+            return rules.skillUseLoss();
+        }
+        double exact = rules.skillUseLoss() / rules.skillsPerPoint();
+        int whole = (int) Math.floor(exact);
+        return whole + (roll < exact - whole ? 1 : 0);
+    }
+
+    /**
+     * 利き手の武器の耐久を {@code amount} 減らす（0になったら壊れる。決闘の間とクリエイティブでは減らない。見習い装備は減らない）。
+     * 攻撃とスキルの減る数は {@link #wearWeaponHit}・{@link #wearWeaponSkill} が決める。
+     */
+    public static void wearWeapon(ServerPlayer player, int amount) {
         // 決闘の間は、武器の耐久は減らない（11月22日に決定。Phase 6 その4）
-        if (player.getAbilities().instabuild || jp.amemaru.lostconnection.social.DuelService.isolated(player)) {
+        if (amount <= 0 || player.getAbilities().instabuild || jp.amemaru.lostconnection.social.DuelService.isolated(player)) {
             return;
         }
         ItemStack main = player.getMainHandItem();
@@ -176,7 +237,6 @@ public final class GearService {
         if (def == null) {
             return;
         }
-        int amount = skill ? snapshot.rules().skillUseLoss() : snapshot.rules().weaponHitLoss();
         // Phase 7 その1：使った人を持ち主として覚える（ほかの人が修理したら「他人の装備の修理」）
         jp.amemaru.lostconnection.connection.ConnectionHandover.markUser(player, main);
         if (GearData.wear(main, def, amount)) {

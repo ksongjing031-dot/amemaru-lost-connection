@@ -606,8 +606,8 @@ public final class SkillService {
             player.removeEffect(ModEffects.LINK_SUPPORT.get());
         }
         SkillExecutor.deliver(ctx, player, aim);
-        // スキルを使うたびに、武器の耐久が減る（Phase 3）
-        jp.amemaru.lostconnection.equipment.GearService.wearWeapon(player, true);
+        // スキルを使うと、武器の耐久が減る（Phase 3。12月25日：5回ごとに1。端数は確率で）
+        jp.amemaru.lostconnection.equipment.GearService.wearWeaponSkill(player);
         // 11月26日：遠距離職の攻撃のスキルのあとの硬直（職業の attack_lock。移動の技・支える技にはつかない）
         AttackLockService.afterSkill(player, skill, rank);
     }
