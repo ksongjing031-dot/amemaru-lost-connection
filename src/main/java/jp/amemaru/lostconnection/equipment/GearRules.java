@@ -27,7 +27,9 @@ import java.util.Map;
  *   <li>強化（+0〜+10、失敗なし【確定】。1段ごとにステータス+4%【補完】。+4・+7・+10で光り方が一段ずつ増える【提案】）</li>
  *   <li>強化の素材（世代ごと）。ノットはPhase 6（経済）で足す</li>
  *   <li>修理（生産職でない人は素材が2倍【補完】。NPCの修理はPhase 6でノットを使う形にする）</li>
- *   <li>耐久の減り方（武器は攻撃が当たるたび・スキルを使うたびに1、防具は敵の攻撃を受けるたびに1）</li>
+ *   <li>耐久の減り方（武器は攻撃が当たるたび・スキルを使うたびに1、防具は敵の攻撃を受けるたびに1）。12月25日：武器は、攻撃した時間
+ *       （{@code weapon_seconds_per_point} 秒ごとに1。速い武器でも連打でも、1秒あたりは同じ）と、スキル {@code skills_per_point} 回
+ *       ごとに1（どちらも端数は確率で）</li>
  *   <li>12月24日：分解で戻る素材（{@code dismantle}。{@link GearDismantle}）【補完】：工房のレシピの素材の50%・レシピのない品は修理の
  *       素材の2倍・強化に使った素材の50%。祈願の★5（ガチャ限のユニーク武器）は {@code gacha_unique} の素材（世代ごとに増える）</li>
  * </ul>
@@ -37,6 +39,12 @@ public final class GearRules {
     public static final ResourceLocation DEFAULT_ID = AmemaruMod.id("default");
     /** 同梱の初期値：最大HPの10%を受けるごとに、防具と盾の耐久が1減る（11月24日【補完】）。 */
     public static final double ARMOR_HP_PERCENT_DEFAULT = 10.0;
+    /**
+     * 同梱の初期値（12月25日のご指示「武器の耐久値の減りが早い」【補完】）：武器の耐久は、攻撃した時間6秒ごとに1・スキル5回ごとに1
+     * （前は当たるたび・使うたびに1。2人で1周〈ボスまで〉に、第1章の武器の耐久の2〜4割ほど）。
+     */
+    public static final double WEAPON_SECONDS_PER_POINT_DEFAULT = 6.0;
+    public static final double SKILLS_PER_POINT_DEFAULT = 5.0;
     /** 同梱の初期値（12月24日【補完】）：分解で、工房のレシピの素材の50%・レシピのない品は修理の素材の2倍・強化に使った素材の50%。 */
     public static final int DISMANTLE_RECIPE_DEFAULT = 50;
     public static final int DISMANTLE_DROP_DEFAULT = 2;
@@ -83,6 +91,10 @@ public final class GearRules {
     private final int armorHitLoss;
     /** 11月24日：防具と盾の耐久が {@link #armorHitLoss} 減る、受けたダメージ（最大HPに対する%）。0なら1回ごとに減る（前の形）。 */
     private final double armorHpPercent;
+    /** 12月25日：武器の耐久が {@link #weaponHitLoss} 減る、攻撃した時間（秒）。0なら当たるたびに減る（前の形）。 */
+    private final double weaponSecondsPerPoint;
+    /** 12月25日：武器の耐久が {@link #skillUseLoss} 減る、スキルを使った回数。1以下なら使うたびに減る（前の形）。 */
+    private final double skillsPerPoint;
     /** 12月24日：分解で戻る、工房のレシピの素材の割合（%）。 */
     private final int dismantleRecipePercent;
     /** 12月24日：分解で戻る、レシピのない品の修理の素材の倍数。 */
@@ -95,8 +107,9 @@ public final class GearRules {
     private GearRules(double[] rarityMultiplier, double rollMin, double rollMax, double greatSuccessBonus,
                       int[] qualityThresholds, int maxEnhance, double enhancePercent, int[] glowLevels,
                       Map<Integer, List<EnhanceCost>> enhanceCosts, double nonCrafterRepair, int weaponHitLoss,
-                      int skillUseLoss, int armorHitLoss, double armorHpPercent, int dismantleRecipePercent,
-                      int dismantleDropRepairTimes, int dismantleEnhancePercent, List<GachaYield> dismantleGachaUnique) {
+                      int skillUseLoss, int armorHitLoss, double armorHpPercent, double weaponSecondsPerPoint, double skillsPerPoint,
+                      int dismantleRecipePercent, int dismantleDropRepairTimes, int dismantleEnhancePercent,
+                      List<GachaYield> dismantleGachaUnique) {
         this.rarityMultiplier = rarityMultiplier;
         this.rollMin = rollMin;
         this.rollMax = rollMax;
@@ -111,6 +124,8 @@ public final class GearRules {
         this.skillUseLoss = skillUseLoss;
         this.armorHitLoss = armorHitLoss;
         this.armorHpPercent = armorHpPercent;
+        this.weaponSecondsPerPoint = weaponSecondsPerPoint;
+        this.skillsPerPoint = skillsPerPoint;
         this.dismantleRecipePercent = dismantleRecipePercent;
         this.dismantleDropRepairTimes = dismantleDropRepairTimes;
         this.dismantleEnhancePercent = dismantleEnhancePercent;
@@ -208,6 +223,16 @@ public final class GearRules {
         return armorHpPercent;
     }
 
+    /** 12月25日：武器の耐久が1点（{@link #weaponHitLoss}）減る、攻撃した時間（秒。0なら当たるたびに減る）。 */
+    public double weaponSecondsPerPoint() {
+        return weaponSecondsPerPoint;
+    }
+
+    /** 12月25日：武器の耐久が1点（{@link #skillUseLoss}）減る、スキルを使った回数（1以下なら使うたびに減る）。 */
+    public double skillsPerPoint() {
+        return skillsPerPoint;
+    }
+
     /** 12月24日：分解で戻る、工房のレシピの素材の割合（%。端数は切り捨て）。 */
     public int dismantleRecipePercent() {
         return dismantleRecipePercent;
@@ -262,6 +287,8 @@ public final class GearRules {
         buf.writeVarInt(skillUseLoss);
         buf.writeVarInt(armorHitLoss);
         buf.writeDouble(armorHpPercent);
+        buf.writeDouble(weaponSecondsPerPoint);
+        buf.writeDouble(skillsPerPoint);
         buf.writeVarInt(dismantleRecipePercent);
         buf.writeVarInt(dismantleDropRepairTimes);
         buf.writeVarInt(dismantleEnhancePercent);
@@ -313,6 +340,8 @@ public final class GearRules {
         int skillUse = buf.readVarInt();
         int armorHit = buf.readVarInt();
         double armorHp = buf.readDouble();
+        double weaponSeconds = buf.readDouble();
+        double skillsPer = buf.readDouble();
         int dismantleRecipe = buf.readVarInt();
         int dismantleDrop = buf.readVarInt();
         int dismantleEnhance = buf.readVarInt();
@@ -322,7 +351,7 @@ public final class GearRules {
             gacha.add(new GachaYield(buf.readResourceLocation(), buf.readVarInt(), buf.readVarInt()));
         }
         return new GearRules(multiplier, min, max, great, quality, maxEnhance, percent, glow, costs, nonCrafter,
-                weaponHit, skillUse, armorHit, armorHp, dismantleRecipe, dismantleDrop, dismantleEnhance, gacha);
+                weaponHit, skillUse, armorHit, armorHp, weaponSeconds, skillsPer, dismantleRecipe, dismantleDrop, dismantleEnhance, gacha);
     }
 
     // ---------------------------------------------------------------- 読み込み
@@ -395,6 +424,9 @@ public final class GearRules {
         int skillUse = loss == null ? 1 : Json.optionalInt(loss, "skill_use", 1, 0, 100);
         int armorHit = loss == null ? 1 : Json.optionalInt(loss, "armor_hit", 1, 0, 100);
         double armorHp = loss == null ? 0.0 : Json.optionalDouble(loss, "armor_hp_percent", 0.0, 0.0, 100.0);
+        // 12月25日：武器は攻撃した時間とスキルの回数で減る（書いていなければ、前の形：当たるたび・使うたびに減る）
+        double weaponSeconds = loss == null ? 0.0 : Json.optionalDouble(loss, "weapon_seconds_per_point", 0.0, 0.0, 3600.0);
+        double skillsPer = loss == null ? 1.0 : Json.optionalDouble(loss, "skills_per_point", 1.0, 0.0, 1000.0);
 
         // 12月24日：分解で戻る素材（書いていなければ、同梱の初期値）
         JsonObject dismantle = Json.optionalObject(json, "dismantle");
@@ -418,7 +450,7 @@ public final class GearRules {
         }
 
         return new GearRules(multiplier, min, max, great, quality, maxEnhance, percent, glow, costs, nonCrafter,
-                weaponHit, skillUse, armorHit, armorHp, dismantleRecipe, dismantleDrop, dismantleEnhance, gacha);
+                weaponHit, skillUse, armorHit, armorHp, weaponSeconds, skillsPer, dismantleRecipe, dismantleDrop, dismantleEnhance, gacha);
     }
 
     /** 品質の境目（%。4つ、小さい順）。 */
@@ -442,8 +474,8 @@ public final class GearRules {
         costs.put(1, List.of(new EnhanceCost(AmemaruMod.id("moss_iron"), 1, 1),
                 new EnhanceCost(AmemaruMod.id("crystal_shard"), 1, 4)));
         return new GearRules(multiplier, 0.7, 1.0, 0.1, new int[]{60, 70, 80, 90}, 10, 4.0, new int[]{4, 7, 10}, costs,
-                2.0, 1, 1, 1, ARMOR_HP_PERCENT_DEFAULT, DISMANTLE_RECIPE_DEFAULT, DISMANTLE_DROP_DEFAULT, DISMANTLE_ENHANCE_DEFAULT,
-                DISMANTLE_GACHA_DEFAULT);
+                2.0, 1, 1, 1, ARMOR_HP_PERCENT_DEFAULT, WEAPON_SECONDS_PER_POINT_DEFAULT, SKILLS_PER_POINT_DEFAULT,
+                DISMANTLE_RECIPE_DEFAULT, DISMANTLE_DROP_DEFAULT, DISMANTLE_ENHANCE_DEFAULT, DISMANTLE_GACHA_DEFAULT);
     }
 
     private static final class Loader extends DefinitionLoader<GearRules> {
