@@ -70,15 +70,15 @@ public final class DismantleGameTests {
         helper.succeed();
     }
 
-    /** レシピのない品（ボスのレア装備）は、修理の素材の2倍。大水門の鍵盾（修理：苔鉄3・結晶の欠片2）なら、苔鉄6・結晶の欠片4。 */
+    /** レシピのない品（ボスのレア装備）は、修理の素材の2倍。水門の鍵盾（修理：苔鉄3・結晶の欠片2）なら、苔鉄6・結晶の欠片4。 */
     @GameTest(template = EMPTY)
     public static void dropGearReturnsRepairMaterials(GameTestHelper helper) {
         GearRules rules = EquipmentDefs.server().rules();
         ItemStack shield = gear(helper, "floodgate_key_shield", 0);
         check(helper, GearDismantle.recipeFor(helper.getLevel().getServer().getRecipeManager(), shield) == null,
-                "大水門の鍵盾に、工房のレシピがあります（レシピのない品の見本になりません）");
+                "水門の鍵盾に、工房のレシピがあります（レシピのない品の見本になりません）");
         Map<String, Integer> got = counts(GearDismantle.yield(shield, def(helper, shield), rules, null));
-        check(helper, got.equals(Map.of("moss_iron", 6, "crystal_shard", 4)), "大水門の鍵盾の分解で、苔鉄6・結晶の欠片4になりません：" + got);
+        check(helper, got.equals(Map.of("moss_iron", 6, "crystal_shard", 4)), "水門の鍵盾の分解で、苔鉄6・結晶の欠片4になりません：" + got);
         check(helper, WorkshopType.ARMOR.accepts(shield) && !WorkshopType.WEAPON.accepts(shield), "盾が防具工房の品になっていません");
         helper.succeed();
     }

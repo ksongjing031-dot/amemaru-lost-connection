@@ -444,13 +444,15 @@ public class PartyScreen extends Screen {
         int thumbY = contentTop + Math.round((viewHeight - thumb) * (scroll / (float) maxScroll));
         boolean hot = dragging || overBar(mouseX, mouseY);
         graphics.fill(x, thumbY, x + BAR_W, thumbY + thumb, hot ? 0xFFCFEFFF : 0xFF8FD3FF);
-        // 続きがある側に、薄い影（文字が切れているのが、はしだと分かるように）
+        // 続きがある側に、パネルの色の影（はしで切れた行が、続きだと分かるように）と、欄のふちの細い線
         if (scroll > 0) {
-            graphics.fillGradient(left + 4, contentTop, x - 2, contentTop + 6, 0x900B1022, 0x000B1022);
+            graphics.fillGradient(left + 4, contentTop, x - 2, contentTop + 9, 0xF0121A31, 0x00121A31);
         }
         if (scroll < maxScroll) {
-            graphics.fillGradient(left + 4, bottom - 6, x - 2, bottom, 0x000B1022, 0x900B1022);
+            graphics.fillGradient(left + 4, bottom - 9, x - 2, bottom, 0x000E1428, 0xF00E1428);
         }
+        graphics.fill(left + 10, contentTop - 1, x - 4, contentTop, 0x508FD3FF);
+        graphics.fill(left + 10, bottom, x - 4, bottom + 1, 0x508FD3FF);
     }
 
     private void drawMember(GuiGraphics graphics, PartyStateS2C.Member member, int x, int y) {
