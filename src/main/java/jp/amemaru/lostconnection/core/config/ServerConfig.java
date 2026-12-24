@@ -85,6 +85,10 @@ public final class ServerConfig {
     public static final ForgeConfigSpec.DoubleValue DEATH_MONEY_PERCENT;
     public static final ForgeConfigSpec.IntValue WEAKNESS_SECONDS;
     public static final ForgeConfigSpec.DoubleValue WEAKNESS_PERCENT;
+    /** 12月24日：教会へ戻るとき、食べた結晶果のうち、いくつの効果が消えるか（どれかはランダム。0なら消えない）。 */
+    public static final ForgeConfigSpec.IntValue DEATH_FRUIT_LOSS;
+    /** 12月24日：教会へ戻るとき、結晶果の効果が消える確率（%）。 */
+    public static final ForgeConfigSpec.DoubleValue DEATH_FRUIT_LOSS_CHANCE;
     public static final ForgeConfigSpec.DoubleValue CHURCH_SCATTER;
     public static final ForgeConfigSpec.IntValue PARTY_MAX_MEMBERS;
     public static final ForgeConfigSpec.DoubleValue PARTY_EXP_RANGE;
@@ -322,7 +326,8 @@ public final class ServerConfig {
                 .defineInRange("lootRange", 48.0, 4.0, 512.0);
         b.pop();
 
-        b.comment("ダウンと復活（Phase 4。Phase 0-A 20章：ダウン30秒・しゃがんで3秒で蘇生・時間切れで教会へ、所持金の5%と60秒の衰弱）")
+        b.comment("ダウンと復活（Phase 4。Phase 0-A 20章：ダウン30秒・しゃがんで3秒で蘇生・時間切れで教会へ、所持金の5%と60秒の衰弱。"
+                        + "12月24日：教会へ戻ると、食べた結晶果の効果が1つ、ランダムに消える）")
                 .push("down");
         DOWN_SECONDS = b
                 .comment("HPが0になってから、教会へ戻るまでの秒数（この間、近くの仲間がしゃがんで起こせる）")
@@ -351,6 +356,14 @@ public final class ServerConfig {
         WEAKNESS_PERCENT = b
                 .comment("「衰弱」の間に下がるステータスの割合（%。HP・MP・攻撃・魔力・防御・素早さ・会心）")
                 .defineInRange("weaknessPercent", 10.0, 0.0, 90.0);
+        DEATH_FRUIT_LOSS = b
+                .comment("教会へ戻るとき（呼び戻しの儀）、食べた結晶果のうち、いくつの効果が消えるか（12月24日のご指示「デスペナルティで"
+                        + "結晶果の効果がランダムで下がるようにする」。どれが消えるかはランダムで、食べた結晶果の1つ1つが同じ確率。"
+                        + "0なら消えない）")
+                .defineInRange("deathFruitLoss", 1, 0, 100);
+        DEATH_FRUIT_LOSS_CHANCE = b
+                .comment("教会へ戻るとき、結晶果の効果が消える確率（%。100ならいつも。食べた結晶果がなければ何も消えない）")
+                .defineInRange("deathFruitLossChance", 100.0, 0.0, 100.0);
         CHURCH_SCATTER = b
                 .comment("教会の呼び戻しの円で、戻る場所をばらす半径（ブロック。同時に戻った人が重ならないように）")
                 .defineInRange("churchScatter", 3.0, 0.0, 16.0);

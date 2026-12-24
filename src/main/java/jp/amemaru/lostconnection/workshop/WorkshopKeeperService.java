@@ -49,7 +49,8 @@ import java.util.Optional;
  *
  * <ul>
  *   <li>店主に話しかけて「作業を頼みたい」を選ぶと、その工房の作業台と同じ画面が「店主に頼む」形で開く（会話の処理
- *       {@code amemaru:open_workshop}）。武器・防具は「作る・強化・修理」、アクセサリーは「作る・厳選・強化・分解」</li>
+ *       {@code amemaru:open_workshop}）。武器・防具は「作る・強化・修理・分解」（12月24日：分解を足した）、アクセサリーは
+ *       「作る・厳選・強化・分解」</li>
  *   <li>生産職でなくても頼める。素材は作業台と同じ（修理はその系統の生産職と同じ量）で、そのほかに手間賃のノットを払う
  *       （{@link ProductionRules.Keeper}）</li>
  *   <li>作れるのは、今の章の熟練度の上限（第1章3・第2章5・第3章8・第4章10）までのレシピ【補完】（作業台で生産職の人が作れる品と
@@ -137,7 +138,7 @@ public final class WorkshopKeeperService {
         ModNetwork.sendTo(player, new KeeperQuoteS2C(tag));
     }
 
-    /** 台の品の見積もり（強化・修理の手間賃）。台の品が変わったときと、頼んだあとに送る。 */
+    /** 台の品の見積もり（強化・修理・分解の手間賃）。台の品が変わったときと、頼んだあとに送る。 */
     public static void sendWorkQuote(ServerPlayer player, WorkshopMenu menu) {
         ModNetwork.sendTo(player, new KeeperQuoteS2C(workQuote(player, menu)));
     }
@@ -154,6 +155,10 @@ public final class WorkshopKeeperService {
             long repair = repairFee(stack);
             if (repair >= 0) {
                 tag.putLong("repair", repair);
+            }
+            // 12月24日：分解できる品なら、分解の手間賃（アクセサリーの分解と同じ）
+            if (WorkshopService.dismantlePlan(player, menu.type(), stack).check() == jp.amemaru.lostconnection.equipment.GearDismantle.Check.OK) {
+                tag.putLong("dismantle", rules().dismantleFee());
             }
         }
         return tag;
@@ -299,6 +304,36 @@ public final class WorkshopKeeperService {
                 KnotTransfer.format(fee)).withStyle(ChatFormatting.GREEN), false);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS, 0.8F, 0.9F);
         data.invalidateStats();
+        return true;
+    }
+
+    // ---------------------------------------------------------------- 分解（12月24日）
+
+    /**
+     * 店主に、台の武器・防具・盾を分解してもらう（戻る素材は作業台と同じ。手間賃はアクセサリーの分解と同じ）。アクセサリーは
+     * 厳選の分解（{@code RefineService}）。
+     */
+    public static boolean dismantle(ServerPlayer player, WorkshopMenu menu) {
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        ItemStack stack = menu.workStack();
+        if (data == null || stack.isEmpty()) {
+            return false;
+        }
+        if (menu.type() == WorkshopType.ACCESSORY || stack.getItem() instanceof AccessoryItem) {
+            return jp.amemaru.lostconnection.accessory.RefineService.dismantle(player, menu)
+                    == jp.amemaru.lostconnection.accessory.RefineService.Outcome.DONE;
+        }
+        WorkshopService.DismantlePlan plan = WorkshopService.dismantlePlan(player, menu.type(), stack);
+        if (plan.check() != jp.amemaru.lostconnection.equipment.GearDismantle.Check.OK) {
+            fail(player, plan.check().messageKey());
+            return false;
+        }
+        long fee = rules().dismantleFee();
+        if (!Wallet.pay(player, data, fee, "keeper_dismantle")) {
+            fail(player, "message.amemaru.keeper.need_knots", KnotTransfer.format(fee));
+            return false;
+        }
+        WorkshopService.giveDismantled(player, menu, plan.yield(), menu.keeperName(), fee);
         return true;
     }
 

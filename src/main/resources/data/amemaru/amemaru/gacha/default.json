@@ -1,12 +1,15 @@
 {
   "_comment": [
     "祈願（ガチャ）の決まり（11月27日のご指示。tools/datagen/build_gacha.py で書き出す。数は【補完】）。",
-    "boss_tokens：その階のボスを2回目以降に倒すと、参加した一人ずつにその階の祈願札をいくつ渡すか。",
+    "boss_tokens：その階のボスを2回目以降に倒すと、参加した一人ずつにその階の祈願札をいくつ渡すか（[少ない数, 多い数] なら、その間で一人ずつランダム。12月24日：5枚から1〜3枚に）。",
     "ten：10回まとめて引くと、guarantee の星以上が1つは出る。npc_range：祈願所の巫女から何ブロックまで離れて引けるか。",
-    "banners：階ごとの祈願。rates は★5・★4の確率（%。のこりは★3）、pity は★5が出ないまま何回目で必ず★5か（天井）。",
+    "banners：階ごとの祈願。rates は★5・★4の確率（%。のこりは★3）、pity は★5が出ないまま何回目で必ず★5か（天井）。12月24日：★4を13.5%から9%、天井を60回から70回にし、★4の重さをアクセサリー2・結晶果3にした（レジェンダリーを出にくく）。",
     "after_ending（12月8日。20階の世界の祈願）：その階にはボスの部屋がないので、祈願札は gift（エンディングを流し終えたときに、ひとり何枚。ひとりに一度）と、そのあと from〜to 階のボスを2回目から倒したとき（その階の祈願札に加えて boss_tokens 枚）で手に入る。祈願は、エンディングを流し終えると開く。"
   ],
-  "boss_tokens": 5,
+  "boss_tokens": [
+    1,
+    3
+  ],
   "ten": {
     "count": 10,
     "guarantee": 4
@@ -22,9 +25,9 @@
       "color": "#E2B65A",
       "rates": {
         "5": 1.5,
-        "4": 13.5
+        "4": 9.0
       },
-      "pity": 60,
+      "pity": 70,
       "pool": {
         "5": [
           {
@@ -34,19 +37,19 @@
         "4": [
           {
             "item": "amemaru:reed_whistle_ring",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:sunny_spot_charm",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:crystal_fruit_crimson",
-            "weight": 2
+            "weight": 3
           },
           {
             "item": "amemaru:crystal_fruit_jade",
-            "weight": 2
+            "weight": 3
           }
         ],
         "3": [
@@ -138,9 +141,9 @@
       "color": "#7ED957",
       "rates": {
         "5": 1.5,
-        "4": 13.5
+        "4": 9.0
       },
-      "pity": 60,
+      "pity": 70,
       "pool": {
         "5": [
           {
@@ -150,19 +153,19 @@
         "4": [
           {
             "item": "amemaru:moss_cloak_ring",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:forest_light_charm",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:crystal_fruit_azure",
-            "weight": 2
+            "weight": 3
           },
           {
             "item": "amemaru:crystal_fruit_jade",
-            "weight": 2
+            "weight": 3
           }
         ],
         "3": [
@@ -254,9 +257,9 @@
       "color": "#4FB6F0",
       "rates": {
         "5": 1.5,
-        "4": 13.5
+        "4": 9.0
       },
-      "pity": 60,
+      "pity": 70,
       "pool": {
         "5": [
           {
@@ -266,19 +269,19 @@
         "4": [
           {
             "item": "amemaru:cogwheel_ring",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:clear_water_charm",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:crystal_fruit_amber",
-            "weight": 2
+            "weight": 3
           },
           {
             "item": "amemaru:crystal_fruit_azure",
-            "weight": 2
+            "weight": 3
           }
         ],
         "3": [
@@ -370,9 +373,9 @@
       "color": "#F2C94C",
       "rates": {
         "5": 1.5,
-        "4": 13.5
+        "4": 9.0
       },
-      "pity": 60,
+      "pity": 70,
       "pool": {
         "5": [
           {
@@ -382,19 +385,19 @@
         "4": [
           {
             "item": "amemaru:echo_note_ring",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:bell_tone_charm",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:crystal_fruit_white",
-            "weight": 2
+            "weight": 3
           },
           {
             "item": "amemaru:crystal_fruit_azure",
-            "weight": 2
+            "weight": 3
           }
         ],
         "3": [
@@ -478,9 +481,9 @@
       "color": "#4FCC9E",
       "rates": {
         "5": 1.5,
-        "4": 13.5
+        "4": 9.0
       },
-      "pity": 60,
+      "pity": 70,
       "pool": {
         "5": [
           {
@@ -490,19 +493,19 @@
         "4": [
           {
             "item": "amemaru:knot_lattice_ring",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:record_core_charm",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:crystal_fruit_gold",
-            "weight": 2
+            "weight": 3
           },
           {
             "item": "amemaru:crystal_fruit_violet",
-            "weight": 2
+            "weight": 3
           }
         ],
         "3": [
@@ -586,9 +589,9 @@
       "color": "#BFEFFF",
       "rates": {
         "5": 1.5,
-        "4": 13.5
+        "4": 9.0
       },
-      "pity": 60,
+      "pity": 70,
       "pool": {
         "5": [
           {
@@ -598,19 +601,19 @@
         "4": [
           {
             "item": "amemaru:frost_weave_ring",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:hearth_fire_charm",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:crystal_fruit_crimson",
-            "weight": 2
+            "weight": 3
           },
           {
             "item": "amemaru:crystal_fruit_white",
-            "weight": 2
+            "weight": 3
           }
         ],
         "3": [
@@ -694,9 +697,9 @@
       "color": "#C9A8FF",
       "rates": {
         "5": 1.5,
-        "4": 13.5
+        "4": 9.0
       },
-      "pity": 60,
+      "pity": 70,
       "pool": {
         "5": [
           {
@@ -706,19 +709,19 @@
         "4": [
           {
             "item": "amemaru:mirror_shard_ring",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:twilight_charm",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:crystal_fruit_violet",
-            "weight": 2
+            "weight": 3
           },
           {
             "item": "amemaru:crystal_fruit_gold",
-            "weight": 2
+            "weight": 3
           }
         ],
         "3": [
@@ -802,9 +805,9 @@
       "color": "#A8F7FF",
       "rates": {
         "5": 1.5,
-        "4": 13.5
+        "4": 9.0
       },
-      "pity": 60,
+      "pity": 70,
       "pool": {
         "5": [
           {
@@ -814,19 +817,19 @@
         "4": [
           {
             "item": "amemaru:ripple_ring",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:pearl_charm",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:crystal_fruit_azure",
-            "weight": 2
+            "weight": 3
           },
           {
             "item": "amemaru:crystal_fruit_amber",
-            "weight": 2
+            "weight": 3
           }
         ],
         "3": [
@@ -910,9 +913,9 @@
       "color": "#9DB4F2",
       "rates": {
         "5": 1.5,
-        "4": 13.5
+        "4": 9.0
       },
-      "pity": 60,
+      "pity": 70,
       "pool": {
         "5": [
           {
@@ -922,19 +925,19 @@
         "4": [
           {
             "item": "amemaru:silver_crest_ring",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:spear_tip_charm",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:crystal_fruit_gold",
-            "weight": 2
+            "weight": 3
           },
           {
             "item": "amemaru:crystal_fruit_white",
-            "weight": 2
+            "weight": 3
           }
         ],
         "3": [
@@ -1018,9 +1021,9 @@
       "color": "#E2B8F2",
       "rates": {
         "5": 1.5,
-        "4": 13.5
+        "4": 9.0
       },
-      "pity": 60,
+      "pity": 70,
       "pool": {
         "5": [
           {
@@ -1030,19 +1033,19 @@
         "4": [
           {
             "item": "amemaru:memory_lamp_ring",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:lullaby_charm",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:crystal_fruit_violet",
-            "weight": 2
+            "weight": 3
           },
           {
             "item": "amemaru:crystal_fruit_jade",
-            "weight": 2
+            "weight": 3
           }
         ],
         "3": [
@@ -1126,9 +1129,9 @@
       "color": "#F28C38",
       "rates": {
         "5": 1.5,
-        "4": 13.5
+        "4": 9.0
       },
-      "pity": 60,
+      "pity": 70,
       "pool": {
         "5": [
           {
@@ -1138,19 +1141,19 @@
         "4": [
           {
             "item": "amemaru:drill_blade_ring",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:switch_charm",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:crystal_fruit_crimson",
-            "weight": 2
+            "weight": 3
           },
           {
             "item": "amemaru:crystal_fruit_amber",
-            "weight": 2
+            "weight": 3
           }
         ],
         "3": [
@@ -1234,9 +1237,9 @@
       "color": "#E85A3C",
       "rates": {
         "5": 1.5,
-        "4": 13.5
+        "4": 9.0
       },
-      "pity": 60,
+      "pity": 70,
       "pool": {
         "5": [
           {
@@ -1246,19 +1249,19 @@
         "4": [
           {
             "item": "amemaru:aizuchi_ring",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:basin_water_charm",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:crystal_fruit_gold",
-            "weight": 2
+            "weight": 3
           },
           {
             "item": "amemaru:crystal_fruit_azure",
-            "weight": 2
+            "weight": 3
           }
         ],
         "3": [
@@ -1342,9 +1345,9 @@
       "color": "#7EC8FF",
       "rates": {
         "5": 1.5,
-        "4": 13.5
+        "4": 9.0
       },
-      "pity": 60,
+      "pity": 70,
       "pool": {
         "5": [
           {
@@ -1354,19 +1357,19 @@
         "4": [
           {
             "item": "amemaru:catalog_ring",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:preservation_charm",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:crystal_fruit_azure",
-            "weight": 2
+            "weight": 3
           },
           {
             "item": "amemaru:crystal_fruit_violet",
-            "weight": 2
+            "weight": 3
           }
         ],
         "3": [
@@ -1450,9 +1453,9 @@
       "color": "#6EDCCB",
       "rates": {
         "5": 1.5,
-        "4": 13.5
+        "4": 9.0
       },
-      "pity": 60,
+      "pity": 70,
       "pool": {
         "5": [
           {
@@ -1462,19 +1465,19 @@
         "4": [
           {
             "item": "amemaru:unison_ring",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:named_blank_charm",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:crystal_fruit_azure",
-            "weight": 2
+            "weight": 3
           },
           {
             "item": "amemaru:crystal_fruit_white",
-            "weight": 2
+            "weight": 3
           }
         ],
         "3": [
@@ -1558,9 +1561,9 @@
       "color": "#E8EEF8",
       "rates": {
         "5": 1.5,
-        "4": 13.5
+        "4": 9.0
       },
-      "pity": 60,
+      "pity": 70,
       "pool": {
         "5": [
           {
@@ -1570,19 +1573,19 @@
         "4": [
           {
             "item": "amemaru:retie_ring",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:lone_star_charm",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:crystal_fruit_white",
-            "weight": 2
+            "weight": 3
           },
           {
             "item": "amemaru:crystal_fruit_gold",
-            "weight": 2
+            "weight": 3
           }
         ],
         "3": [
@@ -1666,9 +1669,9 @@
       "color": "#F5E3A3",
       "rates": {
         "5": 1.5,
-        "4": 13.5
+        "4": 9.0
       },
-      "pity": 60,
+      "pity": 70,
       "pool": {
         "5": [
           {
@@ -1678,19 +1681,19 @@
         "4": [
           {
             "item": "amemaru:paired_wing_ring",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:cotton_cloud_charm",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:crystal_fruit_white",
-            "weight": 2
+            "weight": 3
           },
           {
             "item": "amemaru:crystal_fruit_amber",
-            "weight": 2
+            "weight": 3
           }
         ],
         "3": [
@@ -1782,9 +1785,9 @@
       "color": "#F2A7C8",
       "rates": {
         "5": 1.5,
-        "4": 13.5
+        "4": 9.0
       },
-      "pity": 60,
+      "pity": 70,
       "pool": {
         "5": [
           {
@@ -1794,19 +1797,19 @@
         "4": [
           {
             "item": "amemaru:pressed_flower_ring",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:forget_me_not_charm",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:crystal_fruit_crimson",
-            "weight": 2
+            "weight": 3
           },
           {
             "item": "amemaru:crystal_fruit_violet",
-            "weight": 2
+            "weight": 3
           }
         ],
         "3": [
@@ -1898,9 +1901,9 @@
       "color": "#FFF4D6",
       "rates": {
         "5": 1.5,
-        "4": 13.5
+        "4": 9.0
       },
-      "pity": 60,
+      "pity": 70,
       "pool": {
         "5": [
           {
@@ -1910,19 +1913,19 @@
         "4": [
           {
             "item": "amemaru:oath_ring",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:hush_sachet",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:crystal_fruit_amber",
-            "weight": 2
+            "weight": 3
           },
           {
             "item": "amemaru:crystal_fruit_violet",
-            "weight": 2
+            "weight": 3
           }
         ],
         "3": [
@@ -2014,9 +2017,9 @@
       "color": "#7F8CF8",
       "rates": {
         "5": 1.5,
-        "4": 13.5
+        "4": 9.0
       },
-      "pity": 60,
+      "pity": 70,
       "pool": {
         "5": [
           {
@@ -2026,19 +2029,19 @@
         "4": [
           {
             "item": "amemaru:node_ring",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:warden_lamp_charm",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:crystal_fruit_white",
-            "weight": 2
+            "weight": 3
           },
           {
             "item": "amemaru:crystal_fruit_violet",
-            "weight": 2
+            "weight": 3
           }
         ],
         "3": [
@@ -2130,9 +2133,9 @@
       "color": "#FFC48C",
       "rates": {
         "5": 1.5,
-        "4": 13.5
+        "4": 9.0
       },
-      "pity": 60,
+      "pity": 70,
       "pool": {
         "5": [
           {
@@ -2142,19 +2145,19 @@
         "4": [
           {
             "item": "amemaru:lamp_share_ring",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:hand_lamp_charm",
-            "weight": 3
+            "weight": 2
           },
           {
             "item": "amemaru:crystal_fruit_gold",
-            "weight": 2
+            "weight": 3
           },
           {
             "item": "amemaru:crystal_fruit_amber",
-            "weight": 2
+            "weight": 3
           }
         ],
         "3": [

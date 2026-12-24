@@ -12,6 +12,7 @@ import jp.amemaru.lostconnection.economy.Wallet;
 import jp.amemaru.lostconnection.equipment.EquipmentDef;
 import jp.amemaru.lostconnection.equipment.EquipmentDefs;
 import jp.amemaru.lostconnection.equipment.GearData;
+import jp.amemaru.lostconnection.equipment.GearDismantle;
 import jp.amemaru.lostconnection.equipment.GearItem;
 import jp.amemaru.lostconnection.equipment.GearRules;
 import jp.amemaru.lostconnection.job.def.JobDef;
@@ -50,6 +51,7 @@ import java.util.Optional;
  *       （ノットはPhase 6の経済で足す）</li>
  *   <li>修理：誰でもできるが、その系統の生産職でない人は素材が2倍【補完】</li>
  *   <li>アクセサリーの強化と厳選（再抽選・固定・分解）はPhase 6</li>
+ *   <li>12月24日：武器・防具・盾の分解（{@link #dismantle}。誰でもできる。戻る素材は {@link GearDismantle}）</li>
  *   <li>12月20日：生産職を変えるのは、4日目からノットがかかる（{@link #changeRule}）。工房の店主に、手間賃を払って作業を頼むことも
  *       できる（{@link WorkshopKeeperService}。Phase 0-A 20章「NPCの修理は高めで、生産職のプレイヤーに頼むと安く」）</li>
  * </ul>
@@ -340,6 +342,66 @@ public final class WorkshopService {
         // Phase 7 その1：ほかの人の装備（持ち主の印がほかの人）を修理した
         jp.amemaru.lostconnection.connection.ConnectionHandover.onRepaired(player, stack);
         return true;
+    }
+
+    // ---------------------------------------------------------------- 分解（12月24日）
+
+    /** 台の武器・防具・盾を分解したら、何が戻るか（分解できなければ、訳つき）。 */
+    public record DismantlePlan(GearDismantle.Check check, List<ItemStack> yield) {
+    }
+
+    /** 台の品の分解の見通し（サーバーのレシピと決まりで計算する）。 */
+    public static DismantlePlan dismantlePlan(ServerPlayer player, WorkshopType type, ItemStack stack) {
+        EquipmentDefs.Snapshot snapshot = EquipmentDefs.server();
+        EquipmentDef def = snapshot.get(stack);
+        if (def == null || stack.isEmpty() || !type.accepts(stack) || !(stack.getItem() instanceof GearItem)) {
+            return new DismantlePlan(GearDismantle.Check.NOT_GEAR, List.of());
+        }
+        List<ItemStack> yield = GearDismantle.yield(stack, def, snapshot.rules(),
+                GearDismantle.recipeFor(player.server.getRecipeManager(), stack));
+        return new DismantlePlan(GearDismantle.check(stack, def, yield), yield);
+    }
+
+    /**
+     * 12月24日のご指示「武器と防具の分解を可能にする」：工房の台の武器・防具・盾を分解する（台の品が消え、素材が持ち物に入る。
+     * 生産職でなくてもできる【補完】。ユニーク装備・見た目の装備・何も戻らない品はできない）。
+     */
+    public static boolean dismantle(ServerPlayer player, WorkshopType type, WorkshopMenu menu) {
+        ItemStack stack = menu.workStack();
+        if (stack.isEmpty()) {
+            return false;
+        }
+        if (type == WorkshopType.ACCESSORY || stack.getItem() instanceof AccessoryItem) {
+            return jp.amemaru.lostconnection.accessory.RefineService.dismantle(player, menu)
+                    == jp.amemaru.lostconnection.accessory.RefineService.Outcome.DONE;
+        }
+        DismantlePlan plan = dismantlePlan(player, type, stack);
+        if (plan.check() != GearDismantle.Check.OK) {
+            fail(player, plan.check().messageKey());
+            return false;
+        }
+        giveDismantled(player, menu, plan.yield(), null, 0L);
+        return true;
+    }
+
+    /**
+     * 分解した品を消して、戻る素材を渡し、知らせる（店主に頼んだときは {@code keeper} に店主の名前と手間賃）。
+     */
+    static void giveDismantled(ServerPlayer player, WorkshopMenu menu, List<ItemStack> yield, @Nullable String keeper, long fee) {
+        ItemStack gone = menu.workStack().copy();
+        menu.clearWork();
+        for (ItemStack one : yield) {
+            give(player, one.copy());
+        }
+        player.displayClientMessage(keeper == null
+                ? Component.translatable("message.amemaru.workshop.dismantled", gone.getHoverName()).withStyle(ChatFormatting.GREEN)
+                : Component.translatable("message.amemaru.keeper.dismantled", keeper, gone.getHoverName(), KnotTransfer.format(fee))
+                .withStyle(ChatFormatting.GREEN), false);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS,
+                0.9F, 0.7F);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 0.6F, 0.9F);
+        jp.amemaru.lostconnection.AmemaruMod.LOGGER.info("[amemaru][workshop] {} dismantled {}{} -> {}", player.getGameProfile().getName(),
+                gone.getHoverName().getString(), keeper == null ? "" : " (asked " + keeper + ", " + fee + " knots)", yield);
     }
 
     // ---------------------------------------------------------------- 素材

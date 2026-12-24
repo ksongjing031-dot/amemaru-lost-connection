@@ -11,13 +11,14 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.function.Supplier;
 
 /**
- * 工房の操作を頼む（Phase 0-B 5章 {@code WorkshopCraft}）：生産職になる・レシピで作る・台の品を強化・修理。
+ * 工房の操作を頼む（Phase 0-B 5章 {@code WorkshopCraft}）：生産職になる・レシピで作る・台の品を強化・修理・分解（12月24日。
+ * 武器・防具・盾。アクセサリーの分解は {@code AccessoryOperationC2S}）。
  * サーバーは、工房の画面を開いていて、作業台の近くにいることを確かめてから行う。12月20日：店主に頼む画面なら、店主の近くにいる
  * ことを確かめ、店主に頼む（{@link WorkshopKeeperService}。生産職は選べない）。
  */
 public record WorkshopActionC2S(Action action, ResourceLocation recipe) {
     public enum Action {
-        JOIN, CRAFT, ENHANCE, REPAIR
+        JOIN, CRAFT, ENHANCE, REPAIR, DISMANTLE
     }
 
     private static final ResourceLocation NONE = new ResourceLocation("amemaru", "none");
@@ -50,6 +51,7 @@ public record WorkshopActionC2S(Action action, ResourceLocation recipe) {
                 case CRAFT -> WorkshopKeeperService.craft(player, menu.type(), menu.keeperName(), recipe);
                 case ENHANCE -> WorkshopKeeperService.enhance(player, menu.type(), menu.keeperName(), menu.workStack());
                 case REPAIR -> WorkshopKeeperService.repair(player, menu.type(), menu.keeperName(), menu.workStack());
+                case DISMANTLE -> WorkshopKeeperService.dismantle(player, menu);
             }
             menu.broadcastChanges();
             WorkshopKeeperService.sendWorkQuote(player, menu);
@@ -60,6 +62,7 @@ public record WorkshopActionC2S(Action action, ResourceLocation recipe) {
             case CRAFT -> WorkshopService.craft(player, menu.type(), recipe);
             case ENHANCE -> WorkshopService.enhance(player, menu.type(), menu.workStack());
             case REPAIR -> WorkshopService.repair(player, menu.type(), menu.workStack());
+            case DISMANTLE -> WorkshopService.dismantle(player, menu.type(), menu);
         }
         menu.broadcastChanges();
     }
