@@ -132,15 +132,70 @@ public final class GachaGameTests {
             data.getStory().addBossKill(floor);
         }
         int given = GachaService.onBossDefeated(player, data, floor);
-        check(helper, given == GachaRules.current().bossTokens() && GachaService.countTokens(player, banner.token()) == given,
-                "2回目のボスで、祈願札が" + GachaRules.current().bossTokens() + "枚になっていません：" + given);
+        GachaRules rules = GachaRules.current();
+        check(helper, given >= rules.bossTokensMin() && given <= rules.bossTokensMax() && GachaService.countTokens(player, banner.token()) == given,
+                "2回目のボスで、祈願札が" + rules.bossTokensText() + "枚になっていません：" + given);
         player.getInventory().clearContent();
         helper.succeed();
     }
 
     /**
+     * 12月24日のご指示「ガチャの札のドロップ量を減らす。ドロップ量をランダムで1〜3にする」：祈願札は1〜3枚のどれか（一人ずつ決める。
+     * 1・2・3のどれも出て、ほかの数は出ない）。画面には「1〜3」と出す。
+     */
+    @GameTest(template = EMPTY)
+    public static void tokensAreOneToThree(GameTestHelper helper) {
+        GachaRules rules = GachaRules.current();
+        check(helper, rules.bossTokensMin() == 1 && rules.bossTokensMax() == 3, "祈願札の数が1〜3枚ではありません："
+                + rules.bossTokensMin() + "〜" + rules.bossTokensMax());
+        check(helper, "1〜3".equals(rules.bossTokensText()), "画面に出す祈願札の数が「1〜3」ではありません：" + rules.bossTokensText());
+        int[] seen = new int[5];
+        net.minecraft.util.RandomSource random = new LegacyRandomSource(1224L);
+        for (int i = 0; i < 600; i++) {
+            int count = rules.rollBossTokens(random);
+            check(helper, count >= 1 && count <= 3, "祈願札の数が1〜3の外です：" + count);
+            seen[count]++;
+        }
+        check(helper, seen[1] > 100 && seen[2] > 100 && seen[3] > 100, "1・2・3枚が同じくらい出ていません：" + seen[1] + "・" + seen[2] + "・" + seen[3]);
+        helper.succeed();
+    }
+
+    /**
+     * 12月24日のご指示「ガチャの天井を少し上げる」「ガチャのレジェンダリーが出すぎるので、もっと出づらくする」：どの祈願も、★5は1.5%、
+     * ★4は9%（前は13.5%）、天井は70回（前は60回）。★4の中は、アクセサリー（レジェンダリー）2・結晶果3の重さで、1回で出る確率は、
+     * レジェンダリーのアクセサリーが3.6%（前は8.1%）、結晶果は5.4%（前と同じ）。
+     */
+    @GameTest(template = EMPTY)
+    public static void ratesAfterDecember24(GameTestHelper helper) {
+        for (GachaRules.Banner banner : GachaRules.current().banners()) {
+            check(helper, Math.abs(banner.rateFive() - 1.5) < 1.0e-6 && Math.abs(banner.rateFour() - 9.0) < 1.0e-6 && banner.pity() == 70,
+                    banner.id() + " の確率が★5 1.5%・★4 9%・天井70回ではありません：" + banner.rateFive() + "・" + banner.rateFour() + "・"
+                            + banner.pity());
+            int total = 0;
+            int accessories = 0;
+            int fruits = 0;
+            for (GachaRules.Entry entry : banner.pool(4)) {
+                total += entry.weight();
+                if (AccessoryDefs.get(item(entry.item())) != null) {
+                    accessories += entry.weight();
+                    check(helper, entry.weight() == 2, banner.id() + " の★4のアクセサリーの重さが2ではありません：" + entry.item());
+                } else {
+                    fruits += entry.weight();
+                    check(helper, entry.weight() == 3, banner.id() + " の★4の結晶果の重さが3ではありません：" + entry.item());
+                }
+            }
+            double legendary = banner.rateFour() * accessories / total;
+            double fruit = banner.rateFour() * fruits / total;
+            check(helper, Math.abs(legendary - 3.6) < 1.0e-6 && Math.abs(fruit - 5.4) < 1.0e-6,
+                    banner.id() + " の1回の確率が、レジェンダリー3.6%・結晶果5.4%ではありません：" + legendary + "・" + fruit);
+        }
+        helper.succeed();
+    }
+
+    /**
      * 12月8日：エンディングのあとの祈願（20階の世界の祈願）の札。エンディングを流し終えたあと、16〜19階のボスを2回目から倒すと、
-     * その階の祈願札とは別に5枚（1回目・エンディングの前・ほかの階のボスでは出ない）。ふつうの祈願札の数は変わらない。
+     * その階の祈願札とは別に1〜3枚（12月24日：5枚から変えた。1回目・エンディングの前・ほかの階のボスでは出ない）。ふつうの祈願札の
+     * 数は変わらない。
      */
     @GameTest(template = EMPTY)
     public static void worldTokensAfterEnding(GameTestHelper helper) {
@@ -159,8 +214,9 @@ public final class GachaGameTests {
             }
             check(helper, GachaService.afterEndingTokens(player, data, floor, false) == 0, "エンディングの前に、世界の祈願札が出ました");
             int given = GachaService.afterEndingTokens(player, data, floor, true);
-            check(helper, given == rules.bossTokens() && GachaService.countTokens(player, world.token()) == given,
-                    "エンディングのあと、17階のボスの2回目で、世界の祈願札が" + rules.bossTokens() + "枚になっていません：" + given);
+            check(helper, given >= rules.bossTokensMin() && given <= rules.bossTokensMax()
+                            && GachaService.countTokens(player, world.token()) == given,
+                    "エンディングのあと、17階のボスの2回目で、世界の祈願札が" + rules.bossTokensText() + "枚になっていません：" + given);
             // ほかの階のボス（第4章より前）では出ない
             if (data.getStory().bossKills(3) == 0) {
                 data.getStory().addBossKill(3);

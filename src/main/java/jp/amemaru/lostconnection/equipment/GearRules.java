@@ -28,6 +28,8 @@ import java.util.Map;
  *   <li>強化の素材（世代ごと）。ノットはPhase 6（経済）で足す</li>
  *   <li>修理（生産職でない人は素材が2倍【補完】。NPCの修理はPhase 6でノットを使う形にする）</li>
  *   <li>耐久の減り方（武器は攻撃が当たるたび・スキルを使うたびに1、防具は敵の攻撃を受けるたびに1）</li>
+ *   <li>12月24日：分解で戻る素材（{@code dismantle}。{@link GearDismantle}）【補完】：工房のレシピの素材の50%・レシピのない品は修理の
+ *       素材の2倍・強化に使った素材の50%。祈願の★5（ガチャ限のユニーク武器）は {@code gacha_unique} の素材（世代ごとに増える）</li>
  * </ul>
  */
 public final class GearRules {
@@ -35,6 +37,25 @@ public final class GearRules {
     public static final ResourceLocation DEFAULT_ID = AmemaruMod.id("default");
     /** 同梱の初期値：最大HPの10%を受けるごとに、防具と盾の耐久が1減る（11月24日【補完】）。 */
     public static final double ARMOR_HP_PERCENT_DEFAULT = 10.0;
+    /** 同梱の初期値（12月24日【補完】）：分解で、工房のレシピの素材の50%・レシピのない品は修理の素材の2倍・強化に使った素材の50%。 */
+    public static final int DISMANTLE_RECIPE_DEFAULT = 50;
+    public static final int DISMANTLE_DROP_DEFAULT = 2;
+    public static final int DISMANTLE_ENHANCE_DEFAULT = 50;
+    /**
+     * 同梱の初期値（12月24日のご回答「工房で分解できるようにする」【補完】）：祈願の★5を分解すると、世代（1〜4）ごとに、結晶の欠片
+     * 10＋10×世代・残響の欠片 3＋3×世代・揺らぎの結晶 世代の数・留め糸 世代の数。
+     */
+    public static final List<GachaYield> DISMANTLE_GACHA_DEFAULT = List.of(
+            new GachaYield(AmemaruMod.id("crystal_shard"), 10, 10), new GachaYield(AmemaruMod.id("echo_fragment"), 3, 3),
+            new GachaYield(AmemaruMod.id("wavering_crystal"), 0, 1), new GachaYield(AmemaruMod.id("binding_thread"), 0, 1));
+
+    /** 12月24日：祈願の★5を分解したときに戻る素材の1種類（{@code count} ＋ {@code perGeneration} × 世代 個）。 */
+    public record GachaYield(ResourceLocation item, int count, int perGeneration) {
+        /** その世代（1〜4）の数。 */
+        public int countFor(int generation) {
+            return Math.max(0, count + perGeneration * Math.max(1, generation));
+        }
+    }
 
     /** 強化の素材の1種類（{@code from} 段目から、段の数 × {@code perLevel} 個。{@code from} が4なら+4で1個、+5で2個…）。 */
     public record EnhanceCost(ResourceLocation item, int perLevel, int from) {
@@ -62,11 +83,20 @@ public final class GearRules {
     private final int armorHitLoss;
     /** 11月24日：防具と盾の耐久が {@link #armorHitLoss} 減る、受けたダメージ（最大HPに対する%）。0なら1回ごとに減る（前の形）。 */
     private final double armorHpPercent;
+    /** 12月24日：分解で戻る、工房のレシピの素材の割合（%）。 */
+    private final int dismantleRecipePercent;
+    /** 12月24日：分解で戻る、レシピのない品の修理の素材の倍数。 */
+    private final int dismantleDropRepairTimes;
+    /** 12月24日：分解で戻る、強化に使った素材の割合（%）。 */
+    private final int dismantleEnhancePercent;
+    /** 12月24日：祈願の★5を分解したときに戻る素材。 */
+    private final List<GachaYield> dismantleGachaUnique;
 
     private GearRules(double[] rarityMultiplier, double rollMin, double rollMax, double greatSuccessBonus,
                       int[] qualityThresholds, int maxEnhance, double enhancePercent, int[] glowLevels,
                       Map<Integer, List<EnhanceCost>> enhanceCosts, double nonCrafterRepair, int weaponHitLoss,
-                      int skillUseLoss, int armorHitLoss, double armorHpPercent) {
+                      int skillUseLoss, int armorHitLoss, double armorHpPercent, int dismantleRecipePercent,
+                      int dismantleDropRepairTimes, int dismantleEnhancePercent, List<GachaYield> dismantleGachaUnique) {
         this.rarityMultiplier = rarityMultiplier;
         this.rollMin = rollMin;
         this.rollMax = rollMax;
@@ -81,6 +111,10 @@ public final class GearRules {
         this.skillUseLoss = skillUseLoss;
         this.armorHitLoss = armorHitLoss;
         this.armorHpPercent = armorHpPercent;
+        this.dismantleRecipePercent = dismantleRecipePercent;
+        this.dismantleDropRepairTimes = dismantleDropRepairTimes;
+        this.dismantleEnhancePercent = dismantleEnhancePercent;
+        this.dismantleGachaUnique = List.copyOf(dismantleGachaUnique);
     }
 
     // ---------------------------------------------------------------- 値
@@ -174,6 +208,26 @@ public final class GearRules {
         return armorHpPercent;
     }
 
+    /** 12月24日：分解で戻る、工房のレシピの素材の割合（%。端数は切り捨て）。 */
+    public int dismantleRecipePercent() {
+        return dismantleRecipePercent;
+    }
+
+    /** 12月24日：分解で戻る、レシピのない品（ボスのレア装備など）の修理の素材の倍数。 */
+    public int dismantleDropRepairTimes() {
+        return dismantleDropRepairTimes;
+    }
+
+    /** 12月24日：分解で戻る、強化に使った素材の割合（%。端数は切り捨て）。 */
+    public int dismantleEnhancePercent() {
+        return dismantleEnhancePercent;
+    }
+
+    /** 12月24日：祈願の★5（ガチャ限のユニーク武器）を分解したときに戻る素材。 */
+    public List<GachaYield> dismantleGachaUnique() {
+        return dismantleGachaUnique;
+    }
+
     // ---------------------------------------------------------------- 通信（説明文の計算に要るため、クライアントにも送る）
 
     public void write(FriendlyByteBuf buf) {
@@ -208,6 +262,15 @@ public final class GearRules {
         buf.writeVarInt(skillUseLoss);
         buf.writeVarInt(armorHitLoss);
         buf.writeDouble(armorHpPercent);
+        buf.writeVarInt(dismantleRecipePercent);
+        buf.writeVarInt(dismantleDropRepairTimes);
+        buf.writeVarInt(dismantleEnhancePercent);
+        buf.writeVarInt(dismantleGachaUnique.size());
+        for (GachaYield yield : dismantleGachaUnique) {
+            buf.writeResourceLocation(yield.item());
+            buf.writeVarInt(yield.count());
+            buf.writeVarInt(yield.perGeneration());
+        }
     }
 
     public static GearRules read(FriendlyByteBuf buf) {
@@ -250,8 +313,16 @@ public final class GearRules {
         int skillUse = buf.readVarInt();
         int armorHit = buf.readVarInt();
         double armorHp = buf.readDouble();
+        int dismantleRecipe = buf.readVarInt();
+        int dismantleDrop = buf.readVarInt();
+        int dismantleEnhance = buf.readVarInt();
+        int gachaCount = Math.min(buf.readVarInt(), 16);
+        List<GachaYield> gacha = new ArrayList<>();
+        for (int i = 0; i < gachaCount; i++) {
+            gacha.add(new GachaYield(buf.readResourceLocation(), buf.readVarInt(), buf.readVarInt()));
+        }
         return new GearRules(multiplier, min, max, great, quality, maxEnhance, percent, glow, costs, nonCrafter,
-                weaponHit, skillUse, armorHit, armorHp);
+                weaponHit, skillUse, armorHit, armorHp, dismantleRecipe, dismantleDrop, dismantleEnhance, gacha);
     }
 
     // ---------------------------------------------------------------- 読み込み
@@ -325,8 +396,29 @@ public final class GearRules {
         int armorHit = loss == null ? 1 : Json.optionalInt(loss, "armor_hit", 1, 0, 100);
         double armorHp = loss == null ? 0.0 : Json.optionalDouble(loss, "armor_hp_percent", 0.0, 0.0, 100.0);
 
+        // 12月24日：分解で戻る素材（書いていなければ、同梱の初期値）
+        JsonObject dismantle = Json.optionalObject(json, "dismantle");
+        int dismantleRecipe = dismantle == null ? DISMANTLE_RECIPE_DEFAULT
+                : Json.optionalInt(dismantle, "recipe_percent", DISMANTLE_RECIPE_DEFAULT, 0, 100);
+        int dismantleDrop = dismantle == null ? DISMANTLE_DROP_DEFAULT
+                : Json.optionalInt(dismantle, "drop_repair_times", DISMANTLE_DROP_DEFAULT, 0, 64);
+        int dismantleEnhance = dismantle == null ? DISMANTLE_ENHANCE_DEFAULT
+                : Json.optionalInt(dismantle, "enhance_percent", DISMANTLE_ENHANCE_DEFAULT, 0, 100);
+        List<GachaYield> gacha = DISMANTLE_GACHA_DEFAULT;
+        JsonObject gachaJson = dismantle == null ? null : Json.optionalObject(dismantle, "gacha_unique");
+        if (gachaJson != null) {
+            JsonArray items = Json.optionalArray(gachaJson, "items");
+            List<GachaYield> list = new ArrayList<>();
+            for (int i = 0; i < items.size(); i++) {
+                JsonObject one = Json.asObject(items.get(i), "dismantle.gacha_unique.items[" + i + "]");
+                list.add(new GachaYield(Json.id(one, "item"), Json.optionalInt(one, "count", 0, 0, 640),
+                        Json.optionalInt(one, "per_generation", 0, 0, 640)));
+            }
+            gacha = List.copyOf(list);
+        }
+
         return new GearRules(multiplier, min, max, great, quality, maxEnhance, percent, glow, costs, nonCrafter,
-                weaponHit, skillUse, armorHit, armorHp);
+                weaponHit, skillUse, armorHit, armorHp, dismantleRecipe, dismantleDrop, dismantleEnhance, gacha);
     }
 
     /** 品質の境目（%。4つ、小さい順）。 */
@@ -350,7 +442,8 @@ public final class GearRules {
         costs.put(1, List.of(new EnhanceCost(AmemaruMod.id("moss_iron"), 1, 1),
                 new EnhanceCost(AmemaruMod.id("crystal_shard"), 1, 4)));
         return new GearRules(multiplier, 0.7, 1.0, 0.1, new int[]{60, 70, 80, 90}, 10, 4.0, new int[]{4, 7, 10}, costs,
-                2.0, 1, 1, 1, ARMOR_HP_PERCENT_DEFAULT);
+                2.0, 1, 1, 1, ARMOR_HP_PERCENT_DEFAULT, DISMANTLE_RECIPE_DEFAULT, DISMANTLE_DROP_DEFAULT, DISMANTLE_ENHANCE_DEFAULT,
+                DISMANTLE_GACHA_DEFAULT);
     }
 
     private static final class Loader extends DefinitionLoader<GearRules> {

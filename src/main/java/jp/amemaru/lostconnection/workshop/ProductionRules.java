@@ -49,7 +49,7 @@ public final class ProductionRules {
      * @param repairMin      修理：いちばん安いときの手間賃（100）
      * @param refineRate     アクセサリーの厳選・強化：ふだんのノットの費用 × この倍率（1.5。装飾師の値引きはない）
      * @param refineExtraMin アクセサリーの厳選・強化：ふだんの費用に、少なくともこれだけ足す（200）
-     * @param dismantleFee   アクセサリーの分解の手間賃（300）
+     * @param dismantleFee   分解の手間賃（300。アクセサリー。12月24日：武器・防具・盾の分解も同じ）
      */
     public record Keeper(double craftRate, long craftMin, double enhanceRate, long enhanceMin, double repairRate, long repairMin,
                          double refineRate, long refineExtraMin, long dismantleFee) {

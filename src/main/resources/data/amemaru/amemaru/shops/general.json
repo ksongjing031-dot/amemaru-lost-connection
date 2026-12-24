@@ -512,6 +512,86 @@
     {
       "item": "amemaru:projection_afterglow",
       "ratio": 0.5
+    },
+    {
+      "item": "amemaru:earth_horn_greatsword",
+      "price": 6400
+    },
+    {
+      "item": "amemaru:millennium_tree_staff",
+      "price": 7300
+    },
+    {
+      "item": "amemaru:tide_chime_bow",
+      "price": 8000
+    },
+    {
+      "item": "amemaru:hymn_great_bell",
+      "price": 8500
+    },
+    {
+      "item": "amemaru:jade_oath_sword",
+      "price": 9400
+    },
+    {
+      "item": "amemaru:snowlight_fists",
+      "price": 10200
+    },
+    {
+      "item": "amemaru:mirror_moon_daggers",
+      "price": 11000
+    },
+    {
+      "item": "amemaru:still_lake_pearl_staff",
+      "price": 11600
+    },
+    {
+      "item": "amemaru:silver_crown_bow",
+      "price": 12400
+    },
+    {
+      "item": "amemaru:never_forget_bell",
+      "price": 13100
+    },
+    {
+      "item": "amemaru:core_fire_daggers",
+      "price": 13800
+    },
+    {
+      "item": "amemaru:twin_forge_fists",
+      "price": 14400
+    },
+    {
+      "item": "amemaru:index_ring_tome",
+      "price": 15200
+    },
+    {
+      "item": "amemaru:concentric_greatsword",
+      "price": 15900
+    },
+    {
+      "item": "amemaru:star_tie_bow",
+      "price": 16600
+    },
+    {
+      "item": "amemaru:weathervane_bell",
+      "price": 17200
+    },
+    {
+      "item": "amemaru:rebloom_daggers",
+      "price": 18000
+    },
+    {
+      "item": "amemaru:oath_scar_fists",
+      "price": 18700
+    },
+    {
+      "item": "amemaru:eight_path_tome",
+      "price": 19400
+    },
+    {
+      "item": "amemaru:rainbow_ring_oath_sword",
+      "price": 20000
     }
   ]
 }

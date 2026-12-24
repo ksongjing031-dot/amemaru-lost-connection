@@ -48,6 +48,11 @@ public final class ClientKeeper {
         return work.contains("repair") ? work.getLong("repair") : -1L;
     }
 
+    /** 12月24日：台の武器・防具・盾の分解の手間賃（分解できなければ −1）。 */
+    public static long dismantleFee() {
+        return work.contains("dismantle") ? work.getLong("dismantle") : -1L;
+    }
+
     public static void clear() {
         craft = new CompoundTag();
         work = new CompoundTag();

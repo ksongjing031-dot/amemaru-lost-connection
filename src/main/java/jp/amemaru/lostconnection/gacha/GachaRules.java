@@ -20,7 +20,8 @@ import java.util.Set;
  * 各層ごとのガチャにする。ガチャからはガチャ限のユニーク武器も作る」）。数は【補完】。
  *
  * <ul>
- *   <li>{@code boss_tokens}：その階のボスを2回目以降に倒すと、その階の祈願札をいくつもらえるか（参加した一人ずつ）</li>
+ *   <li>{@code boss_tokens}：その階のボスを2回目以降に倒すと、その階の祈願札をいくつもらえるか（参加した一人ずつ）。
+ *       12月24日：{@code [少ない数, 多い数]} とも書け、その間で一人ずつランダムに決める（同梱の値は1〜3枚。前は5枚）</li>
  *   <li>{@code ten}：10回まとめて引くと、★4以上が1つは出る（{@code guarantee} の星より下だけだったら、最後の1つを上げる）</li>
  *   <li>{@code npc_range}：祈願所の巫女から、何ブロックまで離れても引けるか</li>
  *   <li>{@code banners}：階ごとの祈願。{@code token}（引くのに使う祈願札）・{@code rates}（★5・★4の確率。%。のこりは★3）・
@@ -34,7 +35,7 @@ import java.util.Set;
 public final class GachaRules {
     public static final ResourceLocation DEFAULT_ID = AmemaruMod.id("default");
     private static final DefinitionLoader<GachaRules> LOADER = new DefinitionLoader<>("gacha", GachaRules::parse);
-    public static final GachaRules FALLBACK = new GachaRules(5, 10, 4, 8, List.of());
+    public static final GachaRules FALLBACK = new GachaRules(1, 3, 10, 4, 8, List.of());
 
     /** 祈願の中身のひとつ。 */
     public record Entry(ResourceLocation item, int minCount, int maxCount, int weight) {
@@ -64,14 +65,16 @@ public final class GachaRules {
         }
     }
 
-    private final int bossTokens;
+    private final int bossTokensMin;
+    private final int bossTokensMax;
     private final int tenCount;
     private final int tenGuarantee;
     private final int npcRange;
     private final List<Banner> banners;
 
-    private GachaRules(int bossTokens, int tenCount, int tenGuarantee, int npcRange, List<Banner> banners) {
-        this.bossTokens = bossTokens;
+    private GachaRules(int bossTokensMin, int bossTokensMax, int tenCount, int tenGuarantee, int npcRange, List<Banner> banners) {
+        this.bossTokensMin = bossTokensMin;
+        this.bossTokensMax = bossTokensMax;
         this.tenCount = tenCount;
         this.tenGuarantee = tenGuarantee;
         this.npcRange = npcRange;
@@ -87,7 +90,24 @@ public final class GachaRules {
     }
 
     static GachaRules parse(JsonObject json) {
-        int bossTokens = Json.optionalInt(json, "boss_tokens", 5, 0, 1000);
+        // 12月24日：数か、[少ない数, 多い数]（その間でランダム）
+        int tokensMin = 1;
+        int tokensMax = 3;
+        if (json.has("boss_tokens")) {
+            if (json.get("boss_tokens").isJsonArray()) {
+                JsonArray range = json.getAsJsonArray("boss_tokens");
+                if (range.size() != 2) {
+                    throw new DefinitionException("「boss_tokens」は数か [少ない数, 多い数] で書いてください");
+                }
+                tokensMin = (int) Json.asNumber(range.get(0), "boss_tokens[0]");
+                tokensMax = (int) Json.asNumber(range.get(1), "boss_tokens[1]");
+            } else {
+                tokensMin = tokensMax = Json.optionalInt(json, "boss_tokens", 3, 0, 1000);
+            }
+        }
+        if (tokensMin < 0 || tokensMax < tokensMin || tokensMax > 1000) {
+            throw new DefinitionException("「boss_tokens」は 0〜1000 で、少ない数 ≦ 多い数 にしてください（今は " + tokensMin + "〜" + tokensMax + "）");
+        }
         JsonObject ten = Json.optionalObject(json, "ten");
         int tenCount = ten == null ? 10 : Json.optionalInt(ten, "count", 10, 2, 50);
         int tenGuarantee = ten == null ? 4 : Json.optionalInt(ten, "guarantee", 4, 3, 5);
@@ -135,7 +155,7 @@ public final class GachaRules {
                     List.copyOf(fours), List.copyOf(threes), after));
         }
         banners.sort(java.util.Comparator.comparingInt(Banner::floor));
-        return new GachaRules(bossTokens, tenCount, tenGuarantee, npcRange, List.copyOf(banners));
+        return new GachaRules(tokensMin, tokensMax, tenCount, tenGuarantee, npcRange, List.copyOf(banners));
     }
 
     private static List<Entry> entries(JsonObject pool, String key, String where) {
@@ -166,8 +186,24 @@ public final class GachaRules {
         return list;
     }
 
-    public int bossTokens() {
-        return bossTokens;
+    /** ボスの2回目からの祈願札の、少ないほうの数。 */
+    public int bossTokensMin() {
+        return bossTokensMin;
+    }
+
+    /** ボスの2回目からの祈願札の、多いほうの数。 */
+    public int bossTokensMax() {
+        return bossTokensMax;
+    }
+
+    /** ボスの2回目からの祈願札の数を、一人ぶん決める（少ない数〜多い数のどれか。どの数も同じ確率）。 */
+    public int rollBossTokens(net.minecraft.util.RandomSource random) {
+        return bossTokensMax > bossTokensMin ? bossTokensMin + random.nextInt(bossTokensMax - bossTokensMin + 1) : bossTokensMin;
+    }
+
+    /** 画面に出す枚数（「1〜3」。少ない数と多い数が同じなら、その数だけ）。 */
+    public String bossTokensText() {
+        return bossTokensMax > bossTokensMin ? bossTokensMin + "〜" + bossTokensMax : Integer.toString(bossTokensMin);
     }
 
     public int tenCount() {

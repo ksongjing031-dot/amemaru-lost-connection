@@ -35,6 +35,9 @@ import java.util.List;
  *
  * <p>11月24日（2回目）：ステータスの振り分けはスキルツリーに変わり、「ポイント1つ分」が伝わらなくなったので、上がる数
  * （成長の決まりの {@code per_point}）をそのまま説明に出す。上がる数は前と同じ。</p>
+ *
+ * <p>12月24日：倒れて教会へ戻ると（呼び戻しの儀）、食べた結晶果の効果が1つ、ランダムに消える（{@code DownHandler#loseFruits}）。
+ * 説明にも1行出す。</p>
  */
 public class CrystalFruitItem extends Item {
     private final StatType stat;
@@ -94,6 +97,7 @@ public class CrystalFruitItem extends Item {
         lines.add(Component.translatable("tooltip.amemaru.fruit", Component.translatable(stat.translationKey()), amount)
                 .withStyle(ChatFormatting.GREEN));
         lines.add(Component.translatable(getDescriptionId() + ".desc").withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("tooltip.amemaru.fruit_death").withStyle(ChatFormatting.DARK_PURPLE));
         lines.add(Component.translatable("tooltip.amemaru.untradeable").withStyle(ChatFormatting.DARK_RED));
     }
 }

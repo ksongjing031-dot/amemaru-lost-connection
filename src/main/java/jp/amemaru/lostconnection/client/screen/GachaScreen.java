@@ -422,10 +422,11 @@ public final class GachaScreen extends Screen {
         graphics.drawString(font, Component.translatable("screen.amemaru.gacha.pulled", banner.getInt("pulls"), banner.getInt("fives")),
                 x0 + 8, ty + 34, UiStyle.TEXT_DIM, false);
         // 12月8日：エンディングのあとの祈願は、札の手に入れ方がちがう（エピローグで届く枚数と、札が出るボスの階）
+        // 12月24日：祈願札の枚数は「1〜3」のような幅（サーバーが文字で送る）
         Component how = afterEnding(banner)
                 ? Component.translatable("screen.amemaru.gacha.how_ending", banner.getInt("after_gift"), banner.getInt("after_from"),
-                        banner.getInt("after_to"), data.getInt("boss_tokens"))
-                : Component.translatable("screen.amemaru.gacha.how", data.getInt("boss_tokens"), banner.getInt("floor"));
+                        banner.getInt("after_to"), data.getString("boss_tokens"))
+                : Component.translatable("screen.amemaru.gacha.how", data.getString("boss_tokens"), banner.getInt("floor"));
         graphics.drawString(font, how, x0 + 8, ty + 46, UiStyle.TEXT_DIM, false);
         // 天井までの帯
         int barX = x0 + 8;

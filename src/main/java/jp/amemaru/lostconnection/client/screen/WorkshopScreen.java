@@ -12,6 +12,7 @@ import jp.amemaru.lostconnection.client.GearTooltips;
 import jp.amemaru.lostconnection.equipment.EquipmentDef;
 import jp.amemaru.lostconnection.equipment.EquipmentDefs;
 import jp.amemaru.lostconnection.equipment.GearData;
+import jp.amemaru.lostconnection.equipment.GearDismantle;
 import jp.amemaru.lostconnection.equipment.GearItem;
 import jp.amemaru.lostconnection.equipment.GearRules;
 import jp.amemaru.lostconnection.network.ModNetwork;
@@ -52,14 +53,14 @@ import java.util.Locale;
  * 工房の画面（武器工房・防具工房・装飾工房）。
  *
  * <ul>
- *   <li>武器工房・防具工房のタブ：「作る」「強化」「修理」</li>
+ *   <li>武器工房・防具工房のタブ：「作る」「強化」「修理」「分解」（12月24日：分解を足した。戻る素材は {@link GearDismantle}）</li>
  *   <li>装飾工房のタブ（Phase 6 その4）：「作る」「厳選」「強化」「分解」「依頼」</li>
  *   <li>作る：その工房の生産職のレシピの一覧（左）と、選んだレシピの素材・持っている数・大成功の確率（右）</li>
  *   <li>強化：台に置いた装備の、今の段と次の段のステータス・素材（失敗しない）。アクセサリーはメイン+5%ずつと、
  *       +3・+6・+9・+12 でサブが増える・伸びる</li>
  *   <li>修理：台に置いた装備の耐久と、修理の素材（生産職でない人は2倍）</li>
  *   <li>厳選：台に置いたアクセサリーのサブを「数値だけ」「種類ごと」振り直す。サブの右の錠で固定する（留め糸）</li>
- *   <li>分解：台に置いたアクセサリーを素材に戻す（2回押して確かめる）</li>
+ *   <li>分解：台に置いたアクセサリー（12月24日から、武器・防具・盾も）を素材に戻す（2回押して確かめる）</li>
  *   <li>依頼：装飾師への厳選の依頼（依頼台の画面を開く）</li>
  * </ul>
  *
@@ -94,7 +95,7 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
     private static final int LOCK_X = WIDTH - 21;
     /** 分解の確かめ（2回目を押せる時間）。 */
     private static final long CONFIRM_MILLIS = 4000L;
-    /** 職業の絞り込みのボタン（タブの行の右のはし。武器・防具の工房はタブが3つなので、右があいている）。 */
+    /** 職業の絞り込みのボタン（タブの行の右のはし。武器・防具の工房は、タブを細くして右をあけている）。 */
     private static final int FILTER_W = 112;
     private static final int FILTER_X = WIDTH - 8 - FILTER_W;
     private static final int TAB_Y = 30;
@@ -143,7 +144,16 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
         tabs = menu.type() == WorkshopType.ACCESSORY
                 ? (menu.keeper() ? List.of(Tab.CRAFT, Tab.REFINE, Tab.ENHANCE, Tab.DISMANTLE)
                 : List.of(Tab.CRAFT, Tab.REFINE, Tab.ENHANCE, Tab.DISMANTLE, Tab.COMMISSION))
-                : List.of(Tab.CRAFT, Tab.ENHANCE, Tab.REPAIR);
+                : List.of(Tab.CRAFT, Tab.ENHANCE, Tab.REPAIR, Tab.DISMANTLE);
+    }
+
+    /** タブの間隔（12月24日：武器・防具の工房はタブが4つになったので、右の絞り込みのボタンと重ならないよう細くした）。 */
+    private int tabStep() {
+        return accessory() ? 64 : 52;
+    }
+
+    private int tabWidth() {
+        return accessory() ? 60 : 48;
     }
 
     private boolean accessory() {
@@ -165,7 +175,7 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
         tabButtons.clear();
         for (int i = 0; i < tabs.size(); i++) {
             Tab target = tabs.get(i);
-            CrystalButton button = new CrystalButton(leftPos + 8 + i * 64, topPos + TAB_Y, 60, 14,
+            CrystalButton button = new CrystalButton(leftPos + 8 + i * tabStep(), topPos + TAB_Y, tabWidth(), 14,
                     Component.translatable("screen.amemaru.workshop.tab." + target.name().toLowerCase(Locale.ROOT)), pressed -> {
                         tab = target;
                         confirmUntil = 0;
@@ -335,7 +345,8 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
                     : mastery() >= recipes.get(selected).mastery());
             case ENHANCE -> accessory() ? hasAccessory() && ClientRefine.quote().contains("enhance") : !menu.workStack().isEmpty();
             case REPAIR -> !menu.workStack().isEmpty();
-            case DISMANTLE -> hasAccessory();
+            case DISMANTLE -> accessory() ? hasAccessory()
+                    : gearDismantleCheck() == GearDismantle.Check.OK && (!keeper() || ClientKeeper.dismantleFee() >= 0);
             default -> false;
         };
         boolean refine = tab == Tab.REFINE;
@@ -345,7 +356,7 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
         valuesButton.active = canReroll;
         typesButton.active = canReroll;
         commissionButton.visible = tab == Tab.COMMISSION;
-        filterButton.visible = tab == Tab.CRAFT && hasJobGear && 8 + tabs.size() * 64 <= FILTER_X;
+        filterButton.visible = tab == Tab.CRAFT && hasJobGear && 8 + (tabs.size() - 1) * tabStep() + tabWidth() + 4 <= FILTER_X;
     }
 
     /** 「〇〇になる」：ノットがかかるときは、2回押して確かめる（12月20日）。 */
@@ -378,7 +389,12 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
                 // 取り消せないので、2回押して確かめる
                 if (Util.getMillis() < confirmUntil) {
                     confirmUntil = 0;
-                    ModNetwork.sendToServer(new AccessoryOperationC2S(AccessoryOperationC2S.Action.DISMANTLE, 0));
+                    if (accessory()) {
+                        ModNetwork.sendToServer(new AccessoryOperationC2S(AccessoryOperationC2S.Action.DISMANTLE, 0));
+                    } else {
+                        // 12月24日：武器・防具・盾の分解
+                        ModNetwork.sendToServer(WorkshopActionC2S.of(WorkshopActionC2S.Action.DISMANTLE));
+                    }
                 } else {
                     confirmUntil = Util.getMillis() + CONFIRM_MILLIS;
                 }
@@ -483,7 +499,13 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
             }
             case REPAIR -> renderRepair(graphics);
             case REFINE -> renderRefine(graphics, localX, localY);
-            case DISMANTLE -> renderDismantle(graphics);
+            case DISMANTLE -> {
+                if (accessory()) {
+                    renderDismantle(graphics);
+                } else {
+                    renderGearDismantle(graphics);
+                }
+            }
             case COMMISSION -> renderCommissionTab(graphics);
         }
         if (tab != Tab.REFINE) {
@@ -935,6 +957,82 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
                 confirming ? UiStyle.TEXT_BAD : UiStyle.TEXT_DIM, 4);
     }
 
+    // ---------------------------------------------------------------- 武器・防具の分解（12月24日）
+
+    /** 台の武器・防具・盾の分解で戻る素材（クライアントのレシピと決まりで、サーバーと同じ計算をする。置いていなければ空）。 */
+    private List<ItemStack> gearDismantleYield() {
+        ItemStack stack = menu.workStack();
+        EquipmentDefs.Snapshot snapshot = EquipmentDefs.client();
+        EquipmentDef def = snapshot.get(stack);
+        if (def == null || stack.isEmpty() || !(stack.getItem() instanceof GearItem)) {
+            return List.of();
+        }
+        net.minecraft.world.item.crafting.RecipeManager recipes = Minecraft.getInstance().level == null ? null
+                : Minecraft.getInstance().level.getRecipeManager();
+        return GearDismantle.yield(stack, def, snapshot.rules(), GearDismantle.recipeFor(recipes, stack));
+    }
+
+    /** 台の品を分解できるか（台に何もなければ NOT_GEAR）。 */
+    private GearDismantle.Check gearDismantleCheck() {
+        ItemStack stack = menu.workStack();
+        if (stack.isEmpty()) {
+            return GearDismantle.Check.NOT_GEAR;
+        }
+        return GearDismantle.check(stack, EquipmentDefs.client().get(stack), gearDismantleYield());
+    }
+
+    /**
+     * 武器・防具・盾の分解：戻る素材と、取り消せないことの注意（分解できない品なら、その訳）。札の中の並び：品の名前 → 「戻る素材」
+     * （強化した品は、強化の段も）→ 素材（4行まで。多ければ「ほか○種類」）→ いちばん下に注意の1行（操作のボタンの左）。
+     */
+    private void renderGearDismantle(GuiGraphics graphics) {
+        ItemStack stack = menu.workStack();
+        if (stack.isEmpty()) {
+            UiStyle.wrapped(graphics, font, Component.translatable(menu.type() == WorkshopType.WEAPON
+                            ? "screen.amemaru.workshop.put_dismantle_weapon" : "screen.amemaru.workshop.put_dismantle_armor").getString(),
+                    RIGHT_X + 2, RIGHT_Y + 2, imageWidth - RIGHT_X - 12, UiStyle.TEXT_DIM, 6);
+            return;
+        }
+        graphics.renderItem(stack, RIGHT_X, RIGHT_Y);
+        graphics.drawString(font, UiStyle.clip(font, stack.getHoverName().getString(), imageWidth - RIGHT_X - 30), RIGHT_X + 20,
+                RIGHT_Y + 4, UiStyle.TEXT, true);
+        GearDismantle.Check check = gearDismantleCheck();
+        if (check != GearDismantle.Check.OK) {
+            UiStyle.wrapped(graphics, font, Component.translatable(check.messageKey()).getString(), RIGHT_X, RIGHT_Y + 22,
+                    imageWidth - RIGHT_X - 12, UiStyle.TEXT_BAD, 4);
+            return;
+        }
+        int y = RIGHT_Y + 20;
+        int enhance = GearData.enhance(stack);
+        Component header = enhance > 0 ? Component.translatable("screen.amemaru.workshop.dismantle_yield_enhance", enhance)
+                : Component.translatable("screen.amemaru.refine.yield");
+        graphics.drawString(font, UiStyle.clip(font, header.getString(), textWidth(RIGHT_X, y)), RIGHT_X, y, UiStyle.TEXT_HEADER, true);
+        y += 10;
+        List<ItemStack> yield = gearDismantleYield();
+        int warnY = ACTION_Y + 4;
+        int maxLines = Math.max(1, (warnY - 4 - y) / 10);
+        for (int i = 0; i < yield.size(); i++) {
+            if (i == maxLines - 1 && yield.size() > maxLines) {
+                graphics.drawString(font, Component.translatable("screen.amemaru.workshop.dismantle_more", yield.size() - i), RIGHT_X + 12,
+                        y, UiStyle.TEXT_GOOD, true);
+                break;
+            }
+            ItemStack one = yield.get(i);
+            graphics.pose().pushPose();
+            graphics.pose().translate(RIGHT_X, y - 1, 0);
+            graphics.pose().scale(0.625F, 0.625F, 1.0F);
+            graphics.renderItem(one, 0, 0);
+            graphics.pose().popPose();
+            graphics.drawString(font, UiStyle.clip(font, Component.translatable("screen.amemaru.refine.yield_line", one.getHoverName(),
+                    one.getCount()).getString(), textWidth(RIGHT_X + 12, y)), RIGHT_X + 12, y, UiStyle.TEXT_GOOD, true);
+            y += 10;
+        }
+        boolean confirming = Util.getMillis() < confirmUntil;
+        graphics.drawString(font, UiStyle.clip(font, Component.translatable(confirming ? "screen.amemaru.workshop.dismantle_warn_now"
+                        : "screen.amemaru.refine.dismantle_warn").getString(), ACTION_X - RIGHT_X - 6), RIGHT_X, warnY,
+                confirming ? UiStyle.TEXT_BAD : UiStyle.TEXT_DIM, true);
+    }
+
     /** 依頼：依頼台の説明と、開くボタン（依頼台の画面で、出す・受ける・振り直す）。 */
     private void renderCommissionTab(GuiGraphics graphics) {
         UiStyle.wrapped(graphics, font, Component.translatable("screen.amemaru.commission.tab_help").getString(), RIGHT_X + 2,
@@ -967,14 +1065,14 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
             case CRAFT -> "screen.amemaru.keeper.help_craft";
             case ENHANCE -> accessory() ? "screen.amemaru.keeper.help_accessory_enhance" : "screen.amemaru.keeper.help_enhance";
             case REPAIR -> "screen.amemaru.keeper.help_repair";
-            case DISMANTLE -> "screen.amemaru.keeper.help_dismantle";
+            case DISMANTLE -> accessory() ? "screen.amemaru.keeper.help_dismantle" : "screen.amemaru.keeper.help_dismantle_gear";
             case COMMISSION -> "screen.amemaru.commission.help";
             case REFINE -> "screen.amemaru.keeper.help_refine";
         } : switch (tab) {
             case CRAFT -> "screen.amemaru.workshop.help_craft";
             case ENHANCE -> accessory() ? "screen.amemaru.refine.help_enhance" : "screen.amemaru.workshop.help_enhance";
             case REPAIR -> "screen.amemaru.workshop.help_repair";
-            case DISMANTLE -> "screen.amemaru.refine.help_dismantle";
+            case DISMANTLE -> accessory() ? "screen.amemaru.refine.help_dismantle" : "screen.amemaru.workshop.help_dismantle";
             case COMMISSION -> "screen.amemaru.commission.help";
             case REFINE -> "screen.amemaru.refine.help";
         };
@@ -991,8 +1089,8 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
                 long fee = switch (tab) {
                     case ENHANCE -> accessory() ? -1L : menu.workStack().isEmpty() ? -1L : ClientKeeper.enhanceFee();
                     case REPAIR -> menu.workStack().isEmpty() ? -1L : ClientKeeper.repairFee();
-                    case DISMANTLE -> hasAccessory() && ClientRefine.quote().contains("dismantleFee")
-                            ? ClientRefine.quote().getLong("dismantleFee") : -1L;
+                    case DISMANTLE -> accessory() ? (hasAccessory() && ClientRefine.quote().contains("dismantleFee")
+                            ? ClientRefine.quote().getLong("dismantleFee") : -1L) : ClientKeeper.dismantleFee();
                     default -> -1L;
                 };
                 y = renderKeeperFee(graphics, fee, y);

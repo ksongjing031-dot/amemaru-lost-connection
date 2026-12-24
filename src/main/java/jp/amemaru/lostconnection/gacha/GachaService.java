@@ -41,7 +41,8 @@ import java.util.UUID;
  * 祈願（ガチャ。11月27日のご指示【補完】）。
  *
  * <ul>
- *   <li>祈願札：その階のボスを<b>2回目以降</b>に倒すと、参加した一人ずつに、その階の祈願札（{@code boss_tokens} 枚）。1回目は出ない</li>
+ *   <li>祈願札：その階のボスを<b>2回目以降</b>に倒すと、参加した一人ずつに、その階の祈願札（{@code boss_tokens} 枚。12月24日：
+ *       1〜3枚のどれか。一人ずつ決める）。1回目は出ない</li>
  *   <li>引く：塔の入口の祈願所の巫女（ユノ）に話して、階ごとの祈願を選ぶ。1回＝祈願札1枚、10回＝10枚（★4以上が1つは出る）</li>
  *   <li>星：★5（その階のガチャ限のユニーク武器）・★4（その階のガチャ限のアクセサリーと結晶果）・★3（素材と薬）。確率は祈願ごと
  *       （{@code gacha/default.json}）。★5が出ないまま {@code pity} 回目は必ず★5（天井。祈願ごと・人ごとに数える）</li>
@@ -141,7 +142,8 @@ public final class GachaService {
         tag.put("banners", banners);
         tag.putInt("ten", rules.tenCount());
         tag.putInt("guarantee", rules.tenGuarantee());
-        tag.putInt("boss_tokens", rules.bossTokens());
+        // 12月24日：祈願札の枚数は「1〜3」のような幅（画面の文に、そのまま入れる）
+        tag.putString("boss_tokens", rules.bossTokensText());
         return tag;
     }
 
@@ -370,29 +372,35 @@ public final class GachaService {
         afterEndingTokens(player, data, floor, endingDone(player.server));
         GachaRules rules = GachaRules.current();
         GachaRules.Banner banner = rules.bannerOfFloor(floor);
-        if (banner == null || rules.bossTokens() <= 0 || data.getStory().bossKills(floor) < 1) {
+        if (banner == null || rules.bossTokensMax() <= 0 || data.getStory().bossKills(floor) < 1) {
             return 0;
         }
         Item item = ForgeRegistries.ITEMS.getValue(banner.token());
         if (item == null || item == Items.AIR) {
             return 0;
         }
-        give(player, new ItemStack(item, rules.bossTokens()));
-        player.sendSystemMessage(Component.translatable("gacha.amemaru.tokens", new ItemStack(item).getHoverName(), rules.bossTokens())
+        // 12月24日：1〜3枚のどれか（一人ずつ決める）
+        int count = rules.rollBossTokens(player.getRandom());
+        if (count <= 0) {
+            return 0;
+        }
+        give(player, new ItemStack(item, count));
+        player.sendSystemMessage(Component.translatable("gacha.amemaru.tokens", new ItemStack(item).getHoverName(), count)
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS,
                 1.0F, 1.2F);
-        return rules.bossTokens();
+        return count;
     }
 
     /**
      * 12月8日【補完】：エンディングのあとの祈願（20階の世界の祈願）の札。エンディングを流し終えたあと（{@code endingDone}）、その祈願の
-     * {@code from}〜{@code to} 階のボスを2回目から倒すと、その階の祈願札とは別に {@code boss_tokens} 枚（倒した数を足す前に見る。
-     * 1回目は出ない）。渡した枚数（自動テストからも。{@code endingDone} を渡して、サーバーの物語の印を変えずに確かめる）。
+     * {@code from}〜{@code to} 階のボスを2回目から倒すと、その階の祈願札とは別に {@code boss_tokens} 枚（12月24日：1〜3枚のどれか。
+     * その階の祈願札とは別に決める。倒した数を足す前に見る。1回目は出ない）。渡した枚数（自動テストからも。{@code endingDone} を渡して、
+     * サーバーの物語の印を変えずに確かめる）。
      */
     public static int afterEndingTokens(ServerPlayer player, PlayerData data, int floor, boolean endingDone) {
         GachaRules rules = GachaRules.current();
-        if (!endingDone || rules.bossTokens() <= 0 || data.getStory().bossKills(floor) < 1) {
+        if (!endingDone || rules.bossTokensMax() <= 0 || data.getStory().bossKills(floor) < 1) {
             return 0;
         }
         int total = 0;
@@ -405,10 +413,14 @@ public final class GachaService {
             if (item == null || item == Items.AIR) {
                 continue;
             }
-            give(player, new ItemStack(item, rules.bossTokens()));
-            player.sendSystemMessage(Component.translatable("gacha.amemaru.tokens", new ItemStack(item).getHoverName(), rules.bossTokens())
+            int count = rules.rollBossTokens(player.getRandom());
+            if (count <= 0) {
+                continue;
+            }
+            give(player, new ItemStack(item, count));
+            player.sendSystemMessage(Component.translatable("gacha.amemaru.tokens", new ItemStack(item).getHoverName(), count)
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
-            total += rules.bossTokens();
+            total += count;
         }
         return total;
     }

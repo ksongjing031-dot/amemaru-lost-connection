@@ -45,6 +45,21 @@
   "repair": {
     "non_crafter_multiplier": 2.0
   },
+  "dismantle": {
+    "_comment": "12月24日のご指示「武器と防具の分解を可能にする」【補完】：武器工房・防具工房の「分解」で戻る素材。recipe_percent：工房のレシピで作れる品は、そのレシピの素材の何%（端数は切り捨て。いちばん多い素材は少なくとも1つ）。drop_repair_times：レシピのない品（ボスのレア装備など）は、修理の素材の何倍。enhance_percent：強化した品は、強化に使った素材（+1から今の段まで）の何%を足す（切り捨て）。ユニーク装備（祈願の★5のほか）・見た目の装備・ギルドの見習い装備（何も戻らない品）は分解できない",
+    "recipe_percent": 50,
+    "drop_repair_times": 2,
+    "enhance_percent": 50,
+    "gacha_unique": {
+      "_comment": "12月24日のご回答「工房で分解できるようにする」【補完】：ユニーク装備のうち、祈願の★5（ガチャ限のユニーク武器。シリーズが「N階の祈願」の品）だけは分解でき、ここの素材が戻る（count ＋ per_generation × 世代〈1〜4〉個）。初期値は、第1章の品で結晶の欠片20・残響の欠片6・揺らぎの結晶1・留め糸1、第4章の品で50・15・4・4",
+      "items": [
+        {"item": "amemaru:crystal_shard", "count": 10, "per_generation": 10},
+        {"item": "amemaru:echo_fragment", "count": 3, "per_generation": 3},
+        {"item": "amemaru:wavering_crystal", "count": 0, "per_generation": 1},
+        {"item": "amemaru:binding_thread", "count": 0, "per_generation": 1}
+      ]
+    }
+  },
   "durability_loss": {
     "weapon_hit": 1,
     "skill_use": 1,

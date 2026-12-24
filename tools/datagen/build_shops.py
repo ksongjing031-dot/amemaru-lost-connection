@@ -13,6 +13,8 @@
   - 店の買い取りは、基準価格の50%（塔の素材は雑貨屋だけ。ほかの店は、自分の店で売る品を買い戻す）。
     買い取り値は売値より必ず安いので、買って売るだけでは増えない
   - 結晶果・見習い装備・光のかけら（石柱の核に使う、クエストの品）は取引できないので、表に入れない
+  - 12月24日：祈願の★5（ガチャ限のユニーク武器）は、雑貨屋が買い取る（gacha_unique_buys。ご回答「店で売れるようにする」）。値段は
+    相場の基準価格（ユニークの基準額 ×（1＋0.035×使えるレベル））の25%（GACHA_UNIQUE_BUY_RATIO。100ノット単位）
   - 12月14日の2回目：敵が落とす素材で、どこの店も買い取らない品は、雑貨屋が買い取る（ENEMY_DROP_MATERIALS。ご指示
     「敵からのドロップ品を売る場所がない場合、売れるようにする」）。それでノットの入手量が増えるので、回復と冒険の消耗品の値段を
     上げる（RAISE。周回の稼ぎの見込みは tools/balance/prices.py。SHOPS の数は前の値段のままで、書き出すときに掛ける）
@@ -431,6 +433,11 @@ USES = {
 LOOK_USE = "見た目だけの服（守りもステータスも変わらない）"
 LANG = [os.path.join(ROOT, "src", "main", "resources", "assets", "amemaru", "lang", n) for n in ("ja_jp.json", "en_us.json")]
 BUY_RATIO = 0.5
+# 12月24日のご回答（「ガチャで出るユニーク武器が自分の役職では使い道がない」へ「店で売れるようにする」）【補完】：祈願の★5の買い取りは、
+# 相場の基準価格（20,000 ×（1＋0.035×使えるレベル）。表にない品の計算と同じ）の25%。1階の★5（Lv8）は6,400、20階の★5（Lv86）は
+# 20,100ノット（ボスを2回目から倒して★5が出るまでの平均〈約22回〉の時間に、周回で稼げるノットくらい）
+GACHA_UNIQUE_BUY_RATIO = 0.25
+LEVEL_STEP = 0.035
 # フリーマーケットに出せない品（クエストの品）【補完】。結晶果・見習い装備・装備したボスのレア装備は、ゲームの中の決まりで出せない
 # 2階の結び目の灯（鐘を鳴らすともらえる）と森番の灯（ボス戦で落ちる）も、その場の仕掛けの品なので出せない（Phase 8 その1）
 UNTRADEABLE = ["amemaru:light_shard", "amemaru:knot_lantern", "amemaru:warden_light"]
@@ -442,6 +449,23 @@ def full(item):
 
 def round_to(value, step):
     return int(step * round(value / step))
+
+
+def gacha_unique_buys():
+    """12月24日：雑貨屋が買い取る、祈願の★5（祈願の決まりの★5の品。階の順）と、その値段（ノット）。"""
+    with open(os.path.join(OUT, "gacha", "default.json"), encoding="utf-8") as f:
+        gacha = json.load(f)
+    entries = []
+    for banner in sorted(gacha["banners"], key=lambda b: b["floor"]):
+        for five in banner["pool"]["5"]:
+            item = five["item"]
+            with open(os.path.join(OUT, "equipment", item.split(":", 1)[1] + ".json"), encoding="utf-8") as f:
+                equipment = json.load(f)
+            if equipment.get("rarity") != "unique":
+                raise SystemExit("祈願の★5がユニークではありません: " + item)
+            base = RARITY_BASE["unique"] * (1 + LEVEL_STEP * equipment.get("required_level", 1))
+            entries.append({"item": item, "price": round_to(base * GACHA_UNIQUE_BUY_RATIO, 100)})
+    return entries
 
 
 def material_prices():
@@ -574,6 +598,9 @@ def main():
             if prices.get(i, 0) * BUY_RATIO >= lowest.get(i, 10 ** 9):
                 raise SystemExit("買い取り値が売値以上になる: " + i)
         doc["buys"] = [{"item": i, "ratio": BUY_RATIO} for i in seen]
+        if key == "general":
+            # 12月24日：祈願の★5も買い取る（値段はノットで書く。相場の表にはない品）
+            doc["buys"] += gacha_unique_buys()
         with open(os.path.join(OUT, "shops", key + ".json"), "w", encoding="utf-8") as f:
             json.dump(doc, f, ensure_ascii=False, indent=2)
             f.write("\n")
@@ -586,7 +613,7 @@ def main():
         "prices": dict(sorted(prices.items())),
         "rarity_base": RARITY_BASE,
         "accessory_quality": [0.6, 0.8, 1.0, 1.6, 3.0],
-        "level_step": 0.035,
+        "level_step": LEVEL_STEP,
         # クエストの品（Phase 0-A 20章：取引できない）。光のかけらは1階の石柱の核に使う
         "untradeable": UNTRADEABLE,
     }

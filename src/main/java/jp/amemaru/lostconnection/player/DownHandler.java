@@ -56,6 +56,8 @@ import java.util.UUID;
  *   <li>時間切れで、教会の呼び戻しの円（{@link ChurchPoint}）へ戻る。呼び戻しの儀の代価として所持金の5%
  *       （{@code deathMoneyPercent}）を失う。経験値とアイテムは失わない。HPとMPは全快、60秒の「衰弱」
  *       （{@code weaknessSeconds}・{@code weaknessPercent}：HP・MP・攻撃・魔力・防御・素早さ・会心が10%下がる）。</li>
+ *   <li>12月24日：教会へ戻ると、食べた結晶果の効果が1つ、ランダムに消える（{@code deathFruitLoss}・{@code deathFruitLossChance}。
+ *       {@link #loseFruits}）。</li>
  *   <li>ダウン中にリタイアのキー（初期値H）を3秒押し続けると、時間切れを待たずに教会へ戻る（代価も同じ。11月22日のご指示）。</li>
  *   <li>ダウン中に抜けた（サーバーが止まった）ら、入り直したときに教会へ戻す（代価も払う）【補完】。</li>
  *   <li>奈落と /kill はバニラの死亡のまま（すぐにリスポーンし、教会へ戻す。代価も払う）。</li>
@@ -311,10 +313,12 @@ public final class DownHandler {
 
     // ================================================================ 教会へ戻る（呼び戻しの儀）
 
-    /** 教会の呼び戻しの円へ戻す：代価（所持金の5%）、HPとMPは全快、衰弱。 */
+    /** 教会の呼び戻しの円へ戻す：代価（所持金の5%）、結晶果の効果が1つ消える（12月24日）、HPとMPは全快、衰弱。 */
     public static void returnToChurch(ServerPlayer player, PlayerData data) {
         double percent = ServerConfig.DEATH_MONEY_PERCENT.get();
         long lost = Wallet.take(player, data, Wallet.percentOf(Wallet.balance(data), percent), "death penalty");
+        // 12月24日：結晶果の効果が、ランダムに1つ消える（ステータスは、このあとの計算し直しで下がる）
+        List<LostFruit> lostFruits = loseFruits(data, player.getRandom());
         data.down().clear();
         data.countChurch();
         ChurchPoint.Spot spot = ChurchPoint.resolve(player.server);
@@ -345,6 +349,15 @@ public final class DownHandler {
                 ? Component.translatable("message.amemaru.down.church_money", formatPercent(percent), lost)
                 : Component.translatable("message.amemaru.down.church_free");
         player.sendSystemMessage(money.copy().withStyle(ChatFormatting.AQUA));
+        int fruitCap = ServerConfig.FRUIT_CAP.get();
+        for (LostFruit fruit : lostFruits) {
+            StatType type = fruit.type();
+            player.sendSystemMessage(Component.translatable("message.amemaru.down.fruit_lost", Component.translatable(type.translationKey()),
+                    type.format(GrowthRules.current().perPoint(type)), fruit.left(), fruitCap).withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
+        if (!lostFruits.isEmpty()) {
+            AmemaruMod.LOGGER.info("[amemaru] {} lost crystal fruit effects at the church: {}", player.getGameProfile().getName(), lostFruits);
+        }
         if (weakSeconds > 0) {
             player.sendSystemMessage(Component.translatable("message.amemaru.down.weakened", weakSeconds,
                     formatPercent(ServerConfig.WEAKNESS_PERCENT.get())).withStyle(ChatFormatting.GRAY));
@@ -361,6 +374,50 @@ public final class DownHandler {
         PartyService.markChanged(player);
         // 12月8日（その19の6）：決戦の間なら、役割を変えられる所を知らせる
         jp.amemaru.lostconnection.town.BattleDayService.onChurchReturn(player);
+    }
+
+    /** 消えた結晶果の効果の1つ（ステータスと、消えたあとに残っている数）。 */
+    public record LostFruit(StatType type, int left) {
+    }
+
+    /**
+     * 12月24日のご指示「デスペナルティで結晶果の効果がランダムで下がるようにする」：教会へ戻るとき（呼び戻しの儀）、食べた結晶果の
+     * 効果を config の {@code deathFruitLoss} 個（初期値1）消す。消えるかどうかは {@code deathFruitLossChance}（%。初期値100）で、
+     * 1回の儀につき一度だけ決める。どれが消えるかはランダムで、食べた結晶果の1つ1つが同じ確率（たくさん食べたステータスほど
+     * 消えやすい）【補完】。食べた結晶果がなければ何も消えない。消えたもの（消えた順）を返す。
+     */
+    public static List<LostFruit> loseFruits(PlayerData data, net.minecraft.util.RandomSource random) {
+        int count = ServerConfig.DEATH_FRUIT_LOSS.get();
+        double chance = ServerConfig.DEATH_FRUIT_LOSS_CHANCE.get();
+        if (count <= 0 || chance <= 0.0 || (chance < 100.0 && random.nextDouble() * 100.0 >= chance)) {
+            return List.of();
+        }
+        return loseFruits(data.getAdventure(), count, random);
+    }
+
+    /** 食べた結晶果の効果を {@code count} 個消す（どれかはランダム。食べた結晶果の1つ1つが同じ確率）。自動テストからも呼ぶ。 */
+    public static List<LostFruit> loseFruits(AdventureData adventure, int count, net.minecraft.util.RandomSource random) {
+        List<LostFruit> lost = new ArrayList<>();
+        for (int n = 0; n < count; n++) {
+            int total = 0;
+            for (StatType type : StatType.values()) {
+                total += adventure.fruits(type);
+            }
+            if (total <= 0) {
+                break;
+            }
+            int pick = random.nextInt(total);
+            for (StatType type : StatType.values()) {
+                int eaten = adventure.fruits(type);
+                if (pick < eaten) {
+                    adventure.setFruits(type, eaten - 1);
+                    lost.add(new LostFruit(type, eaten - 1));
+                    break;
+                }
+                pick -= eaten;
+            }
+        }
+        return lost;
     }
 
     private static String formatPercent(double value) {

@@ -184,6 +184,75 @@ public final class PartyDownGameTests {
         helper.succeed();
     }
 
+    /**
+     * 12月24日のご指示「デスペナルティで結晶果の効果がランダムで下がるようにする」：教会へ戻ると、食べた結晶果の効果が1つ消え
+     * （config の deathFruitLoss 1・deathFruitLossChance 100%）、そのステータスが下がる。どれが消えるかはランダムで、食べた結晶果の
+     * 1つ1つが同じ確率（攻撃3・HP1なら、攻撃が消えるのは4回に3回くらい）。食べた結晶果がなければ、何も消えない。
+     */
+    @GameTest(template = EMPTY)
+    public static void churchTakesOneFruit(GameTestHelper helper) {
+        FakePlayer player = fake(helper, "church_fruit");
+        PlayerData data = data(helper, player);
+        player.removeAllEffects();
+        jp.amemaru.lostconnection.player.AdventureData adventure = data.getAdventure();
+        for (StatType type : StatType.values()) {
+            adventure.setFruits(type, 0);
+        }
+        check(helper, jp.amemaru.lostconnection.core.config.ServerConfig.DEATH_FRUIT_LOSS.get() == 1
+                        && jp.amemaru.lostconnection.core.config.ServerConfig.DEATH_FRUIT_LOSS_CHANCE.get() >= 100.0,
+                "結晶果の効果が消える数か確率が、初期値（1つ・100%）ではありません");
+        net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(1224L);
+        check(helper, DownHandler.loseFruits(adventure, 1, random).isEmpty(), "結晶果を食べていないのに、何か消えました");
+        try {
+            adventure.setFruits(StatType.ATTACK, 3);
+            adventure.setFruits(StatType.HP, 1);
+            LevelService.recompute(player, data);
+            double attackBefore = data.getStats().get(StatType.ATTACK);
+            double hpBefore = data.getStats().maxHp();
+            Wallet.set(player, data, 1000, "gametest");
+            DownHandler.goDown(player, data);
+            DownHandler.returnToChurch(player, data);
+            int attack = adventure.fruits(StatType.ATTACK);
+            int hp = adventure.fruits(StatType.HP);
+            check(helper, attack + hp == 3 && (attack == 2 || hp == 0), "教会に戻っても、結晶果の効果がちょうど1つ消えていません：攻撃"
+                    + attack + "・HP" + hp);
+            check(helper, data.getKnots() == 950, "結晶果のほかに、所持金の5%も減っていません：" + data.getKnots());
+            // 衰弱を外して比べる（消えたステータスだけが下がる）
+            player.removeAllEffects();
+            LevelService.recompute(player, data);
+            if (attack == 2) {
+                check(helper, data.getStats().get(StatType.ATTACK) < attackBefore, "攻撃の結晶果が消えたのに、攻撃が下がっていません");
+            } else {
+                check(helper, data.getStats().maxHp() < hpBefore, "HPの結晶果が消えたのに、最大HPが下がっていません");
+            }
+            // 消え方：食べた1つ1つが同じ確率
+            int attackLost = 0;
+            for (int i = 0; i < 400; i++) {
+                adventure.setFruits(StatType.ATTACK, 3);
+                adventure.setFruits(StatType.HP, 1);
+                List<DownHandler.LostFruit> lost = DownHandler.loseFruits(adventure, 1, random);
+                check(helper, lost.size() == 1, "1つだけ消えていません：" + lost);
+                if (lost.get(0).type() == StatType.ATTACK) {
+                    attackLost++;
+                    check(helper, lost.get(0).left() == 2, "攻撃の残りの数が違います：" + lost.get(0));
+                }
+            }
+            check(helper, attackLost > 260 && attackLost < 340, "攻撃（3つ）とHP（1つ）が、食べた数のとおりに消えていません：攻撃" + attackLost + "/400");
+            // 2つ消すときも、食べた数より多くは消えない
+            adventure.setFruits(StatType.ATTACK, 0);
+            adventure.setFruits(StatType.HP, 1);
+            check(helper, DownHandler.loseFruits(adventure, 2, random).size() == 1 && adventure.fruits(StatType.HP) == 0,
+                    "食べた数より多く消えました");
+        } finally {
+            for (StatType type : StatType.values()) {
+                adventure.setFruits(type, 0);
+            }
+            player.removeAllEffects();
+            LevelService.recompute(player, data);
+        }
+        helper.succeed();
+    }
+
     /** 11月22日：ダウン中のリタイア。ダウンしていなければ何もしない。ダウン中なら、時間切れと同じく教会へ（代価・衰弱・全快）。 */
     @GameTest(template = EMPTY)
     public static void retireWhileDown(GameTestHelper helper) {
