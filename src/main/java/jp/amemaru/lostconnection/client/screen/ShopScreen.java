@@ -389,17 +389,26 @@ public class ShopScreen extends Screen {
             // 1行目は名前、2行目は使い道（11月23日の直し：「どこで使うかわからない」品をなくす）
             Component use = jp.amemaru.lostconnection.client.ItemUseTooltips.use(stack);
             int nameY = use == null ? y + 5 : y + 1;
-            graphics.drawString(font, UiStyle.clip(font, stack.getHoverName().getString(), 132), left + 38, nameY,
+            // 12月24日：値段が長い（祈願の★5の買い取りなど、万の位）ときも、持っている数・名前と重ならないように、値段の左へ詰める
+            String price = Component.translatable("screen.amemaru.shop.price", knots(entry.price())).getString();
+            int priceX = left + PANEL_WIDTH - 20 - font.width(price);
+            int nameWidth = 132;
+            String have = null;
+            int haveX = 0;
+            if (selling && inventory != null) {
+                have = Component.translatable("screen.amemaru.shop.have", owned(inventory, stack.getItem())).getString();
+                haveX = Math.min(left + 176, priceX - 6 - font.width(have));
+                nameWidth = Math.min(nameWidth, haveX - 4 - (left + 38));
+            }
+            graphics.drawString(font, UiStyle.clip(font, stack.getHoverName().getString(), Math.max(24, nameWidth)), left + 38, nameY,
                     chosen ? UiStyle.TEXT_GOLD : UiStyle.TEXT, true);
             if (use != null) {
                 graphics.drawString(font, UiStyle.clip(font, use.getString(), 222), left + 38, y + 10, 0xFF9FD8C8, false);
             }
-            if (selling && inventory != null) {
-                String have = Component.translatable("screen.amemaru.shop.have", owned(inventory, stack.getItem())).getString();
-                graphics.drawString(font, have, left + 176, nameY, UiStyle.TEXT_DIM, true);
+            if (have != null) {
+                graphics.drawString(font, have, haveX, nameY, UiStyle.TEXT_DIM, true);
             }
-            String price = Component.translatable("screen.amemaru.shop.price", knots(entry.price())).getString();
-            graphics.drawString(font, price, left + PANEL_WIDTH - 20 - font.width(price), nameY,
+            graphics.drawString(font, price, priceX, nameY,
                     !selling && entry.price() > balance ? UiStyle.TEXT_BAD : UiStyle.TEXT_GOLD, true);
             if (mouseX >= left + 16 && mouseX < left + 34 && mouseY >= y && mouseY < y + 18) {
                 hovered = stack;
