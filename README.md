@@ -35,7 +35,8 @@ GitHubの自動ビルド（GitHub Actions）が、コードを上げるたびに
 2. 一覧から、緑のチェックが付いた実行を開く（プルリクエストの確認なら、そのブランチ名のもの）
 3. 下の「Artifacts」にある `amemaru-mod-<番号>` をダウンロードする
 4. ダウンロードしたzipを開き、中の4つの jar を取り出す
-   - `amemaru-1.20.1-<版>.jar` … このMod（クライアントとサーバーの両方に入れる）
+   - `amemaru-1.20.1-<版>.jar` … このMod（クライアントとサーバーの両方に入れる）。版は `0.3.<ビルドの番号>` で、更新のたびに
+     大きくなる。入れかえるときは、前の `amemaru-….jar` を消してから入れる
    - `geckolib-forge-1.20.1-<版>.jar` … GeckoLib（クライアントとサーバーの両方に入れる）
    - `curios-forge-<版>.jar` … Curios API（クライアントとサーバーの両方に入れる）
    - `player-animation-lib-forge-<版>.jar` … playerAnimator（クライアントにだけ入れる）
