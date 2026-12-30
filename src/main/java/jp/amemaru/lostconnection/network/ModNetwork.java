@@ -37,7 +37,8 @@ public final class ModNetwork {
     // 12月20日：足どめ（CastMoveS2C）・工房の店主の見積もり（KeeperQuoteS2C）を足し、生産の決まりと工房の画面・職業の画面
     // （転職のノット）を開く知らせの形を変えたので 11
     // 12月22日：パーティの名前（PartyStateS2C に名前・PartyRenameC2S）とギルドスタッシュ（GuildStash*）を足したので 12
-    public static final String PROTOCOL_VERSION = "12";
+    // 12月31日：装備の決まり（GearRules。12月24日の分解・12月25日の武器の耐久）の形が変わっていたので 13
+    public static final String PROTOCOL_VERSION = "13";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             AmemaruMod.id("main"),

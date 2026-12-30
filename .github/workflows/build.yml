@@ -71,6 +71,11 @@ jobs:
         run: |
           JAR=$(ls build/libs/*.jar | head -n 1)
           echo "できたjar: $JAR"
+          # 12月31日：jar の名前と mods.toml の版に、このビルドの番号が付いているか（更新したのに同じ版の名前にならないように）
+          if [[ "$JAR" != *".${{ github.run_number }}.jar" ]] || ! unzip -p "$JAR" META-INF/mods.toml | grep -q "^version=\"[0-9.]*\.${{ github.run_number }}\""; then
+            echo "::error::Mod の版に、ビルドの番号 ${{ github.run_number }} が付いていません"
+            exit 1
+          fi
           unzip -l "$JAR"
           echo "----- META-INF/mods.toml -----"
           unzip -p "$JAR" META-INF/mods.toml

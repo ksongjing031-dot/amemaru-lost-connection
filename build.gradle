@@ -4,6 +4,11 @@ plugins {
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
 
+// 12月31日のご指示「更新されているのにmodのバージョン名が変わらないのはプレイヤーが困る」：CI のビルドの番号を版の終わりに
+// 付けて、作るたびに違う版にする（例 0.3.665。jar の名前・ゲームの Mod の一覧・サーバーの Mod の一覧に出る）。手もとのビルドは 0.3.0-dev
+def ciRun = System.getenv('GITHUB_RUN_NUMBER')
+ext.mod_version = ciRun ? "${mod_version_base}.${ciRun}".toString() : "${mod_version_base}.0-dev".toString()
+
 version = "${minecraft_version}-${mod_version}"
 group = mod_group_id
 
