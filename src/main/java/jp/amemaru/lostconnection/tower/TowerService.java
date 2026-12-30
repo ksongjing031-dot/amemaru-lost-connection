@@ -1050,7 +1050,8 @@ public final class TowerService {
             if (item == null || player.getInventory().countItem(item) >= drop.keep() || level.random.nextDouble() * 100.0 >= drop.chance()) {
                 continue;
             }
-            jp.amemaru.lostconnection.loot.LootItemEntity.spawn(level, mob.getX(), mob.getY() + 0.5, mob.getZ(),
+            net.minecraft.world.phys.Vec3 at = mob.dropPosition();
+            jp.amemaru.lostconnection.loot.LootItemEntity.spawn(level, at.x, at.y + 0.5, at.z,
                     new net.minecraft.world.item.ItemStack(item), player.getUUID(), -1);
         }
     }

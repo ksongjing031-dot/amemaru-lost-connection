@@ -32,6 +32,13 @@ public record ParlorRules(int ballsPerChip, int medalsPerChip, List<Integer> len
                           double reach, ResourceLocation newFlag, int[] counterMin, int[] counterMax, List<Island> islands,
                           List<Machine> machines, Map<Long, Machine> byPos, Map<Integer, Machine> byNo, Map<Long, Island> boards) {
 
+    /**
+     * 12月30日より前の、チップ1枚の玉・メダルの数（ご指示「パチンコとスロット交換の額が少なくてうまみがない」で、値打ちを5倍に
+     * した。前の値打ちで持っていた玉・メダルは、この数でチップに戻す。{@code ParlorService#reconcileRates}）。
+     */
+    public static final int LEGACY_BALLS_PER_CHIP = 25;
+    public static final int LEGACY_MEDALS_PER_CHIP = 5;
+
     public record Island(String id, String name, String model, boolean newFloor, List<BlockPos> boards) {
     }
 

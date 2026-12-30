@@ -102,6 +102,15 @@ public class SilentFish extends AmemaruMob {
         return !submerged() && super.isPickable();
     }
 
+    /**
+     * 12月30日【補完】：湖の魚なので、氷の下の水の中でも息が続く（溺れない）。溺れの傷は独自のHPの割合で引かれるので、
+     * もぐったままだと25秒ほどでひとりでに倒れていた（湖主ムーネと同じ。{@code AmemaruBoss#canBreatheUnderwater}）。
+     */
+    @Override
+    public boolean canBreatheUnderwater() {
+        return true;
+    }
+
     @Override
     public boolean isPushable() {
         return false;

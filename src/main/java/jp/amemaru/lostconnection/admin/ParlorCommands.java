@@ -110,6 +110,8 @@ public final class ParlorCommands {
 
     private static int holdings(CommandSourceStack source, Collection<ServerPlayer> targets, String what, long count) {
         for (ServerPlayer player : targets) {
+            // 12月30日：前の値打ちの玉・メダルを先にチップに戻してから、今の値打ちの数にする
+            jp.amemaru.lostconnection.casino.parlor.ParlorService.reconcileRates(player);
             PlayerDataCapability.get(player).ifPresent(d -> {
                 if ("balls".equals(what)) {
                     d.getCasino().setBalls(count);

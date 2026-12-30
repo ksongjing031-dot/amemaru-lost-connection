@@ -18,6 +18,8 @@ import net.minecraft.world.level.Level;
 /**
  * このModの盾（ナイト）。もう片方の手に持つと定義の分だけステータスが上がり、パッシブ「鉄壁」が効く。
  * 右クリックで構えられる（バニラの盾と同じ）。耐久はこのModの耐久（NBT）で、バニラの耐久は使わない。
+ * 12月30日：両手持ちの武器を持っている間と、使えない盾（必要レベル・職業・壊れている）は構えられない
+ * （{@link jp.amemaru.lostconnection.combat.ShieldRules}）。
  */
 public class AmemaruShieldItem extends ShieldItem implements GearItem {
     public AmemaruShieldItem(Properties properties) {
@@ -27,6 +29,19 @@ public class AmemaruShieldItem extends ShieldItem implements GearItem {
     @Override
     public GearSlot gearSlot() {
         return GearSlot.OFFHAND;
+    }
+
+    /** 12月30日：構えられないとき（両手持ちの武器を持っている・使えない盾）は、構えずに理由を出す。 */
+    @Override
+    public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, net.minecraft.world.entity.player.Player player,
+                                                                     net.minecraft.world.InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        jp.amemaru.lostconnection.combat.ShieldRules.Refusal refusal = jp.amemaru.lostconnection.combat.ShieldRules.refusal(player, stack);
+        if (refusal != jp.amemaru.lostconnection.combat.ShieldRules.Refusal.NONE) {
+            jp.amemaru.lostconnection.combat.ShieldRules.tell(player, refusal);
+            return net.minecraft.world.InteractionResultHolder.fail(stack);
+        }
+        return super.use(level, player, hand);
     }
 
     @Override

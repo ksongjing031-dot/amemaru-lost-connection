@@ -309,7 +309,7 @@
   "tooltip.amemaru.weapon.greatsword": "ナイトの両手剣",
   "tooltip.amemaru.weapon.staff": "ウィザードの杖",
   "tooltip.amemaru.weapon.shield": "ナイトの盾（もう片方の手に持つ。右クリックで構える）",
-  "tooltip.amemaru.weapon.two_handed": "両手持ち：持っている間、盾は効かない",
+  "tooltip.amemaru.weapon.two_handed": "両手持ち：持っている間、盾は効かない（構えられない）",
   "tooltip.amemaru.bound": "取引できない",
   "tooltip.amemaru.forget_water": "スキルツリーで取った節（ステータスもスキルも）を、すべて戻す（最初から使えるスキルは残る）",
   "tooltip.amemaru.blank_oath": "スキルツリーで取った節（ステータスもスキルも）を、すべて戻す（最初から使えるスキルは残る）",
@@ -4335,7 +4335,7 @@
   "parlor.amemaru.taken": "%2$s番台は、%1$sさんが遊んでいます（島のデータを見られます）",
   "parlor.amemaru.kept": "%2$s番台は、%1$sさんが席を外しています（あと%3$s秒で空きます）",
   "parlor.amemaru.settled": "%1$s番台：大当たりの残りのラウンドを消化して、玉%2$s個を持ち玉に足しました",
-  "parlor.amemaru.nothing_to_cash": "チップに戻せる玉・メダルがありません（チップ1枚は玉25個・メダル5枚）",
+  "parlor.amemaru.nothing_to_cash": "チップに戻せる玉・メダルがありません（チップ1枚は玉%s個・メダル%s枚）",
   "parlor.amemaru.cashed": "玉・メダルを交換して、チップ%s枚になりました",
   "parlor.amemaru.no_medals": "メダルが足りません。チップでメダルを借りてください",
   "parlor.amemaru.no_balls": "玉がなくなりました。チップで玉を借りてください",
@@ -7514,5 +7514,8 @@
   "message.amemaru.workshop.dismantle_nothing": "この品は、分解しても素材になりません",
   "message.amemaru.workshop.dismantled": "%sを分解して、素材に戻しました",
   "message.amemaru.keeper.dismantled": "%1$sが%2$sを分解してくれました（手間賃 %3$s ノット）",
-  "tooltip.amemaru.gacha_unique_use": "使わないときは、武器工房で分解するか、雑貨屋で売れる"
+  "tooltip.amemaru.gacha_unique_use": "使わないときは、武器工房で分解するか、雑貨屋で売れる",
+  "parlor.amemaru.rate_changed": "地下遊技場の玉とメダルの値打ちが変わりました。前の値打ちで持っていた玉%s個・メダル%s枚を、前の値打ちのままチップ%s枚に戻しました（端数は切り上げ）",
+  "message.amemaru.shield.two_handed": "両手持ちの武器を持っている間は、盾を構えられません",
+  "message.amemaru.shield.unusable": "この盾は構えられません（使える職業・レベルでないか、壊れています）"
 }

@@ -558,6 +558,29 @@ public final class GearTooltips {
         return String.format(Locale.ROOT, "%.0f%%", ratio * 100.0);
     }
 
+    /**
+     * 12月30日：自分（この画面の人）が、その装備を使えるか（必要レベル・職業・壊れていないか。サーバーの
+     * {@code GearService#usable} と同じ見方。{@link jp.amemaru.lostconnection.combat.ShieldRules} の盾の構え）。このModの
+     * サーバーのデータをまだ受け取っていないときと、定義のない品は、使える。
+     */
+    public static boolean usableHere(ItemStack stack) {
+        EquipmentDef def = EquipmentDefs.client().get(stack);
+        ClientPlayerState state = ClientPlayerState.get();
+        if (def == null || !state.hasData()) {
+            return true;
+        }
+        if (state.level() < def.requiredLevel()) {
+            return false;
+        }
+        if (def.hasJobRequirement()) {
+            ResourceLocation job = currentJob();
+            if (job == null || !def.jobs().contains(job)) {
+                return false;
+            }
+        }
+        return !GearData.isBroken(stack, def);
+    }
+
     private static ResourceLocation currentJob() {
         int index = ClientPlayerState.get().jobIndex();
         SyncDefinitionsS2C.JobInfo job = index < 0 ? null : ClientDefinitions.get().job(index);
