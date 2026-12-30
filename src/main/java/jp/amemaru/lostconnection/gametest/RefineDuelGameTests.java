@@ -369,7 +369,8 @@ public final class RefineDuelGameTests {
             ItemStack sword = new ItemStack(item("ancient_stone_sword"));
             a.setItemSlot(EquipmentSlot.MAINHAND, sword);
             int durability = GearData.durability(sword, swordDef);
-            GearService.wearWeapon(a, false);
+            GearService.wearWeapon(a, 1);
+            GearService.wearWeaponHit(a, 240.0);
             check(helper, GearData.durability(a.getMainHandItem(), swordDef) == durability, "決闘の間に武器の耐久が減りました");
             // 倒れないほどの一撃はそのまま、倒れるほどの一撃は HP を1残して決着
             double hp = bData.getHp();

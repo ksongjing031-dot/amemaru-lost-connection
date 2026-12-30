@@ -477,7 +477,10 @@ public final class EquipmentGameTests {
         helper.succeed();
     }
 
-    /** 耐久：攻撃・スキルで1ずつ減り、0で壊れる（なくならない）。防具と盾は、敵から受けたダメージに合わせて減る（11月24日）。 */
+    /**
+     * 耐久：武器は減らすと減り、0で壊れる（なくならない）。防具と盾は、敵から受けたダメージに合わせて減る（11月24日）。武器が攻撃と
+     * スキルでいくつ減るかは {@link #weaponWearsByAttackTime}（12月25日）。
+     */
     @GameTest(template = EMPTY)
     public static void gearDurabilityWearsAndBreaks(GameTestHelper helper) {
         FakePlayer player = fake(helper, "durability");
@@ -490,9 +493,9 @@ public final class EquipmentGameTests {
         equip(player, data, sword, shield);
         check(helper, GearData.durability(sword, swordDef) == 400, "古代石の剣の耐久が400ではありません");
 
-        GearService.wearWeapon(player, false);
-        GearService.wearWeapon(player, true);
-        check(helper, GearData.durability(player.getMainHandItem(), swordDef) == 398, "攻撃とスキルで耐久が2減っていません："
+        GearService.wearWeapon(player, 1);
+        GearService.wearWeapon(player, 1);
+        check(helper, GearData.durability(player.getMainHandItem(), swordDef) == 398, "武器の耐久が2減っていません："
                 + GearData.durability(player.getMainHandItem(), swordDef));
         EquipmentDef shieldDef = gearDef("ancient_stone_shield");
         EquipmentDef cuirassDef = gearDef("ancient_stone_cuirass");
@@ -522,19 +525,65 @@ public final class EquipmentGameTests {
         GearData.setDurability(sword, swordDef, 1);
         equip(player, data, sword, ItemStack.EMPTY);
         check(helper, data.getStats().get(StatType.ATTACK) > bare, "耐久1の剣の攻撃が効いていません");
-        GearService.wearWeapon(player, false);
+        GearService.wearWeapon(player, 1);
         check(helper, GearData.isBroken(player.getMainHandItem(), swordDef) && !player.getMainHandItem().isEmpty(),
                 "耐久0で壊れていない、または品がなくなっています");
         LevelService.recompute(player, data);
         expectStat(helper, data, StatType.ATTACK, bare, "壊れた剣");
-        GearService.wearWeapon(player, false);
+        GearService.wearWeapon(player, 1);
         check(helper, GearData.durability(player.getMainHandItem(), swordDef) == 0, "壊れた品の耐久が0より下がりました");
 
         // 壊れない装備（見習い装備）は減らない
         ItemStack kit = new ItemStack(ModItems.APPRENTICE_SWORD.get());
         equip(player, data, kit, ItemStack.EMPTY);
-        GearService.wearWeapon(player, false);
+        GearService.wearWeapon(player, 1);
         check(helper, !GearData.isBroken(player.getMainHandItem(), gearDef("apprentice_sword")), "見習いの剣が壊れました");
+        helper.succeed();
+    }
+
+    /**
+     * 12月25日のご指示「武器の耐久値の減りが早い」：武器の耐久は、攻撃した時間6秒ごとに1・スキル5回ごとに1（端数は確率で）。
+     * 剣（1秒に1.6回）でも短剣（2.4回）でも、10分攻撃し続けると100ほど減る（前は960・1440）。1回の振りで何体に当たっても1回分。
+     */
+    @GameTest(template = EMPTY)
+    public static void weaponWearsByAttackTime(GameTestHelper helper) {
+        GearRules rules = EquipmentDefs.server().rules();
+        check(helper, Math.abs(rules.weaponSecondsPerPoint() - 6.0) < EPSILON && Math.abs(rules.skillsPerPoint() - 5.0) < EPSILON,
+                "武器の耐久の減り方が、6秒ごと・スキル5回ごとではありません：" + rules.weaponSecondsPerPoint() + "・" + rules.skillsPerPoint());
+        // 決まった数（端数のないところ・端数の確率）
+        check(helper, GearService.weaponHitLoss(rules, 120.0, 0.99) == 1 && GearService.weaponHitLoss(rules, 240.0, 0.5) == 2,
+                "6秒・12秒の攻撃で、耐久が1・2減りません");
+        check(helper, GearService.weaponHitLoss(rules, 12.5, 0.10) == 1 && GearService.weaponHitLoss(rules, 12.5, 0.11) == 0,
+                "剣の1振り（12.5 tick）の端数（約10%）の確率がおかしいです");
+        check(helper, GearService.skillLoss(rules, 0.19) == 1 && GearService.skillLoss(rules, 0.21) == 0,
+                "スキル1回の端数（20%）の確率がおかしいです");
+        // 10分（12000 tick）攻撃し続けたとき：剣も短剣も100ほど（速い武器ほど減りやすい、にはならない）
+        net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(1225L);
+        for (double delay : new double[]{12.5, 20.0 / 2.4, 20.0}) {
+            int hits = (int) Math.round(12000.0 / delay);
+            int total = 0;
+            for (int i = 0; i < hits; i++) {
+                total += GearService.weaponHitLoss(rules, delay, random.nextDouble());
+            }
+            check(helper, total >= 65 && total <= 135, "振りの長さ " + delay + " tick の武器で、10分の攻撃の耐久の減りが100ほどではありません：" + total);
+        }
+        // 連打（溜まり具合が半分）でも、時間あたりは同じ
+        int spam = 0;
+        for (int i = 0; i < 1920; i++) {
+            spam += GearService.weaponHitLoss(rules, 12.5 * 0.5, random.nextDouble());
+        }
+        check(helper, spam >= 65 && spam <= 135, "剣を連打した10分の耐久の減りが100ほどではありません：" + spam);
+        // 同じ tick に何体に当たっても1回分（6秒分の一撃を2回 → 1だけ減る）
+        FakePlayer player = fake(helper, "wear_time");
+        PlayerData data = knight(player, 10);
+        EquipmentDef swordDef = gearDef("ancient_stone_sword");
+        equip(player, data, rolled("ancient_stone_sword", Rarity.COMMON, 1.0, 0), ItemStack.EMPTY);
+        int before = GearData.durability(player.getMainHandItem(), swordDef);
+        GearService.wearWeaponHit(player, 120.0);
+        GearService.wearWeaponHit(player, 120.0);
+        check(helper, GearData.durability(player.getMainHandItem(), swordDef) == before - 1,
+                "同じ tick の2つの当たりで、耐久が1回分だけ減っていません：" + (before - GearData.durability(player.getMainHandItem(), swordDef)));
+        equip(player, data, ItemStack.EMPTY, ItemStack.EMPTY);
         helper.succeed();
     }
 

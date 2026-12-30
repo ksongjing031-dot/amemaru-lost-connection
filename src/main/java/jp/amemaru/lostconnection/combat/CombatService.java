@@ -443,8 +443,9 @@ public final class CombatService {
         if (target instanceof AmemaruMob mob) {
             mob.onDamagedBy(attacker, result.amount());
         }
-        // 武器の耐久と、当たった後の特殊効果（追加ダメージは tick の終わりに与える）
-        GearService.wearWeapon(attacker, false);
+        // 武器の耐久と、当たった後の特殊効果（追加ダメージは tick の終わりに与える）。12月25日：耐久は、この一撃にかかった時間
+        // （振りの長さ×溜まり具合）で減る（連打しても、速い武器でも、1秒あたりは同じ）
+        GearService.wearWeaponHit(attacker, attacker.getCurrentItemAttackStrengthDelay() * Math.max(0.0F, Math.min(1.0F, strength)));
         GearEffects.afterHit(attacker, target, result.amount(), false, event.getSource());
         // 専用ゲージ（気配・気）と毒塗りなど（Phase 6 その2。強さの小さい空振りぎみの一撃では、気配と気はたまらない）
         if (strength >= 0.6F) {

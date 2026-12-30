@@ -100,7 +100,7 @@ public final class UniqueSkillService {
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.get("unique.awaken"), SoundSource.PLAYERS,
                 0.9F, 1.0F);
         SkillExecutor.deliver(ctx, player, aim);
-        GearService.wearWeapon(player, true);
+        GearService.wearWeaponSkill(player);
         player.displayClientMessage(Component.translatable("message.amemaru.unique.used", skill.name())
                 .withStyle(style -> style.withColor(def.color())), true);
         return new SkillService.Result(null);

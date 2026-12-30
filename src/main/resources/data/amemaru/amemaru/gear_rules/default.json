@@ -65,6 +65,9 @@
     "skill_use": 1,
     "armor_hit": 1,
     "armor_hp_percent": 10,
+    "weapon_seconds_per_point": 6,
+    "skills_per_point": 5,
+    "_comment_weapon": "12月25日のご指示「武器の耐久値の減りが早い」【補完】：武器の耐久は、当たるたびではなく、攻撃した時間 weapon_seconds_per_point 秒ごとに weapon_hit ずつ減る（1回の攻撃の時間は、振りの長さ×溜まり具合。速い武器でも、連打しても、1秒あたりの減り方は同じ。1回の振りで何体に当たっても1回分）。スキルは skills_per_point 回ごとに skill_use ずつ（どちらも端数は確率で）。前は、当たるたび・矢を射るたび・スキルを使うたびに1で、2人で1周（ボスまで）に武器の耐久の2〜5本分が減っていた。今は2〜4割ほど。weapon_seconds_per_point を0、skills_per_point を1にすると前の形",
     "_comment_armor": "11月24日：防具と盾の耐久は、敵の攻撃1回ごとではなく、受けたダメージに合わせて減る。最大HPの armor_hp_percent% を受けるごとに armor_hit ずつ（端数は確率で。かすり傷ではほとんど減らず、大きな一撃では多く減る）。0にすると、1回ごとに armor_hit ずつ（前の形）"
   }
 }

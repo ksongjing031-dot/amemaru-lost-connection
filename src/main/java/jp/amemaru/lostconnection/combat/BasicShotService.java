@@ -75,7 +75,8 @@ public final class BasicShotService {
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.get("skill.archer.basic_shot"),
                 SoundSource.PLAYERS, 0.7F, 0.95F + player.getRandom().nextFloat() * 0.1F);
         data.markCombat(now);
-        GearService.wearWeapon(player, false);
+        // 12月25日：矢を射る間隔の分だけ、武器の耐久が減る（攻撃した時間で減る）
+        GearService.wearWeaponHit(player, interval);
     }
 
     /** 次に射てるまでの tick（クライアントの表示用ではなく、テスト用）。 */
