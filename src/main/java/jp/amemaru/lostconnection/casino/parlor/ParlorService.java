@@ -429,6 +429,14 @@ public final class ParlorService {
         }
     }
 
+    /** 12月30日：ログインしたとき、前の値打ちで持っていた玉・メダルをチップに戻す（{@link #reconcileRates}）。 */
+    @SubscribeEvent
+    public static void onLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && !(player instanceof FakePlayer)) {
+            reconcileRates(player);
+        }
+    }
+
     @SubscribeEvent
     public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
@@ -488,6 +496,47 @@ public final class ParlorService {
         }
     }
 
+    /**
+     * 12月30日（ご指示「パチンコとスロット交換の額が少なくてうまみがない」【補完】）：持ち玉・持ちメダルの値打ち（借りたときの、
+     * チップ1枚の数。{@link CasinoRecord#ballRate}）が今の決まりと違えば、借りたときの値打ちでチップに戻す（端数は切り上げ）。
+     * 玉・メダル1つの値打ちを変えても、前に借りた分の値打ちは変わらない。ログインしたとき・玉やメダルを借りるとき・チップに戻す
+     * とき・管理者が持ち玉を決めるときに確かめる（自動テストからも）。戻したチップの数を返す。
+     */
+    public static long reconcileRates(ServerPlayer player) {
+        PlayerData data = PlayerDataCapability.get(player).orElse(null);
+        if (data == null) {
+            return 0;
+        }
+        ParlorRules rules = CasinoRules.current().parlor();
+        CasinoRecord rec = data.getCasino();
+        int ballRate = rec.ballRate() > 0 ? rec.ballRate() : ParlorRules.LEGACY_BALLS_PER_CHIP;
+        int medalRate = rec.medalRate() > 0 ? rec.medalRate() : ParlorRules.LEGACY_MEDALS_PER_CHIP;
+        long balls = 0;
+        long medals = 0;
+        long chips = 0;
+        if (ballRate != rules.ballsPerChip() && rec.balls() > 0) {
+            balls = rec.balls();
+            chips += (balls + ballRate - 1) / ballRate;
+            rec.setBalls(0);
+        }
+        if (medalRate != rules.medalsPerChip() && rec.medals() > 0) {
+            medals = rec.medals();
+            chips += (medals + medalRate - 1) / medalRate;
+            rec.setMedals(0);
+        }
+        rec.setRates(rules.ballsPerChip(), rules.medalsPerChip());
+        if (chips > 0) {
+            rec.addChips(chips);
+            ParlorData pd = ParlorData.get(player.server);
+            pd.returnedChips += chips;
+            pd.setDirty();
+            player.sendSystemMessage(Component.translatable("parlor.amemaru.rate_changed", balls, medals, chips).withStyle(ChatFormatting.GOLD));
+            AmemaruMod.LOGGER.info("[amemaru] Parlor rates changed: {} had {} balls (1 chip = {}) and {} medals (1 chip = {}), returned {} chips",
+                    player.getGameProfile().getName(), balls, ballRate, medals, medalRate, chips);
+        }
+        return chips;
+    }
+
     /** チップで玉・メダルを借りる。 */
     static void lend(ServerPlayer player, Live l, int chips) {
         PlayerData data = PlayerDataCapability.get(player).orElse(null);
@@ -495,6 +544,7 @@ public final class ParlorService {
         if (data == null || chips <= 0 || !rules.lend().contains(chips)) {
             return;
         }
+        reconcileRates(player);
         CasinoRecord rec = data.getCasino();
         if (rec.chips() < chips) {
             player.displayClientMessage(Component.translatable("casino.amemaru.error.no_chips").withStyle(ChatFormatting.RED), true);
@@ -519,6 +569,10 @@ public final class ParlorService {
         if (data == null) {
             return;
         }
+        // 12月30日：前の値打ちの玉・メダルは、前の値打ちでチップに戻す（戻したら、それで終わり）
+        if (reconcileRates(player) > 0) {
+            return;
+        }
         ParlorRules rules = CasinoRules.current().parlor();
         CasinoRecord rec = data.getCasino();
         long chips = 0;
@@ -533,7 +587,8 @@ public final class ParlorService {
             chips += n;
         }
         if (chips <= 0) {
-            player.displayClientMessage(Component.translatable("parlor.amemaru.nothing_to_cash").withStyle(ChatFormatting.GRAY), true);
+            player.displayClientMessage(Component.translatable("parlor.amemaru.nothing_to_cash", rules.ballsPerChip(), rules.medalsPerChip())
+                    .withStyle(ChatFormatting.GRAY), true);
             return;
         }
         rec.addChips(chips);

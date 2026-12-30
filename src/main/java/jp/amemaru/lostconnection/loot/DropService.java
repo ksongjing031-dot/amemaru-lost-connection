@@ -76,6 +76,8 @@ public final class DropService {
         Map<UUID, Integer> shares = PartyExp.shares(def.exp(), receivers);
         // 12月13日（ローグの掠め取り）：獲物の印がついたまま倒れたら、受け取る人みんなの落とし物が増える
         double lootMark = jp.amemaru.lostconnection.combat.AfflictionService.consumeLootMark(mob);
+        // 12月30日：落とし物を出す所（ふつうは足もと。8階の湖主は、氷の穴の上でなく、近くの割れない氷の上。AmemaruMob#dropPosition）
+        net.minecraft.world.phys.Vec3 at = mob.dropPosition();
         for (ServerPlayer player : receivers) {
             PlayerData data = PlayerDataCapability.get(player).orElse(null);
             if (data == null) {
@@ -99,9 +101,9 @@ public final class DropService {
             // 12月13日：獲物の印（掠め取り）と、自分の盗賊の勘（ローグのパッシブ）。12月14日：強運のお香（カジノの景品）
             double loot = (1.0 + (lootMark + jp.amemaru.lostconnection.job.PassiveService.value(data,
                     jp.amemaru.lostconnection.job.def.PassiveDef.Type.THIEF_LUCK)) / 100.0) * FortuneService.multiplier(player);
-            dropNormal(mob, def, source, level, player, data, meet * loot);
+            dropNormal(mob, def, source, level, player, data, meet * loot, at);
             // 12月7日（その19の3の5）：幸運の結び目の「幸運の連鎖」（パーティのレアドロップ +2%）
-            dropRare(mob, def, level, player, data, meet * loot * jp.amemaru.lostconnection.equipment.GearEffects.partyRareLuck(player));
+            dropRare(mob, def, level, player, data, meet * loot * jp.amemaru.lostconnection.equipment.GearEffects.partyRareLuck(player), at);
             // 階の中だけのドロップ（1階の光のかけら。11月22日）
             jp.amemaru.lostconnection.tower.TowerService.extraDrops(mob, level, player, data);
             // 12月7日：ガルドの依頼「団員の名前」を受けている人に、1〜5階の結晶騎士団の遺品（その人だけが拾える）
@@ -160,7 +162,7 @@ public final class DropService {
     // ---------------------------------------------------------------- ふつうのドロップ
 
     private static void dropNormal(AmemaruMob mob, EnemyDef def, DamageSource source, ServerLevel level, ServerPlayer player,
-                                   PlayerData data, double bonus) {
+                                   PlayerData data, double bonus, net.minecraft.world.phys.Vec3 at) {
         if (def.lootTable() == null) {
             return;
         }
@@ -189,14 +191,15 @@ public final class DropService {
                 }
                 finish(stack, level);
                 record(data, def, stack);
-                LootItemEntity.spawn(level, mob.getX(), mob.getY() + 0.4, mob.getZ(), stack, player.getUUID(), -1);
+                LootItemEntity.spawn(level, at.x, at.y + 0.4, at.z, stack, player.getUUID(), -1);
             }
         }
     }
 
     // ---------------------------------------------------------------- レアドロップ
 
-    private static void dropRare(AmemaruMob mob, EnemyDef def, ServerLevel level, ServerPlayer player, PlayerData data, double bonus) {
+    private static void dropRare(AmemaruMob mob, EnemyDef def, ServerLevel level, ServerPlayer player, PlayerData data, double bonus,
+                                 net.minecraft.world.phys.Vec3 at) {
         if (def.rare().isEmpty()) {
             return;
         }
@@ -222,7 +225,7 @@ public final class DropService {
             finishRare(stack, level, rarity);
             record(data, def, stack);
             Rarity shown = rarityOf(stack);
-            LootItemEntity.spawn(level, mob.getX(), mob.getY() + 0.5, mob.getZ(), stack, player.getUUID(), shown.ordinal());
+            LootItemEntity.spawn(level, at.x, at.y + 0.5, at.z, stack, player.getUUID(), shown.ordinal());
             // 告知と表示は、その品の確率（定義の確率。config の倍率と天井をかける前）で決める【補完】
             announce(player, mob, def, stack, rare.chance(), shown);
         }

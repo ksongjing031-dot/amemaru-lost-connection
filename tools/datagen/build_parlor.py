@@ -22,6 +22,14 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 DATA = os.path.join(REPO, "src", "main", "resources", "data", "amemaru", "amemaru")
 sys.path.insert(0, os.path.join(REPO, "tools", "mapgen"))
 
+# 12月30日のご指示「パチンコとスロット交換の額が少なくてうまみがない」【補完】：玉・メダル1つの値打ちを5倍に（チップ1枚で、玉
+# 25個→5個・メダル5枚→1枚。交換も同じ数の等価のまま）。大当たり1回の玉や、ボーナス1回のメダルが、5倍のノットになる（遊ぶのに
+# かかるノットも5倍。台の確率と機械割は変えない）。借りる枚数も5倍にして、1回に借りる玉・メダルの数は前のまま（25・250・1,000個、
+# 5・50・200枚）。前の値打ちで持っていた玉・メダルは、前の値打ちでチップに戻す（ParlorService.reconcileRates）
+BALLS_PER_CHIP = 5
+MEDALS_PER_CHIP = 1
+LEND = [5, 50, 200]
+
 COMMENT = ("カジノの地下遊技場の機種（11月27日のご指示「パチンコとスロットを追加する。本物ように設定を作る」【補完】）。"
            "tools/datagen/build_parlor.py が書き出す。数は tools/balance/ParlorSim.java で確かめた値")
 
@@ -210,12 +218,14 @@ def parlor_json():
                          "facing": m["facing"]})
     (u0, v0), (u1, v1) = lay.COUNTER
     return {
-        "_comment": "地下遊技場（11月27日【補完】）。玉とメダルはチップで借りる（1枚で25個・5枚）。台を離れても keep 秒は"
+        "_comment": "地下遊技場（11月27日【補完】）。玉とメダルはチップで借りる（1枚で" + str(BALLS_PER_CHIP) + "個・"
+                    + str(MEDALS_PER_CHIP) + "枚。交換も同じ数）。12月30日のご指示「パチンコとスロット交換の額が少なくてうまみがない」"
+                    "【補完】：玉・メダル1つの値打ちを5倍に（前は1枚で25個・5枚、借りる枚数は1・10・40枚）。台を離れても keep 秒は"
                     "その人の台（ボーナス・確変・AT の最中は keep_feature 秒）。new の島は共同事業⑥「カジノの新台入替」のあと。"
                     "台の並びは tools/mapgen/parlor_layout.py（tools/datagen/build_parlor.py が書く）",
-        "balls_per_chip": 25,
-        "medals_per_chip": 5,
-        "lend": [1, 10, 40],
+        "balls_per_chip": BALLS_PER_CHIP,
+        "medals_per_chip": MEDALS_PER_CHIP,
+        "lend": LEND,
         "keep_seconds": 120,
         "keep_feature_seconds": 600,
         "reach": 6,

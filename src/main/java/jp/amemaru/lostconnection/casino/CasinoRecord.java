@@ -17,6 +17,12 @@ public final class CasinoRecord {
     private long bestWin;
     private long balls;
     private long medals;
+    /**
+     * 12月30日：持ち玉・持ちメダルの値打ち（借りたときの、チップ1枚の玉・メダルの数）。0 は、12月30日より前の決まりのとき
+     * （チップ1枚で25個・5枚。{@code ParlorService#reconcileRates}）。
+     */
+    private int ballRate;
+    private int medalRate;
 
     public long chips() {
         return chips;
@@ -98,6 +104,21 @@ public final class CasinoRecord {
         medals = Math.max(0, medals + delta);
     }
 
+    /** 持ち玉の値打ち（チップ1枚の玉の数。0 は12月30日より前の決まり）。 */
+    public int ballRate() {
+        return ballRate;
+    }
+
+    /** 持ちメダルの値打ち（チップ1枚のメダルの数。0 は12月30日より前の決まり）。 */
+    public int medalRate() {
+        return medalRate;
+    }
+
+    public void setRates(int balls, int medals) {
+        ballRate = Math.max(0, balls);
+        medalRate = Math.max(0, medals);
+    }
+
     public void clear() {
         chips = 0;
         boughtDay = "";
@@ -108,6 +129,8 @@ public final class CasinoRecord {
         bestWin = 0;
         balls = 0;
         medals = 0;
+        ballRate = 0;
+        medalRate = 0;
     }
 
     public CompoundTag save() {
@@ -121,6 +144,8 @@ public final class CasinoRecord {
         tag.putLong("bestWin", bestWin);
         tag.putLong("balls", balls);
         tag.putLong("medals", medals);
+        tag.putInt("ballRate", ballRate);
+        tag.putInt("medalRate", medalRate);
         return tag;
     }
 
@@ -134,6 +159,8 @@ public final class CasinoRecord {
         bestWin = tag.getLong("bestWin");
         balls = Math.max(0, tag.getLong("balls"));
         medals = Math.max(0, tag.getLong("medals"));
+        ballRate = Math.max(0, tag.getInt("ballRate"));
+        medalRate = Math.max(0, tag.getInt("medalRate"));
     }
 
     public void copyFrom(CasinoRecord other) {

@@ -52,6 +52,9 @@ public final class ClientModEvents {
         event.enqueueWork(() -> {
             PlayerAnimations.init();
             ClientStory.init();
+            // 12月30日：盾を構えられるか（その盾を使えるか）を、自分の画面の自分についてはサーバーと同じに決める（ほかの人は決めない）
+            jp.amemaru.lostconnection.combat.ShieldRules.setClientUsable((player, stack) ->
+                    player != net.minecraft.client.Minecraft.getInstance().player || GearTooltips.usableHere(stack));
             // このModの盾を構えたときの見た目（バニラの盾と同じ「blocking」の切りかえ）
             for (RegistryObject<Item> shield : ModItems.MANIFEST.category(ItemManifest.Category.SHIELD)) {
                 ItemProperties.register(shield.get(), ResourceLocation.withDefaultNamespace("blocking"),

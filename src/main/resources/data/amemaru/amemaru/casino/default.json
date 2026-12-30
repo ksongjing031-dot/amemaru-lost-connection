@@ -205,13 +205,13 @@
     }
   ],
   "parlor": {
-    "_comment": "地下遊技場（11月27日【補完】）。玉とメダルはチップで借りる（1枚で25個・5枚）。台を離れても keep 秒はその人の台（ボーナス・確変・AT の最中は keep_feature 秒）。new の島は共同事業⑥「カジノの新台入替」のあと。台の並びは tools/mapgen/parlor_layout.py（tools/datagen/build_parlor.py が書く）",
-    "balls_per_chip": 25,
-    "medals_per_chip": 5,
+    "_comment": "地下遊技場（11月27日【補完】）。玉とメダルはチップで借りる（1枚で5個・1枚。交換も同じ数）。12月30日のご指示「パチンコとスロット交換の額が少なくてうまみがない」【補完】：玉・メダル1つの値打ちを5倍に（前は1枚で25個・5枚、借りる枚数は1・10・40枚）。台を離れても keep 秒はその人の台（ボーナス・確変・AT の最中は keep_feature 秒）。new の島は共同事業⑥「カジノの新台入替」のあと。台の並びは tools/mapgen/parlor_layout.py（tools/datagen/build_parlor.py が書く）",
+    "balls_per_chip": 5,
+    "medals_per_chip": 1,
     "lend": [
-      1,
-      10,
-      40
+      5,
+      50,
+      200
     ],
     "keep_seconds": 120,
     "keep_feature_seconds": 600,

@@ -318,7 +318,8 @@ public final class KnightOathService {
         if (level.random.nextDouble() * 100.0 >= chance) {
             return;
         }
-        grant(player, floor.number(), new Vec3(mob.getX(), mob.getY() + 0.5, mob.getZ()), level.random);
+        Vec3 at = mob.dropPosition();
+        grant(player, floor.number(), new Vec3(at.x, at.y + 0.5, at.z), level.random);
     }
 
     /** 階のボスを倒した（{@code GuildHooks#onBossDefeated}）。依頼を受けている人には、その階の遺品をひとつ必ず。 */

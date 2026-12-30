@@ -12,6 +12,7 @@ import jp.amemaru.lostconnection.tower.lake.BellService;
 import jp.amemaru.lostconnection.tower.lake.ThinIceService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -28,6 +29,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -234,6 +236,86 @@ public class Mune extends AmemaruBoss {
 
     private double swimY() {
         return iceY - 4.5;
+    }
+
+    // ---------------------------------------------------------------- 12月30日：落とし物を出す所
+
+    /** 落とし物を出す所を探す広さ（倒れた所から、ブロック）。 */
+    public static final int DROP_SEARCH = 12;
+
+    /**
+     * 12月30日（ご指示「8層のボスのドロップが池の下に落ちてしまうことがある」）【補完】：落とし物は、倒れた所のいちばん近くの、
+     * まわり1ブロックも割れていない床（薄氷でない湖の氷・雪・石）の上に出す。浮かんだ所は氷が割れて穴になっている
+     * （{@link #surface}）ので、足もとに落とすと、穴から氷の下へ沈んでしまっていた。近くになければ湖のまん中のまわりから探す。
+     */
+    @Override
+    public Vec3 dropPosition() {
+        if (!(level() instanceof ServerLevel level)) {
+            return super.dropPosition();
+        }
+        if (iceY == Integer.MIN_VALUE) {
+            findLake();
+        }
+        BlockPos spot = safeFloor(level, BlockPos.containing(getX(), iceY, getZ()), DROP_SEARCH);
+        if (spot == null && center != null) {
+            spot = safeFloor(level, BlockPos.containing(center.x, iceY, center.z), DROP_SEARCH);
+        }
+        if (spot == null) {
+            return new Vec3(getX(), iceY + 1.0, getZ());
+        }
+        return new Vec3(spot.getX() + 0.5, spot.getY() + 1.0, spot.getZ() + 0.5);
+    }
+
+    /**
+     * {@code from}（床の高さ）から近い順に探す、まわり1ブロック（3×3）がみな割れない床で、上が空いている所（自動テストからも）。
+     * 割れない床：水・空気・薄氷でない、まるごとのブロック（湖の氷・雪・石）。上は空気か薄い雪で、その上も空いている。なければ null。
+     */
+    @Nullable
+    public static BlockPos safeFloor(Level level, BlockPos from, int search) {
+        for (int r = 0; r <= search; r++) {
+            BlockPos best = null;
+            int bestDistance = Integer.MAX_VALUE;
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+                        continue;
+                    }
+                    BlockPos pos = from.offset(dx, 0, dz);
+                    int distance = dx * dx + dz * dz;
+                    if (distance < bestDistance && padSolid(level, pos)) {
+                        best = pos;
+                        bestDistance = distance;
+                    }
+                }
+            }
+            if (best != null) {
+                return best;
+            }
+        }
+        return null;
+    }
+
+    private static boolean padSolid(Level level, BlockPos center) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                BlockPos pos = center.offset(dx, 0, dz);
+                if (!level.isLoaded(pos)) {
+                    return false;
+                }
+                BlockState state = level.getBlockState(pos);
+                if (state.isAir() || !state.getFluidState().isEmpty() || ThinIceService.thin(state)
+                        || !state.isCollisionShapeFullBlock(level, pos)) {
+                    return false;
+                }
+                BlockPos up = pos.above();
+                BlockState above = level.getBlockState(up);
+                if (!above.getFluidState().isEmpty() || above.getCollisionShape(level, up).max(Direction.Axis.Y) > 0.5) {
+                    return false;
+                }
+            }
+        }
+        BlockPos head = center.above(2);
+        return level.getBlockState(head).getCollisionShape(level, head).isEmpty();
     }
 
     /** 湖心の鳴り石（階の boss_marks の arena_bells）。 */

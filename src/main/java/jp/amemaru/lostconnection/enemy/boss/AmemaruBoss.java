@@ -159,7 +159,18 @@ public abstract class AmemaruBoss extends AmemaruMob {
      */
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
-        return source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL) || super.isInvulnerableTo(source);
+        return source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)
+                || source.is(net.minecraft.world.damagesource.DamageTypes.DROWN) || super.isInvulnerableTo(source);
+    }
+
+    /**
+     * 12月30日（ご指示「8層のボスが一瞬で死んでしまってボス戦にならない」）【補完】：ボスは水の中でも息が続く（溺れない）。
+     * 8階の湖主ムーネは氷の下の水にもぐって泳ぐので、息が切れると溺れの傷（バニラの体力20に対して2）を1秒ごとに受け、
+     * 独自のHPの1割ずつが引かれて、もぐってから25秒ほどで倒れていた。3階のハイドラムと同じく、どのボスも溺れない。
+     */
+    @Override
+    public boolean canBreatheUnderwater() {
+        return true;
     }
 
     @Override

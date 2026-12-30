@@ -1,6 +1,9 @@
 package jp.amemaru.lostconnection.loot;
 
 import jp.amemaru.lostconnection.core.registry.ModEntities;
+import jp.amemaru.lostconnection.tower.lake.ThinIceService;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -11,6 +14,9 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 import java.util.Optional;
@@ -67,6 +73,47 @@ public class LootItemEntity extends ItemEntity {
     public boolean visibleTo(Player player) {
         UUID owner = owner();
         return owner == null || owner.equals(player.getUUID());
+    }
+
+    /** 氷の下に沈んでいないか見る間（tick）と、上へ探す高さ（ブロック）。12月30日。 */
+    private static final int ICE_CHECK_TICKS = 20;
+    private static final int ICE_SEARCH = 8;
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide() && isAlive() && tickCount % ICE_CHECK_TICKS == 7 && isInWater()) {
+            surfaceFromUnderIce();
+        }
+    }
+
+    /**
+     * 12月30日（ご指示「8層のボスのドロップが池の下に落ちてしまうことがある」）【補完】：8階の湖の氷の下（水の中で、上が湖の氷か
+     * 薄氷でふさがっている所）に沈んだ落とし物は、その氷の上へ浮かび上がる（拾えないまま残らない）。浮かび上がったら true
+     * （自動テストからも）。氷の割れた穴（上が空いている水）の中なら、そのまま（水に浮いて、穴から拾える）。
+     */
+    public boolean surfaceFromUnderIce() {
+        BlockPos.MutableBlockPos pos = blockPosition().mutable();
+        for (int i = 0; i < ICE_SEARCH; i++) {
+            pos.move(Direction.UP);
+            BlockState state = level().getBlockState(pos);
+            if (state.is(Blocks.WATER)) {
+                continue;
+            }
+            if (!ThinIceService.breakable(state)) {
+                return false;
+            }
+            BlockPos up = pos.above();
+            VoxelShape above = level().getBlockState(up).getCollisionShape(level(), up);
+            double top = above.isEmpty() ? 0.0 : above.max(Direction.Axis.Y);
+            if (top > 0.5 || !level().getBlockState(up).getFluidState().isEmpty()) {
+                return false;
+            }
+            setPos(getX(), up.getY() + top + 0.05, getZ());
+            setDeltaMovement(0.0, 0.1, 0.0);
+            return true;
+        }
+        return false;
     }
 
     @Override

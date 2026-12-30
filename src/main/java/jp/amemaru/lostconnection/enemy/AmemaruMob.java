@@ -313,6 +313,14 @@ public abstract class AmemaruMob extends PathfinderMob implements GeoEntity, Ene
         return super.getDimensions(pose).scale(modelScale());
     }
 
+    /**
+     * 倒れたときの落とし物を出す所（足もと。{@link jp.amemaru.lostconnection.loot.DropService}）。12月30日【補完】：倒れた所に
+     * 落とすと拾えなくなる敵（8階の湖主ムーネ：氷の割れた穴の上）は、近くの拾える所を返す。
+     */
+    public net.minecraft.world.phys.Vec3 dropPosition() {
+        return position();
+    }
+
     /** 石柱の守り手にする（11月22日）。 */
     public void setGuardian(int floor, String id) {
         guardianFloor = floor;

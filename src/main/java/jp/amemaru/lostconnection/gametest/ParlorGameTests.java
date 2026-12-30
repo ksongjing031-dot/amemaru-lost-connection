@@ -121,7 +121,9 @@ public final class ParlorGameTests {
     public static void parlorLayoutIsComplete(GameTestHelper helper) {
         ParlorRules rules = CasinoRules.current().parlor();
         check(helper, rules.machines().size() == 72, "台が72台ではありません：" + rules.machines().size());
-        check(helper, rules.ballsPerChip() == 25 && rules.medalsPerChip() == 5, "玉・メダルの貸し出しの数がちがいます");
+        // 12月30日：玉・メダル1つの値打ちを5倍に（チップ1枚で玉5個・メダル1枚。借りるのは5・50・200枚）
+        check(helper, rules.ballsPerChip() == 5 && rules.medalsPerChip() == 1 && rules.lend().equals(List.of(5, 50, 200)),
+                "玉・メダルの貸し出しの数がちがいます：" + rules.ballsPerChip() + "・" + rules.medalsPerChip() + "・" + rules.lend());
         int base = 0;
         int fresh = 0;
         Set<Integer> numbers = new HashSet<>();
@@ -543,20 +545,29 @@ public final class ParlorGameTests {
         helper.succeed();
     }
 
-    /** 交換所：玉は25個・メダルは5枚でチップ1枚（等価）。チップにならない端数は手もとに残る。 */
+    /**
+     * 交換所：今の値打ち（12月30日から、玉5個・メダル1枚でチップ1枚）で等価。チップにならない端数は手もとに残る。前の値打ちの
+     * 持ち玉が、前の値打ちでチップに戻るのは {@link Fixes1230GameTests#parlorValueIsFiveTimesAndOldHoldingsKeepValue}。
+     */
     @GameTest(template = EMPTY)
     public static void exchangeIsEqualAndKeepsRemainders(GameTestHelper helper) {
+        ParlorRules rules = CasinoRules.current().parlor();
+        int bpc = rules.ballsPerChip();
+        int mpc = rules.medalsPerChip();
         FakePlayer player = fake(helper, "parlor_cash");
         CasinoRecord rec = data(helper, player).getCasino();
         rec.setChips(0);
-        rec.setBalls(1010);
-        rec.setMedals(23);
+        rec.setRates(bpc, mpc);
+        long balls = 200L * bpc + Math.max(0, bpc - 2);
+        long medals = 20L * mpc + Math.max(0, mpc - 1);
+        rec.setBalls(balls);
+        rec.setMedals(medals);
         ParlorService.cashout(player, "balls");
-        check(helper, rec.chips() == 40 && rec.balls() == 10 && rec.medals() == 23, "玉をチップに戻せません：" + rec.chips());
+        check(helper, rec.chips() == 200 && rec.balls() == balls % bpc && rec.medals() == medals, "玉をチップに戻せません：" + rec.chips());
         ParlorService.cashout(player, "all");
-        check(helper, rec.chips() == 44 && rec.balls() == 10 && rec.medals() == 3, "メダルをチップに戻せません：" + rec.chips());
+        check(helper, rec.chips() == 220 && rec.balls() == balls % bpc && rec.medals() == medals % mpc, "メダルをチップに戻せません：" + rec.chips());
         ParlorService.cashout(player, "all");
-        check(helper, rec.chips() == 44 && rec.balls() == 10 && rec.medals() == 3, "端数がチップになりました");
+        check(helper, rec.chips() == 220 && rec.balls() == balls % bpc && rec.medals() == medals % mpc, "端数がチップになりました");
         helper.succeed();
     }
 
