@@ -57,7 +57,7 @@ public record NpcDef(ResourceLocation id, String name, String title, ResourceLoc
      *   <li>{@code loved}・{@code liked}：好きな物（贈ると親密度が大きく上がる）。それ以外の品でも少し上がる</li>
      *   <li>{@code reactions}：贈られたときの一言（{@code loved}・{@code liked}・{@code normal}・{@code full}＝今日はもうもらった、
      *       {@code frozen}＝記憶喪失中。Phase 8）</li>
-     *   <li>{@code gift}・{@code gift_count}：段階3「信頼」で渡す小さな贈り物。{@code keepsake}：段階4「親友」で渡すゆかりの小物（見た目だけ）</li>
+     *   <li>{@code gift}・{@code gift_count}：段階3「信頼」で渡す小さな贈り物。{@code keepsake}：段階4「親友」で渡すゆかりの小物（1月2日から、左手に持つと効果が出る）</li>
      * </ul>
      */
     public record Bond(List<ResourceLocation> loved, List<ResourceLocation> liked, Map<String, String> reactions,

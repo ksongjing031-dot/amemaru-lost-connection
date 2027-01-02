@@ -64,9 +64,11 @@ public final class OffhandGameTests {
             check(helper, stack.getItem() instanceof OffhandItem && def.scales() && !def.effects().isEmpty() && def.durability() == 0
                     && def.binding() == EquipmentDef.Binding.BOUND, "もらう小物の定義がちがいます：" + id);
             for (StatType type : def.stats().keySet()) {
+                // 値は整数に丸める（元が0より大きければ1以上）ので、表の値は5倍・出る値は大きくなることを確かめる
                 double low = GearData.value(stack, type, def, EquipmentDefs.server().rules(), 10);
                 double high = GearData.value(stack, type, def, EquipmentDefs.server().rules(), 50);
-                check(helper, low > 0 && Math.abs(high - low * 5.0) < 1.0E-6, "レベルに合わせて伸びません：" + id + " " + low + "・" + high);
+                check(helper, low > 0 && high > low
+                        && Math.abs(def.stat(type, 50) - def.stat(type, 10) * 5.0) < 1.0E-6, "レベルに合わせて伸びません：" + id + " " + low + "・" + high);
             }
         }
         helper.succeed();
