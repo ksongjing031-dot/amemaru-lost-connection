@@ -54,7 +54,16 @@ public final class TwinWeapons {
 
     /** もう片方の手にも描くか（利き手に両手の武器・もう片方の手が空いている）。 */
     public static boolean drawsOffHand(LivingEntity entity) {
-        return isTwin(entity.getMainHandItem()) && entity.getOffhandItem().isEmpty();
+        return isTwin(entity.getMainHandItem()) && offHandFree(entity);
+    }
+
+    /**
+     * もう片方の手に、両手の武器の片方を描けるか：空いているとき。1月2日：籠手は、左手の品を持っていても両手にはめて描く（二刀の
+     * 短剣は、左手の品の方を描く）。
+     */
+    private static boolean offHandFree(LivingEntity entity) {
+        ItemStack off = entity.getOffhandItem();
+        return off.isEmpty() || isFist(entity.getMainHandItem()) && off.getItem() instanceof jp.amemaru.lostconnection.item.OffhandItem;
     }
 
     /**
@@ -81,7 +90,7 @@ public final class TwinWeapons {
             }
             return;
         }
-        if (!player.getOffhandItem().isEmpty()) {
+        if (!offHandFree(player)) {
             return;
         }
         event.setCanceled(true);

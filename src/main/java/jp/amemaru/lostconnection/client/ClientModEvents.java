@@ -62,7 +62,7 @@ public final class ClientModEvents {
             }
             // 装備のレアリティ（モデルの作り手が、レアリティごとに見た目を変えたいときに使う：0〜1の6段）
             for (ItemManifest.Category category : new ItemManifest.Category[]{ItemManifest.Category.WEAPON,
-                    ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
+                    ItemManifest.Category.SHIELD, ItemManifest.Category.OFFHAND, ItemManifest.Category.ARMOR}) {
                 for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
                     ItemProperties.register(item.get(), AmemaruMod.id("rarity"), (stack, level, entity, seed) -> {
                         Rarity rarity = GearItems.rarity(stack);
@@ -387,7 +387,7 @@ public final class ClientModEvents {
             event.register(item.get(), GearDecorators.ACCESSORY);
         }
         for (ItemManifest.Category category : new ItemManifest.Category[]{ItemManifest.Category.WEAPON,
-                ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
+                ItemManifest.Category.SHIELD, ItemManifest.Category.OFFHAND, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
                 event.register(item.get(), GearDecorators.GEAR);
             }

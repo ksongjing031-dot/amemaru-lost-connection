@@ -1,0 +1,35 @@
+{
+  "slot": "offhand",
+  "generation": 4,
+  "series": "左手の品（守り）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [],
+  "stats": {
+    "defense": 12,
+    "hp": 60
+  },
+  "durability": 1020,
+  "binding": "none",
+  "effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 5
+    },
+    {
+      "type": "lost_resist",
+      "percent": 10
+    }
+  ],
+  "repair": [
+    {
+      "item": "amemaru:skyglow_stone",
+      "count": 2
+    },
+    {
+      "item": "amemaru:cloud_pearl",
+      "count": 1
+    }
+  ],
+  "description": "雲鯨の涙石をはめた手鏡。のぞくと、自分の名前を思い出せる。"
+}

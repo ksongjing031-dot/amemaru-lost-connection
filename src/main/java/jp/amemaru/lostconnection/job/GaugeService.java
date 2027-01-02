@@ -18,7 +18,9 @@ import java.util.UUID;
  *
  * <ul>
  *   <li>誓気（{@code oath}・ナイト）【補完】：敵の攻撃を受けると、最大HPの1%につき {@code damage_gain}（城壁の構えの間は
- *       {@code rampart_multiplier} 倍）。盾結びで味方の代わりに受けると {@code bond_gain}。スキルの効果でもたまる。</li>
+ *       {@code rampart_multiplier} 倍）。盾結びで味方の代わりに受けると {@code bond_gain}。スキルの効果でもたまる。
+ *       1月2日のご指示「誓気が溜まりずらい」で、受けたときと肩代わりを2倍にし、通常の攻撃を当てても {@code hit_gain} たまるように
+ *       した【補完】。</li>
  *   <li>集中（{@code focus}・アーチャー。Phase 6 その2）【補完】：戦闘の間、立ち止まっていると毎秒 {@code still_gain}（静止集中で増える）。
  *       攻撃を当てると {@code hit_gain}。集中の極意で、スキルで使った分の一部が戻る。</li>
  *   <li>気配（{@code presence}・ローグ。Phase 6 その2）：攻撃を当てるたびに1（スキルは1回使うごとに1。最大5）。</li>
@@ -119,13 +121,21 @@ public final class GaugeService {
      * 攻撃を敵に当てたとき（{@code HitHooks}）。
      *
      * @param countPresence 気配を1ためるか（スキルは1回使うごとに1回だけ true）
+     * @param skill         スキルの攻撃か（誓気は、通常の攻撃だけでたまる）
      */
-    public static void onHit(ServerPlayer player, PlayerData data, long now, boolean countPresence) {
+    public static void onHit(ServerPlayer player, PlayerData data, long now, boolean countPresence, boolean skill) {
         JobDef.GaugeDef gauge = gaugeOf(data);
         if (gauge == null) {
             return;
         }
         switch (gauge.type()) {
+            case OATH -> {
+                // 1月2日：通常の攻撃を当てるとたまる（1回の振りで何体に当たっても1回分。スキルではたまらない）
+                Long last = LAST_HIT.put(player.getUUID(), now);
+                if (!skill && (last == null || last != now)) {
+                    add(data, gauge.param("hit_gain", 0.0));
+                }
+            }
             case FOCUS -> add(data, gauge.param("hit_gain", 5.0));
             case PRESENCE -> {
                 if (countPresence) {

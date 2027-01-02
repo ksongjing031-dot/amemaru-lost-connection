@@ -1,0 +1,36 @@
+{
+  "slot": "offhand",
+  "generation": 4,
+  "series": "左手の品（支え）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [],
+  "stats": {
+    "mp": 60,
+    "heal_power": 5
+  },
+  "durability": 1020,
+  "binding": "none",
+  "effects": [
+    {
+      "type": "regen",
+      "percent": 1.5
+    },
+    {
+      "type": "mana_relay",
+      "percent": 12,
+      "threshold": 8
+    }
+  ],
+  "repair": [
+    {
+      "item": "amemaru:skyglow_stone",
+      "count": 2
+    },
+    {
+      "item": "amemaru:light_thread",
+      "count": 1
+    }
+  ],
+  "description": "光の糸をより合わせた香の煙が、雲のかたちで仲間の間をめぐる。"
+}

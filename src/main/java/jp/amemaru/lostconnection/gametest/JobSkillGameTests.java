@@ -586,7 +586,8 @@ public final class JobSkillGameTests {
             SkillExecutor.applyBuff(player, BuffKind.RAMPART, 100, 50.0, now, null);
             data.setGauge(0);
             expectTaken(helper, player, data, front, 4.0F, base * 0.5, "城壁の構え（正面）");
-            double gain = base * 0.5 / data.getStats().maxHp() * 100.0 * 2.0;
+            // 1月2日：受けたときの誓気は2倍（damage_gain 2）。城壁の構えで、さらに2倍
+            double gain = base * 0.5 / data.getStats().maxHp() * 100.0 * 2.0 * 2.0;
             check(helper, Math.abs(data.getGauge() - gain) < 0.01, "城壁の構えの間、誓気が2倍たまっていません：" + data.getGauge() + "（" + gain + "）");
             expectTaken(helper, player, data, back, 4.0F, base, "城壁の構え（背面は減らない）");
 

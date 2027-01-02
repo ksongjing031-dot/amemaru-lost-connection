@@ -1,0 +1,31 @@
+{
+  "slot": "offhand",
+  "generation": 1,
+  "series": "左手の品（守り）",
+  "rarity": "common",
+  "required_level": 14,
+  "jobs": [],
+  "stats": {
+    "defense": 3,
+    "hp": 15
+  },
+  "durability": 540,
+  "binding": "none",
+  "effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 2
+    }
+  ],
+  "repair": [
+    {
+      "item": "amemaru:waterway_bronze",
+      "count": 2
+    },
+    {
+      "item": "amemaru:flow_crystal",
+      "count": 1
+    }
+  ],
+  "description": "みがいた青銅の手鏡。向けられた殺気を、少しだけそらす。"
+}

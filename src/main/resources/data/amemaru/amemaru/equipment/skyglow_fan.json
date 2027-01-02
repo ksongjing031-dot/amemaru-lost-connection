@@ -1,0 +1,32 @@
+{
+  "slot": "offhand",
+  "generation": 4,
+  "series": "左手の品（攻め）",
+  "rarity": "common",
+  "required_level": 64,
+  "jobs": [],
+  "stats": {
+    "attack": 12,
+    "magic": 12
+  },
+  "durability": 1020,
+  "binding": "none",
+  "effects": [
+    {
+      "type": "extra_damage",
+      "percent": 30,
+      "chance": 12
+    }
+  ],
+  "repair": [
+    {
+      "item": "amemaru:silver_feather",
+      "count": 2
+    },
+    {
+      "item": "amemaru:skyglow_stone",
+      "count": 1
+    }
+  ],
+  "description": "白銀の羽を並べた扇。ひと振りで、雲の上の風が吹く。"
+}

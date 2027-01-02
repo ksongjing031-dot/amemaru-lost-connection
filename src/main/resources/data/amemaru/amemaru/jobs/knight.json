@@ -25,11 +25,12 @@
   "gauge": {
     "type": "oath",
     "name": "誓気",
-    "description": "攻撃を受けたり、仲間をかばったり、受け流したりするとたまる。旋風断・不屈の誓い・誓気解放・奥義で使う。戦闘が終わると0に戻る。",
+    "description": "攻撃を受けたり、通常の攻撃を当てたり、仲間をかばったり、受け流したりするとたまる。旋風断・不屈の誓い・誓気解放・奥義で使う。戦闘が終わると0に戻る。",
     "max": 100,
     "color": "#FFC94D",
-    "damage_gain": 1.0,
-    "bond_gain": 1.0,
+    "damage_gain": 2.0,
+    "bond_gain": 2.0,
+    "hit_gain": 3.0,
     "rampart_multiplier": 2.0
   },
   "schools": [

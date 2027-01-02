@@ -341,12 +341,12 @@ public final class Phase6JobGameTests {
                 && effect.value("amount", 1) >= 1.0), "乱れ刃に、気配をためる効果がありません");
         long now = helper.getLevel().getGameTime();
         data.markCombat(now);
-        GaugeService.onHit(player, data, now, true);
+        GaugeService.onHit(player, data, now, true, false);
         check(helper, Math.abs(data.getGauge() - 1.0) < EPSILON, "当てて、気配が1たまっていません：" + data.getGauge());
-        GaugeService.onHit(player, data, now, false);
+        GaugeService.onHit(player, data, now, false, false);
         check(helper, Math.abs(data.getGauge() - 1.0) < EPSILON, "同じスキルの2回目の当たりで、気配がたまりました：" + data.getGauge());
         for (int i = 0; i < 6; i++) {
-            GaugeService.onHit(player, data, now, true);
+            GaugeService.onHit(player, data, now, true, false);
         }
         check(helper, Math.abs(data.getGauge() - 5.0) < EPSILON, "気配が最大の5で止まっていません：" + data.getGauge());
         helper.succeed();

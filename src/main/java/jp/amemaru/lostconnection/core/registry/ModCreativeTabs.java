@@ -120,7 +120,8 @@ public final class ModCreativeTabs {
         if (manifest.category(ItemManifest.Category.WEAPON).contains(entry)) {
             return Tab.WEAPONS;
         }
-        if (manifest.category(ItemManifest.Category.SHIELD).contains(entry) || manifest.category(ItemManifest.Category.ARMOR).contains(entry)
+        if (manifest.category(ItemManifest.Category.SHIELD).contains(entry) || manifest.category(ItemManifest.Category.OFFHAND).contains(entry)
+                || manifest.category(ItemManifest.Category.ARMOR).contains(entry)
                 || manifest.category(ItemManifest.Category.ACCESSORY).contains(entry)) {
             return Tab.ARMOR;
         }

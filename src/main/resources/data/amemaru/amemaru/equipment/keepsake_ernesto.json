@@ -1,0 +1,26 @@
+{
+  "slot": "offhand",
+  "generation": 1,
+  "series": "エルネストゆかりの小物",
+  "rarity": "rare",
+  "required_level": 1,
+  "jobs": [],
+  "stats": {
+    "magic": 5.0
+  },
+  "scaling": {
+    "magic": 0.1
+  },
+  "fixed": true,
+  "durability": 0,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "extra_damage",
+      "percent": 25,
+      "chance": 12,
+      "source": "skill"
+    }
+  ],
+  "rare": true
+}

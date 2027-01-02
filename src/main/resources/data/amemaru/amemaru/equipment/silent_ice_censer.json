@@ -1,0 +1,31 @@
+{
+  "slot": "offhand",
+  "generation": 2,
+  "series": "左手の品（支え）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [],
+  "stats": {
+    "mp": 30,
+    "heal_power": 3
+  },
+  "durability": 720,
+  "binding": "none",
+  "effects": [
+    {
+      "type": "regen",
+      "percent": 1
+    }
+  ],
+  "repair": [
+    {
+      "item": "amemaru:silent_ice",
+      "count": 2
+    },
+    {
+      "item": "amemaru:mist_thread",
+      "count": 1
+    }
+  ],
+  "description": "霧の糸を香にした、冷たい煙の香炉。煙は音もなく、そばの人の息を整える。"
+}

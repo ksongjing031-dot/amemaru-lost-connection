@@ -1,0 +1,32 @@
+{
+  "slot": "offhand",
+  "generation": 1,
+  "series": "左手の品（攻め）",
+  "rarity": "common",
+  "required_level": 14,
+  "jobs": [],
+  "stats": {
+    "attack": 3,
+    "magic": 3
+  },
+  "durability": 540,
+  "binding": "none",
+  "effects": [
+    {
+      "type": "extra_damage",
+      "percent": 20,
+      "chance": 8
+    }
+  ],
+  "repair": [
+    {
+      "item": "amemaru:waterway_bronze",
+      "count": 2
+    },
+    {
+      "item": "amemaru:gnawed_cog",
+      "count": 1
+    }
+  ],
+  "description": "水路の青銅を薄くのばして骨にした扇。あおぐと、刃の先にひとすじ風が乗る。"
+}

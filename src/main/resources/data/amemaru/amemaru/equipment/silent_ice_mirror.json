@@ -1,0 +1,35 @@
+{
+  "slot": "offhand",
+  "generation": 2,
+  "series": "左手の品（守り）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [],
+  "stats": {
+    "defense": 6,
+    "hp": 30
+  },
+  "durability": 720,
+  "binding": "none",
+  "effects": [
+    {
+      "type": "damage_reduction",
+      "percent": 3
+    },
+    {
+      "type": "cold_resist",
+      "percent": 15
+    }
+  ],
+  "repair": [
+    {
+      "item": "amemaru:silent_ice",
+      "count": 2
+    },
+    {
+      "item": "amemaru:voice_stone",
+      "count": 1
+    }
+  ],
+  "description": "湖の底の氷を切り出した手鏡。冷たさまで、映して返す。"
+}

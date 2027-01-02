@@ -1,0 +1,27 @@
+{
+  "slot": "offhand",
+  "generation": 1,
+  "series": "全員納品の記念品",
+  "rarity": "uncommon",
+  "required_level": 1,
+  "jobs": [],
+  "stats": {
+    "attack": 2.5,
+    "magic": 2.5
+  },
+  "scaling": {
+    "attack": 0.05,
+    "magic": 0.05
+  },
+  "fixed": true,
+  "durability": 0,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "extra_damage",
+      "percent": 15,
+      "chance": 6
+    }
+  ],
+  "rare": true
+}

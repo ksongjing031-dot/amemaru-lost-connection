@@ -980,6 +980,44 @@
       "id": "dawnlight_shield"
     }
   ],
+  "offhands": [
+    {
+      "id": "bronze_fan"
+    },
+    {
+      "id": "silent_ice_fan"
+    },
+    {
+      "id": "forged_iron_fan"
+    },
+    {
+      "id": "skyglow_fan"
+    },
+    {
+      "id": "bronze_censer"
+    },
+    {
+      "id": "silent_ice_censer"
+    },
+    {
+      "id": "forged_iron_censer"
+    },
+    {
+      "id": "skyglow_censer"
+    },
+    {
+      "id": "bronze_mirror"
+    },
+    {
+      "id": "silent_ice_mirror"
+    },
+    {
+      "id": "forged_iron_mirror"
+    },
+    {
+      "id": "skyglow_mirror"
+    }
+  ],
   "armor": [
     {
       "series": "ancient_stone_plate",
