@@ -82,7 +82,7 @@ public final class HitHooks {
         if (ctx != null) {
             ctx.presenceCounted = true;
         }
-        GaugeService.onHit(attacker, data, now, countPresence);
+        GaugeService.onHit(attacker, data, now, countPresence, ctx != null);
         BuffState buffs = data.getBuffs();
         // 12月13日（ローグの毒の極み）：毒が5つ以上重なった敵に当てると、毒を弾けさせて大きなダメージ（毒を重ねる前に見る）
         if (dealt > 0 && target.isAlive()) {

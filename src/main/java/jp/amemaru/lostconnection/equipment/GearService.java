@@ -75,7 +75,8 @@ public final class GearService {
     }
 
     /**
-     * いま効いている装備（利き手の武器・もう片方の手の盾・着ている防具）。両手持ちの武器を持っていれば盾は入れない。
+     * いま効いている装備（利き手の武器・もう片方の手の盾・着ている防具）。両手持ちの武器を持っていれば盾は入れない
+     * （1月2日：左手の品 {@code OffhandItem} は、両手持ちの武器といっしょでも入れる）。
      * 必要レベルなどの条件はここでは見ない（{@link #usable}）。
      */
     public static List<ItemStack> activeGear(Player player) {
@@ -87,7 +88,7 @@ public final class GearService {
             twoHanded = gear.isTwoHanded();
         }
         ItemStack off = player.getOffhandItem();
-        if (!twoHanded && off.getItem() instanceof GearItem gear && gear.gearSlot() == GearSlot.OFFHAND) {
+        if ((!twoHanded || off.getItem() instanceof jp.amemaru.lostconnection.item.OffhandItem) && off.getItem() instanceof GearItem gear && gear.gearSlot() == GearSlot.OFFHAND) {
             list.add(off);
         }
         for (EquipmentSlot slot : ARMOR) {

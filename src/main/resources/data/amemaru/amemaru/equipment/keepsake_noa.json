@@ -1,0 +1,28 @@
+{
+  "slot": "offhand",
+  "generation": 1,
+  "series": "ノアゆかりの小物",
+  "rarity": "rare",
+  "required_level": 1,
+  "jobs": [],
+  "stats": {
+    "speed": 4.0
+  },
+  "scaling": {
+    "speed": 0.08
+  },
+  "fixed": true,
+  "durability": 0,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "lost_resist",
+      "percent": 10
+    },
+    {
+      "type": "quick_retie",
+      "percent": 15
+    }
+  ],
+  "rare": true
+}

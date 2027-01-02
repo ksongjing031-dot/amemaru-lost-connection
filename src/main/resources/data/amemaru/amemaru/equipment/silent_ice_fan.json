@@ -1,0 +1,32 @@
+{
+  "slot": "offhand",
+  "generation": 2,
+  "series": "左手の品（攻め）",
+  "rarity": "common",
+  "required_level": 32,
+  "jobs": [],
+  "stats": {
+    "attack": 6,
+    "magic": 6
+  },
+  "durability": 720,
+  "binding": "none",
+  "effects": [
+    {
+      "type": "extra_damage",
+      "percent": 25,
+      "chance": 10
+    }
+  ],
+  "repair": [
+    {
+      "item": "amemaru:silent_ice",
+      "count": 2
+    },
+    {
+      "item": "amemaru:fish_scale",
+      "count": 1
+    }
+  ],
+  "description": "静氷の板を重ねた扇。音を立てずに開き、閉じるときだけ小さく鳴る。"
+}

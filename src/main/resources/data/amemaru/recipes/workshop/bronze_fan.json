@@ -1,0 +1,23 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 3,
+  "mastery_exp": 20,
+  "ingredients": [
+    {
+      "item": "amemaru:waterway_bronze",
+      "count": 4
+    },
+    {
+      "item": "amemaru:gnawed_cog",
+      "count": 2
+    },
+    {
+      "item": "amemaru:catfish_whisker",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:bronze_fan"
+  }
+}

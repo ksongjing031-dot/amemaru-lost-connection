@@ -163,7 +163,8 @@ public final class MarketService {
         }
         tree.add(new Node(Category.ARMOR, -1, 0, "screen.amemaru.market.category.armor"));
         for (GearSlot slot : ARMOR_SLOTS) {
-            tree.add(new Node(Category.ARMOR, slot.ordinal(), 1, slot.translationKey()));
+            tree.add(new Node(Category.ARMOR, slot.ordinal(), 1, slot == GearSlot.OFFHAND
+                    ? "screen.amemaru.market.category.offhand" : slot.translationKey()));
         }
         tree.add(new Node(Category.ACCESSORY, -1, 0, "screen.amemaru.market.category.accessory"));
         for (AccessorySlot slot : AccessorySlot.values()) {
@@ -292,7 +293,8 @@ public final class MarketService {
         if (stack.getItem() instanceof AccessoryItem) {
             return Category.ACCESSORY;
         }
-        if (stack.getItem() instanceof ArmorItem || stack.getItem() instanceof ShieldItem) {
+        if (stack.getItem() instanceof ArmorItem || stack.getItem() instanceof ShieldItem
+                || stack.getItem() instanceof jp.amemaru.lostconnection.item.OffhandItem) {
             return Category.ARMOR;
         }
         if (stack.getItem() instanceof jp.amemaru.lostconnection.equipment.GearItem) {

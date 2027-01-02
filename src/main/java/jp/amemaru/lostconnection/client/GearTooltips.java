@@ -172,7 +172,8 @@ public final class GearTooltips {
         Rarity rarity = GearData.rarity(stack, def);
         MutableComponent kind = stack.getItem() instanceof AmemaruWeaponItem weapon
                 ? Component.translatable(weapon.kind().translationKey())
-                : Component.translatable(def.slot().translationKey());
+                : Component.translatable(stack.getItem() instanceof jp.amemaru.lostconnection.item.OffhandItem
+                        ? "gear_slot.amemaru.offhand_item" : def.slot().translationKey());
         MutableComponent header = rarity.displayName().append(Component.literal(" ・ ").withStyle(ChatFormatting.DARK_GRAY))
                 .append(kind.withStyle(ChatFormatting.GRAY));
         if (!def.series().isEmpty()) {

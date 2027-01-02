@@ -44,7 +44,7 @@ public final class ItemManifest {
 
     /** アイテムの分類。 */
     public enum Category {
-        WEAPON, SHIELD, ARMOR, ACCESSORY, MATERIAL, FRUIT, CONSUMABLE, FISH
+        WEAPON, SHIELD, OFFHAND, ARMOR, ACCESSORY, MATERIAL, FRUIT, CONSUMABLE, FISH
     }
 
     private ItemManifest() {
@@ -72,6 +72,10 @@ public final class ItemManifest {
         for (JsonObject entry : objects(json, "shields")) {
             String id = string(entry, "id");
             manifest.add(register, Category.SHIELD, id, () -> new AmemaruShieldItem(new Item.Properties()));
+        }
+        // 1月2日：左手の品（戦扇・香炉・手鏡）
+        for (JsonObject entry : objects(json, "offhands")) {
+            manifest.add(register, Category.OFFHAND, string(entry, "id"), () -> new OffhandItem(new Item.Properties()));
         }
         for (JsonObject entry : objects(json, "armor")) {
             String series = string(entry, "series");

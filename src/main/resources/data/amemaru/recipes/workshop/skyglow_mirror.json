@@ -1,0 +1,27 @@
+{
+  "type": "amemaru:workshop",
+  "workshop": "armor",
+  "mastery": 7,
+  "mastery_exp": 46,
+  "ingredients": [
+    {
+      "item": "amemaru:skyglow_stone",
+      "count": 4
+    },
+    {
+      "item": "amemaru:cloud_pearl",
+      "count": 2
+    },
+    {
+      "item": "amemaru:twin_wing_plume",
+      "count": 1
+    },
+    {
+      "item": "amemaru:reinforcement_fitting",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "amemaru:skyglow_mirror"
+  }
+}

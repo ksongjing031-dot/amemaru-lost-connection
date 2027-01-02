@@ -1,0 +1,32 @@
+{
+  "slot": "offhand",
+  "generation": 3,
+  "series": "左手の品（攻め）",
+  "rarity": "common",
+  "required_level": 48,
+  "jobs": [],
+  "stats": {
+    "attack": 9,
+    "magic": 9
+  },
+  "durability": 870,
+  "binding": "none",
+  "effects": [
+    {
+      "type": "extra_damage",
+      "percent": 25,
+      "chance": 12
+    }
+  ],
+  "repair": [
+    {
+      "item": "amemaru:forged_ingot",
+      "count": 2
+    },
+    {
+      "item": "amemaru:hammer_pin",
+      "count": 1
+    }
+  ],
+  "description": "鍛鉄の骨に、火花の模様を焼きつけた重い扇。"
+}

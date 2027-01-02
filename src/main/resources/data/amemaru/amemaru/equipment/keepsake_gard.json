@@ -1,0 +1,25 @@
+{
+  "slot": "offhand",
+  "generation": 1,
+  "series": "ガルドゆかりの小物",
+  "rarity": "rare",
+  "required_level": 1,
+  "jobs": [],
+  "stats": {
+    "defense": 5.0
+  },
+  "scaling": {
+    "defense": 0.1
+  },
+  "fixed": true,
+  "durability": 0,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "pair_guard",
+      "percent": 3,
+      "threshold": 8
+    }
+  ],
+  "rare": true
+}

@@ -148,9 +148,10 @@ public final class EquipmentGameTests {
         // 12月7日：20階の「暁光シリーズ」（32）で758、20階の記念品「零の残光」（頭の見た目の装備）で759
         // 12月8日：20階の祈願の★5「虹環の誓剣」で760
         // 12月14日の2回目：カジノの景品「ギャンブラー装備」（防具一式4）で764
-        check(helper, gear.equipment().size() == 764, "装備の定義が764ではありません：" + gear.equipment().size());
+        // 1月2日：左手の品（戦扇・香炉・手鏡の12と、ゆかりの小物6・全員納品の記念品3）で785
+        check(helper, gear.equipment().size() == 785, "装備の定義が785ではありません：" + gear.equipment().size());
         for (ItemManifest.Category category : new ItemManifest.Category[]{
-                ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.ARMOR}) {
+                ItemManifest.Category.WEAPON, ItemManifest.Category.SHIELD, ItemManifest.Category.OFFHAND, ItemManifest.Category.ARMOR}) {
             for (RegistryObject<Item> item : ModItems.MANIFEST.category(category)) {
                 check(helper, gear.get(item.get()) != null, "装備の定義がありません：" + item.getId());
             }
@@ -278,7 +279,8 @@ public final class EquipmentGameTests {
         // 15階のアクセサリー（作る6つ）で531。12月6日：16階の「天輝シリーズ」の32で563。16階のアクセサリー（作る6つ）で569。
         // 12月7日：17階の「露花シリーズ」の32で601。18階の「誓金シリーズ」の32で633。19階の「光脈シリーズ」の32で665。
         // 20階の「暁光シリーズ」の32で697（記念品「零の残光」は作れない）
-        check(helper, recipes.size() == 697, "工房のレシピが697ではありません：" + recipes.size());
+        // 1月2日：左手の品（12）で709
+        check(helper, recipes.size() == 709, "工房のレシピが709ではありません：" + recipes.size());
         for (WorkshopRecipe recipe : recipes) {
             check(helper, recipe.workshop().makes(recipe.result()), recipe.getId() + " の品が、その工房で作る品ではありません");
             check(helper, !recipe.ingredients().isEmpty(), recipe.getId() + " に素材がありません");

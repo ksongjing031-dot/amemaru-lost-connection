@@ -1,0 +1,24 @@
+{
+  "slot": "offhand",
+  "generation": 1,
+  "series": "リリアゆかりの小物",
+  "rarity": "rare",
+  "required_level": 1,
+  "jobs": [],
+  "stats": {
+    "hp": 40.0
+  },
+  "scaling": {
+    "hp": 0.8
+  },
+  "fixed": true,
+  "durability": 0,
+  "binding": "bound",
+  "effects": [
+    {
+      "type": "regen",
+      "percent": 1
+    }
+  ],
+  "rare": true
+}
